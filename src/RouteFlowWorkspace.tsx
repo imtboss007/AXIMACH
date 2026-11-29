@@ -59,7 +59,7 @@ type FlowNode =
  | {kind:"transport";id:string;leg:ComponentTransportLegRecord}
  | {kind:"operation";id:string;operation:OperationRecord}
  | {kind:"missing-material";id:string};
-type RouteFlowNodeData = {title:string;detail:string;kind:string;accent:string;vehicleType?:string;actionLabel?:string;onAction?:(element:HTMLElement)=>void};
+type RouteFlowNodeData = {title:string;detail:string;kind:string;accent:string;vehicleType?:string;tripCount?:number;actionLabel?:string;onAction?:(element:HTMLElement)=>void};
 type RouteFlowGraphNode = Node<RouteFlowNodeData,"routeStage">;
 function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
   const transport = data.kind.includes("TRANSPORT");
@@ -85,6 +85,7 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
         onPointerDown={event=>event.stopPropagation()}
         onClick={event=>{event.stopPropagation();data.onAction?.(event.currentTarget);}}>
         <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
+        {(data.tripCount||0)>1&&<small className="route-flow-transport-trip-count">×{data.tripCount}</small>}
       </button>
     </div>;
   }
@@ -366,6 +367,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const ids=operationPartIds.get(link.operationId)||new Set<string>();
       ids.add(partId);operationPartIds.set(link.operationId,ids);
     });
+    routeMaterials.forEach(entry=>{
+      if(!entry.partId||!entry.anchorOperationId)return;
+      const ids=operationPartIds.get(entry.anchorOperationId)||new Set<string>();
+      ids.add(entry.partId);operationPartIds.set(entry.anchorOperationId,ids);
+    });
     const operationPartId=(operationId:string)=>{
       const ids=[...(operationPartIds.get(operationId)||[])];
       return ids.length===1?ids[0]:ids.length>1?"__shared__":"__component__";
@@ -433,10 +439,14 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         const target=operationFor(node.leg.targetOperationId||"");
         const from=anchor?operationPoint(anchor):undefined;
         const to=target?operationPoint(target):undefined;
-        if(from&&to)return {
-          x:portrait?from.x+220:Math.max(18,(from.x+to.x)/2-102),
-          y:portrait?(from.y+to.y)/2:(from.y+to.y)/2+150
-        };
+        if(from&&to){
+          const peerLegs=routeLegs.filter(other=>other.anchorOperationId===node.leg.anchorOperationId&&other.targetOperationId===node.leg.targetOperationId);
+          const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===node.leg.id));
+          return {
+            x:portrait?from.x+220:Math.max(18,(from.x+to.x)/2-102),
+            y:(portrait?(from.y+to.y)/2:(from.y+to.y)/2+150)+(peerIndex-(peerLegs.length-1)/2)*66
+          };
+        }
         if(from)return {x:Math.max(18,from.x+(portrait?220:38)),y:from.y+(portrait?142:150)};
         if(to)return {x:Math.max(18,to.x+(portrait?220:-220)),y:portrait?to.y:to.y+150};
         if(node.leg.materialEntryId){
@@ -464,7 +474,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         title="OP-"+String(node.operation.sequence).padStart(3,"0")+" · "+node.operation.name;
         detail=node.operation.status+" · Qty "+node.operation.quantity+" · "+(vendors.find(v=>v.id===node.operation.vendorId)?.company||"Vendor not assigned");
         const partId=operationPartId(node.operation.id);
-        const partLabel=partId==="__shared__"?"SHARED PARTS":partId==="__component__"?"COMPONENT-WIDE":componentParts.find(part=>part.id===partId)?.partNumber||"PART";
+        const partLabel=partId==="__shared__"?"SHARED PARTS":partId==="__component__"?"COMPONENT-WIDE":data.componentParts.find(part=>part.id===partId)?.partNumber||"PART";
         detail=partLabel+" · "+detail;
         kind=partLabel+" · "+(node.operation.branch||"Main route").toUpperCase();
         actionLabel="Edit operation";onAction=()=>setEditingOperation(node.operation);
@@ -487,7 +497,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         kind="ROUTE REQUIREMENT";actionLabel="Open Process Map";onAction=()=>openProcessMap();
       }
       const iconTransport=node.kind==="transport"||node.kind==="material-transport";
-      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192}};
+      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,tripCount:node.kind==="transport"?node.leg.tripCount:1,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192}};
     });
     const nodeIds=new Set(nodes.map(node=>node.id));
     const nodeById=new Map(nodes.map(node=>[node.id,node]));
