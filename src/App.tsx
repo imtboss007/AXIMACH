@@ -204,10 +204,10 @@ function App() {
   const activeDemoRecordCount = Object.values(appData).filter(value => Array.isArray(value)).flatMap(value => value as Array<{id?:string;deletedAt?:string}>).filter(row => row.id?.startsWith(ASTER_EXAMPLE_PREFIX) && !row.deletedAt).length;
   const activeAsterCompany=appData.companies.find(row=>row.id===ASTER_EXAMPLE_IDS.company&&!row.deletedAt);
   const activeAsterPo=appData.purchaseOrders.find(row=>row.id===ASTER_EXAMPLE_IDS.purchaseOrder&&!row.deletedAt);
-  const activeAsterLine=activeAsterPo?.lines.find(row=>row.id===ASTER_EXAMPLE_IDS.poLine&&!row.deletedAt);
+  const activeAsterLine=activeAsterPo?.lines?.find(row=>row.id===ASTER_EXAMPLE_IDS.poLine&&!row.deletedAt);
   const activeAsterComponent=appData.components.find(row=>row.id===ASTER_EXAMPLE_IDS.component&&!row.deletedAt);
   const activeAsterScopeLabel=[activeAsterCompany?.name,activeAsterPo?.number,activeAsterComponent?.partNumber,activeAsterLine?("Qty "+activeAsterLine.quantity):""].filter(Boolean).join(" · ");
-  const activeAsterCoreCountsMatch=Boolean(activeAsterCompany&&activeAsterPo&&activeAsterComponent&&activeAsterPo.lines.length===ASTER_EXAMPLE_EXPECTED.poLineCount
+  const activeAsterCoreCountsMatch=Boolean(activeAsterCompany&&activeAsterPo&&activeAsterComponent&&activeAsterPo.lines?.length===ASTER_EXAMPLE_EXPECTED.poLineCount
     &&appData.operations.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.operationCount
     &&appData.transportLegs.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.transportLegCount);
   const [activeModuleId, setActiveModuleId] = useState("dashboard");

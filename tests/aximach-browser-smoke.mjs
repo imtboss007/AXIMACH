@@ -167,7 +167,17 @@ try {
   });
 
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.getByRole("navigation", { name: "AXIMACH navigation" }).waitFor();
+  try {
+    await page.locator("nav.command-rail").waitFor({state:"visible",timeout:10000});
+  } catch(error) {
+    const mountDiagnostic=await page.evaluate(()=>({
+      title:document.title,
+      bodyText:(document.body.innerText||"").slice(0,1800),
+      navigation:[...document.querySelectorAll("nav")].map(node=>({ariaLabel:node.getAttribute("aria-label"),display:getComputedStyle(node).display,visibility:getComputedStyle(node).visibility,rect:(()=>{const r=node.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,top:r.top};})()})),
+      rootHTML:(document.querySelector("#root")?.innerHTML||"").slice(0,1600)
+    }));
+    throw new Error("AXIMACH navigation did not mount visibly: "+JSON.stringify({cause:String(error),pageErrors,mountDiagnostic}));
+  }
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
   const cockpitSummaryRows = page.locator("[data-testid='dashboard-cockpit-summary'] .dashboard-cockpit-summary-line");
