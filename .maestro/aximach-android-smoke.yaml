@@ -179,8 +179,8 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: ".*AST-1001.*"
 
-# Route Flow: verify live PO-line scope, saved data counts, view toggle,
-# route authoring controls, transport manifest editor and relationship catalog.
+# Route Flow: verify PO-line scope, stage/transport counts, graph toggle,
+# all 11 relationship catalogue availability, and the structured transport editor.
 - tapOn: "Open navigation menu"
 - tapOn: "Route Flow & Relationships"
 - assertVisible:
@@ -216,22 +216,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Interactive graph"
 - assertVisible:
     text: "Stage cards"
-- tapOn: "Add transport leg"
-- scrollUntilVisible:
-    element:
-      text: "Add one carrier movement with multiple pickups, stops and deliveries"
-    direction: DOWN
-    timeout: 20000
-- assertVisible:
-    text: "Pickup from process(es)"
-- assertVisible:
-    text: "Deliver to process(es)"
-- assertVisible:
-    text: "Structured stop payload manifest"
-- assertVisible:
-    text: "Vehicle type"
-- assertVisible:
-    text: "Save transport leg"
 - scrollUntilVisible:
     element:
       text: "Relationship Types (11)"
@@ -239,6 +223,81 @@ appId: com.aximach.manufacturingos
     timeout: 20000
 - assertVisible:
     text: "Relationship Types (11)"
+- assertVisible:
+    text: "Main route"
+- assertVisible:
+    text: "Alternate route"
+- assertVisible:
+    text: "Rework route"
+- assertVisible:
+    text: "Dependency"
+- assertVisible:
+    text: "Parallel route"
+- assertVisible:
+    text: "Merge route"
+- assertVisible:
+    text: "Split route"
+- assertVisible:
+    text: "Follow-on"
+- assertVisible:
+    text: "Feedback route"
+- assertVisible:
+    text: "Conditional route"
+- assertVisible:
+    text: "Successor"
+- scrollUntilVisible:
+    element:
+      text: "Add transport leg"
+    direction: UP
+    timeout: 20000
+- tapOn: "Add transport leg"
+- scrollUntilVisible:
+    element:
+      text: "Add one carrier movement with multiple pickups, stops and deliveries"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Add one carrier movement with multiple pickups, stops and deliveries"
+- scrollUntilVisible:
+    element:
+      text: "Pickup from process(es)"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Pickup from process(es)"
+- scrollUntilVisible:
+    element:
+      text: "Deliver to process(es)"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Deliver to process(es)"
+- scrollUntilVisible:
+    element:
+      text: "Structured stop payload manifest"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Structured stop payload manifest"
+- scrollUntilVisible:
+    element:
+      text: "Vehicle type"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Vehicle type"
+- scrollUntilVisible:
+    element:
+      text: "Save transport leg"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Save transport leg"
+- scrollUntilVisible:
+    element:
+      text: "Saved relationship links"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Saved relationship links"
 
