@@ -52,6 +52,8 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
       <Handle id="source-right" type="source" position={Position.Right}/>
       <Handle id="source-top" type="source" position={Position.Top}/>
       <Handle id="source-bottom" type="source" position={Position.Bottom}/>
+      <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
+      <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
       <button type="button" className="nodrag" title={description||vehicleType}
         aria-label={"Open "+vehicleType+" transport details: "+description}
         onPointerDown={event=>event.stopPropagation()}
