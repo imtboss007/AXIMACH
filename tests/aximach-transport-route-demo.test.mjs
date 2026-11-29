@@ -336,3 +336,23 @@ test("raw E350 mill carrier persists both weldment material pickups into the two
   assert.ok(visuals.includes("leg.sourceMaterialEntryIds?.length"));
   assert.ok(visuals.includes("ax-transport-endpoint-count"));
 });
+
+
+test("standalone route demo places one shared vehicle icon at the first pickup or receiving operation and lists every endpoint",()=>{
+  const demo=readFileSync(new URL("../src/TransportRoutingDemo.tsx",import.meta.url),"utf8");
+  const vehicle=readFileSync(new URL("../src/TransportVehicle.tsx",import.meta.url),"utf8");
+  const multi=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-multi");
+  assert.deepEqual(multi.sourceOperationIds,["op-029","op-031"]);
+  assert.deepEqual(multi.targetOperationIds,["op-030","op-032"]);
+  assert.ok(demo.includes("const transportDisplayAnchor="));
+  assert.ok(demo.includes("sourceOperationIds(leg).find(id=>operations.some(operation=>operation.id===id))"));
+  assert.ok(demo.includes("targetOperationIds(leg).find(id=>operations.some(operation=>operation.id===id))"));
+  assert.ok(demo.includes("transportDisplayAnchor(leg)===operationId"), "A multi-source leg must render once rather than once in every pickup lane.");
+  assert.ok(demo.includes("sourceMaterialIds.map(id=>demoFixture.bomLines.find"), "Material-only pickup legs must label their actual BOM sub-parts.");
+  assert.ok(demo.includes("pickupLabels={pickups.length?pickups:")&&demo.includes("dropLabels={drops.length?drops:"), "Every pickup and delivery label must be passed into the marker popup.");
+  assert.ok(vehicle.includes("data-transport-leg-id={leg.id}")&&vehicle.includes("ax-transport-endpoint-count"));
+  assert.ok(vehicle.includes("Pickups: {pickupLabels.join")&&vehicle.includes("Drops: {dropLabels.join"));
+  const raw=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-raw");
+  assert.deepEqual(raw.sourceMaterialEntryIds,["demo-bom-weldment-ribs","demo-bom-weldment-webs"]);
+  assert.deepEqual(raw.targetOperationIds,["op-029","op-031"]);
+});

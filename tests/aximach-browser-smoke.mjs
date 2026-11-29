@@ -529,6 +529,29 @@ try {
     throw new Error("Mobile Transport Directory preview did not open: "+JSON.stringify({cause:String(error),diagnostic,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
   }
   await mobilePage.locator(".transport-demo-heading").waitFor({state:"visible",timeout:15000});
+  const transportMarkers=mobilePage.locator("#transport-demo-preview .transport-leg-marker[data-transport-leg-id]");
+  const renderedTransportCount=await transportMarkers.count();
+  if(renderedTransportCount!==browserFixture.transportLegs.length){
+    throw new Error("Standalone ASTER route demo must render one icon per saved transport leg: "+renderedTransportCount+" / "+browserFixture.transportLegs.length);
+  }
+  const multiPickupMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-multi"]');
+  if(await multiPickupMarker.count()!==1)throw new Error("The multi-source/multi-drop vehicle must appear only once.");
+  await multiPickupMarker.locator(".transport-leg-marker-button").click();
+  const multiPickupPopup=multiPickupMarker.locator(".transport-leg-popover");
+  await multiPickupPopup.waitFor({state:"visible",timeout:5000});
+  const multiPickupDetail=await multiPickupPopup.innerText();
+  for(const endpoint of ["OP-029","OP-031","OP-030","OP-032"]){
+    if(!multiPickupDetail.includes(endpoint))throw new Error("The shared vehicle popup omitted endpoint "+endpoint+": "+multiPickupDetail);
+  }
+  const rawMaterialMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-raw"]');
+  if(await rawMaterialMarker.count()!==1)throw new Error("Raw mill transport must have exactly one icon.");
+  const rawMaterialLane=await rawMaterialMarker.locator("xpath=ancestor::div[contains(@class,\"transport-demo-lane\")][1]").innerText();
+  if(!rawMaterialLane.includes("Weldment ribs")||!rawMaterialLane.includes("OP-029"))throw new Error("Raw mill transport must appear before its first receiving operation in the weldment route lane: "+rawMaterialLane);
+  await rawMaterialMarker.locator(".transport-leg-marker-button").click();
+  const rawPopup=await rawMaterialMarker.locator(".transport-leg-popover").innerText();
+  for(const endpoint of ["Weldment rib pair","Web plates and gusset set","OP-029","OP-031"]){
+    if(!rawPopup.includes(endpoint))throw new Error("The raw material carrier popup omitted "+endpoint+": "+rawPopup);
+  }
   const oneComponentGraph=mobilePage.locator('[data-testid="single-component-route-graph"]');
   try {
     await oneComponentGraph.waitFor({state:"attached",timeout:20000});
