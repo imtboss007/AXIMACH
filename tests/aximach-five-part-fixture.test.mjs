@@ -509,7 +509,9 @@ test("Production Plan routes transport entry through Process Plan and keeps tran
   assert.ok(processPlan.includes("Add transport between route nodes"));
   assert.ok(processPlan.includes("Create a new route here"));
   assert.ok(processPlan.includes("Save route to Transport Directory"));
-  assert.ok(processPlan.includes("anchorOperationId: transportPlacement === \"start\" ? \"\" : transportAnchorOperationId"));
+  assert.ok(processPlan.includes('anchorOperationId: transportPlacement === "start" ? "" : (selectedSourceIds[0]||"")'));
+  assert.ok(processPlan.includes("sourceOperationIds:transportPlacement===\"start\"?[]:selectedSourceIds"));
+  assert.ok(processPlan.includes("targetOperationIds:selectedTargetIds"));
 });
 
 test("Process Plan Add operation dropdown exposes working operation and route actions", () => {
@@ -1960,7 +1962,9 @@ test("Dedicated full-screen Route Flow and Manufacturing Universe modules are wi
   assert.ok(app.includes('<ManufacturingUniverseWorkspace'));
   assert.ok(route.includes('const RELATIONSHIPS:Array<{id:RouteRelationshipType;label:string;description:string;symbol:string}>'));
   assert.ok(route.includes('routeRelationships:[...(current.routeRelationships||[]),record]'));
-  assert.ok(route.includes('targetOperationId:to.id'));
+  assert.ok(route.includes("targetOperationId:selectedTargetIds.length===1?selectedTargetIds[0]:undefined"));
+  assert.ok(route.includes("targetOperationIds:selectedTargetIds"));
+  assert.ok(route.includes("sourceOperationIds:sourceOperations.map(operation=>operation.id)"));
   assert.ok(route.includes('<RouteCurve type={connector.type}'));
   assert.ok(universe.includes('<ProcessUniverse3D'));
   assert.ok(universe.includes('routeRelationships={routeRelationships}'));
