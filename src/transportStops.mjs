@@ -29,11 +29,13 @@ export function parseTransportStopManifestText(text,makeId){
       if(!location)throw new Error("Line "+(index+1)+": stop location is required.");
       const status=statusText||"Planned";
       if(!STATUSES.has(status))throw new Error("Line "+(index+1)+": unrecognised stop status.");
-      const key=JSON.stringify([sequence,action,location,vendorId,operationId,status,actualAt,handoverReference]);
+      const key=String(sequence);
       let stop=groups.get(key);
       if(!stop){
         stop={id:makeId("transport-stop"),sequence,action,location,vendorId:vendorId||undefined,operationId:operationId||undefined,status,actualAt:actualAt||undefined,handoverReference:handoverReference||undefined,items:[]};
         groups.set(key,stop);
+      }else if(stop.action!==action||stop.location!==location||stop.vendorId!==(vendorId||undefined)||stop.operationId!==(operationId||undefined)||stop.status!==status||stop.actualAt!==(actualAt||undefined)||stop.handoverReference!==(handoverReference||undefined)){
+        throw new Error("Line "+(index+1)+": stop sequence "+sequence+" conflicts with an earlier row. Keep all stop-level fields the same for every payload at that stop.");
       }
       if(payloadType||payloadId||quantityText||unit||handedText||receivedText||rejectedText){
         if(!payloadId)throw new Error("Line "+(index+1)+": payload ID is required when a payload type is supplied.");

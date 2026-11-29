@@ -425,3 +425,13 @@ test("transport stop manifest parser groups multiple payloads at one stop and va
   const malformed=parseTransportStopManifestText("1 | Pickup | Mill | v1",makeId);
   assert.match(malformed.error,/use all 15 columns/);
 });
+
+
+test("transport manifest rejects conflicting stop-level metadata for the same sequence",()=>{
+  const manifest=[
+    "1 | Pickup | Raw mill | vendor-1 |  | material-entry | entry-rib | 10 | kg | Planned |  |  |  |  | ",
+    "1 | Pickup | Different mill | vendor-1 |  | material-entry | entry-web | 6 | kg | Planned |  |  |  |  | "
+  ].join("\\n");
+  const parsed=parseTransportStopManifestText(manifest,prefix=>prefix+"-conflict");
+  assert.match(parsed.error,/stop sequence 1 conflicts with an earlier row/);
+});
