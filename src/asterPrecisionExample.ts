@@ -487,6 +487,15 @@ const transportLegRows: ComponentTransportLegRecord[] = (source.transportLegs as
     .map((materialEntryId:string) => id("MATERIAL-ENTRY", materialEntryId)),
   materialEntryId: row.materialEntryId ? id("MATERIAL-ENTRY", row.materialEntryId) : undefined,
   placement: row.placement === "start" || row.placement === "before" ? row.placement : "after",
+  stops: Array.isArray(row.stops) ? row.stops.map((stop:any)=>({
+    ...stop,id:id("TRANSPORT-STOP",stop.id),vendorId:stop.vendorId?vendorIdForSource(stop.vendorId):undefined,
+    operationId:stop.operationId?operationId(stop.operationId):undefined,
+    items:(Array.isArray(stop.items)?stop.items:[]).map((item:any)=>({
+      ...item,id:id("TRANSPORT-STOP-ITEM",item.id),
+      materialEntryId:item.materialEntryId?id("MATERIAL-ENTRY",item.materialEntryId):undefined,
+      componentPartId:item.componentPartId?componentPartIdForBom({id:item.componentPartId}):undefined
+    }))
+  })) : undefined,
   pickupAt: date, deliveryAt: addDays(date, 1), status: "Planned", completedTrips: 0,
   notes: "SYNTHETIC ASTER EXAMPLE TRANSPORT — not a real dispatch.",
   createdAt, updatedAt: createdAt

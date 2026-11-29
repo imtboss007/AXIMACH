@@ -1711,7 +1711,74 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "stops": [
+        {
+          "id": "demo-stop-raw-01",
+          "sequence": 1,
+          "action": "Pickup",
+          "location": "North Karnataka Alloy & Steel Mill",
+          "vendorId": "demo-vendor-rawmill",
+          "operationId": "",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-raw-01a",
+              "materialEntryId": "demo-bom-weldment-ribs",
+              "referenceLabel": "Weldment rib pair · IS 2062 E350",
+              "quantity": 378,
+              "unit": "kg",
+              "status": "Planned"
+            },
+            {
+              "id": "demo-stop-raw-01b",
+              "materialEntryId": "demo-bom-weldment-webs",
+              "referenceLabel": "Web plates and gussets · IS 2062 E350",
+              "quantity": 238.5,
+              "unit": "kg",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-raw-02",
+          "sequence": 2,
+          "action": "Drop",
+          "location": "Precision LaserFab Services",
+          "vendorId": "demo-vendor-laser-a",
+          "operationId": "op-029",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-raw-02a",
+              "materialEntryId": "demo-bom-weldment-ribs",
+              "referenceLabel": "Weldment rib pair · raw E350 allocation",
+              "quantity": 378,
+              "unit": "kg",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-raw-03",
+          "sequence": 3,
+          "action": "Drop",
+          "location": "Metro Plate Profiling Works",
+          "vendorId": "demo-vendor-laser-b",
+          "operationId": "op-031",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-raw-03a",
+              "materialEntryId": "demo-bom-weldment-webs",
+              "referenceLabel": "Web plates and gussets · raw E350 allocation",
+              "quantity": 238.5,
+              "unit": "kg",
+              "status": "Planned"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "demo-leg-weldment-multi",
@@ -1747,7 +1814,85 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "stops": [
+        {
+          "id": "demo-stop-multi-01",
+          "sequence": 1,
+          "action": "Pickup",
+          "location": "Precision LaserFab Services",
+          "vendorId": "demo-vendor-laser-a",
+          "operationId": "op-029",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-multi-01a",
+              "componentPartId": "demo-bom-weldment-ribs",
+              "referenceLabel": "Weldment rib pair",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-multi-02",
+          "sequence": 2,
+          "action": "Pickup",
+          "location": "Metro Plate Profiling Works",
+          "vendorId": "demo-vendor-laser-b",
+          "operationId": "op-031",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-multi-02a",
+              "componentPartId": "demo-bom-weldment-webs",
+              "referenceLabel": "Web plates and gussets",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-multi-03",
+          "sequence": 3,
+          "action": "Drop",
+          "location": "Apex CNC Job Works",
+          "vendorId": "demo-vendor-cnc-a",
+          "operationId": "op-030",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-multi-03a",
+              "componentPartId": "demo-bom-weldment-ribs",
+              "referenceLabel": "Machined weldment rib pair",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-multi-04",
+          "sequence": 4,
+          "action": "Drop",
+          "location": "Vector Precision Machining",
+          "vendorId": "demo-vendor-cnc-b",
+          "operationId": "op-032",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-multi-04a",
+              "componentPartId": "demo-bom-weldment-webs",
+              "referenceLabel": "Machined web plates and gussets",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "demo-leg-weldment-return",
@@ -1782,7 +1927,74 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "stops": [
+        {
+          "id": "demo-stop-return-01",
+          "sequence": 1,
+          "action": "Pickup",
+          "location": "Apex CNC Job Works",
+          "vendorId": "demo-vendor-cnc-a",
+          "operationId": "op-030",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-return-01a",
+              "componentPartId": "demo-bom-weldment-ribs",
+              "referenceLabel": "Machined weldment rib pair",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-return-02",
+          "sequence": 2,
+          "action": "Pickup",
+          "location": "Vector Precision Machining",
+          "vendorId": "demo-vendor-cnc-b",
+          "operationId": "op-032",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-return-02a",
+              "componentPartId": "demo-bom-weldment-webs",
+              "referenceLabel": "Machined web plates and gussets",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        },
+        {
+          "id": "demo-stop-return-03",
+          "sequence": 3,
+          "action": "Drop",
+          "location": "ASTER Precision Works",
+          "vendorId": "demo-vendor-internal",
+          "operationId": "op-033",
+          "status": "Planned",
+          "items": [
+            {
+              "id": "demo-stop-return-03a",
+              "componentPartId": "demo-bom-weldment-ribs",
+              "referenceLabel": "Received weldment rib pair",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            },
+            {
+              "id": "demo-stop-return-03b",
+              "componentPartId": "demo-bom-weldment-webs",
+              "referenceLabel": "Received web plates and gussets",
+              "quantity": 250,
+              "unit": "sets",
+              "status": "Planned"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "demo-leg-stress-cnc",
