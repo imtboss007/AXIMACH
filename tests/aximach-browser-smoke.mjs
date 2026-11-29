@@ -367,7 +367,7 @@ try {
   ]) {
     const registerTab = page.locator(".costing-tabs button").filter({ hasText: new RegExp(tabLabel) });
     await registerTab.click();
-    await page.getByRole("heading", { name: new RegExp(headingLabel) }).waitFor({ timeout: 10000 });
+    await page.locator("main.page-content h1").filter({ hasText: headingLabel }).waitFor({ state: "visible", timeout: 10000 });
     if (!(await registerTab.getAttribute("class") || "").includes("costing-tab-active")) {
       throw new Error("Company Directory did not activate the " + tabLabel + " sub-register.");
     }
