@@ -323,6 +323,127 @@ const contactProfileRows:ContactProfileRecord[]=[
    role:"Example transport coordinator",group:"Internal demo logistics",phone:"",whatsapp:"",email:"logistics@example.invalid",
    address:"Bengaluru, Karnataka, India",followUpDate:"",history:"Synthetic example contact only; do not contact.",createdAt,updatedAt:createdAt}
 ];
+const materialConsumptionRows:MaterialConsumptionRecord[]=materialLinks.map((link,index)=>{
+  const bom=(source.bomLines as any[]).find(row=>bomId(row.id)===link.bomLineId);
+  const planned=link.quantityPerPart*(Number(source.component.quantity)||250);
+  return {
+    id:id("MATERIAL-CONSUMPTION",link.id),companyId,factoryId,poId,poLineId,componentId,
+    partId:bom?componentPartIdForBom(bom):undefined,bomLineId:link.bomLineId,materialId:link.materialId,
+    operationId:link.operationId,unit:link.unit,plannedQuantity:planned,issuedQuantityAtRecord:planned,
+    consumedQuantity:Number((planned*0.96).toFixed(3)),scrapQuantity:Number((planned*0.02).toFixed(3)),
+    returnedQuantity:Number((planned*0.02).toFixed(3)),sourceMaterialProcessLinkIds:[link.id],
+    occurredAt:createdAt,reference:"ASTER-EXAMPLE-CONSUMPTION-"+String(index+1).padStart(2,"0"),
+    recordedBy:"ASTER synthetic test dataset",
+    notes:"SYNTHETIC MATERIAL ISSUE / CONSUMPTION / SCRAP / RETURN — not a physical stock transaction.",
+    createdAt,updatedAt:createdAt
+  };
+});
+const inventoryConsumptionTransactionRows:InventoryTransactionRecord[]=materialConsumptionRows.flatMap((consumption,index)=>[
+  {
+    id:id("MATERIAL-ISSUE",consumption.id),itemType:"material" as const,itemId:consumption.materialId,
+    transactionType:"Issue to production" as const,direction:"out" as const,quantity:consumption.issuedQuantityAtRecord,
+    occurredAt:createdAt,reference:"ASTER-EXAMPLE-ISSUE-"+String(index+1).padStart(2,"0"),
+    notes:"SYNTHETIC ISSUE LINKED TO MATERIAL CONSUMPTION — not a physical stock movement.",
+    companyId,factoryId,poId,poLineId,operationId:consumption.operationId,vendorId,
+    reversalOfId:"",sourceConsumptionId:consumption.id,createdAt,createdBy:"ASTER synthetic test dataset",updatedAt:createdAt
+  },
+  ...(consumption.returnedQuantity>0?[{
+    id:id("MATERIAL-RETURN",consumption.id),itemType:"material" as const,itemId:consumption.materialId,
+    transactionType:"Return" as const,direction:"in" as const,quantity:consumption.returnedQuantity,
+    occurredAt:createdAt,reference:"ASTER-EXAMPLE-RETURN-"+String(index+1).padStart(2,"0"),
+    notes:"SYNTHETIC RETURN LINKED TO MATERIAL CONSUMPTION — not a physical stock movement.",
+    companyId,factoryId,poId,poLineId,operationId:consumption.operationId,vendorId,
+    reversalOfId:"",sourceConsumptionId:consumption.id,createdAt,createdBy:"ASTER synthetic test dataset",updatedAt:createdAt
+  }]:[])
+]);
+const prospectRows:ProspectRecord[]=[{
+  id:id("PROSPECT","BUYER-OPPORTUNITY-001"),ownerCompanyId:companyId,
+  businessName:"ASTER Example Industrial OEM Prospect",industry:"Industrial equipment",
+  region:"Bengaluru / Karnataka",stage:"Qualified",evidence:[],
+  notes:"SYNTHETIC LEAD-DISCOVERY RECORD ONLY — no real company research or outreach has occurred.",
+  createdAt,updatedAt:createdAt
+}];
+const resourceUsageRows:ResourceUsageEventRecord[]=[
+  {id:id("RESOURCE-USAGE","TOOL-OP-030"),companyId,factoryId,resourceType:"tooling",resourceId:demoToolId,
+   operationId:operationId("op-030"),eventType:"Production use",runtimeMinutes:45,cycles:250,
+   inspectionResult:"Not assessed",inspectionDueAt:addDays(date,30),occurredAt:createdAt,
+   notes:"SYNTHETIC TOOL-LIFE EVENT — no physical machine/tool use is asserted.",createdAt,updatedAt:createdAt},
+  {id:id("RESOURCE-USAGE","FIXTURE-OP-030"),companyId,factoryId,resourceType:"fixture",resourceId:demoFixtureId,
+   operationId:operationId("op-030"),eventType:"Production use",runtimeMinutes:45,cycles:250,
+   inspectionResult:"Not assessed",inspectionDueAt:addDays(date,30),occurredAt:createdAt,
+   notes:"SYNTHETIC FIXTURE-CYCLE EVENT — not a physical usage record.",createdAt,updatedAt:createdAt}
+];
+const maintenancePlanRows:MachineMaintenancePlanRecord[]=[{
+  id:id("MAINTENANCE-PLAN","VMC-1200-PREVENTIVE"),companyId,factoryId,machineId:demoMachineId,
+  planName:"ASTER demo VMC preventive maintenance",maintenanceType:"Preventive",frequencyValue:1,
+  frequencyUnit:"Months",lastCompletedAt:date,nextDueAt:addDays(date,30),estimatedDurationHours:2,
+  checklist:["Clean enclosure and chip conveyor","Verify lubrication and coolant","Check spindle runout","Verify axis backlash"],
+  assignedTo:"Synthetic maintenance technician",active:true,
+  notes:"SYNTHETIC PREVENTIVE MAINTENANCE PLAN — no physical maintenance is scheduled.",createdAt,updatedAt:createdAt
+}];
+const maintenanceWorkOrderRows:MachineMaintenanceWorkOrderRecord[]=[{
+  id:id("MAINTENANCE-WO","VMC-1200-001"),companyId,factoryId,machineId:demoMachineId,
+  planId:maintenancePlanRows[0].id,workOrderNumber:"ASTER-EXAMPLE-MWO-001",workType:"Preventive",
+  priority:"Normal",status:"Completed",title:"Demo VMC preventive service history",
+  reportedAt:createdAt,scheduledStart:createdAt,scheduledEnd:createdAt,actualStart:createdAt,actualEnd:createdAt,
+  symptom:"Synthetic example only",rootCause:"Not applicable — no physical machine fault reported",
+  actionTaken:"Illustrative inspection checklist completed in the demo dataset",
+  technician:"Synthetic maintenance technician",estimatedCost:0,actualCost:0,
+  notes:"SYNTHETIC WORK ORDER — not a real maintenance activity or expense.",createdAt,updatedAt:createdAt
+}];
+const machineDowntimeRows:MachineDowntimeRecord[]=[{
+  id:id("MACHINE-DOWNTIME","VMC-1200-001"),companyId,factoryId,machineId:demoMachineId,
+  workOrderId:maintenanceWorkOrderRows[0].id,downtimeType:"Planned maintenance",
+  startedAt:createdAt,endedAt:createdAt,reason:"Synthetic preventive maintenance example",
+  productionImpactQty:0,recordedBy:"ASTER synthetic test dataset",
+  notes:"SYNTHETIC DOWNTIME EVENT — not a real production interruption.",createdAt,updatedAt:createdAt
+}];
+const paymentTransactionRows:PaymentTransactionRecord[]=[{
+  id:id("PROCESS-PAYMENT","OP-007"),operationId:operationId("op-007"),poId,poLineId,componentId,
+  vendorId:vendorIdForSource("demo-vendor-laser-a"),
+  amount:(Number((source.operations as any[]).find(row=>row.id==="op-007")?.rate)||78)*(Number(source.component.quantity)||250),
+  paidAt:createdAt,reference:"ASTER-EXAMPLE-PROCESS-PAYMENT-001",
+  notes:"SYNTHETIC PROCESS PAYMENT LEDGER EXAMPLE — not a bank transfer, supplier remittance or real payment.",
+  createdAt,updatedAt:createdAt
+}];
+const supplierInvoiceRows:SupplierInvoiceRecord[]=[{
+  id:id("SUPPLIER-INVOICE","LASER-A-001"),companyId,factoryId,vendorId:vendorIdForSource("demo-vendor-laser-a"),
+  poId,poLineId,invoiceNumber:"ASTER-EXAMPLE-INV-001",invoiceDate:date,dueDate:addDays(date,30),
+  currency:"INR",subtotal:19500,taxAmount:3510,totalAmount:23010,status:"Submitted",
+  notes:"SYNTHETIC SUPPLIER INVOICE FOR AP WORKFLOW TESTING — no legal invoice or liability exists.",
+  createdBy:"ASTER synthetic test dataset",createdAt,updatedAt:createdAt
+}];
+const supplierPaymentRows:SupplierPaymentRecord[]=[{
+  id:id("SUPPLIER-PAYMENT","LASER-A-001"),companyId,factoryId,vendorId:vendorIdForSource("demo-vendor-laser-a"),
+  paymentDate:date,method:"Other",bankReference:"ASTER-EXAMPLE-NO-TRANSFER",
+  amount:2500,currency:"INR",status:"Draft",
+  notes:"SYNTHETIC DRAFT PAYMENT ONLY — not released and no money has moved.",
+  createdBy:"ASTER synthetic test dataset",createdAt,updatedAt:createdAt
+}];
+const supplierFinanceApprovalRows:SupplierFinanceApprovalRecord[]=[{
+  id:id("SUPPLIER-FINANCE-REVIEW","INV-001"),targetType:"invoice",targetId:supplierInvoiceRows[0].id,
+  decision:"Returned",decidedBy:"ASTER Demo Finance Reviewer",decidedByRole:"manager",
+  comments:"SYNTHETIC APPROVAL-WORKFLOW EXAMPLE — returned for sample supporting-document review; not a real finance decision.",
+  decidedAt:createdAt,targetUpdatedAt:createdAt,createdAt,updatedAt:createdAt
+}];
+const supplierPaymentAllocationRows:SupplierPaymentAllocationRecord[]=[{
+  id:id("SUPPLIER-PAYMENT-ALLOCATION","INV-001"),paymentId:supplierPaymentRows[0].id,
+  invoiceId:supplierInvoiceRows[0].id,amount:2500,
+  notes:"SYNTHETIC DRAFT ALLOCATION — not a cleared payment.",createdBy:"ASTER synthetic test dataset",
+  createdAt,updatedAt:createdAt
+}];
+const vendorContact=(sourceVendorId:string)=>contactProfileRows.find(row=>row.linkedId===vendorIdForSource(sourceVendorId))!;
+const followUpAssignmentRows:FollowUpAssignmentRecord[]=[
+  {id:id("FOLLOW-UP","PO-DELIVERY"),moduleId:"purchasing",recordId:poId,recordLabel:po.number,
+   contactId:contactProfileRows[0].id,contactName:contactProfileRows[0].name,contactPhone:"",contactEmail:contactProfileRows[0].email,createdAt,updatedAt:createdAt},
+  {id:id("FOLLOW-UP","RAW-MATERIAL-PICKUP"),moduleId:"transport-master",recordId:legId("demo-leg-weldment-raw"),recordLabel:"E350 raw material pickup",
+   contactId:vendorContact("demo-vendor-rawmill").id,contactName:vendorContact("demo-vendor-rawmill").name,contactPhone:"",contactEmail:vendorContact("demo-vendor-rawmill").email,createdAt,updatedAt:createdAt},
+  {id:id("FOLLOW-UP","QUALITY-RELEASE"),moduleId:"quality",recordId:id("INSPECTION",operationId("op-037")),recordLabel:"Weldment NDT and dimensional release",
+   contactId:vendorContact("demo-vendor-ndt").id,contactName:vendorContact("demo-vendor-ndt").name,contactPhone:"",contactEmail:vendorContact("demo-vendor-ndt").email,createdAt,updatedAt:createdAt},
+  {id:id("FOLLOW-UP","SUPPLIER-INVOICE"),moduleId:"costing",recordId:supplierInvoiceRows[0].id,recordLabel:supplierInvoiceRows[0].invoiceNumber,
+   contactId:vendorContact("demo-vendor-laser-a").id,contactName:vendorContact("demo-vendor-laser-a").name,contactPhone:"",contactEmail:vendorContact("demo-vendor-laser-a").email,createdAt,updatedAt:createdAt}
+];
+
 const inventoryTransactionRows:InventoryTransactionRecord[]=materialRows.map((material,index)=>({
   id:id("OPENING-STOCK",material.id),itemType:"material",itemId:material.id,
   transactionType:"Opening balance",direction:"in",quantity:material.unit==="piece"?50:100,
