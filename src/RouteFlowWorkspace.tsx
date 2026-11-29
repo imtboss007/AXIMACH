@@ -442,29 +442,29 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       }
       if(node.kind==="transport"){
         const anchor=operationFor(node.leg.anchorOperationId||"");
-        const target=operationFor(node.leg.targetOperationId||"");
+        const linkedMaterial=node.leg.materialEntryId?routeMaterials.find(entry=>entry.id===node.leg.materialEntryId):undefined;
+        const hasExplicitTarget=Boolean(node.leg.targetOperationId);
+        const explicitTarget=hasExplicitTarget?operationFor(node.leg.targetOperationId||""):undefined;
+        const deliveryTargets=hasExplicitTarget?(explicitTarget?[explicitTarget]:[]):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
         const from=anchor?operationPoint(anchor):undefined;
-        const to=target?operationPoint(target):undefined;
+        const targetPoints=deliveryTargets.map(operationPoint);
+        const to=targetPoints.length?{
+          x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
+          y:targetPoints.reduce((sum,point)=>sum+point.y,0)/targetPoints.length
+        }:undefined;
         if(from&&to){
-          const peerLegs=routeLegs.filter(other=>other.anchorOperationId===node.leg.anchorOperationId&&other.targetOperationId===node.leg.targetOperationId);
+          const peerLegs=routeLegs.filter(other=>other.anchorOperationId===node.leg.anchorOperationId&&other.targetOperationId===node.leg.targetOperationId&&other.materialEntryId===node.leg.materialEntryId);
           const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===node.leg.id));
           return {
-            x:portrait?from.x+220:Math.max(18,(from.x+to.x)/2-102),
+            x:portrait?from.x+220:Math.max(18,(from.x+to.x)/2-30),
             y:(portrait?(from.y+to.y)/2:(from.y+to.y)/2+150)+(peerIndex-(peerLegs.length-1)/2)*66
           };
         }
         if(from)return {x:Math.max(18,from.x+(portrait?220:38)),y:from.y+(portrait?142:150)};
-        if(to)return {x:Math.max(18,to.x+(portrait?220:-220)),y:portrait?to.y:to.y+150};
-        if(node.leg.materialEntryId){
-          const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===node.leg.materialEntryId));
-          const entry=routeMaterials[materialIndex];
-          const targetOps=entry?targetOperationsForMaterial(entry):mainOperations.slice(0,1);
-          const targetPoints=targetOps.map(operationPoint);
-          const anchorPoint=targetPoints.length?{
-            x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
-            y:targetPoints.reduce((sum,point)=>sum+point.y,0)/targetPoints.length
-          }:{x:portrait?260:360,y:160};
-          return {x:portrait?anchorPoint.x+220:Math.max(18,anchorPoint.x-220),y:portrait?Math.max(18,anchorPoint.y-132+materialIndex*260):anchorPoint.y-190+materialIndex*260};
+        if(to)return {x:Math.max(18,to.x+(portrait?220:-90)),y:portrait?to.y:to.y+150};
+        if(linkedMaterial){
+          const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===linkedMaterial.id));
+          return {x:portrait?220:24,y:(portrait?165:175)+materialIndex*(portrait?260:135)};
         }
         return {x:portrait?18:24,y:(portrait?165:175)+index*(portrait?120:135)};
       }
@@ -606,11 +606,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       // A transport receiving operation is an explicit saved relationship.
       // Never infer it from the next node in the current visual layout.
       const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
-      const target=operationFor(leg.targetOperationId||"")||(!leg.targetOperationId&&linkedMaterial?targetOperationForMaterial(linkedMaterial):undefined);
+      const hasExplicitTarget=Boolean(leg.targetOperationId);
+      const explicitTarget=hasExplicitTarget?operationFor(leg.targetOperationId||""):undefined;
+      const deliveryTargets=hasExplicitTarget?(explicitTarget?[explicitTarget]:[]):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
       const source=anchor?anchor.id:leg.materialEntryId?"material-"+leg.materialEntryId:"";
       if(source)addEdge(source,transportId,"transport","transport-from:"+leg.id,"TRANSPORT");
-      const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
-      const deliveryTargets=target?[target]:linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
       deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id,(leg.vehicleType||"TRANSPORT").toUpperCase()));
     });
     return {nodes,edges};
