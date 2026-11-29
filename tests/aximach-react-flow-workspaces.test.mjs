@@ -29,7 +29,7 @@ test("Process Map graph is scoped to the selected PO line and preserves branch, 
     "Saved route relationships must be restricted to the selected PO line and component.");
   assert.ok(map.includes("exportBranches.map"), "Each active route branch must receive its own graph lane.");
   assert.ok(map.includes('kind:"BRANCH ORIGIN REFERENCE · "'), "Out-of-scope branch parents must remain visible as reference nodes.");
-  assert.ok(map.includes('kind:"MATERIAL PROCUREMENT"'), "Material allocations must appear as independent graph nodes.");
+  assert.ok(map.includes('kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT"'), "Whole-component and part-specific material allocations must appear as independent graph nodes.");
   assert.ok(map.includes('kind:"MATERIAL → PROCESS LINK"'), "BOM-to-process links must appear as independent graph nodes.");
   assert.ok(map.includes('kind:"TRANSPORT LEG"'), "Transport legs must appear as independent graph nodes.");
   assert.ok(map.includes('addEdge(sourceId,"operation:"+origin.branchRoot.id,relation,"branch-origin:"+origin.parent.id+":"+origin.branchRoot.id'), "Alternate/rework branch origin edges must be retained.");

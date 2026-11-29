@@ -53,9 +53,9 @@ test("ASTER example is visible in regular company, PO and component selectors wi
 
 test("live-import dataset preserves the one-company / one-PO / one-component scope and all required detail", () => {
   assert.equal(fixture.company.name, "ASTER Precision Works");
-  assert.equal(fixture.operations.length, 28);
+  assert.equal(fixture.operations.length, 37);
   assert.equal(new Set(fixture.operations.map(row => row.category)).size, 18);
-  assert.equal(fixture.transportLegs.length, 10);
+  assert.equal(fixture.transportLegs.length, 15);
   assert.equal(fixture.expected.companyCount, 1);
   assert.equal(fixture.expected.purchaseOrderCount, 1);
   assert.equal(fixture.expected.componentCount, 1);
@@ -68,39 +68,25 @@ test("live-import dataset preserves the one-company / one-PO / one-component sco
   assert.ok(importer.includes('type: "merge"'));
 });
 
-test("all 28 operation nodes form one connected route after split, branch, parallel and assembly-merge links", () => {
+test("all 37 process operations remain reachable through the full material, transport, branch and merge graph", () => {
   const operations = fixture.operations;
-  const ids = new Set(operations.map(row => row.id));
-  const edges = [];
-  const branches = new Map();
-  for (const operation of operations) {
-    const key = operation.branch || "Main route";
-    if (!branches.has(key)) branches.set(key, []);
-    branches.get(key).push(operation);
-  }
-  for (const rows of branches.values()) {
-    rows.sort((a,b) => a.sequence - b.sequence);
-    for (let i=0;i<rows.length-1;i++) edges.push([rows[i].id, rows[i+1].id]);
-  }
+  const nodeIds = new Set(fixture.nodes.map(row => row.id));
+  const adjacency = new Map(fixture.nodes.map(row => [row.id, []]));
   for (const edge of fixture.edges) {
-    if (routeTypes.includes(edge.type) && ids.has(edge.source) && ids.has(edge.target)) edges.push([edge.source, edge.target]);
+    assert.ok(nodeIds.has(edge.source) && nodeIds.has(edge.target), "every graph edge must resolve through its actual source and target nodes");
+    adjacency.get(edge.source).push(edge.target);
+    adjacency.get(edge.target).push(edge.source);
   }
-  edges.push(
-    ["op-001","op-002"],["op-001","op-007"],["op-001","op-011"],["op-001","op-014"],
-    ["op-002","op-007"],["op-011","op-014"],
-    ["op-006","op-020"],["op-010","op-020"],["op-013","op-020"],["op-019","op-020"]
-  );
-  const adjacency = new Map(operations.map(row => [row.id, []]));
-  for (const [from,to] of edges) { adjacency.get(from).push(to); adjacency.get(to).push(from); }
   const visited = new Set();
   const pending = [operations[0].id];
   while (pending.length) {
     const current = pending.pop();
     if (visited.has(current)) continue;
     visited.add(current);
-    pending.push(...adjacency.get(current));
+    pending.push(...(adjacency.get(current) || []));
   }
-  assert.equal(visited.size, 28, "all process operations must be reachable in one connected route graph");
+  const reachableOperations = operations.filter(row => visited.has(row.id));
+  assert.equal(reachableOperations.length, 37, "all process operations must be reachable through actual BOM, transport and merge nodes");
 });
 
 test("the shared ASTER example includes removable machine, tooling, fixture, stock, quotation and contact records", () => {

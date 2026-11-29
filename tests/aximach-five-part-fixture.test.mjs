@@ -2273,7 +2273,8 @@ test("Multiple transport legs remain separate and visible for each source and ta
   assert.ok(flow.includes('id:"transport-"+leg.id,leg'));
   assert.ok(flow.includes("operation.id===leg.anchorOperationId||operation.id===leg.targetOperationId"));
   assert.ok(scene.includes("transportLegs.map((leg,index)"));
-  assert.ok(scene.includes("other.targetOperationId===leg.targetOperationId"));
+  assert.ok(scene.includes('const endpointKey=(row:TransportLegNode,kind:"source"|"target")=>kind==="source"'));
+  assert.ok(scene.includes('row.targetOperationIds?.length?row.targetOperationIds:[row.targetOperationId||""]'));
   assert.ok(scene.includes("other.placement===leg.placement"));
   assert.ok(universe.includes("routeLegs.map(leg=>"));
 });

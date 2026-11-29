@@ -70,6 +70,7 @@ export default function TransportRoutingDemo({onClose}:Props) {
    <h3>{demoFixture.company.name} · {demoFixture.component.partNumber} · {demoFixture.component.name}</h3>
    <p>{demoFixture.purchaseOrder.number} · {demoFixture.component.material} · {demoFixture.component.quantity} pieces · {operations.length} priced operations · {demoFixture.expected.processCategoryCount} process categories</p>
   </div><div className="transport-demo-heading-actions"><span className="module-number">SINGLE SOURCE DEMO</span>{onClose&&<button type="button" className="icon-control" onClick={onClose} aria-label="Close transport demo"><X size={14}/></button>}</div></div>
+  <p className="transport-demo-safety-note">Isolated read-only simulation: no company, PO, component, vendor, material, BOM, operation, route, transport leg or inventory record is written to AXIMACH.</p>
   <div className="transport-demo-toolbar">
    <button type="button" className="button-primary compact-button" onClick={()=>setSimulationIndex(index=>Math.min(index+1,activeOperations.length-1))} disabled={simulationIndex>=activeOperations.length-1}><Activity size={13}/> Next process step</button>
    <button type="button" className="button-quiet compact-button" onClick={()=>setSimulationIndex(-1)}><RotateCcw size={13}/> Reset simulation</button>

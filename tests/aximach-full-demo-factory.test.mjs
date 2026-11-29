@@ -125,10 +125,10 @@ test("manufacturing logo picker contains genuinely distinct SVG glyphs rather th
 
 test("ASTER fixture count and permanent relationships match the requested manufacturing example", () => {
   const fixture = JSON.parse(read("../src/single-component-route-demo.json"));
-  assert.equal(fixture.operations.length, 28);
+  assert.equal(fixture.operations.length, 37);
   assert.equal(new Set(fixture.operations.map(item => item.category)).size, 18);
   assert.equal(fixture.materials.length, 6);
-  assert.equal(fixture.transportLegs.length, 10);
+  assert.equal(fixture.transportLegs.length, 15);
   for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","material","transport"]) {
     assert.ok(fixture.edges.some(edge => edge.type === type), "Missing route edge type: " + type);
   }

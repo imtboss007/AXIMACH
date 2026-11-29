@@ -160,7 +160,7 @@ test("every transport category keeps a unique stable colour in Process Map, Rout
 
 test("Manufacturing Universe does not render a material-entry transport leg twice", () => {
   const universe = readFileSync(new URL("../src/ProcessUniverse3D.tsx", import.meta.url), "utf8");
-  assert.ok(universe.includes("!leg.materialEntryId&&leg.anchorOperationId"));
+  assert.ok(universe.includes("!leg.materialEntryId&&(leg.sourceOperationIds?.[0]||leg.anchorOperationId)===operationId"));
   assert.ok(universe.includes("onSelectMaterialTransport"));
   assert.ok(universe.includes("onSelectTransportLeg"));
 });
@@ -182,7 +182,8 @@ test("explicit transport destinations are shown in 2D route views and honoured a
   assert.ok(routeFlow.includes("route-flow-transport-target"));
   assert.ok(processMap.includes('leg.targetOperationId&&<small className="process-route-flow-transport-target"'));
   assert.ok(scene.includes("const branchRows=lineRows.filter"));
-  assert.ok(scene.includes('const toOperation=target||(leg.placement==="start"'));
+  assert.ok(scene.includes("const savedTargetIds=[...new Set(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]))]"));
+  assert.ok(scene.includes("const targetOperations=savedTargetIds.length"));
 });
 
 test("Route Flow transport markers are compact vehicle-only icons; details stay in the popup", () => {
