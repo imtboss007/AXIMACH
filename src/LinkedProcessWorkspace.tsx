@@ -777,7 +777,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
        const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
          bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&
-         (!entry.partId?!bom.partId:!bom.partId||bom.partId===entry.partId)
+         (!entry.partId||!bom.partId||bom.partId===entry.partId)
        ).map(bom=>bom.id));
        const linkedPartOperations=componentMaterialProcessLinks.filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId));
        const materialLineId=entry.poLineId||selectedLine?.id||"";
@@ -826,7 +826,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         const materialEntry=processMapMaterialEntries.find(entry=>
           (bom?.sourceMaterialCostEntryId&&entry.id===bom.sourceMaterialCostEntryId)
           ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
-            (!bom?.partId?!entry.partId:!entry.partId||entry.partId===bom.partId))
+            (!entry.partId||!bom?.partId||entry.partId===bom.partId))
         );
         const procurementNode=materialEntry?materialNodeIds.get(materialEntry.id):undefined;
         if(procurementNode)addEdge(procurementNode,id,"main","material-to-bom-link:"+link.id,"BOM MATERIAL");
