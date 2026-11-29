@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const baseUrl = "http://127.0.0.1:4173";
@@ -167,6 +167,13 @@ try {
   });
 
   await page.goto(baseUrl, { waitUntil: "networkidle" });
+  const axePath = resolve("node_modules/axe-core/axe.min.js");
+  const axeAvailable = existsSync(axePath);
+  if (process.env.CI && !axeAvailable) {
+    throw new Error("CI accessibility gate is missing axe-core; install the audit engine before browser acceptance.");
+  }
+  if (axeAvailable) await page.addScriptTag({ path: axePath });
+  const accessibilityAuditIssues = [];
   try {
     await page.locator("nav.command-rail").waitFor({state:"visible",timeout:10000});
   } catch(error) {
@@ -235,6 +242,30 @@ try {
     ["Integrations & API", "integrations"]
   ];
 
+  const expectedModuleHeadings = {
+    companies: "Company Directory",
+    customers: "Customer Directory",
+    components: "Component Master",
+    purchasing: "Purchase Orders",
+    vendors: "Vendor Directory",
+    "transport-master": "Transport Directory",
+    contact360: "Contact 360",
+    "process-master": "Process Directory",
+    "planned-cost": "Component Planned Cost",
+    "vendor-capability": "Vendor Network",
+    inventory: "Material Directory",
+    production: "Production Plan",
+    "route-flow": "Route Flow & Relationships",
+    "manufacturing-universe": "Manufacturing Universe",
+    dispatch: "Transport & Dispatch",
+    quality: "Quality Inspection",
+    costing: "Costing & Payment",
+    communications: "Follow-up centre",
+    reports: "Reports & Analytics",
+    "ai-insights": "AI Insights",
+    export: "Data Exchange Centre",
+    integrations: "Integrations & API"
+  };
   for (const [title, id] of modules) {
     const button = page.locator('nav[aria-label="AXIMACH navigation"] button[title="' + title + '"]');
     await button.click();
@@ -244,6 +275,46 @@ try {
     }, title, { timeout: 10000 });
     await page.locator("main.page-content").waitFor();
     await page.waitForFunction(() => !document.querySelector(".workspace-loading-state"), null, { timeout: 15000 });
+    const headingNode = page.locator("main.page-content h1").first();
+    await headingNode.waitFor({ state: "visible", timeout: 10000 });
+    const actualHeading = (await headingNode.innerText()).replace(/\\s+/g, " ").trim();
+    const expectedHeading = expectedModuleHeadings[id];
+    if (!expectedHeading || !actualHeading.toLowerCase().includes(expectedHeading.toLowerCase())) {
+      throw new Error("Wrong or missing main heading for " + id + ": expected " + expectedHeading + ", received " + actualHeading);
+    }
+    if (id === "companies") {
+      const headingContrast = await headingNode.evaluate(element => {
+        const parse = value => (value.match(/\\d+(?:\\.\\d+)?/g) || []).slice(0,3).map(Number);
+        const luminance = rgb => {
+          const channels = rgb.map(value => { const n=value/255; return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4); });
+          return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+        };
+        const foreground=parse(getComputedStyle(element).color);
+        const background=parse(getComputedStyle(element.closest(".master-data-page")).backgroundColor);
+        if(foreground.length!==3||background.length!==3)return 0;
+        const a=luminance(foreground),b=luminance(background);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });
+      if (headingContrast < 4.5) throw new Error("Company Directory heading contrast is below WCAG AA: "+headingContrast.toFixed(2));
+    }
+    if (axeAvailable) {
+      const moduleAudit = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }
+        });
+        return result.violations.map(violation => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.slice(0,3).map(node => ({
+            target: node.target,
+            summary: (node.failureSummary || "").slice(0,220)
+          }))
+        }));
+      });
+      const blockingAudit = moduleAudit.filter(item => item.impact === "critical" || item.impact === "serious");
+      if (blockingAudit.length) accessibilityAuditIssues.push({ module: id, violations: blockingAudit });
+    }
     const bodyText = await page.locator("main.page-content").innerText();
     if (!bodyText.trim()) throw new Error("Module rendered empty content: " + id);
     if (await page.locator("[data-aximach-startup-error='true']").count()) {
@@ -282,6 +353,19 @@ try {
   await factoryForm.getByLabel("Parent company *").waitFor();
   await factoryForm.getByRole("button", { name: "Cancel" }).click();
   console.log("PASS Factory tab opens only the factory form with a parent-company selector");
+  for (const [tabLabel, headingLabel] of [
+    ["Machines", "Machine & Equipment Register"],
+    ["Tooling", "Tooling Register"],
+    ["Fixtures", "Fixtures & Workholding Register"]
+  ]) {
+    const registerTab = page.locator(".costing-tabs button").filter({ hasText: new RegExp(tabLabel) });
+    await registerTab.click();
+    await page.getByRole("heading", { name: new RegExp(headingLabel) }).waitFor({ timeout: 10000 });
+    if (!(await registerTab.getAttribute("class") || "").includes("costing-tab-active")) {
+      throw new Error("Company Directory did not activate the " + tabLabel + " sub-register.");
+    }
+    console.log("PASS Company Directory sub-register:", tabLabel);
+  }
 
   const companyTab = page.locator(".costing-tabs button").filter({ hasText: "Companies" });
   await companyTab.click();
@@ -1439,6 +1523,10 @@ try {
     throw new Error("Pre-existing non-demo records did not remain unchanged after reloading the archived demo state.");
   }
   console.log("PASS ASTER demo lifecycle: load, explicit archive, namespaced-row verification, non-demo record retention and reload persistence");
+  if (accessibilityAuditIssues.length) {
+    throw new Error("WCAG 2.1 serious/critical accessibility violations across module screens: " + JSON.stringify(accessibilityAuditIssues).slice(0,18000));
+  }
+  if (axeAvailable) console.log("PASS axe-core WCAG 2.1 A/AA audit across all 22 module workspaces");
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   console.log("PASS responsive mobile navigation and Purchase Orders workspace");
   console.log("PASS browser smoke: 22 module routes, Company/Factory tabs, module explorer, global search, desktop and mobile navigation, no renderer page errors");

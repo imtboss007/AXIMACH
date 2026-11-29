@@ -247,3 +247,31 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){
   .theme-studio-trigger,.ax-theme-preset,.ax-theme-mode{transition:none!important}
 }
+
+/* Fixed dark engineering registers retain readable light text in every Theme Studio mode. */
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row h1 span{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row p{
+  color:#b7cbe0!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row .eyebrow{
+  color:#69d2e9!important;
+  opacity:1!important;
+}

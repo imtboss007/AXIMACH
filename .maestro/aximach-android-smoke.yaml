@@ -28,7 +28,7 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Company Directory"
 - assertVisible:
-    text: "Company Directory"
+    text: ".*Company Directory.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -37,28 +37,33 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn:
-    text: "Factories"
+    text: ".*Factories.*"
 - assertVisible:
-    text: "Company Directory"
+    text: ".*Company Directory.*"
 - tapOn:
-    text: "Machines"
+    text: ".*Machines.*"
 - assertVisible:
-    text: "Machine & Equipment Register"
+    text: ".*Machine & Equipment Register.*"
 - tapOn:
-    text: "Tooling"
+    text: ".*Tooling.*"
 - assertVisible:
-    text: "Tooling Register"
+    text: ".*Tooling Register.*"
 - tapOn:
-    text: "Fixtures"
+    text: ".*Fixtures.*"
 - assertVisible:
-    text: "Fixtures & Workholding Register"
+    text: ".*Fixtures & Workholding Register.*"
 - tapOn:
-    text: "Companies"
+    text: ".*Companies.*"
 - assertVisible:
-    text: "Company Directory"
+    text: ".*Company Directory.*"
 
 # Every main module gets its own page-heading and shared-record assertions.
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Customer Directory"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Customer Directory"
 - assertVisible:
     text: ".*Customer Directory.*"
@@ -70,6 +75,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Component Directory"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Component Directory"
 - assertVisible:
     text: ".*Component Master.*"
@@ -81,6 +91,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Purchase Orders"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Purchase Orders"
 - assertVisible:
     text: ".*Purchase Orders.*"
@@ -92,6 +107,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Vendor Directory"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Vendor Directory"
 - assertVisible:
     text: ".*Vendor Directory.*"
@@ -103,6 +123,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Transport Directory"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Transport Directory"
 - assertVisible:
     text: ".*Transport Directory.*"
@@ -114,6 +139,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Contact 360"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Contact 360"
 - assertVisible:
     text: ".*Contact 360.*"
@@ -125,6 +155,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Process Directory"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Process Directory"
 - assertVisible:
     text: ".*Process Directory.*"
@@ -136,6 +171,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Component Planned Cost"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Component Planned Cost"
 - assertVisible:
     text: ".*Component Planned Cost.*"
@@ -147,6 +187,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Vendor Network"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Vendor Network"
 - assertVisible:
     text: ".*Vendor Network.*"
@@ -158,6 +203,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Material Directory"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Material Directory"
 - assertVisible:
     text: ".*Material Directory.*"
@@ -169,6 +219,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Production Plan & Process Plan"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Production Plan & Process Plan"
 - assertVisible:
     text: ".*Production Plan.*"
@@ -182,6 +237,11 @@ appId: com.aximach.manufacturingos
 # Route Flow: verify PO-line scope, stage/transport counts, graph toggle,
 # all 11 relationship catalogue availability, and the structured transport editor.
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Route Flow & Relationships"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Route Flow & Relationships"
 - assertVisible:
     text: ".*Route Flow & Relationships.*"
@@ -303,6 +363,11 @@ appId: com.aximach.manufacturingos
 
 # Remaining manufacturing, dispatch, quality, finance and insight modules.
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Manufacturing Universe"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Manufacturing Universe"
 - assertVisible:
     text: ".*Manufacturing Universe.*"
@@ -314,6 +379,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Transport & Dispatch"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Transport & Dispatch"
 - assertVisible:
     text: ".*Transport & Dispatch.*"
@@ -325,6 +395,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Quality Inspection"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Quality Inspection"
 - assertVisible:
     text: ".*Quality Inspection.*"
@@ -336,6 +411,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Costing & Payment"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Costing & Payment"
 - assertVisible:
     text: ".*Costing & Payment.*"
@@ -347,6 +427,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Follow-up Centre"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Follow-up Centre"
 - assertVisible:
     text: ".*Follow-up centre.*"
@@ -358,6 +443,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Reports & Analytics"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Reports & Analytics"
 - assertVisible:
     text: ".*Reports & Analytics.*"
@@ -369,6 +459,11 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "AI Insights"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "AI Insights"
 - assertVisible:
     text: ".*AI Insights.*"
@@ -381,9 +476,14 @@ appId: com.aximach.manufacturingos
 
 # Data Exchange Centre is also the launcher for the Process Map workspace.
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Data Exchange Centre"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Data Exchange Centre"
 - assertVisible:
-    text: "Data Exchange Centre"
+    text: ".*Data Exchange Centre.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -393,13 +493,13 @@ appId: com.aximach.manufacturingos
 
 - scrollUntilVisible:
     element:
-      text: "Process Map"
+      text: ".*Process Map.*"
     direction: DOWN
     timeout: 20000
 - tapOn:
-    text: "Process Map"
+    text: ".*Process Map.*"
 - assertVisible:
-    text: "Process Map"
+    text: ".*Process Map.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -408,9 +508,14 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Integrations & API"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Integrations & API"
 - assertVisible:
-    text: "Integrations & API"
+    text: ".*Integrations & API.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
