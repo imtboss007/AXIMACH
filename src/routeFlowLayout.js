@@ -41,7 +41,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
       const angle = layout === "radial"
         ? -Math.PI * .82 + (slot / Math.max(1, ringCount - 1)) * Math.PI * 1.64
         : -Math.PI / 2 + (slot / Math.max(1, ringCount)) * Math.PI * 2;
-      const lane = branchIndex.get(row.branch || "Main route") || 0;
+      const lane = branchIndex.get(routeKey(row)) || 0;
       const laneRadius = baseRadius + ring * (compact ? 112 : 142) + lane * (compact ? 76 : 94);
       positions[row.id] = {
         x: (compact ? 540 : 720) + Math.cos(angle) * laneRadius,
