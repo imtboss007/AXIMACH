@@ -721,16 +721,21 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const materialNodeIds=new Map<string,string>();
     processMapMaterialEntries.forEach((entry,index)=>{
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
-      const anchor=entry.anchorOperationId?operationPositions.get(entry.anchorOperationId):undefined;
-      const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
-      const routeStart=!entry.anchorOperationId&&firstMain?operationPositions.get(firstMain.id):undefined;
-      const base=anchor||routeStart;
+      const matchingBomIds=entry.partId?new Set((data.bomLines||[]).filter(bom=>bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&bom.partId===entry.partId).map(bom=>bom.id)):new Set<string>();
+       const linkedPartOperation=componentMaterialProcessLinks.find(link=>matchingBomIds.has(link.bomLineId));
+       const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
+       // Part materials enter the operation that consumes their part-scoped BOM row.
+       const targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId||firstMain?.id||"";
+       const anchor=targetOperationId?operationPositions.get(targetOperationId):undefined;
+       const routeStart=!targetOperationId&&firstMain?operationPositions.get(firstMain.id):undefined;
+       const base=anchor||routeStart;
       const hasInbound=Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0);
       const materialX=base?Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42)):24;
-      const materialY=base?base.y-285+index*112:110+index*112;
+      const materialY=base?base.y+(compactViewport?index*124:-285+index*112):110+index*112;
       const supplier=vendors.find(v=>v.id===entry.vendorId)?.company||"Supplier not assigned";
-      nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||entry.partName||"Component-level",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
-      const target=entry.anchorOperationId?"operation:"+entry.anchorOperationId:firstMain?"operation:"+firstMain.id:"";
+       const partRecord=entry.partId?componentParts.find(part=>part.id===entry.partId):undefined;
+       nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
+       const target=targetOperationId?"operation:"+targetOperationId:"";
       if(hasInbound){
         const transportId="material-transport:"+entry.id;
         const vehicle=entry.transportVehicleType||"truck";
@@ -758,8 +763,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const to=leg.targetOperationId?operationPositions.get(leg.targetOperationId):undefined;
       const materialId=leg.materialEntryId?materialNodeIds.get(leg.materialEntryId):undefined;
       const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
-      const x=from&&to?Math.max(18,(from.x+to.x)/2-nodeWidth/2):from?from.x+52:to?Math.max(18,to.x-nodeWidth-25):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24;
-      const y=from&&to?Math.max(from.y,to.y)+290:from?from.y+290:to?to.y+290:firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
+      const x=from&&to?(compactViewport?from.x+nodeWidth+24:Math.max(18,(from.x+to.x)/2-nodeWidth/2)):from?(compactViewport?from.x+nodeWidth+24:from.x+52):to?(compactViewport?Math.max(18,to.x-nodeWidth-24):Math.max(18,to.x-nodeWidth-25)):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24;
+       const y=from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
       const vehicle=leg.vehicleType||"truck";
       nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
       if(materialId)addEdge(materialId,id,"transport","transport-from-material:"+leg.id,"CARRY");
@@ -768,7 +773,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       else if(!materialId&&firstMain&&leg.placement==="start")addEdge(id,"operation:"+firstMain.id,"transport","transport-to-route:"+leg.id,"ROUTE START");
     });
     return {nodes,edges};
-  },[exportBranches,exportOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout]);
+  },[exportBranches,exportOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
