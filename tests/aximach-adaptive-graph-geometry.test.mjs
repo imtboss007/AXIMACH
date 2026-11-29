@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
+import { buildRouteFlowOperationPositions } from "../src/routeFlowLayout.js";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "../src/routeRelationshipValidation.mjs";
 
 const types = ["main", "alternate", "rework", "dependency", "parallel", "merge", "split", "follow-on", "feedback", "conditional", "successor", "transport"];
@@ -65,9 +66,9 @@ test("Route Flow, Process Map and Manufacturing Universe share the adaptive edge
   for (const [name, source] of [["Route Flow", route], ["Process Map", process], ["Manufacturing Universe", universe]]) {
     assert.ok(source.includes("routeRelationshipEdgeGeometry"), name + " must consume the shared edge geometry");
   }
-  assert.ok(process.includes("buildRouteFlowOperationPositions(exportOperations,routeLayout,compactViewport)"),
+  assert.ok(process.includes('buildRouteFlowOperationPositions(exportOperations,compactViewport?"vertical":routeLayout,compactViewport)'),
     "Process Map must apply the selected layout to the actual graph nodes");
-  assert.ok(process.includes("branchAccent,routeLayout]"),
+  assert.ok(process.includes("branchAccent,routeLayout,componentParts,data.bomLines]"),
     "The Process Map graph memo must rebuild when the selected layout changes");
   assert.ok(!route.includes("const graphEdgeType=routeLayout==="),
     "Route Flow must not force one edge shape across the whole graph");
@@ -78,6 +79,36 @@ test("Route Flow, Process Map and Manufacturing Universe share the adaptive edge
     "Custom edge renderer must use supported React Flow path utilities.");
 });
 
+test("part-specific PO lines with the same branch name occupy separate graph lanes",()=>{
+ const positions=buildRouteFlowOperationPositions([
+  {id:"part-a-op-1",poLineId:"line-a",componentId:"component-1",branch:"Main route",sequence:1},
+  {id:"part-b-op-1",poLineId:"line-b",componentId:"component-1",branch:"Main route",sequence:1}
+ ],"vertical",true);
+ assert.deepEqual(positions["part-a-op-1"],{x:62,y:116});
+ assert.deepEqual(positions["part-b-op-1"],{x:310,y:116});
+});
+test("part routes keep their own branch sequence rather than stacking shared Main route names",()=>{
+ const positions=buildRouteFlowOperationPositions([
+  {id:"a-main-1",poLineId:"line-a",branch:"Main route",sequence:1},
+  {id:"a-main-2",poLineId:"line-a",branch:"Main route",sequence:2},
+  {id:"b-main-1",poLineId:"line-b",branch:"Main route",sequence:1},
+  {id:"b-main-2",poLineId:"line-b",branch:"Main route",sequence:2}
+ ],"vertical",true);
+ assert.equal(positions["a-main-2"].y-positions["a-main-1"].y,204);
+ assert.equal(positions["b-main-2"].y-positions["b-main-1"].y,204);
+ assert.notEqual(positions["a-main-1"].x,positions["b-main-1"].x);
+});
+test("graph edge renderer draws an explicit visible arrowhead and mobile views avoid fit-all zoom",()=>{
+ const route=read("../src/RouteFlowWorkspace.tsx");
+ const process=read("../src/LinkedProcessWorkspace.tsx");
+ const edge=read("../src/ManufacturingRelationshipEdge.tsx");
+ const scene=read("../src/ProcessScene3D.tsx");
+ assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"custom graph edges must render explicit directional arrowheads");
+ assert.ok(route.includes("fitView={!compactGraphViewport}"),"Route Flow must not auto-shrink the complete graph on phones");
+ assert.ok(process.includes("fitView={!compactViewport}"),"Process Map must not auto-shrink the complete graph on phones");
+ assert.ok(process.includes('targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId'),"part material allocations must be routed to the consuming BOM operation");
+ assert.ok(scene.includes("frameBatches")&&scene.includes("lastRender<32"),"3D renderer must batch GPU work and cap frame rendering");
+});
 test("conditional route criteria are required before saving a conditional relationship",()=>{
  assert.equal(routeRelationshipRequiresCriteria("conditional","Active"),true);
  assert.deepEqual(validateRouteRelationshipCriteria({relationshipType:"conditional",status:"Active",condition:""}),{ok:false,reason:"condition-required"});
