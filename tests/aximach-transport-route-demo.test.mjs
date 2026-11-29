@@ -320,3 +320,19 @@ test("one shared vehicle marker exposes every pickup/drop endpoint across Route 
   assert.ok(scene.includes("ax-transport-endpoint-count"), "The 3D vehicle icon must expose multi-endpoint count without becoming a card.");
   for(const endpoint of [...leg.sourceOperationIds,...leg.targetOperationIds])assert.ok(fixture.operations.some(operation=>operation.id===endpoint),"Every transport endpoint must resolve: "+endpoint);
 });
+
+
+test("raw E350 mill carrier persists both weldment material pickups into the two cutting-vendor drops",()=>{
+  const leg=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-raw");
+  assert.deepEqual(leg.sourceMaterialEntryIds,["demo-bom-weldment-ribs","demo-bom-weldment-webs"]);
+  assert.deepEqual(leg.targetOperationIds,["op-029","op-031"]);
+  for(const materialEntryId of leg.sourceMaterialEntryIds)assert.ok(fixture.bomLines.some(row=>row.id===materialEntryId));
+  for(const operationId of leg.targetOperationIds)assert.ok(fixture.operations.some(row=>row.id===operationId));
+  const importer=readFileSync(new URL("../src/asterPrecisionExample.ts",import.meta.url),"utf8");
+  const transportMapper=importer.slice(importer.indexOf("const transportLegRows"),importer.indexOf("const relationshipTypes"));
+  assert.ok(transportMapper.includes("Array.isArray(row.sourceMaterialEntryIds) ? row.sourceMaterialEntryIds : []"));
+  assert.ok(!transportMapper.includes("demo-leg-weldment-raw"),"The importer must not invent raw mill material pickups with a hidden per-leg special case.");
+  const visuals=readFileSync(new URL("../src/TransportVehicle.tsx",import.meta.url),"utf8");
+  assert.ok(visuals.includes("leg.sourceMaterialEntryIds?.length"));
+  assert.ok(visuals.includes("ax-transport-endpoint-count"));
+});
