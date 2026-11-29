@@ -446,12 +446,15 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         };
       }
       if(node.kind==="transport"){
-        const anchor=operationFor(node.leg.anchorOperationId||"");
         const linkedMaterial=node.leg.materialEntryId?routeMaterials.find(entry=>entry.id===node.leg.materialEntryId):undefined;
-        const hasExplicitTarget=Boolean(node.leg.targetOperationId);
-        const explicitTarget=hasExplicitTarget?operationFor(node.leg.targetOperationId||""):undefined;
-        const deliveryTargets=hasExplicitTarget?(explicitTarget?[explicitTarget]:[]):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
-        const from=anchor?operationPoint(anchor):undefined;
+        const sourceIds=node.leg.sourceOperationIds?.length?node.leg.sourceOperationIds:(node.leg.anchorOperationId?[node.leg.anchorOperationId]:[]);
+        const sourcePoints=sourceIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation)).map(operationPoint);
+        const from=sourcePoints.length?{
+          x:sourcePoints.reduce((sum,point)=>sum+point.x,0)/sourcePoints.length,
+          y:sourcePoints.reduce((sum,point)=>sum+point.y,0)/sourcePoints.length
+        }:undefined;
+        const targetIds=node.leg.targetOperationIds?.length?node.leg.targetOperationIds:(node.leg.targetOperationId?[node.leg.targetOperationId]:[]);
+        const deliveryTargets=targetIds.length?targetIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
         const targetPoints=deliveryTargets.map(operationPoint);
         const to=targetPoints.length?{
           x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
@@ -504,7 +507,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         onAction=element=>{setInspectedMaterialTransportId(node.entry.id);setInspectedTransportId("");setTransportPopupPoint(transportPopupAnchor(element));};
       }else if(node.kind==="transport"){
         title=node.leg.fromLocation+" → "+node.leg.toLocation;
-        detail=node.leg.vehicleType+" · "+node.leg.tripCount+" trip(s) · "+money(node.leg.fixedAmount*node.leg.tripCount);
+        detail=node.leg.vehicleType+" · "+node.leg.tripCount+" trip(s) · "+money(node.leg.fixedAmount*node.leg.tripCount)+((node.leg.waypoints||[]).length?" · "+node.leg.waypoints!.length+" intermediate stop(s)":"");
         kind="TRANSPORT LEG";actionLabel="Open transport details";
         onAction=element=>{setInspectedTransportId(node.leg.id);setInspectedMaterialTransportId("");setTransportPopupPoint(transportPopupAnchor(element));};
       }else{
@@ -611,11 +614,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       // A transport receiving operation is an explicit saved relationship.
       // Never infer it from the next node in the current visual layout.
       const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
-      const hasExplicitTarget=Boolean(leg.targetOperationId);
-      const explicitTarget=hasExplicitTarget?operationFor(leg.targetOperationId||""):undefined;
-      const deliveryTargets=hasExplicitTarget?(explicitTarget?[explicitTarget]:[]):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
-      const source=anchor?anchor.id:leg.materialEntryId?"material-"+leg.materialEntryId:"";
-      if(source)addEdge(source,transportId,"transport","transport-from:"+leg.id,"TRANSPORT");
+      const savedSourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:leg.anchorOperationId?[leg.anchorOperationId]:[];
+      const sourceOperations=savedSourceIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation));
+      const savedTargetIds=leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[];
+      const hasExplicitTarget=savedTargetIds.length>0||Boolean(leg.targetOperationId);
+      const deliveryTargets=hasExplicitTarget?savedTargetIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
+      if(sourceOperations.length)sourceOperations.forEach(operation=>addEdge(operation.id,transportId,"transport","transport-from:"+leg.id+":"+operation.id,"PICKUP"));
+      else if(leg.materialEntryId)addEdge("material-"+leg.materialEntryId,transportId,"transport","transport-from:"+leg.id,"MATERIAL CARRY");
       deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id,(leg.vehicleType||"TRANSPORT").toUpperCase()));
     });
     return {nodes,edges};
