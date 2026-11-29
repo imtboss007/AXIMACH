@@ -380,17 +380,23 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       .map(operation=>({...operation,partId:operationPartId(operation.id)}));
     const mainOperations=lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence);
     const mainOperationsForPart=(partId?:string)=>lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route"&&(operation.partId===partId||operation.partId==="__component__"||operation.partId==="__shared__")).sort((a,b)=>a.sequence-b.sequence);
-    const targetOperationForMaterial=(entry:any)=>{
-      const linked=routeMaterialProcessLinks.find(link=>{
-        if(link.materialId!==entry.materialId)return false;
-        const bom=data.bomLines.find(row=>row.id===link.bomLineId);
-        return (bom?.partId||"")===(entry.partId||"");
-      });
-      return lineOperations.find(operation=>operation.id===entry.anchorOperationId)
-        ||lineOperations.find(operation=>operation.id===linked?.operationId)
-        ||mainOperationsForPart(entry.partId)[0]
-        ||mainOperations[0];
+    const targetOperationsForMaterial=(entry:any)=>{
+      const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
+        bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&
+        (!entry.partId||!bom.partId||bom.partId===entry.partId)
+      ).map(bom=>bom.id));
+      const linkedOperations=routeMaterialProcessLinks
+        .filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId))
+        .map(link=>lineOperations.find(operation=>operation.id===link.operationId))
+        .filter((operation):operation is OperationRecord=>Boolean(operation));
+      const anchored=lineOperations.find(operation=>operation.id===entry.anchorOperationId);
+      const explicit=[...(anchored?[anchored]:[]),...linkedOperations];
+      const unique=[...new Map(explicit.map(operation=>[operation.id,operation])).values()];
+      if(unique.length)return unique;
+      const fallback=mainOperationsForPart(entry.partId)[0]||mainOperations[0];
+      return fallback?[fallback]:[];
     };
+    const targetOperationForMaterial=(entry:any)=>targetOperationsForMaterial(entry)[0];
     const portrait=compactGraphViewport;
     // Phones use one vertical column per part + branch. Desktop keeps the
     // selected layout, with each part path placed in its own lane.
@@ -452,8 +458,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         if(node.leg.materialEntryId){
           const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===node.leg.materialEntryId));
           const entry=routeMaterials[materialIndex];
-          const targetOp=entry?targetOperationForMaterial(entry):mainOperations[0];
-          const anchorPoint=targetOp?operationPoint(targetOp):{x:portrait?260:360,y:160};
+          const targetOps=entry?targetOperationsForMaterial(entry):mainOperations.slice(0,1);
+          const targetPoints=targetOps.map(operationPoint);
+          const anchorPoint=targetPoints.length?{
+            x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
+            y:targetPoints.reduce((sum,point)=>sum+point.y,0)/targetPoints.length
+          }:{x:portrait?260:360,y:160};
           return {x:portrait?anchorPoint.x+220:Math.max(18,anchorPoint.x-220),y:portrait?Math.max(18,anchorPoint.y-132+materialIndex*260):anchorPoint.y-190+materialIndex*260};
         }
         return {x:portrait?18:24,y:(portrait?165:175)+index*(portrait?120:135)};
@@ -579,13 +589,14 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     routeMaterials.forEach(entry=>{
       const materialId="material-"+entry.id;
       const materialTransportId="material-transport-"+entry.id;
-      const target=targetOperationForMaterial(entry);
-      if(!target)return;
+      const targets=targetOperationsForMaterial(entry);
+      if(!targets.length)return;
       const hasInbound=nodes.some(node=>node.id===materialTransportId);
-      if(hasInbound){
-        addEdge(materialId,materialTransportId,"transport","material-in:"+entry.id,"INBOUND MATERIAL");
-        addEdge(materialTransportId,target.id,"main","material-to-op:"+entry.id,"MATERIAL READY");
-      }else addEdge(materialId,target.id,"main","material-to-op:"+entry.id,"MATERIAL INPUT");
+      if(hasInbound)addEdge(materialId,materialTransportId,"transport","material-in:"+entry.id,"INBOUND MATERIAL");
+      targets.forEach(target=>{
+        const source=hasInbound?materialTransportId:materialId;
+        addEdge(source,target.id,"main","material-to-op:"+entry.id+":"+target.id,hasInbound?"MATERIAL READY":"MATERIAL INPUT");
+      });
     });
     // Transport legs are placed between their real operation endpoints when available.
     routeLegs.forEach(leg=>{
@@ -598,7 +609,9 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const target=operationFor(leg.targetOperationId||"")||(!leg.targetOperationId&&linkedMaterial?targetOperationForMaterial(linkedMaterial):undefined);
       const source=anchor?anchor.id:leg.materialEntryId?"material-"+leg.materialEntryId:"";
       if(source)addEdge(source,transportId,"transport","transport-from:"+leg.id,"TRANSPORT");
-      if(target)addEdge(transportId,target.id,"transport","transport-to:"+leg.id,(leg.vehicleType||"TRANSPORT").toUpperCase());
+      const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
+      const deliveryTargets=target?[target]:linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
+      deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id,(leg.vehicleType||"TRANSPORT").toUpperCase()));
     });
     return {nodes,edges};
   },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
