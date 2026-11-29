@@ -205,7 +205,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const [relationshipStatus,setRelationshipStatus]=useState<RouteRelationshipStatus>("Planned");
   const [relationshipCondition,setRelationshipCondition]=useState("");
   const [relationshipNotes,setRelationshipNotes]=useState("");
-  const [transportFromMaterialId,setTransportFromMaterialId]=useState("");
+  const [transportFromMaterialIds,setTransportFromMaterialIds]=useState<string[]>([]);
   const [transportFromOperationIds,setTransportFromOperationIds]=useState<string[]>([]);
   const [transportToOperationIds,setTransportToOperationIds]=useState<string[]>([]);
   const [transportWaypointsText,setTransportWaypointsText]=useState("");
@@ -669,10 +669,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const saveTransportLeg=()=>{
     const selectedSourceIds=[...new Set(transportFromOperationIds)].filter(id=>routeOperations.some(row=>row.id===id));
     const selectedTargetIds=[...new Set(transportToOperationIds)].filter(id=>routeOperations.some(row=>row.id===id));
+    const selectedSourceMaterialIds=[...new Set(transportFromMaterialIds)].filter(id=>routeMaterials.some(entry=>entry.id===id));
     const sourceOperations=selectedSourceIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is NonNullable<typeof row>=>Boolean(row));
     const targetOperations=selectedTargetIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is NonNullable<typeof row>=>Boolean(row));
-    const fromMaterial=routeMaterials.find(row=>row.id===transportFromMaterialId);
-    if(!targetOperations.length||(!sourceOperations.length&&!fromMaterial)||(sourceOperations.length&&fromMaterial)||selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("Choose one source type (one or more processes, or one material allocation), then choose one or more different receiving processes.");return;}
+    const sourceMaterials=selectedSourceMaterialIds.map(id=>routeMaterials.find(entry=>entry.id===id)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
+    if(!targetOperations.length||(!sourceOperations.length&&!sourceMaterials.length)||selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("Select one or more process or material pickups, then choose one or more different receiving processes.");return;}
     if(!transportFrom.trim()||!transportTo.trim()){onNotice("Enter both From and To locations. You can select a known location or type a new one.");return;}
     const count=Math.max(1,Math.floor(Number(tripCount)||1)),amount=Math.max(0,Number(transportAmount)||0);
     const stamp=nowIso(),route=selectedTransportRoute;
@@ -683,13 +684,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       routeId:route?.id||"",vendorId,fromLocation:transportFrom.trim(),toLocation:transportTo.trim(),
       tripDirection:route?.tripDirection||tripDirection,vehicleType:vehicleType.trim()||route?.vehicleType||"Vehicle not set",
       fixedAmount:route?.fixedAmount??amount,tripCount:count,anchorOperationId:sourceOperations[0]?.id||"",targetOperationId:selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
-      sourceOperationIds:sourceOperations.map(operation=>operation.id),targetOperationIds:selectedTargetIds,
+      sourceOperationIds:sourceOperations.map(operation=>operation.id),sourceMaterialEntryIds:selectedSourceMaterialIds,targetOperationIds:selectedTargetIds,materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
       waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
       materialEntryId:fromMaterial?.id,placement:fromMaterial?"start":"after",pickupAt,deliveryAt,status:"Planned",notes:transportNotes.trim(),createdAt:stamp,updatedAt:stamp
     };
     update(current=>({...current,transportLegs:[...(current.transportLegs||[]),record]}));
-    setTransportRouteId("");setTransportAmount("");setTransportNotes("");setPickupAt("");setDeliveryAt("");setTransportFromMaterialId("");setTransportFromOperationIds([]);setTransportToOperationIds([]);setTransportWaypointsText("");setShowTransportEditor(false);
-    onNotice("Transport leg added from "+(fromMaterial?fromMaterial.materialName+" · "+fromMaterial.materialGrade:sourceOperations.map(operation=>operation.name).join(" + "))+" to "+targetOperations.map(operation=>operation.name).join(" + ")+". Add another leg to assign another carrier or vehicle without replacing this record.");
+    setTransportRouteId("");setTransportAmount("");setTransportNotes("");setPickupAt("");setDeliveryAt("");setTransportFromMaterialIds([]);setTransportFromOperationIds([]);setTransportToOperationIds([]);setTransportWaypointsText("");setShowTransportEditor(false);
+    onNotice("Transport leg added from "+([...sourceOperations.map(operation=>operation.name),...sourceMaterials.map(entry=>entry.materialName+" · "+entry.materialGrade)].join(" + "))+" to "+targetOperations.map(operation=>operation.name).join(" + ")+". Add another leg to assign another carrier or vehicle without replacing this record.");
   };
   const openProcessMap=()=>onSelectModule("process-map",{companyId,poId,poLineId,componentId});
   const saveNewOperation=(operation:OperationRecord)=>{
@@ -919,7 +920,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       <div className="route-flow-editor-title"><div><span className="eyebrow">TRANSPORT DIRECTORY · MULTIPLE CARRIERS SUPPORTED</span><h3>Add one carrier movement with multiple pickups, stops and deliveries</h3></div><button className="close-round compact" onClick={()=>setShowTransportEditor(false)}><X size={16}/></button></div>
       <div className="route-flow-editor-grid">
         <SearchableMultiSelect id="route-flow-from-processes" label="Pickup from process(es) · one or more" selected={transportFromOperationIds} placeholder="Search and select source processes…" options={routeOperations.filter(row=>!transportToOperationIds.includes(row.id)).map(row=>({id:row.id,label:row.name+" · OP-"+row.sequence+" · "+(row.branch||"Main route")}))} onChange={values=>{setTransportFromOperationIds(values);if(values.length)setTransportFromMaterialId("");}}/>
-        <label>Or source material<select value={transportFromMaterialId} onChange={e=>{setTransportFromMaterialId(e.target.value);if(e.target.value){setTransportFromOperationIds([]);}}}><option value="">No material source selected</option>{routeMaterials.map(row=><option key={row.id} value={row.id}>{row.partNumber||row.partName||"Part"} · {row.materialName} {row.materialGrade} · Qty {row.quantity}</option>)}</select></label>
+        <SearchableMultiSelect id="route-flow-from-materials" label="And / or collect material allocations" selected={transportFromMaterialIds} placeholder="Search material and part pickups…" options={routeMaterials.map(row=>({id:row.id,label:[row.partNumber||row.partName||"Part",row.materialName,row.materialGrade,"Qty "+row.quantity].filter(Boolean).join(" · ")}))} onChange={setTransportFromMaterialIds}/>
         <SearchableMultiSelect id="route-flow-to-processes" label="Deliver to process(es) · multi-drop" selected={transportToOperationIds} placeholder="Search and select receiving processes…" options={routeOperations.filter(row=>!transportFromOperationIds.includes(row.id)).map(row=>({id:row.id,label:row.name+" · OP-"+row.sequence+" · "+(row.branch||"Main route")}))} onChange={values=>{setTransportToOperationIds(values);}}/>
         <label className="route-flow-wide">Intermediate stops / supplier & vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={e=>setTransportWaypointsText(e.target.value)} placeholder={"Raw-material mill pickup\nLaser cutting vendor · drop ribs and webs\nCNC machining vendor · collect machined parts\nReturn to factory"} /></label>
         <label>Transport vendor<select value={transportVendorId} onChange={e=>{setTransportVendorId(e.target.value);setTransportRouteId("");}}><option value="">Select a carrier…</option>{vendors.map(v=><option key={v.id} value={v.id}>{v.company} · {v.phone||"No phone"}</option>)}</select></label>
