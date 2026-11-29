@@ -1118,3 +1118,14 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-transport-icon-node .react-flow__handle{width:7px;height:7px;min-width:7px;min-height:7px;background:var(--vehicle-color,#397ea4);border:1px solid #fff;opacity:.88;}
 .route-flow-transport-icon-node .vehicle-custom-glyph svg,
 .process-map-transport-icon-node .vehicle-custom-glyph svg{display:block;overflow:visible;}
+
+.route-flow-transport-icon-node>button,
+.process-map-transport-icon-node>button{position:relative;overflow:visible}
+.route-flow-transport-trip-count,
+.process-map-transport-trip-count{
+  position:absolute;right:-8px;bottom:-5px;min-width:19px;height:17px;padding:0 4px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:10px;
+  border:1px solid var(--vehicle-color,#397ea4);background:var(--ax-theme-surface,#fff);
+  color:var(--vehicle-color,#397ea4);font-size:9px;font-weight:900;line-height:1;
+  box-shadow:0 1px 4px rgba(18,38,63,.18);pointer-events:none;
+}
