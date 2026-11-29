@@ -18,6 +18,7 @@ import { transportPopupAnchor } from "./transportPopup";
 import WorkspaceThemePicker from "./WorkspaceThemePicker";
 import { useWorkspaceTheme } from "./workspaceTheme";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
+import SearchableMultiSelect from "./SearchableMultiSelect";
 import { RouteConnectorLegend } from "./RouteConnectorLegend";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
 import VehicleTypePicker from "./VehicleTypePicker";
@@ -207,6 +208,9 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const [transportFromOperationId,setTransportFromOperationId]=useState("");
   const [transportFromMaterialId,setTransportFromMaterialId]=useState("");
   const [transportToOperationId,setTransportToOperationId]=useState("");
+  const [transportFromOperationIds,setTransportFromOperationIds]=useState<string[]>([]);
+  const [transportToOperationIds,setTransportToOperationIds]=useState<string[]>([]);
+  const [transportWaypointsText,setTransportWaypointsText]=useState("");
   const [transportVendorId,setTransportVendorId]=useState("");
   const [transportRouteId,setTransportRouteId]=useState("");
   const [transportFrom,setTransportFrom]=useState("");
@@ -610,7 +614,6 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     routeLegs.forEach(leg=>{
       const transportId="transport-"+leg.id;
       if(!nodeIds.has(transportId))return;
-      const anchor=operationFor(leg.anchorOperationId||"");
       // A transport receiving operation is an explicit saved relationship.
       // Never infer it from the next node in the current visual layout.
       const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
@@ -666,9 +669,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     update(current=>({...current,routeRelationships:(current.routeRelationships||[]).map(row=>row.id===record.id?{...row,status:"Disabled" as const,updatedAt:stamp}:row)}));
   };
   const saveTransportLeg=()=>{
-    const from=routeOperations.find(row=>row.id===transportFromOperationId),to=routeOperations.find(row=>row.id===transportToOperationId);
+    const selectedSourceIds=[...new Set(transportFromOperationIds)].filter(id=>routeOperations.some(row=>row.id===id));
+    const selectedTargetIds=[...new Set(transportToOperationIds)].filter(id=>routeOperations.some(row=>row.id===id));
+    const sourceOperations=selectedSourceIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is OperationRecord=>Boolean(row));
+    const targetOperations=selectedTargetIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is OperationRecord=>Boolean(row));
     const fromMaterial=routeMaterials.find(row=>row.id===transportFromMaterialId);
-    if(!to||(!from&&!fromMaterial)||(from&&fromMaterial)||from?.id===to.id){onNotice("Choose one source: a material allocation or a sending process, then choose the receiving process.");return;}
+    if(!targetOperations.length||(!sourceOperations.length&&!fromMaterial)||(sourceOperations.length&&fromMaterial)||selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("Choose one source type (one or more processes, or one material allocation), then choose one or more different receiving processes.");return;}
     if(!transportFrom.trim()||!transportTo.trim()){onNotice("Enter both From and To locations. You can select a known location or type a new one.");return;}
     const count=Math.max(1,Math.floor(Number(tripCount)||1)),amount=Math.max(0,Number(transportAmount)||0);
     const stamp=nowIso(),route=selectedTransportRoute;
@@ -678,11 +684,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       sequence:Math.max(0,...routeLegs.map(leg=>leg.sequence||0))+10,
       routeId:route?.id||"",vendorId,fromLocation:transportFrom.trim(),toLocation:transportTo.trim(),
       tripDirection:route?.tripDirection||tripDirection,vehicleType:vehicleType.trim()||route?.vehicleType||"Vehicle not set",
-      fixedAmount:route?.fixedAmount??amount,tripCount:count,anchorOperationId:from?.id||"",targetOperationId:to.id,
+      fixedAmount:route?.fixedAmount??amount,tripCount:count,anchorOperationId:sourceOperations[0]?.id||"",targetOperationId:selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
+      sourceOperationIds:sourceOperations.map(operation=>operation.id),targetOperationIds:selectedTargetIds,
+      waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
       materialEntryId:fromMaterial?.id,placement:fromMaterial?"start":"after",pickupAt,deliveryAt,status:"Planned",notes:transportNotes.trim(),createdAt:stamp,updatedAt:stamp
     };
     update(current=>({...current,transportLegs:[...(current.transportLegs||[]),record]}));
-    setTransportRouteId("");setTransportAmount("");setTransportNotes("");setPickupAt("");setDeliveryAt("");setTransportFromOperationId("");setTransportFromMaterialId("");setShowTransportEditor(false);
+    setTransportRouteId("");setTransportAmount("");setTransportNotes("");setPickupAt("");setDeliveryAt("");setTransportFromOperationId("");setTransportFromMaterialId("");setTransportFromOperationIds([]);setTransportToOperationIds([]);setTransportWaypointsText("");setShowTransportEditor(false);
     onNotice("Transport leg added from "+(fromMaterial?fromMaterial.materialName+" · "+fromMaterial.materialGrade:from?.name)+" to "+to.name+". Add another leg to assign another carrier or vehicle without replacing this record.");
   };
   const openProcessMap=()=>onSelectModule("process-map",{companyId,poId,poLineId,componentId});
@@ -912,9 +920,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     {showTransportEditor&&<section className="route-flow-editor-panel">
       <div className="route-flow-editor-title"><div><span className="eyebrow">TRANSPORT DIRECTORY · MULTIPLE CARRIERS SUPPORTED</span><h3>Add a transport leg between two process stages</h3></div><button className="close-round compact" onClick={()=>setShowTransportEditor(false)}><X size={16}/></button></div>
       <div className="route-flow-editor-grid">
-        <label>From process<select value={transportFromOperationId} onChange={e=>{setTransportFromOperationId(e.target.value);if(e.target.value)setTransportFromMaterialId("");}}><option value="">Select sending process…</option>{routeOperations.map(row=><option key={row.id} value={row.id}>{row.name} · OP-{row.sequence}</option>)}</select></label>
-        <label>Or source material<select value={transportFromMaterialId} onChange={e=>{setTransportFromMaterialId(e.target.value);if(e.target.value)setTransportFromOperationId("");}}><option value="">No material source selected</option>{routeMaterials.map(row=><option key={row.id} value={row.id}>{row.partNumber||row.partName||"Part"} · {row.materialName} {row.materialGrade} · Qty {row.quantity}</option>)}</select></label>
-        <label>To process<select value={transportToOperationId} onChange={e=>setTransportToOperationId(e.target.value)}><option value="">Select receiving process…</option>{routeOperations.map(row=><option key={row.id} value={row.id}>{row.name} · OP-{row.sequence}</option>)}</select></label>
+        <SearchableMultiSelect id="route-flow-from-processes" label="Pickup from process(es) · one or more" selected={transportFromOperationIds} placeholder="Search and select source processes…" options={routeOperations.filter(row=>!transportToOperationIds.includes(row.id)).map(row=>({id:row.id,label:row.name+" · OP-"+row.sequence+" · "+(row.branch||"Main route")}))} onChange={values=>{setTransportFromOperationIds(values);setTransportFromOperationId(values[0]||"");if(values.length)setTransportFromMaterialId("");}}/>
+        <label>Or source material<select value={transportFromMaterialId} onChange={e=>{setTransportFromMaterialId(e.target.value);if(e.target.value){setTransportFromOperationId("");setTransportFromOperationIds([]);}}}><option value="">No material source selected</option>{routeMaterials.map(row=><option key={row.id} value={row.id}>{row.partNumber||row.partName||"Part"} · {row.materialName} {row.materialGrade} · Qty {row.quantity}</option>)}</select></label>
+        <SearchableMultiSelect id="route-flow-to-processes" label="Deliver to process(es) · multi-drop" selected={transportToOperationIds} placeholder="Search and select receiving processes…" options={routeOperations.filter(row=>!transportFromOperationIds.includes(row.id)).map(row=>({id:row.id,label:row.name+" · OP-"+row.sequence+" · "+(row.branch||"Main route")}))} onChange={values=>{setTransportToOperationIds(values);setTransportToOperationId(values[0]||"");}}/>
+        <label className="route-flow-wide">Intermediate stops / supplier & vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={e=>setTransportWaypointsText(e.target.value)} placeholder={"Raw-material mill pickup\nLaser cutting vendor · drop ribs and webs\nCNC machining vendor · collect machined parts\nReturn to factory"} /></label>
         <label>Transport vendor<select value={transportVendorId} onChange={e=>{setTransportVendorId(e.target.value);setTransportRouteId("");}}><option value="">Select a carrier…</option>{vendors.map(v=><option key={v.id} value={v.id}>{v.company} · {v.phone||"No phone"}</option>)}</select></label>
         <label>Saved route<select value={transportRouteId} onChange={e=>{setTransportRouteId(e.target.value);const r=transportChoices.find(item=>item.id===e.target.value);if(r){setTransportVendorId(r.vendorId);setTransportFrom(r.fromLocation);setTransportTo(r.toLocation);setVehicleType(r.vehicleType);setTripDirection(r.tripDirection);setTransportAmount(String(r.fixedAmount || ""));}}}><option value="">Choose a saved route or enter new locations…</option>{transportChoices.filter(r=>!transportVendorId||r.vendorId===transportVendorId).map(r=><option key={r.id} value={r.id}>{r.fromLocation} → {r.toLocation} · {r.vehicleType} · {money(r.fixedAmount)}</option>)}</select></label>
         <label>From location<input list="route-flow-locations" value={transportFrom} onChange={e=>setTransportFrom(e.target.value)} placeholder="Search or enter new pickup location"/></label>
