@@ -351,3 +351,19 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:#7b2b40!important;
   -webkit-text-fill-color:#7b2b40!important;
 }
+
+
+/* WCAG AA fixes for remaining dense operational and manufacturing summaries. */
+.app-shell[data-theme] .page-content .vendor-record-copy .vendor-process-logo-chip small{color:#c5d4e3!important;-webkit-text-fill-color:#c5d4e3!important}
+.app-shell[data-theme] .page-content .ax-ecosystem-graph-count>span,
+.app-shell[data-theme] .page-content .manufacturing-universe-current>span,
+.app-shell[data-theme] .page-content .route-flow-scope-stats>span,
+.app-shell[data-theme] .page-content .route-flow-empty>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+.app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+.app-shell[data-theme] .page-content .manufacturing-universe-live-state{color:#125d43!important;-webkit-text-fill-color:#125d43!important}
+.app-shell[data-theme] .page-content .transport-vehicle-chip>span:last-child{color:#26394d!important;-webkit-text-fill-color:#26394d!important}
+.app-shell[data-theme] .page-content .supplier-ap-panel .dashboard-job-summary>div>span{color:#263b50!important;-webkit-text-fill-color:#263b50!important}
+.app-shell[data-theme] .page-content .scheduler-subheading span,
+.app-shell[data-theme] .page-content .vendor-empty{color:#445a70!important;-webkit-text-fill-color:#445a70!important}
+.app-shell[data-theme] .page-content .metric-card-top>span,
+.app-shell[data-theme] .page-content .metric-card-bottom>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
