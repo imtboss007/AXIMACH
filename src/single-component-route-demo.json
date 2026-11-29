@@ -1,6 +1,6 @@
 {
   "fixtureName": "One-company / one-PO / one-component advanced manufacturing route and rate graph",
-  "purpose": "Synthetic demonstration and acceptance fixture. One company, one purchase order, one top-level component and one PO line. All BOM subassembly operations, routes, rates and transport remain scoped to that component.",
+  "purpose": "Expanded isolated synthetic acceptance fixture. One company, one PO, one component and one PO line. Covers direct laser-to-machining bypass, multiple cutting vendors, multi-stop and multi-pickup/multi-drop transport, separate part routes, three-part convergence, post-process split, parallel NDT, re-merge, alternate suppliers and rework. No live records are seeded.",
   "synthetic": true,
   "liveSeed": false,
   "company": {
@@ -24,18 +24,53 @@
     "poLineId": "demo-line-aster-001",
     "partNumber": "AST-1001",
     "name": "Precision multi-process drive module assembly",
-    "material": "BOM-integrated alloy steel, mild steel, EN8 and aluminium subassemblies",
+    "material": "BOM-integrated alloy steel, mild steel, EN8, aluminium and IS2062 E350 weldment plate subassemblies",
     "quantity": 250,
     "quantityUnit": "pieces",
-    "processCostINR": 545500,
-    "materialCostINR": 480191,
-    "transportCostINR": 5890
+    "processCostINR": 774000,
+    "materialCostINR": 533210,
+    "transportCostINR": 15660
   },
   "vendors": [
     {
       "id": "demo-vendor-internal",
       "company": "ASTER Precision Works",
       "contact": "Internal logistics and handling desk"
+    },
+    {
+      "id": "demo-vendor-rawmill",
+      "company": "North Karnataka Alloy & Steel Mill",
+      "contact": "Raw material sales and dispatch"
+    },
+    {
+      "id": "demo-vendor-laser-a",
+      "company": "Precision LaserFab Services",
+      "contact": "Laser cutting subcontract desk"
+    },
+    {
+      "id": "demo-vendor-laser-b",
+      "company": "Metro Plate Profiling Works",
+      "contact": "Plate and gusset cutting desk"
+    },
+    {
+      "id": "demo-vendor-cnc-a",
+      "company": "Apex CNC Job Works",
+      "contact": "VMC and CNC machining"
+    },
+    {
+      "id": "demo-vendor-cnc-b",
+      "company": "Vector Precision Machining",
+      "contact": "Fixture and weldment machining"
+    },
+    {
+      "id": "demo-vendor-heat",
+      "company": "ThermoCase Heat Treatment",
+      "contact": "Stress relieving and furnace processing"
+    },
+    {
+      "id": "demo-vendor-ndt",
+      "company": "NDT Inspection & Metrology Lab",
+      "contact": "MPI, dye penetrant and inspection"
     }
   ],
   "materials": [
@@ -98,6 +133,16 @@
       "ratePerUnit": 430,
       "preferredVendorId": "demo-vendor-coating",
       "specification": "Surface finishing consumable"
+    },
+    {
+      "id": "demo-material-is2062-e350",
+      "code": "MAT-IS2062-E350",
+      "name": "IS 2062 E350 weldment plate",
+      "grade": "IS 2062 E350",
+      "unit": "kg",
+      "ratePerUnit": 86,
+      "preferredVendorId": "demo-vendor-rawmill",
+      "specification": "Raw plate for ribs, webs and gusset sub-parts; supplied direct from the steel mill"
     }
   ],
   "bomLines": [
@@ -154,6 +199,26 @@
       "quantityPerPart": 0.12,
       "scrapPercent": 3,
       "subComponent": "Bracket surface finishing"
+    },
+    {
+      "id": "demo-bom-weldment-ribs",
+      "componentId": "demo-component-ast-1001",
+      "materialId": "demo-material-is2062-e350",
+      "revision": "A",
+      "quantityPerPart": 1.4,
+      "scrapPercent": 8,
+      "subComponent": "Weldment rib pair",
+      "notes": "Laser profile directly from mill plate; no separate internal saw-cut stage"
+    },
+    {
+      "id": "demo-bom-weldment-webs",
+      "componentId": "demo-component-ast-1001",
+      "materialId": "demo-material-is2062-e350",
+      "revision": "A",
+      "quantityPerPart": 0.9,
+      "scrapPercent": 6,
+      "subComponent": "Web plates and gusset set",
+      "notes": "Separate vendor drop for web/gusset profiles from the same raw plate grade"
     }
   ],
   "materialProcessLinks": [
@@ -246,6 +311,36 @@
       "flowType": "Consumable",
       "placement": "before",
       "notes": "Powder coat per finished bracket"
+    },
+    {
+      "id": "demo-material-link-07",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "bomLineId": "demo-bom-weldment-ribs",
+      "materialId": "demo-material-is2062-e350",
+      "operationId": "op-029",
+      "quantityPerPart": 1.4,
+      "unit": "kg",
+      "flowType": "Material input",
+      "placement": "before",
+      "notes": "Mill-supplied E350 plate feeds rib laser profile directly; no saw-cut operation"
+    },
+    {
+      "id": "demo-material-link-08",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "bomLineId": "demo-bom-weldment-webs",
+      "materialId": "demo-material-is2062-e350",
+      "operationId": "op-031",
+      "quantityPerPart": 0.9,
+      "unit": "kg",
+      "flowType": "Material input",
+      "placement": "before",
+      "notes": "Same material grade feeds second cutting vendor for web and gusset profiles"
     }
   ],
   "operations": [
@@ -890,6 +985,213 @@
       "relationType": "rework",
       "parentId": "",
       "status": "Planned"
+    },
+    {
+      "id": "op-029",
+      "name": "Fiber laser profile cutting – weldment rib pair",
+      "sequence": 29,
+      "branch": "Weldment ribs · direct-to-machining",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "Laser Cutting",
+      "processType": "Fiber laser cutting",
+      "subProcess": "Profile cutting",
+      "subComponent": "Weldment rib pair",
+      "ratePerPartINR": 82,
+      "plannedCostINR": 20500,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Cut directly from mill-supplied E350 plate; bypasses the general band-saw blank-preparation route"
+    },
+    {
+      "id": "op-030",
+      "name": "VMC machining – rib pads, slots and datum faces",
+      "sequence": 30,
+      "branch": "Weldment ribs · direct-to-machining",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "VMC Machining",
+      "processType": "VMC machining",
+      "subProcess": "Datum milling and slotting",
+      "subComponent": "Weldment rib pair",
+      "ratePerPartINR": 135,
+      "plannedCostINR": 33750,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Laser-cut ribs move straight to external VMC machining; no extra cutting operation"
+    },
+    {
+      "id": "op-031",
+      "name": "Laser profile cutting – web plates and gussets",
+      "sequence": 31,
+      "branch": "Weldment webs & gussets",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "Laser Cutting",
+      "processType": "Fiber laser / plate profiling",
+      "subProcess": "Profile cutting",
+      "subComponent": "Web plates and gusset set",
+      "ratePerPartINR": 76,
+      "plannedCostINR": 19000,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Second cutting vendor receives a separate drop from the same raw-material mill"
+    },
+    {
+      "id": "op-032",
+      "name": "CNC machining – web and gusset locating features",
+      "sequence": 32,
+      "branch": "Weldment webs & gussets",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "VMC Machining",
+      "processType": "CNC machining",
+      "subProcess": "Slot, bore and datum machining",
+      "subComponent": "Web plates and gusset set",
+      "ratePerPartINR": 118,
+      "plannedCostINR": 29500,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Machining vendor processes the cut web and gusset parts"
+    },
+    {
+      "id": "op-033",
+      "name": "Shared fixture consolidation – ribs + webs + bracket plate",
+      "sequence": 33,
+      "branch": "Shared weldment consolidation",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "Welding",
+      "processType": "Fixture welding and joining",
+      "subProcess": "Multi-part fit-up and weld",
+      "subComponent": "Ribs + webs + gussets + bracket plate",
+      "ratePerPartINR": 165,
+      "plannedCostINR": 41250,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Three independent part streams converge into one shared weldment process"
+    },
+    {
+      "id": "op-034",
+      "name": "Post-weld stress relief and controlled straightening",
+      "sequence": 34,
+      "branch": "Weldment finishing",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "Heat Treatment",
+      "processType": "Stress relieving",
+      "subProcess": "Stress relief and straightening",
+      "subComponent": "Shared welded frame",
+      "ratePerPartINR": 96,
+      "plannedCostINR": 24000,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Outsourced heat treatment after the common weldment process"
+    },
+    {
+      "id": "op-035",
+      "name": "Finish machining – welded frame datum faces",
+      "sequence": 35,
+      "branch": "Weldment finishing",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "VMC Machining",
+      "processType": "VMC machining",
+      "subProcess": "Final datum machining",
+      "subComponent": "Shared welded frame",
+      "ratePerPartINR": 142,
+      "plannedCostINR": 35500,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Separate machining vendor finishes the weldment datums after stress relief"
+    },
+    {
+      "id": "op-036",
+      "name": "Weld NDT – magnetic-particle and dye-penetrant inspection",
+      "sequence": 36,
+      "branch": "Weldment NDT verification",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "Quality",
+      "processType": "NDT inspection",
+      "subProcess": "MPI / dye penetrant inspection",
+      "subComponent": "Shared welded frame",
+      "ratePerPartINR": 48,
+      "plannedCostINR": 12000,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Parallel inspection branch from the shared weldment operation"
+    },
+    {
+      "id": "op-037",
+      "name": "Weldment dimensional release and route merge",
+      "sequence": 37,
+      "branch": "Weldment release",
+      "relationType": null,
+      "parentId": "",
+      "quantity": 250,
+      "costIncluded": true,
+      "category": "Quality",
+      "processType": "Dimensional verification",
+      "subProcess": "Final weldment acceptance",
+      "subComponent": "Shared welded frame",
+      "ratePerPartINR": 52,
+      "plannedCostINR": 13000,
+      "costRole": "base",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "status": "Planned",
+      "detail": "Rejoins the finish-machined and NDT-verified branches before final assembly"
     }
   ],
   "transportRoutes": [
@@ -1012,6 +1314,66 @@
       "currency": "INR",
       "active": true,
       "notes": "Inspection documents and small sample delivery"
+    },
+    {
+      "id": "demo-route-weldment-raw",
+      "vendorId": "demo-vendor-laser-a",
+      "fromLocation": "North Karnataka Alloy & Steel Mill",
+      "toLocation": "LaserFab and Plate Profiling vendor stops",
+      "vehicleType": "Heavy lorry",
+      "tripDirection": "One-way",
+      "fixedAmount": 1600,
+      "currency": "INR",
+      "active": true,
+      "notes": "One raw-material dispatch with multiple supplier drop points for ribs and webs"
+    },
+    {
+      "id": "demo-route-weldment-multi",
+      "vendorId": "demo-vendor-cnc-a",
+      "fromLocation": "LaserFab Services + Metro Plate Profiling Works",
+      "toLocation": "Apex CNC + Vector Precision machining cells",
+      "vehicleType": "6-wheeler lorry",
+      "tripDirection": "One-way",
+      "fixedAmount": 2200,
+      "currency": "INR",
+      "active": true,
+      "notes": "One carrier collects different sub-parts from two cutting vendors and makes multiple machining drops"
+    },
+    {
+      "id": "demo-route-weldment-return",
+      "vendorId": "demo-vendor-internal",
+      "fromLocation": "Apex CNC + Vector Precision machining cells",
+      "toLocation": "ASTER weldment fixture bay",
+      "vehicleType": "Heavy-duty tempo",
+      "tripDirection": "One-way",
+      "fixedAmount": 1100,
+      "currency": "INR",
+      "active": true,
+      "notes": "Consolidates several machined part streams into one factory delivery"
+    },
+    {
+      "id": "demo-route-stress-cnc",
+      "vendorId": "demo-vendor-cnc-b",
+      "fromLocation": "ThermoCase Heat Treatment",
+      "toLocation": "Vector Precision Machining",
+      "vehicleType": "Mini truck",
+      "tripDirection": "One-way",
+      "fixedAmount": 650,
+      "currency": "INR",
+      "active": true,
+      "notes": "Subcontract chain from stress relief directly to final datum machining"
+    },
+    {
+      "id": "demo-route-ndt-release",
+      "vendorId": "demo-vendor-ndt",
+      "fromLocation": "NDT Inspection & Metrology Lab",
+      "toLocation": "ASTER weldment release bay",
+      "vehicleType": "Courier / delivery van",
+      "tripDirection": "One-way",
+      "fixedAmount": 420,
+      "currency": "INR",
+      "active": true,
+      "notes": "Inspection report and released weldment move to the merge / acceptance stage"
     }
   ],
   "transportLegs": [
@@ -1238,6 +1600,175 @@
       "fixedAmount": 1450,
       "tripCount": 1,
       "anchorOperationId": "op-024",
+      "placement": "after",
+      "costRole": "base",
+      "costIncluded": true,
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "demo-leg-weldment-raw",
+      "routeId": "demo-route-weldment-raw",
+      "vendorId": "demo-vendor-laser-a",
+      "companyId": "demo-company-aster-01",
+      "componentId": "demo-component-ast-1001",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "sequence": 11,
+      "fromLocation": "North Karnataka Alloy & Steel Mill",
+      "toLocation": "Laser cutting vendor network",
+      "vehicleType": "Heavy lorry",
+      "tripDirection": "One-way",
+      "fixedAmount": 1600,
+      "tripCount": 2,
+      "anchorOperationId": "",
+      "sourceOperationIds": [],
+      "targetOperationIds": [
+        "op-029",
+        "op-031"
+      ],
+      "waypoints": [
+        "Mill dispatch yard · raw plate pickup",
+        "Precision LaserFab Services · rib profile drop",
+        "Metro Plate Profiling Works · web / gusset drop"
+      ],
+      "placement": "start",
+      "costRole": "base",
+      "costIncluded": true,
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "demo-leg-weldment-multi",
+      "routeId": "demo-route-weldment-multi",
+      "vendorId": "demo-vendor-cnc-a",
+      "companyId": "demo-company-aster-01",
+      "componentId": "demo-component-ast-1001",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "sequence": 12,
+      "fromLocation": "LaserFab Services + Metro Plate Profiling Works",
+      "toLocation": "Apex CNC + Vector Precision machining cells",
+      "vehicleType": "6-wheeler lorry",
+      "tripDirection": "One-way",
+      "fixedAmount": 2200,
+      "tripCount": 2,
+      "anchorOperationId": "op-029",
+      "sourceOperationIds": [
+        "op-029",
+        "op-031"
+      ],
+      "targetOperationIds": [
+        "op-030",
+        "op-032"
+      ],
+      "waypoints": [
+        "LaserFab · collect rib blanks",
+        "Metro Plate Profiling · collect web and gussets",
+        "Apex CNC · rib machining drop",
+        "Vector Precision · web/gusset machining drop"
+      ],
+      "placement": "after",
+      "costRole": "base",
+      "costIncluded": true,
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "demo-leg-weldment-return",
+      "routeId": "demo-route-weldment-return",
+      "vendorId": "demo-vendor-internal",
+      "companyId": "demo-company-aster-01",
+      "componentId": "demo-component-ast-1001",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "sequence": 13,
+      "fromLocation": "Apex CNC + Vector Precision machining cells",
+      "toLocation": "ASTER weldment fixture bay",
+      "vehicleType": "Heavy-duty tempo",
+      "tripDirection": "One-way",
+      "fixedAmount": 1100,
+      "tripCount": 1,
+      "anchorOperationId": "op-030",
+      "targetOperationId": "op-033",
+      "sourceOperationIds": [
+        "op-030",
+        "op-032"
+      ],
+      "targetOperationIds": [
+        "op-033"
+      ],
+      "waypoints": [
+        "Apex CNC · collect ribs",
+        "Vector Precision · collect webs / gussets",
+        "ASTER factory · deliver all sub-parts"
+      ],
+      "placement": "after",
+      "costRole": "base",
+      "costIncluded": true,
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "demo-leg-stress-cnc",
+      "routeId": "demo-route-stress-cnc",
+      "vendorId": "demo-vendor-cnc-b",
+      "companyId": "demo-company-aster-01",
+      "componentId": "demo-component-ast-1001",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "sequence": 14,
+      "fromLocation": "ThermoCase Heat Treatment",
+      "toLocation": "Vector Precision Machining",
+      "vehicleType": "Mini truck",
+      "tripDirection": "One-way",
+      "fixedAmount": 650,
+      "tripCount": 1,
+      "anchorOperationId": "op-034",
+      "targetOperationId": "op-035",
+      "sourceOperationIds": [
+        "op-034"
+      ],
+      "targetOperationIds": [
+        "op-035"
+      ],
+      "waypoints": [
+        "Heat treatment partner · stress-relief complete",
+        "Vector Precision · datum machining"
+      ],
+      "placement": "after",
+      "costRole": "base",
+      "costIncluded": true,
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "updatedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "demo-leg-ndt-release",
+      "routeId": "demo-route-ndt-release",
+      "vendorId": "demo-vendor-ndt",
+      "companyId": "demo-company-aster-01",
+      "componentId": "demo-component-ast-1001",
+      "poId": "demo-po-aster-001",
+      "poLineId": "demo-line-aster-001",
+      "sequence": 15,
+      "fromLocation": "NDT Inspection & Metrology Lab",
+      "toLocation": "ASTER weldment release bay",
+      "vehicleType": "Courier / delivery van",
+      "tripDirection": "One-way",
+      "fixedAmount": 420,
+      "tripCount": 1,
+      "anchorOperationId": "op-036",
+      "targetOperationId": "op-037",
+      "sourceOperationIds": [
+        "op-036"
+      ],
+      "targetOperationIds": [
+        "op-037"
+      ],
+      "waypoints": [
+        "NDT lab · report and inspection release",
+        "ASTER factory · weldment acceptance"
+      ],
       "placement": "after",
       "costRole": "base",
       "costIncluded": true,
@@ -2153,6 +2684,116 @@
       "quantity": 250,
       "branch": "Bracket subassembly",
       "subComponent": "Motor mounting bracket"
+    },
+    {
+      "id": "demo-material-is2062-e350",
+      "label": "IS 2062 E350 weldment plate",
+      "kind": "material",
+      "detail": "Raw steel mill supply · 2 BOM sub-part allocations · ribs + webs/gussets",
+      "code": "BOM · WELDMENT STEEL"
+    },
+    {
+      "id": "transport-weldment-raw",
+      "label": "Raw steel multi-vendor supply",
+      "kind": "transport",
+      "detail": "Steel mill → laser vendor A → plate profiling vendor B · 2 trips",
+      "vehicleType": "Heavy lorry",
+      "code": "VEHICLE · MULTI-DROP"
+    },
+    {
+      "id": "op-029",
+      "label": "Laser profile cut – weldment ribs",
+      "kind": "process",
+      "detail": "Direct from mill plate to laser cutting · bypass saw prep",
+      "code": "OP-029 · LASER CUT"
+    },
+    {
+      "id": "op-030",
+      "label": "VMC machine – rib pads and slots",
+      "kind": "process",
+      "detail": "Laser-cut ribs → VMC datums · no second cutting stage",
+      "code": "OP-030 · VMC"
+    },
+    {
+      "id": "op-031",
+      "label": "Laser cut – web plates and gussets",
+      "kind": "process",
+      "detail": "Separate vendor drop from the same raw stock",
+      "code": "OP-031 · LASER CUT"
+    },
+    {
+      "id": "op-032",
+      "label": "CNC machine – webs and gussets",
+      "kind": "process",
+      "detail": "External CNC vendor finishes locating features",
+      "code": "OP-032 · CNC"
+    },
+    {
+      "id": "transport-weldment-multi",
+      "label": "Two-vendor pickup / multi-drop carrier",
+      "kind": "transport",
+      "detail": "Collect ribs + webs from two cutting vendors and deliver to two machining vendors",
+      "vehicleType": "6-wheeler lorry",
+      "code": "VEHICLE · MULTI-PICKUP / MULTI-DROP"
+    },
+    {
+      "id": "transport-weldment-return",
+      "label": "Consolidated machining return",
+      "kind": "transport",
+      "detail": "One vehicle collects multiple machined sub-parts and delivers to shared weldment fixture",
+      "vehicleType": "Heavy-duty tempo",
+      "code": "VEHICLE · CONSOLIDATION"
+    },
+    {
+      "id": "op-033",
+      "label": "Shared fixture consolidation and welding",
+      "kind": "process",
+      "detail": "Three independent part streams converge: ribs, webs/gussets and bracket plate",
+      "code": "OP-033 · MERGE / SHARED PROCESS"
+    },
+    {
+      "id": "op-034",
+      "label": "Post-weld stress relief",
+      "kind": "process",
+      "detail": "Outsourced stress-relief process",
+      "code": "OP-034 · HEAT TREATMENT"
+    },
+    {
+      "id": "transport-stress-cnc",
+      "label": "Heat-treatment to machining transfer",
+      "kind": "transport",
+      "detail": "ThermoCase → Vector Precision · one vehicle, one hand-off",
+      "vehicleType": "Mini truck",
+      "code": "VEHICLE · SUBCONTRACT TRANSFER"
+    },
+    {
+      "id": "op-035",
+      "label": "Final weldment datum machining",
+      "kind": "process",
+      "detail": "Finish machine welded-frame datums after stress relief",
+      "code": "OP-035 · VMC"
+    },
+    {
+      "id": "op-036",
+      "label": "Parallel weld NDT inspection",
+      "kind": "quality",
+      "detail": "MPI / dye-penetrant inspection branch",
+      "code": "OP-036 · NDT"
+    },
+    {
+      "id": "transport-ndt-release",
+      "label": "NDT release transfer",
+      "kind": "transport",
+      "detail": "NDT report and released item → factory release bay",
+      "vehicleType": "Courier / delivery van",
+      "code": "VEHICLE · NDT HAND-OFF"
+    },
+    {
+      "id": "op-037",
+      "label": "Weldment final dimensional release",
+      "kind": "quality",
+      "detail": "Merge NDT and finished datum machining before final assembly",
+      "code": "OP-037 · MERGE / RELEASE"
     }
   ],
   "edges": [
@@ -2561,6 +3202,153 @@
       "target": "op-009",
       "type": "follow-on",
       "label": "FABRICATE → WELD"
+    },
+    {
+      "id": "edge-weldment-raw-material",
+      "source": "demo-material-is2062-e350",
+      "target": "transport-weldment-raw",
+      "type": "transport",
+      "label": "MILL RAW PLATE PICKUP"
+    },
+    {
+      "id": "edge-weldment-raw-rib",
+      "source": "transport-weldment-raw",
+      "target": "op-029",
+      "type": "transport",
+      "label": "DROP RIB BLANKS"
+    },
+    {
+      "id": "edge-weldment-raw-web",
+      "source": "transport-weldment-raw",
+      "target": "op-031",
+      "type": "transport",
+      "label": "DROP WEB / GUSSET BLANKS"
+    },
+    {
+      "id": "edge-weldment-rib-pickup",
+      "source": "op-029",
+      "target": "transport-weldment-multi",
+      "type": "transport",
+      "label": "PICK UP RIBS"
+    },
+    {
+      "id": "edge-weldment-web-pickup",
+      "source": "op-031",
+      "target": "transport-weldment-multi",
+      "type": "transport",
+      "label": "PICK UP WEBS / GUSSETS"
+    },
+    {
+      "id": "edge-weldment-rib-machining",
+      "source": "transport-weldment-multi",
+      "target": "op-030",
+      "type": "transport",
+      "label": "DROP TO CNC CELL A"
+    },
+    {
+      "id": "edge-weldment-web-machining",
+      "source": "transport-weldment-multi",
+      "target": "op-032",
+      "type": "transport",
+      "label": "DROP TO CNC CELL B"
+    },
+    {
+      "id": "edge-weldment-rib-return",
+      "source": "op-030",
+      "target": "transport-weldment-return",
+      "type": "transport",
+      "label": "COLLECT MACHINED RIBS"
+    },
+    {
+      "id": "edge-weldment-web-return",
+      "source": "op-032",
+      "target": "transport-weldment-return",
+      "type": "transport",
+      "label": "COLLECT MACHINED WEBS"
+    },
+    {
+      "id": "edge-weldment-consolidate-delivery",
+      "source": "transport-weldment-return",
+      "target": "op-033",
+      "type": "merge",
+      "label": "DELIVER ALL PARTS TO SHARED FIXTURE"
+    },
+    {
+      "id": "edge-weldment-bracket-converge",
+      "source": "op-028",
+      "target": "op-033",
+      "type": "merge",
+      "label": "BRACKET / FABRICATION STREAM"
+    },
+    {
+      "id": "edge-weldment-rib-bom",
+      "source": "demo-material-is2062-e350",
+      "target": "op-029",
+      "type": "material",
+      "label": "BOM · WELDMENT RIBS · 1.4 kg/part"
+    },
+    {
+      "id": "edge-weldment-web-bom",
+      "source": "demo-material-is2062-e350",
+      "target": "op-031",
+      "type": "material",
+      "label": "BOM · WEBS / GUSSETS · 0.9 kg/part"
+    },
+    {
+      "id": "edge-weldment-split-stress",
+      "source": "op-033",
+      "target": "op-034",
+      "type": "split",
+      "label": "SPLIT · STRESS RELIEF"
+    },
+    {
+      "id": "edge-weldment-split-ndt",
+      "source": "op-033",
+      "target": "op-036",
+      "type": "parallel",
+      "label": "PARALLEL · WELD NDT"
+    },
+    {
+      "id": "edge-stress-transport",
+      "source": "op-034",
+      "target": "transport-stress-cnc",
+      "type": "transport",
+      "label": "PICK UP AFTER STRESS RELIEF"
+    },
+    {
+      "id": "edge-stress-machine",
+      "source": "transport-stress-cnc",
+      "target": "op-035",
+      "type": "transport",
+      "label": "DELIVER TO FINISH MACHINING"
+    },
+    {
+      "id": "edge-finish-merge",
+      "source": "op-035",
+      "target": "op-037",
+      "type": "merge",
+      "label": "FINISHED DATUMS"
+    },
+    {
+      "id": "edge-ndt-transport",
+      "source": "op-036",
+      "target": "transport-ndt-release",
+      "type": "transport",
+      "label": "NDT RELEASE HAND-OFF"
+    },
+    {
+      "id": "edge-ndt-release",
+      "source": "transport-ndt-release",
+      "target": "op-037",
+      "type": "transport",
+      "label": "MERGE WITH MACHINED WELDMENT"
+    },
+    {
+      "id": "edge-weldment-assembly",
+      "source": "op-037",
+      "target": "op-020",
+      "type": "follow-on",
+      "label": "RELEASE TO FINAL ASSEMBLY"
     }
   ],
   "expected": {
@@ -2606,20 +3394,20 @@
       "material",
       "transport"
     ],
-    "baseProcessCostINR": 545500,
+    "baseProcessCostINR": 774000,
     "alternateProcessCostINR": 17500,
     "reworkProcessCostINR": 27500,
-    "baseTransportCostINR": 5890,
+    "baseTransportCostINR": 15660,
     "alternateTransportCostINR": 380,
     "reworkTransportCostINR": 520,
-    "materialCostINR": 480191,
+    "materialCostINR": 533210,
     "oneCompanyForAllRows": true,
     "allTransportLegsShareOneComponent": true,
     "allOperationsShareOneComponent": true,
-    "transportLegNodeCount": 10,
-    "transportLegGraphNodeCount": 10,
-    "operationCount": 28,
-    "graphNodeCount": 49,
-    "graphEdgeCount": 58
+    "transportLegNodeCount": 15,
+    "transportLegGraphNodeCount": 15,
+    "operationCount": 37,
+    "graphNodeCount": 64,
+    "graphEdgeCount": 79
   }
 }
