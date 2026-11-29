@@ -84,14 +84,19 @@ test("the example remains one company, one purchase order, one PO line and one f
     "Operations and transport legs must be scoped to the same PO line and finished component.");
 });
 
-test("all supplier, process, material and transport foreign keys resolve inside the eight-vendor example", () => {
+test("all supplier, process, material and transport foreign keys resolve inside the nine-vendor example", () => {
   const vendorIds = new Set(fixture.vendors.map(row => row.id));
-  assert.equal(vendorIds.size, 8);
-  for (const material of fixture.materials) {
-    assert.ok(vendorIds.has(material.preferredVendorId) || material.preferredVendorId === "demo-vendor-coating",
-      "Unknown source material vendor " + material.preferredVendorId);
-  }
+  assert.equal(vendorIds.size, 9);
+  for (const material of fixture.materials) assert.ok(vendorIds.has(material.preferredVendorId), "Unknown source material vendor " + material.preferredVendorId);
   for (const route of fixture.transportRoutes) assert.ok(vendorIds.has(route.vendorId), "Unknown route vendor " + route.vendorId);
+  for (const leg of fixture.transportLegs) {
+    assert.ok(vendorIds.has(leg.vendorId), "Unknown transport-leg vendor " + leg.vendorId);
+    assert.ok(fixture.transportRoutes.some(route => route.id === leg.routeId), "Transport leg has an orphan route: " + leg.id);
+  }
+  const bomIds = new Set(fixture.bomLines.map(row => row.id));
+  for (const leg of fixture.transportLegs) for (const materialEntryId of leg.sourceMaterialEntryIds || []) {
+    assert.ok(bomIds.has(materialEntryId), "Transport material pickup must resolve to a BOM-backed entry: " + materialEntryId);
+  }
   assert.ok(importer.includes("const vendorRows: VendorRecord[] = (source.vendors as any[]).map"),
     "Every supplier must become a real Vendor Directory row.");
   assert.ok(importer.includes("vendorIdForSource(row.preferredVendorId)"),
@@ -116,7 +121,12 @@ test("all route relationship types and material / transport links survive as exp
   assert.ok(importer.includes("sourceOperationIds:"));
   assert.ok(importer.includes("targetOperationIds:"));
   assert.ok(importer.includes("sourceMaterialEntryIds:"));
-  assert.ok(importer.includes("sourceMaterialEntryIds") && importer.includes('id("MATERIAL-ENTRY","demo-bom-weldment-ribs")'));
+  const rawCarrier = fixture.transportLegs.find(row => row.id === "demo-leg-weldment-raw");
+  assert.deepEqual(rawCarrier.sourceMaterialEntryIds, ["demo-bom-weldment-ribs","demo-bom-weldment-webs"]);
+  const transportMapper = importer.slice(importer.indexOf("const transportLegRows"), importer.indexOf("const relationshipTypes"));
+  assert.ok(transportMapper.includes("Array.isArray(row.sourceMaterialEntryIds) ? row.sourceMaterialEntryIds : []"));
+  assert.ok(!transportMapper.includes("demo-leg-weldment-raw"), "Raw mill material pickups must be explicit fixture data, not importer special cases.");
+  assert.ok(importer.includes('id("MATERIAL-ENTRY", materialEntryId)'));
 });
 
 test("the same ASTER company, PO and component context is visible on all normal module screens", () => {
