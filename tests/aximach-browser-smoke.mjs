@@ -1060,7 +1060,8 @@ try {
        !ribbon.includes("AST-1001")||!ribbon.includes("Qty 250")||!ribbon.includes("core counts verified")){
       throw new Error("The shared ASTER company / PO / component scope was lost in "+moduleId+": "+ribbon);
     }
-    console.log("PASS phone module switch resets page scroll: "+moduleId);\n    console.log("PASS same ASTER company / PO / component context: "+moduleId);
+    console.log("PASS phone module switch resets page scroll: "+moduleId);
+    console.log("PASS same ASTER company / PO / component context: "+moduleId);
   }
   await page.getByRole("button",{name:"Open navigation menu"}).click();
   const processMapRail=page.locator("nav.command-rail.mobile-nav-open");
