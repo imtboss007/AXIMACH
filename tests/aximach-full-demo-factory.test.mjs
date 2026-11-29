@@ -25,19 +25,11 @@ test("one-company ASTER example imports into shared module records and preserves
 
 test("demo data is opened from the regular module workflows, not an isolated Route Flow preview", () => {
   const app = read("../src/App.tsx");
-  for (const [moduleId, label] of [
-    ["customers", "Customer Directory"],
-    ["companies", "Companies / factories"],
-    ["purchasing", "Purchase orders"],
-    ["process-master", "Process Directory"],
-    ["process-map", "Process Map"],
-    ["inventory", "Materials / BOM"],
-    ["route-flow", "Route Flow"],
-    ["manufacturing-universe", "Manufacturing Universe"],
-    ["costing", "Costing"]
-  ]) {
-    assert.ok(app.includes('onSelectModule("' + moduleId + '")'), "Demo Factory needs a direct link to " + label);
-  }
+  assert.ok(app.includes("ASTER_EXAMPLE_MODULE_COVERAGE"), "Demo Factory navigation must be driven by the shared module coverage manifest.");
+  assert.ok(app.includes("Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).map(moduleId=>"), "Every covered workspace must get a normal AXIMACH navigation shortcut.");
+  assert.ok(app.includes("onSelectModule(moduleId)"), "Demo Factory shortcuts must use the regular navigation function.");
+  assert.ok(app.includes("activeAsterScopeLabel"), "The same company / PO / component scope must remain visible while navigating.");
+  assert.ok(app.includes("activeAsterCoreCountsMatch"), "The global shell must report whether core demo records are complete.");
   const source = read("../src/asterPrecisionExample.ts");
   const poWorkspace = read("../src/ManufacturingMasterWorkspace.tsx");
   assert.ok(source.includes("customerId: customer.id"));

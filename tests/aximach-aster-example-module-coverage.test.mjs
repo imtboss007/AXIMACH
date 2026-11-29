@@ -116,7 +116,7 @@ test("all route relationship types and material / transport links survive as exp
   assert.ok(importer.includes("sourceOperationIds:"));
   assert.ok(importer.includes("targetOperationIds:"));
   assert.ok(importer.includes("sourceMaterialEntryIds:"));
-  assert.ok(importer.includes("sourceMaterialEntryIds") && importer.includes('id("MATERIAL-ENTRY", "demo-bom-weldment-ribs")'));
+  assert.ok(importer.includes("sourceMaterialEntryIds") && importer.includes('id("MATERIAL-ENTRY","demo-bom-weldment-ribs")'));
 });
 
 test("the same ASTER company, PO and component context is visible on all normal module screens", () => {
