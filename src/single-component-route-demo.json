@@ -71,6 +71,11 @@
       "id": "demo-vendor-ndt",
       "company": "NDT Inspection & Metrology Lab",
       "contact": "MPI, dye penetrant and inspection"
+    },
+    {
+      "id": "demo-vendor-coating",
+      "company": "Precision Surface Finishing Works",
+      "contact": "Powder coating, anodising and corrosion-protection desk"
     }
   ],
   "materials": [
@@ -1689,6 +1694,10 @@
       "tripCount": 2,
       "anchorOperationId": "",
       "sourceOperationIds": [],
+      "sourceMaterialEntryIds": [
+        "demo-bom-weldment-ribs",
+        "demo-bom-weldment-webs"
+      ],
       "targetOperationIds": [
         "op-029",
         "op-031"
