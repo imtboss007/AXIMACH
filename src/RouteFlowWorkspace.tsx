@@ -388,7 +388,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const linkedOperations=routeMaterialProcessLinks
         .filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId))
         .map(link=>lineOperations.find(operation=>operation.id===link.operationId))
-        .filter((operation):operation is OperationRecord=>Boolean(operation));
+        .filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation));
       const anchored=lineOperations.find(operation=>operation.id===entry.anchorOperationId);
       const explicit=[...(anchored?[anchored]:[]),...linkedOperations];
       const unique=[...new Map(explicit.map(operation=>[operation.id,operation])).values()];
