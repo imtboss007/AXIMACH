@@ -14,7 +14,7 @@ function safeNumber(value,label,line){
  */
 export function parseTransportStopManifestText(text,makeId){
   const groups=new Map();
-  const lines=String(text||"").split(/\\r?\\n/);
+  const lines=String(text||"").split(/\r?\n/);
   try{
     for(let index=0;index<lines.length;index++){
       const raw=lines[index].trim();
@@ -67,5 +67,5 @@ export function serializeTransportStopManifest(stops=[]){
       rows.push([stop.sequence,stop.action,stop.location,stop.vendorId||"",stop.operationId||"",payloadType,payloadId,item?.quantity??"",item?.unit||"",stop.status||"Planned",item?.handedOverQuantity??"",item?.receivedQuantity??"",item?.rejectedQuantity??"",stop.actualAt||"",stop.handoverReference||""].join(" | "));
     }
   }
-  return rows.join("\\n");
+  return rows.join("\n");
 }
