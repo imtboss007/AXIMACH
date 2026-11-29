@@ -87,6 +87,17 @@ test("part-specific PO lines with the same branch name occupy separate graph lan
  assert.deepEqual(positions["part-a-op-1"],{x:62,y:420});
  assert.deepEqual(positions["part-b-op-1"],{x:310,y:420});
 });
+test("multiple sub-parts on one PO line keep separate process lanes and arrow sequences",()=>{
+ const positions=buildRouteFlowOperationPositions([
+  {id:"shaft-op-1",poLineId:"line-shared",componentId:"component-1",partId:"shaft",branch:"Main route",sequence:1},
+  {id:"shaft-op-2",poLineId:"line-shared",componentId:"component-1",partId:"shaft",branch:"Main route",sequence:2},
+  {id:"bracket-op-1",poLineId:"line-shared",componentId:"component-1",partId:"bracket",branch:"Main route",sequence:1},
+  {id:"bracket-op-2",poLineId:"line-shared",componentId:"component-1",partId:"bracket",branch:"Main route",sequence:2}
+ ],"vertical",true);
+ assert.notEqual(positions["shaft-op-1"].x,positions["bracket-op-1"].x);
+ assert.equal(positions["shaft-op-2"].y-positions["shaft-op-1"].y,204);
+ assert.equal(positions["bracket-op-2"].y-positions["bracket-op-1"].y,204);
+});
 test("part routes keep their own branch sequence rather than stacking shared Main route names",()=>{
  const positions=buildRouteFlowOperationPositions([
   {id:"a-main-1",poLineId:"line-a",branch:"Main route",sequence:1},
