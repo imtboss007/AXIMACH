@@ -15,7 +15,7 @@ test("one-company ASTER example imports into shared module records and preserves
   assert.ok(demo.includes("customerId: customer.id"), "the synthetic PO must point to the synthetic buyer");
   assert.ok(demo.includes("ASTER_EXAMPLE_EXPECTED = {"));
   assert.ok(demo.includes("companyCount:1,purchaseOrderCount:1,componentCount:1,poLineCount:1,operationCount:37"));
-  assert.ok(demo.includes("processCategoryCount:18,materialCount:7,bomLineCount:8,componentPartCount:8,vendorCount:8"));
+  assert.ok(demo.includes("processCategoryCount:18,materialCount:7,bomLineCount:8,componentPartCount:8,vendorCount:9"));
   assert.ok(demo.includes("mergeById(current.purchaseOrders, [{ ...po, updatedAt }])"), "example PO must be idempotently imported");
   assert.ok(app.includes("importAsterPrecisionExample(current)"));
   assert.ok(app.includes("Load ASTER example into all modules"));
