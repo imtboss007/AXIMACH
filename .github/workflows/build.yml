@@ -45,6 +45,8 @@ jobs:
           node --check server/whatsapp-web.mjs
       - name: Test manufacturing data and module workflows
         run: npm run test:functional
+      - name: Test server endpoints, tenant isolation and integrations
+        run: npm run test:server
 
   frontend:
     name: Type-check and build web app
