@@ -392,7 +392,7 @@ test("structured weldment carrier stops preserve per-part identity, quantities, 
   const importer=readFileSync(new URL("../src/asterPrecisionExample.ts",import.meta.url),"utf8");
   const mapping=importer.slice(importer.indexOf("const transportLegRows"),importer.indexOf("const relationshipTypes"));
   for(const token of ["stops: Array.isArray(row.stops)","TRANSPORT-STOP","TRANSPORT-STOP-ITEM","componentPartIdForBom","MATERIAL-ENTRY"])assert.ok(mapping.includes(token),"Stop importer mapping missing "+token);
-  const parser=readFileSync(new URL("../src/transportStops.ts",import.meta.url),"utf8");
+  const parser=readFileSync(new URL("../src/transportStops.mjs",import.meta.url),"utf8");
   for(const token of ["sequence | action | location","handedOverQuantity","receivedQuantity","rejectedQuantity","payload type must be material-entry or component-part"])assert.ok(parser.includes(token),"Structured manifest parser missing "+token);
   assert.ok(importer.includes("transportStopCount:10,transportStopItemCount:12"));
 });
