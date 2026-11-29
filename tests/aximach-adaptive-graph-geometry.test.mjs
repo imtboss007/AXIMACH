@@ -66,9 +66,9 @@ test("Route Flow, Process Map and Manufacturing Universe share the adaptive edge
   for (const [name, source] of [["Route Flow", route], ["Process Map", process], ["Manufacturing Universe", universe]]) {
     assert.ok(source.includes("routeRelationshipEdgeGeometry"), name + " must consume the shared edge geometry");
   }
-  assert.ok(process.includes('buildRouteFlowOperationPositions(exportOperations,compactViewport?"vertical":routeLayout,compactViewport)'),
+  assert.ok(process.includes('buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical":routeLayout,compactViewport)'),
     "Process Map must apply the selected layout to the actual graph nodes");
-  assert.ok(process.includes("branchAccent,routeLayout,componentParts,data.bomLines]"),
+  assert.ok(process.includes("branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]"),
     "The Process Map graph memo must rebuild when the selected layout changes");
   assert.ok(!route.includes("const graphEdgeType=routeLayout==="),
     "Route Flow must not force one edge shape across the whole graph");
