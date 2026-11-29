@@ -201,11 +201,13 @@ const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPL
 function App() {
   useState(() => { removeLegacyDemoData(); return true; });
   const { data: appData, update: updateAppData } = useManufacturingData();
-  const activeDemoRecordCount = Object.values(appData)
-    .filter((value): value is unknown[] => Array.isArray(value))
-    .flatMap(value => value)
-    .filter((row): row is {id:string;deletedAt?:string} => Boolean(row && typeof row==="object" && typeof (row as {id?:unknown}).id==="string"))
-    .filter(row => row.id.startsWith(ASTER_EXAMPLE_PREFIX) && !row.deletedAt).length;
+  const allManufacturingRows:Array<{id?:string;deletedAt?:string}|null|undefined>=[];
+  Object.values(appData).forEach(value=>{
+    if(Array.isArray(value))allManufacturingRows.push(...value as Array<{id?:string;deletedAt?:string}|null|undefined>);
+  });
+  const activeDemoRecordCount = allManufacturingRows
+    .filter((row):row is {id:string;deletedAt?:string}=>Boolean(row&&typeof row.id==="string"))
+    .filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length;
   const companyRows=Array.isArray(appData.companies)?appData.companies.filter(row=>Boolean(row&&typeof row.id==="string")):[];
   const purchaseOrderRows=Array.isArray(appData.purchaseOrders)?appData.purchaseOrders.filter(row=>Boolean(row&&typeof row.id==="string")):[];
   const componentRows=Array.isArray(appData.components)?appData.components.filter(row=>Boolean(row&&typeof row.id==="string")):[];
