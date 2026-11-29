@@ -91,7 +91,7 @@ const vendor: VendorRecord = {
   vendorType: "Transport / Internal", createdAt, updatedAt: createdAt
 };
 
-const vendorIdForSource = (sourceVendorId?:string) => !sourceVendorId || sourceVendorId === "demo-vendor-internal" ? vendorId : sourceVendorId === "demo-vendor-coating" ? id("VENDOR","demo-vendor-laser-a") : id("VENDOR",sourceVendorId);
+const vendorIdForSource = (sourceVendorId?:string) => !sourceVendorId || sourceVendorId === "demo-vendor-internal" ? vendorId : id("VENDOR",sourceVendorId);
 const vendorSourceIdForOperation = (row:any):string => {
   const branch=String(row.branch||"");
   const category=String(row.category||"");
@@ -101,7 +101,8 @@ const vendorSourceIdForOperation = (row:any):string => {
   if(category==="Quality"||category==="Metrology") return "demo-vendor-ndt";
   if(category==="Laser Cutting") return "demo-vendor-laser-a";
   if(category==="VMC Machining") return "demo-vendor-cnc-a";
-  if(category==="Forming"||category==="Fabrication"||category==="Welding"||category==="Finishing") return "demo-vendor-laser-a";
+  if(category==="Finishing") return "demo-vendor-coating";
+  if(category==="Forming"||category==="Fabrication"||category==="Welding") return "demo-vendor-laser-a";
   if(category==="Turning"||category==="Gear Cutting"||category==="Wire EDM"||category==="Grinding"||category==="Sawing"||category==="Punching"||category==="Deburring") return "demo-vendor-cnc-a";
   return "demo-vendor-internal";
 };
@@ -482,12 +483,9 @@ const transportLegRows: ComponentTransportLegRecord[] = (source.transportLegs as
   targetOperationId: row.targetOperationId ? operationId(row.targetOperationId) : undefined,
   sourceOperationIds: (Array.isArray(row.sourceOperationIds) && row.sourceOperationIds.length ? row.sourceOperationIds : row.anchorOperationId ? [row.anchorOperationId] : []).map(operationId),
   targetOperationIds: (Array.isArray(row.targetOperationIds) && row.targetOperationIds.length ? row.targetOperationIds : row.targetOperationId ? [row.targetOperationId] : []).map(operationId),
-  sourceMaterialEntryIds: (Array.isArray(row.sourceMaterialEntryIds) && row.sourceMaterialEntryIds.length
-    ? row.sourceMaterialEntryIds
-    : row.id==="demo-leg-weldment-raw"?["demo-bom-weldment-ribs","demo-bom-weldment-webs"]:[]
-  ).map((materialEntryId:string) => id("MATERIAL-ENTRY", materialEntryId)),
-  materialEntryId: row.materialEntryId ? id("MATERIAL-ENTRY", row.materialEntryId)
-    : row.id==="demo-leg-weldment-raw"?id("MATERIAL-ENTRY","demo-bom-weldment-ribs"):undefined,
+  sourceMaterialEntryIds: (Array.isArray(row.sourceMaterialEntryIds) ? row.sourceMaterialEntryIds : [])
+    .map((materialEntryId:string) => id("MATERIAL-ENTRY", materialEntryId)),
+  materialEntryId: row.materialEntryId ? id("MATERIAL-ENTRY", row.materialEntryId) : undefined,
   placement: row.placement === "start" || row.placement === "before" ? row.placement : "after",
   pickupAt: date, deliveryAt: addDays(date, 1), status: "Planned", completedTrips: 0,
   notes: "SYNTHETIC ASTER EXAMPLE TRANSPORT — not a real dispatch.",
@@ -628,7 +626,7 @@ export const ASTER_EXAMPLE_MODULE_COVERAGE = {
 } as const;
 export const ASTER_EXAMPLE_EXPECTED = {
   companyCount:1,purchaseOrderCount:1,componentCount:1,poLineCount:1,operationCount:37,
-  processCategoryCount:18,materialCount:7,bomLineCount:8,componentPartCount:8,vendorCount:8,
+  processCategoryCount:18,materialCount:7,bomLineCount:8,componentPartCount:8,vendorCount:9,
   transportRouteCount:15,transportLegCount:15,routeRelationshipCount:routeRelationships.length,
   materialProcessLinkCount:materialLinks.length,materialConsumptionCount:materialConsumptionRows.length,
   machineCount:1,toolingAssetCount:1,fixtureAssetCount:1,quotationCount:3,
