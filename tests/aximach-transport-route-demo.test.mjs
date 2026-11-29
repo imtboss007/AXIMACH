@@ -431,9 +431,9 @@ test("transport stop manifest parser groups multiple payloads at one stop and va
 
 test("transport manifest rejects conflicting stop-level metadata for the same sequence",()=>{
   const manifest=[
-    "1 | Pickup | Raw mill | vendor-1 |  | material-entry | entry-rib | 10 | kg | Planned |  |  |  |  | ",
-    "1 | Pickup | Different mill | vendor-1 |  | material-entry | entry-web | 6 | kg | Planned |  |  |  |  | "
-  ].join("\\n");
+    "1 | Pickup | Raw mill | vendor-1 |  | material-entry | entry-rib | 10 | kg | Planned |  |  |  |  |  | STOP-1 | ITEM-1",
+    "1 | Pickup | Different mill | vendor-1 |  | material-entry | entry-web | 6 | kg | Planned |  |  |  |  |  | STOP-1 | ITEM-2"
+  ].join("\n");
   const parsed=parseTransportStopManifestText(manifest,prefix=>prefix+"-conflict");
   assert.match(parsed.error,/stop sequence 1 conflicts with an earlier row/);
 });
