@@ -2759,7 +2759,9 @@
       "code": "BOM · WELDMENT STEEL",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "x": 1260,
+      "y": 30
     },
     {
       "id": "transport-weldment-raw",
@@ -2771,7 +2773,9 @@
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
-      "transportLegId": "demo-leg-weldment-raw"
+      "transportLegId": "demo-leg-weldment-raw",
+      "x": 1465,
+      "y": 30
     },
     {
       "id": "op-029",
@@ -2783,7 +2787,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 82,
-      "plannedCostINR": 20500
+      "plannedCostINR": 20500,
+      "x": 1055,
+      "y": 190
     },
     {
       "id": "op-030",
@@ -2795,7 +2801,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 135,
-      "plannedCostINR": 33750
+      "plannedCostINR": 33750,
+      "x": 1260,
+      "y": 190
     },
     {
       "id": "op-031",
@@ -2807,7 +2815,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 76,
-      "plannedCostINR": 19000
+      "plannedCostINR": 19000,
+      "x": 1465,
+      "y": 190
     },
     {
       "id": "op-032",
@@ -2819,7 +2829,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 118,
-      "plannedCostINR": 29500
+      "plannedCostINR": 29500,
+      "x": 1465,
+      "y": 350
     },
     {
       "id": "transport-weldment-multi",
@@ -2831,7 +2843,9 @@
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
-      "transportLegId": "demo-leg-weldment-multi"
+      "transportLegId": "demo-leg-weldment-multi",
+      "x": 850,
+      "y": 670
     },
     {
       "id": "transport-weldment-return",
@@ -2843,7 +2857,9 @@
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
-      "transportLegId": "demo-leg-weldment-return"
+      "transportLegId": "demo-leg-weldment-return",
+      "x": 1055,
+      "y": 670
     },
     {
       "id": "op-033",
@@ -2855,7 +2871,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 165,
-      "plannedCostINR": 41250
+      "plannedCostINR": 41250,
+      "x": 1260,
+      "y": 670
     },
     {
       "id": "op-034",
@@ -2867,7 +2885,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 96,
-      "plannedCostINR": 24000
+      "plannedCostINR": 24000,
+      "x": 1465,
+      "y": 670
     },
     {
       "id": "transport-stress-cnc",
@@ -2879,7 +2899,9 @@
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
-      "transportLegId": "demo-leg-stress-cnc"
+      "transportLegId": "demo-leg-stress-cnc",
+      "x": 1465,
+      "y": 830
     },
     {
       "id": "op-035",
@@ -2891,7 +2913,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 142,
-      "plannedCostINR": 35500
+      "plannedCostINR": 35500,
+      "x": 1465,
+      "y": 990
     },
     {
       "id": "op-036",
@@ -2903,7 +2927,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 48,
-      "plannedCostINR": 12000
+      "plannedCostINR": 12000,
+      "x": 1055,
+      "y": 1150
     },
     {
       "id": "transport-ndt-release",
@@ -2915,7 +2941,9 @@
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
-      "transportLegId": "demo-leg-ndt-release"
+      "transportLegId": "demo-leg-ndt-release",
+      "x": 1260,
+      "y": 1150
     },
     {
       "id": "op-037",
@@ -2927,7 +2955,9 @@
       "poId": "demo-po-aster-001",
       "componentId": "demo-component-ast-1001",
       "ratePerPartINR": 52,
-      "plannedCostINR": 13000
+      "plannedCostINR": 13000,
+      "x": 1465,
+      "y": 1150
     }
   ],
   "edges": [
