@@ -450,13 +450,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(node.kind==="transport"){
         const linkedMaterial=node.leg.materialEntryId?routeMaterials.find(entry=>entry.id===node.leg.materialEntryId):undefined;
         const sourceIds=node.leg.sourceOperationIds?.length?node.leg.sourceOperationIds:(node.leg.anchorOperationId?[node.leg.anchorOperationId]:[]);
-        const sourcePoints=sourceIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation)).map(operationPoint);
+        const sourcePoints=sourceIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)).map(operationPoint);
         const from=sourcePoints.length?{
           x:sourcePoints.reduce((sum,point)=>sum+point.x,0)/sourcePoints.length,
           y:sourcePoints.reduce((sum,point)=>sum+point.y,0)/sourcePoints.length
         }:undefined;
         const targetIds=node.leg.targetOperationIds?.length?node.leg.targetOperationIds:(node.leg.targetOperationId?[node.leg.targetOperationId]:[]);
-        const deliveryTargets=targetIds.length?targetIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
+        const deliveryTargets=targetIds.length?targetIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
         const targetPoints=deliveryTargets.map(operationPoint);
         const to=targetPoints.length?{
           x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
@@ -616,10 +616,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       // Never infer it from the next node in the current visual layout.
       const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
       const savedSourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:leg.anchorOperationId?[leg.anchorOperationId]:[];
-      const sourceOperations=savedSourceIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation));
+      const sourceOperations=savedSourceIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation));
       const savedTargetIds=leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[];
       const hasExplicitTarget=savedTargetIds.length>0||Boolean(leg.targetOperationId);
-      const deliveryTargets=hasExplicitTarget?savedTargetIds.map(operationFor).filter((operation):operation is OperationRecord=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
+      const deliveryTargets=hasExplicitTarget?savedTargetIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
       if(sourceOperations.length)sourceOperations.forEach(operation=>addEdge(operation.id,transportId,"transport","transport-from:"+leg.id+":"+operation.id,"PICKUP"));
       else if(leg.materialEntryId)addEdge("material-"+leg.materialEntryId,transportId,"transport","transport-from:"+leg.id,"MATERIAL CARRY");
       deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id,(leg.vehicleType||"TRANSPORT").toUpperCase()));
@@ -669,8 +669,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const saveTransportLeg=()=>{
     const selectedSourceIds=[...new Set(transportFromOperationIds)].filter(id=>routeOperations.some(row=>row.id===id));
     const selectedTargetIds=[...new Set(transportToOperationIds)].filter(id=>routeOperations.some(row=>row.id===id));
-    const sourceOperations=selectedSourceIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is OperationRecord=>Boolean(row));
-    const targetOperations=selectedTargetIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is OperationRecord=>Boolean(row));
+    const sourceOperations=selectedSourceIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is NonNullable<typeof row>=>Boolean(row));
+    const targetOperations=selectedTargetIds.map(id=>routeOperations.find(row=>row.id===id)).filter((row):row is NonNullable<typeof row>=>Boolean(row));
     const fromMaterial=routeMaterials.find(row=>row.id===transportFromMaterialId);
     if(!targetOperations.length||(!sourceOperations.length&&!fromMaterial)||(sourceOperations.length&&fromMaterial)||selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("Choose one source type (one or more processes, or one material allocation), then choose one or more different receiving processes.");return;}
     if(!transportFrom.trim()||!transportTo.trim()){onNotice("Enter both From and To locations. You can select a known location or type a new one.");return;}
@@ -689,7 +689,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     };
     update(current=>({...current,transportLegs:[...(current.transportLegs||[]),record]}));
     setTransportRouteId("");setTransportAmount("");setTransportNotes("");setPickupAt("");setDeliveryAt("");setTransportFromMaterialId("");setTransportFromOperationIds([]);setTransportToOperationIds([]);setTransportWaypointsText("");setShowTransportEditor(false);
-    onNotice("Transport leg added from "+(fromMaterial?fromMaterial.materialName+" · "+fromMaterial.materialGrade:from?.name)+" to "+to.name+". Add another leg to assign another carrier or vehicle without replacing this record.");
+    onNotice("Transport leg added from "+(fromMaterial?fromMaterial.materialName+" · "+fromMaterial.materialGrade:sourceOperations.map(operation=>operation.name).join(" + "))+" to "+targetOperations.map(operation=>operation.name).join(" + ")+". Add another leg to assign another carrier or vehicle without replacing this record.");
   };
   const openProcessMap=()=>onSelectModule("process-map",{companyId,poId,poLineId,componentId});
   const saveNewOperation=(operation:OperationRecord)=>{
