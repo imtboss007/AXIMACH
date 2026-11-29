@@ -775,18 +775,28 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const materialNodeIds=new Map<string,string>();
     processMapMaterialEntries.forEach((entry,index)=>{
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
-      const matchingBomIds=entry.partId?new Set((data.bomLines||[]).filter(bom=>bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&bom.partId===entry.partId).map(bom=>bom.id)):new Set<string>();
-       const linkedPartOperation=componentMaterialProcessLinks.find(link=>matchingBomIds.has(link.bomLineId));
+       const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
+         bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&
+         (!entry.partId?!bom.partId:!bom.partId||bom.partId===entry.partId)
+       ).map(bom=>bom.id));
+       const linkedPartOperations=componentMaterialProcessLinks.filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId));
        const materialLineId=entry.poLineId||selectedLine?.id||"";
        const preferredMain=branchRows.find(row=>row.branch==="Main route"&&row.partId===(entry.partId||"__component__")&&row.key.startsWith(materialLineId+"::"))
          ||(entry.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(materialLineId+"::")):undefined)
          ||branchRows.find(row=>row.branch==="Main route"&&row.partId==="__component__"&&row.key.startsWith(materialLineId+"::"));
        const firstMain=preferredMain?.operations[0];
-       // Part materials enter the operation that consumes their part-scoped BOM row.
-       const targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId||firstMain?.id||"";
-       const anchor=targetOperationId?operationPositions.get(targetOperationId):undefined;
-       const routeStart=!targetOperationId&&firstMain?operationPositions.get(firstMain.id):undefined;
-       const base=anchor||routeStart;
+       // Preserve every saved BOM → process consumer instead of choosing only one.
+       const targetOperationIds=[...new Set([
+         ...(entry.anchorOperationId?[entry.anchorOperationId]:[]),
+         ...linkedPartOperations.map(link=>link.operationId)
+       ])].filter(id=>operationPositions.has(id));
+       if(!targetOperationIds.length&&firstMain)targetOperationIds.push(firstMain.id);
+       const targetOperations=targetOperationIds.map(id=>operationPositions.get(id)!).filter(Boolean);
+       const base=targetOperations.length?{
+         x:targetOperations.reduce((sum,point)=>sum+point.x,0)/targetOperations.length,
+         y:targetOperations.reduce((sum,point)=>sum+point.y,0)/targetOperations.length
+       }:undefined;
+       const targetOperationId=targetOperationIds[0]||"";
       const hasInbound=Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0);
       const materialX=base?(compactViewport?base.x+nodeWidth+30:Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42))):24;
       const materialY=base?base.y+(compactViewport?-260+index*260:-285+index*112):110+index*112;
@@ -794,13 +804,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
        const partRecord=entry.partId?componentParts.find(part=>part.id===entry.partId):undefined;
        nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
        const target=targetOperationId?"operation:"+targetOperationId:"";
-      if(hasInbound){
-        const transportId="material-transport:"+entry.id;
-        const vehicle=entry.transportVehicleType||"truck";
-        nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
-        addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
-        if(target)addEdge(transportId,target,"main","material-to-operation:"+entry.id,"MATERIAL READY");
-      }else if(target)addEdge(id,target,"main","material-allocation:"+entry.id,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT");
+       if(hasInbound){
+         const transportId="material-transport:"+entry.id;
+         const vehicle=entry.transportVehicleType||"truck";
+         nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+         addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
+         targetOperationIds.forEach(operationId=>addEdge(transportId,"operation:"+operationId,"main","material-to-operation:"+entry.id+":"+operationId,"MATERIAL READY"));
+       }else targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT"));
     });
     componentMaterialProcessLinks.forEach(link=>{
       const material=materialMasterRecords.find(row=>row.id===link.materialId);
@@ -813,6 +823,16 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175}});
       const source=link.placement==="before"?id:"operation:"+link.operationId;
       const target=link.placement==="before"?"operation:"+link.operationId:id;
+      const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
+      if(link.flowType!=="Output"){
+        const materialEntry=processMapMaterialEntries.find(entry=>
+          (bom?.sourceMaterialCostEntryId&&entry.id===bom.sourceMaterialCostEntryId)
+          ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
+            (!bom?.partId?!entry.partId:!entry.partId||entry.partId===bom.partId))
+        );
+        const procurementNode=materialEntry?materialNodeIds.get(materialEntry.id):undefined;
+        if(procurementNode)addEdge(procurementNode,id,"main","material-to-bom-link:"+link.id,"BOM MATERIAL");
+      }
       addEdge(source,target,"main","bom-link-edge:"+link.id,link.placement==="before"?"INPUT TO PROCESS":"OUTPUT FROM PROCESS");
     });
     componentTransportLegs.forEach((leg,index)=>{
