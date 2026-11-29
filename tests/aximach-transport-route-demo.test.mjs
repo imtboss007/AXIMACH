@@ -417,13 +417,15 @@ test("transport stop manifest parser groups multiple payloads at one stop and va
   const roundTrip=parseTransportStopManifestText(serializeTransportStopManifest(parsed.stops),makeId);
   assert.equal(roundTrip.error,undefined);
   assert.deepEqual(roundTrip.stops.map(stop=>[stop.sequence,stop.action,stop.location,stop.items.length]),[[1,"Pickup","Raw mill",2],[2,"Drop","Laser vendor",1]]);
+  assert.deepEqual(roundTrip.stops.map(stop=>stop.id),parsed.stops.map(stop=>stop.id),"editing must preserve stop IDs");
+  assert.deepEqual(roundTrip.stops.flatMap(stop=>stop.items.map(item=>item.id)),parsed.stops.flatMap(stop=>stop.items.map(item=>item.id)),"editing must preserve payload item IDs");
 
   const overHanded=parseTransportStopManifestText("1 | Drop | Vendor | v1 | op1 | component-part | part1 | 10 | pcs | Received | 8 | 7 | 2 |  | ",makeId);
   assert.match(overHanded.error,/received \+ rejected cannot exceed handed-over quantity/);
   const noHandover=parseTransportStopManifestText("1 | Drop | Vendor | v1 | op1 | component-part | part1 | 10 | pcs | Received |  | 7 | 0 |  | ",makeId);
   assert.match(noHandover.error,/record handed-over quantity before received \/ rejected quantities/);
   const malformed=parseTransportStopManifestText("1 | Pickup | Mill | v1",makeId);
-  assert.match(malformed.error,/use all 15 columns/);
+  assert.match(malformed.error,/use 15 base columns plus optional stop\/item IDs/);
 });
 
 
