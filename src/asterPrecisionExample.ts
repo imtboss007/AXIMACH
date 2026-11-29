@@ -2,9 +2,9 @@ import fixture from "./single-component-route-demo.json";
 import { materialReferenceForGrade, materialDensityReference } from "./materialCatalogue";
 import type {
   ManufacturingData, CompanyRecord, FactoryRecord, ComponentRecord, PurchaseOrderRecord,
-  VendorRecord, CustomerRecord, ProcessDefinitionRecord, PlannedCostEntry, InspectionMeasurementRecord, MaterialRecord, BomLineRecord, MaterialCostEntryRecord, MaterialProcessLinkRecord,
+  VendorRecord, CustomerRecord, ProspectRecord, ProcessDefinitionRecord, PlannedCostEntry, InspectionMeasurementRecord, MaterialRecord, BomLineRecord, ComponentPartRecord, MaterialCostEntryRecord, MaterialProcessLinkRecord, MaterialConsumptionRecord,
   OperationRecord, TransportRouteRecord, ComponentTransportLegRecord, RouteRelationshipRecord,
-  RouteRelationshipType, MachineRecord, ToolingAssetRecord, FixtureAssetRecord, InventoryTransactionRecord, QuotationRecord, ContactProfileRecord
+  RouteRelationshipType, MachineRecord, ToolingAssetRecord, FixtureAssetRecord, InventoryTransactionRecord, QuotationRecord, ContactProfileRecord, ResourceUsageEventRecord, MachineMaintenancePlanRecord, MachineMaintenanceWorkOrderRecord, MachineDowntimeRecord, PaymentTransactionRecord, SupplierInvoiceRecord, SupplierPaymentRecord, SupplierFinanceApprovalRecord, SupplierPaymentAllocationRecord, FollowUpAssignmentRecord
 } from "./manufacturingData";
 
 export const ASTER_EXAMPLE_PREFIX = "ASTER-EXAMPLE-";
@@ -91,14 +91,45 @@ const vendor: VendorRecord = {
   vendorType: "Transport / Internal", createdAt, updatedAt: createdAt
 };
 
-const vendorRows: VendorRecord[] = [vendor];
+const vendorIdForSource = (sourceVendorId?:string) => !sourceVendorId || sourceVendorId === "demo-vendor-internal" ? vendorId : id("VENDOR",sourceVendorId);
+const vendorSourceIdForOperation = (row:any):string => {
+  const branch=String(row.branch||"");
+  const category=String(row.category||"");
+  if(branch.includes("Weldment ribs")) return category==="Laser Cutting"?"demo-vendor-laser-a":"demo-vendor-cnc-a";
+  if(branch.includes("Weldment webs")) return category==="Laser Cutting"?"demo-vendor-laser-b":"demo-vendor-cnc-b";
+  if(category==="Heat Treatment") return "demo-vendor-heat";
+  if(category==="Quality"||category==="Metrology") return "demo-vendor-ndt";
+  if(category==="Laser Cutting") return "demo-vendor-laser-a";
+  if(category==="VMC Machining") return "demo-vendor-cnc-a";
+  if(category==="Forming"||category==="Fabrication"||category==="Welding"||category==="Finishing") return "demo-vendor-laser-a";
+  if(category==="Turning"||category==="Gear Cutting"||category==="Wire EDM"||category==="Grinding"||category==="Sawing"||category==="Punching"||category==="Deburring") return "demo-vendor-cnc-a";
+  return "demo-vendor-internal";
+};
+const vendorRows: VendorRecord[] = (source.vendors as any[]).map(row => {
+  const mappedId=vendorIdForSource(row.id);
+  if(row.id==="demo-vendor-internal") return {...vendor,id:mappedId};
+  const related=(source.operations as any[]).filter(operation=>vendorIdForSource(vendorSourceIdForOperation(operation))===mappedId);
+  const processes=[...new Set(related.map(operation=>String(operation.processType||operation.name)))];
+  const machineNames=[...new Set(related.map(operation=>String(operation.processType||operation.category)))];
+  const suppliedMaterials=(source.materials as any[]).filter(material=>vendorIdForSource(material.preferredVendorId)===mappedId).map(material=>String(material.grade||material.name));
+  return {
+    id:mappedId,company:String(row.company||"ASTER synthetic supplier"),contact:String(row.contact||"Synthetic supplier contact"),
+    role:"Synthetic job-work supplier",phone:"",whatsappNumber:"",email:String(row.id).replace(/[^a-z0-9]+/gi,"-")+"@example.invalid",
+    address:"SYNTHETIC DEMO LOCATION — not a verified supplier address",
+    processes:processes.join("; ")||"Material supply and job-work coordination",processDefinitionIds:[],
+    machines:machineNames.join("; "),materials:suppliedMaterials.join("; "),
+    notes:"SYNTHETIC ASTER SUPPLIER RECORD — capability and identity are illustrative; do not contact or place a live order.",
+    status:"Demo only — not verified",sourceContactId:"",whatsappSyncedAt:"",vendorType:"Synthetic demo supplier",
+    createdAt,updatedAt:createdAt
+  };
+});
 
 const materialRows: MaterialRecord[] = (source.materials as any[]).map(row => {
   const reference = materialReferenceForGrade(String(row.grade || row.name || ""));
   const materialType = reference?.[3] || (/aluminium/i.test(String(row.name)+" "+String(row.grade)) ? "Aluminium" : "Other");
   return {
     id: materialId(row.id), code: row.code, name: row.name, grade: row.grade, unit: row.unit === "piece" ? "piece" : "kg",
-    specification: row.specification || "", preferredVendorId: vendorId, materialType,
+    specification: row.specification || "", preferredVendorId: vendorIdForSource(row.preferredVendorId), materialType,
     densityKgM3: reference?.[2] ?? materialDensityReference(String(row.grade || ""), materialType),
     densityUnit: "kg/m3" as const,
     ratePerUnit: Number(row.ratePerUnit) || 0,
@@ -107,8 +138,25 @@ const materialRows: MaterialRecord[] = (source.materials as any[]).map(row => {
   };
 });
 const materialBySource = new Map((source.materials as any[]).map(row => [row.id, row]));
+const componentPartIdForBom = (row:any) => id("COMPONENT-PART",row.id);
+const componentPartRows:ComponentPartRecord[]=(source.bomLines as any[]).map((row:any,index:number)=>{
+  const material=materialBySource.get(row.materialId)||{};
+  const related=(source.operations as any[]).filter(operation=>operation.subComponent===row.subComponent);
+  const vendorIds=[...new Set([vendorIdForSource(material.preferredVendorId),...related.map(operation=>vendorIdForSource(vendorSourceIdForOperation(operation)))])];
+  return {
+    id:componentPartIdForBom(row),companyId,componentId,
+    partNumber:component.partNumber+"-SUB-"+String(index+1).padStart(2,"0"),
+    name:String(row.subComponent||"Component sub-part"),revision:String(row.revision||"A"),
+    drawingReference:"ASTER-EXAMPLE-DRAWING-"+String(index+1).padStart(2,"0"),
+    shapeType:/plate|rib|web|gusset/i.test(String(row.subComponent))?"Plate / profile":"Machined blank",
+    dimensions:{},dimensionUnits:{},materialId:materialId(row.materialId),materialIds:[materialId(row.materialId)],
+    vendorIds,notes:"SYNTHETIC SUB-PART OF THE SINGLE AST-1001 FINISHED COMPONENT — not an additional customer component.",
+    createdAt,updatedAt:createdAt
+  };
+});
+const componentPartByBom=new Map((source.bomLines as any[]).map(row=>[row.id,componentPartRows.find(part=>part.id===componentPartIdForBom(row))!]));
 const bomRows: BomLineRecord[] = (source.bomLines as any[]).map(row => ({
-  id: bomId(row.id), componentId, materialId: materialId(row.materialId), revision: row.revision || "A",
+  id: bomId(row.id), componentId, partId:componentPartIdForBom(row), materialId: materialId(row.materialId), revision: row.revision || "A",
   quantityPerPart: Number(row.quantityPerPart) || 0, unit: materialBySource.get(row.materialId)?.unit || "kg",
   scrapPercent: Number(row.scrapPercent) || 0,
   notes: "SYNTHETIC BOM ALLOCATION — " + (row.subComponent || "component material"),
@@ -132,7 +180,9 @@ const materialCostRows: MaterialCostEntryRecord[] = (source.bomLines as any[]).m
   const linked = linkForMaterial.get(row.materialId);
   return {
     id: id("MATERIAL-ENTRY", row.id), scope: "process-map", companyId, poId, poLineId, componentId,
-    partNumber: source.component.partNumber, partName: source.component.name,
+    partNumber: componentPartByBom.get(row.id)?.partNumber || source.component.partNumber,
+    partName: componentPartByBom.get(row.id)?.name || source.component.name,
+    partId:componentPartIdForBom(row),
     materialId: materialId(row.materialId), materialName: material.name || "Example material",
     materialGrade: material.grade || "", densityKgM3: material.densityKgM3 || 0, anchorOperationId: linked ? operationId(linked.operationId) : "",
     shapeType: "", dimensions: {}, dimensionUnits: {}, quantity: totalQuantity,
@@ -141,7 +191,7 @@ const materialCostRows: MaterialCostEntryRecord[] = (source.bomLines as any[]).m
     priceUnit: material.unit === "lb" ? "lb" : "kg", materialRate: rate, materialCost: rate * totalQuantity,
     cuttingType: "", cuttingBasis: "", cuttingRate: 0, cutsPerPiece: 0, cuttingHours: 0,
     cuttingCost: 0, wastagePercent: Number(row.scrapPercent) || 0,
-    vendorId, givenDate: date, deliveryDate: addDays(date, 2), actualDeliveryDate: "",
+    vendorId: vendorIdForSource(material.preferredVendorId), givenDate: date, deliveryDate: addDays(date, 2), actualDeliveryDate: "",
     poReference: source.purchaseOrder.number, notes: "SYNTHETIC ASTER EXAMPLE — illustrative material requirement.",
     currency: "INR", createdAt, updatedAt: createdAt
   };
@@ -154,13 +204,15 @@ const processDefinitionRows: ProcessDefinitionRecord[] = processDefinitionSource
   const category = String(row.category || "General");
   const related = (source.operations as any[]).filter(item => String(item.category || "General") === category && String(item.processType || item.name) === processType);
   const subcategories = [...new Set(related.map(item => String(item.subProcess || "").trim()).filter(Boolean))];
+  const linkedVendorIds=[...new Set(related.map(item=>vendorIdForSource(vendorSourceIdForOperation(item))))];
   return {
     id: id("PROCESS", category + "-" + processType), processType, category, subcategories,
     subcategoryIds: subcategories.map(sub => id("PROCESS-SUBCATEGORY", category + "-" + processType + "-" + sub)),
-    vendorIds: [vendorId], notes: "SYNTHETIC ASTER EXAMPLE PROCESS DEFINITION — test only.",
+    vendorIds: linkedVendorIds, notes: "SYNTHETIC ASTER EXAMPLE PROCESS DEFINITION — test only.",
     createdAt, updatedAt: createdAt
   };
 });
+vendorRows.forEach(row=>{row.processDefinitionIds=processDefinitionRows.filter(definition=>definition.vendorIds.includes(row.id)).map(definition=>definition.id);});
 const processDefinitionByKey = new Map(processDefinitionRows.map(item => [item.category + "|" + item.processType, item]));
 const demoMachineId=id("MACHINE","VMC-1200");
 const demoToolId=id("TOOLING","END-MILL-12");
@@ -208,7 +260,7 @@ const operations: OperationRecord[] = (source.operations as any[]).map(row => ({
   processDefinitionId: processDefinitionByKey.get(String(row.category || "General") + "|" + String(row.processType || row.name))?.id,
   processSubcategoryId: processDefinitionByKey.get(String(row.category || "General") + "|" + String(row.processType || row.name))?.subcategoryIds?.[processDefinitionByKey.get(String(row.category || "General") + "|" + String(row.processType || row.name))?.subcategories.indexOf(String(row.subProcess || "")) ?? -1],
   sequence: Number(row.sequence) || 0, name: row.name, category: row.category,
-  machine: row.processType || row.category, vendorId,
+  machine: row.processType || row.category, vendorId:vendorIdForSource(vendorSourceIdForOperation(row)),
    machineId:/machin|mill|drill|boring|tap/i.test(row.category+" "+row.processType) ? demoMachineId : undefined,
    toolingAssetIds:/machin|mill|drill|boring|tap/i.test(row.category+" "+row.processType) ? [demoToolId] : [],
    fixtureAssetIds:/machin|mill|drill|boring|tap/i.test(row.category+" "+row.processType) ? [demoFixtureId] : [], status: "Planned",
@@ -219,7 +271,9 @@ const operations: OperationRecord[] = (source.operations as any[]).map(row => ({
   transportVendorId: "", transportPickup: "", transportDelivery: "", transportCost: 0,
   qualityNotes: "", inspectionResult: "Not assessed",
   notes: "SYNTHETIC ASTER EXAMPLE — " + [row.subProcess, row.subComponent].filter(Boolean).join(" · "),
-  paymentStatus: "Unpaid", paidAmount: 0, paymentReference: "",
+  paymentStatus: row.id==="op-007"?"Paid":"Unpaid",
+  paidAmount: row.id==="op-007"?(Number(row.rate)||78)*(Number(row.quantity)||250):0,
+  paymentReference: row.id==="op-007"?"ASTER-EXAMPLE-PROCESS-PAYMENT-001":"",
   subcategory: row.subProcess || "", executionType: "Internal",
   toleranceCategory: "Precision",
   inspectionRequired: /quality|metrology/i.test(row.category || ""),
@@ -272,16 +326,17 @@ const inventoryTransactionRows:InventoryTransactionRecord[]=materialRows.map((ma
   createdAt,createdBy:"ASTER synthetic test dataset",updatedAt:createdAt
 }));
 const routeRows: TransportRouteRecord[] = (source.transportRoutes as any[]).map(row => ({
-  id: routeId(row.id), vendorId, fromLocation: row.fromLocation, toLocation: row.toLocation,
+  id: routeId(row.id), vendorId:vendorIdForSource(row.vendorId), fromLocation: row.fromLocation, toLocation: row.toLocation,
   tripDirection: row.tripDirection === "Two-way" ? "Two-way" : "One-way",
   vehicleType: row.vehicleType, fixedAmount: Number(row.fixedAmount) || 0,
   currency: "INR", active: true,
   notes: "SYNTHETIC ASTER EXAMPLE ROUTE — not a booking. " + (row.notes || ""),
   createdAt, updatedAt: createdAt
 }));
+const sourceTransportRouteById=new Map((source.transportRoutes as any[]).map(row=>[row.id,row]));
 const transportLegRows: ComponentTransportLegRecord[] = (source.transportLegs as any[]).map(row => ({
   id: legId(row.id), poId, poLineId, componentId, sequence: Number(row.sequence) || 0,
-  routeId: routeId(row.routeId), vendorId, fromLocation: row.fromLocation, toLocation: row.toLocation,
+  routeId: routeId(row.routeId), vendorId:vendorIdForSource(sourceTransportRouteById.get(row.routeId)?.vendorId), fromLocation: row.fromLocation, toLocation: row.toLocation,
   tripDirection: row.tripDirection === "Two-way" ? "Two-way" : "One-way",
   vehicleType: row.vehicleType, fixedAmount: Number(row.fixedAmount) || 0,
   tripCount: Number(row.tripCount) || 1,
@@ -289,8 +344,12 @@ const transportLegRows: ComponentTransportLegRecord[] = (source.transportLegs as
   targetOperationId: row.targetOperationId ? operationId(row.targetOperationId) : undefined,
   sourceOperationIds: (Array.isArray(row.sourceOperationIds) && row.sourceOperationIds.length ? row.sourceOperationIds : row.anchorOperationId ? [row.anchorOperationId] : []).map(operationId),
   targetOperationIds: (Array.isArray(row.targetOperationIds) && row.targetOperationIds.length ? row.targetOperationIds : row.targetOperationId ? [row.targetOperationId] : []).map(operationId),
-  sourceMaterialEntryIds: (Array.isArray(row.sourceMaterialEntryIds) ? row.sourceMaterialEntryIds : []).map((materialEntryId:string) => id("MATERIAL-ENTRY", materialEntryId)),
-  materialEntryId: row.materialEntryId ? id("MATERIAL-ENTRY", row.materialEntryId) : undefined,
+  sourceMaterialEntryIds: (Array.isArray(row.sourceMaterialEntryIds) && row.sourceMaterialEntryIds.length
+    ? row.sourceMaterialEntryIds
+    : row.id==="demo-leg-weldment-raw"?["demo-bom-weldment-ribs","demo-bom-weldment-webs"]:[]
+  ).map((materialEntryId:string) => id("MATERIAL-ENTRY", materialEntryId)),
+  materialEntryId: row.materialEntryId ? id("MATERIAL-ENTRY", row.materialEntryId)
+    : row.id==="demo-leg-weldment-raw"?id("MATERIAL-ENTRY","demo-bom-weldment-ribs"):undefined,
   placement: row.placement === "start" || row.placement === "before" ? row.placement : "after",
   pickupAt: date, deliveryAt: addDays(date, 1), status: "Planned", completedTrips: 0,
   notes: "SYNTHETIC ASTER EXAMPLE TRANSPORT — not a real dispatch.",
