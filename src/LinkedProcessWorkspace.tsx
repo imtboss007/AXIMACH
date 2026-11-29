@@ -200,6 +200,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [transportTripCount, setTransportTripCount] = useState("1");
   const [transportAnchorOperationId, setTransportAnchorOperationId] = useState("");
   const [transportTargetOperationId, setTransportTargetOperationId] = useState("");
+  const [transportSourceOperationIds, setTransportSourceOperationIds] = useState<string[]>([]);
+  const [transportTargetOperationIds, setTransportTargetOperationIds] = useState<string[]>([]);
+  const [transportWaypointsText, setTransportWaypointsText] = useState("");
   const [transportPlacement, setTransportPlacement] = useState<"start"|"before"|"after">("after");
   const [transportLegNotes, setTransportLegNotes] = useState("");
   const [showNewTransportRoute, setShowNewTransportRoute] = useState(false);
@@ -1477,8 +1480,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const legacyMatch=transportRouteOptions.find(route=>route.id===leg?.routeId||(route.legacy&&route.sourceRouteId===leg?.routeId));
     setTransportRouteId(legacyMatch?.id || transportRouteOptions.find(route=>route.active!==false)?.id || "");
     setTransportTripCount(String(leg?.tripCount || 1));
-    setTransportAnchorOperationId(leg?.anchorOperationId || activeOperation?.id || "");
-    setTransportTargetOperationId(leg?.targetOperationId || "");
+    const sourceIds=leg?.sourceOperationIds?.length?leg.sourceOperationIds:(leg?.anchorOperationId?[leg.anchorOperationId]:activeOperation?.id?[activeOperation.id]:[]);
+    const targetIds=leg?.targetOperationIds?.length?leg.targetOperationIds:(leg?.targetOperationId?[leg.targetOperationId]:[]);
+    setTransportAnchorOperationId(sourceIds[0]||"");
+    setTransportTargetOperationId(targetIds[0]||"");
+    setTransportSourceOperationIds(sourceIds);
+    setTransportTargetOperationIds(targetIds);
+    setTransportWaypointsText((leg?.waypoints||[]).join("\n"));
     setTransportPlacement(leg?.placement || (activeOperation && (activeOperation.branch || "Main route") !== "Main route" ? "after" : leg?.anchorOperationId ? "after" : "start"));
     setTransportLegNotes(leg?.notes || "");
     setShowTransportEditor(true);
@@ -1499,7 +1507,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   };
   const saveTransportLeg = () => {
     if (!selectedPO || !selectedLine || !selectedComponent) { onNotice("Select a PO component line before adding transport."); return; }
-    if (transportPlacement !== "start" && !routeOperations.some(operation=>operation.id===transportAnchorOperationId)) { onNotice("Select the process operation to place this transport before or after."); return; }
+    const selectedSourceIds=[...new Set(transportSourceOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
+    const selectedTargetIds=[...new Set(transportTargetOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
+    if (transportPlacement !== "start" && !selectedSourceIds.length) { onNotice("Select one or more sending processes, or change placement to route start."); return; }
     const activeIsBranch = Boolean(activeOperation && (activeOperation.branch || "Main route") !== "Main route");
     if (transportPlacement === "start" && activeIsBranch) { onNotice("Transport for an alternate or rework branch must be anchored to a process step in that branch. This keeps its cost excluded until the branch is used."); return; }
     if (!selectedTransportDirectoryRoute) { onNotice("Select a saved route from Transport Directory, or add one there first."); return; }
@@ -1507,17 +1517,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     if (!Number.isFinite(Number(selectedTransportDirectoryRoute.fixedAmount)) || Number(selectedTransportDirectoryRoute.fixedAmount)<0) { onNotice("The selected Transport Directory route has an invalid fixed rate. Correct it in Transport Directory before assigning it."); return; }
     const existingLegForEdit = editingTransportLegId ? componentTransportLegs.find(leg=>leg.id===editingTransportLegId) : undefined;
     if(selectedTransportDirectoryRoute.active===false&&existingLegForEdit?.routeId!==selectedTransportDirectoryRoute.id){onNotice("This Transport Directory route is inactive. Activate it before assigning it to a new transport entry.");return;}
-    const anchoredOperation = transportPlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===transportAnchorOperationId);
-    if(transportPlacement!=="start"&&!anchoredOperation){onNotice("The selected process step is no longer available. Refresh the Process Map and select the step again.");return;}
-    const receivingOperation=transportTargetOperationId?routeOperations.find(operation=>operation.id===transportTargetOperationId):undefined;
-    if(transportTargetOperationId&&(!receivingOperation||receivingOperation.poLineId!==selectedLine.id||receivingOperation.componentId!==selectedComponent.id)){
-      onNotice("Select a receiving operation from this exact PO component line. Destinations are never inferred from display order.");
-      return;
-    }
-    if(receivingOperation&&anchoredOperation?.id===receivingOperation.id){
-      onNotice("The sending and receiving operations must be different. Select a distinct receiving process or clear the destination link.");
-      return;
-    }
+    const anchoredOperation = transportPlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===selectedSourceIds[0]);
+    if(transportPlacement!=="start"&&!anchoredOperation){onNotice("The selected sending process is no longer available. Refresh Process Map and select it again.");return;}
+    if(selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("A transport cannot send from and deliver to the same process. Remove the overlapping process selection.");return;}
+    const scopedTargets=selectedTargetIds.map(id=>routeOperations.find(operation=>operation.id===id)).filter(operation=>operation&&operation.poLineId===selectedLine.id&&operation.componentId===selectedComponent.id);
+    if(scopedTargets.length!==selectedTargetIds.length){onNotice("Every receiving process must belong to this exact PO component line. Destinations are never inferred from display order.");return;}
     if(transportPlacement==="start" && activeOperation && (activeOperation.branch||"Main route")!=="Main route"){onNotice("Start-of-component transport must be placed on the component route, not a branch-only operation.");return;}
     const recordPoLineId = transportPlacement==="start" ? (existingLegForEdit?.poLineId || selectedLine.id) : (anchoredOperation?.poLineId || selectedLine.id);
     const tripCount = Number(transportTripCount);
@@ -1533,8 +1537,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       fromLocation: selectedTransportDirectoryRoute.fromLocation, toLocation: selectedTransportDirectoryRoute.toLocation,
       tripDirection: selectedTransportDirectoryRoute.tripDirection, vehicleType: selectedTransportDirectoryRoute.vehicleType,
       fixedAmount: selectedTransportDirectoryRoute.fixedAmount, tripCount,
-      anchorOperationId: transportPlacement === "start" ? "" : transportAnchorOperationId,
-      targetOperationId: receivingOperation?.id || undefined, placement: transportPlacement,
+      anchorOperationId: transportPlacement === "start" ? "" : (selectedSourceIds[0]||""),
+      targetOperationId: selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
+      sourceOperationIds:transportPlacement==="start"?[]:selectedSourceIds,
+      targetOperationIds:selectedTargetIds,
+      waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
+      placement: transportPlacement,
       notes: transportLegNotes.trim(),
       createdAt: old?.createdAt || stamp, updatedAt: stamp
     };
@@ -1771,9 +1779,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         </div>}
         <label>Number of trips / carries *<input type="number" min="1" step="1" value={transportTripCount} onChange={event => setTransportTripCount(event.target.value)}/></label>
         <SearchablePicker id="process-transport-placement" label="Place transport" value={transportPlacement} options={[{id:"start",label:"Before the first process / route start"},{id:"before",label:"Before selected process"},{id:"after",label:"After selected process"}]} onChange={value=>setTransportPlacement(value as "start"|"before"|"after")}/>
-        <SearchablePicker id="process-transport-anchor" label="Sending process (from)" value={transportAnchorOperationId} disabled={transportPlacement==="start"} placeholder="Search sending operation…" options={routeOperations.map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={value=>{setTransportAnchorOperationId(value);if(value===transportTargetOperationId)setTransportTargetOperationId("");}}/>
-        <SearchablePicker id="process-transport-target" label="Receiving process (to) · optional" value={transportTargetOperationId} placeholder="Search receiving operation, or leave as location-only…" options={routeOperations.filter(operation=>operation.id!==transportAnchorOperationId).map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={setTransportTargetOperationId}/>
-        {transportTargetOperationId&&<button type="button" className="button-quiet compact-button editor-wide" onClick={()=>setTransportTargetOperationId("")}>Clear receiving-process link</button>}
+        <SearchableMultiSelect id="process-transport-anchor" label="Sending process(es) · one or more" selected={transportSourceOperationIds} disabled={transportPlacement==="start"} placeholder="Search and select pickup processes…" options={routeOperations.map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportSourceOperationIds(values);setTransportAnchorOperationId(values[0]||"");}}/>
+        <SearchableMultiSelect id="process-transport-target" label="Receiving process(es) · optional multi-drop" selected={transportTargetOperationIds} placeholder="Search and select one or more delivery processes…" options={routeOperations.filter(operation=>!transportSourceOperationIds.includes(operation.id)).map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportTargetOperationIds(values);setTransportTargetOperationId(values[0]||"");}}/>
+        <label className="editor-wide">Intermediate stops / vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={event=>setTransportWaypointsText(event.target.value)} placeholder={"1. Laser cutting vendor · drop weldment ribs\n2. CNC machining vendor · collect / deliver parts\n3. Return to factory"} /></label>
         <label className="editor-wide">Transport notes<input value={transportLegNotes} onChange={event => setTransportLegNotes(event.target.value)} placeholder="Purpose, pickup/delivery note or dispatch reference"/></label>
         {selectedTransportDirectoryRoute ? <div className="editor-wide linked-detail-grid"><div><small>TRANSPORTER</small><strong>{vendors.find(vendor => vendor.id === selectedTransportDirectoryRoute.vendorId)?.company || "Vendor record unavailable"}</strong></div><div><small>FROM → TO</small><strong>{selectedTransportDirectoryRoute.fromLocation} → {selectedTransportDirectoryRoute.toLocation}</strong><span>{selectedTransportDirectoryRoute.tripDirection} · {selectedTransportDirectoryRoute.vehicleType}</span></div><div><small>FIXED RATE × TRIPS</small><strong>{money(selectedTransportDirectoryRoute.fixedAmount)} × {Number(transportTripCount) || 0}</strong><span>Entry total: {money(selectedTransportDirectoryRoute.fixedAmount * (Number(transportTripCount) || 0))}</span></div></div> : <div className="editor-wide vendor-empty">No saved route selected yet. Create a route above or <button type="button" className="inline-module-link" onClick={() => onSelectModule("transport-master",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}>open Transport Directory</button>.</div>}
         <div className="module-form-actions"><button className="button-primary" disabled={!selectedTransportDirectoryRoute} onClick={saveTransportLeg}><Check size={14}/> {editingTransportLegId ? "Update transport entry" : "Save transport entry"}</button><button className="button-quiet" onClick={closeTransportEditor}>Cancel</button></div>
