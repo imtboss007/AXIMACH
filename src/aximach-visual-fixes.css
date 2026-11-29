@@ -1129,3 +1129,40 @@ body{background:#f1f5fa!important;color:#12263f!important}
   color:var(--vehicle-color,#397ea4);font-size:9px;font-weight:900;line-height:1;
   box-shadow:0 1px 4px rgba(18,38,63,.18);pointer-events:none;
 }
+
+/* Compact direction symbols in the route-type legend match the graph markers. */
+.route-connector-legend-item{position:relative;display:inline-flex;align-items:center;gap:6px}
+.route-legend-arrow-marker{display:inline-flex;align-items:center;justify-content:center;position:relative;width:14px;height:14px;flex:0 0 14px;color:currentColor;font-size:14px;font-weight:900;line-height:1}
+.route-legend-arrow-main:after{content:"";width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.route-legend-arrow-alternate:after{content:"»";letter-spacing:-4px;padding-right:3px}
+.route-legend-arrow-rework:after{content:"↶"}
+.route-legend-arrow-dependency:after{content:"○›";font-size:12px}
+.route-legend-arrow-parallel:after{content:"⇉"}
+.route-legend-arrow-merge:after{content:"⋙"}
+.route-legend-arrow-split:after{content:"⋘"}
+.route-legend-arrow-follow-on:after{content:"»"}
+.route-legend-arrow-feedback:after{content:"↺"}
+.route-legend-arrow-conditional:after{content:"◇›";font-size:12px}
+.route-legend-arrow-successor:after{content:"▸"}
+.route-legend-arrow-transport:after{content:"➤"}
+.ax-ecosystem-transport-icon{
+  width:58px!important;height:58px!important;min-width:58px;min-height:58px;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:2px solid var(--vehicle-color,#397ea4);border-radius:50%;
+  background:var(--ax-surface,#fff);color:var(--vehicle-color,#397ea4);
+  box-shadow:0 3px 12px rgba(18,38,63,.18);box-sizing:border-box;overflow:visible;
+}
+.ax-ecosystem-transport-icon>button{
+  width:50px;height:50px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;
+  position:relative;border:0;border-radius:50%;background:transparent;color:var(--vehicle-color,#397ea4);
+  cursor:pointer;touch-action:manipulation;box-shadow:none;overflow:visible;
+}
+.ax-ecosystem-transport-icon .react-flow__handle{width:7px;height:7px;background:var(--vehicle-color,#397ea4);border:1px solid #fff;opacity:.88}
+.ax-ecosystem-transport-icon .vehicle-custom-glyph svg{display:block;overflow:visible}
+.ax-ecosystem-transport-trip-count{
+  position:absolute;right:-8px;bottom:-5px;min-width:19px;height:17px;padding:0 4px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:10px;
+  border:1px solid var(--vehicle-color,#397ea4);background:var(--ax-theme-surface,#fff);
+  color:var(--vehicle-color,#397ea4);font-size:9px;font-weight:900;line-height:1;
+  box-shadow:0 1px 4px rgba(18,38,63,.18);pointer-events:none;
+}
