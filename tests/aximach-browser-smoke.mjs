@@ -876,14 +876,14 @@ try {
       && selects[2].value === "ASTER-EXAMPLE-PO-LINE";
   }, null, { timeout: 10000 });
   const asterExampleRouteStats = await page.locator(".route-flow-scope-stats").innerText();
-  if (!asterExampleRouteStats.includes("10") || !asterExampleRouteStats.includes("TRANSPORT LEGS")) {
-    throw new Error("ASTER live import did not populate all 10 transport legs in the normal Route Flow scope: " + asterExampleRouteStats);
+  if (!asterExampleRouteStats.includes("15") || !asterExampleRouteStats.includes("TRANSPORT LEGS")) {
+    throw new Error("ASTER live import did not populate all 15 transport legs in the normal Route Flow scope: " + asterExampleRouteStats);
   }
   const asterExampleScopeValues = await asterExampleScopeSelects.evaluateAll(selects => selects.slice(0, 3).map(select => select.value));
   if (asterExampleScopeValues.join("|") !== "ASTER-EXAMPLE-COMPANY|ASTER-EXAMPLE-PO|ASTER-EXAMPLE-PO-LINE") {
     throw new Error("ASTER example did not appear in the regular company, PO and component selectors: " + asterExampleScopeValues.join("|"));
   }
-  console.log("PASS ASTER example live import: normal company / PO / component selectors selected; 10 transport legs visible");
+  console.log("PASS ASTER example live import: normal company / PO / component selectors selected; 15 transport legs visible");
 
 
   await page.getByRole("button", { name: "Open Process Plan" }).click();
