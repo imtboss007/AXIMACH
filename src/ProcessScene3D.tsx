@@ -9,7 +9,7 @@ type Mode = "factory"|"sphere"|"cube"|"vortex"|"helix"|"orbit"|"network"|"grid"|
 type CatalogueDefinition = { id:string; processType:string; category:string; displayColor?:string };
 type RouteAnchor = { operation:OperationRecord; relation:string; color:string };
 type MaterialRouteNode = { id:string; poLineId?:string; partLabel:string; partNumber?:string; partName?:string; materialLabel:string; dimensionsLabel?:string; companyLabel?:string; poLabel?:string; componentLabel?:string; densityKgM3?:number; anchorOperationId?:string; anchorOperationName?:string; quantity:number; weightKg:number; supplier:string; transporter:string; from:string; to:string; vehicle:string; materialGivenAt:string; materialDueAt:string; materialReceivedAt:string; pickupAt:string; deliveryAt:string; status:string; materialRate:number; priceUnit:"kg"|"lb"|"piece"; materialCost:number; cuttingType:string; cuttingBasis:string; cuttingRate:number; cuttingCost:number; transportCost:number };
-type TransportLegNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
+type TransportLegNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; sourceOperationIds?:string[]; targetOperationIds?:string[]; waypoints?:string[]; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
 const vehicleClassFor=(value:string)=>getVehicleVisual(value).className;
 const hasMaterialTransport=(route:MaterialRouteNode)=>Boolean(
  route.transporter&&route.transporter!=="Transporter not assigned" ||
@@ -226,27 +226,42 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
  }),[materialRoutes,geometryRows,geometryPoints]);
  const transportLegPlacements=useMemo(()=>transportLegs.map((leg,index)=>{
   const lineRows=geometryRows.filter(operation=>(!leg.poLineId||operation.poLineId===leg.poLineId)&&operation.relationType!=="subprocess").sort((a,b)=>a.sequence-b.sequence);
-  const anchor=leg.anchorOperationId?lineRows.find(operation=>operation.id===leg.anchorOperationId):undefined;
-  const target=leg.targetOperationId?lineRows.find(operation=>operation.id===leg.targetOperationId):undefined;
-  const branch=anchor?.branch||target?.branch||"Main route";
+  const sourceIds=[...new Set(leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]))];
+  const sourceOperations=sourceIds.map(id=>lineRows.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation));
+  const legacyAnchor=leg.anchorOperationId?lineRows.find(operation=>operation.id===leg.anchorOperationId):undefined;
+  const branch=(sourceOperations[0]||legacyAnchor)?.branch||"Main route";
   const branchRows=lineRows.filter(operation=>(operation.branch||"Main route")===branch);
-  const anchorIndex=anchor?branchRows.findIndex(operation=>operation.id===anchor.id):-1;
-  const fromOperation=leg.placement==="start"?undefined:leg.placement==="before"?(anchorIndex>0?branchRows[anchorIndex-1]:undefined):anchor;
-  // Honour an explicit destination even when it is non-adjacent or on a
-  // different branch of this PO line. Only inferred neighbours stay branch-local.
-  const toOperation=target||(leg.placement==="start"?lineRows.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence)[0]||lineRows[0]:leg.placement==="before"?anchor:(anchorIndex>=0?branchRows[anchorIndex+1]:undefined));
-  const fromPoint=fromOperation?geometryPoints.find(item=>item.op.id===fromOperation.id)?.p:undefined;
-  const toPoint=toOperation?geometryPoints.find(item=>item.op.id===toOperation.id)?.p:undefined;
-  const siblings=transportLegs.filter(other=>other.poLineId===leg.poLineId&&other.placement===leg.placement&&(leg.targetOperationId?other.targetOperationId===leg.targetOperationId:other.anchorOperationId===leg.anchorOperationId));
+  const anchorIndex=legacyAnchor?branchRows.findIndex(operation=>operation.id===legacyAnchor.id):-1;
+  // Explicit multi-pickup IDs are actual pickup points. Older legs retain their
+  // before/after anchor semantics and are not guessed from current card order.
+  const fromOperations=sourceOperations.length?sourceOperations:leg.placement==="start"?[]:legacyAnchor?(leg.placement==="before"?(anchorIndex>0?[branchRows[anchorIndex-1]]:[]):[legacyAnchor]):[];
+  const savedTargetIds=[...new Set(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]))];
+  const targetOperations=savedTargetIds.length
+    ?savedTargetIds.map(id=>lineRows.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation))
+    :[];
+  const pointsFor=(list:OperationRecord[])=>list.map(operation=>geometryPoints.find(item=>item.op.id===operation.id)?.p).filter((point):point is P=>Boolean(point));
+  const fromPoints=pointsFor(fromOperations);
+  const toPoints=pointsFor(targetOperations);
+  const centroid=(points:P[])=>points.length?{
+    x:points.reduce((sum,point)=>sum+point.x,0)/points.length,
+    y:points.reduce((sum,point)=>sum+point.y,0)/points.length,
+    z:points.reduce((sum,point)=>sum+point.z,0)/points.length
+  }:undefined;
+  const fromPoint=centroid(fromPoints);
+  const toPoint=centroid(toPoints);
+  const endpointKey=(row:TransportLegNode,kind:"source"|"target")=>kind==="source"
+    ?(row.sourceOperationIds?.length?row.sourceOperationIds:[row.anchorOperationId||""]).join("::")
+    :(row.targetOperationIds?.length?row.targetOperationIds:[row.targetOperationId||""]).join("::");
+  const siblings=transportLegs.filter(other=>other.poLineId===leg.poLineId&&other.placement===leg.placement&&endpointKey(other,"source")===endpointKey(leg,"source")&&endpointKey(other,"target")===endpointKey(leg,"target"));
   const lane=(siblings.findIndex(other=>other.id===leg.id)-(siblings.length-1)/2)*.17;
   let point:P;
   if(fromPoint&&toPoint)point={x:(fromPoint.x+toPoint.x)/2,y:(fromPoint.y+toPoint.y)/2+lane,z:(fromPoint.z+toPoint.z)/2+.16};
   else if(toPoint)point={x:toPoint.x-.34,y:toPoint.y+.22+lane,z:toPoint.z+.18};
   else if(fromPoint)point={x:fromPoint.x+.34,y:fromPoint.y+.22+lane,z:fromPoint.z+.18};
   else point={x:-.8+lane,y:-.65,z:.32};
-  return {leg,index,fromOperation,toOperation,point};
- }),[transportLegs,geometryRows,geometryPoints]);
- const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.id)).filter((item):item is {op:OperationRecord;p:P}=>!!item),[rows,geometryPoints]);
+  return {leg,index,fromOperation:fromOperations[0],toOperation:targetOperations[0],fromOperations,toOperations:targetOperations,point};
+}),[transportLegs,geometryRows,geometryPoints]);
+const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.id)).filter((item):item is {op:OperationRecord;p:P}=>!!item),[rows,geometryPoints]);
  const anchorPoints=useMemo(()=>anchors.filter(anchor=>!rows.some(op=>op.id===anchor.operation.id)).map(anchor=>({anchor,point:geometryPoints.find(item=>item.op.id===anchor.operation.id)?.p})).filter((item):item is {anchor:RouteAnchor;point:P}=>!!item),[anchors,rows,geometryPoints]);
  const cataloguePoints=useMemo(()=>catalogue.map((definition,index)=>({definition,p:pointFor(index,catalogue.length,mode)})),[catalogue,mode]);
  useEffect(()=>{const el=canvas.current;if(!el)return;
@@ -360,21 +375,23 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   if(isSimulationMaterial){const radius=.23+Math.sin(now*.008)*.035;for(let segment=0;segment<24;segment++){const a=segment*Math.PI*2/24,b=(segment+1)*Math.PI*2/24;draw(lineMesh({x:placement.materialPoint.x+Math.cos(a)*radius,y:placement.materialPoint.y+Math.sin(a)*radius,z:placement.materialPoint.z+.015},{x:placement.materialPoint.x+Math.cos(b)*radius,y:placement.materialPoint.y+Math.sin(b)*radius,z:placement.materialPoint.z+.015},.01),[.04,.86,1]);}}
  });
  transportLegPlacements.forEach((placement,index)=>{
-  const from=placement.fromOperation?pointById.get(placement.fromOperation.id):undefined;
-  const to=placement.toOperation?pointById.get(placement.toOperation.id):undefined;
-  const isSimulationTransport=!!simulatedOperation&&placement.toOperation?.id===simulatedOperation.id;
+  const sourcePoints=placement.fromOperations.map(operation=>pointById.get(operation.id)).filter((point):point is P=>Boolean(point));
+  const targetPoints=placement.toOperations.map(operation=>pointById.get(operation.id)).filter((point):point is P=>Boolean(point));
+  const isSimulationTransport=!!simulatedOperation&&placement.toOperations.some(operation=>operation.id===simulatedOperation.id);
   const rgb=isSimulationTransport?[.04,.88,1]:placement.leg.relation==="rework"?[.9,.43,.12]:placement.leg.relation==="alternate"?[.18,.49,.88]:themeSecondary;
   const materialSource=placement.leg.materialEntryId
    ?materialPlacements.find(item=>item.route.id===placement.leg.materialEntryId)
-   :placement.leg.placement==="start"&&!placement.leg.anchorOperationId
+   :placement.leg.placement==="start"&&!placement.leg.anchorOperationId&&!sourcePoints.length
     ?materialPlacements.filter(item=>!placement.leg.poLineId||item.route.poLineId===placement.leg.poLineId).slice().sort((a,b)=>a.index-b.index)[0]
     :undefined;
   const fromMaterial=materialSource?(hasMaterialTransport(materialSource.route)?materialSource.transportPoint:materialSource.materialPoint):undefined;
-  if(from)drawFlow(from,placement.point,index*2,rgb,.034);else if(fromMaterial)drawFlow(fromMaterial,placement.point,index*2,rgb,.034);
-  if(to)drawFlow(placement.point,to,index*2+1,rgb,.034);
+  if(sourcePoints.length)sourcePoints.forEach((point,sourceIndex)=>drawFlow(point,placement.point,index*5+sourceIndex,rgb,.034));
+  else if(fromMaterial)drawFlow(fromMaterial,placement.point,index*5,rgb,.034);
+  if(targetPoints.length)targetPoints.forEach((point,targetIndex)=>drawFlow(placement.point,point,index*5+3+targetIndex,rgb,.034));
   draw(boxMesh(placement.point.x,placement.point.y,placement.point.z,isSimulationTransport ? .15 : .115),isSimulationTransport?[.04,.78,.98]:themePrimary);
   draw(sphereMesh(placement.point.x,placement.point.y,placement.point.z,isSimulationTransport ? .085 : .065),isSimulationTransport?[.04,.95,1]:themeSecondary);
   if(isSimulationTransport){const radius=.21+Math.sin(now*.008)*.035;for(let segment=0;segment<24;segment++){const a=segment*Math.PI*2/24,b=(segment+1)*Math.PI*2/24;draw(lineMesh({x:placement.point.x+Math.cos(a)*radius,y:placement.point.y+Math.sin(a)*radius,z:placement.point.z+.015},{x:placement.point.x+Math.cos(b)*radius,y:placement.point.y+Math.sin(b)*radius,z:placement.point.z+.015},.01),[.04,.86,1]);}}
+
  });
  const factoryBatches:FactoryMeshBatch=new Map();points.forEach(({p,op})=>{const rgb=operationRgb(op);if(mode==="factory")drawFactoryMachine(factoryBatches,p,op,op.id===selectedOperationId,now,motionEnabled);else draw(mode==="cube"||mode==="digital-mesh"||mode==="grid"||mode==="stacked"||mode==="layered"||mode==="matrix"?boxMesh(p.x,p.y,p.z,.13):sphereMesh(p.x,p.y,p.z,.14),rgb);if(op.id===simulatedOperation?.id){if(motionEnabled){const radius=.22+Math.sin(now*.008)*.035;for(let segment=0;segment<32;segment++){const a=segment*Math.PI*2/32,b=(segment+1)*Math.PI*2/32;draw(lineMesh({x:p.x+Math.cos(a)*radius,y:p.y+Math.sin(a)*radius,z:p.z+.015},{x:p.x+Math.cos(b)*radius,y:p.y+Math.sin(b)*radius,z:p.z+.015},.012),[.04,.86,1]);}}draw(sphereMesh(p.x,p.y,p.z,.065),[.05,.88,1]);}});for(const batch of factoryBatches.values())draw({v:batch.v,n:batch.n},batch.color);anchorPoints.forEach(({point})=>draw(sphereMesh(point.x,point.y,point.z,.085),[.38,.58,.82]));cataloguePoints.forEach(({p,definition})=>{const rgb=definition.displayColor?[.22,.55,.86]:themeGraph3;draw(mode==="cube"||mode==="digital-mesh"?boxMesh(p.x,p.y,p.z,.13):sphereMesh(p.x,p.y,p.z,.14),rgb);});
   // One GPU upload/draw per colour per frame replaces thousands of tiny
