@@ -91,7 +91,7 @@ const vendor: VendorRecord = {
   vendorType: "Transport / Internal", createdAt, updatedAt: createdAt
 };
 
-const vendorIdForSource = (sourceVendorId?:string) => !sourceVendorId || sourceVendorId === "demo-vendor-internal" ? vendorId : id("VENDOR",sourceVendorId);
+const vendorIdForSource = (sourceVendorId?:string) => !sourceVendorId || sourceVendorId === "demo-vendor-internal" ? vendorId : sourceVendorId === "demo-vendor-coating" ? id("VENDOR","demo-vendor-laser-a") : id("VENDOR",sourceVendorId);
 const vendorSourceIdForOperation = (row:any):string => {
   const branch=String(row.branch||"");
   const category=String(row.category||"");
