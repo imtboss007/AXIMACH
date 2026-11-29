@@ -232,7 +232,8 @@ test("Route Flow never infers a transport receiver from the next displayed opera
   const routeFlow = readFileSync(new URL("../src/RouteFlowWorkspace.tsx", import.meta.url), "utf8");
   assert.ok(routeFlow.includes('const target=operationFor(leg.targetOperationId||"")'));
   assert.ok(!routeFlow.includes("inferredTarget"), "The next displayed operation is not a valid transport destination.");
-  assert.ok(routeFlow.includes('if(target)addEdge(transportId,target.id,"transport","transport-to:"+leg.id'));
+  assert.ok(routeFlow.includes('deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id'), "A material-backed transport leg must fan out to every linked consuming operation when no explicit receiver is saved.");
+  assert.ok(routeFlow.includes('hasExplicitTarget?(explicitTarget?[explicitTarget]:[]):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[]'), "An explicit receiving operation overrides BOM fan-out; otherwise every saved BOM-linked consumer is used.");
 });
 
 
