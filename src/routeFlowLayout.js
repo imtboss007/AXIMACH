@@ -14,7 +14,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   const rows = (operations || []).filter(row => row && row.id && row.relationType !== "subprocess" && !row.deletedAt);
   // A PO component may contain several independently routed part lines. A
   // branch name is not a unique route key: "Main route" repeats for every part.
-  const routeKey = row => [row.poLineId || row.componentId || "", row.branch || "Main route"].join("::");
+  const routeKey = row => [row.poLineId || row.componentId || "", row.partId || row.componentPartId || "__component__", row.branch || "Main route"].join("::");
   const routeKeys = [...new Set(rows.map(routeKey))];
   const branchIndex = new Map(routeKeys.map((key, index) => [key, index]));
   const grouped = new Map(routeKeys.map(key => [key, []]));
