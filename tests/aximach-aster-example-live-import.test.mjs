@@ -125,7 +125,13 @@ test("the shared ASTER example includes removable machine, tooling, fixture, sto
   assert.ok(importer.includes('SYNTHETIC QUOTATION FOR WORKFLOW TESTING'));
   assert.ok(importer.includes('contactProfileRows'));
   assert.ok(importer.includes("machineCount:1"));
-  assert.ok(importer.includes("inventoryOpeningRows:6"));
+  assert.ok(importer.includes("inventoryOpeningRows:materialRows.length"));
+  assert.ok(importer.includes("quotationCount:3"));
+  assert.ok(importer.includes("contactProfileCount:contactProfileRows.length"));
+  assert.ok(importer.includes("materialConsumptionCount:materialConsumptionRows.length"));
+  assert.ok(importer.includes("supplierPaymentRows"));
+  assert.ok(importer.includes("supplierPaymentAllocationRows"));
+  assert.ok(importer.includes("followUpAssignmentRows"));
   assert.ok(importer.includes("row.id?.startsWith(ASTER_EXAMPLE_PREFIX)"));
 });
 
