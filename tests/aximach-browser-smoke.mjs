@@ -425,7 +425,9 @@ try {
   // workspace and a drawer; spatial workspaces offer landscape only on request.
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mobileErrors = [];
+  const mobileConsoleErrors = [];
   mobilePage.on("pageerror", error => mobileErrors.push(error.message));
+  mobilePage.on("console", message => { if (message.type() === "error") mobileConsoleErrors.push(message.text()); });
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.locator("nav.command-rail").waitFor({ state: "attached" });
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
@@ -501,19 +503,40 @@ try {
   await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
   await mobileNavigation.locator('button[title="Transport Directory"]').click();
   await mobilePage.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Transport Directory",undefined,{timeout:10000});
-  await mobilePage.getByRole("button",{name:"Preview multi-route demo"}).click();
+  const demoToggle=mobilePage.getByRole("button",{name:"Preview multi-route demo"});
+  await demoToggle.waitFor({state:"visible",timeout:10000});
+  await demoToggle.click();
+  await mobilePage.getByRole("button",{name:"Close route demo"}).waitFor({state:"visible",timeout:10000});
+  await mobilePage.locator(".transport-demo-heading").waitFor({state:"visible",timeout:15000});
   const oneComponentGraph=mobilePage.locator('[data-testid="single-component-route-graph"]');
-  await oneComponentGraph.waitFor({state:"visible",timeout:10000});
+  try {
+    await oneComponentGraph.waitFor({state:"attached",timeout:20000});
+    await oneComponentGraph.scrollIntoViewIfNeeded();
+    await oneComponentGraph.waitFor({state:"visible",timeout:15000});
+  } catch(error) {
+    const diagnostic=await mobilePage.evaluate(()=>({
+      activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
+      closeDemoButton:[...document.querySelectorAll("button")].some(button=>button.textContent?.includes("Close route demo")),
+      demoHeadingCount:document.querySelectorAll(".transport-demo-heading").length,
+      demoRootCount:document.querySelectorAll(".transport-demo-panel").length,
+      graphCount:document.querySelectorAll('[data-testid="single-component-route-graph"]').length,
+      graphStyle:(()=>{const node=document.querySelector('[data-testid="single-component-route-graph"]');if(!node)return null;const rect=node.getBoundingClientRect(),style=getComputedStyle(node);return{width:rect.width,height:rect.height,display:style.display,visibility:style.visibility}})()
+    }));
+    throw new Error("Mobile synthetic route graph did not mount: "+JSON.stringify({cause:String(error),diagnostic,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
   const oneComponentMetrics=await oneComponentGraph.evaluate(element=>({
     nodes:element.querySelectorAll(".react-flow__node").length,
     edges:element.querySelectorAll(".react-flow__edge").length,
     width:element.getBoundingClientRect().width,
     height:element.getBoundingClientRect().height
   }));
-  if(oneComponentMetrics.nodes<49||oneComponentMetrics.edges<58||oneComponentMetrics.width<250||oneComponentMetrics.height<300){
-    throw new Error("Single-component manufacturing graph is incomplete or clipped on mobile: "+JSON.stringify(oneComponentMetrics));
+  if(oneComponentMetrics.nodes<browserFixture.nodes.length||oneComponentMetrics.edges<browserFixture.edges.length||oneComponentMetrics.width<250||oneComponentMetrics.height<300){
+    throw new Error("Single-component manufacturing graph is incomplete or clipped on mobile: "+JSON.stringify({metrics:oneComponentMetrics,expectedNodes:browserFixture.nodes.length,expectedEdges:browserFixture.edges.length,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
   }
-  console.log("PASS mobile one-company / one-PO / one-component graph contains all 49 nodes and 58 directional relationships");
+  if(mobileErrors.length||mobileConsoleErrors.length){
+    throw new Error("Mobile browser reported route graph runtime errors: "+JSON.stringify({pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
+  console.log("PASS mobile one-company / one-PO / one-component graph contains all "+browserFixture.nodes.length+" nodes and "+browserFixture.edges.length+" directional relationships");
 
   // Inspect the shared mobile shell on every business workspace, not only
   // the two immersive canvases. Header actions and the floating follow-up dock
