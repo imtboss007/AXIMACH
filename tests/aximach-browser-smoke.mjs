@@ -779,7 +779,9 @@ try {
     const rect=element=>{const box=element?.getBoundingClientRect();return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;};
     const canvasRect=rect(canvas),layerRect=rect(layer);
     const nodes=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__node")].map(node=>({
-      rect:rect(node),text:(node.textContent||"").trim()
+      rect:rect(node),
+      text:(node.textContent||"").trim(),
+      accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
     const arrowheads=[...document.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(node=>rect(node));
@@ -789,7 +791,10 @@ try {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
       canvas:canvasRect,layer:layerRect,nodeCount:nodes.length,
-      measuredNodes:nodes.filter(node=>node.rect&&node.rect.width>0&&node.rect.height>0&&node.text).length,
+      measuredNodes:nodes.filter(node=>node.rect&&node.rect.width>0&&node.rect.height>0&&(node.text||node.accessibleName)).length,
+      accessibleTransportNodes:document.querySelectorAll(".route-flow-graph-canvas .route-flow-transport-icon-node button[aria-label]").length,
+      transportNodes:document.querySelectorAll(".route-flow-graph-canvas .route-flow-transport-icon-node").length,
+      unidentifiedNodeIds:nodes.filter(node=>!node.text&&!node.accessibleName).map(node=>node.rect?"rendered-without-label":"missing-geometry"),
       visibleNodes:visibleNodes.length,
       edgeCount:document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length,
       arrowheadCount:arrowheads.length,
@@ -803,6 +808,8 @@ try {
       phoneRouteGraph.canvas.width<280 || !phoneRouteGraph.layer ||
       phoneRouteGraph.layer.width<phoneRouteGraph.canvas.width-2 ||
       phoneRouteGraph.nodeCount<20 || phoneRouteGraph.measuredNodes!==phoneRouteGraph.nodeCount ||
+      phoneRouteGraph.transportNodes!==phoneRouteGraph.accessibleTransportNodes ||
+      phoneRouteGraph.unidentifiedNodeIds.length>0 ||
       phoneRouteGraph.visibleNodes<1 || phoneRouteGraph.edgeCount<11 ||
       phoneRouteGraph.arrowheadCount<phoneRouteGraph.edgeCount || phoneRouteGraph.visibleArrowheads<1 ||
       phoneRouteGraph.resetPointerEvents!=="auto") {
