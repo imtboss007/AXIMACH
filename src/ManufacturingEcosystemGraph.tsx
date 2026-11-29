@@ -92,7 +92,7 @@ function EcosystemEntityFlowNode({data}:NodeProps<EcosystemEntityNode>) {
       <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}} isConnectable/>
       <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}} isConnectable/>
       <button type="button" title={details||vehicleType} aria-label={details||vehicleType}
-        onPointerDown={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}>
+        onPointerDown={event=>event.stopPropagation()}>
         <VehicleIcon vehicleType={vehicleType} size={31}/>
         {(data.tripCount||0)>1&&<small className="ax-ecosystem-transport-trip-count">×{data.tripCount}</small>}
       </button>
