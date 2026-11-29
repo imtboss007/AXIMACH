@@ -284,14 +284,21 @@ try {
     }
     if (id === "companies") {
       const headingContrast = await headingNode.evaluate(element => {
-        const parse = value => (value.match(/\\d+(?:\\.\\d+)?/g) || []).slice(0,3).map(Number);
+        const parse = value => {
+          const open=value.indexOf("("),close=value.indexOf(")");
+          if(open<0||close<0)return [];
+          const channels=value.slice(open+1,close).split(",").slice(0,3).map(item=>Number(item.trim()));
+          return channels.length===3&&channels.every(Number.isFinite)?channels:[];
+        };
         const luminance = rgb => {
           const channels = rgb.map(value => { const n=value/255; return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4); });
           return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
         };
         const foreground=parse(getComputedStyle(element).color);
-        const background=parse(getComputedStyle(element.closest(".master-data-page")).backgroundColor);
-        if(foreground.length!==3||background.length!==3)return 0;
+        // The register is an opaque dark gradient whose base canvas is #061323.
+        // backgroundColor alone is transparent for a gradient, so use the actual base.
+        const background=[0x06,0x13,0x23];
+        if(foreground.length!==3)return 0;
         const a=luminance(foreground),b=luminance(background);
         return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
       });
