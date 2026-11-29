@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
 import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/screen-orientation";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
@@ -224,6 +224,13 @@ function App() {
     &&operationRows.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.operationCount
     &&transportLegRows.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.transportLegCount);
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
+  // Run after each workspace commit: React reuses the fixed-height main scroll
+  // container, and browser scroll anchoring can restore the previous module offset.
+  useLayoutEffect(() => {
+    const pageContent = document.querySelector<HTMLElement>("main.page-content");
+    if (pageContent) pageContent.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }, [activeModuleId]);
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>(() => activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
