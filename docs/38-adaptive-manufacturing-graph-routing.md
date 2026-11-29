@@ -61,3 +61,8 @@ This remains an isolated preview and does not create, seed or mutate live manufa
 ## Automated verification — 29 November 2026
 
 The pre-audit branch head 09771fbd965386375d6a9d671c341aa144cd0d87 passed all four CI jobs: manufacturing/module regressions, TypeScript and web build plus browser smoke, Android debug APK build, and Windows installer install/launch smoke. The supplier/material integrity corrections in this update require their own fresh CI run. CI is not a substitute for physical Android-device and desktop visual acceptance of the populated graph.
+
+
+## Test-suite wiring correction — 29 November 2026
+
+The CI functional command now explicitly runs `tests/aximach-aster-example-module-coverage.test.mjs`. This closes a previous test-discovery gap: the supplier/module-coverage and fixture foreign-key assertions existed but were not included by `npm run test:functional`. The strict nine-vendor and explicit raw mill material-source checks are therefore part of the actual GitHub Actions regression job, not just source files sitting outside the runner.
