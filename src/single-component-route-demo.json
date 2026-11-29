@@ -2756,7 +2756,10 @@
       "label": "IS 2062 E350 weldment plate",
       "kind": "material",
       "detail": "Raw steel mill supply · 2 BOM sub-part allocations · ribs + webs/gussets",
-      "code": "BOM · WELDMENT STEEL"
+      "code": "BOM · WELDMENT STEEL",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "transport-weldment-raw",
@@ -2764,35 +2767,51 @@
       "kind": "transport",
       "detail": "Steel mill → laser vendor A → plate profiling vendor B · 2 trips",
       "vehicleType": "Heavy lorry",
-      "code": "VEHICLE · MULTI-DROP"
+      "code": "VEHICLE · MULTI-DROP",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "transportLegId": "demo-leg-weldment-raw"
     },
     {
       "id": "op-029",
       "label": "Laser profile cut – weldment ribs",
       "kind": "process",
       "detail": "Direct from mill plate to laser cutting · bypass saw prep",
-      "code": "OP-029 · LASER CUT"
+      "code": "OP-029 · LASER CUT",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "op-030",
       "label": "VMC machine – rib pads and slots",
       "kind": "process",
       "detail": "Laser-cut ribs → VMC datums · no second cutting stage",
-      "code": "OP-030 · VMC"
+      "code": "OP-030 · VMC",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "op-031",
       "label": "Laser cut – web plates and gussets",
       "kind": "process",
       "detail": "Separate vendor drop from the same raw stock",
-      "code": "OP-031 · LASER CUT"
+      "code": "OP-031 · LASER CUT",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "op-032",
       "label": "CNC machine – webs and gussets",
       "kind": "process",
       "detail": "External CNC vendor finishes locating features",
-      "code": "OP-032 · CNC"
+      "code": "OP-032 · CNC",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "transport-weldment-multi",
@@ -2800,7 +2819,11 @@
       "kind": "transport",
       "detail": "Collect ribs + webs from two cutting vendors and deliver to two machining vendors",
       "vehicleType": "6-wheeler lorry",
-      "code": "VEHICLE · MULTI-PICKUP / MULTI-DROP"
+      "code": "VEHICLE · MULTI-PICKUP / MULTI-DROP",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "transportLegId": "demo-leg-weldment-multi"
     },
     {
       "id": "transport-weldment-return",
@@ -2808,21 +2831,31 @@
       "kind": "transport",
       "detail": "One vehicle collects multiple machined sub-parts and delivers to shared weldment fixture",
       "vehicleType": "Heavy-duty tempo",
-      "code": "VEHICLE · CONSOLIDATION"
+      "code": "VEHICLE · CONSOLIDATION",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "transportLegId": "demo-leg-weldment-return"
     },
     {
       "id": "op-033",
       "label": "Shared fixture consolidation and welding",
       "kind": "process",
       "detail": "Three independent part streams converge: ribs, webs/gussets and bracket plate",
-      "code": "OP-033 · MERGE / SHARED PROCESS"
+      "code": "OP-033 · MERGE / SHARED PROCESS",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "op-034",
       "label": "Post-weld stress relief",
       "kind": "process",
       "detail": "Outsourced stress-relief process",
-      "code": "OP-034 · HEAT TREATMENT"
+      "code": "OP-034 · HEAT TREATMENT",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "transport-stress-cnc",
@@ -2830,21 +2863,31 @@
       "kind": "transport",
       "detail": "ThermoCase → Vector Precision · one vehicle, one hand-off",
       "vehicleType": "Mini truck",
-      "code": "VEHICLE · SUBCONTRACT TRANSFER"
+      "code": "VEHICLE · SUBCONTRACT TRANSFER",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "transportLegId": "demo-leg-stress-cnc"
     },
     {
       "id": "op-035",
       "label": "Final weldment datum machining",
       "kind": "process",
       "detail": "Finish machine welded-frame datums after stress relief",
-      "code": "OP-035 · VMC"
+      "code": "OP-035 · VMC",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "op-036",
       "label": "Parallel weld NDT inspection",
       "kind": "quality",
       "detail": "MPI / dye-penetrant inspection branch",
-      "code": "OP-036 · NDT"
+      "code": "OP-036 · NDT",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     },
     {
       "id": "transport-ndt-release",
@@ -2852,14 +2895,21 @@
       "kind": "transport",
       "detail": "NDT report and released item → factory release bay",
       "vehicleType": "Courier / delivery van",
-      "code": "VEHICLE · NDT HAND-OFF"
+      "code": "VEHICLE · NDT HAND-OFF",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001",
+      "transportLegId": "demo-leg-ndt-release"
     },
     {
       "id": "op-037",
       "label": "Weldment final dimensional release",
       "kind": "quality",
       "detail": "Merge NDT and finished datum machining before final assembly",
-      "code": "OP-037 · MERGE / RELEASE"
+      "code": "OP-037 · MERGE / RELEASE",
+      "companyId": "demo-company-aster-01",
+      "poId": "demo-po-aster-001",
+      "componentId": "demo-component-ast-1001"
     }
   ],
   "edges": [
