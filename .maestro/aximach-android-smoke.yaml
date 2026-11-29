@@ -1,21 +1,16 @@
 appId: com.aximach.manufacturingos
 ---
-# Runs against the installed Android APK on a clean emulator.
-# All seeded records are the removable, namespaced ASTER demo dataset.
+# Full Android acceptance: 22 main modules, company sub-registers,
+# Route Flow controls/manifest editor, and the nested Process Map workspace.
+# Only the isolated, removable ASTER synthetic dataset is used.
 - launchApp:
     clearState: true
-# A first-boot Android emulator can show a system-only Pixel Launcher ANR
-# dialog while AXIMACH is already rendered underneath. Dismiss it if present;
-# do not treat the launcher dialog as an AXIMACH renderer failure.
-- tapOn:
-    id: "android:id/aerr_wait"
-    optional: true
 - extendedWaitUntil:
     visible:
       text: "AXIMACH WORKSPACE"
-    timeout: 60000
-- assertVisible:
-    text: "AXIMACH WORKSPACE"
+    timeout: 90000
+- assertNotVisible:
+    text: "Pixel Launcher isn't responding"
 - assertVisible:
     text: "Load full demo"
 - tapOn:
@@ -23,11 +18,17 @@ appId: com.aximach.manufacturingos
 - extendedWaitUntil:
     visible:
       text: ".*ASTER EXAMPLE ACTIVE.*"
-    timeout: 20000
+    timeout: 30000
+- assertVisible:
+    text: ".*298 shared records.*"
+- assertVisible:
+    text: ".*core counts verified.*"
 
-# Walk every normal module with the same synthetic company / PO / component.
+# Company Directory has four separate factory/equipment sub-registers.
 - tapOn: "Open navigation menu"
 - tapOn: "Company Directory"
+- assertVisible:
+    text: "Company Directory"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -35,8 +36,32 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: ".*AST-1001.*"
 
+- tapOn:
+    text: "Factories"
+- assertVisible:
+    text: "Company Directory"
+- tapOn:
+    text: "Machines"
+- assertVisible:
+    text: "Machine & Equipment Register"
+- tapOn:
+    text: "Tooling"
+- assertVisible:
+    text: "Tooling Register"
+- tapOn:
+    text: "Fixtures"
+- assertVisible:
+    text: "Fixtures & Workholding Register"
+- tapOn:
+    text: "Companies"
+- assertVisible:
+    text: "Company Directory"
+
+# Every main module gets its own page-heading and shared-record assertions.
 - tapOn: "Open navigation menu"
 - tapOn: "Customer Directory"
+- assertVisible:
+    text: ".*Customer Directory.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -47,6 +72,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Component Directory"
 - assertVisible:
+    text: ".*Component Master.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
@@ -55,6 +82,8 @@ appId: com.aximach.manufacturingos
 
 - tapOn: "Open navigation menu"
 - tapOn: "Purchase Orders"
+- assertVisible:
+    text: ".*Purchase Orders.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -65,6 +94,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Vendor Directory"
 - assertVisible:
+    text: ".*Vendor Directory.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
@@ -73,6 +104,8 @@ appId: com.aximach.manufacturingos
 
 - tapOn: "Open navigation menu"
 - tapOn: "Transport Directory"
+- assertVisible:
+    text: ".*Transport Directory.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -83,6 +116,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Contact 360"
 - assertVisible:
+    text: ".*Contact 360.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
@@ -91,6 +126,8 @@ appId: com.aximach.manufacturingos
 
 - tapOn: "Open navigation menu"
 - tapOn: "Process Directory"
+- assertVisible:
+    text: ".*Process Directory.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -101,6 +138,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Component Planned Cost"
 - assertVisible:
+    text: ".*Component Planned Cost.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
@@ -109,6 +148,8 @@ appId: com.aximach.manufacturingos
 
 - tapOn: "Open navigation menu"
 - tapOn: "Vendor Network"
+- assertVisible:
+    text: ".*Vendor Network.*"
 - assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
@@ -119,6 +160,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Material Directory"
 - assertVisible:
+    text: ".*Material Directory.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
@@ -128,64 +171,167 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Production Plan & Process Plan"
 - assertVisible:
+    text: ".*Production Plan.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
 - assertVisible:
     text: ".*AST-1001.*"
 
-# Route Flow: verify the full PO-line context and saved transport leg summary.
+# Route Flow: verify live PO-line scope, saved data counts, view toggle,
+# route authoring controls, transport manifest editor and relationship catalog.
 - tapOn: "Open navigation menu"
 - tapOn: "Route Flow & Relationships"
 - assertVisible:
-    text: ".*Route Flow.*Relationships.*"
+    text: ".*Route Flow & Relationships.*"
+- assertVisible:
+    text: "ROUTE STAGES"
 - assertVisible:
     text: "TRANSPORT LEGS"
 - assertVisible:
+    text: "4"
+- assertVisible:
+    text: "15"
+- assertVisible:
+    text: "LIVE PO-LINE WORKFLOW"
+- assertVisible:
+    text: "Add process stage"
+- assertVisible:
+    text: "Add transport leg"
+- assertVisible:
+    text: "Add relationship"
+- assertVisible:
+    text: "Stage cards"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
     text: ".*AST-1001.*"
 
-# Remaining module screens.
+- tapOn: "Stage cards"
+- assertVisible:
+    text: "Interactive graph"
+- tapOn: "Interactive graph"
+- assertVisible:
+    text: "Stage cards"
+- tapOn: "Add transport leg"
+- scrollUntilVisible:
+    element:
+      text: "Add one carrier movement with multiple pickups, stops and deliveries"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Pickup from process(es)"
+- assertVisible:
+    text: "Deliver to process(es)"
+- assertVisible:
+    text: "Structured stop payload manifest"
+- assertVisible:
+    text: "Vehicle type"
+- assertVisible:
+    text: "Save transport leg"
+- scrollUntilVisible:
+    element:
+      text: "Relationship Types (11)"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Relationship Types (11)"
+- assertVisible:
+    text: "Saved relationship links"
+
+# Remaining manufacturing, dispatch, quality, finance and insight modules.
 - tapOn: "Open navigation menu"
 - tapOn: "Manufacturing Universe"
 - assertVisible:
-    text: ".*Manufacturing.*Universe.*"
+    text: ".*Manufacturing Universe.*"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - tapOn: "Transport & Dispatch"
 - assertVisible:
+    text: ".*Transport & Dispatch.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - tapOn: "Quality Inspection"
 - assertVisible:
+    text: ".*Quality Inspection.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - tapOn: "Costing & Payment"
 - assertVisible:
+    text: ".*Costing & Payment.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - tapOn: "Follow-up Centre"
 - assertVisible:
+    text: ".*Follow-up centre.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - tapOn: "Reports & Analytics"
 - assertVisible:
+    text: ".*Reports & Analytics.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - tapOn: "AI Insights"
 - assertVisible:
+    text: ".*AI Insights.*"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
+# Data Exchange Centre is also the launcher for the Process Map workspace.
 - tapOn: "Open navigation menu"
 - tapOn: "Data Exchange Centre"
 - assertVisible:
     text: "Data Exchange Centre"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
 - scrollUntilVisible:
     element:
       text: "Process Map"
@@ -196,6 +342,8 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: "Process Map"
 - assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
 - assertVisible:
     text: ".*AST-1001.*"
@@ -203,8 +351,17 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Integrations & API"
 - assertVisible:
+    text: "Integrations & API"
+- assertVisible:
     text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
 
-# The emulator is disposable; the example is local and namespaced, never production data.
+
+# Confirm the isolated synthetic example is still active at the end.
 - assertVisible:
     text: ".*ASTER EXAMPLE ACTIVE.*"
+- assertVisible:
+    text: ".*core counts verified.*"
