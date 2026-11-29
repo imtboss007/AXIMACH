@@ -947,6 +947,10 @@ try {
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]').click();
   await page.locator(".route-flow-scope-bar select").first().waitFor({timeout:10000});
 
+  // Restore desktop dimensions after the explicit 390px phone module tour.
+  // The following Process Map label block is a desktop typography acceptance check.
+  await page.setViewportSize({width:1280,height:900});
+  await page.waitForTimeout(150);
   await page.getByRole("button", { name: "Open Process Plan" }).click();
   await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({ timeout: 10000 });
 
