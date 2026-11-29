@@ -506,7 +506,18 @@ try {
   const demoToggle=mobilePage.getByRole("button",{name:"Preview multi-route demo"});
   await demoToggle.waitFor({state:"visible",timeout:10000});
   await demoToggle.click();
-  await mobilePage.getByRole("button",{name:"Close transport demo"}).waitFor({state:"visible",timeout:10000});
+  try {
+    await mobilePage.getByRole("button",{name:"Close route demo"}).waitFor({state:"visible",timeout:10000});
+    await mobilePage.locator("#transport-demo-preview .transport-demo-panel").waitFor({state:"visible",timeout:15000});
+  } catch(error) {
+    const diagnostic=await mobilePage.evaluate(()=>({
+      activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
+      demoButtons:[...document.querySelectorAll("button")].filter(button=>/multi-route demo|Close route demo|Close transport demo/i.test(button.textContent+" "+button.getAttribute("aria-label"))).map(button=>({text:button.textContent?.trim(),label:button.getAttribute("aria-label"),expanded:button.getAttribute("aria-expanded"),visible:!!(button.getBoundingClientRect().width&&button.getBoundingClientRect().height)})),
+      demoPanelCount:document.querySelectorAll("#transport-demo-preview .transport-demo-panel").length,
+      demoHeadingCount:document.querySelectorAll("#transport-demo-preview .transport-demo-heading").length
+    }));
+    throw new Error("Mobile Transport Directory preview did not open: "+JSON.stringify({cause:String(error),diagnostic,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
   await mobilePage.locator(".transport-demo-heading").waitFor({state:"visible",timeout:15000});
   const oneComponentGraph=mobilePage.locator('[data-testid="single-component-route-graph"]');
   try {
@@ -516,7 +527,7 @@ try {
   } catch(error) {
     const diagnostic=await mobilePage.evaluate(()=>({
       activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
-      closeDemoButton:[...document.querySelectorAll("button")].some(button=>button.getAttribute("aria-label")==="Close transport demo"),
+      closeDemoButton:[...document.querySelectorAll("button")].some(button=>button.textContent?.includes("Close route demo")||button.getAttribute("aria-label")==="Close transport demo"),
       demoHeadingCount:document.querySelectorAll(".transport-demo-heading").length,
       demoRootCount:document.querySelectorAll(".transport-demo-panel").length,
       graphCount:document.querySelectorAll('[data-testid="single-component-route-graph"]').length,
