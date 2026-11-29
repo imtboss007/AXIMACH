@@ -275,3 +275,22 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:#69d2e9!important;
   opacity:1!important;
 }
+
+
+/* Theme-aware accessibility overrides: legacy dark CSS must not leave pale text on light surfaces. */
+.app-shell[data-theme] .command-deck .command-search span{
+  color:var(--ax-theme-muted)!important;
+}
+.app-shell[data-theme] .command-deck .profile-name{
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .workspace-topline .back-link{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .button-primary,
+.app-shell[data-theme] .command-rail .rail-all{
+  background:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
+  border-color:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
+  color:#fff!important;
+}

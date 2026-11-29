@@ -212,7 +212,7 @@ export const MECHANICAL_ICON_INVENTORY: Array<{ glyph: ToolGlyph; label: string;
 ];
 
 export function MechanicalIconGlyph({ glyph, label, className = "" }: { glyph: ToolGlyph; label?: string; className?: string }) {
-  return <span className={"ax-mechanical-tool-icon " + className} title={label || glyph} aria-label={label || glyph}>
+  return <span className={"ax-mechanical-tool-icon " + className} title={label || glyph} role="img" aria-label={label || glyph}>
     <svg viewBox="0 0 24 24" width="24" height="24" role="img" aria-hidden="true"><GlyphShape glyph={glyph}/></svg>
   </span>;
 }
@@ -350,7 +350,7 @@ export function mechanicalGlyphForComponentName(componentName: string): ToolGlyp
 export function MechanicalComponentIcon({ componentName, className = "" }: { componentName: string; className?: string }) {
   const glyph = mechanicalGlyphForComponentName(componentName);
   if (!glyph) return null;
-  return <span className={"ax-mechanical-tool-icon ax-mechanical-component-icon " + className} title={componentName + " component icon"} aria-label={componentName + " component icon"}>
+  return <span className={"ax-mechanical-tool-icon ax-mechanical-component-icon " + className} title={componentName + " component icon"} role="img" aria-label={componentName + " component icon"}>
     <svg viewBox="0 0 24 24" width="24" height="24" role="img" aria-hidden="true"><GlyphShape glyph={glyph}/></svg>
   </span>;
 }
@@ -379,7 +379,7 @@ export function mechanicalOperationSvgForName(operationName: string): string {
 
 export function MechanicalOperationIcon({ operation, className = "" }: { operation: string; className?: string }) {
   const glyph = mechanicalGlyphForOperation(operation) || "component-block";
-  return <span className={"ax-mechanical-tool-icon " + className} title={operation + " tool symbol"} aria-label={operation + " tool symbol"}>
+  return <span className={"ax-mechanical-tool-icon " + className} title={operation + " tool symbol"} role="img" aria-label={operation + " tool symbol"}>
     <svg viewBox="0 0 24 24" width="24" height="24" role="img" aria-hidden="true"><GlyphShape glyph={glyph}/></svg>
   </span>;
 }
