@@ -28,7 +28,7 @@ import { resolveProcessColor } from "./processPalette";
 import { Activity, ArrowLeft, ArrowRight, Box, Check, ChevronDown, CircleDashed, CircleDollarSign, ClipboardCheck, Factory, FileDown, GitBranch, GitMerge, GitPullRequest, Link2, MessageCircle, Network, Package, Plus, Route, Save, ShieldCheck, Sparkles, Split, Truck, Users, Waypoints, Workflow, X } from "lucide-react";
 import {
   activeRows, makeId, nowIso, useManufacturingData,
-  type ComponentTransportLegRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type RouteRelationshipRecord,
+  type ComponentTransportLegRecord, type MaterialCostEntryRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type RouteRelationshipRecord,
   type RouteRelationshipType, type RouteRelationshipStatus
 } from "./manufacturingData";
 
