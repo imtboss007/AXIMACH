@@ -64,7 +64,29 @@ type RouteFlowGraphNode = Node<RouteFlowNodeData,"routeStage">;
 function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
   const transport = data.kind.includes("TRANSPORT");
   const material = data.kind.includes("MATERIAL");
-  return <article className={"route-flow-graph-node"+(transport?" is-transport":"")+(material?" is-material":"")} style={{"--route-accent":data.accent} as CSSProperties}>
+  if(transport){
+    const vehicleType=data.vehicleType||"truck";
+    const visual=getVehicleVisual(vehicleType);
+    const description=[data.title,data.detail].filter(Boolean).join(" · ");
+    return <div className={"route-flow-transport-icon-node vehicle-"+visual.className}
+      data-vehicle={vehicleType} style={{"--vehicle-color":visual.color} as CSSProperties}>
+      <Handle id="target-left" type="target" position={Position.Left}/>
+      <Handle id="target-right" type="target" position={Position.Right}/>
+      <Handle id="target-top" type="target" position={Position.Top}/>
+      <Handle id="target-bottom" type="target" position={Position.Bottom}/>
+      <Handle id="source-left" type="source" position={Position.Left}/>
+      <Handle id="source-right" type="source" position={Position.Right}/>
+      <Handle id="source-top" type="source" position={Position.Top}/>
+      <Handle id="source-bottom" type="source" position={Position.Bottom}/>
+      <button type="button" className="nodrag" title={description||vehicleType}
+        aria-label={"Open "+vehicleType+" transport details: "+description}
+        onPointerDown={event=>event.stopPropagation()}
+        onClick={event=>{event.stopPropagation();data.onAction?.(event.currentTarget);}}>
+        <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
+      </button>
+    </div>;
+  }
+  return <article className={"route-flow-graph-node"+(material?" is-material":"")} style={{"--route-accent":data.accent} as CSSProperties}>
     <Handle id="target-left" type="target" position={Position.Left} style={{top:"35%"}}/>
     <Handle id="target-right" type="target" position={Position.Right} style={{top:"65%"}}/>
     <Handle id="target-top" type="target" position={Position.Top} style={{left:"35%"}}/>
@@ -73,9 +95,7 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
     <Handle id="source-left" type="source" position={Position.Left} style={{top:"65%"}}/>
     <Handle id="source-top" type="source" position={Position.Top} style={{left:"65%"}}/>
     <Handle id="source-bottom" type="source" position={Position.Bottom} style={{left:"65%"}}/>
-    <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
-    <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
-    <div className="route-flow-node-heading"><span>{transport?<VehicleTypeIcon vehicleType={data.vehicleType||"truck"} size={14}/>:material?<Package size={14}/>:<Workflow size={14}/>}</span><span>{data.kind}</span></div><strong title={data.title}>{data.title}</strong><small title={data.detail}>{data.detail}</small>
+    <div className="route-flow-node-heading"><span>{material?<Package size={14}/>:<Workflow size={14}/>}</span><span>{data.kind}</span></div><strong title={data.title}>{data.title}</strong><small title={data.detail}>{data.detail}</small>
     {data.actionLabel&&data.onAction&&<button type="button" className="nodrag" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();data.onAction?.(event.currentTarget);}}>{data.actionLabel}</button>}
   </article>;
 }
@@ -435,7 +455,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         title="Material allocation missing";detail="Add the required material / grade allocation before production.";
         kind="ROUTE REQUIREMENT";actionLabel="Open Process Map";onAction=()=>openProcessMap();
       }
-      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:{width:node.kind==="transport"?184:node.kind==="material-transport"?184:node.kind==="material"?190:192}};
+      const iconTransport=node.kind==="transport"||node.kind==="material-transport";
+      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192}};
     });
     const nodeIds=new Set(nodes.map(node=>node.id));
     const nodeById=new Map(nodes.map(node=>[node.id,node]));
@@ -443,7 +464,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const node=nodeById.get(id);
       if(!node)return {x:0,y:0};
       const width=typeof node.style?.width==="number"?node.style.width:192;
-      return {x:node.position.x+width/2,y:node.position.y+58};
+      const height=typeof node.style?.height==="number"?node.style.height:116;
+      return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const edges:Edge[]=[];
     const edgeKeys=new Set<string>();
