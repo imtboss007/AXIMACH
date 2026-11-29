@@ -368,7 +368,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         // not on top of that card as the previous mobile geometry did.
         return {
           x:portrait?anchor.x+220:Math.max(18,anchor.x-(inbound?450:226)),
-          y:portrait?Math.max(18,anchor.y-(inbound?260:140)+materialIndex*160):anchor.y-190+materialIndex*160
+          y:portrait?Math.max(18,anchor.y-(inbound?260:140)+materialIndex*260):anchor.y-190+materialIndex*260
         };
       }
       if(node.kind==="material-transport"){
@@ -377,7 +377,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         const anchor=target?operationPoint(target):{x:portrait?260:360,y:160};
         return {
           x:portrait?anchor.x+220:Math.max(18,anchor.x-224),
-          y:portrait?Math.max(18,anchor.y-132+materialIndex*160):anchor.y-190+materialIndex*160
+          y:portrait?Math.max(18,anchor.y-132+materialIndex*260):anchor.y-190+materialIndex*260
         };
       }
       if(node.kind==="transport"){
@@ -396,7 +396,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           const entry=routeMaterials[materialIndex];
           const targetOp=operationFor(entry?.anchorOperationId||"")||mainOperations[0];
           const anchorPoint=targetOp?operationPoint(targetOp):{x:portrait?260:360,y:160};
-          return {x:portrait?anchorPoint.x+220:Math.max(18,anchorPoint.x-220),y:portrait?Math.max(18,anchorPoint.y-132+materialIndex*160):anchorPoint.y-190+materialIndex*160};
+          return {x:portrait?anchorPoint.x+220:Math.max(18,anchorPoint.x-220),y:portrait?Math.max(18,anchorPoint.y-132+materialIndex*260):anchorPoint.y-190+materialIndex*260};
         }
         return {x:portrait?18:24,y:(portrait?165:175)+index*(portrait?120:135)};
       }
