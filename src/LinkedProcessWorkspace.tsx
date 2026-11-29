@@ -1537,7 +1537,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const existingLegForEdit = editingTransportLegId ? componentTransportLegs.find(leg=>leg.id===editingTransportLegId) : undefined;
     if(selectedTransportDirectoryRoute.active===false&&existingLegForEdit?.routeId!==selectedTransportDirectoryRoute.id){onNotice("This Transport Directory route is inactive. Activate it before assigning it to a new transport entry.");return;}
     const anchoredOperation = transportPlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===selectedSourceIds[0]);
-    if(transportPlacement!=="start"&&!anchoredOperation){onNotice("The selected sending process is no longer available. Refresh Process Map and select it again.");return;}
+    if(transportPlacement!=="start"&&!anchoredOperation&&!selectedSourceMaterialIds.length){onNotice("The selected sending process or material pickup is no longer available. Refresh Process Map and select it again.");return;}
     if(selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("A transport cannot send from and deliver to the same process. Remove the overlapping process selection.");return;}
     const scopedTargets=selectedTargetIds.map(id=>routeOperations.find(operation=>operation.id===id)).filter(operation=>operation&&operation.poLineId===selectedLine.id&&operation.componentId===selectedComponent.id);
     if(scopedTargets.length!==selectedTargetIds.length){onNotice("Every receiving process must belong to this exact PO component line. Destinations are never inferred from display order.");return;}
@@ -1560,6 +1560,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       targetOperationId: selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
       sourceOperationIds:transportPlacement==="start"?[]:selectedSourceIds,
       sourceMaterialEntryIds:selectedSourceMaterialIds,
+      materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
       targetOperationIds:selectedTargetIds,
       waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
       placement: transportPlacement,
