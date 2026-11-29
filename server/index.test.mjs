@@ -499,7 +499,7 @@ test("tenant-scoped user reads and writes only its assigned company and related 
           { id:"component-b", companyId:"company-b", name:"Component B", updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
         materials: [
-          { id:"material-a", code:"MAT-A", name:"Material A", preferredVendorId:"vendor-a", updatedAt:"2026-11-20T05:00:00.000Z" },
+          { id:"material-a", code:"MAT-A", name:"Material A", preferredVendorId:"vendor-b", updatedAt:"2026-11-20T05:00:00.000Z" },
           { id:"material-b", code:"MAT-B", name:"Material B", preferredVendorId:"vendor-b", updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
         componentParts: [
@@ -516,6 +516,9 @@ test("tenant-scoped user reads and writes only its assigned company and related 
           { id:"operation-a", poId:"po-a", poLineId:"line-a", componentId:"component-a", vendorId:"vendor-a", processDefinitionId:"process-a", updatedAt:"2026-11-20T05:00:00.000Z" },
           { id:"operation-a-cross-vendor", poId:"po-a", poLineId:"line-a", componentId:"component-a", vendorId:"vendor-b", processDefinitionId:"process-a", updatedAt:"2026-11-20T05:00:00.000Z" },
           { id:"operation-b", poId:"po-b", poLineId:"line-b", componentId:"component-b", vendorId:"vendor-b", processDefinitionId:"process-b", updatedAt:"2026-11-20T05:00:00.000Z" }
+        ],
+        materialProcessLinks: [
+          { id:"material-link-a", companyId:"company-a", poId:"po-a", poLineId:"line-a", componentId:"component-a", bomLineId:"bom-cross-part", materialId:"material-a", operationId:"operation-a", quantityPerPart:1, unit:"kg", flowType:"Material input", placement:"before", updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
         vendors: [
           { id:"vendor-a", company:"A subcontractor", updatedAt:"2026-11-20T05:00:00.000Z" },
