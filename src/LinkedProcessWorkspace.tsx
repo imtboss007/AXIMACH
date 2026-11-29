@@ -1556,21 +1556,22 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const selectedSourceIds=[...new Set(transportSourceOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
     const selectedTargetIds=[...new Set(transportTargetOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
     const selectedSourceMaterialIds=[...new Set(transportSourceMaterialEntryIds)].filter(id=>processMapMaterialEntries.some(entry=>entry.id===id));
-    if (transportPlacement !== "start" && !selectedSourceIds.length && !selectedSourceMaterialIds.length) { onNotice("Select one or more sending processes or material allocations, or change placement to route start."); return; }
+    const effectivePlacement=selectedSourceIds.length?transportPlacement:"start";
+    if (effectivePlacement !== "start" && !selectedSourceIds.length && !selectedSourceMaterialIds.length) { onNotice("Select one or more sending processes or material allocations, or change placement to route start."); return; }
     const activeIsBranch = Boolean(activeOperation && (activeOperation.branch || "Main route") !== "Main route");
-    if (transportPlacement === "start" && activeIsBranch) { onNotice("Transport for an alternate or rework branch must be anchored to a process step in that branch. This keeps its cost excluded until the branch is used."); return; }
+    if (effectivePlacement === "start" && selectedSourceIds.length && activeIsBranch) { onNotice("Transport for an alternate or rework branch must be anchored to a process step in that branch. This keeps its cost excluded until the branch is used."); return; }
     if (!selectedTransportDirectoryRoute) { onNotice("Select a saved route from Transport Directory, or add one there first."); return; }
     if (!vendors.some(vendor=>vendor.id===selectedTransportDirectoryRoute.vendorId)) { onNotice("The selected route vendor is missing or archived. Repair the vendor link in Transport Directory."); return; }
     if (!Number.isFinite(Number(selectedTransportDirectoryRoute.fixedAmount)) || Number(selectedTransportDirectoryRoute.fixedAmount)<0) { onNotice("The selected Transport Directory route has an invalid fixed rate. Correct it in Transport Directory before assigning it."); return; }
     const existingLegForEdit = editingTransportLegId ? componentTransportLegs.find(leg=>leg.id===editingTransportLegId) : undefined;
     if(selectedTransportDirectoryRoute.active===false&&existingLegForEdit?.routeId!==selectedTransportDirectoryRoute.id){onNotice("This Transport Directory route is inactive. Activate it before assigning it to a new transport entry.");return;}
-    const anchoredOperation = transportPlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===selectedSourceIds[0]);
-    if(transportPlacement!=="start"&&!anchoredOperation&&!selectedSourceMaterialIds.length){onNotice("The selected sending process or material pickup is no longer available. Refresh Process Map and select it again.");return;}
+    const anchoredOperation = effectivePlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===selectedSourceIds[0]);
+    if(effectivePlacement!=="start"&&!anchoredOperation&&!selectedSourceMaterialIds.length){onNotice("The selected sending process or material pickup is no longer available. Refresh Process Map and select it again.");return;}
     if(selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("A transport cannot send from and deliver to the same process. Remove the overlapping process selection.");return;}
     const scopedTargets=selectedTargetIds.map(id=>routeOperations.find(operation=>operation.id===id)).filter(operation=>operation&&operation.poLineId===selectedLine.id&&operation.componentId===selectedComponent.id);
     if(scopedTargets.length!==selectedTargetIds.length){onNotice("Every receiving process must belong to this exact PO component line. Destinations are never inferred from display order.");return;}
-    if(transportPlacement==="start" && activeOperation && (activeOperation.branch||"Main route")!=="Main route"){onNotice("Start-of-component transport must be placed on the component route, not a branch-only operation.");return;}
-    const recordPoLineId = transportPlacement==="start" ? (existingLegForEdit?.poLineId || selectedLine.id) : (anchoredOperation?.poLineId || selectedLine.id);
+    if(effectivePlacement==="start" && selectedSourceIds.length && activeOperation && (activeOperation.branch||"Main route")!=="Main route"){onNotice("Start-of-component transport must be placed on the component route, not a branch-only operation.");return;}
+    const recordPoLineId = effectivePlacement==="start" ? (existingLegForEdit?.poLineId || selectedLine.id) : (anchoredOperation?.poLineId || selectedLine.id);
     const tripCount = Number(transportTripCount);
     if (!Number.isInteger(tripCount) || tripCount < 1) { onNotice("Enter a whole-number trip count of at least 1."); return; }
     const stamp = nowIso();
@@ -1584,14 +1585,14 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       fromLocation: selectedTransportDirectoryRoute.fromLocation, toLocation: selectedTransportDirectoryRoute.toLocation,
       tripDirection: selectedTransportDirectoryRoute.tripDirection, vehicleType: selectedTransportDirectoryRoute.vehicleType,
       fixedAmount: selectedTransportDirectoryRoute.fixedAmount, tripCount,
-      anchorOperationId: transportPlacement === "start" ? "" : (selectedSourceIds[0]||""),
+      anchorOperationId: effectivePlacement === "start" ? "" : (selectedSourceIds[0]||""),
       targetOperationId: selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
-      sourceOperationIds:transportPlacement==="start"?[]:selectedSourceIds,
+      sourceOperationIds:effectivePlacement==="start"?[]:selectedSourceIds,
       sourceMaterialEntryIds:selectedSourceMaterialIds,
       materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
       targetOperationIds:selectedTargetIds,
       waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
-      placement: transportPlacement,
+      placement: effectivePlacement,
       notes: transportLegNotes.trim(),
       createdAt: old?.createdAt || stamp, updatedAt: stamp
     };
