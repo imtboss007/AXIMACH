@@ -448,22 +448,36 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         };
       }
       if(node.kind==="transport"){
-        const linkedMaterial=node.leg.materialEntryId?routeMaterials.find(entry=>entry.id===node.leg.materialEntryId):undefined;
         const sourceIds=node.leg.sourceOperationIds?.length?node.leg.sourceOperationIds:(node.leg.anchorOperationId?[node.leg.anchorOperationId]:[]);
-        const sourcePoints=sourceIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)).map(operationPoint);
+        const sourceMaterialIds=node.leg.sourceMaterialEntryIds?.length?node.leg.sourceMaterialEntryIds:(node.leg.materialEntryId?[node.leg.materialEntryId]:[]);
+        const sourceOperationPoints=sourceIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)).map(operationPoint);
+        const sourceMaterialNodeIds=sourceMaterialIds.map(materialEntryId=>
+          routeMaterials.find(entry=>entry.id===materialEntryId&&Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0))
+            ?"material-transport-"+materialEntryId:"material-"+materialEntryId
+        );
+        const sourceMaterialPoints=sourceMaterialNodeIds.map(sourceId=>{
+          const sourceNode=uniqueSource.find(row=>row.id===sourceId);
+          return sourceNode?positionFor(sourceNode,Math.max(0,uniqueSource.findIndex(row=>row.id===sourceId))):undefined;
+        }).filter((point):point is {x:number;y:number}=>Boolean(point));
+        const sourcePoints=[...sourceOperationPoints,...sourceMaterialPoints];
         const from=sourcePoints.length?{
           x:sourcePoints.reduce((sum,point)=>sum+point.x,0)/sourcePoints.length,
           y:sourcePoints.reduce((sum,point)=>sum+point.y,0)/sourcePoints.length
         }:undefined;
         const targetIds=node.leg.targetOperationIds?.length?node.leg.targetOperationIds:(node.leg.targetOperationId?[node.leg.targetOperationId]:[]);
-        const deliveryTargets=targetIds.length?targetIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
+        const linkedMaterials=sourceMaterialIds.map(id=>routeMaterials.find(entry=>entry.id===id)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
+        const hasExplicitTarget=targetIds.length>0||Boolean(node.leg.targetOperationId);
+        const deliveryTargets=hasExplicitTarget?targetIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)):[...new Map(linkedMaterials.flatMap(targetOperationsForMaterial).map(operation=>[operation.id,operation])).values()];
         const targetPoints=deliveryTargets.map(operationPoint);
         const to=targetPoints.length?{
           x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
           y:targetPoints.reduce((sum,point)=>sum+point.y,0)/targetPoints.length
         }:undefined;
         if(from&&to){
-          const peerLegs=routeLegs.filter(other=>other.anchorOperationId===node.leg.anchorOperationId&&other.targetOperationId===node.leg.targetOperationId&&other.materialEntryId===node.leg.materialEntryId);
+          const peerLegs=routeLegs.filter(other=>other.poLineId===node.leg.poLineId&&
+            JSON.stringify(other.sourceOperationIds||[])===JSON.stringify(node.leg.sourceOperationIds||[])&&
+            JSON.stringify(other.sourceMaterialEntryIds||[])===JSON.stringify(node.leg.sourceMaterialEntryIds||[])&&
+            JSON.stringify(other.targetOperationIds||[])===JSON.stringify(node.leg.targetOperationIds||[]));
           const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===node.leg.id));
           return {
             x:portrait?from.x+220:Math.max(18,(from.x+to.x)/2-30),
@@ -472,8 +486,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         }
         if(from)return {x:Math.max(18,from.x+(portrait?220:38)),y:from.y+(portrait?142:150)};
         if(to)return {x:Math.max(18,to.x+(portrait?220:-90)),y:portrait?to.y:to.y+150};
-        if(linkedMaterial){
-          const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===linkedMaterial.id));
+        if(sourceMaterialIds.length){
+          const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===sourceMaterialIds[0]));
           return {x:portrait?220:24,y:(portrait?165:175)+materialIndex*(portrait?260:135)};
         }
         return {x:portrait?18:24,y:(portrait?165:175)+index*(portrait?120:135)};
@@ -600,9 +614,17 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const materialId="material-"+entry.id;
       const materialTransportId="material-transport-"+entry.id;
       const targets=targetOperationsForMaterial(entry);
-      if(!targets.length)return;
+      const carrierLegs=routeLegs.filter(leg=>(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[])).includes(entry.id));
       const hasInbound=nodes.some(node=>node.id===materialTransportId);
       if(hasInbound)addEdge(materialId,materialTransportId,"transport","material-in:"+entry.id,"INBOUND MATERIAL");
+      if(carrierLegs.length){
+        carrierLegs.forEach(leg=>{
+          const carrierId="transport-"+leg.id;
+          const source=hasInbound?materialTransportId:materialId;
+          if(nodeIds.has(carrierId))addEdge(source,carrierId,"transport","material-to-carrier:"+entry.id+":"+leg.id,"PICKUP MATERIAL");
+        });
+        return;
+      }
       targets.forEach(target=>{
         const source=hasInbound?materialTransportId:materialId;
         addEdge(source,target.id,"main","material-to-op:"+entry.id+":"+target.id,hasInbound?"MATERIAL READY":"MATERIAL INPUT");
@@ -614,14 +636,21 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(!nodeIds.has(transportId))return;
       // A transport receiving operation is an explicit saved relationship.
       // Never infer it from the next node in the current visual layout.
-      const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
       const savedSourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:leg.anchorOperationId?[leg.anchorOperationId]:[];
       const sourceOperations=savedSourceIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation));
+      const savedMaterialIds=leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:leg.materialEntryId?[leg.materialEntryId]:[];
+      const sourceMaterialNodeIds=savedMaterialIds.map(materialEntryId=>{
+        const entry=routeMaterials.find(row=>row.id===materialEntryId);
+        if(!entry)return "";
+        const hasInbound=Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0);
+        return hasInbound?"material-transport-"+materialEntryId:"material-"+materialEntryId;
+      }).filter(Boolean);
       const savedTargetIds=leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[];
       const hasExplicitTarget=savedTargetIds.length>0||Boolean(leg.targetOperationId);
-      const deliveryTargets=hasExplicitTarget?savedTargetIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[];
-      if(sourceOperations.length)sourceOperations.forEach(operation=>addEdge(operation.id,transportId,"transport","transport-from:"+leg.id+":"+operation.id,"PICKUP"));
-      else if(leg.materialEntryId)addEdge("material-"+leg.materialEntryId,transportId,"transport","transport-from:"+leg.id,"MATERIAL CARRY");
+      const linkedMaterials=savedMaterialIds.map(id=>routeMaterials.find(entry=>entry.id===id)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
+      const deliveryTargets=hasExplicitTarget?savedTargetIds.map(operationFor).filter((operation):operation is NonNullable<typeof operation>=>Boolean(operation)):[...new Map(linkedMaterials.flatMap(targetOperationsForMaterial).map(operation=>[operation.id,operation])).values()];
+      sourceOperations.forEach(operation=>addEdge(operation.id,transportId,"transport","transport-from:"+leg.id+":"+operation.id,"PICKUP"));
+      sourceMaterialNodeIds.forEach(sourceId=>addEdge(sourceId,transportId,"transport","transport-from-material:"+leg.id+":"+sourceId,"MATERIAL PICKUP"));
       deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id,(leg.vehicleType||"TRANSPORT").toUpperCase()));
     });
     return {nodes,edges};
