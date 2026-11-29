@@ -138,7 +138,7 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Route Flow & Relationships"
 - assertVisible:
-    text: "Route Flow"
+    text: ".*Route Flow.*Relationships.*"
 - assertVisible:
     text: "TRANSPORT LEGS"
 - assertVisible:
@@ -148,7 +148,7 @@ appId: com.aximach.manufacturingos
 - tapOn: "Open navigation menu"
 - tapOn: "Manufacturing Universe"
 - assertVisible:
-    text: "Manufacturing"
+    text: ".*Manufacturing.*Universe.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
 
