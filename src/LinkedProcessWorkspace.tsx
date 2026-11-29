@@ -847,7 +847,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
        const firstMain=preferredLegMain?.operations[0];
        const legBomIds=linkedEntry?new Set((data.bomLines||[]).filter(bom=>bom.componentId===linkedEntry.componentId&&bom.materialId===linkedEntry.materialId&&(!linkedEntry.partId?!bom.partId:!bom.partId||bom.partId===linkedEntry.partId)).map(bom=>bom.id)):new Set<string>();
        const linkedLegTargets=linkedEntry?componentMaterialProcessLinks.filter(link=>link.materialId===linkedEntry.materialId&&legBomIds.has(link.bomLineId)).map(link=>link.operationId):[];
-       const legTargetOperationIds=leg.targetOperationId?[leg.targetOperationId]:linkedLegTargets.length?linkedLegTargets:!materialId&&leg.placement==="start"&&firstMain?[firstMain.id]:[];
+       const legTargetOperationIds=[...new Set(leg.targetOperationId?[leg.targetOperationId]:linkedLegTargets.length?linkedLegTargets:!materialId&&leg.placement==="start"&&firstMain?[firstMain.id]:[])].filter(operationId=>operationPositions.has(operationId));
        const legTargetPoints=legTargetOperationIds.map(id=>operationPositions.get(id)).filter((point):point is {x:number;y:number;branch:string;index:number}=>Boolean(point));
        const effectiveTarget=to||(legTargetPoints.length?{
          x:legTargetPoints.reduce((sum,point)=>sum+point.x,0)/legTargetPoints.length,
