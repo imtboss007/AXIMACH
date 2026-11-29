@@ -39,12 +39,33 @@ type ProcessMapGraphNode = Node<ProcessMapGraphNodeData,"processMapEntity">;
 function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
   const isTransport=data.kind.includes("TRANSPORT");
   const vehicleType=data.vehicleType||"truck";
-  return <article className={"process-map-graph-card"+(isTransport?" is-transport":"")} style={{"--process-map-accent":data.accent} as CSSProperties}>
+  if(isTransport){
+    const visual=getVehicleVisual(vehicleType);
+    const description=[data.title,data.detail,data.status].filter(Boolean).join(" · ");
+    return <div className={"process-map-transport-icon-node vehicle-"+visual.className}
+      data-vehicle={vehicleType} style={{"--vehicle-color":visual.color} as CSSProperties}>
+      <Handle id="target-left" type="target" position={Position.Left}/>
+      <Handle id="target-right" type="target" position={Position.Right}/>
+      <Handle id="target-top" type="target" position={Position.Top}/>
+      <Handle id="target-bottom" type="target" position={Position.Bottom}/>
+      <Handle id="source-left" type="source" position={Position.Left}/>
+      <Handle id="source-right" type="source" position={Position.Right}/>
+      <Handle id="source-top" type="source" position={Position.Top}/>
+      <Handle id="source-bottom" type="source" position={Position.Bottom}/>
+      <button type="button" className="nodrag" title={description||vehicleType}
+        aria-label={"Open "+vehicleType+" transport details: "+description}
+        onPointerDown={event=>event.stopPropagation()}
+        onClick={event=>{event.stopPropagation();data.onAction?.();}}>
+        <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
+      </button>
+    </div>;
+  }
+  return <article className="process-map-graph-card" style={{"--process-map-accent":data.accent} as CSSProperties}>
     <Handle id="target-left" type="target" position={Position.Left}/>
     <Handle id="target-right" type="target" position={Position.Right}/>
     <Handle id="target-top" type="target" position={Position.Top}/>
     <Handle id="target-bottom" type="target" position={Position.Bottom}/>
-    <div className="process-map-graph-card-heading"><span>{isTransport?<VehicleTypeIcon vehicleType={vehicleType} size={15}/>:data.kind.includes("MATERIAL")?<Package size={15}/>:<Workflow size={15}/>}</span><span>{data.kind}</span></div>
+    <div className="process-map-graph-card-heading"><span>{data.kind.includes("MATERIAL")?<Package size={15}/>:<Workflow size={15}/>}</span><span>{data.kind}</span></div>
     <strong title={data.title}>{data.title}</strong><small title={data.detail}>{data.detail}</small>
     {data.status&&<em>{data.status}</em>}
     {data.actionLabel&&data.onAction&&<button type="button" className="nodrag" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();data.onAction?.();}}>{data.actionLabel}</button>}
@@ -52,8 +73,6 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
     <Handle id="source-right" type="source" position={Position.Right}/>
     <Handle id="source-top" type="source" position={Position.Top}/>
     <Handle id="source-bottom" type="source" position={Position.Bottom}/>
-    <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
-    <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
   </article>;
 }
 const PROCESS_MAP_NODE_TYPES = {processMapEntity:ProcessMapGraphCard} satisfies NodeTypes;
@@ -667,7 +686,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const node=nodes.find(row=>row.id===id);
       if(!node)return {x:0,y:0};
       const width=typeof node.style?.width==="number"?node.style.width:nodeWidth;
-      return {x:node.position.x+width/2,y:node.position.y+54};
+      const height=typeof node.style?.height==="number"?node.style.height:116;
+      return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const parallelEdgeCounts=new Map<string,number>();
     const branchRows=exportBranches.map((key,row)=>{
@@ -746,7 +766,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       if(hasInbound){
         const transportId="material-transport:"+entry.id;
         const vehicle=entry.transportVehicleType||"truck";
-        nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
         addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
         if(target)addEdge(transportId,target,"main","material-to-operation:"+entry.id,"MATERIAL READY");
       }else if(target)addEdge(id,target,"main","material-allocation:"+entry.id,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT");
@@ -774,7 +794,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const x=compactViewport?(from||to?(from||to)!.x+nodeWidth+30:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+30:24):(from&&to?Math.max(18,(from.x+to.x)/2-nodeWidth/2):from?from.x+52:to?Math.max(18,to.x-nodeWidth-25):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
        const y=from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
       const vehicle=leg.vehicleType||"truck";
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
       if(materialId)addEdge(materialId,id,"transport","transport-from-material:"+leg.id,"CARRY");
       else if(from)addEdge("operation:"+leg.anchorOperationId,id,"transport","transport-from-operation:"+leg.id,"TRANSPORT");
       if(to)addEdge(id,"operation:"+leg.targetOperationId,"transport","transport-to-operation:"+leg.id,"DELIVER TO");
