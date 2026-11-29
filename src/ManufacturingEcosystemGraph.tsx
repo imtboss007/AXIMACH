@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Activity, Boxes, Building2, ClipboardCheck, Cog, FileDown, Factory, Network, Search, Truck, UserRound, Wallet, Workflow, X } from "lucide-react";
+import { Activity, Boxes, Building2, ClipboardCheck, Cog, FileDown, Factory, Network, Search, UserRound, Wallet, Workflow, X } from "lucide-react";
 import { Handle, MarkerType, Position } from "@xyflow/react";
 import type { Connection, Edge, Node, NodeProps, NodeTypes, OnNodesChange } from "@xyflow/react";
 import "@xyflow/react/style.css";
@@ -102,7 +102,7 @@ function EcosystemEntityFlowNode({data}:NodeProps<EcosystemEntityNode>) {
     <Handle id="target-bottom" type="target" position={Position.Bottom} isConnectable={connectable}/>
     <Handle id="target-left" type="target" position={Position.Left} isConnectable={connectable}/>
     <Handle id="target-right" type="target" position={Position.Right} isConnectable={connectable}/>
-    <span className="ax-ecosystem-node-heading">{data.kind==="transport"?<Truck size={13}/>:data.kind==="operation"||data.kind==="process"?<Workflow size={13}/>:data.kind==="material"||data.kind==="component"?<Boxes size={13}/>:data.kind==="quality"?<ClipboardCheck size={13}/>:data.kind==="finance"?<Wallet size={13}/>:data.kind==="company"?<Building2 size={13}/>:data.kind==="factory"?<Factory size={13}/>:data.kind==="machine"?<Cog size={13}/>:data.kind==="customer"||data.kind==="contact"?<UserRound size={13}/>:<Network size={13}/>}<b>{data.group}</b></span>
+    <span className="ax-ecosystem-node-heading">{data.kind==="operation"||data.kind==="process"?<Workflow size={13}/>:data.kind==="material"||data.kind==="component"?<Boxes size={13}/>:data.kind==="quality"?<ClipboardCheck size={13}/>:data.kind==="finance"?<Wallet size={13}/>:data.kind==="company"?<Building2 size={13}/>:data.kind==="factory"?<Factory size={13}/>:data.kind==="machine"?<Cog size={13}/>:data.kind==="customer"||data.kind==="contact"?<UserRound size={13}/>:<Network size={13}/>}<b>{data.group}</b></span>
     <strong title={data.label}>{data.label}</strong>
     <small title={data.detail}>{data.detail}</small>
     <Handle id="source-top" type="source" position={Position.Top} isConnectable={connectable}/>
