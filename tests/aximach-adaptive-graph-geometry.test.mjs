@@ -119,7 +119,8 @@ test("graph edge renderer draws an explicit visible arrowhead and mobile views a
  assert.ok(process.includes("fitView={!compactViewport}"),"Process Map must not auto-shrink the complete graph on phones");
  assert.ok(process.includes('const [compactViewport,setCompactViewport]=useState'),"Process Map must react to orientation changes");
  assert.ok(process.includes("componentParts,data.bomLines,compactViewport]"),"Process Map graph positions must refresh after viewport changes");
- assert.ok(process.includes('targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId'),"part material allocations must be routed to the consuming BOM operation");
+ assert.ok(process.includes("const targetOperationIds=[...new Set(["),"part material allocations must route to all BOM-consuming operations");
+ assert.ok(route.includes("const targetOperationsForMaterial=(entry:any)=>")&&route.includes("targets.forEach(target=>"),"Route Flow material and inbound vehicle stages must feed every linked process.");
  assert.ok(scene.includes("frameBatches")&&scene.includes("lastRender<32"),"3D renderer must batch GPU work and cap frame rendering");
  assert.ok(scene.includes("IntersectionObserver")&&scene.includes('document.addEventListener("visibilitychange"'),"3D renderer must pause when off-screen or backgrounded");
 });
