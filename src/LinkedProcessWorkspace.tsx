@@ -859,6 +859,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         y:legSourcePoints.reduce((sum,point)=>sum+point.y,0)/legSourcePoints.length
       }:undefined;
       const legLineId=leg.poLineId||selectedLine?.id||"";
+      const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(legLineId+"::"))?.operations[0];
       const linkedEntries=sourceMaterialIds.map(materialEntryId=>processMapMaterialEntries.find(entry=>entry.id===materialEntryId)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
       const linkedLegTargets=linkedEntries.flatMap(linkedEntry=>{
         const legBomIds=new Set((data.bomLines||[]).filter(bom=>bom.componentId===linkedEntry.componentId&&bom.materialId===linkedEntry.materialId&&(!linkedEntry.partId?!bom.partId:!bom.partId||bom.partId===linkedEntry.partId)).map(bom=>bom.id));
