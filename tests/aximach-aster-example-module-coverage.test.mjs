@@ -59,8 +59,12 @@ test("one-company ASTER fixture covers all 22 AXIMACH modules plus the Process M
 test("all canonical ManufacturingData collections used by the example are imported into the shared store", () => {
   for (const collection of canonicalCollections) {
     assert.ok(model.includes(collection + ":"), "ManufacturingData type is missing " + collection);
-    assert.ok(importer.includes(collection + ": mergeById(current." + collection),
-      "The removable ASTER example does not seed canonical collection " + collection);
+    // Purchase orders are merged through the idempotent mergeOrders variable above;
+    // all other canonical collections are returned through their inline mergeById call.
+    const imported = collection === "purchaseOrders"
+      ? importer.includes("const mergeOrders = mergeById(current.purchaseOrders") && importer.includes("purchaseOrders: mergeOrders")
+      : importer.includes(collection + ": mergeById(current." + collection);
+    assert.ok(imported, "The removable ASTER example does not seed canonical collection " + collection);
   }
   assert.ok(importer.includes("purchaseOrders: mergeOrders"), "The one synthetic PO must be imported idempotently.");
   assert.ok(importer.includes("export function archiveAsterPrecisionExample"), "The shared demo must have a reversible archive operation.");
