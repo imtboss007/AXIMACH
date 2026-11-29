@@ -1092,3 +1092,29 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .status-ribbon>span:not(.ribbon-dot):not(.ribbon-separator):not(.ribbon-right){flex:1 1 145px}
   .status-ribbon>button{order:5;flex:0 0 auto;max-width:100%}
 }
+
+
+/* Transport route entities are vehicle symbols, never large information cards. */
+.route-flow-transport-icon-node,
+.process-map-transport-icon-node{
+  width:58px!important;height:58px!important;min-width:58px;min-height:58px;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:2px solid var(--vehicle-color,#397ea4);border-radius:50%;
+  background:var(--ax-surface,#fff);box-shadow:0 3px 12px rgba(18,38,63,.18);
+  color:var(--vehicle-color,#397ea4);box-sizing:border-box;overflow:visible;
+}
+.route-flow-transport-icon-node>button,
+.process-map-transport-icon-node>button{
+  width:50px;height:50px;min-width:50px;min-height:50px;padding:0;margin:0;
+  display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;
+  background:transparent;color:var(--vehicle-color,#397ea4);cursor:pointer;
+  touch-action:manipulation;box-shadow:none;
+}
+.route-flow-transport-icon-node>button:hover,
+.process-map-transport-icon-node>button:hover{background:color-mix(in srgb,var(--vehicle-color,#397ea4) 12%,transparent);}
+.route-flow-transport-icon-node>button:focus-visible,
+.process-map-transport-icon-node>button:focus-visible{outline:3px solid var(--vehicle-color,#397ea4);outline-offset:2px;}
+.route-flow-transport-icon-node .react-flow__handle,
+.process-map-transport-icon-node .react-flow__handle{width:7px;height:7px;min-width:7px;min-height:7px;background:var(--vehicle-color,#397ea4);border:1px solid #fff;opacity:.88;}
+.route-flow-transport-icon-node .vehicle-custom-glyph svg,
+.process-map-transport-icon-node .vehicle-custom-glyph svg{display:block;overflow:visible;}
