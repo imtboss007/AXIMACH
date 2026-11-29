@@ -2781,7 +2781,9 @@
       "code": "OP-029 · LASER CUT",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 82,
+      "plannedCostINR": 20500
     },
     {
       "id": "op-030",
@@ -2791,7 +2793,9 @@
       "code": "OP-030 · VMC",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 135,
+      "plannedCostINR": 33750
     },
     {
       "id": "op-031",
@@ -2801,7 +2805,9 @@
       "code": "OP-031 · LASER CUT",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 76,
+      "plannedCostINR": 19000
     },
     {
       "id": "op-032",
@@ -2811,7 +2817,9 @@
       "code": "OP-032 · CNC",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 118,
+      "plannedCostINR": 29500
     },
     {
       "id": "transport-weldment-multi",
@@ -2845,7 +2853,9 @@
       "code": "OP-033 · MERGE / SHARED PROCESS",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 165,
+      "plannedCostINR": 41250
     },
     {
       "id": "op-034",
@@ -2855,7 +2865,9 @@
       "code": "OP-034 · HEAT TREATMENT",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 96,
+      "plannedCostINR": 24000
     },
     {
       "id": "transport-stress-cnc",
@@ -2877,7 +2889,9 @@
       "code": "OP-035 · VMC",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 142,
+      "plannedCostINR": 35500
     },
     {
       "id": "op-036",
@@ -2887,7 +2901,9 @@
       "code": "OP-036 · NDT",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 48,
+      "plannedCostINR": 12000
     },
     {
       "id": "transport-ndt-release",
@@ -2909,7 +2925,9 @@
       "code": "OP-037 · MERGE / RELEASE",
       "companyId": "demo-company-aster-01",
       "poId": "demo-po-aster-001",
-      "componentId": "demo-component-ast-1001"
+      "componentId": "demo-component-ast-1001",
+      "ratePerPartINR": 52,
+      "plannedCostINR": 13000
     }
   ],
   "edges": [

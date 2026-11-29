@@ -416,7 +416,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     ];
     const uniqueSource=graphSource.filter((node,index)=>graphSource.findIndex(other=>other.id===node.id)===index);
     const operationFor=(id:string)=>lineOperations.find(operation=>operation.id===id);
-    const positionFor=(node:FlowNode,index:number)=>{
+    const positionFor=(node:FlowNode,index:number):{x:number;y:number}=>{
       const savedPosition=routeGraphSavedPositions[node.id];
       if(savedPosition)return savedPosition;
       if(node.kind==="operation")return operationPoint(node.operation);
@@ -455,12 +455,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           routeMaterials.find(entry=>entry.id===materialEntryId&&Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0))
             ?"material-transport-"+materialEntryId:"material-"+materialEntryId
         );
-        const sourceMaterialPoints=sourceMaterialNodeIds.map(sourceId=>{
+        const sourceMaterialPoints:Array<{x:number;y:number}>=sourceMaterialNodeIds.map(sourceId=>{
           const sourceNode=uniqueSource.find(row=>row.id===sourceId);
           return sourceNode?positionFor(sourceNode,Math.max(0,uniqueSource.findIndex(row=>row.id===sourceId))):undefined;
         }).filter((point):point is {x:number;y:number}=>Boolean(point));
-        const sourcePoints=[...sourceOperationPoints,...sourceMaterialPoints];
-        const from=sourcePoints.length?{
+        const sourcePoints:Array<{x:number;y:number}>=[...sourceOperationPoints,...sourceMaterialPoints];
+        const from:{x:number;y:number}|undefined=sourcePoints.length?{
           x:sourcePoints.reduce((sum,point)=>sum+point.x,0)/sourcePoints.length,
           y:sourcePoints.reduce((sum,point)=>sum+point.y,0)/sourcePoints.length
         }:undefined;

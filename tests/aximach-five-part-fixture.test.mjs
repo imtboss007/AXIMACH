@@ -509,7 +509,7 @@ test("Production Plan routes transport entry through Process Plan and keeps tran
   assert.ok(processPlan.includes("Add transport between route nodes"));
   assert.ok(processPlan.includes("Create a new route here"));
   assert.ok(processPlan.includes("Save route to Transport Directory"));
-  assert.ok(processPlan.includes('anchorOperationId: transportPlacement === "start" ? "" : (selectedSourceIds[0]||"")'));
+  assert.ok(processPlan.includes('anchorOperationId: effectivePlacement === "start" ? "" : (selectedSourceIds[0]||"")'));
   assert.ok(processPlan.includes("sourceOperationIds:effectivePlacement===\"start\"?[]:selectedSourceIds"));
   assert.ok(processPlan.includes("targetOperationIds:selectedTargetIds"));
 });
@@ -1926,7 +1926,7 @@ test("Process Map routes integrate material and saved transport legs before and 
   assert.ok(scene.includes("const transportLegPlacements=useMemo"));
   assert.ok(scene.includes("projectedTransportLegs.map"));
   assert.ok(scene.includes('ax-full3d-transport-icon'));
-  assert.ok(scene.includes('title={(leg.vehicleType||"Transport")+" · "+(leg.vendorName||"Transporter not assigned")}'));
+  assert.ok(scene.includes('title={[leg.vehicleType||"Transport",leg.vendorName||"Transporter not assigned",(leg.sourceOperationIds||[]).length+" process pickup(s)",(leg.sourceMaterialEntryIds||[]).length+" material pickup(s)",(leg.targetOperationIds||[]).length+" process drop(s)",...(leg.waypoints||[])].filter(Boolean).join(" · ")}'));
   assert.ok(scene.includes('"operation-transport-"+item.leg.id'));
 });
 
