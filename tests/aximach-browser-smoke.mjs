@@ -550,7 +550,7 @@ try {
   if(await returnMarker.count()!==1)throw new Error("The weldment return trip must have one shared vehicle icon.");
   await returnMarker.locator(".transport-leg-marker-button").click();
   const returnDetail=await returnMarker.locator(".transport-leg-popover").innerText();
-  if(!returnDetail.includes("handed 80")||!returnDetail.includes("received 80")||!returnDetail.includes("received 250")){
+  if(!returnDetail.includes("handed 80")||!returnDetail.includes("received 80")||!returnDetail.includes("received 250")||!returnDetail.includes("not handed over 170")){
     throw new Error("The return carrier popup must distinguish the partial 80-set rib return from the complete 250-set web return: "+returnDetail);
   }
   const rawMaterialMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-raw"]');

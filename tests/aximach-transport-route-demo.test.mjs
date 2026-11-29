@@ -452,3 +452,16 @@ test("weldment return preserves a partial rib batch while the web/gusset sub-par
   assert.equal(leg.stops[2].status,"Partially received");
   assert.ok(dropRibs.notes.includes("170 sets remain at vendor"));
 });
+
+
+test("partial batch details expose not-handed-over and unreconciled quantities without treating them as received",()=>{
+  const vehicle=readFileSync(new URL("../src/TransportVehicle.tsx",import.meta.url),"utf8");
+  const inspector=readFileSync(new URL("../src/TransportRecordInspector.tsx",import.meta.url),"utf8");
+  const rib=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-return").stops[2].items.find(item=>item.componentPartId==="demo-bom-weldment-ribs");
+  assert.equal(rib.quantity-rib.handedOverQuantity,170);
+  assert.equal(rib.handedOverQuantity-rib.receivedQuantity-rib.rejectedQuantity,0);
+  assert.ok(vehicle.includes("not handed over "));
+  assert.ok(vehicle.includes("unreconciled "));
+  assert.ok(inspector.includes("Not handed over "));
+  assert.ok(inspector.includes("Unreconciled "));
+});
