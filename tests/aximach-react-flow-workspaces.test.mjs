@@ -28,7 +28,7 @@ test("Process Map graph is scoped to the selected PO line and preserves branch, 
   assert.ok(map.includes('link.poId===poId&&link.poLineId===selectedLine?.id&&link.componentId===selectedLine?.componentId&&link.status!=="Disabled"'),
     "Saved route relationships must be restricted to the selected PO line and component.");
   assert.ok(map.includes("exportBranches.map"), "Each active route branch must receive its own graph lane.");
-  assert.ok(map.includes('kind:"BRANCH ORIGIN REFERENCE"'), "Out-of-scope branch parents must remain visible as reference nodes.");
+  assert.ok(map.includes('kind:"BRANCH ORIGIN REFERENCE · "'), "Out-of-scope branch parents must remain visible as reference nodes.");
   assert.ok(map.includes('kind:"MATERIAL PROCUREMENT"'), "Material allocations must appear as independent graph nodes.");
   assert.ok(map.includes('kind:"MATERIAL → PROCESS LINK"'), "BOM-to-process links must appear as independent graph nodes.");
   assert.ok(map.includes('kind:"TRANSPORT LEG"'), "Transport legs must appear as independent graph nodes.");
@@ -222,7 +222,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(flow.includes("zoomOnScroll") && flow.includes("zoomOnPinch"),"Route Flow must support wheel and pinch zoom through the shared graph.");
   assert.ok(flow.includes("maxZoom={2.8}"));
   assert.ok(flow.includes("<RouteConnectorLegend/>"));
-  assert.ok(flow.includes("RouteFlowFitController revision={routeLayout+"));
+  assert.ok(flow.includes('revision={routeLayout+":"+routeGraphLayoutStorageKey+":"'));
   assert.ok(flow.includes('validateRouteRelationshipCriteria({relationshipType,status:relationshipStatus,condition:relationshipCondition})'),"The editor must reject conditional/rework links without an acceptance rule.");
   const connections=source("src/manufacturingGraphConnections.ts");
   assert.ok(connections.includes('validateRouteRelationshipCriteria({relationshipType:type,status,condition:""})'),"Drag-to-connect must not create blank conditional/rework links.");
