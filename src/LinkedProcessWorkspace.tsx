@@ -844,28 +844,38 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const legacySourceIds=leg.anchorOperationId?[leg.anchorOperationId]:[];
       const legSourceOperationIds=[...new Set(leg.sourceOperationIds?.length?leg.sourceOperationIds:legacySourceIds)].filter(operationId=>operationPositions.has(operationId));
       const sourcePoints=legSourceOperationIds.map(operationId=>operationPositions.get(operationId)).filter((point):point is {x:number;y:number;branch:string;index:number}=>Boolean(point));
-      const from=sourcePoints.length?{
-        x:sourcePoints.reduce((sum,point)=>sum+point.x,0)/sourcePoints.length,
-        y:sourcePoints.reduce((sum,point)=>sum+point.y,0)/sourcePoints.length
+      const sourceMaterialIds=[...new Set(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))];
+      const sourceMaterialNodeIds=sourceMaterialIds.map(materialEntryId=>materialTransportNodeIds.get(materialEntryId)||materialNodeIds.get(materialEntryId)).filter((nodeId):nodeId is string=>Boolean(nodeId));
+      const sourceMaterialPoints=sourceMaterialNodeIds.map(nodeId=>{
+        const sourceNode=nodes.find(node=>node.id===nodeId);
+        if(!sourceNode)return undefined;
+        const width=typeof sourceNode.style?.width==="number"?sourceNode.style.width:nodeWidth;
+        const height=typeof sourceNode.style?.height==="number"?sourceNode.style.height:116;
+        return {x:sourceNode.position.x+width/2,y:sourceNode.position.y+height/2};
+      }).filter((point):point is {x:number;y:number}=>Boolean(point));
+      const legSourcePoints=[...sourcePoints,...sourceMaterialPoints];
+      const from=legSourcePoints.length?{
+        x:legSourcePoints.reduce((sum,point)=>sum+point.x,0)/legSourcePoints.length,
+        y:legSourcePoints.reduce((sum,point)=>sum+point.y,0)/legSourcePoints.length
       }:undefined;
-      const materialId=leg.materialEntryId?materialNodeIds.get(leg.materialEntryId):undefined;
       const legLineId=leg.poLineId||selectedLine?.id||"";
-      const linkedEntry=leg.materialEntryId?processMapMaterialEntries.find(entry=>entry.id===leg.materialEntryId):undefined;
-      const legPartId=linkedEntry?.partId||"__component__";
-      const preferredLegMain=branchRows.find(row=>row.branch==="Main route"&&row.partId===legPartId&&row.key.startsWith(legLineId+"::"))
-        ||(linkedEntry?.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(legLineId+"::")):undefined)
-        ||branchRows.find(row=>row.branch==="Main route"&&row.partId==="__component__"&&row.key.startsWith(legLineId+"::"));
-      const firstMain=preferredLegMain?.operations[0];
-      const legBomIds=linkedEntry?new Set((data.bomLines||[]).filter(bom=>bom.componentId===linkedEntry.componentId&&bom.materialId===linkedEntry.materialId&&(!linkedEntry.partId?!bom.partId:!bom.partId||bom.partId===linkedEntry.partId)).map(bom=>bom.id)):new Set<string>();
-      const linkedLegTargets=linkedEntry?componentMaterialProcessLinks.filter(link=>link.materialId===linkedEntry.materialId&&legBomIds.has(link.bomLineId)).map(link=>link.operationId):[];
+      const linkedEntries=sourceMaterialIds.map(materialEntryId=>processMapMaterialEntries.find(entry=>entry.id===materialEntryId)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
+      const linkedLegTargets=linkedEntries.flatMap(linkedEntry=>{
+        const legBomIds=new Set((data.bomLines||[]).filter(bom=>bom.componentId===linkedEntry.componentId&&bom.materialId===linkedEntry.materialId&&(!linkedEntry.partId?!bom.partId:!bom.partId||bom.partId===linkedEntry.partId)).map(bom=>bom.id));
+        return componentMaterialProcessLinks.filter(link=>link.materialId===linkedEntry.materialId&&legBomIds.has(link.bomLineId)).map(link=>link.operationId);
+      });
       const savedTargetIds=leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[];
-      const legTargetOperationIds=[...new Set(savedTargetIds.length?savedTargetIds:linkedLegTargets.length?linkedLegTargets:!materialId&&leg.placement==="start"&&firstMain?[firstMain.id]:[])].filter(operationId=>operationPositions.has(operationId));
+      const hasExplicitTarget=savedTargetIds.length>0||Boolean(leg.targetOperationId);
+      const legTargetOperationIds=[...new Set(hasExplicitTarget?savedTargetIds:linkedLegTargets)].filter(operationId=>operationPositions.has(operationId));
       const legTargetPoints=legTargetOperationIds.map(operationId=>operationPositions.get(operationId)).filter((point):point is {x:number;y:number;branch:string;index:number}=>Boolean(point));
       const effectiveTarget=legTargetPoints.length?{
         x:legTargetPoints.reduce((sum,point)=>sum+point.x,0)/legTargetPoints.length,
         y:legTargetPoints.reduce((sum,point)=>sum+point.y,0)/legTargetPoints.length
       }:undefined;
-      const peerLegs=componentTransportLegs.filter(other=>other.anchorOperationId===leg.anchorOperationId&&other.targetOperationId===leg.targetOperationId&&other.materialEntryId===leg.materialEntryId);
+      const peerLegs=componentTransportLegs.filter(other=>other.poLineId===leg.poLineId&&
+        JSON.stringify(other.sourceOperationIds?.length?other.sourceOperationIds:(other.anchorOperationId?[other.anchorOperationId]:[]))===JSON.stringify(leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]))&&
+        JSON.stringify(other.sourceMaterialEntryIds?.length?other.sourceMaterialEntryIds:(other.materialEntryId?[other.materialEntryId]:[]))===JSON.stringify(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))&&
+        JSON.stringify(other.targetOperationIds?.length?other.targetOperationIds:(other.targetOperationId?[other.targetOperationId]:[]))===JSON.stringify(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[])));
       const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===leg.id));
       const peerOffset=(peerIndex-(peerLegs.length-1)/2)*66;
       const x=compactViewport?(from||effectiveTarget?(from||effectiveTarget)!.x+nodeWidth+30:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+30:24):(from&&effectiveTarget?Math.max(18,(from.x+effectiveTarget.x)/2-30):from?from.x+52:effectiveTarget?Math.max(18,effectiveTarget.x-90):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
@@ -873,9 +883,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const vehicle=leg.vehicleType||"truck";
       const routeStops=(leg.waypoints||[]).filter(Boolean);
       const destinationLabel=routeStops.length?[...routeStops,leg.toLocation||"Destination"].join(" → "):(leg.toLocation||"Destination");
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
-      if(materialId)addEdge(materialId,id,"transport","transport-from-material:"+leg.id,"CARRY");
-      else legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"));
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",sourcePoints.length+" process pickup(s)",sourceMaterialIds.length+" material pickup(s)",legTargetOperationIds.length+" process drop(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+      sourceMaterialNodeIds.forEach(sourceNodeId=>addEdge(sourceNodeId,id,"transport","transport-from-material:"+leg.id+":"+sourceNodeId,"MATERIAL PICKUP"));
+      legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"));
       legTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId,"DELIVER TO"));
     });
     return {nodes,edges};
