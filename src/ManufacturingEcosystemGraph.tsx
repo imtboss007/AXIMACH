@@ -9,14 +9,15 @@ import { layoutManufacturingUniverseNodes, routeRelationshipEdgeGeometry } from 
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { RouteConnectorLegend } from "./RouteConnectorLegend";
 import { resolveProcessColor } from "./processPalette";
+import { getVehicleVisual, VehicleIcon } from "./TransportVehicle";
 
 type Context = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string; subtab?:string };
 type GraphScope = {companyId?:string;poId?:string;poLineId?:string;componentId?:string};
 type Props = { data:ManufacturingData; scope?:GraphScope; onNavigate:(moduleId:string,context?:Context)=>void; onConnect?:(connection:Connection,relationshipType:string)=>void };
 type NodeKind = "company"|"customer"|"factory"|"machine"|"maintenance"|"downtime"|"tooling"|"fixture"|"resourceEvent"|"order"|"component"|"vendor"|"process"|"operation"|"material"|"quality"|"transport"|"finance"|"contact";
-type GraphNode = { id:string; label:string; detail:string; kind:NodeKind; moduleId:string; context:Context; x:number; y:number };
+type GraphNode = { id:string; label:string; detail:string; kind:NodeKind; moduleId:string; context:Context; x:number; y:number; vehicleType?:string; tripCount?:number };
 type GraphEdge = { id:string; from:string; to:string; kind:string };
-type EcosystemEntityNodeData = { label:string; detail:string; group:string; accent:string; kind:NodeKind };
+type EcosystemEntityNodeData = { label:string; detail:string; group:string; accent:string; kind:NodeKind; vehicleType?:string; tripCount?:number };
 type EcosystemHubNodeData = { label:string; detail:string };
 type EcosystemEntityNode = Node<EcosystemEntityNodeData,"ecosystem">;
 type EcosystemHubNode = Node<EcosystemHubNodeData,"hub">;
@@ -74,6 +75,29 @@ const GROUPS: Array<{kind:NodeKind;title:string;moduleId:string;color:string}> =
 
 function EcosystemEntityFlowNode({data}:NodeProps<EcosystemEntityNode>) {
   const connectable=data.kind==="operation"||data.kind==="material"||data.kind==="transport"||data.kind==="quality"||data.kind==="vendor"||data.kind==="process"||data.kind==="tooling"||data.kind==="fixture";
+  if(data.kind==="transport"){
+    const vehicleType=data.vehicleType||"truck";
+    const visual=getVehicleVisual(vehicleType);
+    const details=[data.label,data.detail].filter(Boolean).join(" · ");
+    return <div className={"ax-ecosystem-transport-icon vehicle-"+visual.className} data-vehicle={vehicleType}
+      style={{"--vehicle-color":visual.color} as CSSProperties}>
+      <Handle id="target-top" type="target" position={Position.Top} isConnectable/>
+      <Handle id="target-bottom" type="target" position={Position.Bottom} isConnectable/>
+      <Handle id="target-left" type="target" position={Position.Left} isConnectable/>
+      <Handle id="target-right" type="target" position={Position.Right} isConnectable/>
+      <Handle id="source-top" type="source" position={Position.Top} isConnectable/>
+      <Handle id="source-bottom" type="source" position={Position.Bottom} isConnectable/>
+      <Handle id="source-left" type="source" position={Position.Left} isConnectable/>
+      <Handle id="source-right" type="source" position={Position.Right} isConnectable/>
+      <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}} isConnectable/>
+      <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}} isConnectable/>
+      <button type="button" title={details||vehicleType} aria-label={details||vehicleType}
+        onPointerDown={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}>
+        <VehicleIcon vehicleType={vehicleType} size={31}/>
+        {(data.tripCount||0)>1&&<small className="ax-ecosystem-transport-trip-count">×{data.tripCount}</small>}
+      </button>
+    </div>;
+  }
   return <div className="ax-ecosystem-flow-node" style={{"--node-accent":data.accent} as CSSProperties}>
     <Handle id="target-top" type="target" position={Position.Top} isConnectable={connectable}/>
     <Handle id="target-bottom" type="target" position={Position.Bottom} isConnectable={connectable}/>
@@ -182,9 +206,9 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
   const graph=useMemo(()=>{
     const nodes:GraphNode[]=[];
     const edges:GraphEdge[]=[];
-    const add=(id:string,label:string,detail:string,kind:NodeKind,moduleId:string,context:Context={})=>{
+    const add=(id:string,label:string,detail:string,kind:NodeKind,moduleId:string,context:Context={},vehicle?:{vehicleType?:string;tripCount?:number})=>{
       if(!id||nodes.some(node=>node.id===id))return;
-      nodes.push({id,label:label||"Unnamed record",detail,kind,moduleId,context,x:0,y:0});
+      nodes.push({id,label:label||"Unnamed record",detail,kind,moduleId,context,x:0,y:0,...vehicle});
     };
     const scoped=Boolean(scope?.companyId||scope?.poId||scope?.poLineId||scope?.componentId);
     const allOrders=activeRows(data.purchaseOrders||[]);
@@ -379,7 +403,7 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
     });
     legs.forEach(row=>{
       const context={poId:row.poId,poLineId:row.poLineId,componentId:row.componentId,operationId:row.anchorOperationId};
-      add("transport:"+row.id,(row.fromLocation||"Origin")+" → "+(row.toLocation||"Destination"),"Dispatch leg · "+(row.status||"Planned")+" · "+row.vehicleType,"transport","dispatch",context);
+      add("transport:"+row.id,(row.fromLocation||"Origin")+" → "+(row.toLocation||"Destination"),"Dispatch leg · "+(row.status||"Planned")+" · "+row.vehicleType,"transport","dispatch",context,{vehicleType:row.vehicleType,tripCount:row.tripCount});
       edge("operation:"+row.anchorOperationId,"transport:"+row.id,"transport");
       edge("transport:"+row.id,"operation:"+row.targetOperationId,"transport");
       edge("transport:"+row.id,"vendor:"+row.vendorId,"carried by");
@@ -444,11 +468,11 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
           processType:operationById.get(node.id.slice("operation:".length))?.name||"",
           processColor:operationById.get(node.id.slice("operation:".length))?.processColor,
           displayColor:definitionById.get(operationById.get(node.id.slice("operation:".length))?.processDefinitionId||"")?.displayColor
-        }):group.color,kind:node.kind},
+        }):group.color,kind:node.kind,vehicleType:node.vehicleType,tripCount:node.tripCount},
         draggable:true,
         selectable:false,
         focusable:true,
-        style:{width:190}
+        style:node.kind==="transport"?{width:60,height:60}:{width:190},
       };
     });
     // Keep the AXIMACH anchor node but do not draw hub-to-every-record spokes;
@@ -461,7 +485,8 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
       const node=nodeById.get(id);
       if(!node)return {x:0,y:0};
       const width=typeof node.style?.width==="number"?node.style.width:190;
-      return {x:node.position.x+width/2,y:node.position.y+52};
+      const height=typeof node.style?.height==="number"?node.style.height:94;
+      return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const parallelEdgeCounts=new Map<string,number>();
     const relationships:Edge[]=graph.edges.map(link=>{
