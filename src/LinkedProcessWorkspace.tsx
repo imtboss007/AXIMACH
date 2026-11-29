@@ -21,6 +21,7 @@ import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import TransportRoutingDemo from "./TransportRoutingDemo";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
+import { parseTransportStopManifestText, serializeTransportStopManifest } from "./transportStops";
 import VehicleTypePicker from "./VehicleTypePicker";
 import { resolveProcessColor } from "./processPalette";
 import { getEligibleMachineAssets, validateMachineAssignment } from "./machineCapabilities.mjs";
@@ -203,6 +204,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [transportSourceMaterialEntryIds, setTransportSourceMaterialEntryIds] = useState<string[]>([]);
   const [transportTargetOperationIds, setTransportTargetOperationIds] = useState<string[]>([]);
   const [transportWaypointsText, setTransportWaypointsText] = useState("");
+  const [transportStopsText, setTransportStopsText] = useState("");
   const [transportPlacement, setTransportPlacement] = useState<"start"|"before"|"after">("after");
   const [transportLegNotes, setTransportLegNotes] = useState("");
   const [showNewTransportRoute, setShowNewTransportRoute] = useState(false);
@@ -1534,12 +1536,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     setTransportSourceMaterialEntryIds(sourceMaterialIds);
     setTransportTargetOperationIds(targetIds);
     setTransportWaypointsText((leg?.waypoints||[]).join("\n"));
+    setTransportStopsText(serializeTransportStopManifest(leg?.stops));
     setTransportPlacement(leg?.placement || (activeOperation && (activeOperation.branch || "Main route") !== "Main route" ? "after" : leg?.anchorOperationId ? "after" : "start"));
     setTransportLegNotes(leg?.notes || "");
     setShowTransportEditor(true);
     setShowEditor(false);
   };
-  const closeTransportEditor = () => { setShowTransportEditor(false); setEditingTransportLegId(""); setShowNewTransportRoute(false); };
+  const closeTransportEditor = () => { setShowTransportEditor(false); setEditingTransportLegId(""); setShowNewTransportRoute(false); setTransportStopsText(""); };
   const saveNewTransportDirectoryRoute = () => {
     if(!newTransportVendorId||!vendors.some(vendor=>vendor.id===newTransportVendorId)){onNotice("Select an active transport vendor from Vendor Directory.");return;}
     if(!newTransportFrom.trim()||!newTransportTo.trim()||!newTransportVehicle.trim()){onNotice("Enter both transport locations and a vehicle type.");return;}
@@ -1575,6 +1578,18 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const recordPoLineId = effectivePlacement==="start" ? (existingLegForEdit?.poLineId || selectedLine.id) : (anchoredOperation?.poLineId || selectedLine.id);
     const tripCount = Number(transportTripCount);
     if (!Number.isInteger(tripCount) || tripCount < 1) { onNotice("Enter a whole-number trip count of at least 1."); return; }
+    const parsedStops=parseTransportStopManifestText(transportStopsText,makeId);
+    if(parsedStops.error){onNotice(parsedStops.error);return;}
+    for(const stop of parsedStops.stops){
+      if(stop.vendorId&&!vendors.some(vendor=>vendor.id===stop.vendorId)){onNotice("Stop "+stop.sequence+": vendor ID does not exist in Vendor Directory.");return;}
+      if(stop.operationId&&!routeOperations.some(operation=>operation.id===stop.operationId&&operation.poLineId===selectedLine.id)){onNotice("Stop "+stop.sequence+": process ID is not in the selected PO component route.");return;}
+      for(const item of stop.items){
+        if(item.materialEntryId&&!processMapMaterialEntries.some(entry=>entry.id===item.materialEntryId)){onNotice("Stop "+stop.sequence+": material-entry ID is not in the selected PO component.");return;}
+        if(item.componentPartId&&!componentParts.some(part=>part.id===item.componentPartId&&part.componentId===selectedComponent.id)){onNotice("Stop "+stop.sequence+": component-part ID is not in the selected component.");return;}
+        if(item.materialEntryId){const entry=processMapMaterialEntries.find(row=>row.id===item.materialEntryId);item.referenceLabel=[entry?.partNumber||entry?.partName||"Part",entry?.materialName,entry?.materialGrade].filter(Boolean).join(" · ");}
+        if(item.componentPartId){const part=componentParts.find(row=>row.id===item.componentPartId);item.referenceLabel=[part?.partNumber,part?.name].filter(Boolean).join(" · ");}
+      }
+    }
     const stamp = nowIso();
     const legId = editingTransportLegId || makeId("component-transport");
     const old = componentTransportLegs.find(leg => leg.id === legId);
@@ -1593,6 +1608,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
       targetOperationIds:selectedTargetIds,
       waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
+      stops:parsedStops.stops.length?parsedStops.stops:undefined,
       placement: effectivePlacement,
       notes: transportLegNotes.trim(),
       createdAt: old?.createdAt || stamp, updatedAt: stamp
@@ -1834,6 +1850,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         <SearchableMultiSelect id="process-transport-material-sources" label="Or collect material / part allocations" selected={transportSourceMaterialEntryIds} placeholder="Search and select material / part pickups…" options={processMapMaterialEntries.map(entry=>({id:entry.id,label:[entry.partNumber||entry.partName||"Component",entry.materialName,entry.materialGrade,entry.quantity+" pcs"].filter(Boolean).join(" · ")}))} onChange={setTransportSourceMaterialEntryIds}/>
         <SearchableMultiSelect id="process-transport-target" label="Receiving process(es) · optional multi-drop" selected={transportTargetOperationIds} placeholder="Search and select one or more delivery processes…" options={routeOperations.filter(operation=>!transportSourceOperationIds.includes(operation.id)).map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportTargetOperationIds(values);}}/>
         <label className="editor-wide">Intermediate stops / vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={event=>setTransportWaypointsText(event.target.value)} placeholder={"1. Laser cutting vendor · drop weldment ribs\n2. CNC machining vendor · collect / deliver parts\n3. Return to factory"} /></label>
+        <label className="editor-wide">Structured stop payload manifest · one payload per line<textarea rows={4} value={transportStopsText} onChange={event=>setTransportStopsText(event.target.value)} placeholder={"1 | Pickup | Laser vendor A | VENDOR-ID | OPERATION-ID | component-part | COMPONENT-PART-ID | 250 | pcs | Planned |  |  |  |  | \n2 | Drop | Machining vendor | VENDOR-ID | OPERATION-ID | component-part | COMPONENT-PART-ID | 250 | pcs | Planned |  |  |  |  | "} /><small className="field-hint">15 columns separated by |: sequence, action, location, vendor ID, process ID, payload type, payload ID, planned quantity, unit, status, handed-over quantity, received quantity, rejected quantity, actual time, handover reference. Repeat a sequence/location to add another payload item to the same stop.</small></label>
         <label className="editor-wide">Transport notes<input value={transportLegNotes} onChange={event => setTransportLegNotes(event.target.value)} placeholder="Purpose, pickup/delivery note or dispatch reference"/></label>
         {selectedTransportDirectoryRoute ? <div className="editor-wide linked-detail-grid"><div><small>TRANSPORTER</small><strong>{vendors.find(vendor => vendor.id === selectedTransportDirectoryRoute.vendorId)?.company || "Vendor record unavailable"}</strong></div><div><small>FROM → TO</small><strong>{selectedTransportDirectoryRoute.fromLocation} → {selectedTransportDirectoryRoute.toLocation}</strong><span>{selectedTransportDirectoryRoute.tripDirection} · {selectedTransportDirectoryRoute.vehicleType}</span></div><div><small>FIXED RATE × TRIPS</small><strong>{money(selectedTransportDirectoryRoute.fixedAmount)} × {Number(transportTripCount) || 0}</strong><span>Entry total: {money(selectedTransportDirectoryRoute.fixedAmount * (Number(transportTripCount) || 0))}</span></div></div> : <div className="editor-wide vendor-empty">No saved route selected yet. Create a route above or <button type="button" className="inline-module-link" onClick={() => onSelectModule("transport-master",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}>open Transport Directory</button>.</div>}
         <div className="module-form-actions"><button className="button-primary" disabled={!selectedTransportDirectoryRoute} onClick={saveTransportLeg}><Check size={14}/> {editingTransportLegId ? "Update transport entry" : "Save transport entry"}</button><button className="button-quiet" onClick={closeTransportEditor}>Cancel</button></div>
