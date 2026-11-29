@@ -399,6 +399,11 @@ function App() {
   }, []);
 
   const selectModule = (id: string, context?: LinkedNavigationContext) => {
+    // The workspace shell uses a fixed, independently scrolling main region on phones.
+    // Reset it on every module switch so the next page always opens at its title/top.
+    const pageContent = document.querySelector<HTMLElement>("main.page-content");
+    if (pageContent) pageContent.scrollTop = 0;
+    window.scrollTo(0, 0);
     setLandscapeCanvasOpen(false);
     setOrientationLockUnavailable(false);
     setModuleContext(context ?? (activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {}));
