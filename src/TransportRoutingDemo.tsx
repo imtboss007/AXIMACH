@@ -63,7 +63,8 @@ export default function TransportRoutingDemo({onClose}:Props) {
  const activeTotal=materialCost+activeProcessCost+activeTransportCost;
  const tripCount=(role:string)=>legs.filter(row=>row.costRole===role).reduce((sum,row)=>sum+row.tripCount,0);
  const rateRows=[...operations].sort((a,b)=>a.sequence-b.sequence);
- const orderedBranches=["Main route","Shaft subassembly","Bracket subassembly","Base plate subassembly","Manifold subassembly","Alternate route","Rework route","Final assembly"].filter(branch=>operationGroups.includes(branch));
+ const preferredBranchOrder=["Main route","Shaft subassembly","Bracket subassembly","Base plate subassembly","Manifold subassembly","Weldment ribs · direct-to-machining","Weldment webs & gussets","Shared weldment consolidation","Weldment finishing","Weldment NDT verification","Weldment release","Alternate route","Rework route","Final assembly"];
+ const orderedBranches=[...preferredBranchOrder.filter(branch=>operationGroups.includes(branch)),...operationGroups.filter(branch=>!preferredBranchOrder.includes(branch))];
  return <section className="transport-demo-panel surface-panel" aria-label="One-company one-component advanced manufacturing route and rate demonstration">
   <div className="transport-demo-heading"><div><span className="transport-demo-kicker"><Activity size={13}/> ISOLATED SIMULATION / NO LIVE RECORDS · ONE COMPANY / ONE PO / ONE COMPONENT</span>
    <h3>{demoFixture.company.name} · {demoFixture.component.partNumber} · {demoFixture.component.name}</h3>
@@ -104,7 +105,7 @@ export default function TransportRoutingDemo({onClose}:Props) {
    <div className="transport-demo-total"><small>ACTIVE TOTAL PLAN</small><strong>{money(activeTotal)}</strong><span>Materials + process + active transport</span></div>
   </div>
   <div className="transport-demo-optional-costs"><span>Alternate process + transport: <b>{money(processCost("alternate")+transportCost("alternate"))}</b> · {alternateEnabled?"included":"excluded"}</span><span>Conditional rework + transport: <b>{money(processCost("rework")+transportCost("rework"))}</b> · {reworkEnabled?"included":"excluded"}</span><span>All possible scenario cost: <b>{money(materialCost+allProcessCost+allTransportCost)}</b></span></div>
-  <p className="transport-demo-safety">Synthetic preview only. One company, one PO, one top-level component and one PO line. BOM subassembly branches are all scoped to that same component. The alternate and rework scenarios are visible but excluded from the base plan until selected. Clicking a vehicle icon opens its own transport record. No company, PO, component, vendor, material, BOM, operation, route, transport leg or inventory record is written to AXIMACH.</p>
+  <p className="transport-demo-safety">Synthetic preview only. One company, one PO, one top-level component and one PO line. Shows direct laser-to-machining bypass, two cutting vendors, multi-pickup / multi-drop carriers, ordered vendor stops, multiple part streams converging into one process, downstream split, parallel NDT, re-merge, alternate routing and rework. The alternate and rework scenarios are visible but excluded from the base plan until selected. Clicking a vehicle icon opens its transport record. This is isolated synthetic data; nothing is written to live AXIMACH records.</p>
  </section>;
 }
 
