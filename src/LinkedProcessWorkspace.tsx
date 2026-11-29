@@ -773,6 +773,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       addEdge("operation:"+link.fromOperationId,"operation:"+link.toOperationId,link.relationshipType,"saved-relationship:"+link.id,link.label||link.relationshipType.toUpperCase(),isRunningOperation(link.fromOperationId)||isRunningOperation(link.toOperationId));
     });
     const materialNodeIds=new Map<string,string>();
+    const materialTransportNodeIds=new Map<string,string>();
     processMapMaterialEntries.forEach((entry,index)=>{
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
        const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
@@ -804,11 +805,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
        nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
        if(hasInbound){
          const transportId="material-transport:"+entry.id;
+         materialTransportNodeIds.set(entry.id,transportId);
          const vehicle=entry.transportVehicleType||"truck";
          nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
          addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
-         targetOperationIds.forEach(operationId=>addEdge(transportId,"operation:"+operationId,"main","material-to-operation:"+entry.id+":"+operationId,"MATERIAL READY"));
-       }else targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT"));
+         if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(transportId,"operation:"+operationId,"main","material-to-operation:"+entry.id+":"+operationId,"MATERIAL READY"));
+       }else if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT"));
     });
     componentMaterialProcessLinks.forEach(link=>{
       const material=materialMasterRecords.find(row=>row.id===link.materialId);
@@ -828,8 +830,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
           ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
             (!entry.partId||!bom?.partId||entry.partId===bom.partId))
         );
+        const inboundNode=materialEntry?materialTransportNodeIds.get(materialEntry.id):undefined;
         const procurementNode=materialEntry?materialNodeIds.get(materialEntry.id):undefined;
-        if(procurementNode)addEdge(procurementNode,id,"main","material-to-bom-link:"+link.id,"BOM MATERIAL");
+        const feedNode=inboundNode||procurementNode;
+        if(feedNode)addEdge(feedNode,id,"main","material-to-bom-link:"+link.id,inboundNode?"INBOUND TO BOM":"BOM MATERIAL");
       }
       addEdge(source,target,"main","bom-link-edge:"+link.id,link.placement==="before"?"INPUT TO PROCESS":"OUTPUT FROM PROCESS");
     });
