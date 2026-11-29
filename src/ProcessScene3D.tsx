@@ -265,7 +265,11 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
  };
  const gl=el.getContext("webgl",{alpha:true,antialias:true});if(!gl)return;
  window.addEventListener("aximach-theme-updated",refreshTheme);
- let program:WebGLProgram;try{program=gl.createProgram()!;gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error("link");}catch{return;}gl.useProgram(program);const pos=gl.createBuffer()!,normal=gl.createBuffer()!;const loc=gl.getAttribLocation(program,"aPosition"),nl=gl.getAttribLocation(program,"aNormal"),mvp=gl.getUniformLocation(program,"uMvp"),color=gl.getUniformLocation(program,"uColor");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);let last=0,lastRender=0,lastOverlayUpdate=0,raf=0;const render=(now:number)=>{if(now-lastRender<32){raf=requestAnimationFrame(render);return;}lastRender=now;const dt=Math.min(40,now-last);last=now;if(autoRotate&&!drag.current){rotationRef.current+=dt*.00022;if(now-lastOverlayUpdate>=66){lastOverlayUpdate=now;setAngle(rotationRef.current);}}const w=el.clientWidth,h=el.clientHeight,dpr=Math.min(1.35,window.devicePixelRatio||1);if(el.width!==Math.floor(w*dpr)||el.height!==Math.floor(h*dpr)){el.width=Math.floor(w*dpr);el.height=Math.floor(h*dpr);}gl.viewport(0,0,el.width,el.height);gl.clearColor(.94,.97,1,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,rotationRef.current),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));gl.uniformMatrix4fv(mvp,false,new Float32Array(m));const frameBatches:FactoryMeshBatch=new Map();const draw=(mesh:{v:number[];n:number[]},rgb:number[])=>addFactoryMesh(frameBatches,mesh,rgb);const center={x:0,y:0,z:0};
+ let program:WebGLProgram;try{program=gl.createProgram()!;gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error("link");}catch{return;}gl.useProgram(program);const pos=gl.createBuffer()!,normal=gl.createBuffer()!;const loc=gl.getAttribLocation(program,"aPosition"),nl=gl.getAttribLocation(program,"aNormal"),mvp=gl.getUniformLocation(program,"uMvp"),color=gl.getUniformLocation(program,"uColor");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);let last=0,lastRender=0,lastOverlayUpdate=0,raf=0,inViewport=true,pageVisible=!document.hidden;
+  let observer:IntersectionObserver|null=null;
+  let render:(now:number)=>void;
+  const scheduleRender=()=>{if(!raf&&inViewport&&pageVisible&&(autoRotate||motionEnabled))raf=requestAnimationFrame(render);};
+  render=(now:number)=>{raf=0;if(!inViewport||!pageVisible)return;if(now-lastRender<32){scheduleRender();return;}lastRender=now;const dt=Math.min(40,now-last);last=now;if(autoRotate&&!drag.current){rotationRef.current+=dt*.00022;if(now-lastOverlayUpdate>=66){lastOverlayUpdate=now;setAngle(rotationRef.current);}}const w=el.clientWidth,h=el.clientHeight,dpr=Math.min(1.35,window.devicePixelRatio||1);if(el.width!==Math.floor(w*dpr)||el.height!==Math.floor(h*dpr)){el.width=Math.floor(w*dpr);el.height=Math.floor(h*dpr);}gl.viewport(0,0,el.width,el.height);gl.clearColor(.94,.97,1,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,rotationRef.current),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));gl.uniformMatrix4fv(mvp,false,new Float32Array(m));const frameBatches:FactoryMeshBatch=new Map();const draw=(mesh:{v:number[];n:number[]},rgb:number[])=>addFactoryMesh(frameBatches,mesh,rgb);const center={x:0,y:0,z:0};
  if(mode==="factory"){
   const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(geometryPoints.length*1.25)))),rows=Math.ceil(Math.max(1,geometryPoints.length)/columns);
   const halfX=(columns-1)*.31+.40,halfZ=(rows-1)*.29+.38;
@@ -380,7 +384,19 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
    gl.bindBuffer(gl.ARRAY_BUFFER,normal);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(batch.n),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(nl);gl.vertexAttribPointer(nl,3,gl.FLOAT,false,0,0);
    gl.uniform3fv(color,new Float32Array(batch.color));gl.drawArrays(gl.TRIANGLES,0,batch.v.length/3);
   }
-  if(autoRotate||motionEnabled)raf=requestAnimationFrame(render);};raf=requestAnimationFrame(render);return()=>{cancelAnimationFrame(raf);window.removeEventListener("aximach-theme-updated",refreshTheme);};},[geometryRows,geometryPoints,points,anchorPoints,cataloguePoints,edges,mode,autoRotate,showArrows,ganttScale,materialPlacements,transportLegPlacements,simulationIndex,selectedOperationId,motionEnabled]);
+  if(autoRotate||motionEnabled)scheduleRender();};
+  if(typeof IntersectionObserver!=="undefined"){
+    observer=new IntersectionObserver(entries=>{
+      inViewport=entries.some(entry=>entry.isIntersecting);
+      if(inViewport)scheduleRender();
+      else if(raf){cancelAnimationFrame(raf);raf=0;}
+    });
+    observer.observe(el);
+  }
+  const handleVisibility=()=>{pageVisible=!document.hidden;if(pageVisible)scheduleRender();else if(raf){cancelAnimationFrame(raf);raf=0;}};
+  document.addEventListener("visibilitychange",handleVisibility);
+  scheduleRender();
+  return()=>{cancelAnimationFrame(raf);observer?.disconnect();document.removeEventListener("visibilitychange",handleVisibility);window.removeEventListener("aximach-theme-updated",refreshTheme);};},[geometryRows,geometryPoints,points,anchorPoints,cataloguePoints,edges,mode,autoRotate,showArrows,ganttScale,materialPlacements,transportLegPlacements,simulationIndex,selectedOperationId,motionEnabled]);
  useEffect(()=>{
   const element=scene.current;
   if(!element)return;
