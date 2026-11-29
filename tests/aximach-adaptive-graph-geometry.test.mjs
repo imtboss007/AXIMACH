@@ -84,8 +84,8 @@ test("part-specific PO lines with the same branch name occupy separate graph lan
   {id:"part-a-op-1",poLineId:"line-a",componentId:"component-1",branch:"Main route",sequence:1},
   {id:"part-b-op-1",poLineId:"line-b",componentId:"component-1",branch:"Main route",sequence:1}
  ],"vertical",true);
- assert.deepEqual(positions["part-a-op-1"],{x:62,y:116});
- assert.deepEqual(positions["part-b-op-1"],{x:310,y:116});
+ assert.deepEqual(positions["part-a-op-1"],{x:62,y:420});
+ assert.deepEqual(positions["part-b-op-1"],{x:310,y:420});
 });
 test("part routes keep their own branch sequence rather than stacking shared Main route names",()=>{
  const positions=buildRouteFlowOperationPositions([
@@ -108,6 +108,7 @@ test("graph edge renderer draws an explicit visible arrowhead and mobile views a
  assert.ok(process.includes("fitView={!compactViewport}"),"Process Map must not auto-shrink the complete graph on phones");
  assert.ok(process.includes('targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId'),"part material allocations must be routed to the consuming BOM operation");
  assert.ok(scene.includes("frameBatches")&&scene.includes("lastRender<32"),"3D renderer must batch GPU work and cap frame rendering");
+ assert.ok(scene.includes("IntersectionObserver")&&scene.includes('document.addEventListener("visibilitychange"'),"3D renderer must pause when off-screen or backgrounded");
 });
 test("conditional route criteria are required before saving a conditional relationship",()=>{
  assert.equal(routeRelationshipRequiresCriteria("conditional","Active"),true);
