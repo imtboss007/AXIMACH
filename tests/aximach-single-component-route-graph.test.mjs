@@ -70,6 +70,20 @@ test("all catalogue manufacturing categories are represented on one PO component
   assert.ok(fixture.component.processCostINR===fixture.expected.baseProcessCostINR);
 });
 
+test("every synthetic route graph node has a unique finite canvas position",()=>{
+  const occupied=new Set();
+  for(const node of fixture.nodes){
+    assert.ok(Number.isFinite(node.x)&&Number.isFinite(node.y),
+      "graph node "+node.id+" must have finite x/y coordinates before React Flow renders");
+    assert.ok(node.x>=0&&node.y>=0,
+      "graph node "+node.id+" must not be positioned outside the canvas origin");
+    const key=node.x+":"+node.y;
+    assert.ok(!occupied.has(key),
+      "graph node "+node.id+" must not overlap another node at "+key);
+    occupied.add(key);
+  }
+});
+
 test("graph nodes carry the same company / PO / component identity and rate metadata as the operation master",()=>{
   const ids=new Set(fixture.operations.map(row=>row.id));
   const processNodes=fixture.nodes.filter(node=>ids.has(node.id));
