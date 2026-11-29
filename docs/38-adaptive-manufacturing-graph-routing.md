@@ -66,3 +66,10 @@ The pre-audit branch head 09771fbd965386375d6a9d671c341aa144cd0d87 passed all fo
 ## Test-suite wiring correction — 29 November 2026
 
 The CI functional command now explicitly runs `tests/aximach-aster-example-module-coverage.test.mjs`. This closes a previous test-discovery gap: the supplier/module-coverage and fixture foreign-key assertions existed but were not included by `npm run test:functional`. The strict nine-vendor and explicit raw mill material-source checks are therefore part of the actual GitHub Actions regression job, not just source files sitting outside the runner.
+
+
+## Structured transport stop payload and custody records
+
+Transport legs support optional structured `stops` records while retaining legacy `waypoints` text for older data. Each stop stores sequence, action, location, optional vendor and process reference, execution status, actual timestamp and handover reference. Each stop can carry multiple separately identified material allocations or component sub-parts, each with planned quantity/unit and optional handed-over, received and rejected quantities. Route Flow and Process Map can create/edit the manifest using the 15-column line format documented beside the editor; repeated sequence/location rows group multiple payload items into one stop. Older transport records without structured stops remain valid.
+
+The ASTER fixture demonstrates three complex movements: mill pickup of two E350 allocations followed by separate laser-vendor drops; one vehicle collecting rib and web/gusset sets from two cutting vendors and delivering them to two machining vendors; and a return vehicle collecting both machined sub-parts and returning them to the weldment fixture bay. The fixture contains 10 ordered stops and 12 separately identified payload items. These are synthetic planned quantities, not actual dispatch or receipt records. Per-stop actual quantities and status remain Planned / unrecorded until real execution evidence is entered.

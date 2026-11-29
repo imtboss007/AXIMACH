@@ -3793,6 +3793,8 @@
     "transportLegGraphNodeCount": 15,
     "operationCount": 37,
     "graphNodeCount": 64,
-    "graphEdgeCount": 79
+    "graphEdgeCount": 79,
+    "transportStopCount": 10,
+    "transportStopItemCount": 12
   }
 }

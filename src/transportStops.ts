@@ -51,7 +51,10 @@ export function parseTransportStopManifestText(text:string,makeId:(prefix:string
         const rejectedQuantity=safeNumber(rejectedText,"rejected quantity",index+1);
         if(quantity===undefined)throw new Error("Line "+(index+1)+": payload quantity is required.");
         if(handedOverQuantity!==undefined&&handedOverQuantity>quantity)throw new Error("Line "+(index+1)+": handed-over quantity cannot exceed planned payload quantity.");
-        if(receivedQuantity!==undefined&&rejectedQuantity!==undefined&&handedOverQuantity!==undefined&&receivedQuantity+rejectedQuantity>handedOverQuantity)throw new Error("Line "+(index+1)+": received + rejected cannot exceed handed-over quantity.");
+        if((receivedQuantity!==undefined||rejectedQuantity!==undefined)&&handedOverQuantity===undefined)throw new Error("Line "+(index+1)+": record handed-over quantity before received / rejected quantities.");
+        if(receivedQuantity!==undefined&&receivedQuantity>quantity)throw new Error("Line "+(index+1)+": received quantity cannot exceed planned payload quantity.");
+        if(rejectedQuantity!==undefined&&rejectedQuantity>quantity)throw new Error("Line "+(index+1)+": rejected quantity cannot exceed planned payload quantity.");
+        if(handedOverQuantity!==undefined&&(receivedQuantity||0)+(rejectedQuantity||0)>handedOverQuantity)throw new Error("Line "+(index+1)+": received + rejected cannot exceed handed-over quantity.");
         stop.items.push({id:makeId("transport-stop-item"),...(payloadType==="material-entry"?{materialEntryId:payloadId}:{componentPartId:payloadId}),quantity,unit,
           handedOverQuantity,receivedQuantity,rejectedQuantity});
       }else if(!stop.items.length){

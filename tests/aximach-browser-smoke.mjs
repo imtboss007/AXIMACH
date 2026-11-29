@@ -543,6 +543,9 @@ try {
   for(const endpoint of ["OP-029","OP-031","OP-030","OP-032"]){
     if(!multiPickupDetail.includes(endpoint))throw new Error("The shared vehicle popup omitted endpoint "+endpoint+": "+multiPickupDetail);
   }
+  if(!multiPickupDetail.includes("Stop manifest")||!multiPickupDetail.includes("Precision LaserFab Services")||!multiPickupDetail.includes("Vector Precision Machining")){
+    throw new Error("The multi-vendor vehicle popup must expose its ordered, structured stop manifest: "+multiPickupDetail);
+  }
   const rawMaterialMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-raw"]');
   if(await rawMaterialMarker.count()!==1)throw new Error("Raw mill transport must have exactly one icon.");
   const rawMaterialLane=await rawMaterialMarker.locator("xpath=ancestor::div[contains(@class,\"transport-demo-lane\")][1]").innerText();
@@ -551,6 +554,9 @@ try {
   const rawPopup=await rawMaterialMarker.locator(".transport-leg-popover").innerText();
   for(const endpoint of ["Weldment rib pair","Web plates and gusset set","OP-029","OP-031"]){
     if(!rawPopup.includes(endpoint))throw new Error("The raw material carrier popup omitted "+endpoint+": "+rawPopup);
+  }
+  if(!rawPopup.includes("378 kg")||!rawPopup.includes("238.5 kg")||!rawPopup.includes("Stop manifest")){
+    throw new Error("The raw E350 mill vehicle popup must show each material allocation quantity and structured stop manifest: "+rawPopup);
   }
   const oneComponentGraph=mobilePage.locator('[data-testid="single-component-route-graph"]');
   try {

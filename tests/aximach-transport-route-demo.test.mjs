@@ -356,3 +356,42 @@ test("standalone route demo places one shared vehicle icon at the first pickup o
   assert.deepEqual(raw.sourceMaterialEntryIds,["demo-bom-weldment-ribs","demo-bom-weldment-webs"]);
   assert.deepEqual(raw.targetOperationIds,["op-029","op-031"]);
 });
+
+
+test("structured weldment carrier stops preserve per-part identity, quantities, sequence and handover state",()=>{
+  const raw=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-raw");
+  const multi=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-multi");
+  const back=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-return");
+  assert.equal(raw.stops.length,3);
+  assert.deepEqual(raw.stops[0].items.map(item=>[item.materialEntryId,item.quantity,item.unit]),[
+    ["demo-bom-weldment-ribs",378,"kg"],["demo-bom-weldment-webs",238.5,"kg"]
+  ]);
+  assert.equal(multi.stops.length,4);
+  assert.deepEqual(multi.stops.map(stop=>[stop.action,stop.operationId,stop.items[0].componentPartId,stop.items[0].quantity,stop.items[0].unit]),[
+    ["Pickup","op-029","demo-bom-weldment-ribs",250,"sets"],
+    ["Pickup","op-031","demo-bom-weldment-webs",250,"sets"],
+    ["Drop","op-030","demo-bom-weldment-ribs",250,"sets"],
+    ["Drop","op-032","demo-bom-weldment-webs",250,"sets"]
+  ]);
+  assert.equal(back.stops.length,3);
+  assert.equal(back.stops[2].items.length,2,"The factory return stop must receive two separately identified sub-parts.");
+  const all=[...raw.stops,...multi.stops,...back.stops];
+  assert.equal(all.length,10);
+  assert.equal(all.reduce((n,stop)=>n+stop.items.length,0),12);
+  for(const stop of all){
+    assert.ok(stop.id&&Number.isInteger(stop.sequence)&&stop.location&&stop.status);
+    assert.ok(!stop.vendorId||fixture.vendors.some(vendor=>vendor.id===stop.vendorId));
+    assert.ok(!stop.operationId||fixture.operations.some(operation=>operation.id===stop.operationId));
+    for(const item of stop.items){
+      assert.ok(item.id&&item.quantity>=0&&item.unit);
+      assert.ok(!item.materialEntryId||fixture.bomLines.some(line=>line.id===item.materialEntryId));
+      assert.ok(!item.componentPartId||fixture.bomLines.some(line=>line.id===item.componentPartId));
+    }
+  }
+  const importer=readFileSync(new URL("../src/asterPrecisionExample.ts",import.meta.url),"utf8");
+  const mapping=importer.slice(importer.indexOf("const transportLegRows"),importer.indexOf("const relationshipTypes"));
+  for(const token of ["stops: Array.isArray(row.stops)","TRANSPORT-STOP","TRANSPORT-STOP-ITEM","componentPartIdForBom","MATERIAL-ENTRY"])assert.ok(mapping.includes(token),"Stop importer mapping missing "+token);
+  const parser=readFileSync(new URL("../src/transportStops.ts",import.meta.url),"utf8");
+  for(const token of ["sequence | action | location","handedOverQuantity","receivedQuantity","rejectedQuantity","payload type must be material-entry or component-part"])assert.ok(parser.includes(token),"Structured manifest parser missing "+token);
+  assert.ok(importer.includes("transportStopCount:10,transportStopItemCount:12"));
+});

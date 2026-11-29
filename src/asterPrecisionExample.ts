@@ -636,7 +636,7 @@ export const ASTER_EXAMPLE_MODULE_COVERAGE = {
 export const ASTER_EXAMPLE_EXPECTED = {
   companyCount:1,purchaseOrderCount:1,componentCount:1,poLineCount:1,operationCount:37,
   processCategoryCount:18,materialCount:7,bomLineCount:8,componentPartCount:8,vendorCount:9,
-  transportRouteCount:15,transportLegCount:15,routeRelationshipCount:routeRelationships.length,
+  transportRouteCount:15,transportLegCount:15,transportStopCount:10,transportStopItemCount:12,routeRelationshipCount:routeRelationships.length,
   materialProcessLinkCount:materialLinks.length,materialConsumptionCount:materialConsumptionRows.length,
   machineCount:1,toolingAssetCount:1,fixtureAssetCount:1,quotationCount:3,
   inventoryOpeningRows:materialRows.length,contactProfileCount:contactProfileRows.length,
