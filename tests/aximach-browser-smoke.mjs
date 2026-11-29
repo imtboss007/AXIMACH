@@ -729,6 +729,8 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length >= 11, null, { timeout: 10000 });
   const routeEdgeCount = await page.locator(".route-flow-graph-canvas .react-flow__edge").count();
   if (routeEdgeCount < 11) throw new Error("Route Flow graph must render the 11 relationship examples; found " + routeEdgeCount);
+  const routeArrowheadCount = await page.locator('[data-testid="manufacturing-edge-arrowhead"]').count();
+  if (routeArrowheadCount < routeEdgeCount) throw new Error("Every Route Flow edge must have a visible directional arrowhead; edges="+routeEdgeCount+" arrowheads="+routeArrowheadCount);
   const routeEdgeLabels = (await page.locator(".route-flow-graph-canvas .react-flow__edge-text").evaluateAll(elements => elements.map(element => element.textContent || "").join(" "))).toUpperCase();
   for (const label of ["MAIN","ALTERNATE","REWORK","DEPENDENCY","PARALLEL","MERGE","SPLIT","FOLLOW-ON","FEEDBACK","CONDITIONAL","SUCCESSOR"]) {
     if (!routeEdgeLabels.includes(label)) throw new Error("Route Flow graph did not display relationship label "+label+": "+routeEdgeLabels);
@@ -746,6 +748,8 @@ try {
       rect:rect(node),text:(node.textContent||"").trim()
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
+    const arrowheads=[...document.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(node=>rect(node));
+    const visibleArrowheads=arrowheads.filter(box=>box&&canvasRect&&box.width>0&&box.height>0&&box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
     const reset=canvas?.querySelector(".route-flow-graph-toolbar button");
     return {
       viewportWidth:document.documentElement.clientWidth,
@@ -754,6 +758,8 @@ try {
       measuredNodes:nodes.filter(node=>node.rect&&node.rect.width>0&&node.rect.height>0&&node.text).length,
       visibleNodes:visibleNodes.length,
       edgeCount:document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length,
+      arrowheadCount:arrowheads.length,
+      visibleArrowheads:visibleArrowheads.length,
       resetPointerEvents:reset?getComputedStyle(reset).pointerEvents:"missing"
     };
   });
@@ -764,6 +770,7 @@ try {
       phoneRouteGraph.layer.width<phoneRouteGraph.canvas.width-2 ||
       phoneRouteGraph.nodeCount<20 || phoneRouteGraph.measuredNodes!==phoneRouteGraph.nodeCount ||
       phoneRouteGraph.visibleNodes<1 || phoneRouteGraph.edgeCount<11 ||
+      phoneRouteGraph.arrowheadCount<phoneRouteGraph.edgeCount || phoneRouteGraph.visibleArrowheads<1 ||
       phoneRouteGraph.resetPointerEvents!=="auto") {
     throw new Error("Populated Route Flow graph is clipped or unusable at 390×844: "+JSON.stringify(phoneRouteGraph));
   }
