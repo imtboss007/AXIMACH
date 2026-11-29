@@ -33,7 +33,8 @@ test("Process Map graph is scoped to the selected PO line and preserves branch, 
   assert.ok(map.includes('kind:"MATERIAL → PROCESS LINK"'), "BOM-to-process links must appear as independent graph nodes.");
   assert.ok(map.includes('kind:"TRANSPORT LEG"'), "Transport legs must appear as independent graph nodes.");
   assert.ok(map.includes('addEdge(sourceId,"operation:"+origin.branchRoot.id,relation,"branch-origin:"+origin.parent.id+":"+origin.branchRoot.id'), "Alternate/rework branch origin edges must be retained.");
-  assert.ok(map.includes('addEdge(id,target,"main","material-allocation:"+entry.id'), "Material allocation edges must be retained.");
+  assert.ok(map.includes('targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId'), "Unlinked whole-component allocations must feed each resolved process operation.");
+  assert.ok(map.includes('addEdge(feedNode,id,inboundNode?"transport":"main","material-to-bom-link:"+link.id'), "Part-scoped materials must feed their BOM process-link nodes without bypassing saved inbound carriers.");
   assert.ok(map.includes('addEdge(source,target,"main","bom-link-edge:"+link.id'), "BOM-to-process edges must be retained.");
   assert.ok(map.includes('sourceMaterialNodeIds.forEach(sourceNodeId=>addEdge(sourceNodeId,id,"transport","transport-from-material:"+leg.id+":"+sourceNodeId'),
     "A carrier must accept multiple material allocation pickups.");
