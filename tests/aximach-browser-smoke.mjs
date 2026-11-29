@@ -506,7 +506,7 @@ try {
   const demoToggle=mobilePage.getByRole("button",{name:"Preview multi-route demo"});
   await demoToggle.waitFor({state:"visible",timeout:10000});
   await demoToggle.click();
-  await mobilePage.getByRole("button",{name:"Close route demo"}).waitFor({state:"visible",timeout:10000});
+  await mobilePage.getByRole("button",{name:"Close transport demo"}).waitFor({state:"visible",timeout:10000});
   await mobilePage.locator(".transport-demo-heading").waitFor({state:"visible",timeout:15000});
   const oneComponentGraph=mobilePage.locator('[data-testid="single-component-route-graph"]');
   try {
@@ -516,7 +516,7 @@ try {
   } catch(error) {
     const diagnostic=await mobilePage.evaluate(()=>({
       activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
-      closeDemoButton:[...document.querySelectorAll("button")].some(button=>button.textContent?.includes("Close route demo")),
+      closeDemoButton:[...document.querySelectorAll("button")].some(button=>button.getAttribute("aria-label")==="Close transport demo"),
       demoHeadingCount:document.querySelectorAll(".transport-demo-heading").length,
       demoRootCount:document.querySelectorAll(".transport-demo-panel").length,
       graphCount:document.querySelectorAll('[data-testid="single-component-route-graph"]').length,
