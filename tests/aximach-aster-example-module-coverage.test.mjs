@@ -130,3 +130,16 @@ test("the same ASTER company, PO and component context is visible on all normal 
   assert.ok(integration.includes("aster-integration-demo-context"));
   assert.ok(integration.includes("This area is a connector catalogue"));
 });
+
+ 
+test("every ASTER supplier has one namespaced Contact 360 record and every follow-up references a real contact", () => {
+  assert.ok(importer.includes('(source.vendors as any[]).map(row=>({'));
+  assert.ok(importer.includes('linkedType:"vendor" as const,linkedId:vendorIdForSource(row.id)'));
+  assert.ok(importer.includes('const vendorContact=(sourceVendorId:string):ContactProfileRecord=>'));
+  assert.ok(importer.includes('if(!contact)throw new Error("ASTER example is missing the synthetic Contact 360 record'));
+  assert.ok(importer.includes('vendorContact("demo-vendor-rawmill")'));
+  assert.ok(importer.includes('vendorContact("demo-vendor-ndt")'));
+  assert.ok(importer.includes('vendorContact("demo-vendor-laser-a")'));
+  assert.ok(importer.includes("followUpAssignments: mergeById(current.followUpAssignments"));
+  assert.ok(importer.includes("contactProfiles: mergeById(current.contactProfiles"));
+});

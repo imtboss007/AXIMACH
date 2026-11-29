@@ -319,9 +319,15 @@ const contactProfileRows:ContactProfileRecord[]=[
   {id:id("CONTACT","COMPANY"),linkedType:"company",linkedId:companyId,name:"ASTER Demo Purchasing Contact",
    role:"Example purchasing coordinator",group:"Buyer / purchasing",phone:"",whatsapp:"",email:"purchasing@example.invalid",
    address:"Bengaluru, Karnataka, India",followUpDate:"",history:"Synthetic example contact only; do not contact.",createdAt,updatedAt:createdAt},
-  {id:id("CONTACT","VENDOR"),linkedType:"vendor",linkedId:vendorId,name:"ASTER Demo Logistics Contact",
-   role:"Example transport coordinator",group:"Internal demo logistics",phone:"",whatsapp:"",email:"logistics@example.invalid",
-   address:"Bengaluru, Karnataka, India",followUpDate:"",history:"Synthetic example contact only; do not contact.",createdAt,updatedAt:createdAt}
+  ...(source.vendors as any[]).map(row=>({
+    id:id("CONTACT",row.id),linkedType:"vendor" as const,linkedId:vendorIdForSource(row.id),
+    name:String(row.contact||"ASTER synthetic vendor contact"),role:"Synthetic vendor coordinator",
+    group:"ASTER demo supplier network",phone:"",whatsapp:"",
+    email:String(row.id).replace(/[^a-z0-9]+/gi,"-")+"@example.invalid",
+    address:"SYNTHETIC DEMO CONTACT — not a verified address",
+    followUpDate:"",history:"SYNTHETIC CONTACT RECORD — do not call, message or contact.",
+    createdAt,updatedAt:createdAt
+  }))
 ];
 const materialConsumptionRows:MaterialConsumptionRecord[]=materialLinks.map((link,index)=>{
   const bom=(source.bomLines as any[]).find(row=>bomId(row.id)===link.bomLineId);
@@ -432,7 +438,12 @@ const supplierPaymentAllocationRows:SupplierPaymentAllocationRecord[]=[{
   notes:"SYNTHETIC DRAFT ALLOCATION — not a cleared payment.",createdBy:"ASTER synthetic test dataset",
   createdAt,updatedAt:createdAt
 }];
-const vendorContact=(sourceVendorId:string)=>contactProfileRows.find(row=>row.linkedId===vendorIdForSource(sourceVendorId))!;
+const vendorContact=(sourceVendorId:string):ContactProfileRecord=>{
+  const mappedVendorId=vendorIdForSource(sourceVendorId);
+  const contact=contactProfileRows.find(row=>row.linkedType==="vendor"&&row.linkedId===mappedVendorId);
+  if(!contact)throw new Error("ASTER example is missing the synthetic Contact 360 record for vendor "+sourceVendorId);
+  return contact;
+};
 const followUpAssignmentRows:FollowUpAssignmentRecord[]=[
   {id:id("FOLLOW-UP","PO-DELIVERY"),moduleId:"purchasing",recordId:poId,recordLabel:po.number,
    contactId:contactProfileRows[0].id,contactName:contactProfileRows[0].name,contactPhone:"",contactEmail:contactProfileRows[0].email,createdAt,updatedAt:createdAt},
