@@ -796,14 +796,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
          x:targetOperations.reduce((sum,point)=>sum+point.x,0)/targetOperations.length,
          y:targetOperations.reduce((sum,point)=>sum+point.y,0)/targetOperations.length
        }:undefined;
-       const targetOperationId=targetOperationIds[0]||"";
       const hasInbound=Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0);
       const materialX=base?(compactViewport?base.x+nodeWidth+30:Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42))):24;
       const materialY=base?base.y+(compactViewport?-260+index*260:-285+index*112):110+index*112;
       const supplier=vendors.find(v=>v.id===entry.vendorId)?.company||"Supplier not assigned";
        const partRecord=entry.partId?componentParts.find(part=>part.id===entry.partId):undefined;
        nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
-       const target=targetOperationId?"operation:"+targetOperationId:"";
        if(hasInbound){
          const transportId="material-transport:"+entry.id;
          const vehicle=entry.transportVehicleType||"truck";
