@@ -885,6 +885,41 @@ try {
   }
   console.log("PASS ASTER example live import: normal company / PO / component selectors selected; 15 transport legs visible");
 
+  // Prove that one loaded company / PO / component context survives navigation
+  // through every normal AXIMACH module, rather than only the route preview.
+  const asterModuleTargets=[
+    ["companies","Company Directory"],["customers","Customer Directory"],["components","Component Directory"],
+    ["purchasing","Purchase Orders"],["vendors","Vendor Directory"],["transport-master","Transport Directory"],
+    ["contact360","Contact 360"],["process-master","Process Directory"],["planned-cost","Component Planned Cost"],
+    ["vendor-capability","Vendor Network"],["inventory","Material Directory"],["production","Production Plan & Process Plan"],
+    ["route-flow","Route Flow & Relationships"],["manufacturing-universe","Manufacturing Universe"],
+    ["dispatch","Transport & Dispatch"],["quality","Quality Inspection"],["costing","Costing & Payment"],
+    ["communications","Follow-up Centre"],["reports","Reports & Analytics"],["ai-insights","AI Insights"],
+    ["export","Data Exchange Centre"],["integrations","Integrations & API"]
+  ];
+  for(const [moduleId,title] of asterModuleTargets){
+    const target=page.locator('nav[aria-label="AXIMACH navigation"] button[title="'+title+'"]');
+    await target.click();
+    await target.waitFor({state:"attached"});
+    await page.waitForTimeout(100);
+    const active=await target.evaluate(element=>element.classList.contains("rail-active"));
+    const ribbon=await page.locator(".status-ribbon").innerText();
+    if(!active||!ribbon.includes("ASTER Precision Works")||!ribbon.includes("ASTER-DEMO-PO-001")||
+       !ribbon.includes("AST-1001")||!ribbon.includes("Qty 250")||!ribbon.includes("core counts verified")){
+      throw new Error("The shared ASTER company / PO / component scope was lost in "+moduleId+": "+ribbon);
+    }
+    console.log("PASS same ASTER company / PO / component context: "+moduleId);
+  }
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  await page.getByRole("button",{name:"Process Map",exact:true}).click();
+  await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({timeout:10000});
+  const processMapRibbon=await page.locator(".status-ribbon").innerText();
+  if(!processMapRibbon.includes("ASTER Precision Works")||!processMapRibbon.includes("ASTER-DEMO-PO-001")||!processMapRibbon.includes("AST-1001")){
+    throw new Error("The ASTER company / PO / component context was lost in Process Map: "+processMapRibbon);
+  }
+  console.log("PASS same ASTER company / PO / component context: Process Map sub-workspace");
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]').click();
+  await page.locator(".route-flow-scope-bar select").first().waitFor({timeout:10000});
 
   await page.getByRole("button", { name: "Open Process Plan" }).click();
   await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({ timeout: 10000 });
