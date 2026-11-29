@@ -396,7 +396,6 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const fallback=mainOperationsForPart(entry.partId)[0]||mainOperations[0];
       return fallback?[fallback]:[];
     };
-    const targetOperationForMaterial=(entry:any)=>targetOperationsForMaterial(entry)[0];
     const portrait=compactGraphViewport;
     // Phones use one vertical column per part + branch. Desktop keeps the
     // selected layout, with each part path placed in its own lane.
@@ -421,11 +420,14 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(node.kind==="operation")return operationPoint(node.operation);
       if(node.kind==="material"){
         const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===node.entry.id));
-        const target=targetOperationForMaterial(node.entry);
-        const anchor=target?operationPoint(target):{x:portrait?260:360,y:160};
+        const targetPoints=targetOperationsForMaterial(node.entry).map(operationPoint);
+        const anchor=targetPoints.length?{
+          x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
+          y:targetPoints.reduce((sum,point)=>sum+point.y,0)/targetPoints.length
+        }:{x:portrait?260:360,y:160};
         const inbound=Boolean(node.entry.transportVendorId||node.entry.transportFrom||node.entry.transportTo||node.entry.transportVehicleType||Number(node.entry.transportCost)>0);
-        // Inbound material and its vehicle sit upstream of the first process card,
-        // not on top of that card as the previous mobile geometry did.
+        // Position the shared material source around every linked consumer,
+        // not only the first operation when one stock item serves several parts.
         return {
           x:portrait?anchor.x+220:Math.max(18,anchor.x-(inbound?450:226)),
           y:portrait?Math.max(18,anchor.y-(inbound?260:140)+materialIndex*260):anchor.y-190+materialIndex*260
@@ -433,8 +435,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       }
       if(node.kind==="material-transport"){
         const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===node.entry.id));
-        const target=operationFor(node.entry.anchorOperationId||"")||mainOperations[0];
-        const anchor=target?operationPoint(target):{x:portrait?260:360,y:160};
+        const targetPoints=targetOperationsForMaterial(node.entry).map(operationPoint);
+        const anchor=targetPoints.length?{
+          x:targetPoints.reduce((sum,point)=>sum+point.x,0)/targetPoints.length,
+          y:targetPoints.reduce((sum,point)=>sum+point.y,0)/targetPoints.length
+        }:{x:portrait?260:360,y:160};
         return {
           x:portrait?anchor.x+220:Math.max(18,anchor.x-224),
           y:portrait?Math.max(18,anchor.y-132+materialIndex*260):anchor.y-190+materialIndex*260
