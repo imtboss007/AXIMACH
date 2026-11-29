@@ -359,12 +359,28 @@ test("one shared graph canvas renders every route type, material movement and ve
   const map=source("src/LinkedProcessWorkspace.tsx");
   const universe=source("src/ManufacturingEcosystemGraph.tsx");
   const layout=source("src/manufacturingGraphLayout.mjs");
+  const edge=source("src/ManufacturingRelationshipEdge.tsx");
   for(const surface of [route,map,universe]) assert.ok(surface.includes("ManufacturingGraphCanvas"),"All three spatial views use the shared graph canvas.");
   for(const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","transport"]) {
     assert.ok(layout.includes(type), "Shared connector layout is missing "+type);
   }
-  assert.ok(route.includes("VehicleTypeIcon vehicleType={data.vehicleType||\"truck\"}"));
-  assert.ok(map.includes('const vehicleType=data.vehicleType||"truck"') && map.includes('<VehicleTypeIcon vehicleType={vehicleType} size={15}/>'));
+  assert.ok(route.includes("route-flow-transport-icon-node") && route.includes('<VehicleTypeIcon vehicleType={vehicleType} size={31}/>'),
+    "Route Flow transport legs must render compact vehicle icons rather than information cards.");
+  assert.ok(map.includes("process-map-transport-icon-node") && map.includes('<VehicleTypeIcon vehicleType={vehicleType} size={31}/>'),
+    "Process Map transport legs must use the same icon-only vehicle language.");
+  assert.ok(route.includes('id="target-left-transport"')&&route.includes('id="source-right-transport"'),
+    "Route Flow vehicle markers must retain the dedicated transport connection ports.");
+  assert.ok(map.includes('id="target-left-transport"')&&map.includes('id="source-right-transport"'),
+    "Process Map vehicle markers must retain the dedicated transport connection ports.");
+  assert.ok(route.includes("route-flow-transport-trip-count")&&map.includes("process-map-transport-trip-count"),
+    "Multiple trips must be indicated on the vehicle symbol, not converted into a card.");
+  assert.ok(route.includes("operationPartId(node.operation.id)")&&route.includes('const key=(operation.partId||"__component__")+"::"+(operation.branch||"Main route")'),
+    "Route Flow must maintain separate saved process sequences for component parts.");
+  assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
+    "Process Map must keep each BOM-linked part's branch and process sequence independent.");
+  for(const type of ["main","alternate","rework","dependency","parallel","merge","split","feedback","conditional","successor","transport"])
+    assert.ok(edge.includes('manufacturing-edge-arrowhead-'+type)||type==="main"&&edge.includes("manufacturing-edge-arrowhead-main"),
+      "Shared graph renderer needs a distinct directional arrow symbol for "+type);
   assert.ok(map.includes('const transportId="material-transport:"+entry.id'),"Material inbound transport must be a distinct graph node.");
   assert.ok(map.includes("relationshipRows.forEach(link=>"),"Saved typed relationships must be rendered in the Process Map.");
   assert.ok(universe.includes("RouteConnectorLegend compact"),"Manufacturing Universe must show the full route-type legend.");
