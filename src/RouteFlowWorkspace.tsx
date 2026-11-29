@@ -354,12 +354,38 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   };
 
   const routeFlowGraph = useMemo(()=>{
-    const lineOperations=routeOperations.filter(operation=>operation.relationType!=="subprocess"&&!operation.deletedAt);
+    // Infer a part lane only from an existing BOM → process link. If one
+    // operation serves several part BOMs it remains a shared process node;
+    // operations without part-specific links stay in the component-wide lane.
+    const operationPartIds=new Map<string,Set<string>>();
+    routeMaterialProcessLinks.forEach(link=>{
+      const partId=data.bomLines.find(row=>row.id===link.bomLineId)?.partId;
+      if(!partId)return;
+      const ids=operationPartIds.get(link.operationId)||new Set<string>();
+      ids.add(partId);operationPartIds.set(link.operationId,ids);
+    });
+    const operationPartId=(operationId:string)=>{
+      const ids=[...(operationPartIds.get(operationId)||[])];
+      return ids.length===1?ids[0]:ids.length>1?"__shared__":"__component__";
+    };
+    const lineOperations=routeOperations.filter(operation=>operation.relationType!=="subprocess"&&!operation.deletedAt)
+      .map(operation=>({...operation,partId:operationPartId(operation.id)}));
     const mainOperations=lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence);
+    const mainOperationsForPart=(partId?:string)=>lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route"&&(operation.partId===partId||operation.partId==="__component__"||operation.partId==="__shared__")).sort((a,b)=>a.sequence-b.sequence);
+    const targetOperationForMaterial=(entry:any)=>{
+      const linked=routeMaterialProcessLinks.find(link=>{
+        if(link.materialId!==entry.materialId)return false;
+        const bom=data.bomLines.find(row=>row.id===link.bomLineId);
+        return (bom?.partId||"")===(entry.partId||"");
+      });
+      return lineOperations.find(operation=>operation.id===entry.anchorOperationId)
+        ||lineOperations.find(operation=>operation.id===linked?.operationId)
+        ||mainOperationsForPart(entry.partId)[0]
+        ||mainOperations[0];
+    };
     const portrait=compactGraphViewport;
-    // Phones use one vertical column per PO-line/branch route. Desktop keeps
-    // the selected layout. The canvas pans at a readable zoom instead of
-    // squeezing every operation and transport leg into one tiny overview.
+    // Phones use one vertical column per part + branch. Desktop keeps the
+    // selected layout, with each part path placed in its own lane.
     const operationPositions=buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait);
     const operationPoint=(operation:OperationRecord)=>{
       const point=operationPositions[operation.id]||{x:130,y:145};
@@ -381,7 +407,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(node.kind==="operation")return operationPoint(node.operation);
       if(node.kind==="material"){
         const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===node.entry.id));
-        const target=operationFor(node.entry.anchorOperationId||"")||mainOperations[0];
+        const target=targetOperationForMaterial(node.entry);
         const anchor=target?operationPoint(target):{x:portrait?260:360,y:160};
         const inbound=Boolean(node.entry.transportVendorId||node.entry.transportFrom||node.entry.transportTo||node.entry.transportVehicleType||Number(node.entry.transportCost)>0);
         // Inbound material and its vehicle sit upstream of the first process card,
@@ -414,7 +440,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         if(node.leg.materialEntryId){
           const materialIndex=Math.max(0,routeMaterials.findIndex(entry=>entry.id===node.leg.materialEntryId));
           const entry=routeMaterials[materialIndex];
-          const targetOp=operationFor(entry?.anchorOperationId||"")||mainOperations[0];
+          const targetOp=entry?targetOperationForMaterial(entry):mainOperations[0];
           const anchorPoint=targetOp?operationPoint(targetOp):{x:portrait?260:360,y:160};
           return {x:portrait?anchorPoint.x+220:Math.max(18,anchorPoint.x-220),y:portrait?Math.max(18,anchorPoint.y-132+materialIndex*260):anchorPoint.y-190+materialIndex*260};
         }
@@ -510,13 +536,15 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         focusable:true,selectable:true
       });
     };
-    // Draw each actual branch as its own sequence; the branch selector only affects card mode.
-    const groups=new Map<string,OperationRecord[]>();
+    // Draw each part + branch as an independent sequence. Two parts may both
+    // have a Main route; their processes must never be joined together.
+    const groups=new Map<string,typeof lineOperations>();
     lineOperations.forEach(operation=>{
-      const key=operation.branch||"Main route";
+      const key=(operation.partId||"__component__")+"::"+(operation.branch||"Main route");
       const bucket=groups.get(key)||[];bucket.push(operation);groups.set(key,bucket);
     });
-    for(const [branchName,rows] of groups){
+    for(const [routeKey,rows] of groups){
+      const branchName=routeKey.slice(routeKey.indexOf("::")+2);
       const ordered=rows.slice().sort((a,b)=>a.sequence-b.sequence);
       const type:RouteRelationshipType=branchName==="Main route"?"main":/rework/i.test(branchName)?"rework":"alternate";
       ordered.slice(0,-1).forEach((operation,index)=>{
@@ -536,7 +564,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     routeMaterials.forEach(entry=>{
       const materialId="material-"+entry.id;
       const materialTransportId="material-transport-"+entry.id;
-      const target=operationFor(entry.anchorOperationId||"")||mainOperations[0];
+      const target=targetOperationForMaterial(entry);
       if(!target)return;
       const hasInbound=nodes.some(node=>node.id===materialTransportId);
       if(hasInbound){
@@ -551,13 +579,14 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const anchor=operationFor(leg.anchorOperationId||"");
       // A transport receiving operation is an explicit saved relationship.
       // Never infer it from the next node in the current visual layout.
-      const target=operationFor(leg.targetOperationId||"");
+      const linkedMaterial=leg.materialEntryId?routeMaterials.find(entry=>entry.id===leg.materialEntryId):undefined;
+      const target=operationFor(leg.targetOperationId||"")||(!leg.targetOperationId&&linkedMaterial?targetOperationForMaterial(linkedMaterial):undefined);
       const source=anchor?anchor.id:leg.materialEntryId?"material-"+leg.materialEntryId:"";
       if(source)addEdge(source,transportId,"transport","transport-from:"+leg.id,"TRANSPORT");
       if(target)addEdge(transportId,target.id,"transport","transport-to:"+leg.id,(leg.vehicleType||"TRANSPORT").toUpperCase());
     });
     return {nodes,edges};
-  },[routeNodes,routeMaterials,routeLegs,routeOperations,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
+  },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
 
   const saveRelationship=()=>{
     if(!poId||!poLineId){onNotice("Select a company, PO and component line before adding a route relationship.");return;}
