@@ -4,10 +4,16 @@ appId: com.aximach.manufacturingos
 # All seeded records are the removable, namespaced ASTER demo dataset.
 - launchApp:
     clearState: true
+# A first-boot Android emulator can show a system-only Pixel Launcher ANR
+# dialog while AXIMACH is already rendered underneath. Dismiss it if present;
+# do not treat the launcher dialog as an AXIMACH renderer failure.
+- tapOn:
+    id: "android:id/aerr_wait"
+    optional: true
 - extendedWaitUntil:
     visible:
-      text: "Machining Flow Control"
-    timeout: 45000
+      text: "AXIMACH WORKSPACE"
+    timeout: 60000
 - assertVisible:
     text: "AXIMACH WORKSPACE"
 - assertVisible:
