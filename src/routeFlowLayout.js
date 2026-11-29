@@ -12,10 +12,13 @@ function numberDate(value) {
  */
 export function buildRouteFlowOperationPositions(operations, layout = "orthogonal", compact = false) {
   const rows = (operations || []).filter(row => row && row.id && row.relationType !== "subprocess" && !row.deletedAt);
-  const branches = [...new Set(rows.map(row => row.branch || "Main route"))];
-  const branchIndex = new Map(branches.map((branch, index) => [branch, index]));
-  const grouped = new Map(branches.map(branch => [branch, []]));
-  for (const row of rows) grouped.get(row.branch || "Main route").push(row);
+  // A PO component may contain several independently routed part lines. A
+  // branch name is not a unique route key: "Main route" repeats for every part.
+  const routeKey = row => [row.poLineId || row.componentId || "", row.branch || "Main route"].join("::");
+  const routeKeys = [...new Set(rows.map(routeKey))];
+  const branchIndex = new Map(routeKeys.map((key, index) => [key, index]));
+  const grouped = new Map(routeKeys.map(key => [key, []]));
+  for (const row of rows) grouped.get(routeKey(row)).push(row);
   for (const bucket of grouped.values()) bucket.sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
 
   // Space is based on rendered card width, not viewport width. The previous
@@ -50,8 +53,9 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
 
   rows.forEach(row => {
     const branch = row.branch || "Main route";
-    const lane = branchIndex.get(branch) || 0;
-    const bucket = grouped.get(branch) || [];
+    const key = routeKey(row);
+    const lane = branchIndex.get(key) || 0;
+    const bucket = grouped.get(key) || [];
     const index = bucket.findIndex(candidate => candidate.id === row.id);
     const sequence = Math.max(0, index);
     const xStart = compact ? 62 : 130;
@@ -107,8 +111,9 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
     const parent = positions[row.parentId];
     if (!parent) continue;
     const branch = row.branch || "Main route";
-    const lane = branchIndex.get(branch) || 0;
-    const local = grouped.get(branch) || [];
+    const key = routeKey(row);
+    const lane = branchIndex.get(key) || 0;
+    const local = grouped.get(key) || [];
     const index = Math.max(0, local.findIndex(candidate => candidate.id === row.id));
     const direction = index % 2 === 0 ? 1 : -1;
     if (layout === "vertical") {
