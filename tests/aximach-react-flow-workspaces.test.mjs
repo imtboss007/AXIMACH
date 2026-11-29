@@ -378,9 +378,11 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  for(const type of ["main","alternate","rework","dependency","parallel","merge","split","feedback","conditional","successor","transport"])
-    assert.ok(edge.includes('manufacturing-edge-arrowhead-'+type)||type==="main"&&edge.includes("manufacturing-edge-arrowhead-main"),
+  assert.ok(edge.includes('data-testid={"manufacturing-edge-arrowhead-"+relationshipType}'),"The shared renderer must stamp the semantic marker type on every destination arrow.");
+  for(const type of ["alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","transport"])
+    assert.ok(edge.includes('relationshipType==="'+type+'"')||type==="follow-on"&&edge.includes('relationshipType==="alternate"||relationshipType==="follow-on"'),
       "Shared graph renderer needs a distinct directional arrow symbol for "+type);
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-main"'),"Main routes must have their own solid arrowhead.");
   assert.ok(map.includes('const transportId="material-transport:"+entry.id'),"Material inbound transport must be a distinct graph node.");
   assert.ok(map.includes("relationshipRows.forEach(link=>"),"Saved typed relationships must be rendered in the Process Map.");
   assert.ok(universe.includes("RouteConnectorLegend compact"),"Manufacturing Universe must show the full route-type legend.");
