@@ -510,7 +510,7 @@ test("Production Plan routes transport entry through Process Plan and keeps tran
   assert.ok(processPlan.includes("Create a new route here"));
   assert.ok(processPlan.includes("Save route to Transport Directory"));
   assert.ok(processPlan.includes('anchorOperationId: transportPlacement === "start" ? "" : (selectedSourceIds[0]||"")'));
-  assert.ok(processPlan.includes("sourceOperationIds:transportPlacement===\"start\"?[]:selectedSourceIds"));
+  assert.ok(processPlan.includes("sourceOperationIds:effectivePlacement===\"start\"?[]:selectedSourceIds"));
   assert.ok(processPlan.includes("targetOperationIds:selectedTargetIds"));
 });
 
@@ -2040,7 +2040,7 @@ test("Route Flow draws vehicle-specific transport icons on curved connectors and
   assert.ok(route.includes("vehicleType={connector.vehicleType}"));
   assert.ok(route.includes("tripCount={connector.tripCount}"));
   assert.ok(route.includes("route-flow-vehicle-marker"));
-  assert.ok(route.includes("transportFromMaterialId"));
+  assert.ok(route.includes("transportFromMaterialIds"));
   assert.ok(css.includes(".route-flow-vehicle-marker"));
 });
 
@@ -2255,14 +2255,14 @@ test("A material allocation can have its own independent transport legs to proce
   const scene=readFileSync(new URL("../src/ProcessScene3D.tsx",import.meta.url),"utf8");
   const universe=readFileSync(new URL("../src/ManufacturingUniverseWorkspace.tsx",import.meta.url),"utf8");
   const map=readFileSync(new URL("../src/LinkedProcessWorkspace.tsx",import.meta.url),"utf8");
-  assert.ok(data.includes("materialEntryId?: string"));
-  assert.ok(flow.includes("transportFromMaterialId"));
-  assert.ok(flow.includes("materialEntryId:fromMaterial?.id"));
-  assert.ok(flow.includes('routeLegs.filter(leg=>leg.materialEntryId===entry.id)'));
-  assert.ok(scene.includes("placement.leg.materialEntryId\n   ?materialPlacements.find(item=>item.route.id===placement.leg.materialEntryId)"));
-  assert.ok(scene.includes("material-transport-leg-"));
-  assert.ok(universe.includes("materialEntryId:leg.materialEntryId||"));
-  assert.ok(map.includes("materialEntryId:leg.materialEntryId||"));
+  assert.ok(data.includes("sourceMaterialEntryIds?: string[]"));
+  assert.ok(flow.includes("transportFromMaterialIds"));
+  assert.ok(flow.includes("sourceMaterialEntryIds:selectedSourceMaterialIds"));
+  assert.ok(flow.includes("carrierLegs=routeLegs.filter"));
+  assert.ok(scene.includes("sourceMaterialPlacements=sourceMaterialIds.map"));
+  assert.ok(scene.includes("placement.sourceMaterialPlacements.forEach"));
+  assert.ok(universe.includes("sourceMaterialEntryIds:leg.sourceMaterialEntryIds||[]"));
+  assert.ok(map.includes("sourceMaterialEntryIds:leg.sourceMaterialEntryIds||[]"));
 });
 
 test("Multiple transport legs remain separate and visible for each source and target process", () => {
