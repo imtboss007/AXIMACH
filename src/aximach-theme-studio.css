@@ -367,3 +367,40 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 .app-shell[data-theme] .page-content .vendor-empty{color:#445a70!important;-webkit-text-fill-color:#445a70!important}
 .app-shell[data-theme] .page-content .metric-card-top>span,
 .app-shell[data-theme] .page-content .metric-card-bottom>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+
+
+/* Selected vendor details use a fixed dark card surface even under Light Theme Studio mode. */
+.app-shell[data-theme] .page-content .vendor-master-page .vendor-contact-grid small{
+  color:#69d2e9!important;
+  -webkit-text-fill-color:#69d2e9!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page .vendor-contact-grid strong{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page .record-state{
+  color:#c6efff!important;
+  -webkit-text-fill-color:#c6efff!important;
+}
+
+/* Inactive Manufacturing Universe filter chips use a distinct fill, not opacity,
+   so their labels remain WCAG AA readable in Light Theme Studio. */
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button,
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button[aria-pressed=false]{
+  opacity:1!important;
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button[aria-pressed=false]{
+  background:#e9eef3!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button b{
+  color:#315c80!important;
+  -webkit-text-fill-color:#315c80!important;
+}
+
+/* Summary labels in Reports use a light grey tile, not the dark AP summary tile. */
+.app-shell[data-theme] .page-content .intelligence-workspace .dashboard-job-summary>div>span{
+  color:#263b50!important;
+  -webkit-text-fill-color:#263b50!important;
+}
