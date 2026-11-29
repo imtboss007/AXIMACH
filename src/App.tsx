@@ -202,6 +202,14 @@ function App() {
   useState(() => { removeLegacyDemoData(); return true; });
   const { data: appData, update: updateAppData } = useManufacturingData();
   const activeDemoRecordCount = Object.values(appData).filter(value => Array.isArray(value)).flatMap(value => value as Array<{id?:string;deletedAt?:string}>).filter(row => row.id?.startsWith(ASTER_EXAMPLE_PREFIX) && !row.deletedAt).length;
+  const activeAsterCompany=appData.companies.find(row=>row.id===ASTER_EXAMPLE_IDS.company&&!row.deletedAt);
+  const activeAsterPo=appData.purchaseOrders.find(row=>row.id===ASTER_EXAMPLE_IDS.purchaseOrder&&!row.deletedAt);
+  const activeAsterLine=activeAsterPo?.lines.find(row=>row.id===ASTER_EXAMPLE_IDS.poLine&&!row.deletedAt);
+  const activeAsterComponent=appData.components.find(row=>row.id===ASTER_EXAMPLE_IDS.component&&!row.deletedAt);
+  const activeAsterScopeLabel=[activeAsterCompany?.name,activeAsterPo?.number,activeAsterComponent?.partNumber,activeAsterLine?("Qty "+activeAsterLine.quantity):""].filter(Boolean).join(" · ");
+  const activeAsterCoreCountsMatch=Boolean(activeAsterCompany&&activeAsterPo&&activeAsterComponent&&activeAsterPo.lines.length===ASTER_EXAMPLE_EXPECTED.poLineCount
+    &&appData.operations.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.operationCount
+    &&appData.transportLegs.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.transportLegCount);
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>(() => activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
@@ -220,7 +228,7 @@ function App() {
     if (activeDemoRecordCount > 0) { setModuleContext(ASTER_EXAMPLE_CONTEXT); setNotice("ASTER synthetic example is already loaded. Its Company, PO and Component are now preselected as you move between connected modules."); return; }
     updateAppData(current => importAsterPrecisionExample(current));
     setModuleContext(ASTER_EXAMPLE_CONTEXT);
-    setNotice("ASTER synthetic test records loaded across shared AXIMACH modules. Connected workspaces now open on the same Company, PO and Component. No real records were replaced.");
+    setNotice(`ASTER synthetic example loaded: ${ASTER_EXAMPLE_EXPECTED.operationCount} operations, ${ASTER_EXAMPLE_EXPECTED.componentPartCount} sub-parts, ${ASTER_EXAMPLE_EXPECTED.vendorCount} vendors and ${ASTER_EXAMPLE_EXPECTED.transportLegCount} transport legs for one company / one PO / one finished component. No real records were replaced.`);
   };
   const removeAsterExampleFromWorkspace = () => {
     if (!activeDemoRecordCount) { setNotice("No ASTER example records are currently loaded."); return; }
@@ -447,7 +455,7 @@ function App() {
       <div className="status-ribbon">
         <span className="ribbon-dot" /> AXIMACH WORKSPACE
         <span className="ribbon-separator">/</span>
-        <span>{activeDemoRecordCount ? `ASTER EXAMPLE ACTIVE · ${activeDemoRecordCount} shared sample records` : "No shared example loaded · live metrics use saved records"}</span>
+        <span>{activeDemoRecordCount ? `ASTER EXAMPLE ACTIVE · ${activeAsterScopeLabel || "linked data"} · ${activeDemoRecordCount} shared records · ${activeAsterCoreCountsMatch?"core counts verified":"core counts incomplete"}` : "No shared example loaded · live metrics use saved records"}</span>
         {activeDemoRecordCount
           ? <button type="button" className="button-danger compact-button" onClick={removeAsterExampleFromWorkspace} title="Archive only the synthetic ASTER example across all shared modules"><Trash2 size={12}/> Remove test data</button>
           : <button type="button" className="button-quiet compact-button" onClick={loadAsterExampleFromWorkspace} title="Load a removable synthetic example into the normal AXIMACH modules"><Plus size={12}/> Load full demo</button>}
@@ -513,7 +521,7 @@ function App() {
         ) : activeModuleId === "communications" ? (
           <FollowUpWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} initialRecipient={followUpSeed} />
         ) : activeModuleId === "integrations" ? (
-          <IntegrationHubWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} />
+          <IntegrationHubWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} initialContext={moduleContext} />
         ) : (
           <ModuleWorkspace module={activeModule} onBack={() => selectModule("command-centre")} onNotice={setNotice} onOpenModules={openModuleExplorer} onSelectModule={selectModule} />
         )}

@@ -3,6 +3,7 @@ import * as echarts from "echarts";
 import { z } from "zod";
 import { ArrowRight, ExternalLink, Plug, RefreshCw, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { getServerAuthHeaders, getServerAuthMode, readServerSession } from "./serverAuth";
+import { useManufacturingData } from "./manufacturingData";
 
 const IntegrationSchema = z.object({
   id: z.string(),
@@ -42,7 +43,8 @@ type PublicApiDirectory = z.infer<typeof PublicApiDirectorySchema>;
 type FxResult = { provider:string;base:string;quotes:string[];date:string;rows:Array<{date:string;base:string;quote:string;rate:number}>;note:string;source:string };
 type HolidayResult = { provider:string;country:string;year:number;holidays:Array<{date:string;name:string;localName?:string;countryCode:string;nationalHoliday:boolean;subdivisionCodes:string[]|null;holidayTypes:string[]}>;note:string;source:string };
 type EvResult = { provider:string;state:string;city:string;stations:Array<{id:string;operator:string;ownership:string;state:string;district:string;city:string;address:string;latitude:number;longitude:number;locationQuality:string;connectors:string[];currents:string[];maxPowerKw:number|null;distanceKm:number|null}>;meta:{page:number;limit:number;totalFound:number;totalPages:number;source:{name:string;publisher?:string};attribution:string};note:string;source:string };
-type Props = { onBack: () => void; onNotice: (message: string) => void; notice?: string };
+type IntegrationDemoContext={companyId?:string;poId?:string;poLineId?:string;componentId?:string};
+type Props = { onBack: () => void; onNotice: (message: string) => void; notice?: string; initialContext?:IntegrationDemoContext };
 
 function readConnection() {
   const base = (window.localStorage.getItem("aximach.scheduler.url") || "").trim().replace(/\/+$/, "");
@@ -86,7 +88,13 @@ const statusLabel: Record<string,string> = {
   adding: "Integration foundation added"
 };
 
-export default function IntegrationHubWorkspace({ onBack, notice }: Props) {
+export default function IntegrationHubWorkspace({ onBack, notice, initialContext }: Props) {
+  const {data}=useManufacturingData();
+  const demoCompany=initialContext?.companyId?data.companies.find(row=>row.id===initialContext.companyId&&!row.deletedAt):undefined;
+  const demoPo=initialContext?.poId?data.purchaseOrders.find(row=>row.id===initialContext.poId&&!row.deletedAt):undefined;
+  const demoLine=demoPo?.lines.find(row=>row.id===initialContext?.poLineId&&!row.deletedAt);
+  const demoComponent=initialContext?.componentId?data.components.find(row=>row.id===initialContext.componentId&&!row.deletedAt):undefined;
+  const demoContextActive=Boolean(demoCompany&&demoPo&&demoLine&&demoComponent);
   const [items, setItems] = useState<Integration[]>([]);
   const [publicApis,setPublicApis]=useState<PublicApiDirectory|null>(null);
   const [publicApiError,setPublicApiError]=useState("");
@@ -223,6 +231,9 @@ export default function IntegrationHubWorkspace({ onBack, notice }: Props) {
       <span className="demo-pill"><i/> ECOSYSTEM / CONNECTOR CONTROL</span>
     </div>
     {notice && <div className="notice-banner"><ShieldCheck size={15}/><span>{notice}</span></div>}
+    {demoContextActive&&<div className="notice-banner" data-testid="aster-integration-demo-context">
+      <ShieldCheck size={15}/><span>Shared ASTER example context: {demoCompany?.name} · {demoPo?.number} · {demoComponent?.partNumber} · Qty {demoLine?.quantity}. This area is a connector catalogue; the synthetic example does not configure credentials, execute external integrations or write to outside services.</span>
+    </div>}
     <div className="workspace-title-row">
       <div>
         <div className="eyebrow"><span className="eyebrow-mark"/> PLATFORM SERVICES / OPEN ECOSYSTEM</div>

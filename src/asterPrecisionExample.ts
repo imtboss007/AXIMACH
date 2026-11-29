@@ -484,6 +484,7 @@ export const ASTER_EXAMPLE_MODULE_COVERAGE = {
   inventory:["materials","bomLines","materialCostEntries","materialConsumptions","inventoryTransactions"],
   production:["purchaseOrders","operations","machines","resourceUsageEvents","materialConsumptions"],
   "route-flow":["operations","routeRelationships","materialProcessLinks","materialCostEntries","transportLegs"],
+  "process-map":["operations","routeRelationships","materialProcessLinks","materialCostEntries","transportLegs","componentParts"],
   "manufacturing-universe":["companies","factories","vendors","machines","operations","routeRelationships","transportLegs"],
   dispatch:["transportRoutes","transportLegs","vendors"],
   quality:["operations","inspectionMeasurements","materialConsumptions","machineDowntime"],
