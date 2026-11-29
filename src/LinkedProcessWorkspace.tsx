@@ -660,7 +660,6 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const relationDashes:Record<string,string>={alternate:"8 5",rework:"7 5",dependency:"2 5",parallel:"8 3",split:"5 3",feedback:"2 4",conditional:"10 4 2 4",transport:"5 4"};
     const edgeKeys=new Set<string>();
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
-    const compactViewport=typeof window!=="undefined"&&window.matchMedia("(max-width:760px)").matches;
     const nodeWidth=compactViewport?176:210;
     // Keep part-specific routes separate and readable on compact screens.
      const routedOperationPositions=buildRouteFlowOperationPositions(exportOperations,compactViewport?"vertical":routeLayout,compactViewport);
@@ -782,7 +781,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       else if(!materialId&&firstMain&&leg.placement==="start")addEdge(id,"operation:"+firstMain.id,"transport","transport-to-route:"+leg.id,"ROUTE START");
     });
     return {nodes,edges};
-  },[exportBranches,exportOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines]);
+  },[exportBranches,exportOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
@@ -1988,7 +1987,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 nodes={processMapGraph.nodes}
                 edges={processMapGraph.edges}
                 nodeTypes={PROCESS_MAP_NODE_TYPES}
-                 key={selectedLine?.id||"process-map-no-line"}
+                 key={(selectedLine?.id||"process-map-no-line")+":"+(compactViewport?"mobile":"desktop")}
                  fitView={!compactViewport}
                  defaultViewport={compactViewport?{x:-330,y:-72,zoom:.82}:undefined}
                  nodesDraggable={false}
