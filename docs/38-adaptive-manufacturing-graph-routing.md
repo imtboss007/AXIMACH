@@ -45,8 +45,19 @@ The earlier demonstration embedded two unrelated examples: AST-1001 Motor mounti
 
 The canonical source is now `src/single-component-route-demo.json`. Both `SingleComponentRouteGraphDemo` and `TransportRoutingDemo` consume this same file. It identifies exactly one synthetic company, one PO, one PO line and one top-level component (AST-1001 Precision multi-process drive module assembly). BOM subassembly operations remain scoped to that one component and company.
 
-The example consolidates the existing process catalogue categories into the same component route: Sawing, Turning, Wire EDM, Gear Cutting, Heat Treatment, Grinding, Metrology, Laser Cutting, Forming, Fabrication, Welding, Finishing, Quality, VMC Machining, Deburring, Assembly, Packaging and a qualified Punching alternative. It shows 28 priced operations across 18 categories, including Wire EDM and fixture-based fabrication, parallel BOM workstreams, a qualified alternate route, conditional rework, quality feedback, material flows, directional transport and downstream successors.
+The example consolidates the existing process catalogue categories into the same component route: Sawing, Turning, Wire EDM, Gear Cutting, Heat Treatment, Grinding, Metrology, Laser Cutting, Forming, Fabrication, Welding, Finishing, Quality, VMC Machining, Deburring, Assembly, Packaging and a qualified Punching alternative. It shows 37 priced operations across 18 categories, eight BOM-backed sub-parts, seven material masters, eight BOM/material-process links, nine supplier records and 15 transport routes / legs. The graph has 64 nodes and 79 directed links, including all 11 saved process relationship types plus material and transport edges. It includes direct mill-to-multi-vendor laser supply, direct laser-to-machining, part-specific routes, multi-pickup / multi-drop carriers, a shared weldment consolidation, downstream split, parallel NDT, re-merge, qualified alternate routing, conditional rework and quality feedback.
 
 Every process operation carries a synthetic quantity, rate per piece and extended planned amount. The rate graph and cost table show each process line. Materials, process cost and transport cost remain separate; alternate and rework costs are excluded from the base scenario until selected. Transport legs and material feeds carry the same company, PO, PO-line and component identifiers.
 
 This remains an isolated preview and does not create, seed or mutate live manufacturing records. Tests now verify the one-company / one-PO / one-component invariant, shared fixture usage, complete process-category coverage, operation-rate calculations, graph edge coverage and transport/material scope.
+
+
+## Explicit source and supplier integrity corrections — 29 November 2026
+
+- Powder coating and surface finishing now have a real synthetic supplier record. Material and operation supplier references must resolve to an actual vendor; the importer no longer redirects an unknown coating-vendor ID to a laser-cutting supplier.
+- The raw E350 mill-to-cutting-vendor carrier stores both BOM-backed material entry IDs in the canonical fixture. The live importer maps those explicit source IDs into the same namespaced Material Cost Entry records; it no longer invents those pickups through a leg-specific fallback.
+- A shared compact vehicle marker displays a pickup-to-drop count in the route demo and transport marker surfaces. Its details distinguish process pickups from material pickups and list delivery-process count.
+
+## Automated verification — 29 November 2026
+
+The pre-audit branch head 09771fbd965386375d6a9d671c341aa144cd0d87 passed all four CI jobs: manufacturing/module regressions, TypeScript and web build plus browser smoke, Android debug APK build, and Windows installer install/launch smoke. The supplier/material integrity corrections in this update require their own fresh CI run. CI is not a substitute for physical Android-device and desktop visual acceptance of the populated graph.
