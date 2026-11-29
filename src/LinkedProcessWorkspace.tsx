@@ -34,7 +34,7 @@ function RouteConnectorLegend({compact=false}:{compact?:boolean}) {
   return compact ? <RouteLayoutConnectorLegend compact/> : <MaterialRouteConnectorLegend/>;
 }
 
-type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;actionLabel?:string;onAction?:()=>void};
+type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;tripCount?:number;actionLabel?:string;onAction?:()=>void};
 type ProcessMapGraphNode = Node<ProcessMapGraphNodeData,"processMapEntity">;
 function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
   const isTransport=data.kind.includes("TRANSPORT");
@@ -59,6 +59,7 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
         onPointerDown={event=>event.stopPropagation()}
         onClick={event=>{event.stopPropagation();data.onAction?.();}}>
         <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
+        {(data.tripCount||0)>1&&<small className="process-map-transport-trip-count">×{data.tripCount}</small>}
       </button>
     </div>;
   }
@@ -796,7 +797,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       if(hasInbound){
         const transportId="material-transport:"+entry.id;
         const vehicle=entry.transportVehicleType||"truck";
-        nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+        nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
         addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
         if(target)addEdge(transportId,target,"main","material-to-operation:"+entry.id,"MATERIAL READY");
       }else if(target)addEdge(id,target,"main","material-allocation:"+entry.id,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT");
@@ -826,10 +827,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
          ||(linkedEntry?.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(legLineId+"::")):undefined)
          ||branchRows.find(row=>row.branch==="Main route"&&row.partId==="__component__"&&row.key.startsWith(legLineId+"::"));
        const firstMain=preferredLegMain?.operations[0];
+      const peerLegs=componentTransportLegs.filter(other=>other.anchorOperationId===leg.anchorOperationId&&other.targetOperationId===leg.targetOperationId&&other.materialEntryId===leg.materialEntryId);
+      const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===leg.id));
+      const peerOffset=(peerIndex-(peerLegs.length-1)/2)*66;
       const x=compactViewport?(from||to?(from||to)!.x+nodeWidth+30:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+30:24):(from&&to?Math.max(18,(from.x+to.x)/2-nodeWidth/2):from?from.x+52:to?Math.max(18,to.x-nodeWidth-25):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
-       const y=from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
+      const y=(from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135)+peerOffset;
       const vehicle=leg.vehicleType||"truck";
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
       if(materialId)addEdge(materialId,id,"transport","transport-from-material:"+leg.id,"CARRY");
       else if(from)addEdge("operation:"+leg.anchorOperationId,id,"transport","transport-from-operation:"+leg.id,"TRANSPORT");
       if(to)addEdge(id,"operation:"+leg.targetOperationId,"transport","transport-to-operation:"+leg.id,"DELIVER TO");
