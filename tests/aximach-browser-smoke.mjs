@@ -908,7 +908,11 @@ try {
     ["export","Data Exchange Centre"],["integrations","Integrations & API"]
   ];
   for(const [moduleId,title] of asterModuleTargets){
-    const target=page.locator('nav[aria-label="AXIMACH navigation"] button[title="'+title+'"]');
+    // The phone sidebar is intentionally off-canvas until the hamburger opens it.
+    await page.getByRole("button",{name:"Open navigation menu"}).click();
+    const mobileRail=page.locator("nav.command-rail.mobile-nav-open");
+    await mobileRail.waitFor({state:"visible",timeout:5000});
+    const target=mobileRail.locator('button[title="'+title+'"]');
     await target.click();
     await target.waitFor({state:"attached"});
     await page.waitForTimeout(100);
@@ -920,7 +924,10 @@ try {
     }
     console.log("PASS same ASTER company / PO / component context: "+moduleId);
   }
-  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  await page.getByRole("button",{name:"Open navigation menu"}).click();
+  const processMapRail=page.locator("nav.command-rail.mobile-nav-open");
+  await processMapRail.waitFor({state:"visible",timeout:5000});
+  await processMapRail.locator('button[title="Data Exchange Centre"]').click();
   await page.getByRole("button",{name:"Process Map",exact:true}).click();
   await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({timeout:10000});
   const processMapRibbon=await page.locator(".status-ribbon").innerText();
@@ -928,7 +935,10 @@ try {
     throw new Error("The ASTER company / PO / component context was lost in Process Map: "+processMapRibbon);
   }
   console.log("PASS same ASTER company / PO / component context: Process Map sub-workspace");
-  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]').click();
+  await page.getByRole("button",{name:"Open navigation menu"}).click();
+  const finalMobileRail=page.locator("nav.command-rail.mobile-nav-open");
+  await finalMobileRail.waitFor({state:"visible",timeout:5000});
+  await finalMobileRail.locator('button[title="Route Flow & Relationships"]').click();
   await page.locator(".route-flow-scope-bar select").first().waitFor({timeout:10000});
 
   await page.getByRole("button", { name: "Open Process Plan" }).click();
