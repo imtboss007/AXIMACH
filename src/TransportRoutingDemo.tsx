@@ -53,9 +53,29 @@ export default function TransportRoutingDemo({onClose}:Props) {
  const [simulationIndex,setSimulationIndex]=useState(-1);
  const activeOperations=useMemo(()=>operations.filter(row=>row.costRole==="base"||(row.costRole==="alternate"&&alternateEnabled)||(row.costRole==="rework"&&reworkEnabled)).sort((a,b)=>a.sequence-b.sequence),[alternateEnabled,reworkEnabled]);
  const currentOperation=activeOperations[simulationIndex];
- const startLegs=legs.filter(leg=>!leg.anchorOperationId||leg.placement==="start");
- const legsAt=(operationId:string,placement:"before"|"after")=>legs.filter(leg=>leg.anchorOperationId===operationId&&(leg.placement||"after")===placement);
- const renderLeg=(leg:typeof legs[number])=><TransportLegMarker key={leg.id} leg={leg} vendorName={vendors.get(leg.vendorId)||"ASTER transport"} routeRecord={routes.get(leg.routeId)} selected={selectedLegId===leg.id} onSelect={()=>setSelectedLegId(current=>current===leg.id?"":leg.id)}/>;
+ const sourceOperationIds=(leg:typeof legs[number])=>leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+ const targetOperationIds=(leg:typeof legs[number])=>leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);
+ const transportDisplayAnchor=(leg:typeof legs[number])=>{
+  const source=sourceOperationIds(leg).find(id=>operations.some(operation=>operation.id===id));
+  if(source)return source;
+  return targetOperationIds(leg).find(id=>operations.some(operation=>operation.id===id))||"";
+ };
+ const transportDisplayPlacement=(leg:typeof legs[number]):"before"|"after"|"start"=>{
+  if(!sourceOperationIds(leg).length&&targetOperationIds(leg).length)return "before";
+  if(leg.placement==="before")return "before";
+  if(transportDisplayAnchor(leg))return "after";
+  return "start";
+ };
+ const startLegs=legs.filter(leg=>!transportDisplayAnchor(leg));
+ const legsAt=(operationId:string,placement:"before"|"after")=>legs.filter(leg=>transportDisplayAnchor(leg)===operationId&&transportDisplayPlacement(leg)===placement);
+ const renderLeg=(leg:typeof legs[number])=>{
+  const sourceMaterialIds=leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]);
+  const operationPickups=sourceOperationIds(leg).map(id=>operations.find(operation=>operation.id===id)).filter((operation):operation is DemoOperation=>Boolean(operation)).map(operation=>"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name);
+  const materialPickups=sourceMaterialIds.map(id=>demoFixture.bomLines.find(line=>line.id===id)).filter(line=>Boolean(line)).map(line=>{const material=materials.find(row=>row.id===line?.materialId);return "MATERIAL · "+line!.subComponent+" · "+(material?.code||material?.name||line!.materialId);});
+  const pickups=[...operationPickups,...materialPickups];
+  const drops=targetOperationIds(leg).map(id=>operations.find(operation=>operation.id===id)).filter((operation):operation is DemoOperation=>Boolean(operation)).map(operation=>"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name);
+  return <TransportLegMarker key={leg.id} leg={leg} vendorName={vendors.get(leg.vendorId)||"ASTER transport"} routeRecord={routes.get(leg.routeId)} pickupLabels={pickups.length?pickups:["Pickup origin · "+leg.fromLocation]} dropLabels={drops.length?drops:["Delivery destination · "+leg.toLocation]} selected={selectedLegId===leg.id} onSelect={()=>setSelectedLegId(current=>current===leg.id?"":leg.id)}/>;
+ };
  const materialLinksAt=(operationId:string,placement:"before"|"after")=>materialLinks.filter(link=>link.operationId===operationId&&link.placement===placement);
  const renderMaterialLink=(link:MaterialProcessLinkRecord)=>{const material=materials.find(row=>row.id===link.materialId);return material?<MaterialFlowMarker key={link.id} link={link} material={material} componentQuantity={demoFixture.component.quantity} selected={selectedMaterialLinkId===link.id} onSelect={()=>setSelectedMaterialLinkId(current=>current===link.id?"":link.id)}/>:null;};
  const activeProcessCost=processCost("base")+(alternateEnabled?processCost("alternate"):0)+(reworkEnabled?processCost("rework"):0);
