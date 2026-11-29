@@ -43,8 +43,8 @@ test("Process Map graph is scoped to the selected PO line and preserves branch, 
     "Material carried to a BOM consumer must pass through its saved BOM-to-process link.");
   assert.ok(map.includes('directLegTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId'),
     "Only non-BOM receiver destinations should get direct carrier-to-process edges.");
-  assert.ok(map.includes('const feedNode=carrierLeg?"transport:"+carrierLeg.id:inboundNode||procurementNode'),
-    "The BOM link input must select its saved carrying vehicle instead of drawing a parallel direct procurement path.");
+  assert.ok(map.includes('if(carrierLegs.length)carrierLegs.forEach(leg=>addEdge("transport:"+leg.id,id,"transport","material-to-bom-link:"+link.id+":"+leg.id,"CARRIER TO BOM"))'),
+    "Every saved carrier delivering a BOM material must feed the BOM link instead of drawing a parallel direct procurement path.");
   assert.ok(map.includes('data-testid="process-map-react-canvas"'));
   assert.ok(map.includes('testId="process-map-react-flow"'));
   assert.ok(map.includes('onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}'),
