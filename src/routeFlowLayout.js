@@ -59,7 +59,8 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
     const index = bucket.findIndex(candidate => candidate.id === row.id);
     const sequence = Math.max(0, index);
     const xStart = compact ? 62 : 130;
-    const yStart = compact ? 116 : 145;
+    // Leave an upstream band for material and inbound-transport cards on phones.
+    const yStart = compact ? 420 : 145;
     let point;
 
     switch (layout) {
