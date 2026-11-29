@@ -691,7 +691,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const exportColumns = PROCESS_EXPORT_FIELDS.filter(field=>exportFields.includes(field.key));
   const simulationOperations = exportOperations.filter(operation => operation.relationType !== "subprocess");
   const graphOperations=exportOperations.map(operation=>({...operation,partId:operationPartId(operation.id)}));
-  const exportBranches=[...new Set(graphOperations.map(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
+  const exportBranches=[...new Set(exportOperations.map(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
+  const exportGraphBranches=[...new Set(graphOperations.map(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
   const processAccent = (operation:OperationRecord) => {const definition=processDefinitions.find(item=>item.id===operation.processDefinitionId);return resolveProcessColor({category:definition?.category||operation.category,processType:definition?.processType||operation.name,displayColor:definition?.displayColor,processColor:operation.processColor});};
   const branchAccent = (operation:OperationRecord) => operation.relationType==="rework" ? REWORK_ROUTE_COLOR : operation.relationType==="alternate" ? ALTERNATE_ROUTE_COLOR : processAccent(operation);
   const processMapGraph = useMemo(()=>{
@@ -714,7 +715,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const parallelEdgeCounts=new Map<string,number>();
-    const branchRows=exportBranches.map((key,row)=>{
+    const branchRows=exportGraphBranches.map((key,row)=>{
       const operationsInBranch=graphOperations.filter(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")===key).slice().sort((a,b)=>a.sequence-b.sequence);
       return {key,row,partId:operationsInBranch[0]?.partId||"__component__",branch:operationsInBranch[0]?.branch||"Main route",operations:operationsInBranch};
     }).filter(row=>row.operations.length);
@@ -817,7 +818,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const to=leg.targetOperationId?operationPositions.get(leg.targetOperationId):undefined;
       const materialId=leg.materialEntryId?materialNodeIds.get(leg.materialEntryId):undefined;
       const legLineId=leg.poLineId||selectedLine?.id||"";
-       const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(legLineId+"::"))?.operations[0];
+       const linkedEntry=leg.materialEntryId?processMapMaterialEntries.find(entry=>entry.id===leg.materialEntryId):undefined;
+       const legPartId=linkedEntry?.partId||"__component__";
+       const preferredLegMain=branchRows.find(row=>row.branch==="Main route"&&row.partId===legPartId&&row.key.startsWith(legLineId+"::"))
+         ||(linkedEntry?.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(legLineId+"::")):undefined)
+         ||branchRows.find(row=>row.branch==="Main route"&&row.partId==="__component__"&&row.key.startsWith(legLineId+"::"));
+       const firstMain=preferredLegMain?.operations[0];
       const x=compactViewport?(from||to?(from||to)!.x+nodeWidth+30:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+30:24):(from&&to?Math.max(18,(from.x+to.x)/2-nodeWidth/2):from?from.x+52:to?Math.max(18,to.x-nodeWidth-25):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
        const y=from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
       const vehicle=leg.vehicleType||"truck";
@@ -828,7 +834,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       else if(!materialId&&firstMain&&leg.placement==="start")addEdge(id,"operation:"+firstMain.id,"transport","transport-to-route:"+leg.id,"ROUTE START");
     });
     return {nodes,edges};
-  },[exportBranches,exportOperations,graphOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
+  },[exportGraphBranches,exportOperations,graphOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
