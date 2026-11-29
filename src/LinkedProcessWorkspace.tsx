@@ -199,6 +199,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [transportRouteId, setTransportRouteId] = useState("");
   const [transportTripCount, setTransportTripCount] = useState("1");
   const [transportSourceOperationIds, setTransportSourceOperationIds] = useState<string[]>([]);
+  const [transportSourceMaterialEntryIds, setTransportSourceMaterialEntryIds] = useState<string[]>([]);
   const [transportTargetOperationIds, setTransportTargetOperationIds] = useState<string[]>([]);
   const [transportWaypointsText, setTransportWaypointsText] = useState("");
   const [transportPlacement, setTransportPlacement] = useState<"start"|"before"|"after">("after");
@@ -1488,7 +1489,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     setTransportTripCount(String(leg?.tripCount || 1));
     const sourceIds=leg?.sourceOperationIds?.length?leg.sourceOperationIds:(leg?.anchorOperationId?[leg.anchorOperationId]:activeOperation?.id?[activeOperation.id]:[]);
     const targetIds=leg?.targetOperationIds?.length?leg.targetOperationIds:(leg?.targetOperationId?[leg.targetOperationId]:[]);
+    const sourceMaterialIds=leg?.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg?.materialEntryId?[leg.materialEntryId]:[]);
     setTransportSourceOperationIds(sourceIds);
+    setTransportSourceMaterialEntryIds(sourceMaterialIds);
     setTransportTargetOperationIds(targetIds);
     setTransportWaypointsText((leg?.waypoints||[]).join("\n"));
     setTransportPlacement(leg?.placement || (activeOperation && (activeOperation.branch || "Main route") !== "Main route" ? "after" : leg?.anchorOperationId ? "after" : "start"));
@@ -1513,7 +1516,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     if (!selectedPO || !selectedLine || !selectedComponent) { onNotice("Select a PO component line before adding transport."); return; }
     const selectedSourceIds=[...new Set(transportSourceOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
     const selectedTargetIds=[...new Set(transportTargetOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
-    if (transportPlacement !== "start" && !selectedSourceIds.length) { onNotice("Select one or more sending processes, or change placement to route start."); return; }
+    const selectedSourceMaterialIds=[...new Set(transportSourceMaterialEntryIds)].filter(id=>processMapMaterialEntries.some(entry=>entry.id===id));
+    if (transportPlacement !== "start" && !selectedSourceIds.length && !selectedSourceMaterialIds.length) { onNotice("Select one or more sending processes or material allocations, or change placement to route start."); return; }
     const activeIsBranch = Boolean(activeOperation && (activeOperation.branch || "Main route") !== "Main route");
     if (transportPlacement === "start" && activeIsBranch) { onNotice("Transport for an alternate or rework branch must be anchored to a process step in that branch. This keeps its cost excluded until the branch is used."); return; }
     if (!selectedTransportDirectoryRoute) { onNotice("Select a saved route from Transport Directory, or add one there first."); return; }
@@ -1544,6 +1548,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       anchorOperationId: transportPlacement === "start" ? "" : (selectedSourceIds[0]||""),
       targetOperationId: selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
       sourceOperationIds:transportPlacement==="start"?[]:selectedSourceIds,
+      sourceMaterialEntryIds:selectedSourceMaterialIds,
       targetOperationIds:selectedTargetIds,
       waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
       placement: transportPlacement,
@@ -1784,6 +1789,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         <label>Number of trips / carries *<input type="number" min="1" step="1" value={transportTripCount} onChange={event => setTransportTripCount(event.target.value)}/></label>
         <SearchablePicker id="process-transport-placement" label="Place transport" value={transportPlacement} options={[{id:"start",label:"Before the first process / route start"},{id:"before",label:"Before selected process"},{id:"after",label:"After selected process"}]} onChange={value=>setTransportPlacement(value as "start"|"before"|"after")}/>
         <SearchableMultiSelect id="process-transport-anchor" label="Sending process(es) · one or more" selected={transportSourceOperationIds} disabled={transportPlacement==="start"} placeholder="Search and select pickup processes…" options={routeOperations.map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportSourceOperationIds(values);}}/>
+        <SearchableMultiSelect id="process-transport-material-sources" label="Or collect material / part allocations" selected={transportSourceMaterialEntryIds} placeholder="Search and select material / part pickups…" options={processMapMaterialEntries.map(entry=>({id:entry.id,label:[entry.partNumber||entry.partName||"Component",entry.materialName,entry.materialGrade,entry.quantity+" pcs"].filter(Boolean).join(" · ")}))} onChange={setTransportSourceMaterialEntryIds}/>
         <SearchableMultiSelect id="process-transport-target" label="Receiving process(es) · optional multi-drop" selected={transportTargetOperationIds} placeholder="Search and select one or more delivery processes…" options={routeOperations.filter(operation=>!transportSourceOperationIds.includes(operation.id)).map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportTargetOperationIds(values);}}/>
         <label className="editor-wide">Intermediate stops / vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={event=>setTransportWaypointsText(event.target.value)} placeholder={"1. Laser cutting vendor · drop weldment ribs\n2. CNC machining vendor · collect / deliver parts\n3. Return to factory"} /></label>
         <label className="editor-wide">Transport notes<input value={transportLegNotes} onChange={event => setTransportLegNotes(event.target.value)} placeholder="Purpose, pickup/delivery note or dispatch reference"/></label>
