@@ -13,7 +13,7 @@ test("one component can carry multiple transport legs to different process steps
   assert.equal(fixture.expected.purchaseOrderCount,1);
   assert.equal(fixture.expected.componentCount,1);
   assert.ok(fixture.transportLegs.length >= 8);
-  assert.equal(fixture.operations.length,28);
+  assert.equal(fixture.operations.length,fixture.expected.operationCount);
   assert.equal(fixture.operations.every(row=>row.companyId===fixture.company.id&&row.componentId===fixture.component.id&&row.poLineId===fixture.component.poLineId),true);
   assert.equal(new Set(fixture.operations.map(row=>row.category)).size,fixture.expected.processCategoryCount);
   assert.ok(fixture.operations.every(row=>row.ratePerPartINR>0&&row.plannedCostINR===row.ratePerPartINR*row.quantity));
@@ -21,7 +21,7 @@ test("one component can carry multiple transport legs to different process steps
   assert.equal(new Set(fixture.transportLegs.map(row => row.poId)).size, 1);
   assert.equal(new Set(fixture.transportLegs.map(row => row.componentId)).size, 1);
   assert.equal(new Set(fixture.transportLegs.map(row => row.poLineId)).size, 1);
-  assert.ok(new Set(fixture.transportLegs.map(row => row.anchorOperationId)).size >= 8);
+  assert.ok(new Set(fixture.transportLegs.map(row => row.anchorOperationId).filter(Boolean)).size >= 8);
   for (const leg of fixture.transportLegs) {
     assert.equal(leg.companyId, fixture.company.id);
     assert.equal(leg.componentId, fixture.component.id);
@@ -213,29 +213,63 @@ test("explicit typed route relationships replace duplicate implicit 3D edges and
 });
 
 
-test("explicit transport sender and receiver IDs persist without inferring the next displayed operation", () => {
+test("multi-source and multi-drop transport endpoints persist as explicit scoped operation IDs", () => {
   const processMap = readFileSync(new URL("../src/LinkedProcessWorkspace.tsx", import.meta.url), "utf8");
   const operations = new Map(fixture.operations.map(row=>[row.id,row]));
   const crossBranch = fixture.transportLegs.find(leg=>leg.anchorOperationId && leg.targetOperationId &&
     operations.get(leg.anchorOperationId)?.branch !== operations.get(leg.targetOperationId)?.branch);
   assert.ok(crossBranch, "fixture must exercise a transport hand-off between main and alternate branches");
-  assert.ok(operations.has(crossBranch.anchorOperationId), "sending operation ID must resolve");
-  assert.ok(operations.has(crossBranch.targetOperationId), "receiving operation ID must resolve");
-  assert.ok(processMap.includes('setTransportTargetOperationId(leg?.targetOperationId || "")'));
-  assert.ok(processMap.includes('targetOperationId: receivingOperation?.id || undefined'));
-  assert.ok(processMap.includes('label="Sending process (from)"'));
-  assert.ok(processMap.includes('label="Receiving process (to) · optional"'));
+  assert.ok(operations.has(crossBranch.anchorOperationId), "legacy sending operation ID must resolve");
+  assert.ok(operations.has(crossBranch.targetOperationId), "legacy receiving operation ID must resolve");
+  const multiPickup=fixture.transportLegs.find(leg=>(leg.sourceOperationIds||[]).length>1);
+  const multiDrop=fixture.transportLegs.find(leg=>(leg.targetOperationIds||[]).length>1);
+  assert.ok(multiPickup&&multiDrop,"fixture must exercise multi-pickup and multi-drop movements");
+  for(const id of [...multiPickup.sourceOperationIds,...multiDrop.targetOperationIds])assert.ok(operations.has(id),"every array endpoint must resolve");
+  assert.ok(processMap.includes("setTransportSourceOperationIds(sourceIds)"));
+  assert.ok(processMap.includes("setTransportTargetOperationIds(targetIds)"));
+  assert.ok(processMap.includes("sourceOperationIds:transportPlacement===\\"start\\"?[]:selectedSourceIds"));
+  assert.ok(processMap.includes("targetOperationIds:selectedTargetIds"));
+  assert.ok(processMap.includes('label="Sending process(es) · one or more"'));
+  assert.ok(processMap.includes('label="Receiving process(es) · optional multi-drop"'));
   assert.ok(processMap.includes('Destinations are never inferred from display order.'));
 });
 
-test("Route Flow never infers a transport receiver from the next displayed operation", () => {
+test("Route Flow honours saved multi-source and multi-drop endpoints and never infers from visual order", () => {
   const routeFlow = readFileSync(new URL("../src/RouteFlowWorkspace.tsx", import.meta.url), "utf8");
-  assert.ok(routeFlow.includes('const target=operationFor(leg.targetOperationId||"")'));
+  assert.ok(routeFlow.includes("leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[]"));
+  assert.ok(routeFlow.includes("leg.sourceOperationIds?.length?leg.sourceOperationIds:leg.anchorOperationId?[leg.anchorOperationId]:[]"));
   assert.ok(!routeFlow.includes("inferredTarget"), "The next displayed operation is not a valid transport destination.");
-  assert.ok(routeFlow.includes('deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id'), "A material-backed transport leg must fan out to every linked consuming operation when no explicit receiver is saved.");
-  assert.ok(routeFlow.includes('hasExplicitTarget?(explicitTarget?[explicitTarget]:[]):linkedMaterial?targetOperationsForMaterial(linkedMaterial):[]'), "An explicit receiving operation overrides BOM fan-out; otherwise every saved BOM-linked consumer is used.");
+  assert.ok(routeFlow.includes('deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id'), "Each saved receiver must get a carrier edge.");
+  assert.ok(routeFlow.includes('sourceOperations.forEach(operation=>addEdge(operation.id,transportId,"transport","transport-from:"+leg.id+":"+operation.id'), "Each pickup process must connect to the carrier.");
+  assert.ok(routeFlow.includes("transportWaypointsText.split(/\\\\r?\\\\n/)"), "Ordered multi-vendor stops must persist on the leg.");
 });
 
+test("expanded demo covers direct laser-to-machining, vendor chains, part convergence, split, parallel inspection and re-merge",()=>{
+  const operations=new Map(fixture.operations.map(row=>[row.id,row]));
+  const links=fixture.materialProcessLinks;
+  const sharedMaterialLines=fixture.bomLines.filter(row=>row.materialId==="demo-material-is2062-e350");
+  assert.equal(sharedMaterialLines.length,2,"one raw steel material grade should feed two distinct BOM sub-parts");
+  assert.ok(links.some(row=>row.bomLineId==="demo-bom-weldment-ribs"&&row.operationId==="op-029"));
+  assert.ok(links.some(row=>row.bomLineId==="demo-bom-weldment-webs"&&row.operationId==="op-031"));
+  assert.equal(operations.get("op-029").branch,"Weldment ribs · direct-to-machining");
+  assert.equal(operations.get("op-030").branch,"Weldment ribs · direct-to-machining");
+  assert.ok(fixture.edges.some(edge=>edge.source==="op-029"&&edge.target==="transport-weldment-multi"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="transport-weldment-multi"&&edge.target==="op-030"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="transport-weldment-multi"&&edge.target==="op-032"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="op-028"&&edge.target==="op-033"&&edge.type==="merge"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="transport-weldment-return"&&edge.target==="op-033"&&edge.type==="merge"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="op-033"&&edge.target==="op-034"&&edge.type==="split"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="op-033"&&edge.target==="op-036"&&edge.type==="parallel"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="op-035"&&edge.target==="op-037"&&edge.type==="merge"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="transport-ndt-release"&&edge.target==="op-037"));
+  assert.ok(fixture.edges.some(edge=>edge.source==="op-037"&&edge.target==="op-020"));
+  assert.ok(fixture.transportLegs.every(leg=>Array.isArray(leg.waypoints)));
+  assert.ok(fixture.transportLegs.find(leg=>leg.id==="demo-leg-weldment-multi").waypoints.length>=3);
+  assert.equal(fixture.expected.graphNodeCount,fixture.nodes.length);
+  assert.equal(fixture.expected.graphEdgeCount,fixture.edges.length);
+  assert.equal(fixture.expected.operationCount,fixture.operations.length);
+  assert.equal(fixture.expected.transportLegNodeCount,fixture.transportLegs.length);
+});
 
 test("single-component route graph uses a compact multi-lane layout sized for readable zoom and mobile pan",()=>{
   const graph=readFileSync(new URL("../src/SingleComponentRouteGraphDemo.tsx",import.meta.url),"utf8");
