@@ -161,6 +161,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [simulationIndex, setSimulationIndex] = useState(-1);
   const [routeFullscreen,setRouteFullscreen]=useState(false);
   const [showTransportDemo,setShowTransportDemo]=useState(false);
+  const [compactViewport,setCompactViewport]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(max-width:760px)").matches);
+  useEffect(()=>{
+    const syncViewport=()=>setCompactViewport(window.matchMedia("(max-width:760px)").matches);
+    window.addEventListener("resize",syncViewport);
+    window.addEventListener("orientationchange",syncViewport);
+    return ()=>{window.removeEventListener("resize",syncViewport);window.removeEventListener("orientationchange",syncViewport);};
+  },[]);
   const [showEditor, setShowEditor] = useState(false);
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [addMenuDefinitionId, setAddMenuDefinitionId] = useState("");
