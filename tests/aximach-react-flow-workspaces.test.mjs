@@ -384,6 +384,7 @@ test("one shared graph canvas renders every route type, material movement and ve
       "Shared graph renderer needs a distinct directional arrow symbol for "+type);
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-main"'),"Main routes must have their own solid arrowhead.");
   assert.ok(map.includes('const transportId="material-transport:"+entry.id'),"Material inbound transport must be a distinct graph node.");
+  assert.ok(map.includes("const materialTransportNodeIds=new Map<string,string>()")&&map.includes("const feedNode=inboundNode||procurementNode"),"Process Map must route inbound vehicle icons through BOM link nodes without duplicate direct arrows.");
   assert.ok(map.includes("relationshipRows.forEach(link=>"),"Saved typed relationships must be rendered in the Process Map.");
   assert.ok(universe.includes("RouteConnectorLegend compact"),"Manufacturing Universe must show the full route-type legend.");
   assert.ok(universe.includes("ax-ecosystem-transport-icon")&&universe.includes('<VehicleIcon vehicleType={vehicleType} size={31}/>'),"Manufacturing Universe must also render transport as the same compact vehicle icon.");
