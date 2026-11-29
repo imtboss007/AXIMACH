@@ -35,8 +35,10 @@ test("Process Map graph is scoped to the selected PO line and preserves branch, 
   assert.ok(map.includes('addEdge(sourceId,"operation:"+origin.branchRoot.id,relation,"branch-origin:"+origin.parent.id+":"+origin.branchRoot.id'), "Alternate/rework branch origin edges must be retained.");
   assert.ok(map.includes('addEdge(id,target,"main","material-allocation:"+entry.id'), "Material allocation edges must be retained.");
   assert.ok(map.includes('addEdge(source,target,"main","bom-link-edge:"+link.id'), "BOM-to-process edges must be retained.");
-  assert.ok(map.includes('addEdge(materialId,id,"transport","transport-from-material:"+leg.id') && map.includes('addEdge(id,"operation:"+leg.targetOperationId,"transport","transport-to-operation:"+leg.id'),
-    "Material-sourced transport must connect through the transport leg to its receiving operation.");
+  assert.ok(map.includes('if(materialId)addEdge(materialId,id,"transport","transport-from-material:"+leg.id') && map.includes('legTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId'),
+    "Material-sourced and multi-destination transport must connect through a vehicle node to every saved receiver.");
+  assert.ok(map.includes('legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId'),
+    "A single vehicle may collect from multiple process outputs.");
   assert.ok(map.includes('data-testid="process-map-react-canvas"'));
   assert.ok(map.includes('testId="process-map-react-flow"'));
   assert.ok(map.includes('onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}'),
@@ -227,7 +229,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(connections.includes("no blank link was saved"),"The user must be told to enter a condition before a conditional graph link is created.");
   const visual=source("src/aximach-ui.css");
   assert.ok(visual.includes(".route-flow-graph-toolbar button{pointer-events:auto}"),"The reset-layout button must receive pointer input above the graph canvas.");
-  assert.ok(flow.includes("targetOperationId"),"Transport destinations must remain explicit saved references.");
+  assert.ok(flow.includes("targetOperationIds") && flow.includes("sourceOperationIds"),"Transport must preserve explicit many-to-many operation references.");
   assert.ok(flow.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'));
   assert.ok(flow.includes("strokeWidth:type===\"transport\"?3.4:3.8"));
 });
