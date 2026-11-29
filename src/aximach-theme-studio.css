@@ -404,3 +404,12 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:#263b50!important;
   -webkit-text-fill-color:#263b50!important;
 }
+
+
+/* Small Manufacturing Universe reset control: meet WCAG AA on its white tile. */
+.app-shell[data-theme] .page-content .ax-ecosystem-reset-view{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+  background:#e9eef3!important;
+  border-color:#c4d0dc!important;
+}
