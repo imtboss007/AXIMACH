@@ -156,7 +156,7 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const pageErrors = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
   const browserManufacturingFixture=makeBrowserManufacturingFixture();
   await page.addInitScript(({key,value})=>{
     // Seed only a fresh browser context. A reload must read the app's saved

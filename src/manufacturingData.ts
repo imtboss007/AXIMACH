@@ -715,7 +715,8 @@ export function removeLegacyDemoData() {
   const canonical = readManufacturingData();
   const stamp = nowIso();
   const archiveRows = <T extends {id:string;deletedAt?:string;updatedAt?:string}>(rows:T[]) =>
-    rows.map(row=>row.id.startsWith("DEMO-")?{...row,deletedAt:row.deletedAt||stamp,updatedAt:stamp}:row);
+    rows.filter((row):row is T=>Boolean(row&&typeof row.id==="string"))
+      .map(row=>row.id.startsWith("DEMO-")?{...row,deletedAt:row.deletedAt||stamp,updatedAt:stamp}:row);
   const hasReservedDemo = Object.values(canonical).some(value=>
     Array.isArray(value)&&value.some((row:any)=>typeof row?.id==="string"&&row.id.startsWith("DEMO-")&&!row.deletedAt)
   );
@@ -727,10 +728,10 @@ export function removeLegacyDemoData() {
       customers:archiveRows(canonical.customers),
       prospects:archiveRows(canonical.prospects),
       factories:archiveRows(canonical.factories),
-      purchaseOrders:canonical.purchaseOrders.map(po=>({
+      purchaseOrders:canonical.purchaseOrders.filter(po=>Boolean(po&&typeof po.id==="string")).map(po=>({
         ...po,
         ...(po.id.startsWith("DEMO-")?{deletedAt:po.deletedAt||stamp,updatedAt:stamp}:{}),
-        lines:po.lines.map(line=>line.id.startsWith("DEMO-")?{...line,deletedAt:line.deletedAt||stamp,updatedAt:stamp}:line)
+        lines:(Array.isArray(po.lines)?po.lines:[]).filter(line=>Boolean(line&&typeof line.id==="string")).map(line=>line.id.startsWith("DEMO-")?{...line,deletedAt:line.deletedAt||stamp,updatedAt:stamp}:line)
       })),
       components:archiveRows(canonical.components),
       vendors:archiveRows(canonical.vendors),

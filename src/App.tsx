@@ -201,15 +201,24 @@ const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPL
 function App() {
   useState(() => { removeLegacyDemoData(); return true; });
   const { data: appData, update: updateAppData } = useManufacturingData();
-  const activeDemoRecordCount = Object.values(appData).filter(value => Array.isArray(value)).flatMap(value => value as Array<{id?:string;deletedAt?:string}>).filter(row => row.id?.startsWith(ASTER_EXAMPLE_PREFIX) && !row.deletedAt).length;
-  const activeAsterCompany=appData.companies.find(row=>row.id===ASTER_EXAMPLE_IDS.company&&!row.deletedAt);
-  const activeAsterPo=appData.purchaseOrders.find(row=>row.id===ASTER_EXAMPLE_IDS.purchaseOrder&&!row.deletedAt);
-  const activeAsterLine=activeAsterPo?.lines?.find(row=>row.id===ASTER_EXAMPLE_IDS.poLine&&!row.deletedAt);
-  const activeAsterComponent=appData.components.find(row=>row.id===ASTER_EXAMPLE_IDS.component&&!row.deletedAt);
+  const activeDemoRecordCount = Object.values(appData)
+    .filter((value): value is unknown[] => Array.isArray(value))
+    .flatMap(value => value)
+    .filter((row): row is {id:string;deletedAt?:string} => Boolean(row && typeof row==="object" && typeof (row as {id?:unknown}).id==="string"))
+    .filter(row => row.id.startsWith(ASTER_EXAMPLE_PREFIX) && !row.deletedAt).length;
+  const companyRows=Array.isArray(appData.companies)?appData.companies.filter(row=>Boolean(row&&typeof row.id==="string")):[];
+  const purchaseOrderRows=Array.isArray(appData.purchaseOrders)?appData.purchaseOrders.filter(row=>Boolean(row&&typeof row.id==="string")):[];
+  const componentRows=Array.isArray(appData.components)?appData.components.filter(row=>Boolean(row&&typeof row.id==="string")):[];
+  const activeAsterCompany=companyRows.find(row=>row.id===ASTER_EXAMPLE_IDS.company&&!row.deletedAt);
+  const activeAsterPo=purchaseOrderRows.find(row=>row.id===ASTER_EXAMPLE_IDS.purchaseOrder&&!row.deletedAt);
+  const activeAsterLine=Array.isArray(activeAsterPo?.lines)?activeAsterPo.lines.find(row=>Boolean(row&&typeof row.id==="string"&&row.id===ASTER_EXAMPLE_IDS.poLine&&!row.deletedAt)):undefined;
+  const activeAsterComponent=componentRows.find(row=>row.id===ASTER_EXAMPLE_IDS.component&&!row.deletedAt);
   const activeAsterScopeLabel=[activeAsterCompany?.name,activeAsterPo?.number,activeAsterComponent?.partNumber,activeAsterLine?("Qty "+activeAsterLine.quantity):""].filter(Boolean).join(" · ");
-  const activeAsterCoreCountsMatch=Boolean(activeAsterCompany&&activeAsterPo&&activeAsterComponent&&activeAsterPo.lines?.length===ASTER_EXAMPLE_EXPECTED.poLineCount
-    &&appData.operations.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.operationCount
-    &&appData.transportLegs.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.transportLegCount);
+  const operationRows=Array.isArray(appData.operations)?appData.operations.filter(row=>Boolean(row&&typeof row.id==="string")):[];
+  const transportLegRows=Array.isArray(appData.transportLegs)?appData.transportLegs.filter(row=>Boolean(row&&typeof row.id==="string")):[];
+  const activeAsterCoreCountsMatch=Boolean(activeAsterCompany&&activeAsterPo&&activeAsterComponent&&Array.isArray(activeAsterPo.lines)&&activeAsterPo.lines.length===ASTER_EXAMPLE_EXPECTED.poLineCount
+    &&operationRows.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.operationCount
+    &&transportLegRows.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.transportLegCount);
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>(() => activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
