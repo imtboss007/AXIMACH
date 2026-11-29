@@ -205,7 +205,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(flow.includes('buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait)'));
   assert.ok(flow.includes('window.addEventListener("orientationchange",syncViewport)'),"Phone rotation must recompute compact graph geometry.");
   assert.ok(flow.includes("workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"),"Viewport changes and saved positions must invalidate the live layout memo.");
-  assert.ok(flow.includes("},[routeNodes,routeMaterials,routeLegs,routeOperations,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"));
+  assert.ok(flow.includes("},[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"));
   assert.ok(flow.includes('const ROUTE_FLOW_GRAPH_LAYOUT_PREFIX="aximach.route-flow.graph-layout.v1:"'),"Route Flow layout must use a dedicated storage namespace.");
   assert.ok(flow.includes("loadRouteFlowGraphLayout(window.localStorage.getItem(routeGraphLayoutStorageKey))"),"Saved node positions must be loaded for the selected company / PO / component.");
   assert.ok(flow.includes("saveRouteFlowGraphPosition(current,node.id,node.position)"),"Dragged node positions must be written to scoped local storage.");
@@ -505,7 +505,7 @@ test("manufacturing route connectors show animated directional pulses without ov
   const css=source("src/aximach-visual-fixes.css");
   assert.ok(edge.includes("flowMotion?:boolean"));
   assert.ok(edge.includes("<animateMotion dur="));
-  assert.ok(route.includes('flowMotion:["main","alternate","rework","transport","material"].includes(type)'));
+  assert.ok(route.includes('flowMotion:!portrait&&["main","alternate","rework","transport","material"].includes(type)'));
   assert.ok(universe.includes('flowMotion:["main","alternate","rework","transport","feeds operation","allocated to"].includes(link.kind)'));
   assert.ok(demo.includes('flowMotion:["main","alternate","rework","transport","material"].includes(row.type)'));
   assert.ok(css.includes(".ax-manufacturing-edge-pulse"));
