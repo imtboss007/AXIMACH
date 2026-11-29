@@ -355,6 +355,29 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const linkedBom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
     return !selectedPart||!linkedBom?.partId||linkedBom.partId===selectedPart.id;
   });
+  // Part assignment comes from saved BOM → operation links and explicit
+  // part-material anchors. Multiple linked parts become a shared-process lane.
+  const operationPartIds=new Map<string,Set<string>>();
+  const addOperationPart=(operationId:string|undefined,partId:string|undefined)=>{
+    if(!operationId||!partId)return;
+    const ids=operationPartIds.get(operationId)||new Set<string>();
+    ids.add(partId);operationPartIds.set(operationId,ids);
+  };
+  componentMaterialProcessLinks.forEach(link=>{
+    const partId=(data.bomLines||[]).find(row=>row.id===link.bomLineId)?.partId;
+    addOperationPart(link.operationId,partId);
+  });
+  processMapMaterialEntries.forEach(entry=>addOperationPart(entry.anchorOperationId,entry.partId));
+  const operationPartId=(operationId:string)=>{
+    const ids=[...(operationPartIds.get(operationId)||[])];
+    return ids.length===1?ids[0]:ids.length>1?"__shared__":"__component__";
+  };
+  const partLaneLabel=(partId:string)=>{
+    if(partId==="__shared__")return "SHARED PARTS";
+    if(partId==="__component__")return "COMPONENT-WIDE";
+    const part=componentParts.find(row=>row.id===partId);
+    return part?[part.partNumber,part.name].filter(Boolean).join(" · ").toUpperCase():"PART ROUTE";
+  };
   const materialProcessPartLabels = Object.fromEntries(componentMaterialProcessLinks.map(link=>{
     const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
     const part=bom?.partId?componentParts.find(row=>row.id===bom.partId):undefined;
@@ -667,7 +690,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
 
   const exportColumns = PROCESS_EXPORT_FIELDS.filter(field=>exportFields.includes(field.key));
   const simulationOperations = exportOperations.filter(operation => operation.relationType !== "subprocess");
-  const exportBranches = [...new Set(exportOperations.map(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
+  const graphOperations=exportOperations.map(operation=>({...operation,partId:operationPartId(operation.id)}));
+  const exportBranches=[...new Set(graphOperations.map(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
   const processAccent = (operation:OperationRecord) => {const definition=processDefinitions.find(item=>item.id===operation.processDefinitionId);return resolveProcessColor({category:definition?.category||operation.category,processType:definition?.processType||operation.name,displayColor:definition?.displayColor,processColor:operation.processColor});};
   const branchAccent = (operation:OperationRecord) => operation.relationType==="rework" ? REWORK_ROUTE_COLOR : operation.relationType==="alternate" ? ALTERNATE_ROUTE_COLOR : processAccent(operation);
   const processMapGraph = useMemo(()=>{
@@ -681,7 +705,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
     const nodeWidth=compactViewport?176:210;
     // Keep part-specific routes separate and readable on compact screens.
-     const routedOperationPositions=buildRouteFlowOperationPositions(exportOperations,compactViewport?"vertical":routeLayout,compactViewport);
+     const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical":routeLayout,compactViewport);
     const graphNodeCenter=(id:string)=>{
       const node=nodes.find(row=>row.id===id);
       if(!node)return {x:0,y:0};
@@ -691,8 +715,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     };
     const parallelEdgeCounts=new Map<string,number>();
     const branchRows=exportBranches.map((key,row)=>{
-      const operationsInBranch=exportOperations.filter(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")===key).slice().sort((a,b)=>a.sequence-b.sequence);
-      return {key,row,branch:operationsInBranch[0]?.branch||"Main route",operations:operationsInBranch};
+      const operationsInBranch=graphOperations.filter(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")===key).slice().sort((a,b)=>a.sequence-b.sequence);
+      return {key,row,partId:operationsInBranch[0]?.partId||"__component__",branch:operationsInBranch[0]?.branch||"Main route",operations:operationsInBranch};
     }).filter(row=>row.operations.length);
     const addEdge=(source:string,target:string,type:string,id:string,label:string,animated=false)=>{
       if(!source||!target||source===target)return;
@@ -706,14 +730,14 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const geometry=routeRelationshipEdgeGeometry(type,graphNodeCenter(source),graphNodeCenter(target),routeLayout,parallelIndex);
       edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions},label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(relationDashes[type]?{strokeDasharray:relationDashes[type]}:{})},markerEnd:{type:MarkerType.ArrowClosed,color},animated,selectable:false,focusable:false});
     };
-    branchRows.forEach(({row,branch,operations:ops})=>{
+    branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
         // A horizontal, lane-based flow works consistently on phones and desktops.
         const routedPoint=routedOperationPositions[operation.id]||{x:compactViewport?48+index*248:96+index*278,y:400+row*820};
         const x=routedPoint.x+(compactViewport?360:0);
         const y=routedPoint.y;
         operationPositions.set(operation.id,{x,y,branch,index});
-        nodes.push({id:"operation:"+operation.id,type:"processMapEntity",position:{x,y},data:{title:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name,detail:[operation.category,operation.subcategory,vendors.find(v=>v.id===operation.vendorId)?.company||"Vendor not assigned","Qty "+operation.quantity].filter(Boolean).join(" · "),kind:"PROCESS OPERATION",accent:branchAccent(operation),status:operation.status,actionLabel:"Select operation",onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        nodes.push({id:"operation:"+operation.id,type:"processMapEntity",position:{x,y},data:{title:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name,detail:[partLaneLabel(partId),operation.category,operation.subcategory,vendors.find(v=>v.id===operation.vendorId)?.company||"Vendor not assigned","Qty "+operation.quantity].filter(Boolean).join(" · "),kind:"PROCESS OPERATION · "+partLaneLabel(partId),accent:branchAccent(operation),status:operation.status,actionLabel:"Select operation",onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
       });
       const branchType=branch.toLowerCase().includes("rework")?"rework":branch==="Main route"?"main":"alternate";
       for(let index=0;index<ops.length-1;index++){
@@ -725,15 +749,15 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       }
     });
     // Saved parent links are explicit branch relationships, not guessed from card order.
-    branchRows.filter(row=>row.branch!=="Main route").forEach(({branch,operations:ops})=>{
+    branchRows.filter(row=>row.branch!=="Main route").forEach(({branch,partId,operations:ops})=>{
       const origin=resolveBranchOrigin(branch,ops);
       if(!origin?.branchRoot||!origin.parent)return;
       const branchRootPosition=operationPositions.get(origin.branchRoot.id);
       if(!branchRootPosition)return;
       let sourceId="operation:"+origin.parent.id;
       if(!operationPositions.has(origin.parent.id)){
-        sourceId="branch-origin:"+origin.parent.id+":"+branch;
-        nodes.push({id:sourceId,type:"processMapEntity",position:{x:branchRootPosition.x+nodeWidth+40,y:branchRootPosition.y-145},data:{title:"OP-"+String(origin.parent.sequence).padStart(3,"0")+" · "+origin.parent.name,detail:"Parent process · outside the current route scope",kind:"BRANCH ORIGIN REFERENCE",accent:"#647d93",status:origin.parent.status,actionLabel:"Select parent",onAction:()=>{setSelectedOperationId(origin.parent.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        sourceId="branch-origin:"+origin.parent.id+":"+partId+":"+branch;
+        nodes.push({id:sourceId,type:"processMapEntity",position:{x:branchRootPosition.x+nodeWidth+40,y:branchRootPosition.y-145},data:{title:"OP-"+String(origin.parent.sequence).padStart(3,"0")+" · "+origin.parent.name,detail:"Parent process · outside the current route scope · "+partLaneLabel(partId),kind:"BRANCH ORIGIN · "+partLaneLabel(partId),accent:"#647d93",status:origin.parent.status,actionLabel:"Select parent",onAction:()=>{setSelectedOperationId(origin.parent.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
       }
       const relation=origin.branchRoot.relationType==="rework"||/rework/i.test(branch)?"rework":"alternate";
       addEdge(sourceId,"operation:"+origin.branchRoot.id,relation,"branch-origin:"+origin.parent.id+":"+origin.branchRoot.id,relation==="rework"?"REWORK BRANCH":"ALTERNATE BRANCH",origin.parent.status==="Running"||origin.branchRoot.status==="Running");
@@ -750,7 +774,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const matchingBomIds=entry.partId?new Set((data.bomLines||[]).filter(bom=>bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&bom.partId===entry.partId).map(bom=>bom.id)):new Set<string>();
        const linkedPartOperation=componentMaterialProcessLinks.find(link=>matchingBomIds.has(link.bomLineId));
        const materialLineId=entry.poLineId||selectedLine?.id||"";
-       const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(materialLineId+"::"))?.operations[0];
+       const preferredMain=branchRows.find(row=>row.branch==="Main route"&&row.partId===(entry.partId||"__component__")&&row.key.startsWith(materialLineId+"::"))
+         ||(entry.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(materialLineId+"::")):undefined)
+         ||branchRows.find(row=>row.branch==="Main route"&&row.partId==="__component__"&&row.key.startsWith(materialLineId+"::"));
+       const firstMain=preferredMain?.operations[0];
        // Part materials enter the operation that consumes their part-scoped BOM row.
        const targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId||firstMain?.id||"";
        const anchor=targetOperationId?operationPositions.get(targetOperationId):undefined;
@@ -801,7 +828,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       else if(!materialId&&firstMain&&leg.placement==="start")addEdge(id,"operation:"+firstMain.id,"transport","transport-to-route:"+leg.id,"ROUTE START");
     });
     return {nodes,edges};
-  },[exportBranches,exportOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
+  },[exportBranches,exportOperations,graphOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
