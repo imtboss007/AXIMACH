@@ -493,13 +493,32 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   });
   transportLegPlacements.forEach(item=>{
    const node=transportLegPosition.get(item.leg.id);
-   const from=item.fromOperation?positions.get(item.fromOperation.id):undefined;
-   const fromMaterial=item.leg.materialEntryId?(transportPosition.get(item.leg.materialEntryId)||materialPosition.get(item.leg.materialEntryId)):undefined;
-   const to=item.toOperation?positions.get(item.toOperation.id):undefined;
    const relation=item.leg.relation;
-   if(from&&node)add("operation-transport-"+item.leg.id,item.fromOperation!.id,"__transport_leg__"+item.leg.id,item.fromOperation!.name,"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
-   else if(fromMaterial&&node)add("material-transport-leg-"+item.leg.id,"__material__"+item.leg.materialEntryId,"__transport_leg__"+item.leg.id,"Material · "+(materialPlacements.find(row=>row.route.id===item.leg.materialEntryId)?.route.materialLabel||"Allocation"),"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,fromMaterial,node,relation);
-   if(node&&to)add("transport-operation-"+item.leg.id,"__transport_leg__"+item.leg.id,item.toOperation!.id,"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,item.toOperation!.name,node,to,relation);
+   if(!node)return;
+   // One vehicle marker is shared by every saved pickup and delivery endpoint.
+   item.fromOperations.forEach(source=>{
+    const from=positions.get(source.id);
+    if(from)add("operation-transport-"+item.leg.id+"-"+source.id,source.id,"__transport_leg__"+item.leg.id,source.name,"Transport pickup · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
+   });
+   item.sourceMaterialPlacements.forEach(sourceMaterial=>{
+    const materialId=sourceMaterial.route.id;
+    const from=transportPosition.get(materialId)||materialPosition.get(materialId);
+    if(from)add("material-transport-leg-"+item.leg.id+"-"+materialId,"__material__"+materialId,"__transport_leg__"+item.leg.id,"Material · "+sourceMaterial.route.materialLabel,"Transport pickup · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
+   });
+   // Preserve the legacy start-of-route fallback when older records have no explicit source IDs.
+   if(!item.fromOperations.length&&!item.sourceMaterialPlacements.length){
+    const materialSource=item.leg.materialEntryId?materialPlacements.find(row=>row.route.id===item.leg.materialEntryId):
+      item.leg.placement==="start"&&!item.leg.anchorOperationId?materialPlacements.filter(row=>!item.leg.poLineId||row.route.poLineId===item.leg.poLineId).slice().sort((a,b)=>a.index-b.index)[0]:undefined;
+    if(materialSource){
+     const materialId=materialSource.route.id;
+     const from=transportPosition.get(materialId)||materialPosition.get(materialId);
+     if(from)add("material-transport-leg-"+item.leg.id+"-"+materialId,"__material__"+materialId,"__transport_leg__"+item.leg.id,"Material · "+materialSource.route.materialLabel,"Transport pickup · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
+    }
+   }
+   item.toOperations.forEach(target=>{
+    const to=positions.get(target.id);
+    if(to)add("transport-operation-"+item.leg.id+"-"+target.id,"__transport_leg__"+item.leg.id,target.id,"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,"Delivery · "+target.name,node,to,relation);
+   });
   });
   return result;
  },[projected,projectedMaterials,projectedTransports,projectedTransportLegs,materialPlacements,transportLegPlacements,edges,points,anchorPoints,size,angle]);
@@ -532,7 +551,7 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
      {visibleFields.includes("materialVendor")&&<small>Supplier · {route.supplier}</small>}
    </div>;})}
    {projectedTransports.map(item=>{const route=materialRoutes.find(row=>row.id===item.id);if(!route)return null;const vehicleTone=vehicleClassFor(route.vehicle);return <button type="button" key={"transport-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleTone} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectMaterialTransport?.(route.id,{x:rect.left,y:rect.top});}} aria-label={"Open inbound material transport popup · "+route.from+" to "+route.to} title={(route.vehicle||"Transport")+" · "+(route.transporter||"Transporter not assigned")}><VehicleTypeIcon vehicleType={route.vehicle} size={17}/></button>;})}
-    {projectedTransportLegs.map(item=>{const leg=transportLegs.find(row=>row.id===item.id);if(!leg)return null;return <button type="button" key={"transport-leg-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleClassFor(leg.vehicleType)} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectTransportLeg?.(leg.id,{x:rect.left,y:rect.top});}} aria-label={"Open transport popup · "+leg.fromLocation+" to "+leg.toLocation} title={[leg.vehicleType||"Transport",leg.vendorName||"Transporter not assigned",(leg.sourceOperationIds||[]).length+" process pickup(s)",(leg.sourceMaterialEntryIds||[]).length+" material pickup(s)",(leg.targetOperationIds||[]).length+" process drop(s)",...(leg.waypoints||[])].filter(Boolean).join(" · ")}><VehicleTypeIcon vehicleType={leg.vehicleType} size={17}/></button>;})}
+    {projectedTransportLegs.map(item=>{const leg=transportLegs.find(row=>row.id===item.id);if(!leg)return null;const pickupCount=(leg.sourceOperationIds?.length||Number(Boolean(leg.anchorOperationId)))+(leg.sourceMaterialEntryIds?.length||Number(Boolean(leg.materialEntryId)));const dropCount=leg.targetOperationIds?.length||Number(Boolean(leg.targetOperationId));return <button type="button" key={"transport-leg-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleClassFor(leg.vehicleType)} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectTransportLeg?.(leg.id,{x:rect.left,y:rect.top});}} aria-label={"Open transport popup · "+leg.fromLocation+" to "+leg.toLocation+" · "+pickupCount+" pickup(s) · "+dropCount+" drop(s)"} title={[leg.vehicleType||"Transport",leg.vendorName||"Transporter not assigned",pickupCount+" pickup(s)",dropCount+" drop(s)",...(leg.waypoints||[])].filter(Boolean).join(" · ")}><VehicleTypeIcon vehicleType={leg.vehicleType} size={17}/>{(pickupCount>1||dropCount>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{pickupCount+"→"+dropCount}</small>}</button>;})}
    {projected.map(({op,screen})=>screen&&<button key={op.id} type="button" className={"ax-full3d-label"+(selectedOperationId===op.id?" selected":"")} style={{"--ax-scene-left":screen.x+"px","--ax-scene-top":screen.y+"px","--ax-scene-scale":String(screen.scale??1),"--process-accent":resolveProcessColor({category:op.category,processType:op.name,processColor:op.processColor})} as CSSProperties} onPointerDown={e=>e.stopPropagation()} onClick={()=>{onSelectOperation(op.id);onExpandOperation?.(op.id);}} aria-controls="process-orbit-selected-details" aria-expanded={expandedOperationId===op.id} aria-label={"Open details for "+op.name+" · "+operationCode(op)} title={operationCode(op)+" · "+op.name+" · "+nodeDateTime(op.plannedStart)+" → "+nodeDateTime(op.plannedEnd)}>
      <small>{operationCode(op)}</small><strong>{op.name}</strong>
      {mode==="factory"&&<small className="ax-full3d-machine-label">{op.machine||("Workcell · "+(op.category||"General"))}</small>}

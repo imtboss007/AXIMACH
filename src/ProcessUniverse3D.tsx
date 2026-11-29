@@ -28,7 +28,9 @@ function MaterialRouteTransportMarker({route,onSelect}:{route:MaterialRouteNode;
 }
 
 function TransportLegNodeMarker({leg,onSelect}:{leg:TransportLegRouteNode;onSelect?:Props["onSelectTransportLeg"]}){
- return <button type="button" className={"ax-transport-icon-trigger process-universe-transport-marker vehicle-"+materialVehicleClassFor(leg.vehicleType)} aria-label={"Open "+(leg.vehicleType||"vehicle")+" transport record"} title={[leg.vehicleType||"Vehicle",leg.fromLocation,...(leg.waypoints||[]),leg.toLocation,(leg.sourceOperationIds||[]).length+" pickup(s)",(leg.targetOperationIds||[]).length+" drop(s)"].filter(Boolean).join(" → ")} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();onSelect?.(leg.id,{x:rect.left,y:rect.top});}}><VehicleTypeIcon vehicleType={leg.vehicleType} size={19}/></button>;
+ const pickupCount=(leg.sourceOperationIds?.length||Number(Boolean(leg.anchorOperationId)))+(leg.sourceMaterialEntryIds?.length||Number(Boolean(leg.materialEntryId)));
+ const dropCount=leg.targetOperationIds?.length||Number(Boolean(leg.targetOperationId));
+ return <button type="button" className={"ax-transport-icon-trigger process-universe-transport-marker vehicle-"+materialVehicleClassFor(leg.vehicleType)} aria-label={"Open "+(leg.vehicleType||"vehicle")+" transport record · "+pickupCount+" pickup(s) · "+dropCount+" drop(s)"} title={[leg.vehicleType||"Vehicle",leg.fromLocation,...(leg.waypoints||[]),leg.toLocation,pickupCount+" pickup(s)",dropCount+" drop(s)"].filter(Boolean).join(" → ")} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();onSelect?.(leg.id,{x:rect.left,y:rect.top});}}><VehicleTypeIcon vehicleType={leg.vehicleType} size={19}/>{(pickupCount>1||dropCount>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{pickupCount+"→"+dropCount}</small>}</button>;
 }
 
 
@@ -223,7 +225,11 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
   const branchesFor = (parentId: string) => lookupOperations.filter(operation => (operation.relationType === "alternate" || operation.relationType === "rework") && operation.parentId === parentId);
   const materialLinksAt = (operationId:string,placement:"before"|"after") => materialLinks.filter(link=>link.operationId===operationId&&link.placement===placement);
   const renderMaterialLink = (link:MaterialProcessLinkRecord) => { const material=materials.find(row=>row.id===link.materialId); return material?<MaterialFlowMarker key={link.id} link={link} material={material} componentQuantity={componentQuantity} partLabel={materialPartLabels?.[link.id]} selected={selectedMaterialLinkId===link.id} onSelect={()=>onSelectMaterialLink?.(link.id)}/>:null; };
-  const transportFor = (operationId:string,placement:"before"|"after") => (transportLegs||[]).filter(leg=>!leg.materialEntryId&&(leg.sourceOperationIds?.[0]||leg.anchorOperationId)===operationId&&leg.placement===placement);
+  const transportDisplayAnchor = (leg:TransportLegRouteNode) => {
+    const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+    return sourceIds.find(id=>displayOperations.some(operation=>operation.id===id))||leg.anchorOperationId||"";
+  };
+  const transportFor = (operationId:string,placement:"before"|"after") => (transportLegs||[]).filter(leg=>!leg.materialEntryId&&transportDisplayAnchor(leg)===operationId&&(leg.placement|| (leg.anchorOperationId?"after":"start"))===placement);
   const renderTransportLeg = (leg:TransportLegRouteNode) => <TransportLegNodeMarker key={leg.id} leg={leg} onSelect={onSelectTransportLeg}/>;
 
   const expandedOrbitOperation = lookupOperations.find(operation => operation.id === expandedOperationId) || displayOperations.find(operation => operation.id === expandedOperationId);

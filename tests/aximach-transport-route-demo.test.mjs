@@ -160,7 +160,7 @@ test("every transport category keeps a unique stable colour in Process Map, Rout
 
 test("Manufacturing Universe does not render a material-entry transport leg twice", () => {
   const universe = readFileSync(new URL("../src/ProcessUniverse3D.tsx", import.meta.url), "utf8");
-  assert.ok(universe.includes("!leg.materialEntryId&&(leg.sourceOperationIds?.[0]||leg.anchorOperationId)===operationId"));
+  assert.ok(universe.includes("transportDisplayAnchor(leg)===operationId"), "A multi-source transport marker must be anchored once to the first visible source, not duplicated at every pickup.");
   assert.ok(universe.includes("onSelectMaterialTransport"));
   assert.ok(universe.includes("onSelectTransportLeg"));
 });
@@ -180,7 +180,8 @@ test("explicit transport destinations are shown in 2D route views and honoured a
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   assert.ok(routeFlow.includes("node.leg.targetOperationId"));
   assert.ok(routeFlow.includes("route-flow-transport-target"));
-  assert.ok(processMap.includes('leg.targetOperationId&&<small className="process-route-flow-transport-target"'));
+  assert.ok(processMap.includes('stripTargetNames.length>0&&<small className="process-route-flow-transport-target"'), "The route strip must display all explicit destinations, not only the legacy single target.");
+  assert.ok(processMap.includes("stripTargetOperationIds.includes(toOperation.id)"), "The route strip must not draw an arrow to an unrelated next displayed process.");
   assert.ok(scene.includes("const branchRows=lineRows.filter"));
   assert.ok(scene.includes("const savedTargetIds=[...new Set(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]))]"));
   assert.ok(scene.includes("const targetOperations=savedTargetIds.length"));
@@ -299,4 +300,23 @@ test("all 21 transport types are visible in the searchable icon picker in every 
   assert.ok(routeFlow.includes('<VehicleTypePicker id="route-flow-vehicle-type"'), "Route Flow transport-leg creation must use the icon picker");
   assert.ok(processMap.includes('<VehicleTypePicker id="process-transport-vehicle-type"'), "Process Map route creation must use the icon picker");
   for (const category of categories) assert.ok(visuals.includes('"' + category + '"'), "Missing catalogue item: " + category);
+});
+
+
+test("one shared vehicle marker exposes every pickup/drop endpoint across Route Flow, Process Map, Universe and 3D overlay",()=>{
+  const leg=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-multi");
+  assert.deepEqual(leg.sourceOperationIds,["op-029","op-031"]);
+  assert.deepEqual(leg.targetOperationIds,["op-030","op-032"]);
+  const routeFlow=readFileSync(new URL("../src/RouteFlowWorkspace.tsx",import.meta.url),"utf8");
+  const processMap=readFileSync(new URL("../src/LinkedProcessWorkspace.tsx",import.meta.url),"utf8");
+  const universe=readFileSync(new URL("../src/ProcessUniverse3D.tsx",import.meta.url),"utf8");
+  const scene=readFileSync(new URL("../src/ProcessScene3D.tsx",import.meta.url),"utf8");
+  assert.ok(routeFlow.includes("pickupCount:node.kind===\"transport\"")&&routeFlow.includes("dropCount:node.kind===\"transport\""));
+  assert.ok(processMap.includes("pickupCount:legSourceOperationIds.length+sourceMaterialIds.length,dropCount:legTargetOperationIds.length"));
+  assert.ok(routeFlow.includes("ax-transport-endpoint-count")&&processMap.includes("ax-transport-endpoint-count"));
+  assert.ok(universe.includes("transportDisplayAnchor(leg)===operationId")&&universe.includes("ax-transport-endpoint-count"));
+  assert.ok(scene.includes("item.fromOperations.forEach(source=>")&&scene.includes("item.toOperations.forEach(target=>"));
+  assert.ok(scene.includes("item.sourceMaterialPlacements.forEach(sourceMaterial=>"));
+  assert.ok(scene.includes("ax-transport-endpoint-count"), "The 3D vehicle icon must expose multi-endpoint count without becoming a card.");
+  for(const endpoint of [...leg.sourceOperationIds,...leg.targetOperationIds])assert.ok(fixture.operations.some(operation=>operation.id===endpoint),"Every transport endpoint must resolve: "+endpoint);
 });

@@ -60,7 +60,7 @@ type FlowNode =
  | {kind:"transport";id:string;leg:ComponentTransportLegRecord}
  | {kind:"operation";id:string;operation:OperationRecord}
  | {kind:"missing-material";id:string};
-type RouteFlowNodeData = {title:string;detail:string;kind:string;accent:string;vehicleType?:string;tripCount?:number;actionLabel?:string;onAction?:(element:HTMLElement)=>void};
+type RouteFlowNodeData = {title:string;detail:string;kind:string;accent:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:(element:HTMLElement)=>void};
 type RouteFlowGraphNode = Node<RouteFlowNodeData,"routeStage">;
 function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
   const transport = data.kind.includes("TRANSPORT");
@@ -87,6 +87,7 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
         onClick={event=>{event.stopPropagation();data.onAction?.(event.currentTarget);}}>
         <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
         {(data.tripCount||0)>1&&<small className="route-flow-transport-trip-count">×{data.tripCount}</small>}
+        {((data.pickupCount||0)>1||(data.dropCount||0)>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{(data.pickupCount||0)+"→"+(data.dropCount||0)}</small>}
       </button>
     </div>;
   }
@@ -531,7 +532,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         kind="ROUTE REQUIREMENT";actionLabel="Open Process Map";onAction=()=>openProcessMap();
       }
       const iconTransport=node.kind==="transport"||node.kind==="material-transport";
-      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,tripCount:node.kind==="transport"?node.leg.tripCount:1,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192}};
+      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,tripCount:node.kind==="transport"?node.leg.tripCount:1,pickupCount:node.kind==="transport"?((node.leg.sourceOperationIds?.length||Number(Boolean(node.leg.anchorOperationId)))+(node.leg.sourceMaterialEntryIds?.length||Number(Boolean(node.leg.materialEntryId)))):0,dropCount:node.kind==="transport"?(node.leg.targetOperationIds?.length||Number(Boolean(node.leg.targetOperationId))):0,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192}};
     });
     const nodeIds=new Set(nodes.map(node=>node.id));
     const nodeById=new Map(nodes.map(node=>[node.id,node]));

@@ -34,7 +34,7 @@ function RouteConnectorLegend({compact=false}:{compact?:boolean}) {
   return compact ? <RouteLayoutConnectorLegend compact/> : <MaterialRouteConnectorLegend/>;
 }
 
-type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;tripCount?:number;actionLabel?:string;onAction?:()=>void};
+type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:()=>void};
 type ProcessMapGraphNode = Node<ProcessMapGraphNodeData,"processMapEntity">;
 function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
   const isTransport=data.kind.includes("TRANSPORT");
@@ -60,6 +60,7 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
         onClick={event=>{event.stopPropagation();data.onAction?.();}}>
         <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
         {(data.tripCount||0)>1&&<small className="process-map-transport-trip-count">×{data.tripCount}</small>}
+        {((data.pickupCount||0)>1||(data.dropCount||0)>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{(data.pickupCount||0)+"→"+(data.dropCount||0)}</small>}
       </button>
     </div>;
   }
@@ -911,7 +912,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const vehicle=leg.vehicleType||"truck";
       const routeStops=(leg.waypoints||[]).filter(Boolean);
       const destinationLabel=routeStops.length?[...routeStops,leg.toLocation||"Destination"].join(" → "):(leg.toLocation||"Destination");
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",sourcePoints.length+" process pickup(s)",sourceMaterialIds.length+" material pickup(s)",legTargetOperationIds.length+" process drop(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",sourcePoints.length+" process pickup(s)",sourceMaterialIds.length+" material pickup(s)",legTargetOperationIds.length+" process drop(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,pickupCount:legSourceOperationIds.length+sourceMaterialIds.length,dropCount:legTargetOperationIds.length,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
       sourceMaterialNodeIds.forEach(sourceNodeId=>addEdge(sourceNodeId,id,"transport","transport-from-material:"+leg.id+":"+sourceNodeId,"MATERIAL PICKUP"));
       legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"));
       linkedBomTargets.forEach(link=>addEdge(id,"bom-link:"+link.id,"transport","transport-to-bom-link:"+leg.id+":"+link.id,"CARRIER TO BOM"));
@@ -1977,7 +1978,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 const materialLinksAt=(operationId:string,placement:"before"|"after")=>routeMaterialProcessLinks.filter(link=>link.operationId===operationId&&link.placement===placement);
                 const routeBeforeTransportLegs=routeTransportLegs.filter(leg=>!leg.materialEntryId&&leg.placement==="before");
                 const routeAfterTransportLegs=routeTransportLegs.filter(leg=>!leg.materialEntryId&&(leg.placement||"after")==="after");
-                const transportLegsAt=(operationId:string,placement:"before"|"after")=>(placement==="before"?routeBeforeTransportLegs:routeAfterTransportLegs).filter(leg=>leg.anchorOperationId===operationId).sort((a,b)=>a.sequence-b.sequence);
+                const transportLegDisplayAnchor=(leg:ComponentTransportLegRecord)=>{
+                  const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+                  return sourceIds.find(id=>routeOperations.some(operation=>operation.id===id))||leg.anchorOperationId||"";
+                };
+                const transportLegsAt=(operationId:string,placement:"before"|"after")=>(placement==="before"?routeBeforeTransportLegs:routeAfterTransportLegs).filter(leg=>transportLegDisplayAnchor(leg)===operationId).sort((a,b)=>a.sequence-b.sequence);
                 const routeNodes:Array<any>=[];
                 const appendMaterial=(entry:MaterialCostEntryRecord)=>{
                   routeNodes.push({kind:"material",id:"material-"+entry.id,entry});
@@ -2056,10 +2061,16 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                     const anchor=lane.find(op=>op.id===leg.anchorOperationId);
                     const legRelation=anchor?.relationType==="rework"?"rework":anchor?.relationType==="alternate"?"alternate":"main";
                     const transportTone=transportVehicleTone(leg.vehicleType);
+                    const stripSourceOperationIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+                    const stripSourceMaterialIds=leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]);
+                    const stripTargetOperationIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);
+                    const stripPickupCount=stripSourceOperationIds.length+stripSourceMaterialIds.length;
+                    const stripTargetNames=stripTargetOperationIds.map(id=>routeOperations.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation)).map(operation=>"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name);
                     return <div className="process-route-flow-step process-route-flow-transport" key={item.id}>
                       <button type="button" className={"ax-transport-icon-trigger vehicle-"+transportTone} aria-label="Open transport popup" title={(leg.vehicleType||"Vehicle")+" · "+(leg.fromLocation||"From")+" → "+(leg.toLocation||"To")+(leg.targetOperationId?" · Target "+(routeOperations.find(op=>op.id===leg.targetOperationId)?.name||leg.targetOperationId):"")} onClick={event=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}><VehicleTypeIcon vehicleType={leg.vehicleType} size={20}/></button>
-                      {leg.targetOperationId&&<small className="process-route-flow-transport-target">{(()=>{const target=routeOperations.find(op=>op.id===leg.targetOperationId);return target?"TO OP-"+String(target.sequence).padStart(3,"0")+" · "+target.name:"Target operation not found in this PO line";})()}</small>}
-                      {next&&<span className={"process-route-flow-arrow is-transport "+(legRelation==="rework"?"is-rework":legRelation==="alternate"?"is-alternate":"")} style={{color:legRelation==="rework"?REWORK_ROUTE_COLOR:legRelation==="alternate"?ALTERNATE_ROUTE_COLOR:"#1cc8e5"}}><ArrowRight size={20}/></span>}
+                      {(stripPickupCount>1||stripTargetOperationIds.length>1)&&<small className="process-route-flow-transport-target">{stripPickupCount} PICKUP · {stripTargetOperationIds.length} DROP</small>}
+                      {stripTargetNames.length>0&&<small className="process-route-flow-transport-target">TO {stripTargetNames.join(" · ")}</small>}
+                      {next&&toOperation&&stripTargetOperationIds.includes(toOperation.id)&&<span className={"process-route-flow-arrow is-transport "+(legRelation==="rework"?"is-rework":legRelation==="alternate"?"is-alternate":"")} style={{color:legRelation==="rework"?REWORK_ROUTE_COLOR:legRelation==="alternate"?ALTERNATE_ROUTE_COLOR:"#1cc8e5"}}><ArrowRight size={20}/></span>}
                     </div>;
                   }
                   const operation=item.operation as OperationRecord;
