@@ -1398,7 +1398,12 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [],
+      "targetOperationIds": [
+        "op-001"
+      ]
     },
     {
       "id": "demo-leg-shaft",
@@ -1421,7 +1426,14 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-006"
+      ],
+      "targetOperationIds": [
+        "op-020"
+      ]
     },
     {
       "id": "demo-leg-bracket",
@@ -1444,7 +1456,14 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-010"
+      ],
+      "targetOperationIds": [
+        "op-020"
+      ]
     },
     {
       "id": "demo-leg-base",
@@ -1467,7 +1486,14 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-013"
+      ],
+      "targetOperationIds": [
+        "op-020"
+      ]
     },
     {
       "id": "demo-leg-manifold",
@@ -1490,7 +1516,14 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-019"
+      ],
+      "targetOperationIds": [
+        "op-020"
+      ]
     },
     {
       "id": "demo-leg-sample",
@@ -1513,7 +1546,14 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-020"
+      ],
+      "targetOperationIds": [
+        "op-021"
+      ]
     },
     {
       "id": "demo-leg-alt",
@@ -1536,7 +1576,14 @@
       "costRole": "alternate",
       "costIncluded": false,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-025"
+      ],
+      "targetOperationIds": [
+        "op-008"
+      ]
     },
     {
       "id": "demo-leg-rework",
@@ -1559,7 +1606,14 @@
       "costRole": "rework",
       "costIncluded": false,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-026"
+      ],
+      "targetOperationIds": [
+        "op-021"
+      ]
     },
     {
       "id": "demo-leg-courier",
@@ -1582,7 +1636,14 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-021"
+      ],
+      "targetOperationIds": [
+        "op-022"
+      ]
     },
     {
       "id": "demo-leg-outbound",
@@ -1604,7 +1665,12 @@
       "costRole": "base",
       "costIncluded": true,
       "createdAt": "2026-11-25T09:00:00.000Z",
-      "updatedAt": "2026-11-25T09:00:00.000Z"
+      "updatedAt": "2026-11-25T09:00:00.000Z",
+      "waypoints": [],
+      "sourceOperationIds": [
+        "op-024"
+      ],
+      "targetOperationIds": []
     },
     {
       "id": "demo-leg-weldment-raw",
