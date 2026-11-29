@@ -731,8 +731,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
        const routeStart=!targetOperationId&&firstMain?operationPositions.get(firstMain.id):undefined;
        const base=anchor||routeStart;
       const hasInbound=Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0);
-      const materialX=base?Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42)):24;
-      const materialY=base?base.y+(compactViewport?index*124:-285+index*112):110+index*112;
+      const materialX=base?(compactViewport?base.x+nodeWidth+30:Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42))):24;
+      const materialY=base?base.y+(compactViewport?-260+index*160:-285+index*112):110+index*112;
       const supplier=vendors.find(v=>v.id===entry.vendorId)?.company||"Supplier not assigned";
        const partRecord=entry.partId?componentParts.find(part=>part.id===entry.partId):undefined;
        nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
@@ -740,7 +740,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       if(hasInbound){
         const transportId="material-transport:"+entry.id;
         const vehicle=entry.transportVehicleType||"truck";
-        nodes.push({id:transportId,type:"processMapEntity",position:{x:materialX+nodeWidth+30,y:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
         addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
         if(target)addEdge(transportId,target,"main","material-to-operation:"+entry.id,"MATERIAL READY");
       }else if(target)addEdge(id,target,"main","material-allocation:"+entry.id,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT");
@@ -751,8 +751,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       if(!material||!operation)return;
       const id="bom-link:"+link.id;
       const label=materialProcessPartLabels[link.id]||"BOM part";
-      const x=link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25;
-      const y=operation.y+145;
+      const x=compactViewport?operation.x+nodeWidth+30:(link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25);
+      const y=compactViewport?operation.y+(link.placement==="before"?-125:125):operation.y+145;
       nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175}});
       const source=link.placement==="before"?id:"operation:"+link.operationId;
       const target=link.placement==="before"?"operation:"+link.operationId:id;
@@ -765,7 +765,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const materialId=leg.materialEntryId?materialNodeIds.get(leg.materialEntryId):undefined;
       const legLineId=leg.poLineId||selectedLine?.id||"";
        const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(legLineId+"::"))?.operations[0];
-      const x=from&&to?(compactViewport?from.x+nodeWidth+24:Math.max(18,(from.x+to.x)/2-nodeWidth/2)):from?(compactViewport?from.x+nodeWidth+24:from.x+52):to?(compactViewport?Math.max(18,to.x-nodeWidth-24):Math.max(18,to.x-nodeWidth-25)):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24;
+      const x=compactViewport?(from||to?(from||to)!.x+nodeWidth+30:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+30:24):(from&&to?Math.max(18,(from.x+to.x)/2-nodeWidth/2):from?from.x+52:to?Math.max(18,to.x-nodeWidth-25):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
        const y=from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
       const vehicle=leg.vehicleType||"truck";
       nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
