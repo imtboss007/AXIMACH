@@ -78,6 +78,8 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
       <Handle id="source-right" type="source" position={Position.Right}/>
       <Handle id="source-top" type="source" position={Position.Top}/>
       <Handle id="source-bottom" type="source" position={Position.Bottom}/>
+      <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
+      <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
       <button type="button" className="nodrag" title={description||vehicleType}
         aria-label={"Open "+vehicleType+" transport details: "+description}
         onPointerDown={event=>event.stopPropagation()}
@@ -461,7 +463,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(node.kind==="operation"){
         title="OP-"+String(node.operation.sequence).padStart(3,"0")+" · "+node.operation.name;
         detail=node.operation.status+" · Qty "+node.operation.quantity+" · "+(vendors.find(v=>v.id===node.operation.vendorId)?.company||"Vendor not assigned");
-        kind=(node.operation.branch||"Main route").toUpperCase();
+        const partId=operationPartId(node.operation.id);
+        const partLabel=partId==="__shared__"?"SHARED PARTS":partId==="__component__"?"COMPONENT-WIDE":componentParts.find(part=>part.id===partId)?.partNumber||"PART";
+        detail=partLabel+" · "+detail;
+        kind=partLabel+" · "+(node.operation.branch||"Main route").toUpperCase();
         actionLabel="Edit operation";onAction=()=>setEditingOperation(node.operation);
       }else if(node.kind==="material"){
         title=node.entry.materialName+" · "+node.entry.materialGrade;
