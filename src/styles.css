@@ -1006,3 +1006,10 @@ img,svg,canvas,video{max-width:100%}
 .ax-ecosystem-connect-tools small{font-size:11px;color:var(--ax-muted,#718096)}
 .ax-ecosystem-flow-node .react-flow__handle.connectable{opacity:1}
 .ax-ecosystem-flow-node .react-flow__handle.connectable:hover{transform:scale(1.25)}
+
+
+/* The fixed-height workspace must not restore the previous module's scroll anchor. */
+main.page-content,.page-content{
+  overflow-anchor:none!important;
+  scroll-behavior:auto!important;
+}

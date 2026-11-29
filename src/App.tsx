@@ -227,9 +227,27 @@ function App() {
   // Run after each workspace commit: React reuses the fixed-height main scroll
   // container, and browser scroll anchoring can restore the previous module offset.
   useLayoutEffect(() => {
-    const pageContent = document.querySelector<HTMLElement>("main.page-content");
-    if (pageContent) pageContent.scrollTop = 0;
-    window.scrollTo(0, 0);
+    let secondFrame = 0;
+    const resetWorkspaceScroll = () => {
+      const pageContent = document.querySelector<HTMLElement>("main.page-content");
+      if (pageContent) {
+        pageContent.scrollTop = 0;
+        pageContent.scrollLeft = 0;
+      }
+      window.scrollTo(0, 0);
+    };
+    // Reset immediately, then again after the next two layout frames. Lazy
+    // workspaces can mount after the active-module commit and otherwise trigger
+    // browser scroll anchoring back to the previous page offset.
+    resetWorkspaceScroll();
+    const firstFrame = window.requestAnimationFrame(() => {
+      resetWorkspaceScroll();
+      secondFrame = window.requestAnimationFrame(resetWorkspaceScroll);
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      if (secondFrame) window.cancelAnimationFrame(secondFrame);
+    };
   }, [activeModuleId]);
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>(() => activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
