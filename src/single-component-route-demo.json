@@ -1936,7 +1936,7 @@
           "location": "Apex CNC Job Works",
           "vendorId": "demo-vendor-cnc-a",
           "operationId": "op-030",
-          "status": "Planned",
+          "status": "Handed over",
           "items": [
             {
               "id": "demo-stop-return-01a",
@@ -1944,7 +1944,9 @@
               "referenceLabel": "Machined weldment rib pair",
               "quantity": 250,
               "unit": "sets",
-              "status": "Planned"
+              "status": "Planned",
+              "handedOverQuantity": 80,
+              "notes": "80 of 250 sets loaded; 170 remain at Apex CNC for a later dispatch."
             }
           ]
         },
@@ -1963,7 +1965,9 @@
               "referenceLabel": "Machined web plates and gussets",
               "quantity": 250,
               "unit": "sets",
-              "status": "Planned"
+              "status": "Planned",
+              "handedOverQuantity": 250,
+              "notes": "Complete 250-set web/gusset payload loaded."
             }
           ]
         },
@@ -1974,7 +1978,7 @@
           "location": "ASTER Precision Works",
           "vendorId": "demo-vendor-internal",
           "operationId": "op-033",
-          "status": "Planned",
+          "status": "Partially received",
           "items": [
             {
               "id": "demo-stop-return-03a",
@@ -1982,7 +1986,11 @@
               "referenceLabel": "Received weldment rib pair",
               "quantity": 250,
               "unit": "sets",
-              "status": "Planned"
+              "status": "Planned",
+              "handedOverQuantity": 80,
+              "receivedQuantity": 80,
+              "rejectedQuantity": 0,
+              "notes": "80 sets received; 170 sets remain at vendor."
             },
             {
               "id": "demo-stop-return-03b",
@@ -1990,7 +1998,11 @@
               "referenceLabel": "Received web plates and gussets",
               "quantity": 250,
               "unit": "sets",
-              "status": "Planned"
+              "status": "Planned",
+              "handedOverQuantity": 250,
+              "receivedQuantity": 250,
+              "rejectedQuantity": 0,
+              "notes": "All 250 sets received."
             }
           ]
         }

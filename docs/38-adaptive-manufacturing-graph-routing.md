@@ -75,3 +75,8 @@ Transport legs support optional structured `stops` records while retaining legac
 The ASTER fixture demonstrates three complex movements: mill pickup of two E350 allocations followed by separate laser-vendor drops; one vehicle collecting rib and web/gusset sets from two cutting vendors and delivering them to two machining vendors; and a return vehicle collecting both machined sub-parts and returning them to the weldment fixture bay. The fixture contains 10 ordered stops and 12 separately identified payload items. These are synthetic planned quantities, not actual dispatch or receipt records. Per-stop actual quantities and status remain Planned / unrecorded until real execution evidence is entered.
 
 Stop and payload item IDs are included as optional columns 16 and 17 so editing an existing manifest preserves stable identity. Legacy 15-column paste remains supported; newly created stops/items receive IDs on first save.
+
+
+### Partial-batch return example
+
+The ASTER weldment return carrier now records a planned 250-set rib payload with 80 sets handed over and received; the remaining 170 sets are explicitly left at the machining vendor for a later dispatch. The web/gusset payload on that same vehicle is independently handed over and received as 250 sets. This is synthetic workflow data used to test per-part quantity reconciliation, not a real shipment.

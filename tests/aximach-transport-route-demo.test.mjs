@@ -437,3 +437,18 @@ test("transport manifest rejects conflicting stop-level metadata for the same se
   const parsed=parseTransportStopManifestText(manifest,prefix=>prefix+"-conflict");
   assert.match(parsed.error,/stop sequence 1 conflicts with an earlier row/);
 });
+
+
+test("weldment return preserves a partial rib batch while the web/gusset sub-part completes independently",()=>{
+  const leg=fixture.transportLegs.find(row=>row.id==="demo-leg-weldment-return");
+  const pickupRibs=leg.stops[0].items.find(item=>item.componentPartId==="demo-bom-weldment-ribs");
+  const pickupWebs=leg.stops[1].items.find(item=>item.componentPartId==="demo-bom-weldment-webs");
+  const dropRibs=leg.stops[2].items.find(item=>item.componentPartId==="demo-bom-weldment-ribs");
+  const dropWebs=leg.stops[2].items.find(item=>item.componentPartId==="demo-bom-weldment-webs");
+  assert.equal(pickupRibs.quantity,250);assert.equal(pickupRibs.handedOverQuantity,80);
+  assert.equal(dropRibs.quantity,250);assert.equal(dropRibs.handedOverQuantity,80);assert.equal(dropRibs.receivedQuantity,80);
+  assert.equal(250-dropRibs.receivedQuantity,170,"170 rib sets remain with the vendor and must not be shown as factory-received.");
+  assert.equal(pickupWebs.handedOverQuantity,250);assert.equal(dropWebs.receivedQuantity,250);
+  assert.equal(leg.stops[2].status,"Partially received");
+  assert.ok(dropRibs.notes.includes("170 sets remain at vendor"));
+});
