@@ -723,7 +723,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
       const matchingBomIds=entry.partId?new Set((data.bomLines||[]).filter(bom=>bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&bom.partId===entry.partId).map(bom=>bom.id)):new Set<string>();
        const linkedPartOperation=componentMaterialProcessLinks.find(link=>matchingBomIds.has(link.bomLineId));
-       const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
+       const materialLineId=entry.poLineId||selectedLine?.id||"";
+       const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(materialLineId+"::"))?.operations[0];
        // Part materials enter the operation that consumes their part-scoped BOM row.
        const targetOperationId=entry.anchorOperationId||linkedPartOperation?.operationId||firstMain?.id||"";
        const anchor=targetOperationId?operationPositions.get(targetOperationId):undefined;
@@ -762,7 +763,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const from=leg.anchorOperationId?operationPositions.get(leg.anchorOperationId):undefined;
       const to=leg.targetOperationId?operationPositions.get(leg.targetOperationId):undefined;
       const materialId=leg.materialEntryId?materialNodeIds.get(leg.materialEntryId):undefined;
-      const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
+      const legLineId=leg.poLineId||selectedLine?.id||"";
+       const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(legLineId+"::"))?.operations[0];
       const x=from&&to?(compactViewport?from.x+nodeWidth+24:Math.max(18,(from.x+to.x)/2-nodeWidth/2)):from?(compactViewport?from.x+nodeWidth+24:from.x+52):to?(compactViewport?Math.max(18,to.x-nodeWidth-24):Math.max(18,to.x-nodeWidth-25)):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24;
        const y=from&&to?(compactViewport?(from.y+to.y)/2:Math.max(from.y,to.y)+290):from?(compactViewport?from.y+145:from.y+290):to?(compactViewport?to.y:to.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
       const vehicle=leg.vehicleType||"truck";
