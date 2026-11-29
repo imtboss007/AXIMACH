@@ -839,7 +839,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         ).map(entry=>entry.id));
         // If this material is explicitly collected by a saved carrier, feed the
         // BOM link from that carrier. Do not draw a second procurement → BOM path.
-        const carrierLeg=componentTransportLegs.find(leg=>
+        const carrierLegs=componentTransportLegs.filter(leg=>
           [...(leg.sourceMaterialEntryIds||[]),...(leg.materialEntryId?[leg.materialEntryId]:[])].some(materialEntryId=>linkedEntryIds.has(materialEntryId))
           &&(leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:componentMaterialProcessLinks.filter(candidate=>{
             const candidateBom=(data.bomLines||[]).find(row=>row.id===candidate.bomLineId);
@@ -852,8 +852,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         );
         const inboundNode=materialEntry?materialTransportNodeIds.get(materialEntry.id):undefined;
         const procurementNode=materialEntry?materialNodeIds.get(materialEntry.id):undefined;
-        const feedNode=carrierLeg?"transport:"+carrierLeg.id:inboundNode||procurementNode;
-        if(feedNode)addEdge(feedNode,id,carrierLeg||inboundNode?"transport":"main","material-to-bom-link:"+link.id,carrierLeg?"CARRIER TO BOM":inboundNode?"INBOUND TO BOM":"BOM MATERIAL");
+        const feedNode=inboundNode||procurementNode;
+        if(carrierLegs.length)carrierLegs.forEach(leg=>addEdge("transport:"+leg.id,id,"transport","material-to-bom-link:"+link.id+":"+leg.id,"CARRIER TO BOM"));
+        else if(feedNode)addEdge(feedNode,id,inboundNode?"transport":"main","material-to-bom-link:"+link.id,inboundNode?"INBOUND TO BOM":"BOM MATERIAL");
       }
       addEdge(source,target,"main","bom-link-edge:"+link.id,link.placement==="before"?"INPUT TO PROCESS":"OUTPUT FROM PROCESS");
     });
