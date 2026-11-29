@@ -301,14 +301,20 @@ const inspectionMeasurementRows: InspectionMeasurementRecord[] = operations.filt
 }));
 
 const quotationOperation=operations.find(row=>row.ratePerPart>0)||operations[0];
-const quotationRows:QuotationRecord[]=[{
-  id:id("QUOTATION","PROCESS-001"),poId,poLineId,componentId,operationId:quotationOperation.id,vendorId,
-  quoteReference:"ASTER-EXAMPLE-QUOTE-001",quotedAt:createdAt,validUntil:addDays(date,15),
-  quantity:quotationOperation.quantity,ratePerPart:quotationOperation.ratePerPart,
-  transportCost:0,leadDays:7,status:"Received",
-  notes:"SYNTHETIC QUOTATION FOR WORKFLOW TESTING — not a supplier offer or payable commitment.",
-  createdAt,updatedAt:createdAt
-}];
+const quotationRows:QuotationRecord[]=[
+  {id:id("QUOTATION","PROCESS-001"),poId,poLineId,componentId,operationId:quotationOperation.id,vendorId:quotationOperation.vendorId,
+   quoteReference:"ASTER-EXAMPLE-QUOTE-001",quotedAt:createdAt,validUntil:addDays(date,15),
+   quantity:quotationOperation.quantity,ratePerPart:quotationOperation.ratePerPart,transportCost:0,leadDays:7,status:"Received",
+   notes:"SYNTHETIC QUOTATION FOR WORKFLOW TESTING — not a supplier offer or payable commitment.",createdAt,updatedAt:createdAt},
+  {id:id("QUOTATION","LASER-A-001"),poId,poLineId,componentId,operationId:operationId("op-007"),vendorId:vendorIdForSource("demo-vendor-laser-a"),
+   quoteReference:"ASTER-EXAMPLE-QUOTE-LASER-A",quotedAt:createdAt,validUntil:addDays(date,15),
+   quantity:Number(source.component.quantity)||250,ratePerPart:78,transportCost:420,leadDays:5,status:"Selected",
+   notes:"SYNTHETIC LASER VENDOR QUOTE — same component/PO; not a supplier offer.",createdAt,updatedAt:createdAt},
+  {id:id("QUOTATION","LASER-B-001"),poId,poLineId,componentId,operationId:operationId("op-031"),vendorId:vendorIdForSource("demo-vendor-laser-b"),
+   quoteReference:"ASTER-EXAMPLE-QUOTE-LASER-B",quotedAt:createdAt,validUntil:addDays(date,15),
+   quantity:Number(source.component.quantity)||250,ratePerPart:86,transportCost:500,leadDays:6,status:"Received",
+   notes:"SYNTHETIC ALTERNATE VENDOR QUOTE — same component/PO; not a supplier offer.",createdAt,updatedAt:createdAt}
+];
 const contactProfileRows:ContactProfileRecord[]=[
   {id:id("CONTACT","COMPANY"),linkedType:"company",linkedId:companyId,name:"ASTER Demo Purchasing Contact",
    role:"Example purchasing coordinator",group:"Buyer / purchasing",phone:"",whatsapp:"",email:"purchasing@example.invalid",
@@ -402,21 +408,34 @@ export function importAsterPrecisionExample(current: ManufacturingData): Manufac
     ...current, updatedAt,
     companies: mergeById(current.companies, [{ ...company, updatedAt }]),
     customers: mergeById(current.customers, [{ ...customer, updatedAt }]),
+    prospects: mergeById(current.prospects, prospectRows.map(row=>({...row,updatedAt}))),
     factories: mergeById(current.factories, [{ ...factory, updatedAt }]),
     components: mergeById(current.components, [{ ...component, updatedAt }]),
     purchaseOrders: mergeOrders,
     vendors: mergeById(current.vendors, vendorRows.map(row => ({ ...row, updatedAt }))),
     materials: mergeById(current.materials, materialRows.map(row => ({ ...row, updatedAt }))),
     bomLines: mergeById(current.bomLines, bomRows.map(row => ({ ...row, updatedAt }))),
+    componentParts: mergeById(current.componentParts, componentPartRows.map(row=>({...row,updatedAt}))),
     materialCostEntries: mergeById(current.materialCostEntries, materialCostRows.map(row => ({ ...row, updatedAt }))),
     materialProcessLinks: mergeById(current.materialProcessLinks, materialLinks.map(row => ({ ...row, updatedAt }))),
+    materialConsumptions: mergeById(current.materialConsumptions, materialConsumptionRows.map(row=>({...row,updatedAt}))),
     processDefinitions: mergeById(current.processDefinitions, processDefinitionRows.map(row => ({ ...row, updatedAt }))),
     operations: mergeById(current.operations, operations.map(row => ({ ...row, updatedAt }))),
     machines: mergeById(current.machines, demoMachineRows.map(row=>({...row,updatedAt}))),
     toolingAssets: mergeById(current.toolingAssets, demoToolRows.map(row=>({...row,updatedAt}))),
     fixtureAssets: mergeById(current.fixtureAssets, demoFixtureRows.map(row=>({...row,updatedAt}))),
-    inventoryTransactions: mergeById(current.inventoryTransactions, inventoryTransactionRows.map(row=>({...row,updatedAt}))),
+    resourceUsageEvents: mergeById(current.resourceUsageEvents, resourceUsageRows.map(row=>({...row,updatedAt}))),
+    maintenancePlans: mergeById(current.maintenancePlans, maintenancePlanRows.map(row=>({...row,updatedAt}))),
+    maintenanceWorkOrders: mergeById(current.maintenanceWorkOrders, maintenanceWorkOrderRows.map(row=>({...row,updatedAt}))),
+    machineDowntime: mergeById(current.machineDowntime, machineDowntimeRows.map(row=>({...row,updatedAt}))),
+    inventoryTransactions: mergeById(current.inventoryTransactions, [...inventoryTransactionRows,...inventoryConsumptionTransactionRows].map(row=>({...row,updatedAt}))),
     quotations: mergeById(current.quotations, quotationRows.map(row=>({...row,updatedAt}))),
+    paymentTransactions: mergeById(current.paymentTransactions, paymentTransactionRows.map(row=>({...row,updatedAt}))),
+    supplierInvoices: mergeById(current.supplierInvoices, supplierInvoiceRows.map(row=>({...row,updatedAt}))),
+    supplierPayments: mergeById(current.supplierPayments, supplierPaymentRows.map(row=>({...row,updatedAt}))),
+    supplierFinanceApprovals: mergeById(current.supplierFinanceApprovals, supplierFinanceApprovalRows.map(row=>({...row,updatedAt}))),
+    supplierPaymentAllocations: mergeById(current.supplierPaymentAllocations, supplierPaymentAllocationRows.map(row=>({...row,updatedAt}))),
+    followUpAssignments: mergeById(current.followUpAssignments, followUpAssignmentRows.map(row=>({...row,updatedAt}))),
     contactProfiles: mergeById(current.contactProfiles, contactProfileRows.map(row=>({...row,updatedAt}))),
     transportRoutes: mergeById(current.transportRoutes, routeRows.map(row => ({ ...row, updatedAt }))),
     transportLegs: mergeById(current.transportLegs, transportLegRows.map(row => ({ ...row, updatedAt }))),
@@ -449,9 +468,43 @@ export function archiveAsterPrecisionExample(current: ManufacturingData, archive
   return next;
 }
 
+export const ASTER_EXAMPLE_LINK_TYPES = [...relationshipTypes,"material","transport"] as const;
+export const ASTER_EXAMPLE_MODULE_COVERAGE = {
+  companies:["companies","factories","machines","toolingAssets","fixtureAssets","maintenancePlans","maintenanceWorkOrders","machineDowntime"],
+  customers:["customers","prospects"],
+  components:["components","componentParts","bomLines"],
+  purchasing:["purchaseOrders","quotations","supplierInvoices"],
+  vendors:["vendors","processDefinitions","quotations","supplierInvoices"],
+  "transport-master":["transportRoutes","vendors","contactProfiles"],
+  contact360:["contactProfiles","vendors","followUpAssignments"],
+  communications:["followUpAssignments","contactProfiles","operations"],
+  "process-master":["processDefinitions","vendors","operations"],
+  "planned-cost":["plannedCosts","materialCostEntries","quotations"],
+  "vendor-capability":["vendors","processDefinitions","operations"],
+  inventory:["materials","bomLines","materialCostEntries","materialConsumptions","inventoryTransactions"],
+  production:["purchaseOrders","operations","machines","resourceUsageEvents","materialConsumptions"],
+  "route-flow":["operations","routeRelationships","materialProcessLinks","materialCostEntries","transportLegs"],
+  "manufacturing-universe":["companies","factories","vendors","machines","operations","routeRelationships","transportLegs"],
+  dispatch:["transportRoutes","transportLegs","vendors"],
+  quality:["operations","inspectionMeasurements","materialConsumptions","machineDowntime"],
+  costing:["plannedCosts","materialCostEntries","paymentTransactions","supplierInvoices","supplierPayments","supplierFinanceApprovals","supplierPaymentAllocations"],
+  reports:["purchaseOrders","operations","transportLegs","inspectionMeasurements","plannedCosts","paymentTransactions","supplierInvoices"],
+  "ai-insights":["vendors","processDefinitions","operations","transportLegs","inspectionMeasurements","plannedCosts","paymentTransactions"],
+  export:["companies","customers","components","purchaseOrders","vendors","operations","materials","bomLines","transportLegs","routeRelationships"],
+  integrations:["companies","purchaseOrders","components","transportRoutes"]
+} as const;
 export const ASTER_EXAMPLE_EXPECTED = {
-  companyCount: 1, purchaseOrderCount: 1, componentCount: 1, operationCount: 28,
-  processCategoryCount: 18, transportLegCount: 10, machineCount:1, toolingAssetCount:1, fixtureAssetCount:1,
-  quotationCount:1, inventoryOpeningRows:6, contactProfileCount:2,
-  relationshipTypes: [...relationshipTypes]
+  companyCount:1,purchaseOrderCount:1,componentCount:1,poLineCount:1,operationCount:37,
+  processCategoryCount:18,materialCount:7,bomLineCount:8,componentPartCount:8,vendorCount:8,
+  transportRouteCount:15,transportLegCount:15,routeRelationshipCount:routeRelationships.length,
+  materialProcessLinkCount:materialLinks.length,materialConsumptionCount:materialConsumptionRows.length,
+  machineCount:1,toolingAssetCount:1,fixtureAssetCount:1,quotationCount:3,
+  inventoryOpeningRows:materialRows.length,contactProfileCount:contactProfileRows.length,
+  followUpAssignmentCount:followUpAssignmentRows.length,prospectCount:prospectRows.length,
+  resourceUsageEventCount:resourceUsageRows.length,maintenancePlanCount:maintenancePlanRows.length,
+  maintenanceWorkOrderCount:maintenanceWorkOrderRows.length,machineDowntimeCount:machineDowntimeRows.length,
+  inspectionMeasurementCount:inspectionMeasurementRows.length,paymentTransactionCount:paymentTransactionRows.length,
+  supplierInvoiceCount:supplierInvoiceRows.length,supplierPaymentCount:supplierPaymentRows.length,
+  supplierFinanceApprovalCount:supplierFinanceApprovalRows.length,supplierPaymentAllocationCount:supplierPaymentAllocationRows.length,
+  relationshipTypes:[...ASTER_EXAMPLE_LINK_TYPES]
 } as const;
