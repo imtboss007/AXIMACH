@@ -294,3 +294,60 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   border-color:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
   color:#fff!important;
 }
+
+
+/* WCAG AA remediation for legacy module cards which keep a dark industrial surface. */
+.app-shell[data-theme] .page-content .module-record-copy>strong,
+.app-shell[data-theme] .page-content .vendor-record-copy>strong,
+.app-shell[data-theme] .page-content .related-row>span>strong{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+}
+.app-shell[data-theme] .page-content .module-record-copy>span,
+.app-shell[data-theme] .page-content .module-record-copy>p,
+.app-shell[data-theme] .page-content .vendor-record-copy>small,
+.app-shell[data-theme] .page-content .related-row>span>small{
+  color:#c4d3e2!important;
+  -webkit-text-fill-color:#c4d3e2!important;
+}
+.app-shell[data-theme] .page-content .module-safety-note>span,
+.app-shell[data-theme] .page-content .contact-sync-guidance>span{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .command-rail .rail-section-label{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .command-rail button.rail-active>span{
+  color:#124f84!important;
+  -webkit-text-fill-color:#124f84!important;
+}
+.app-shell[data-theme] .page-content .specialized-record-copy>span,
+.app-shell[data-theme] .page-content .specialized-record-copy>p,
+.app-shell[data-theme] .page-content .specialized-record-copy>small{
+  color:#263b50!important;
+  -webkit-text-fill-color:#263b50!important;
+}
+.app-shell[data-theme] .page-content .record-state{
+  color:#245b9d!important;
+  -webkit-text-fill-color:#245b9d!important;
+}
+.app-shell[data-theme] .page-content .route-flow-scope-stats>span,
+.app-shell[data-theme] .page-content .route-flow-empty>span,
+.app-shell[data-theme] .page-content .manufacturing-universe-current>span{
+  color:#4b6077!important;
+  -webkit-text-fill-color:#4b6077!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button:not(.is-active){
+  color:#465c73!important;
+  -webkit-text-fill-color:#465c73!important;
+}
+.app-shell[data-theme] .page-content .manufacturing-universe-live-state{
+  color:#126747!important;
+  -webkit-text-fill-color:#126747!important;
+}
+.app-shell[data-theme] .page-content .transport-vehicle-chip.vehicle-heavy-tempo{
+  color:#7b2b40!important;
+  -webkit-text-fill-color:#7b2b40!important;
+}

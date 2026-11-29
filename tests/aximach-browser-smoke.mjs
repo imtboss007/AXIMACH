@@ -1531,7 +1531,27 @@ try {
   }
   console.log("PASS ASTER demo lifecycle: load, explicit archive, namespaced-row verification, non-demo record retention and reload persistence");
   if (accessibilityAuditIssues.length) {
-    throw new Error("WCAG 2.1 serious/critical accessibility violations across module screens: " + JSON.stringify(accessibilityAuditIssues).slice(0,18000));
+    const groupedAccessibilityIssues = new Map();
+    for (const moduleAudit of accessibilityAuditIssues) {
+      for (const violation of moduleAudit.violations) {
+        for (const node of violation.nodes) {
+          const target = Array.isArray(node.target) ? node.target.join(" ") : String(node.target);
+          const key = violation.id + "|" + target;
+          const existing = groupedAccessibilityIssues.get(key) || {
+            id: violation.id,
+            impact: violation.impact,
+            help: violation.help,
+            target,
+            modules: [],
+            summary: node.summary || ""
+          };
+          if (!existing.modules.includes(moduleAudit.module)) existing.modules.push(moduleAudit.module);
+          groupedAccessibilityIssues.set(key, existing);
+        }
+      }
+    }
+    throw new Error("WCAG 2.1 serious/critical accessibility violations (grouped by rule and selector): " +
+      JSON.stringify([...groupedAccessibilityIssues.values()]).slice(0,50000));
   }
   if (axeAvailable) console.log("PASS axe-core WCAG 2.1 A/AA audit across all 22 module workspaces");
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
