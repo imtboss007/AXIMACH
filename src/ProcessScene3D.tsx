@@ -9,7 +9,7 @@ type Mode = "factory"|"sphere"|"cube"|"vortex"|"helix"|"orbit"|"network"|"grid"|
 type CatalogueDefinition = { id:string; processType:string; category:string; displayColor?:string };
 type RouteAnchor = { operation:OperationRecord; relation:string; color:string };
 type MaterialRouteNode = { id:string; poLineId?:string; partLabel:string; partNumber?:string; partName?:string; materialLabel:string; dimensionsLabel?:string; companyLabel?:string; poLabel?:string; componentLabel?:string; densityKgM3?:number; anchorOperationId?:string; anchorOperationName?:string; quantity:number; weightKg:number; supplier:string; transporter:string; from:string; to:string; vehicle:string; materialGivenAt:string; materialDueAt:string; materialReceivedAt:string; pickupAt:string; deliveryAt:string; status:string; materialRate:number; priceUnit:"kg"|"lb"|"piece"; materialCost:number; cuttingType:string; cuttingBasis:string; cuttingRate:number; cuttingCost:number; transportCost:number };
-type TransportLegNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; sourceOperationIds?:string[]; targetOperationIds?:string[]; waypoints?:string[]; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
+type TransportLegNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; sourceOperationIds?:string[]; targetOperationIds?:string[]; sourceMaterialEntryIds?:string[]; waypoints?:string[]; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
 const vehicleClassFor=(value:string)=>getVehicleVisual(value).className;
 const hasMaterialTransport=(route:MaterialRouteNode)=>Boolean(
  route.transporter&&route.transporter!=="Transporter not assigned" ||
@@ -228,6 +228,9 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   const lineRows=geometryRows.filter(operation=>(!leg.poLineId||operation.poLineId===leg.poLineId)&&operation.relationType!=="subprocess").sort((a,b)=>a.sequence-b.sequence);
   const sourceIds=[...new Set(leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]))];
   const sourceOperations=sourceIds.map(id=>lineRows.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation));
+  const sourceMaterialIds=[...new Set(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))];
+  const sourceMaterialPlacements=sourceMaterialIds.map(materialEntryId=>materialPlacements.find(item=>item.route.id===materialEntryId)).filter((item):item is NonNullable<typeof item>=>Boolean(item));
+  const sourceMaterialPoints=sourceMaterialPlacements.map(item=>hasMaterialTransport(item.route)?item.transportPoint:item.materialPoint);
   const legacyAnchor=leg.anchorOperationId?lineRows.find(operation=>operation.id===leg.anchorOperationId):undefined;
   const branch=(sourceOperations[0]||legacyAnchor)?.branch||"Main route";
   const branchRows=lineRows.filter(operation=>(operation.branch||"Main route")===branch);
@@ -240,7 +243,7 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
     ?savedTargetIds.map(id=>lineRows.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation))
     :[];
   const pointsFor=(list:OperationRecord[])=>list.map(operation=>geometryPoints.find(item=>item.op.id===operation.id)?.p).filter((point):point is P=>Boolean(point));
-  const fromPoints=pointsFor(fromOperations);
+  const fromPoints=[...pointsFor(fromOperations),...sourceMaterialPoints];
   const toPoints=pointsFor(targetOperations);
   const centroid=(points:P[])=>points.length?{
     x:points.reduce((sum,point)=>sum+point.x,0)/points.length,
@@ -259,7 +262,7 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   else if(toPoint)point={x:toPoint.x-.34,y:toPoint.y+.22+lane,z:toPoint.z+.18};
   else if(fromPoint)point={x:fromPoint.x+.34,y:fromPoint.y+.22+lane,z:fromPoint.z+.18};
   else point={x:-.8+lane,y:-.65,z:.32};
-  return {leg,index,fromOperation:fromOperations[0],toOperation:targetOperations[0],fromOperations,toOperations:targetOperations,point};
+  return {leg,index,fromOperation:fromOperations[0],toOperation:targetOperations[0],fromOperations,toOperations:targetOperations,sourceMaterialPlacements,point};
 }),[transportLegs,geometryRows,geometryPoints]);
 const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.id)).filter((item):item is {op:OperationRecord;p:P}=>!!item),[rows,geometryPoints]);
  const anchorPoints=useMemo(()=>anchors.filter(anchor=>!rows.some(op=>op.id===anchor.operation.id)).map(anchor=>({anchor,point:geometryPoints.find(item=>item.op.id===anchor.operation.id)?.p})).filter((item):item is {anchor:RouteAnchor;point:P}=>!!item),[anchors,rows,geometryPoints]);
@@ -386,7 +389,8 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
     :undefined;
   const fromMaterial=materialSource?(hasMaterialTransport(materialSource.route)?materialSource.transportPoint:materialSource.materialPoint):undefined;
   if(sourcePoints.length)sourcePoints.forEach((point,sourceIndex)=>drawFlow(point,placement.point,index*5+sourceIndex,rgb,.034));
-  else if(fromMaterial)drawFlow(fromMaterial,placement.point,index*5,rgb,.034);
+  placement.sourceMaterialPlacements.forEach((material,indexSource)=>drawFlow(hasMaterialTransport(material.route)?material.transportPoint:material.materialPoint,placement.point,index*5+sourcePoints.length+indexSource,rgb,.034));
+  if(!sourcePoints.length&&!placement.sourceMaterialPlacements.length&&fromMaterial)drawFlow(fromMaterial,placement.point,index*5,rgb,.034);
   if(targetPoints.length)targetPoints.forEach((point,targetIndex)=>drawFlow(placement.point,point,index*5+3+targetIndex,rgb,.034));
   draw(boxMesh(placement.point.x,placement.point.y,placement.point.z,isSimulationTransport ? .15 : .115),isSimulationTransport?[.04,.78,.98]:themePrimary);
   draw(sphereMesh(placement.point.x,placement.point.y,placement.point.z,isSimulationTransport ? .085 : .065),isSimulationTransport?[.04,.95,1]:themeSecondary);
@@ -528,7 +532,7 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
      {visibleFields.includes("materialVendor")&&<small>Supplier · {route.supplier}</small>}
    </div>;})}
    {projectedTransports.map(item=>{const route=materialRoutes.find(row=>row.id===item.id);if(!route)return null;const vehicleTone=vehicleClassFor(route.vehicle);return <button type="button" key={"transport-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleTone} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectMaterialTransport?.(route.id,{x:rect.left,y:rect.top});}} aria-label={"Open inbound material transport popup · "+route.from+" to "+route.to} title={(route.vehicle||"Transport")+" · "+(route.transporter||"Transporter not assigned")}><VehicleTypeIcon vehicleType={route.vehicle} size={17}/></button>;})}
-    {projectedTransportLegs.map(item=>{const leg=transportLegs.find(row=>row.id===item.id);if(!leg)return null;return <button type="button" key={"transport-leg-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleClassFor(leg.vehicleType)} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectTransportLeg?.(leg.id,{x:rect.left,y:rect.top});}} aria-label={"Open transport popup · "+leg.fromLocation+" to "+leg.toLocation} title={(leg.vehicleType||"Transport")+" · "+(leg.vendorName||"Transporter not assigned")}><VehicleTypeIcon vehicleType={leg.vehicleType} size={17}/></button>;})}
+    {projectedTransportLegs.map(item=>{const leg=transportLegs.find(row=>row.id===item.id);if(!leg)return null;return <button type="button" key={"transport-leg-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleClassFor(leg.vehicleType)} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectTransportLeg?.(leg.id,{x:rect.left,y:rect.top});}} aria-label={"Open transport popup · "+leg.fromLocation+" to "+leg.toLocation} title={[leg.vehicleType||"Transport",leg.vendorName||"Transporter not assigned",(leg.sourceOperationIds||[]).length+" process pickup(s)",(leg.sourceMaterialEntryIds||[]).length+" material pickup(s)",(leg.targetOperationIds||[]).length+" process drop(s)",...(leg.waypoints||[])].filter(Boolean).join(" · ")}><VehicleTypeIcon vehicleType={leg.vehicleType} size={17}/></button>;})}
    {projected.map(({op,screen})=>screen&&<button key={op.id} type="button" className={"ax-full3d-label"+(selectedOperationId===op.id?" selected":"")} style={{"--ax-scene-left":screen.x+"px","--ax-scene-top":screen.y+"px","--ax-scene-scale":String(screen.scale??1),"--process-accent":resolveProcessColor({category:op.category,processType:op.name,processColor:op.processColor})} as CSSProperties} onPointerDown={e=>e.stopPropagation()} onClick={()=>{onSelectOperation(op.id);onExpandOperation?.(op.id);}} aria-controls="process-orbit-selected-details" aria-expanded={expandedOperationId===op.id} aria-label={"Open details for "+op.name+" · "+operationCode(op)} title={operationCode(op)+" · "+op.name+" · "+nodeDateTime(op.plannedStart)+" → "+nodeDateTime(op.plannedEnd)}>
      <small>{operationCode(op)}</small><strong>{op.name}</strong>
      {mode==="factory"&&<small className="ax-full3d-machine-label">{op.machine||("Workcell · "+(op.category||"General"))}</small>}
