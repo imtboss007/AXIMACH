@@ -386,6 +386,9 @@ test("one shared graph canvas renders every route type, material movement and ve
   assert.ok(map.includes('const transportId="material-transport:"+entry.id'),"Material inbound transport must be a distinct graph node.");
   assert.ok(map.includes("relationshipRows.forEach(link=>"),"Saved typed relationships must be rendered in the Process Map.");
   assert.ok(universe.includes("RouteConnectorLegend compact"),"Manufacturing Universe must show the full route-type legend.");
+  assert.ok(universe.includes("ax-ecosystem-transport-icon")&&universe.includes('<VehicleIcon vehicleType={vehicleType} size={31}/>'),"Manufacturing Universe must also render transport as the same compact vehicle icon.");
+  assert.ok(universe.includes("vehicleType:row.vehicleType,tripCount:row.tripCount"),"Manufacturing Universe vehicle icon must retain the saved vehicle type and trip count.");
+  assert.ok(source("src/RouteConnectorLegend.tsx").includes("route-legend-arrow-marker"),"Route type legend must show directional arrow symbols.");
   assert.ok(universe.includes("relationshipRows")||universe.includes("routeLinks.forEach"),"Manufacturing Universe must include saved route relationships.");
   assert.ok(shared.includes("ReactFlowProvider")&&shared.includes("<ReactFlow"),"The reusable canvas owns the React Flow provider and renderer.");
 });
