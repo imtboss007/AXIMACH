@@ -897,6 +897,10 @@ try {
 
   // Prove that one loaded company / PO / component context survives navigation
   // through every normal AXIMACH module, rather than only the route preview.
+  // The shared-scope navigation acceptance must run at an actual phone width.
+  // Earlier smoke scenarios change viewport size for tablet/desktop render checks.
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(150);
   const asterModuleTargets=[
     ["companies","Company Directory"],["customers","Customer Directory"],["components","Component Directory"],
     ["purchasing","Purchase Orders"],["vendors","Vendor Directory"],["transport-master","Transport Directory"],
