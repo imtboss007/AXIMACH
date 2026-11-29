@@ -24,7 +24,7 @@ import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from 
 import VehicleTypePicker from "./VehicleTypePicker";
 import { connectManufacturingGraphNodes } from "./manufacturingGraphConnections";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "./routeRelationshipValidation.mjs";
-import { parseTransportStopManifestText } from "./transportStops";
+import { parseTransportStopManifestText } from "./transportStops.mjs";
 import { resolveProcessColor } from "./processPalette";
 import { Activity, ArrowLeft, ArrowRight, Box, Check, ChevronDown, CircleDashed, CircleDollarSign, ClipboardCheck, Factory, FileDown, GitBranch, GitMerge, GitPullRequest, Link2, MessageCircle, Network, Package, Plus, Route, Save, ShieldCheck, Sparkles, Split, Truck, Users, Waypoints, Workflow, X } from "lucide-react";
 import {

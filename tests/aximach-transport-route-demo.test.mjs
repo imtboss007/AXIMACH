@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { parseTransportStopManifestText, serializeTransportStopManifest } from "../src/transportStops.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("../src/single-component-route-demo.json", import.meta.url), "utf8"));
 
@@ -394,4 +395,33 @@ test("structured weldment carrier stops preserve per-part identity, quantities, 
   const parser=readFileSync(new URL("../src/transportStops.ts",import.meta.url),"utf8");
   for(const token of ["sequence | action | location","handedOverQuantity","receivedQuantity","rejectedQuantity","payload type must be material-entry or component-part"])assert.ok(parser.includes(token),"Structured manifest parser missing "+token);
   assert.ok(importer.includes("transportStopCount:10,transportStopItemCount:12"));
+});
+
+
+test("transport stop manifest parser groups multiple payloads at one stop and validates custody quantity reconciliation",()=>{
+  let idCounter=0;
+  const makeId=prefix=>prefix+"-"+(++idCounter);
+  const text=[
+    "1 | Pickup | Raw mill | vendor-1 |  | material-entry | entry-rib | 10 | kg | Planned |  |  |  |  | ",
+    "1 | Pickup | Raw mill | vendor-1 |  | material-entry | entry-web | 6 | kg | Planned |  |  |  |  | ",
+    "2 | Drop | Laser vendor | vendor-2 | op-29 | material-entry | entry-rib | 10 | kg | Handed over | 8 | 7 | 1 | 2026-11-29T10:00:00.000Z | POD-001"
+  ].join("\n");
+  const parsed=parseTransportStopManifestText(text,makeId);
+  assert.equal(parsed.error,undefined);
+  assert.equal(parsed.stops.length,2,"two payload lines with the same sequence/action/location must form one stop");
+  assert.equal(parsed.stops[0].items.length,2);
+  assert.equal(parsed.stops[1].items[0].handedOverQuantity,8);
+  assert.equal(parsed.stops[1].items[0].receivedQuantity,7);
+  assert.equal(parsed.stops[1].items[0].rejectedQuantity,1);
+  assert.equal(parsed.stops[1].handoverReference,"POD-001");
+  const roundTrip=parseTransportStopManifestText(serializeTransportStopManifest(parsed.stops),makeId);
+  assert.equal(roundTrip.error,undefined);
+  assert.deepEqual(roundTrip.stops.map(stop=>[stop.sequence,stop.action,stop.location,stop.items.length]),[[1,"Pickup","Raw mill",2],[2,"Drop","Laser vendor",1]]);
+
+  const overHanded=parseTransportStopManifestText("1 | Drop | Vendor | v1 | op1 | component-part | part1 | 10 | pcs | Received | 8 | 7 | 2 |  | ",makeId);
+  assert.match(overHanded.error,/received \+ rejected cannot exceed handed-over quantity/);
+  const noHandover=parseTransportStopManifestText("1 | Drop | Vendor | v1 | op1 | component-part | part1 | 10 | pcs | Received |  | 7 | 0 |  | ",makeId);
+  assert.match(noHandover.error,/record handed-over quantity before received \/ rejected quantities/);
+  const malformed=parseTransportStopManifestText("1 | Pickup | Mill | v1",makeId);
+  assert.match(malformed.error,/use all 15 columns/);
 });

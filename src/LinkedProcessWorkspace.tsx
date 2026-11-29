@@ -21,7 +21,7 @@ import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import TransportRoutingDemo from "./TransportRoutingDemo";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
-import { parseTransportStopManifestText, serializeTransportStopManifest } from "./transportStops";
+import { parseTransportStopManifestText, serializeTransportStopManifest } from "./transportStops.mjs";
 import VehicleTypePicker from "./VehicleTypePicker";
 import { resolveProcessColor } from "./processPalette";
 import { getEligibleMachineAssets, validateMachineAssignment } from "./machineCapabilities.mjs";
