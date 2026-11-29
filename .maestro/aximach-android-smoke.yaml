@@ -1,0 +1,204 @@
+appId: com.aximach.manufacturingos
+---
+# Runs against the installed Android APK on a clean emulator.
+# All seeded records are the removable, namespaced ASTER demo dataset.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      text: "Machining Flow Control"
+    timeout: 45000
+- assertVisible:
+    text: "AXIMACH WORKSPACE"
+- assertVisible:
+    text: "Load full demo"
+- tapOn:
+    text: "Load full demo"
+- extendedWaitUntil:
+    visible:
+      text: ".*ASTER EXAMPLE ACTIVE.*"
+    timeout: 20000
+
+# Walk every normal module with the same synthetic company / PO / component.
+- tapOn: "Open navigation menu"
+- tapOn: "Company Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Customer Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Component Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Purchase Orders"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Vendor Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Transport Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Contact 360"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Process Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Component Planned Cost"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Vendor Network"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Material Directory"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Production Plan & Process Plan"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+# Route Flow: verify the full PO-line context and saved transport leg summary.
+- tapOn: "Open navigation menu"
+- tapOn: "Route Flow & Relationships"
+- assertVisible:
+    text: "Route Flow"
+- assertVisible:
+    text: "TRANSPORT LEGS"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+# Remaining module screens.
+- tapOn: "Open navigation menu"
+- tapOn: "Manufacturing Universe"
+- assertVisible:
+    text: "Manufacturing"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Transport & Dispatch"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Quality Inspection"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Costing & Payment"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Follow-up Centre"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Reports & Analytics"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "AI Insights"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Data Exchange Centre"
+- assertVisible:
+    text: "Data Exchange Centre"
+- scrollUntilVisible:
+    element:
+      text: "Process Map"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    text: "Process Map"
+- assertVisible:
+    text: "Process Map"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
+- assertVisible:
+    text: ".*AST-1001.*"
+
+- tapOn: "Open navigation menu"
+- tapOn: "Integrations & API"
+- assertVisible:
+    text: ".*ASTER Precision Works.*"
+
+# The emulator is disposable; the example is local and namespaced, never production data.
+- assertVisible:
+    text: ".*ASTER EXAMPLE ACTIVE.*"
