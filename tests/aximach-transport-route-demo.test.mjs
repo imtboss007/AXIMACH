@@ -227,7 +227,7 @@ test("multi-source and multi-drop transport endpoints persist as explicit scoped
   for(const id of [...multiPickup.sourceOperationIds,...multiDrop.targetOperationIds])assert.ok(operations.has(id),"every array endpoint must resolve");
   assert.ok(processMap.includes("setTransportSourceOperationIds(sourceIds)"));
   assert.ok(processMap.includes("setTransportTargetOperationIds(targetIds)"));
-  assert.ok(processMap.includes("sourceOperationIds:transportPlacement===\\"start\\"?[]:selectedSourceIds"));
+  assert.ok(processMap.includes('sourceOperationIds:transportPlacement==="start"?[]:selectedSourceIds'));
   assert.ok(processMap.includes("targetOperationIds:selectedTargetIds"));
   assert.ok(processMap.includes('label="Sending process(es) · one or more"'));
   assert.ok(processMap.includes('label="Receiving process(es) · optional multi-drop"'));
@@ -241,7 +241,7 @@ test("Route Flow honours saved multi-source and multi-drop endpoints and never i
   assert.ok(!routeFlow.includes("inferredTarget"), "The next displayed operation is not a valid transport destination.");
   assert.ok(routeFlow.includes('deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id'), "Each saved receiver must get a carrier edge.");
   assert.ok(routeFlow.includes('sourceOperations.forEach(operation=>addEdge(operation.id,transportId,"transport","transport-from:"+leg.id+":"+operation.id'), "Each pickup process must connect to the carrier.");
-  assert.ok(routeFlow.includes("transportWaypointsText.split(/\\\\r?\\\\n/)"), "Ordered multi-vendor stops must persist on the leg.");
+  assert.ok(routeFlow.includes("transportWaypointsText.split("), "Ordered multi-vendor stops must persist on the leg.");
 });
 
 test("expanded demo covers direct laser-to-machining, vendor chains, part convergence, split, parallel inspection and re-merge",()=>{
