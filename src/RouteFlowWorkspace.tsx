@@ -81,12 +81,17 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
 }
 const ROUTE_FLOW_NODE_TYPES = {routeStage:RouteFlowGraphStage} satisfies NodeTypes;
 
-function RouteFlowFitController({revision}:{revision:string}) {
-  const {fitView}=useReactFlow<RouteFlowGraphNode,Edge>();
+function RouteFlowFitController({revision,compact}:{revision:string;compact:boolean}) {
+  const {fitView,setViewport}=useReactFlow<RouteFlowGraphNode,Edge>();
   useEffect(()=>{
-    const frame=window.requestAnimationFrame(()=>{void fitView({padding:.16,duration:220});});
+    const frame=window.requestAnimationFrame(()=>{
+      // Keep phone cards readable; pan down the process route instead of
+      // shrinking the complete PO line into unreadable thumbnails.
+      if(compact)void setViewport({x:-340,y:-74,zoom:.82},{duration:180});
+      else void fitView({padding:.16,duration:220});
+    });
     return ()=>window.cancelAnimationFrame(frame);
-  },[fitView,revision]);
+  },[fitView,setViewport,revision,compact]);
   return null;
 }
 
@@ -226,8 +231,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const component=data.components.find(row=>row.id===line?.componentId);
   const componentId=component?.id||"";
   const routeGraphLayoutStorageKey=companyId&&poId&&poLineId
-    ?ROUTE_FLOW_GRAPH_LAYOUT_PREFIX+encodeURIComponent([companyId,poId,poLineId].join("|"))
-    :"";
+     ?ROUTE_FLOW_GRAPH_LAYOUT_PREFIX+encodeURIComponent([companyId,poId,poLineId,compactGraphViewport?"mobile":"desktop"].join("|"))
+     :"";
   const [routeGraphLayoutRevision,setRouteGraphLayoutRevision]=useState(0);
   const [routeGraphResetRevision,setRouteGraphResetRevision]=useState(0);
   const routeGraphSavedPositions=useMemo(()=>{
@@ -332,8 +337,14 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const lineOperations=routeOperations.filter(operation=>operation.relationType!=="subprocess"&&!operation.deletedAt);
     const mainOperations=lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence);
     const portrait=compactGraphViewport;
-    const operationPositions=buildRouteFlowOperationPositions(lineOperations,routeLayout,portrait);
-    const operationPoint=(operation:OperationRecord)=>operationPositions[operation.id]||{x:130,y:145};
+    // Phones use one vertical column per PO-line/branch route. Desktop keeps
+    // the selected layout. The canvas pans at a readable zoom instead of
+    // squeezing every operation and transport leg into one tiny overview.
+    const operationPositions=buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait);
+    const operationPoint=(operation:OperationRecord)=>{
+      const point=operationPositions[operation.id]||{x:130,y:145};
+      return portrait?{x:point.x+380,y:point.y}:point;
+    };
     const graphSource:FlowNode[]=[
       ...(routeMaterials.length?[]:[{kind:"missing-material" as const,id:"missing-material"}]),
       ...routeMaterials.map(entry=>({kind:"material" as const,id:"material-"+entry.id,entry})),
@@ -466,7 +477,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
       edges.push({
         id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label,animated,
-        data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions,flowMotion:["main","alternate","rework","transport","material"].includes(type)},
+        data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions,flowMotion:!portrait&&["main","alternate","rework","transport","material"].includes(type)},
         labelStyle:{fill:darkGraph?"#f4f8ff":"#142b43",fontSize:10,fontWeight:800},
         labelBgStyle:{fill:darkGraph?"#10243a":"#ffffff",fillOpacity:.98},
         labelBgPadding:[7,4],
@@ -750,9 +761,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           nodes={routeFlowGraph.nodes}
           edges={routeFlowGraph.edges}
           nodeTypes={ROUTE_FLOW_NODE_TYPES}
-          fitView
-          fitViewOptions={{padding:.14,minZoom:.16,maxZoom:1.35}}
-          minZoom={.12}
+           fitView={!compactGraphViewport}
+           defaultViewport={compactGraphViewport?{x:-340,y:-74,zoom:.82}:undefined}
+           fitViewOptions={{padding:.14,minZoom:.16,maxZoom:1.35}}
+           minZoom={compactGraphViewport?.48:.12}
           maxZoom={2.8}
           nodesDraggable
           nodesConnectable
@@ -766,7 +778,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           className="route-flow-shared-graph-layer"
           testId="route-flow-shared-canvas"
         >
-          <RouteFlowFitController revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}/>
+          <RouteFlowFitController compact={compactGraphViewport} revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}/>
         </ManufacturingGraphCanvas>
       </div>:
       <div className="route-flow-stage-scroll" ref={routeViewportRef}><div className="route-flow-stage-zoom-content" style={{zoom:routeZoom}}>{relationshipOverlaySize.width>0&&<svg className="route-flow-relationship-overlay" width={relationshipOverlaySize.width} height={relationshipOverlaySize.height} aria-hidden="true">{relationshipOverlay.map(item=><g key={item.id} className={"route-flow-curve-"+item.type}><path className="route-flow-curve-shadow" d={item.path}/><path className="route-flow-curve-path" d={item.path}/><path className="route-flow-curve-head" d={item.arrow}/><text className="route-flow-overlay-label" x={item.x} y={item.y}>{item.label}</text></g>)}</svg>}<RouteConnectorLegend/><div className="route-flow-stage-track" data-route-layout={routeLayout}>
