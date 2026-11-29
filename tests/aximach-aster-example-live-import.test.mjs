@@ -68,6 +68,26 @@ test("live-import dataset preserves the one-company / one-PO / one-component sco
   assert.ok(importer.includes('type: "merge"'));
 });
 
+test("ASTER live import preserves every multi-source, multi-drop and material-entry transport endpoint", () => {
+  const operationIds = new Set(fixture.operations.map(row => row.id));
+  const multiPickup = fixture.transportLegs.filter(leg => (leg.sourceOperationIds || []).length > 1);
+  const multiDrop = fixture.transportLegs.filter(leg => (leg.targetOperationIds || []).length > 1);
+  assert.ok(multiPickup.length > 0, "fixture must include a transport leg with multiple pickup operations");
+  assert.ok(multiDrop.length > 0, "fixture must include a transport leg with multiple receiving operations");
+  for (const leg of fixture.transportLegs) {
+    for (const id of [...(leg.sourceOperationIds || []), ...(leg.targetOperationIds || [])]) {
+      assert.ok(operationIds.has(id), "every array endpoint must resolve to an operation in the same PO component: " + id);
+    }
+  }
+  const mapper = importer.slice(importer.indexOf("const transportLegRows"), importer.indexOf("const relationshipTypes"));
+  assert.ok(mapper.includes("sourceOperationIds:"), "import must persist multi-pickup operation IDs");
+  assert.ok(mapper.includes("targetOperationIds:"), "import must persist multi-drop operation IDs");
+  assert.ok(mapper.includes("sourceMaterialEntryIds:"), "import must persist material-entry pickup IDs");
+  assert.ok(mapper.includes("materialEntryId:"), "import must preserve the legacy material-entry ID");
+  assert.ok(mapper.includes(".map(operationId)"), "operation endpoint arrays must be remapped into the ASTER ID namespace");
+  assert.ok(mapper.includes('id("MATERIAL-ENTRY", materialEntryId)'), "material-entry IDs must be remapped into the ASTER namespace");
+});
+
 test("all 37 process operations remain reachable through the full material, transport, branch and merge graph", () => {
   const operations = fixture.operations;
   const nodeIds = new Set(fixture.nodes.map(row => row.id));
