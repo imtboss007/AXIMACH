@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
+import { Contact360Workspace, VendorNetworkWorkspace } from "./RelationshipWorkspaces";
 import ThemeStudio from "./ThemeStudio";
 import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, type ThemePreference } from "./aximachThemeStudio";
 import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerCredentials, readServerSession, saveServerSession, setServerAuthMode, type ServerSession } from "./serverAuth";
@@ -26,8 +27,6 @@ const CustomerDirectoryWorkspace = lazy(() => import("./CustomerDirectoryWorkspa
 const DashboardWorkspace = lazy(() => import("./DashboardWorkspace"));
 const SpecializedDirectoryWorkspace = lazy(() => import("./SpecializedDirectoryWorkspace"));
 const TransportDirectoryWorkspace = lazy(() => import("./TransportDirectoryWorkspace"));
-const Contact360Workspace = lazy(() => import("./RelationshipWorkspaces").then(module => ({ default: module.Contact360Workspace })));
-const VendorNetworkWorkspace = lazy(() => import("./RelationshipWorkspaces").then(module => ({ default: module.VendorNetworkWorkspace })));
 const ProductionPlanWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.ProductionPlanWorkspace })));
 const TransportDispatchWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.TransportDispatchWorkspace })));
 const QualityInspectionWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.QualityInspectionWorkspace })));
@@ -505,7 +504,7 @@ function App() {
         <span className="ribbon-right"><ShieldCheck size={13} /> Safety gates are design requirements</span>
       </div>
 
-      <main className="page-content">
+      <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModule.title}`}>
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
@@ -586,7 +585,7 @@ function App() {
         <button title="Main Dashboard" className={activeModuleId === "dashboard" ? "rail-active" : ""} onClick={() => selectModule("dashboard")}><Gauge size={16} /><span>Main Dashboard</span></button>
         <button title="3D Command Centre" className={activeModuleId === "command-centre" ? "rail-active" : ""} onClick={() => selectModule("command-centre")}><Command size={16} /><span>3D Command Centre</span></button>
         <div className="rail-section-label">ALL MODULES</div>
-        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} title={item.title} className={activeModuleId === item.id ? "rail-active" : ""} onClick={() => selectModule(item.id)}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
+        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} title={item.title} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""} onClick={() => selectModule(item.id)}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
         <div className="rail-section-label">WORKSPACE TOOLS</div>
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
         <button type="button" className="rail-theme-studio-trigger" title="Theme Studio" onClick={()=>{openThemeStudio();setMobileNavOpen(false);}}><Palette size={16}/><span>Theme Studio</span></button>
