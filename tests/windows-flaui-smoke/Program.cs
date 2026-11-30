@@ -25,7 +25,7 @@ using var automation = new UIA3Automation();
 
 try
 {
-    AutomationElement? mainWindow = null;
+    Window? mainWindow = null;
     var deadline = DateTime.UtcNow.AddSeconds(35);
     while (DateTime.UtcNow < deadline)
     {
