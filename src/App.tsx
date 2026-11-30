@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/screen-orientation";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
@@ -251,6 +251,7 @@ function App() {
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>(() => activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const navTouchStartRef = useRef<{ moduleId: string; x: number; y: number } | null>(null);
   const [iconStudioOpen, setIconStudioOpen] = useState(false);
   const [iconStudioTarget,setIconStudioTarget] = useState<{targetType:"process"|"component"|"subcategory";targetRecordId:string}|null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -439,6 +440,32 @@ function App() {
     setNotice("");
   };
 
+  const handleModulePointerDown = (moduleId: string, event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "touch" && event.isPrimary) {
+      navTouchStartRef.current = { moduleId, x: event.clientX, y: event.clientY };
+    }
+  };
+
+  const handleModulePointerUp = (moduleId: string, event: ReactPointerEvent<HTMLButtonElement>) => {
+    const start = navTouchStartRef.current;
+    navTouchStartRef.current = null;
+    if (event.pointerType !== "touch" || !event.isPrimary || start?.moduleId !== moduleId) return;
+    const movement = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    if (movement <= 12) {
+      // Capacitor's Android WebView can close the drawer on a lower-list row
+      // tap without dispatching the expected React click; select on a confirmed tap.
+      event.preventDefault();
+      selectModule(moduleId);
+    }
+  };
+
+  const handleModuleClick = (moduleId: string, event: ReactMouseEvent<HTMLButtonElement>) => {
+    const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+    // Touch selection is handled on pointer-up so a scrolled drawer cannot swallow it.
+    if (pointerType === "touch") return;
+    selectModule(moduleId);
+  };
+
   const openModuleExplorer = () => {
     setQuery("");
     setDomain("All domains");
@@ -585,7 +612,7 @@ function App() {
         <button title="Main Dashboard" className={activeModuleId === "dashboard" ? "rail-active" : ""} onClick={() => selectModule("dashboard")}><Gauge size={16} /><span>Main Dashboard</span></button>
         <button title="3D Command Centre" className={activeModuleId === "command-centre" ? "rail-active" : ""} onClick={() => selectModule("command-centre")}><Command size={16} /><span>3D Command Centre</span></button>
         <div className="rail-section-label">ALL MODULES</div>
-        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} title={item.title} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""} onClick={() => selectModule(item.id)}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
+        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} title={item.title} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""} onPointerDown={event => handleModulePointerDown(item.id, event)} onPointerUp={event => handleModulePointerUp(item.id, event)} onPointerCancel={() => { navTouchStartRef.current = null; }} onClick={event => handleModuleClick(item.id, event)}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
         <div className="rail-section-label">WORKSPACE TOOLS</div>
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
         <button type="button" className="rail-theme-studio-trigger" title="Theme Studio" onClick={()=>{openThemeStudio();setMobileNavOpen(false);}}><Palette size={16}/><span>Theme Studio</span></button>
