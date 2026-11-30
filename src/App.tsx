@@ -474,7 +474,7 @@ function App() {
           <span className="brand-copy"><strong>Machining Flow Control</strong><small>Multi-Company Manufacturing OS</small></span>
         </button>
 
-        <button type="button" className="mobile-nav-trigger" aria-label="Open navigation menu" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
+        <button type="button" className="mobile-nav-trigger" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="aximach-navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
         <div className="deck-divider" />
         <button className="factory-switcher" onClick={() => selectModule("dashboard")} aria-label="Open main dashboard">
           <Gauge size={16} /><span>Dashboard</span>
@@ -580,8 +580,8 @@ function App() {
         />
       )}
 
-      {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation menu" onClick={() => setMobileNavOpen(false)} />}
-      <nav className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation">
+      {/* No separate dismiss overlay: on touch browsers it can intercept drawer item taps. Close with the hamburger or by selecting a module. */}
+      <nav id="aximach-navigation" className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation">
         <div className="rail-section-label">COMMAND CENTRES</div>
         <button title="Main Dashboard" className={activeModuleId === "dashboard" ? "rail-active" : ""} onClick={() => selectModule("dashboard")}><Gauge size={16} /><span>Main Dashboard</span></button>
         <button title="3D Command Centre" className={activeModuleId === "command-centre" ? "rail-active" : ""} onClick={() => selectModule("command-centre")}><Command size={16} /><span>3D Command Centre</span></button>
