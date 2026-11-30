@@ -7161,3 +7161,8 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   .route-flow-relationship-panel{order:-1!important;width:100%!important}
   .route-flow-map-main{order:1!important;width:100%!important}
 }
+
+/* Phone graph: the relationship palette already lists every route type above the canvas. */
+@media (max-width: 600px){
+  .route-flow-graph-canvas>.route-connector-legend{display:none!important}
+}
