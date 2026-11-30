@@ -307,7 +307,7 @@ appId: com.aximach.manufacturingos
 - scrollUntilVisible:
     element:
       text: "Relationship Types (11)"
-    direction: DOWN
+    direction: UP
     timeout: 20000
 - assertVisible:
     text: "Relationship Types (11)"
@@ -336,7 +336,7 @@ appId: com.aximach.manufacturingos
 - scrollUntilVisible:
     element:
       text: "Add transport leg"
-    direction: UP
+    direction: DOWN
     timeout: 20000
 - tapOn: "Add transport leg"
 - scrollUntilVisible:
