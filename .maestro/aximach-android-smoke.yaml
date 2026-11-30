@@ -269,8 +269,20 @@ appId: com.aximach.manufacturingos
     text: "4"
 - assertVisible:
     text: "15"
+# On phone, the live canvas heading and its edit controls are below the
+# scope/statistics panel. Scroll the workspace to that section before checking.
+- scrollUntilVisible:
+    element:
+      text: "LIVE PO-LINE WORKFLOW"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "LIVE PO-LINE WORKFLOW"
+- scrollUntilVisible:
+    element:
+      text: "Add process stage"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Add process stage"
 - assertVisible:
