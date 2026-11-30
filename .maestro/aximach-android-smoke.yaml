@@ -309,7 +309,7 @@ appId: com.aximach.manufacturingos
 - scrollUntilVisible:
     element:
       text: "Reset node layout"
-    direction: UP
+    direction: DOWN
     timeout: 20000
 - assertVisible:
     text: ".*OP-001.*Band saw cutting.*"
