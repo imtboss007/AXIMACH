@@ -113,7 +113,7 @@ function RouteFlowFitController({revision,compact}:{revision:string;compact:bool
     const frame=window.requestAnimationFrame(()=>{
       // Keep phone cards readable; pan down the process route instead of
       // shrinking the complete PO line into unreadable thumbnails.
-      if(compact)void setViewport({x:-340,y:-74,zoom:.82},{duration:180});
+      if(compact)void setViewport({x:-340,y:180,zoom:.82},{duration:180});
       else void fitView({padding:.16,duration:220});
     });
     return ()=>window.cancelAnimationFrame(frame);
@@ -904,7 +904,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           edges={routeFlowGraph.edges}
           nodeTypes={ROUTE_FLOW_NODE_TYPES}
            fitView={!compactGraphViewport}
-           defaultViewport={compactGraphViewport?{x:-340,y:-74,zoom:.82}:undefined}
+           defaultViewport={compactGraphViewport?{x:-340,y:180,zoom:.82}:undefined}
            fitViewOptions={{padding:.14,minZoom:.16,maxZoom:1.35}}
            minZoom={compactGraphViewport?.48:.12}
           maxZoom={2.8}
