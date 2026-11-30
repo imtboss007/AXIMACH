@@ -7152,3 +7152,12 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
 .ax-transport-endpoint-count{position:absolute;right:-8px;bottom:-8px;z-index:3;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:16px;padding:0 4px;border:1px solid var(--vehicle-color,#397ea4);border-radius:999px;background:var(--surface,#fff);color:var(--text,#17324d);font-size:9px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 1px 4px #10243a33;pointer-events:none}
 .route-flow-transport-icon-node,.process-map-transport-icon-node{position:relative}
 .process-universe-transport-marker,.ax-full3d-transport-icon{position:relative}
+
+/* Mobile Route Flow: keep relationship controls ahead of the long canvas.
+   This makes all 11 relationship types reachable without scrolling through
+   every process/transport card; desktop keeps the side-by-side layout. */
+@media (max-width: 600px){
+  .route-flow-canvas-layout{display:flex!important;flex-direction:column!important}
+  .route-flow-relationship-panel{order:-1!important;width:100%!important}
+  .route-flow-map-main{order:1!important;width:100%!important}
+}
