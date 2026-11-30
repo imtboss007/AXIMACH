@@ -256,6 +256,14 @@ jobs:
             echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 3)."
             sleep $((attempt * 15))
           done
+      - name: Upload Android APK (before emulator acceptance)
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Enable KVM for Android emulator acceptance
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -290,10 +298,3 @@ jobs:
           path: ~/.maestro/tests/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: aximach-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
