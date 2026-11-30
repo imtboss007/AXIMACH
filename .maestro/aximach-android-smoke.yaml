@@ -304,6 +304,13 @@ appId: com.aximach.manufacturingos
 - tapOn: "Interactive graph"
 - assertVisible:
     text: "Stage cards"
+# The relationship catalogue is above the graph on phone screens.
+# Scroll to the graph toolbar before asserting its rendered operation nodes.
+- scrollUntilVisible:
+    element:
+      text: "Reset node layout"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: ".*OP-001.*Band saw cutting.*"
 - assertVisible:
