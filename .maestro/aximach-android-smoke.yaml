@@ -138,6 +138,14 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: ".*AST-1001.*"
 
+# The hamburger is the only dismiss control; it must not cover drawer entries.
+- tapOn: "Open navigation menu"
+- assertVisible:
+    text: "Close navigation menu"
+- tapOn: "Close navigation menu"
+- assertVisible:
+    text: ".*Transport Directory.*"
+
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
     element:
