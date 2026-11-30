@@ -331,37 +331,14 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            set -euo pipefail
-            mkdir -p artifacts/package-verification
-            appium --address 127.0.0.1 --port 4723 --log-level info > /tmp/aximach-appium-console.log 2>&1 &
-            APPIUM_PID=$!
-            trap 'kill "$APPIUM_PID" 2>/dev/null || true' EXIT
-            APPIUM_READY=0
-            for attempt in $(seq 1 45); do
-              if curl -fsS http://127.0.0.1:4723/status >/dev/null; then APPIUM_READY=1; break; fi
-              sleep 2
-            done
-            if [ "$APPIUM_READY" -ne 1 ]; then
-              cat /tmp/aximach-appium-console.log
-              echo "Appium server did not become ready."
-              exit 1
-            fi
-            node scripts/aximach-appium-android-smoke.mjs artifacts/android/app-debug.apk
-            adb shell pm path com.aximach.manufacturingos | grep -q 'package:'
-            echo "PASS: Appium independently installed the APK and verified the running AXIMACH app."
-            adb install -r artifacts/android/app-debug.apk
-            adb shell am force-stop com.aximach.manufacturingos || true
-            adb shell am start -W -n com.aximach.manufacturingos/com.aximach.manufacturingos.MainActivity
-            sleep 2
-            adb shell pidof com.aximach.manufacturingos | grep -Eq '[0-9]+'
-            kill "$APPIUM_PID" 2>/dev/null || true
-            trap - EXIT
-            maestro test .maestro/aximach-android-smoke.yaml
+            bash scripts/aximach-android-emulator-acceptance.sh artifacts/android/app-debug.apk
       - name: Upload Maestro Android UI test diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aximach-maestro-android-ui-report
-          path: ~/.maestro/tests/
+          path: |
+            ~/.maestro/tests/
+            artifacts/package-verification/
           if-no-files-found: ignore
           retention-days: 7
