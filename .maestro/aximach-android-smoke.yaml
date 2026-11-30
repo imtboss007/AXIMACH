@@ -147,11 +147,16 @@ appId: com.aximach.manufacturingos
     text: ".*Transport Directory.*"
 
 - tapOn: "Open navigation menu"
+- assertVisible:
+    text: "Close navigation menu"
 - scrollUntilVisible:
     element:
       text: "Contact 360"
     direction: DOWN
     timeout: 20000
+- assertVisible:
+    text: "Close navigation menu"
+- takeScreenshot: "contact360-drawer-before-tap.png"
 - tapOn: "Contact 360"
 - assertVisible:
     text: ".*Contact 360.*"
