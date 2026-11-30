@@ -7166,3 +7166,12 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
 @media (max-width: 600px){
   .route-flow-graph-canvas>.route-connector-legend{display:none!important}
 }
+
+
+/* On phones, keep the relationship matrix in the page's vertical scroll flow.
+   Its old horizontal overflow created a nested WebView scroll container, so
+   Maestro and touch users scrolled the matrix instead of reaching the graph. */
+@media (max-width: 760px){
+  .route-flow-relationship-matrix{overflow:visible!important;}
+  .route-flow-matrix-row{min-width:0!important;}
+}
