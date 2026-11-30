@@ -315,26 +315,81 @@ appId: com.aximach.manufacturingos
     timeout: 20000
 - assertVisible:
     text: "Relationship Types \\(11\\)"
+- scrollUntilVisible:
+    element:
+      text: "Main route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Main route"
+- scrollUntilVisible:
+    element:
+      text: "Alternate route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Alternate route"
+- scrollUntilVisible:
+    element:
+      text: "Rework route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Rework route"
+- scrollUntilVisible:
+    element:
+      text: "Dependency"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Dependency"
+- scrollUntilVisible:
+    element:
+      text: "Parallel route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Parallel route"
+- scrollUntilVisible:
+    element:
+      text: "Merge route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Merge route"
+- scrollUntilVisible:
+    element:
+      text: "Split route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Split route"
+- scrollUntilVisible:
+    element:
+      text: "Follow-on"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Follow-on"
+- scrollUntilVisible:
+    element:
+      text: "Feedback route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Feedback route"
+- scrollUntilVisible:
+    element:
+      text: "Conditional route"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Conditional route"
+- scrollUntilVisible:
+    element:
+      text: "Successor"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "Successor"
 - scrollUntilVisible:
