@@ -316,19 +316,8 @@ jobs:
             adb install -r artifacts/android/app-debug.apk
             adb shell am force-stop com.aximach.manufacturingos || true
             adb shell am start -W -n com.aximach.manufacturingos/com.aximach.manufacturingos.MainActivity
-            APP_PID=""
-            for attempt in $(seq 1 20); do
-              APP_PID="$(adb shell pidof com.aximach.manufacturingos | tr -d '\r' || true)"
-              if [ -n "$APP_PID" ]; then break; fi
-              sleep 1
-            done
-            if [ -z "$APP_PID" ]; then
-              echo "AXIMACH APK installed, but its Android process did not stay alive."
-              adb logcat -d -t 500 | grep -E "FATAL EXCEPTION|AndroidRuntime|$PACKAGE" | tail -100 || true
-              exit 1
-            fi
-            echo "PASS: APK installed and AXIMACH process is running (PID $APP_PID)."
-            adb shell dumpsys activity activities | grep -F "$PACKAGE" | tail -5 || true
+            sleep 2
+            adb shell pidof com.aximach.manufacturingos | grep -Eq '[0-9]+'
             maestro test .maestro/aximach-android-smoke.yaml
       - name: Upload Maestro Android UI test diagnostics
         if: always()
