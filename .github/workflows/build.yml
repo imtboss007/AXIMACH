@@ -313,14 +313,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            PACKAGE="com.aximach.manufacturingos"
-            ACTIVITY="com.aximach.manufacturingos.MainActivity"
             adb install -r artifacts/android/app-debug.apk
-            adb shell am force-stop "$PACKAGE" || true
-            adb shell am start -W -n "$PACKAGE/$ACTIVITY"
+            adb shell am force-stop com.aximach.manufacturingos || true
+            adb shell am start -W -n com.aximach.manufacturingos/com.aximach.manufacturingos.MainActivity
             APP_PID=""
             for attempt in $(seq 1 20); do
-              APP_PID="$(adb shell pidof "$PACKAGE" | tr -d '\r' || true)"
+              APP_PID="$(adb shell pidof com.aximach.manufacturingos | tr -d '\r' || true)"
               if [ -n "$APP_PID" ]; then break; fi
               sleep 1
             done
