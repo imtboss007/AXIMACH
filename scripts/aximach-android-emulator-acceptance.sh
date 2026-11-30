@@ -41,16 +41,9 @@ if [[ "$APPIUM_READY" -ne 1 ]]; then
 fi
 
 node scripts/aximach-appium-android-smoke.mjs "$APK_PATH"
-adb shell pm path com.aximach.manufacturingos | grep -q 'package:'
-echo "PASS: Appium independently installed the APK and verified the running AXIMACH app."
+echo "PASS: Appium independently installed, launched and checked the AXIMACH APK."
 
-# Reinstall the same signed build through adb, then run the full touch/UI suite.
-adb install -r "$APK_PATH"
-adb shell am force-stop com.aximach.manufacturingos || true
-adb shell am start -W -n com.aximach.manufacturingos/com.aximach.manufacturingos.MainActivity
-sleep 2
-adb shell pidof com.aximach.manufacturingos | grep -Eq '[0-9]+'
-
+# Appium already installed and launched this APK; let Maestro reset and exercise it.
 kill "$APPIUM_PID" 2>/dev/null || true
 wait "$APPIUM_PID" 2>/dev/null || true
 APPIUM_PID=""
