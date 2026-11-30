@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/screen-orientation";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
@@ -441,48 +441,69 @@ function App() {
     setNotice("");
   };
 
-  const getNavigationModuleButton = (target: EventTarget | null): HTMLButtonElement | null => {
-    if (!(target instanceof Element)) return null;
-    return target.closest<HTMLButtonElement>("button[data-module-id]");
-  };
-
-  const handleNavigationTouchStartCapture = (event: ReactTouchEvent<HTMLElement>) => {
-    const button = getNavigationModuleButton(event.target);
-    const touch = event.touches[0];
-    const moduleId = button?.dataset.moduleId;
-    if (!button || !moduleId || !touch || event.touches.length !== 1) {
-      navTouchStartRef.current = null;
-      return;
-    }
-    navTouchHandledRef.current = null;
-    navTouchStartRef.current = { moduleId, x: touch.clientX, y: touch.clientY };
-  };
-
-  const handleNavigationTouchEndCapture = (event: ReactTouchEvent<HTMLElement>) => {
-    const start = navTouchStartRef.current;
-    navTouchStartRef.current = null;
-    const button = getNavigationModuleButton(event.target);
-    const touch = event.changedTouches[0];
-    const moduleId = button?.dataset.moduleId;
-    if (!start || !moduleId || start.moduleId !== moduleId || !touch) return;
-    const movement = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
-    if (movement <= 14) {
-      event.preventDefault();
-      navTouchHandledRef.current = moduleId;
-      selectModule(moduleId);
-    }
-  };
-
-  const handleNavigationClickCapture = (event: ReactMouseEvent<HTMLElement>) => {
-    const button = getNavigationModuleButton(event.target);
-    const moduleId = button?.dataset.moduleId;
-    if (!moduleId) return;
-    if (navTouchHandledRef.current === moduleId) {
+  // Native document capture runs before React's delegated handlers. Android WebView
+  // accessibility taps can bypass child React click handlers after a scrolled drawer.
+  useEffect(() => {
+    const findModuleButton = (event: Event): HTMLButtonElement | null => {
+      const rawTarget = event.target;
+      const target = rawTarget instanceof Element
+        ? rawTarget
+        : rawTarget instanceof Node ? rawTarget.parentElement : null;
+      return target?.closest<HTMLButtonElement>("#aximach-navigation button[data-module-id]") ?? null;
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      const button = findModuleButton(event);
+      const touch = event.touches[0];
+      const moduleId = button?.dataset.moduleId;
+      if (!moduleId || !touch || event.touches.length !== 1) {
+        navTouchStartRef.current = null;
+        return;
+      }
       navTouchHandledRef.current = null;
-      return;
-    }
-    selectModule(moduleId);
-  };
+      navTouchStartRef.current = { moduleId, x: touch.clientX, y: touch.clientY };
+      console.info("[AXIMACH_NAV] touchstart", moduleId);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const start = navTouchStartRef.current;
+      navTouchStartRef.current = null;
+      const button = findModuleButton(event);
+      const touch = event.changedTouches[0];
+      const moduleId = button?.dataset.moduleId;
+      if (!start || !moduleId || start.moduleId !== moduleId || !touch) {
+        console.info("[AXIMACH_NAV] touchend-unmatched", moduleId || "none");
+        return;
+      }
+      const movement = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
+      console.info("[AXIMACH_NAV] touchend", moduleId, "movement", movement);
+      if (movement <= 14) {
+        navTouchHandledRef.current = moduleId;
+        selectModule(moduleId);
+      }
+    };
+    const onClick = (event: MouseEvent) => {
+      const button = findModuleButton(event);
+      const moduleId = button?.dataset.moduleId;
+      if (!moduleId) return;
+      if (navTouchHandledRef.current === moduleId) {
+        navTouchHandledRef.current = null;
+        console.info("[AXIMACH_NAV] click-consumed", moduleId);
+        return;
+      }
+      console.info("[AXIMACH_NAV] native-click", moduleId);
+      selectModule(moduleId);
+    };
+    const onTouchCancel = () => { navTouchStartRef.current = null; };
+    document.addEventListener("touchstart", onTouchStart, true);
+    document.addEventListener("touchend", onTouchEnd, true);
+    document.addEventListener("touchcancel", onTouchCancel, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("touchstart", onTouchStart, true);
+      document.removeEventListener("touchend", onTouchEnd, true);
+      document.removeEventListener("touchcancel", onTouchCancel, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [activeModuleId, mobileNavOpen, moduleContext, activeDemoRecordCount]);
 
   const openModuleExplorer = () => {
     setQuery("");
@@ -625,7 +646,7 @@ function App() {
       )}
 
       {/* No separate dismiss overlay: on touch browsers it can intercept drawer item taps. Close with the hamburger or by selecting a module. */}
-      <nav id="aximach-navigation" className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation" onTouchStartCapture={handleNavigationTouchStartCapture} onTouchEndCapture={handleNavigationTouchEndCapture} onTouchCancelCapture={() => { navTouchStartRef.current = null; }} onClickCapture={handleNavigationClickCapture}>
+      <nav id="aximach-navigation" className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation">
         <div className="rail-section-label">COMMAND CENTRES</div>
         <button title="Main Dashboard" className={activeModuleId === "dashboard" ? "rail-active" : ""} onClick={() => selectModule("dashboard")}><Gauge size={16} /><span>Main Dashboard</span></button>
         <button title="3D Command Centre" className={activeModuleId === "command-centre" ? "rail-active" : ""} onClick={() => selectModule("command-centre")}><Command size={16} /><span>3D Command Centre</span></button>
