@@ -304,12 +304,12 @@ appId: com.aximach.manufacturingos
 - tapOn: "Interactive graph"
 - assertVisible:
     text: "Stage cards"
-# The relationship catalogue is above the graph on phone screens.
-# Scroll to the graph toolbar before asserting its rendered operation nodes.
+# On phones, the graph is ordered before the long relationship matrix.
+# Scroll back up to the graph toolbar; do not scan the full matrix first.
 - scrollUntilVisible:
     element:
       text: "Reset node layout"
-    direction: DOWN
+    direction: UP
     timeout: 20000
 - assertVisible:
     text: ".*OP-001.*Band saw cutting.*"
@@ -318,7 +318,7 @@ appId: com.aximach.manufacturingos
 - scrollUntilVisible:
     element:
       text: "Relationship Types \\(11\\)"
-    direction: UP
+    direction: DOWN
     timeout: 20000
 - assertVisible:
     text: "Relationship Types \\(11\\)"

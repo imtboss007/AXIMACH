@@ -162,7 +162,20 @@ jobs:
           if (Test-Path $env:AXIMACH_SMOKE_LOG) { Get-Content $env:AXIMACH_SMOKE_LOG }
           if ($app.ExitCode -ne 0) { throw "AXIMACH renderer or shared-data server smoke test failed with exit code $($app.ExitCode)." }
           if (-not (Select-String -Path $env:AXIMACH_SMOKE_LOG -SimpleMatch "shared-data server smoke check:" -Quiet)) { throw "Packaged AXIMACH did not verify its local shared-data server and authenticated read/write path." }
+          "AXIMACH_INSTALLED_EXE=$appExe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "PASS: installed AXIMACH app, React workspace and local shared-data server launched; authenticated save/read succeeded."
+      - name: Setup .NET for independent FlaUI desktop verification
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Independently inspect installed Windows app with FlaUI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not $env:AXIMACH_INSTALLED_EXE -or -not (Test-Path $env:AXIMACH_INSTALLED_EXE)) {
+            throw "Installed AXIMACH executable path was not preserved from the installer test."
+          }
+          dotnet run --project tests/windows-flaui-smoke/Aximach.WindowsSmoke.csproj --configuration Release -- "$env:AXIMACH_INSTALLED_EXE"
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
@@ -299,7 +312,12 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
           "$HOME/.maestro/bin/maestro" --version
-      - name: Run AXIMACH on Android emulator with Maestro
+      - name: Install independent Appium and UiAutomator2 acceptance runner
+        run: |
+          npm install --global appium@4.0.2
+          appium driver install uiautomator2@10.2.0
+          appium driver list --installed
+      - name: Run AXIMACH on Android emulator with Appium and Maestro
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -313,11 +331,31 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
+            set -euo pipefail
+            mkdir -p artifacts/package-verification
+            appium --address 127.0.0.1 --port 4723 --log-level info > /tmp/aximach-appium-console.log 2>&1 &
+            APPIUM_PID=$!
+            trap 'kill "$APPIUM_PID" 2>/dev/null || true' EXIT
+            APPIUM_READY=0
+            for attempt in $(seq 1 45); do
+              if curl -fsS http://127.0.0.1:4723/status >/dev/null; then APPIUM_READY=1; break; fi
+              sleep 2
+            done
+            if [ "$APPIUM_READY" -ne 1 ]; then
+              cat /tmp/aximach-appium-console.log
+              echo "Appium server did not become ready."
+              exit 1
+            fi
+            node scripts/aximach-appium-android-smoke.mjs artifacts/android/app-debug.apk
+            adb shell pm path com.aximach.manufacturingos | grep -q 'package:'
+            echo "PASS: Appium independently installed the APK and verified the running AXIMACH app."
             adb install -r artifacts/android/app-debug.apk
             adb shell am force-stop com.aximach.manufacturingos || true
             adb shell am start -W -n com.aximach.manufacturingos/com.aximach.manufacturingos.MainActivity
             sleep 2
             adb shell pidof com.aximach.manufacturingos | grep -Eq '[0-9]+'
+            kill "$APPIUM_PID" 2>/dev/null || true
+            trap - EXIT
             maestro test .maestro/aximach-android-smoke.yaml
       - name: Upload Maestro Android UI test diagnostics
         if: always()

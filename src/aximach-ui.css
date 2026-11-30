@@ -7153,12 +7153,11 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
 .route-flow-transport-icon-node,.process-map-transport-icon-node{position:relative}
 .process-universe-transport-marker,.ax-full3d-transport-icon{position:relative}
 
-/* Mobile Route Flow: keep relationship controls ahead of the long canvas.
-   This makes all 11 relationship types reachable without scrolling through
-   every process/transport card; desktop keeps the side-by-side layout. */
+/* Mobile Route Flow: show the graph before the long relationship catalogue.
+   The matrix can contain dozens of saved links, so keep it below the graph on phones. */
 @media (max-width: 600px){
   .route-flow-canvas-layout{display:flex!important;flex-direction:column!important}
-  .route-flow-relationship-panel{order:-1!important;width:100%!important}
+  .route-flow-relationship-panel{order:2!important;width:100%!important}
   .route-flow-map-main{order:1!important;width:100%!important}
 }
 
