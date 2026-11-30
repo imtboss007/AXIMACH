@@ -435,3 +435,16 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
     touch-action:manipulation!important;
   }
 }
+
+
+/* Android: never let the dismiss surface intercept drawer item taps. */
+@media (max-width:760px), (hover:none), (pointer:coarse), (any-pointer:coarse) {
+  .app-shell .mobile-nav-backdrop {
+    display:none!important;
+    pointer-events:none!important;
+  }
+  .app-shell .command-rail.mobile-nav-open {
+    z-index:2147483647!important;
+    pointer-events:auto!important;
+  }
+}
