@@ -441,32 +441,42 @@ function App() {
     setNotice("");
   };
 
-  const handleModuleTouchStart = (moduleId: string, event: ReactTouchEvent<HTMLButtonElement>) => {
-    navTouchHandledRef.current = null;
+  const getNavigationModuleButton = (target: EventTarget | null): HTMLButtonElement | null => {
+    if (!(target instanceof Element)) return null;
+    return target.closest<HTMLButtonElement>("button[data-module-id]");
+  };
+
+  const handleNavigationTouchStartCapture = (event: ReactTouchEvent<HTMLElement>) => {
+    const button = getNavigationModuleButton(event.target);
     const touch = event.touches[0];
-    if (!touch || event.touches.length !== 1) {
+    const moduleId = button?.dataset.moduleId;
+    if (!button || !moduleId || !touch || event.touches.length !== 1) {
       navTouchStartRef.current = null;
       return;
     }
+    navTouchHandledRef.current = null;
     navTouchStartRef.current = { moduleId, x: touch.clientX, y: touch.clientY };
   };
 
-  const handleModuleTouchEnd = (moduleId: string, event: ReactTouchEvent<HTMLButtonElement>) => {
+  const handleNavigationTouchEndCapture = (event: ReactTouchEvent<HTMLElement>) => {
     const start = navTouchStartRef.current;
     navTouchStartRef.current = null;
+    const button = getNavigationModuleButton(event.target);
     const touch = event.changedTouches[0];
-    if (!start || start.moduleId !== moduleId || !touch) return;
+    const moduleId = button?.dataset.moduleId;
+    if (!start || !moduleId || start.moduleId !== moduleId || !touch) return;
     const movement = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
     if (movement <= 14) {
-      // Use the native WebView touch lifecycle for Android drawer row selection.
-      // The movement guard prevents a scroll gesture from being mistaken for a tap.
+      event.preventDefault();
       navTouchHandledRef.current = moduleId;
       selectModule(moduleId);
     }
   };
 
-  const handleModuleClick = (moduleId: string, _event: ReactMouseEvent<HTMLButtonElement>) => {
-    // Touchend may already have selected this row; consume its compatibility click.
+  const handleNavigationClickCapture = (event: ReactMouseEvent<HTMLElement>) => {
+    const button = getNavigationModuleButton(event.target);
+    const moduleId = button?.dataset.moduleId;
+    if (!moduleId) return;
     if (navTouchHandledRef.current === moduleId) {
       navTouchHandledRef.current = null;
       return;
@@ -615,12 +625,12 @@ function App() {
       )}
 
       {/* No separate dismiss overlay: on touch browsers it can intercept drawer item taps. Close with the hamburger or by selecting a module. */}
-      <nav id="aximach-navigation" className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation">
+      <nav id="aximach-navigation" className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation" onTouchStartCapture={handleNavigationTouchStartCapture} onTouchEndCapture={handleNavigationTouchEndCapture} onTouchCancelCapture={() => { navTouchStartRef.current = null; }} onClickCapture={handleNavigationClickCapture}>
         <div className="rail-section-label">COMMAND CENTRES</div>
         <button title="Main Dashboard" className={activeModuleId === "dashboard" ? "rail-active" : ""} onClick={() => selectModule("dashboard")}><Gauge size={16} /><span>Main Dashboard</span></button>
         <button title="3D Command Centre" className={activeModuleId === "command-centre" ? "rail-active" : ""} onClick={() => selectModule("command-centre")}><Command size={16} /><span>3D Command Centre</span></button>
         <div className="rail-section-label">ALL MODULES</div>
-        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} title={item.title} data-module-id={item.id} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""} onTouchStart={event => handleModuleTouchStart(item.id, event)} onTouchEnd={event => handleModuleTouchEnd(item.id, event)} onTouchCancel={() => { navTouchStartRef.current = null; }} onClick={event => handleModuleClick(item.id, event)}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
+        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} type="button" title={item.title} data-module-id={item.id} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
         <div className="rail-section-label">WORKSPACE TOOLS</div>
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
         <button type="button" className="rail-theme-studio-trigger" title="Theme Studio" onClick={()=>{openThemeStudio();setMobileNavOpen(false);}}><Palette size={16}/><span>Theme Studio</span></button>
