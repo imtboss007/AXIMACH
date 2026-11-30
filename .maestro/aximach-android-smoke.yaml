@@ -304,13 +304,17 @@ appId: com.aximach.manufacturingos
 - tapOn: "Interactive graph"
 - assertVisible:
     text: "Stage cards"
+- assertVisible:
+    text: ".*OP-001.*Band saw cutting.*"
+- assertVisible:
+    text: ".*OP-002.*CNC shaft turning.*"
 - scrollUntilVisible:
     element:
-      text: "Relationship Types (11)"
+      text: "Relationship Types \\(11\\)"
     direction: UP
     timeout: 20000
 - assertVisible:
-    text: "Relationship Types (11)"
+    text: "Relationship Types \\(11\\)"
 - assertVisible:
     text: "Main route"
 - assertVisible:
