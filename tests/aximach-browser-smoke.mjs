@@ -692,7 +692,8 @@ try {
   for (const [title, moduleId] of modules) {
     await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
     await mobileNavigation.locator('button[title="' + title + '"]').waitFor({ state: "visible" });
-    await mobileNavigation.locator('button[title="' + title + '"]').click();
+    // Use a real touch tap on the touch-enabled mobile page, not only a desktop-style click.
+    await mobileNavigation.locator('button[title="' + title + '"]').tap();
     await mobilePage.waitForFunction(expected => {
       const active = document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active');
       return active?.getAttribute("title") === expected;
