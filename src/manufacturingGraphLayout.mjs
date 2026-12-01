@@ -77,7 +77,17 @@ export function routeRelationshipHandles(type, sourcePoint, targetPoint) {
     feedback: ["source-left","target-left"],
     conditional: ["source-bottom","target-top"],
     successor: ["source-left","target-bottom"],
-    transport: ["source-right-transport","target-left-transport"]
+    transport: ["source-right-transport","target-left-transport"],
+    "quality-inspection": ["source-right","target-left"],
+    "hold-release": ["source-bottom","target-top"],
+    "outsourced-operation": ["source-right","target-left"],
+    "tooling-fixture-dependency": ["source-top","target-bottom"],
+    "setup-changeover": ["source-right","target-left"],
+    "calibration-dependency": ["source-top","target-top"],
+    "material-substitution": ["source-bottom","target-bottom"],
+    "scrap-disposition": ["source-bottom","target-left"],
+    "queue-waiting": ["source-right","target-left"],
+    "traceability-link": ["source-top","target-bottom"]
   };
   return map[type] || map.main;
 }
@@ -90,7 +100,10 @@ export function manufacturingGraphEdgeKey(source, target, type) {
 
 const RELATIONSHIP_PATH_ORDER = [
   "main", "alternate", "rework", "dependency", "parallel", "merge",
-  "split", "follow-on", "feedback", "conditional", "successor", "transport"
+  "split", "follow-on", "feedback", "conditional", "successor", "transport",
+  "quality-inspection", "hold-release", "outsourced-operation", "tooling-fixture-dependency",
+  "setup-changeover", "calibration-dependency", "material-substitution", "scrap-disposition",
+  "queue-waiting", "traceability-link"
 ];
 
 const RELATIONSHIP_CURVATURE = {
@@ -105,7 +118,17 @@ const RELATIONSHIP_CURVATURE = {
   feedback: 0.76,
   conditional: 0.62,
   successor: 0.20,
-  transport: 0.48
+  transport: 0.48,
+  "quality-inspection": 0.28,
+  "hold-release": 0.62,
+  "outsourced-operation": 0.42,
+  "tooling-fixture-dependency": 0.30,
+  "setup-changeover": 0.52,
+  "calibration-dependency": 0.22,
+  "material-substitution": 0.66,
+  "scrap-disposition": 0.74,
+  "queue-waiting": 0.18,
+  "traceability-link": 0.58
 };
 
 /**
