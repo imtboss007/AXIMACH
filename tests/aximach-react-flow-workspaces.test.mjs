@@ -389,13 +389,10 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes('data-testid={"manufacturing-edge-arrowhead-"+relationshipType}'),"The shared renderer must stamp the semantic marker type on every destination arrow.");
-  for(const type of ["alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","transport"])
-    assert.ok(edge.includes('relationshipType==="'+type+'"')||type==="follow-on"&&edge.includes('relationshipType==="alternate"||relationshipType==="follow-on"'),
-      "Shared graph renderer needs a distinct directional arrow symbol for "+type);
-  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-main"'),"Main routes must have their own solid arrowhead.");
-  assert.ok(edge.includes('props.targetPosition==="right"?180:props.targetPosition==="top"?90:props.targetPosition==="bottom"?-90:0'),
-    "Arrow tips must point into the target from left, right, top and bottom handles.");
+  assert.ok(edge.includes('markerEnd={props.markerEnd}'),"The shared edge renderer must pass the real React Flow destination marker to BaseEdge.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual marked edge must remain observable in browser acceptance.");
+  assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
+    "Every route relationship must carry a closed, colour-matched destination arrow marker.");
   assert.ok(map.includes('const transportId="material-transport:"+entry.id'),"Material inbound transport must be a distinct graph node.");
   assert.ok(map.includes("const materialTransportNodeIds=new Map<string,string>()")&&map.includes("const feedNode=inboundNode||procurementNode"),"Process Map must route inbound vehicle icons through BOM link nodes without duplicate direct arrows.");
   assert.ok(map.includes("relationshipRows.forEach(link=>"),"Saved typed relationships must be rendered in the Process Map.");
