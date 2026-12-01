@@ -19,18 +19,19 @@ test("one-company ASTER example imports into shared module records and preserves
   assert.ok(demo.includes("transportStopCount:10,transportStopItemCount:12"), "The ASTER stop manifest totals must remain part of the shared fixture contract.");
   assert.ok(demo.includes("mergeById(current.purchaseOrders, [{ ...po, updatedAt }])"), "example PO must be idempotently imported");
   assert.ok(app.includes("importAsterPrecisionExample(current)"));
-  assert.ok(app.includes("Load ASTER example into all modules"));
+  assert.ok(app.includes("Load ASTER example into data"));
   assert.ok(app.includes("Remove ASTER example"));
-  assert.ok(app.includes("ASTER EXAMPLE ACTIVE"));
+  assert.ok(app.includes("EXAMPLE STORED IN DATA"));
 });
 
 test("demo data is opened from the regular module workflows, not an isolated Route Flow preview", () => {
   const app = read("../src/App.tsx");
   assert.ok(app.includes("ASTER_EXAMPLE_MODULE_COVERAGE"), "Demo Factory navigation must be driven by the shared module coverage manifest.");
   assert.ok(app.includes("Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).map(moduleId=>"), "Every covered workspace must get a normal AXIMACH navigation shortcut.");
-  assert.ok(app.includes("onSelectModule(moduleId)"), "Demo Factory shortcuts must use the regular navigation function.");
-  assert.ok(app.includes("activeAsterScopeLabel"), "The same company / PO / component scope must remain visible while navigating.");
-  assert.ok(app.includes("activeAsterCoreCountsMatch"), "The global shell must report whether core demo records are complete.");
+  assert.ok(app.includes("onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)"), "Demo Factory shortcuts must pass the sample context explicitly.");
+  assert.ok(app.includes("setModuleContext(context ?? {})"), "Ordinary navigation must not auto-select ASTER.");
+  assert.ok(!app.includes("activeDemoRecordCount"), "The global shell must not track the example as an app-wide state.");
+  assert.doesNotMatch(app,/className="status-ribbon"/, "Demo status must remain inside Data Exchange Centre.");
   const source = read("../src/asterPrecisionExample.ts");
   const poWorkspace = read("../src/ManufacturingMasterWorkspace.tsx");
   assert.ok(source.includes("customerId: customer.id"));
