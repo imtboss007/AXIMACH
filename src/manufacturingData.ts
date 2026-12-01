@@ -148,7 +148,7 @@ export type ComponentTransportLegRecord = {
   tripCount: number; anchorOperationId: string; targetOperationId?: string; /** Optional many-to-many hand-off while preserving legacy single-operation fields. */ sourceOperationIds?: string[]; targetOperationIds?: string[]; sourceMaterialEntryIds?: string[]; /** Ordered intermediate pickup / drop / subcontractor stops for one vehicle movement. */ waypoints?: string[]; /** Structured, per-stop manifest with payload identity, quantity and custody status. Optional for legacy legs. */ stops?: ComponentTransportStopRecord[]; materialEntryId?: string; placement?: "start" | "before" | "after"; pickupAt?: string; deliveryAt?: string; status?: LifecycleStatus; completedTrips?: number; dispatchTransactionId?: string; deliveryConfirmedAt?: string; deliveryReference?: string; notes: string;
   createdAt: string; updatedAt: string; deletedAt?: string;
 };
-export type RouteRelationshipType = "main" | "alternate" | "rework" | "dependency" | "parallel" | "merge" | "split" | "follow-on" | "feedback" | "conditional" | "successor";
+export type RouteRelationshipType = "main" | "alternate" | "rework" | "dependency" | "parallel" | "merge" | "split" | "follow-on" | "feedback" | "conditional" | "successor" | "quality-inspection" | "hold-release" | "outsourced-operation" | "tooling-fixture-dependency" | "setup-changeover" | "calibration-dependency" | "material-substitution" | "scrap-disposition" | "queue-waiting" | "traceability-link";
 export type RouteRelationshipStatus = "Active" | "Planned" | "Conditional" | "Disabled";
 export type RouteRelationshipRecord = {
   id: string; poId: string; poLineId: string; componentId: string;
