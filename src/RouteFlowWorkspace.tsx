@@ -483,7 +483,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
             JSON.stringify(other.targetOperationIds||[])===JSON.stringify(node.leg.targetOperationIds||[]));
           const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===node.leg.id));
           return {
-            x:portrait?from.x+220:Math.max(18,(from.x+to.x)/2-30),
+            x:portrait
+              ? Math.abs(to.x-from.x)<8
+                ? from.x+66
+                : Math.min(from.x,to.x)+192+Math.max(0,(Math.abs(to.x-from.x)-192-60)/2)
+              : Math.max(18,(from.x+to.x)/2-30),
             y:(portrait?(from.y+to.y)/2:(from.y+to.y)/2+150)+(peerIndex-(peerLegs.length-1)/2)*66
           };
         }
