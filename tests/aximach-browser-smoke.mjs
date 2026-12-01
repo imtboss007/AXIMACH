@@ -936,8 +936,15 @@ try {
       accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
-    const arrowheads=[...document.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(node=>rect(node));
-    const visibleArrowheads=arrowheads.filter(box=>box&&canvasRect&&box.width>0&&box.height>0&&box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge-path[marker-end]")];
+    const visibleArrowheads=arrowedEdges.filter(edge=>{
+      const markerUrl=edge.getAttribute("marker-end")||"";
+      const markerId=markerUrl.match(/#([^)'"]+)/)?.[1];
+      const marker=markerId?document.getElementById(markerId):null;
+      const box=rect(edge);
+      return Boolean(marker?.querySelector("path,polygon,polyline")&&box&&canvasRect&&box.width>0&&box.height>0&&
+        box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
+    });
     const reset=canvas?.querySelector(".route-flow-graph-toolbar button");
     return {
       viewportWidth:document.documentElement.clientWidth,
@@ -949,7 +956,7 @@ try {
       unidentifiedNodeIds:nodes.filter(node=>!node.text&&!node.accessibleName).map(node=>node.rect?"rendered-without-label":"missing-geometry"),
       visibleNodes:visibleNodes.length,
       edgeCount:document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length,
-      arrowheadCount:arrowheads.length,
+      arrowheadCount:arrowedEdges.length,
       visibleArrowheads:visibleArrowheads.length,
       resetPointerEvents:reset?getComputedStyle(reset).pointerEvents:"missing"
     };
