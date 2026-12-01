@@ -19,6 +19,7 @@ import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import TransportRoutingDemo from "./TransportRoutingDemo";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
 import { parseTransportStopManifestText, serializeTransportStopManifest } from "./transportStops.mjs";
@@ -708,8 +709,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const edges:Edge[]=[];
     const operationPositions=new Map<string,{x:number;y:number;branch:string;index:number}>();
     const relationshipRows=activeRows(data.routeRelationships||[]).filter(link=>link.poId===poId&&link.poLineId===selectedLine?.id&&link.componentId===selectedLine?.componentId&&link.status!=="Disabled");
-    const relationColors:Record<string,string>={main:"#168d9a",alternate:ALTERNATE_ROUTE_COLOR,rework:REWORK_ROUTE_COLOR,dependency:"#347de5",parallel:"#9848d6",merge:"#9e4bc9",split:"#3d79df","follow-on":"#315675",feedback:"#455bd6",conditional:"#9954ce",successor:"#23845d",transport:"#397ea4"};
-    const relationDashes:Record<string,string>={alternate:"8 5",rework:"7 5",dependency:"2 5",parallel:"8 3",split:"5 3",feedback:"2 4",conditional:"10 4 2 4",transport:"5 4"};
+    const relationStyle=(type:string)=>getRelationshipConnectorStyle(type);
     const edgeKeys=new Set<string>();
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
     const nodeWidth=compactViewport?176:210;
@@ -732,12 +732,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const key=manufacturingGraphEdgeKey(source,target,type);
       if(edgeKeys.has(key))return;
       edgeKeys.add(key);
-      const color=relationColors[type]||relationColors.main;
+      const visual=relationStyle(type);
+      const color=visual.color;
       const pairKey=source+"::"+target;
       const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
       parallelEdgeCounts.set(pairKey,parallelIndex+1);
       const geometry=routeRelationshipEdgeGeometry(type,graphNodeCenter(source),graphNodeCenter(target),routeLayout,parallelIndex);
-      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions},label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(relationDashes[type]?{strokeDasharray:relationDashes[type]}:{})},markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18},animated,selectable:false,focusable:false});
+      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions},label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],className:"process-map-edge process-map-edge-"+type,style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(visual.dash?{strokeDasharray:visual.dash}:{})},markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18},animated,selectable:false,focusable:false});
     };
     branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
@@ -753,7 +754,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         const from=ops[index],to=ops[index+1];
         const saved=relationshipRows.filter(link=>link.fromOperationId===from.id&&link.toOperationId===to.id);
         const primaryType=saved[0]?.relationshipType||branchType;
-        addEdge("operation:"+from.id,"operation:"+to.id,primaryType,"process-sequence:"+from.id+":"+to.id,relationColors[primaryType]?primaryType.replaceAll("-"," ").toUpperCase():"NEXT PROCESS",isRunningOperation(from.id)||isRunningOperation(to.id));
+        addEdge("operation:"+from.id,"operation:"+to.id,primaryType,"process-sequence:"+from.id+":"+to.id,relationStyle(primaryType).category==="route"?relationStyle(primaryType).label.toUpperCase():"NEXT PROCESS",isRunningOperation(from.id)||isRunningOperation(to.id));
         saved.slice(1).forEach((link,extraIndex)=>addEdge("operation:"+from.id,"operation:"+to.id,link.relationshipType,"process-sequence-extra:"+link.id,link.label||link.relationshipType.toUpperCase(),isRunningOperation(from.id)||isRunningOperation(to.id)));
       }
     });
@@ -2044,8 +2045,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   const toOperation=nextOperationByRouteNode[index];
                   const savedRelationship=fromOperation&&toOperation?activeRows(data.routeRelationships||[]).find(link=>link.poId===poId&&link.poLineId===lineId&&link.componentId===selectedLine?.componentId&&link.fromOperationId===fromOperation.id&&link.toOperationId===toOperation.id&&link.status!=="Disabled"):undefined;
                   const routeRelationshipType=savedRelationship?.relationshipType||(rework?"rework":branchRoot||branch!=="Main route"?"alternate":"main");
-                  const routeRelationshipColors:Record<string,string>={main:"#12b9d5",alternate:"#d99a27",rework:"#df4d59",dependency:"#347de5",parallel:"#9848d6",merge:"#9e4bc9",split:"#3d79df","follow-on":"#173c6c",feedback:"#455bd6",conditional:"#9954ce",successor:"#203e62"};
-                  const arrowColor=isTransport?"#1cc8e5":routeRelationshipColors[routeRelationshipType]||routeColor;
+                  const arrowColor=isTransport?getRelationshipConnectorStyle("transport").color:getRelationshipConnectorStyle(routeRelationshipType).color;
                   if(item.kind==="material-process-link"){
                     const link=item.link as MaterialProcessLinkRecord;
                     const material=materialMasterRecords.find(row=>row.id===link.materialId);
