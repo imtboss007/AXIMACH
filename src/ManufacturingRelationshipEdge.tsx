@@ -44,7 +44,8 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const relationshipType=String(props.data?.relationshipType||"main").toLowerCase();
   // Each semantic route keeps its colour and line pattern and now has its own
   // destination symbol, so a viewer can distinguish route meaning at a glance.
-  const rotation=props.targetPosition==="left"?180:props.targetPosition==="top"?-90:props.targetPosition==="bottom"?90:0;
+  // Glyphs point right by default. Orient along the final approach into the target handle.
+  const rotation=props.targetPosition==="right"?180:props.targetPosition==="top"?90:props.targetPosition==="bottom"?-90:0;
   const marker=relationshipType==="alternate"||relationshipType==="follow-on"
     ? <path data-testid={"manufacturing-edge-arrowhead-"+relationshipType} d="M-18 -7 L-10 0 L-18 7 M-9 -7 L-1 0 L-9 7" fill="none" stroke={pulseColour} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
     : relationshipType==="rework"
