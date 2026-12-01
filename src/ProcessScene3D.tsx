@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Truck } from "lucide-react";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual } from "./TransportVehicle";
 import { resolveProcessColor } from "./processPalette";
+import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import type { OperationRecord } from "./manufacturingData";
 import { processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js";
 
@@ -312,30 +313,43 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   ...materialPlacements.filter(item=>item.fromOperation&&item.toOperation).map(item=>item.fromOperation!.id+"->"+item.toOperation!.id),
   ...transportLegPlacements.filter(item=>item.fromOperation&&item.toOperation).map(item=>item.fromOperation!.id+"->"+item.toOperation!.id)
  ]);
- const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({id:undefined,from:item.op,to:points[i+1].op,relation:"main",color:"#4b95eb"}));
+ const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({id:undefined,from:item.op,to:points[i+1].op,relation:"main",color:getRelationshipConnectorStyle("main").color}));
  let flowIndex=0;
  const drawOperationFlow=(p:P,q:P,offset:number,rgb:number[],relation:string="main")=>{
   const delta={x:q.x-p.x,y:q.y-p.y,z:q.z-p.z},length=Math.hypot(delta.x,delta.y,delta.z)||1;
   const planar=Math.hypot(delta.x,delta.y)||1;
-  const bend=relation==="feedback"?.52:relation==="parallel"?.32:relation==="merge"||relation==="split"?.26:relation==="conditional"?.22:relation==="dependency"?.18:.14;
-  const direction=relation==="feedback"||relation==="alternate"?-1:1;
+  const bends:Record<string,number>={"main":.14,"alternate":.38,"rework":.54,"dependency":.18,"parallel":.32,"merge":.26,"split":.26,"follow-on":.20,"feedback":.52,"conditional":.22,"successor":.12,"quality-inspection":.24,"hold-release":.42,"outsourced-operation":.30,"tooling-fixture-dependency":.18,"setup-changeover":.34,"calibration-dependency":.16,"material-substitution":.46,"scrap-disposition":.58,"queue-waiting":.10,"traceability-link":.40};
+  const bend=bends[relation]??.14;
+  const direction=["feedback","alternate","rework","material-substitution","scrap-disposition"].includes(relation)?-1:1;
   const control={x:(p.x+q.x)/2+(-delta.y/planar)*bend*direction,y:(p.y+q.y)/2+(delta.x/planar)*bend*direction,z:(p.z+q.z)/2+(relation==="parallel"?.14:relation==="feedback"?.20:0)};
   const pointAt=(t:number):P=>{const u=1-t;return{x:u*u*p.x+2*u*t*control.x+t*t*q.x,y:u*u*p.y+2*u*t*control.y+t*t*q.y,z:u*u*p.z+2*u*t*control.z+t*t*q.z};};
-  const dashed=relation==="rework"||relation==="dependency"||relation==="conditional";
-  const segments=16;
+  const dashPattern=getRelationshipConnectorStyle(relation).dash?.split(/\\s+/).map(Number).filter(value=>Number.isFinite(value)&&value>0)||[];
+  const dashTotal=dashPattern.reduce((sum,value)=>sum+value,0);
+  const segments=32;
   for(let i=0;i<segments;i++){
-   if(dashed&&(i%4===1||i%4===2))continue;
+   if(dashPattern.length){
+    let dashPosition=(((i+.5)/segments)*dashTotal)%dashTotal;
+    let dashIndex=0;
+    while(dashIndex<dashPattern.length-1&&dashPosition>=dashPattern[dashIndex]){dashPosition-=dashPattern[dashIndex];dashIndex++;}
+    if(dashIndex%2===1)continue;
+   }
    const a=pointAt(i/segments),b=pointAt((i+1)/segments);
-   draw(lineMesh(a,b,relation==="parallel"?.026:.035),rgb);
+   if(relation==="parallel"){
+    const sx=b.x-a.x,sy=b.y-a.y,sl=Math.hypot(sx,sy)||1,nx=-sy/sl*.022,ny=sx/sl*.022;
+    const a1={x:a.x+nx,y:a.y+ny,z:a.z+.008},b1={x:b.x+nx,y:b.y+ny,z:b.z+.008};
+    const a2={x:a.x-nx,y:a.y-ny,z:a.z-.008},b2={x:b.x-nx,y:b.y-ny,z:b.z-.008};
+    draw(lineMesh(a1,b1,.018),rgb);draw(lineMesh(a2,b2,.018),rgb);
+   }else draw(lineMesh(a,b,.035),rgb);
   }
   if(showArrows){
    const tangent={x:q.x-control.x,y:q.y-control.y,z:q.z-control.z},tLen=Math.hypot(tangent.x,tangent.y,tangent.z)||1;
    const tip={x:q.x-tangent.x/tLen*.14,y:q.y-tangent.y/tLen*.14,z:q.z-tangent.z/tLen*.14};
    draw(arrowHeadMesh(tip,q,.095),rgb);
    if(motionEnabled){const phase=((now*.00012+offset*.23)%1+1)%1,particle=pointAt(phase);draw(sphereMesh(particle.x,particle.y,particle.z,.045,4,6),[.24,.86,1]);}
-   if(relation==="conditional"||relation==="merge"||relation==="split"){
+   if(["conditional","merge","split","quality-inspection","hold-release","scrap-disposition","calibration-dependency","traceability-link"].includes(relation)){
     const mid=pointAt(.52);
-    draw(sphereMesh(mid.x,mid.y,mid.z,relation==="conditional"?.065:.05,5,7),rgb);
+    const markerRadius=["conditional","hold-release","scrap-disposition"].includes(relation)?.065:.05;
+    draw(sphereMesh(mid.x,mid.y,mid.z,markerRadius,5,7),rgb);
    }
   }
  };
@@ -352,9 +366,9 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   let p=pointById.get(edge.from.id),q=pointById.get(edge.to.id);
   if(mode==="gantt"){const fromIndex=geometryRows.findIndex(op=>op.id===edge.from.id),toIndex=geometryRows.findIndex(op=>op.id===edge.to.id);if(fromIndex>=0&&toIndex>=0){p=ganttSegment(fromIndex,geometryRows,ganttScale).end;q=ganttSegment(toIndex,geometryRows,ganttScale).start;}}
   if(!p||!q)return;
-  const fallback=edge.relation==="rework"?[.93,.25,.29]:edge.relation==="alternate"?[.95,.61,.12]:themePrimary;
-  const hex=String(edge.color||"").replace("#","");
-  const baseRgb=edge.relation==="main"&&(!edge.color||edge.color==="#4b95eb")?themePrimary:/^[0-9a-f]{6}$/i.test(hex)?[0,2,4].map(index=>parseInt(hex.slice(index,index+2),16)/255):fallback;
+  const fallbackColor=getRelationshipConnectorStyle(edge.relation).color;
+  const hex=String(edge.color||fallbackColor).replace("#","");
+  const baseRgb=/^[0-9a-f]{6}$/i.test(hex)?[0,2,4].map(index=>parseInt(hex.slice(index,index+2),16)/255):themePrimary;
   const isSimulationEdge=!!simulatedOperation&&edge.to.id===simulatedOperation.id;
   const rgb=isSimulationEdge?[.05,.86,1]:baseRgb;
   drawOperationFlow(p,q,edgeIndex,rgb,isSimulationEdge?"main":edge.relation);
