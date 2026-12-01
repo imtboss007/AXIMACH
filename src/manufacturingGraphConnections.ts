@@ -24,7 +24,9 @@ type Options = {
 
 const ROUTE_TYPES:RouteRelationshipType[]=[
   "main","alternate","rework","dependency","parallel","merge","split",
-  "follow-on","feedback","conditional","successor"
+  "follow-on","feedback","conditional","successor","quality-inspection","hold-release",
+  "outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency",
+  "material-substitution","scrap-disposition","queue-waiting","traceability-link"
 ];
 
 function afterPrefix(value:string,prefixes:string[]):string{
@@ -113,10 +115,10 @@ export function connectManufacturingGraphNodes({
       &&row.relationshipType===type&&row.status!=="Disabled"&&inScope(row,scope)
     );
     if(duplicate){onNotice("That typed route relationship already exists.");return;}
-    const status=type==="rework"||type==="conditional"?"Conditional":"Active";
+    const status=["rework","conditional","quality-inspection","hold-release","scrap-disposition"].includes(type)?"Conditional":"Active";
     const criteria=validateRouteRelationshipCriteria({relationshipType:type,status,condition:""});
     if(!criteria.ok){
-      onNotice("This conditional/rework connection needs a written condition or acceptance rule. Use Add selected relationship to enter the rule; no blank link was saved.");
+      onNotice("This decision-gate connection needs a written condition or acceptance rule. Use Add selected relationship to enter the rule; no blank link was saved.");
       return;
     }
     const stamp=nowIso();
