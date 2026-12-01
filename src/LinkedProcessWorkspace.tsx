@@ -737,7 +737,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
       parallelEdgeCounts.set(pairKey,parallelIndex+1);
       const geometry=routeRelationshipEdgeGeometry(type,graphNodeCenter(source),graphNodeCenter(target),routeLayout,parallelIndex);
-      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions},label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(relationDashes[type]?{strokeDasharray:relationDashes[type]}:{})},markerEnd:{type:MarkerType.ArrowClosed,color},animated,selectable:false,focusable:false});
+      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions},label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(relationDashes[type]?{strokeDasharray:relationDashes[type]}:{})},markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18},animated,selectable:false,focusable:false});
     };
     branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
