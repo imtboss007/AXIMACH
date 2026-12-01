@@ -342,6 +342,13 @@ appId: com.aximach.manufacturingos
     text: ".*OP-001.*Band saw cutting.*"
 - assertVisible:
     text: ".*OP-002.*CNC shaft turning.*"
+# React Flow consumes vertical gestures to pan its canvas. Once both live graph
+# nodes have been verified, switch back to Stage cards so the page can scroll
+# naturally to the relationship palette and matrix below the canvas.
+- tapOn:
+    text: "Stage cards"
+- assertVisible:
+    text: "Interactive graph"
 - scrollUntilVisible:
     element:
       text: "Relationship Types \\(11\\)"
