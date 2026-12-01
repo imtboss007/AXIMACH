@@ -13,13 +13,13 @@ const inlineEditor = read("../src/OperationInlineEditor.tsx");
 const icons = read("../src/MechanicalOperationIcon.tsx");
 const iconStudio = read("../src/IconStudio.tsx");
 
-test("one reversible shared example can be loaded and archived from the global workspace ribbon", () => {
-  assert.ok(app.includes("loadAsterExampleFromWorkspace"));
+test("one reversible shared example is loaded and archived from Data Exchange Centre", () => {
+  assert.ok(app.includes("importAsterPrecisionExample(current)"));
   assert.ok(app.includes("updateAppData(current => importAsterPrecisionExample(current))"));
-  assert.ok(app.includes("removeAsterExampleFromWorkspace"));
+  assert.ok(app.includes("archiveAsterPrecisionExample(current)"));
   assert.ok(app.includes("updateAppData(current => archiveAsterPrecisionExample(current))"));
-  assert.ok(app.includes("Load full demo"));
-  assert.ok(app.includes("Remove test data"));
+  assert.ok(app.includes("Load ASTER example into data"));
+  assert.ok(app.includes("Remove ASTER example"));
   assert.ok(app.includes("Only ASTER-EXAMPLE records will be archived"));
 });
 
