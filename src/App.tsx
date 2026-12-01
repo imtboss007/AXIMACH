@@ -143,9 +143,9 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
     coveredSurfaces:Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).length
   };
   const loadDemo = () => {
-    if (demoLoaded) { onNotice("The one-company ASTER example is already loaded across AXIMACH modules. Use the regular customer/company, PO, component, Process Directory, Process Map, Route Flow and costing selectors."); return; }
+    if (demoLoaded) { onNotice("The one-company ASTER example is already stored in AXIMACH data. Open it only through an explicit ASTER shortcut or by selecting its records."); return; }
     update(current => importAsterPrecisionExample(current));
-    onNotice("ASTER example loaded into shared AXIMACH records: 1 company, 1 PO line, 1 finished component, 8 component sub-parts, 37 operations, 18 process categories, 9 vendors, 7 materials, 8 BOM and material-process links, 15 transport routes and legs, 10 ordered transport stops and 12 separately identified stop payloads, 11 route relationship types plus material and transport links, quality, stock consumption, machine/tooling/fixture maintenance, costing, supplier AP workflow, Contact 360 and follow-ups. All records are synthetic and removable; no real records are replaced.");
+    onNotice("ASTER synthetic example saved in AXIMACH data collections. It is not auto-selected in other workspaces; use an explicit ASTER shortcut to open it. Real records were not replaced.");
   };
   const deleteDemo = () => {
     if (!demoLoaded) { onNotice("No active ASTER example records to remove."); return; }
@@ -164,26 +164,26 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
       </div>
       <section className="workspace-card" aria-label="One-company linked ASTER example" style={{marginBottom:20,border:"1px solid var(--line, #d9e0e8)"}}>
         <div className="workspace-title-row" style={{alignItems:"center"}}>
-          <div><div className="eyebrow"><span className="eyebrow-mark"/> DATA CENTRE / REVERSIBLE EXAMPLE</div><h2 style={{margin:"4px 0"}}>ASTER · One-company, one-component end-to-end example</h2><p>This is a reusable live dataset in the normal AXIMACH records: one company, one buyer, one purchase order and one finished component. Its eight sub-parts, eight BOM/material links, nine specialist vendors, 37 process operations, 15 transport legs, 10 ordered carrier stops and 12 stop payload records, and 11 process relationship types connect the same record IDs across Company, Customer, Component, Purchasing, Vendor, Inventory, Production, Route Flow, Process Map, Dispatch, Quality, Costing, Communications, Reports, AI Insights, Export and Integrations. Everything is explicitly synthetic and can be removed/reloaded without touching real data.</p></div>
-          <span className="demo-pill"><i/> {demoLoaded?"EXAMPLE LOADED IN SHARED MODULES":"READY TO LOAD"}</span>
+          <div><div className="eyebrow"><span className="eyebrow-mark"/> DATA CENTRE / REVERSIBLE EXAMPLE</div><h2 style={{margin:"4px 0"}}>ASTER · One-company, one-component end-to-end example</h2><p>This is a removable synthetic dataset stored in AXIMACH data collections: one company, one buyer, one purchase order and one finished component, with linked sub-parts, materials, vendors, operations, transport, quality and costing records. It is not auto-selected when you open ordinary modules. Use the explicit shortcuts below to inspect it, or remove it without touching real records.</p></div>
+          <span className="demo-pill"><i/> {demoLoaded?"EXAMPLE STORED IN DATA":"READY TO LOAD"}</span>
         </div>
         <div className="metric-grid" style={{margin:"14px 0"}}>
           <div className="metric-card"><small>Companies</small><strong>{demoCounts.companies}</strong></div><div className="metric-card"><small>Customer accounts</small><strong>{demoCounts.customers}</strong></div><div className="metric-card"><small>Prospects · synthetic</small><strong>{demoCounts.prospects}</strong></div><div className="metric-card"><small>Factories</small><strong>{demoCounts.factories}</strong></div><div className="metric-card"><small>Machines</small><strong>{demoCounts.machines}</strong></div><div className="metric-card"><small>Tooling assets</small><strong>{demoCounts.tooling}</strong></div><div className="metric-card"><small>Fixtures</small><strong>{demoCounts.fixtures}</strong></div><div className="metric-card"><small>Vendors</small><strong>{demoCounts.vendors}</strong></div><div className="metric-card"><small>Finished components</small><strong>{demoCounts.components}</strong></div><div className="metric-card"><small>Sub-parts under component</small><strong>{demoCounts.parts}</strong></div><div className="metric-card"><small>Purchase orders</small><strong>{demoCounts.orders}</strong></div><div className="metric-card"><small>Process operations</small><strong>{demoCounts.operations}</strong></div><div className="metric-card"><small>Process Directory definitions</small><strong>{demoCounts.processTypes}</strong></div><div className="metric-card"><small>Distinct process categories</small><strong>{demoCounts.processCategories}</strong></div>
           <div className="metric-card"><small>Material masters</small><strong>{demoCounts.materials}</strong></div><div className="metric-card"><small>BOM lines</small><strong>{demoCounts.bom}</strong></div><div className="metric-card"><small>Material → process links</small><strong>{demoCounts.links}</strong></div><div className="metric-card"><small>Material consumption / scrap / return</small><strong>{demoCounts.consumptions}</strong></div><div className="metric-card"><small>Transport legs</small><strong>{demoCounts.legs}</strong></div><div className="metric-card"><small>Ordered transport stops</small><strong>{demoCounts.transportStops}</strong></div><div className="metric-card"><small>Stop payload items</small><strong>{demoCounts.transportStopItems}</strong></div><div className="metric-card"><small>Transport routes</small><strong>{demoCounts.routes}</strong></div><div className="metric-card"><small>Route relationships</small><strong>{demoCounts.relationships}</strong></div><div className="metric-card"><small>Planned cost rows</small><strong>{demoCounts.plannedCosts}</strong></div><div className="metric-card"><small>Quality checks</small><strong>{demoCounts.qualityChecks}</strong></div><div className="metric-card"><small>Opening stock rows · synthetic</small><strong>{demoCounts.inventory}</strong></div><div className="metric-card"><small>Quotations · synthetic</small><strong>{demoCounts.quotations}</strong></div><div className="metric-card"><small>Contact profiles · synthetic</small><strong>{demoCounts.contacts}</strong></div><div className="metric-card"><small>Follow-up assignments</small><strong>{demoCounts.followUps}</strong></div><div className="metric-card"><small>Process payment transactions</small><strong>{demoCounts.paymentTransactions}</strong></div><div className="metric-card"><small>Supplier invoices</small><strong>{demoCounts.supplierInvoices}</strong></div><div className="metric-card"><small>Supplier payments · draft</small><strong>{demoCounts.supplierPayments}</strong></div><div className="metric-card"><small>Finance approvals</small><strong>{demoCounts.financeApprovals}</strong></div><div className="metric-card"><small>Payment allocations · draft</small><strong>{demoCounts.paymentAllocations}</strong></div><div className="metric-card"><small>Tool / fixture usage events</small><strong>{demoCounts.resourceUsage}</strong></div><div className="metric-card"><small>Maintenance plans / work orders</small><strong>{demoCounts.maintenancePlans} / {demoCounts.maintenanceOrders}</strong></div><div className="metric-card"><small>Machine downtime events</small><strong>{demoCounts.downtime}</strong></div><div className="metric-card"><small>Linked AXIMACH surfaces</small><strong>{demoCounts.coveredSurfaces}</strong></div>
         </div>
         <div className="linked-route-actions">
-          <button type="button" className="button-primary compact-button" disabled={demoLoaded} onClick={loadDemo}><Plus size={14}/> Load ASTER example into all modules</button>
+          <button type="button" className="button-primary compact-button" disabled={demoLoaded} onClick={loadDemo}><Plus size={14}/> Load ASTER example into data</button>
           <button type="button" className="button-danger compact-button" disabled={!demoLoaded} onClick={deleteDemo}><Trash2 size={14}/> Remove ASTER example</button>
           <span className="muted-copy">Sync: {syncStatus} · Real records remain untouched</span>
         </div>
-        <div className="linked-route-actions" style={{marginTop:10}} aria-label="Open the same ASTER example in every AXIMACH module">
-          {Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).map(moduleId=><button key={moduleId} type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule(moduleId)}>{moduleId.replace(/-/g," ").replace(/\b\w/g,letter=>letter.toUpperCase())}</button>)}
-          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("process-map")} >Process Map / 3D sub-workspace</button>
-          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{companyId:ASTER_EXAMPLE_IDS.company,subtab:"machines"})}>Machine register</button>
-          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{companyId:ASTER_EXAMPLE_IDS.company,subtab:"tooling"})}>Tooling assets</button>
-          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{companyId:ASTER_EXAMPLE_IDS.company,subtab:"fixtures"})}>Fixture register</button>
+        <div className="linked-route-actions" style={{marginTop:10}} aria-label="Open ASTER sample records on demand">
+          {Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).map(moduleId=><button key={moduleId} type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)}>{moduleId.replace(/-/g," ").replace(/\b\w/g,letter=>letter.toUpperCase())}</button>)}
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("process-map",ASTER_EXAMPLE_CONTEXT)} >Process Map / 3D sub-workspace</button>
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{...ASTER_EXAMPLE_CONTEXT,subtab:"machines"})}>Machine register</button>
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{...ASTER_EXAMPLE_CONTEXT,subtab:"tooling"})}>Tooling assets</button>
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{...ASTER_EXAMPLE_CONTEXT,subtab:"fixtures"})}>Fixture register</button>
         </div>
-        <p className="muted-copy" style={{marginTop:10}}>Every shortcut opens the regular AXIMACH module with the shared ASTER company / PO / PO-line / component context. Supplier invoice and payment examples are visibly marked synthetic; draft payment and allocation rows are not money movements. The Integrations page is a governed connector catalogue, not a live external integration. “Remove ASTER example” archives only ASTER-EXAMPLE- IDs across all canonical data collections.</p>
+        <p className="muted-copy" style={{marginTop:10}}>The shortcuts deliberately open the selected synthetic ASTER company / PO / PO-line / component in one chosen module. Ordinary module navigation does not auto-select the demo. Supplier invoice and payment examples are visibly marked synthetic; draft payment and allocation rows are not money movements. The Integrations page is a governed connector catalogue, not a live external integration. “Remove ASTER example” archives only ASTER-EXAMPLE- IDs across all canonical data collections.</p>
       </section>
       <div className="linked-route-actions" role="tablist" aria-label="Data exchange mode">
         <button type="button" role="tab" aria-selected={mode==="export"} className={(mode==="export"?"button-primary":"button-quiet")+" compact-button"} onClick={()=>setMode("export")}><FileDown size={14}/> Export records</button>
@@ -201,27 +201,6 @@ const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPL
 
 function App() {
   useState(() => { removeLegacyDemoData(); return true; });
-  const { data: appData, update: updateAppData } = useManufacturingData();
-  const allManufacturingRows:Array<{id?:string;deletedAt?:string}|null|undefined>=[];
-  Object.values(appData).forEach(value=>{
-    if(Array.isArray(value))allManufacturingRows.push(...value as Array<{id?:string;deletedAt?:string}|null|undefined>);
-  });
-  const activeDemoRecordCount = allManufacturingRows
-    .filter((row):row is {id:string;deletedAt?:string}=>Boolean(row&&typeof row.id==="string"))
-    .filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length;
-  const companyRows=Array.isArray(appData.companies)?appData.companies.filter(row=>Boolean(row&&typeof row.id==="string")):[];
-  const purchaseOrderRows=Array.isArray(appData.purchaseOrders)?appData.purchaseOrders.filter(row=>Boolean(row&&typeof row.id==="string")):[];
-  const componentRows=Array.isArray(appData.components)?appData.components.filter(row=>Boolean(row&&typeof row.id==="string")):[];
-  const activeAsterCompany=companyRows.find(row=>row.id===ASTER_EXAMPLE_IDS.company&&!row.deletedAt);
-  const activeAsterPo=purchaseOrderRows.find(row=>row.id===ASTER_EXAMPLE_IDS.purchaseOrder&&!row.deletedAt);
-  const activeAsterLine=Array.isArray(activeAsterPo?.lines)?activeAsterPo.lines.find(row=>Boolean(row&&typeof row.id==="string"&&row.id===ASTER_EXAMPLE_IDS.poLine&&!row.deletedAt)):undefined;
-  const activeAsterComponent=componentRows.find(row=>row.id===ASTER_EXAMPLE_IDS.component&&!row.deletedAt);
-  const activeAsterScopeLabel=[activeAsterCompany?.name,activeAsterPo?.number,activeAsterComponent?.partNumber,activeAsterLine?("Qty "+activeAsterLine.quantity):""].filter(Boolean).join(" · ");
-  const operationRows=Array.isArray(appData.operations)?appData.operations.filter(row=>Boolean(row&&typeof row.id==="string")):[];
-  const transportLegRows=Array.isArray(appData.transportLegs)?appData.transportLegs.filter(row=>Boolean(row&&typeof row.id==="string")):[];
-  const activeAsterCoreCountsMatch=Boolean(activeAsterCompany&&activeAsterPo&&activeAsterComponent&&Array.isArray(activeAsterPo.lines)&&activeAsterPo.lines.length===ASTER_EXAMPLE_EXPECTED.poLineCount
-    &&operationRows.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.operationCount
-    &&transportLegRows.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length===ASTER_EXAMPLE_EXPECTED.transportLegCount);
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   // Run after each workspace commit: React reuses the fixed-height main scroll
   // container, and browser scroll anchoring can restore the previous module offset.
@@ -248,7 +227,7 @@ function App() {
       if (secondFrame) window.cancelAnimationFrame(secondFrame);
     };
   }, [activeModuleId]);
-  const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>(() => activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {});
+  const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>({});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navTouchStartRef = useRef<{ moduleId: string; x: number; y: number } | null>(null);
@@ -263,19 +242,6 @@ function App() {
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiResponse, setAiResponse] = useState("");
   const [notice, setNotice] = useState("");
-  const loadAsterExampleFromWorkspace = () => {
-    if (activeDemoRecordCount > 0) { setModuleContext(ASTER_EXAMPLE_CONTEXT); setNotice("ASTER synthetic example is already loaded. Its Company, PO and Component are now preselected as you move between connected modules."); return; }
-    updateAppData(current => importAsterPrecisionExample(current));
-    setModuleContext(ASTER_EXAMPLE_CONTEXT);
-    setNotice(`ASTER synthetic example loaded: ${ASTER_EXAMPLE_EXPECTED.operationCount} operations, ${ASTER_EXAMPLE_EXPECTED.componentPartCount} sub-parts, ${ASTER_EXAMPLE_EXPECTED.vendorCount} vendors and ${ASTER_EXAMPLE_EXPECTED.transportLegCount} transport legs for one company / one PO / one finished component. No real records were replaced.`);
-  };
-  const removeAsterExampleFromWorkspace = () => {
-    if (!activeDemoRecordCount) { setNotice("No ASTER example records are currently loaded."); return; }
-    if (!window.confirm("Remove the reversible ASTER synthetic test dataset from all shared modules? Only ASTER-EXAMPLE records will be archived; all real company, customer, supplier, PO, component, material and production records remain untouched.")) return;
-    updateAppData(current => archiveAsterPrecisionExample(current));
-    if (moduleContext.companyId === ASTER_EXAMPLE_IDS.company) setModuleContext({});
-    setNotice("ASTER synthetic example archived across the shared modules. Real records remain untouched; you can load the example again.");
-  };
   const [themePreference,setThemePreference] = useState<ThemePreference>(()=>readThemePreference());
   const [themeDraft,setThemeDraft] = useState<ThemePreference|null>(null);
   const [themeStudioOpen,setThemeStudioOpen] = useState(false);
@@ -432,7 +398,7 @@ function App() {
     window.scrollTo(0, 0);
     setLandscapeCanvasOpen(false);
     setOrientationLockUnavailable(false);
-    setModuleContext(context ?? (activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {}));
+    setModuleContext(context ?? {});
     setActiveModuleId(id);
     setModuleExplorerOpen(false);
     setMobileNavOpen(false);
@@ -525,7 +491,7 @@ function App() {
       document.removeEventListener("touchcancel", onTouchCancel, true);
       document.removeEventListener("click", onClick, true);
     };
-  }, [activeModuleId, mobileNavOpen, moduleContext, activeDemoRecordCount]);
+  }, [activeModuleId, mobileNavOpen, moduleContext]);
 
   const openModuleExplorer = () => {
     setQuery("");
@@ -581,17 +547,6 @@ function App() {
         <button className="deck-icon alert-trigger" aria-label="Notifications" onClick={() => setNotice("AXIMACH shows alerts only when actual operation, quality or delivery records produce them.")}><Bell size={18} /><i /></button>
         <button className="profile-trigger" onClick={() => setNotice("Profile and role management are not connected in this prototype.")}><span className="profile-mark">AX</span><span className="profile-name">Workspace</span><ChevronDown size={13} /></button>
       </header>
-
-      <div className="status-ribbon" aria-label="AXIMACH workspace status">
-        <span className="ribbon-dot" aria-hidden="true" />
-        <span className="ribbon-label">AXIMACH WORKSPACE</span>
-        <span className="ribbon-separator" aria-hidden="true">/</span>
-        <span className="ribbon-status" role="status" aria-live="polite">{activeDemoRecordCount ? `ASTER EXAMPLE ACTIVE · ${activeAsterScopeLabel || "linked data"} · ${activeDemoRecordCount} shared records · ${activeAsterCoreCountsMatch?"core counts verified":"core counts incomplete"}` : "No shared example loaded · live metrics use saved records"}</span>
-        {activeDemoRecordCount
-          ? <button type="button" data-testid="remove-aster-demo" className="button-danger compact-button" onClick={removeAsterExampleFromWorkspace} title="Archive only the synthetic ASTER example across all shared modules" aria-label="Remove test data"><Trash2 size={12}/> Remove test data</button>
-          : <button type="button" data-testid="load-aster-demo" className="button-quiet compact-button" onClick={loadAsterExampleFromWorkspace} title="Load a removable synthetic example into the normal AXIMACH modules" aria-label="Load full demo"><Plus size={12}/> Load full demo</button>}
-        <span className="ribbon-right"><ShieldCheck size={13} /> Safety gates are design requirements</span>
-      </div>
 
       <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModule.title}`}>
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
