@@ -40,6 +40,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
         curvature:options?.mode==="bezier"?options.curvature:.25
       });
 
+  const pulseColour=typeof props.style?.stroke==="string"?props.style.stroke:"#24c8df";
   const relationshipType=String(props.data?.relationshipType||"main").toLowerCase();
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}>
     <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={props.markerEnd} style={props.style}
