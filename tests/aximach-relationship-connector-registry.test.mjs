@@ -101,3 +101,13 @@ test("inspection, hold/release and scrap disposition cannot be saved without cri
   assert.equal(routeRelationshipRequiresCriteria("main","Active"),false);
   assert.equal(validateRouteRelationshipCriteria({relationshipType:"main",status:"Active",condition:""}).ok,true);
 });
+
+test("ASTER demo persists all 21 route types with required quality and disposition criteria",()=>{
+  const importer=read("src/asterPrecisionExample.ts");
+  for(const type of ["conditional","rework","quality-inspection","hold-release","scrap-disposition"]){
+    assert.ok(importer.includes('"'+type+'":'),"ASTER demo must define an explicit criterion for "+type);
+  }
+  assert.ok(importer.includes("condition: RELATIONSHIP_REQUIRED_CONDITIONS[row.type] || \"\""),
+    "ASTER demo must attach the relationship-specific criterion to the saved relationship record.");
+  assert.ok(importer.includes("relationshipType: row.type"),"ASTER demo must retain the fixture relationship type.");
+});

@@ -527,11 +527,18 @@ edgeRows.push(
   { id: "aster-merge-base", from: "op-013", to: "op-020", type: "merge", label: "BASE PLATE TO FINAL ASSEMBLY" },
   { id: "aster-merge-manifold", from: "op-019", to: "op-020", type: "merge", label: "MANIFOLD TO FINAL ASSEMBLY" }
 );
+const RELATIONSHIP_REQUIRED_CONDITIONS: Partial<Record<RouteRelationshipType,string>> = {
+  conditional: "Pass/fail decision: record the inspection result and follow the approved branch.",
+  rework: "Re-inspect the corrected feature and confirm the drawing tolerance before returning to the route.",
+  "quality-inspection": "Acceptance: record CMM and roundness results against the drawing specification.",
+  "hold-release": "Release only after the quality disposition is approved and the QC hold is cleared.",
+  "scrap-disposition": "Disposition: identify the rejected lot and record the authorised scrap or approved rework decision."
+};
 const routeRelationships: RouteRelationshipRecord[] = edgeRows.map(row => ({
   id: id("RELATIONSHIP", row.id), poId, poLineId, componentId,
   fromOperationId: operationId(row.from), toOperationId: operationId(row.to),
   relationshipType: row.type, status: row.type === "conditional" ? "Conditional" : "Planned",
-  condition: row.type === "conditional" ? "Synthetic pass/fail or acceptance example; confirm before production use." : "",
+  condition: RELATIONSHIP_REQUIRED_CONDITIONS[row.type] || "",
   label: row.label, notes: "SYNTHETIC ASTER EXAMPLE RELATIONSHIP — " + row.label,
   createdAt, updatedAt: createdAt
 }));
