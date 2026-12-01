@@ -1,26 +1,15 @@
 import { useId, useState } from "react";
+import { RELATIONSHIP_CONNECTOR_DEFINITIONS } from "./routeRelationshipStyles.mjs";
 
-type LinkKind = "main"|"alternate"|"rework"|"dependency"|"parallel"|"merge"|"split"|"follow-on"|"feedback"|"conditional"|"successor"|"material"|"transport";
+type LinkKind = "main"|"alternate"|"rework"|"dependency"|"parallel"|"merge"|"split"|"follow-on"|"feedback"|"conditional"|"successor"|"quality-inspection"|"hold-release"|"outsourced-operation"|"tooling-fixture-dependency"|"setup-changeover"|"calibration-dependency"|"material-substitution"|"scrap-disposition"|"queue-waiting"|"traceability-link"|"material"|"transport";
 type NodeKind = "material"|"process"|"quality"|"decision"|"transport"|"delivery";
 type DemoNode = {id:string;label:string;x:number;y:number;kind?:NodeKind};
 type DemoEdge = {from:string;to:string;kind:LinkKind;label?:string;path?:"curve"|"elbow"|"loop"};
 type FlowExample = {id:string;title:string;category:string;description:string;nodes:DemoNode[];edges:DemoEdge[];lanes?:string[]};
 
-const edgePalette:Record<LinkKind,{color:string;dash?:string;description:string}> = {
-  main:{color:"#12a9a7",description:"Primary route"},
-  alternate:{color:"#d49a25",dash:"9 5",description:"Alternative path"},
-  rework:{color:"#d6535b",dash:"7 5",description:"Corrective return"},
-  dependency:{color:"#367fd2",dash:"2 5",description:"Prerequisite link"},
-  parallel:{color:"#9655ca",dash:"8 3",description:"Simultaneous work"},
-  merge:{color:"#9b62be",description:"Converging routes"},
-  split:{color:"#347dd5",dash:"5 3",description:"Diverging routes"},
-  "follow-on":{color:"#31577e",description:"Follow-on activity"},
-  feedback:{color:"#6064cf",dash:"3 4",description:"Feedback loop"},
-  conditional:{color:"#a34ac1",dash:"10 4 2 4",description:"Decision-dependent"},
-  successor:{color:"#398b62",description:"Successor operation"},
-  material:{color:"#0d9f98",dash:"4 3",description:"Material movement"},
-  transport:{color:"#2987c4",dash:"8 4",description:"Transport movement"}
-};
+const edgePalette:Record<LinkKind,{color:string;dash?:string;description:string}> = Object.fromEntries(
+  RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,{color:item.lightColor,dash:item.dash,description:item.description}])
+) as Record<LinkKind,{color:string;dash?:string;description:string}>;
 
 const patterns:FlowExample[] = [
   {id:"end-to-end",title:"Complete manufacturing route",category:"End-to-end example",description:"Raw material, incoming inspection, CNC turning, parallel hardening and grinding, CMM inspection, rework feedback and dispatch transport in one connected example.",nodes:[
@@ -38,7 +27,21 @@ const patterns:FlowExample[] = [
   {id:"feedback",title:"Quality feedback route",category:"Quality control",description:"Inspection feedback returns to an upstream process to correct offsets, parameters, tooling or process capability.",nodes:[{id:"a",label:"CNC process",x:95,y:112},{id:"b",label:"CMM report",x:325,y:112,kind:"quality"},{id:"c",label:"Offset correction",x:555,y:112,kind:"decision"}],edges:[{from:"a",to:"b",kind:"main"},{from:"b",to:"c",kind:"feedback"},{from:"c",to:"a",kind:"feedback",path:"loop"}]},
   {id:"successor",title:"Successor / next operation",category:"Execution control",description:"Explicit predecessor-to-successor relationship used to sequence dependent operation records.",nodes:[{id:"a",label:"OP-010 · Turning",x:100,y:112},{id:"b",label:"OP-020 · Grinding",x:320,y:112},{id:"c",label:"OP-030 · Inspection",x:545,y:112,kind:"quality"}],edges:[{from:"a",to:"b",kind:"successor"},{from:"b",to:"c",kind:"successor"}]},
   {id:"material",title:"Material allocation & movement",category:"Supply flow",description:"Material source, incoming receipt, allocation to the PO component and feed into the first manufacturing operation.",nodes:[{id:"a",label:"Supplier stock",x:75,y:112,kind:"material"},{id:"b",label:"Inbound receipt",x:260,y:112,kind:"transport"},{id:"c",label:"PO allocation",x:445,y:112,kind:"material"},{id:"d",label:"First operation",x:595,y:112}],edges:[{from:"a",to:"b",kind:"transport"},{from:"b",to:"c",kind:"material"},{from:"c",to:"d",kind:"material"}]},
-  {id:"transport",title:"Inter-vendor transport route",category:"Logistics flow",description:"Dispatch, vehicle movement, receiving supplier and return transport between manufacturing locations.",nodes:[{id:"a",label:"ASTER CNC",x:80,y:112},{id:"b",label:"Pickup / dispatch",x:265,y:112,kind:"transport"},{id:"c",label:"Heat treatment",x:445,y:112},{id:"d",label:"Return delivery",x:600,y:112,kind:"transport"}],edges:[{from:"a",to:"b",kind:"transport"},{from:"b",to:"c",kind:"transport"},{from:"c",to:"d",kind:"transport"}]}
+  {id:"transport",title:"Inter-vendor transport route",category:"Logistics flow",description:"Dispatch, vehicle movement, receiving supplier and return transport between manufacturing locations.",nodes:[{id:"a",label:"ASTER CNC",x:80,y:112},{id:"b",label:"Pickup / dispatch",x:265,y:112,kind:"transport"},{id:"c",label:"Heat treatment",x:445,y:112},{id:"d",label:"Return delivery",x:600,y:112,kind:"transport"}],edges:[{from:"a",to:"b",kind:"transport"},{from:"b",to:"c",kind:"transport"},{from:"c",to:"d",kind:"transport"}]},
+  {id:"advanced-controls",title:"Advanced manufacturing controls",category:"Advanced manufacturing",description:"Ten additional controls: subcontracting, fixture readiness, setup, calibration, approved material substitution, scrap disposition, waiting, traceability, inspection and release.",nodes:[
+    {id:"mat",label:"Approved material",x:78,y:112,kind:"material"},{id:"setup",label:"Setup / tooling",x:190,y:48},{id:"cnc",label:"CNC operation",x:320,y:48},{id:"vendor",label:"Subcontract",x:475,y:48},{id:"quality",label:"Inspection",x:570,y:145,kind:"quality"},{id:"hold",label:"Hold / release",x:380,y:170,kind:"decision"},{id:"trace",label:"Genealogy trace",x:190,y:170}],
+    edges:[
+      {from:"mat",to:"setup",kind:"material-substitution",label:"SUBSTITUTE"},
+      {from:"setup",to:"cnc",kind:"tooling-fixture-dependency",label:"FIXTURE READY"},
+      {from:"cnc",to:"vendor",kind:"setup-changeover",label:"CHANGEOVER"},
+      {from:"vendor",to:"quality",kind:"outsourced-operation",label:"SUBCONTRACT"},
+      {from:"quality",to:"hold",kind:"quality-inspection",label:"ACCEPT"},
+      {from:"hold",to:"trace",kind:"hold-release",label:"RELEASE"},
+      {from:"trace",to:"hold",kind:"calibration-dependency",label:"CALIBRATED"},
+      {from:"quality",to:"setup",kind:"scrap-disposition",label:"REJECT"},
+      {from:"cnc",to:"trace",kind:"queue-waiting",label:"WAIT"},
+      {from:"mat",to:"quality",kind:"traceability-link",label:"LOT / HEAT"}
+    ]}
 ];
 
 type LayoutExample = {id:string;title:string;description:string;nodes:DemoNode[];edges:DemoEdge[];lanes?:string[]};
@@ -86,10 +89,11 @@ function edgePath(edge:DemoEdge,from:DemoNode,to:DemoNode) {
   return {d:"M "+sx+" "+sy+" L "+tx+" "+ty,angle:Math.atan2(ty-sy,tx-sx)};
 }
 function FlowDiagram({example,large=false}:{example:FlowExample|LayoutExample;large?:boolean}) {
-  const markerId="route-showcase-arrow-"+useId().replace(/:/g,"");
+  const markerPrefix="route-showcase-arrow-"+useId().replace(/:/g,"");
+  const markerId=(type:string)=>markerPrefix+"-"+type.replace(/[^a-z0-9-]/gi,"-");
   const nodeById=new Map<string,DemoNode>(example.nodes.map(node=>[node.id,node] as const));
   return <svg className={"route-flow-showcase-diagram"+(large?" is-large":"")} viewBox="0 0 650 220" role="img" aria-label={example.title+" route diagram"} preserveAspectRatio="xMidYMid meet">
-    <defs><marker id={markerId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#607d98"/></marker></defs>
+    <defs>{Object.entries(edgePalette).map(([type,style])=><marker key={type} id={markerId(type)} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill={style.color}/></marker>)}</defs>
     {example.lanes?.map((label,index)=><g key={label}><rect x="8" y={14+index*65} width="634" height="61" rx="8" className="route-flow-showcase-lane"/><text x="18" y={28+index*65} className="route-flow-showcase-lane-label">{label}</text></g>)}
     {example.id==="timeline"&&<g className="route-flow-showcase-timeline"><path d="M30 177 H620"/>{[75,245,415,585].map(x=><path key={x} d={"M "+x+" 168 V186"}/>)}</g>}
     {example.edges.map((edge,index)=>{
@@ -98,7 +102,7 @@ function FlowDiagram({example,large=false}:{example:FlowExample|LayoutExample;la
       const style=edgePalette[edge.kind],path=edgePath(edge,from,to),midX=(from.x+to.x)/2,midY=(from.y+to.y)/2-(edge.kind==="feedback"?42:12);
       return <g key={edge.from+"-"+edge.to+"-"+index}>
         {edge.kind==="parallel"&&<path d={path.d} transform="translate(0 5)" fill="none" stroke={style.color} strokeWidth="2" opacity=".65"/>}
-        <path d={path.d} fill="none" stroke={style.color} strokeWidth="3" strokeDasharray={style.dash} strokeLinecap="round" markerEnd={"url(#"+markerId+")"}/>
+        <path d={path.d} fill="none" stroke={style.color} strokeWidth="3" strokeDasharray={style.dash} strokeLinecap="round" markerEnd={"url(#"+markerId(edge.kind)+")"}/>
         {edge.label&&<g><rect x={midX-24} y={midY-10} width="48" height="18" rx="6" className="route-flow-showcase-edge-label"/><text x={midX} y={midY+3} textAnchor="middle" className="route-flow-showcase-edge-text">{edge.label}</text></g>}
       </g>;
     })}
@@ -119,10 +123,10 @@ export function RouteFlowShowcase() {
   return <section className="route-flow-showcase" aria-label="Route flow patterns and layout showcase">
     <header className="route-flow-showcase-header">
       <div><span>AXIMACH · ROUTE FLOW PATTERN LIBRARY</span><h2>One component. Every route pattern.</h2><p>Manufacturing, quality, branching, supply and transport examples in one read-only showcase.</p></div>
-      <div className="route-flow-showcase-counts"><strong>14</strong><small>FLOW PATTERNS</small><strong>9</strong><small>LAYOUT STYLES</small></div>
+      <div className="route-flow-showcase-counts"><strong>{patterns.length}</strong><small>FLOW PATTERNS</small><strong>9</strong><small>LAYOUT STYLES</small></div>
     </header>
     <div className="route-flow-showcase-tabs" role="tablist" aria-label="Showcase view">
-      <button type="button" role="tab" aria-selected={view==="patterns"} className={view==="patterns"?"is-active":""} onClick={()=>setView("patterns")}>Relationship &amp; process patterns <b>13</b></button>
+      <button type="button" role="tab" aria-selected={view==="patterns"} className={view==="patterns"?"is-active":""} onClick={()=>setView("patterns")}>Relationship &amp; process patterns <b>{patterns.length}</b></button>
       <button type="button" role="tab" aria-selected={view==="layouts"} className={view==="layouts"?"is-active":""} onClick={()=>setView("layouts")}>Flow layout styles <b>9</b></button>
     </div>
     {view==="patterns"?<>
@@ -155,6 +159,6 @@ export function RouteFlowShowcase() {
     <div className="route-flow-showcase-legend">
       {Object.entries(edgePalette).map(([kind,style])=><span key={kind}><i style={{background:style.color}}/><b>{kind==="follow-on"?"FOLLOW-ON":kind.toUpperCase()}</b><small>{style.description}</small></span>)}
     </div>
-    <footer className="route-flow-showcase-footer"><span>DEMONSTRATION ONLY · SAMPLE COMPONENTS · NO PO / OPERATION RECORDS MODIFIED</span><span>Pattern reference · 14 examples · 9 layouts</span></footer>
+    <footer className="route-flow-showcase-footer"><span>DEMONSTRATION ONLY · SAMPLE COMPONENTS · NO PO / OPERATION RECORDS MODIFIED</span><span>Pattern reference · {patterns.length} examples · 9 layouts</span></footer>
   </section>;
 }
