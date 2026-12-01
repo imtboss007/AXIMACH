@@ -1277,7 +1277,8 @@ test("Sphere view is a full 3D globe with visible route cylinders and distinct a
   assert.ok(scene.includes('"REWORK"'));
   assert.ok(scene.includes("const drawOperationFlow=(p:P,q:P,offset:number,rgb:number[],relation:string=\"main\")=>"));
   assert.ok(scene.includes("const pointAt=(t:number):P=>"));
-  assert.ok(scene.includes("draw(lineMesh(a,b,relation===\"parallel\"?.026:.035),rgb)"));
+  assert.ok(scene.includes("draw(lineMesh(a1,b1,.018),rgb);draw(lineMesh(a2,b2,.018),rgb)"));
+  assert.ok(scene.includes("dashPattern=getRelationshipConnectorStyle(relation).dash"));
   assert.ok(scene.includes("drawOperationFlow(p,q,edgeIndex,rgb,isSimulationEdge?\"main\":edge.relation)"));
   assert.ok(scene.includes("isSimulationEdge"));
 });
