@@ -1449,3 +1449,34 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .route-flow-showcase-footer span{color:#40546b!important}
 .ax-route-layout-picker>span{color:#eaf2fa!important}
 .manufacturing-universe-sync{color:#40546b!important}
+
+/* Full-contrast shared application footer in light and dark appearance modes. */
+.global-footer{color:#40546b!important}
+.global-footer>span:first-child{color:#40546b!important}
+.global-footer>span:first-child>b{color:#33475e!important}
+.global-footer>span:nth-child(2){color:#40546b!important}
+:root[data-theme="dark"] .global-footer,
+:root[data-theme="midnight"] .global-footer,
+:root[data-theme="ocean"] .global-footer,
+.app-shell[data-theme="dark"] .global-footer,
+.app-shell[data-theme="midnight"] .global-footer,
+.app-shell[data-theme="ocean"] .global-footer{color:#c4d2e5!important}
+:root[data-theme="dark"] .global-footer>span:first-child,
+:root[data-theme="midnight"] .global-footer>span:first-child,
+:root[data-theme="ocean"] .global-footer>span:first-child,
+.app-shell[data-theme="dark"] .global-footer>span:first-child,
+.app-shell[data-theme="midnight"] .global-footer>span:first-child,
+.app-shell[data-theme="ocean"] .global-footer>span:first-child{color:#d6e2f1!important}
+:root[data-theme="dark"] .global-footer>span:first-child>b,
+:root[data-theme="midnight"] .global-footer>span:first-child>b,
+:root[data-theme="ocean"] .global-footer>span:first-child>b,
+.app-shell[data-theme="dark"] .global-footer>span:first-child>b,
+.app-shell[data-theme="midnight"] .global-footer>span:first-child>b,
+.app-shell[data-theme="ocean"] .global-footer>span:first-child>b{color:#e6eef8!important}
+:root[data-theme="dark"] .global-footer>span:nth-child(2),
+:root[data-theme="midnight"] .global-footer>span:nth-child(2),
+:root[data-theme="ocean"] .global-footer>span:nth-child(2),
+.app-shell[data-theme="dark"] .global-footer>span:nth-child(2),
+.app-shell[data-theme="midnight"] .global-footer>span:nth-child(2),
+.app-shell[data-theme="ocean"] .global-footer>span:nth-child(2){color:#c4d2e5!important}
+.route-flow-connector-count-note{display:block;margin-top:4px;color:var(--ax-theme-muted,#52677f);font-size:9px;line-height:1.4}
