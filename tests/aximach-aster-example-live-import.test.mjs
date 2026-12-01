@@ -19,7 +19,7 @@ const materialCatalogue = read("../src/materialCatalogue.ts");
 
 const routeTypes = ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"];
 
-test("ASTER fixture is loaded into the normal AXIMACH manufacturing records on explicit user action", () => {
+test("ASTER fixture is stored through Data Exchange and opened only by explicit shortcuts", () => {
   assert.ok(importer.includes('import fixture from "./single-component-route-demo.json"'));
   assert.ok(importer.includes("export function importAsterPrecisionExample(current: ManufacturingData)"));
   assert.ok(importer.includes("companies: mergeById(current.companies"));
@@ -28,16 +28,15 @@ test("ASTER fixture is loaded into the normal AXIMACH manufacturing records on e
   assert.ok(importer.includes("operations: mergeById(current.operations"));
   assert.ok(importer.includes("transportLegs: mergeById(current.transportLegs"));
   assert.ok(importer.includes("routeRelationships: mergeById(current.routeRelationships"));
-  assert.ok(app.includes("loadAsterExampleFromWorkspace"));
-  assert.ok(app.includes("removeAsterExampleFromWorkspace"));
-  assert.ok(app.includes("Load full demo"));
-  assert.ok(app.includes("Remove test data"));
-  assert.ok(app.includes('className="status-ribbon"'));
-  assert.ok(app.includes("ASTER_EXAMPLE_CONTEXT"), "One shared demo scope must be available to every connected module.");
-  assert.ok(app.includes("setModuleContext(ASTER_EXAMPLE_CONTEXT)"), "Loading the demo must preselect its Company, PO and Component.");
-  assert.ok(app.includes("context ?? (activeDemoRecordCount > 0 ? ASTER_EXAMPLE_CONTEXT : {})"), "Module navigation must preserve the shared demo scope until removal.");
+  assert.ok(app.includes("Load ASTER example into data"));
+  assert.ok(app.includes("Remove ASTER example"));
+  assert.ok(app.includes("EXAMPLE STORED IN DATA"));
+  assert.ok(!app.includes('className="status-ribbon"'), "ASTER status must not be injected into every module shell.");
+  assert.ok(app.includes("ASTER_EXAMPLE_CONTEXT"), "Data Exchange shortcuts retain an explicit sample scope.");
+  assert.ok(app.includes("onClick={()=>onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)}"), "Demo scope is opened only from an explicit Data Exchange shortcut.");
+  assert.ok(app.includes("setModuleContext(context ?? {});"), "Ordinary navigation must not auto-select the synthetic example.");
+  assert.ok(!app.includes("activeDemoRecordCount"), "The app shell must not track or display an app-wide demo banner.");
   assert.ok(!route.includes("importAsterPrecisionExample"), "Route Flow must not own a separate demo loader.");
-  assert.ok(!route.includes("Load ASTER example into AXIMACH"), "Only the global cross-module demo control should load the full dataset.");
 });
 
 test("ASTER example is visible in regular company, PO and component selectors without replacing real records", () => {
@@ -47,8 +46,9 @@ test("ASTER example is visible in regular company, PO and component selectors wi
   assert.ok(importer.includes("const mergeById ="));
   assert.ok(importer.includes("rows.set(row.id, row)"));
   assert.ok(importer.includes("...current, updatedAt"));
-  assert.ok(app.includes("loadAsterExampleFromWorkspace"));
-  assert.ok(app.includes("Load full demo"));
+  assert.ok(app.includes("importAsterPrecisionExample(current)"));
+  assert.ok(app.includes("Load ASTER example into data"));
+  assert.ok(app.includes('onClick={()=>onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)}'));
 });
 
 test("live-import dataset preserves the one-company / one-PO / one-component scope and all required detail", () => {
@@ -136,10 +136,12 @@ test("the shared ASTER example includes removable machine, tooling, fixture, sto
 });
 
 
-test("the global load/remove test-data control is visible in the shared application shell", () => {
-  const styles = read("../src/aximach-ui.css");
-  assert.ok(styles.includes(".status-ribbon{") && styles.includes("display:flex!important"), "The global ribbon must remain visible as flex content.");
-  assert.doesNotMatch(styles, /\.status-ribbon\s*\{\s*display\s*:\s*none\s*!important/);
+test("demo lifecycle controls are confined to Data Exchange Centre", () => {
+  assert.ok(app.includes('aria-label="One-company linked ASTER example"'));
+  assert.ok(app.includes("Load ASTER example into data"));
+  assert.ok(app.includes("Remove ASTER example"));
+  assert.ok(app.includes("ASTER synthetic example saved in AXIMACH data collections."));
+  assert.doesNotMatch(app, /className="status-ribbon"/);
 });
 
 test("the logo catalogue uses distinct SVG drawings rather than palette variants", () => {
