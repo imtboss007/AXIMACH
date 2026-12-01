@@ -261,6 +261,13 @@ appId: com.aximach.manufacturingos
 - tapOn: "Route Flow & Relationships"
 - assertVisible:
     text: ".*Route Flow & Relationships.*"
+# On phones, the company / PO / component selectors occupy the first viewport.
+# Scroll the route scope bar into view before checking its counters.
+- scrollUntilVisible:
+    element:
+      text: "ROUTE STAGES"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: "ROUTE STAGES"
 - assertVisible:
