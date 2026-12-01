@@ -3746,6 +3746,76 @@
       "target": "op-020",
       "type": "follow-on",
       "label": "RELEASE TO FINAL ASSEMBLY"
+    },
+    {
+      "id": "edge-advanced-quality-inspection",
+      "source": "op-005",
+      "target": "op-006",
+      "type": "quality-inspection",
+      "label": "CMM / ROUNDNESS ACCEPTANCE"
+    },
+    {
+      "id": "edge-advanced-hold-release",
+      "source": "op-022",
+      "target": "op-023",
+      "type": "hold-release",
+      "label": "QC HOLD CLEARED · RELEASE TO PRESERVATION"
+    },
+    {
+      "id": "edge-advanced-outsourced-operation",
+      "source": "op-007",
+      "target": "op-008",
+      "type": "outsourced-operation",
+      "label": "SUBCONTRACT LASER CUTTING → FORMING"
+    },
+    {
+      "id": "edge-advanced-tooling-fixture-dependency",
+      "source": "op-011",
+      "target": "op-012",
+      "type": "tooling-fixture-dependency",
+      "label": "FIXTURE / WORKHOLDING READY"
+    },
+    {
+      "id": "edge-advanced-setup-changeover",
+      "source": "op-014",
+      "target": "op-015",
+      "type": "setup-changeover",
+      "label": "MANIFOLD VMC SETUP / TOOL CHANGE"
+    },
+    {
+      "id": "edge-advanced-calibration-dependency",
+      "source": "op-021",
+      "target": "op-022",
+      "type": "calibration-dependency",
+      "label": "CMM CALIBRATION VALID BEFORE ACCEPTANCE"
+    },
+    {
+      "id": "edge-advanced-material-substitution",
+      "source": "op-007",
+      "target": "op-025",
+      "type": "material-substitution",
+      "label": "APPROVED ALTERNATE MATERIAL ROUTE"
+    },
+    {
+      "id": "edge-advanced-scrap-disposition",
+      "source": "op-022",
+      "target": "op-026",
+      "type": "scrap-disposition",
+      "label": "REJECT DISPOSITION / REWORK DECISION"
+    },
+    {
+      "id": "edge-advanced-queue-waiting",
+      "source": "op-004",
+      "target": "op-005",
+      "type": "queue-waiting",
+      "label": "CONTROLLED COOLING / QUEUE BEFORE GRIND"
+    },
+    {
+      "id": "edge-advanced-traceability-link",
+      "source": "op-003",
+      "target": "op-021",
+      "type": "traceability-link",
+      "label": "HEAT / LOT / SERIAL GENEALOGY TRACE"
     }
   ],
   "expected": {
@@ -3788,6 +3858,16 @@
       "feedback",
       "conditional",
       "successor",
+      "quality-inspection",
+      "hold-release",
+      "outsourced-operation",
+      "tooling-fixture-dependency",
+      "setup-changeover",
+      "calibration-dependency",
+      "material-substitution",
+      "scrap-disposition",
+      "queue-waiting",
+      "traceability-link",
       "material",
       "transport"
     ],
@@ -3805,7 +3885,7 @@
     "transportLegGraphNodeCount": 15,
     "operationCount": 37,
     "graphNodeCount": 64,
-    "graphEdgeCount": 79,
+    "graphEdgeCount": 89,
     "transportStopCount": 10,
     "transportStopItemCount": 12
   }
