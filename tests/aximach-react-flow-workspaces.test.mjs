@@ -274,7 +274,7 @@ test("Every selected route layout yields stable compact positions and retains sa
 test("Route Flow contrast, touch and vehicle marker rules remain explicit",()=>{
   const visual=source("src/aximach-visual-fixes.css");
   const flow=source("src/RouteFlowWorkspace.tsx");
-  const legend=source("src/RouteConnectorLegend.tsx");
+  const legend=source("src/routeRelationshipStyles.mjs");
   assert.ok(visual.includes(".route-flow-graph-canvas .react-flow__pane"));
   assert.ok(visual.includes("touch-action:none!important"));
   assert.ok(visual.includes('data-workspace-theme="dark"'));
@@ -283,8 +283,8 @@ test("Route Flow contrast, touch and vehicle marker rules remain explicit",()=>{
   assert.ok(!visual.includes("width:248px!important"));
   assert.ok(!visual.includes("width:242px!important"));
   assert.ok(flow.includes('className:"route-flow-edge route-flow-edge-"+type'));
-  for(const kind of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","material","transport"]){
-    assert.ok(legend.includes('"'+kind+'"'),"Missing full legend connector "+kind);
+  for(const kind of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link","material","transport"]){
+    assert.ok(legend.includes('id:"'+kind+'"'),"Missing full legend connector "+kind);
   }
 });
 
@@ -327,13 +327,15 @@ test("Route Flow workspace contains one integrated showcase for every saved rela
   const showcase=source("src/RouteFlowShowcase.tsx");
   assert.ok(route.includes('import { RouteFlowShowcase } from "./RouteFlowShowcase"'));
   assert.ok(route.includes("<RouteFlowShowcase/>"));
-  for(const kind of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","material","transport"]){
+  for(const kind of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link","material","transport"]){
     assert.ok(showcase.includes(kind),"Missing route pattern or flow key: "+kind);
   }
   for(const example of ["end-to-end","main","alternate","rework","parallel","split","merge","conditional","dependency","follow-on","feedback","successor","material","transport"]){
     assert.ok(showcase.includes('id:"'+example+'"'),"Missing sample flow: "+example);
   }
-  assert.ok(showcase.includes("<strong>14</strong><small>FLOW PATTERNS</small>"));
+  assert.ok(showcase.includes('id:"advanced-controls"'));
+  assert.ok(showcase.includes("{patterns.length}"));
+  assert.ok(showcase.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS"));
 });
 
 test("Route Flow Showcase demonstrates all nine supported layout modes",()=>{
@@ -517,8 +519,8 @@ test("manufacturing route connectors show animated directional pulses without ov
   const css=source("src/aximach-visual-fixes.css");
   assert.ok(edge.includes("flowMotion?:boolean"));
   assert.ok(edge.includes("<animateMotion dur="));
-  assert.ok(route.includes('flowMotion:!portrait&&["main","alternate","rework","transport","material"].includes(type)'));
-  assert.ok(universe.includes('flowMotion:["main","alternate","rework","transport","feeds operation","allocated to"].includes(link.kind)'));
+  assert.ok(route.includes('flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"'));
+  assert.ok(universe.includes('flowMotion:routeType&&!["dependency","queue-waiting"].includes(link.kind)||["feeds operation","allocated to"].includes(link.kind)'));
   assert.ok(demo.includes('flowMotion:["main","alternate","rework","transport","material"].includes(row.type)'));
   assert.ok(css.includes(".ax-manufacturing-edge-pulse"));
   assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
