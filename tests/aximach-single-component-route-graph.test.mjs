@@ -45,7 +45,7 @@ test("transport uses vehicle-specific identities and actual vehicle nodes",()=>{
 
 test("same endpoint pair may preserve two different relationship types without collapsing",()=>{
   const relationships=fixture.edges.filter(edge=>edge.source==="op-022"&&edge.target==="op-026");
-  assert.deepEqual(new Set(relationships.map(edge=>edge.type)),new Set(["conditional","feedback"]));
+  assert.deepEqual(new Set(relationships.map(edge=>edge.type)),new Set(["conditional","feedback","scrap-disposition"]));
   assert.equal(new Set(relationships.map(edge=>edge.id)).size,relationships.length);
 });
 
