@@ -169,8 +169,11 @@ test("3D process labels and transport markers use only their projected left/top 
 
 test("Android drawer touch selection cancels and consumes its post-close compatibility click", async () => {
   const source = await readSource("src/App.tsx");
-  assert.ok(source.includes("event.preventDefault();\\n        event.stopPropagation();\\n        navTouchHandledRef.current = {"),
-    "a successful module touch must cancel its default click before closing the drawer");
+  assert.ok(source.includes([
+    "event.preventDefault();",
+    "        event.stopPropagation();",
+    "        navTouchHandledRef.current = {"
+  ].join("\n")), "a successful module touch must cancel its default click before closing the drawer");
   assert.ok(source.includes('document.addEventListener("touchend", onTouchEnd, { capture: true, passive: false });'),
     "touchend must be non-passive so Android WebView honours preventDefault");
   assert.ok(source.includes("age >= 0 && age <= 650 && distance <= 32"));
