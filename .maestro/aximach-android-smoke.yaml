@@ -311,12 +311,12 @@ appId: com.aximach.manufacturingos
 - tapOn: "Interactive graph"
 - assertVisible:
     text: "Stage cards"
-# On phones, the graph is ordered before the long relationship matrix.
-# Scroll back up to the graph toolbar; do not scan the full matrix first.
+# The graph toolbar follows the PO-line canvas heading and controls.
+# Scroll down to the reset control before the relationship matrix below it.
 - scrollUntilVisible:
     element:
       text: "Reset node layout"
-    direction: UP
+    direction: DOWN
     timeout: 20000
 - assertVisible:
     text: "Reset node layout"
