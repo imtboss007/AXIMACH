@@ -323,8 +323,21 @@ appId: com.aximach.manufacturingos
 # Exercise the actual React Flow reset handler, not just visibility.
 - tapOn:
     text: "Reset node layout"
+# Route Flow shares the workspace notice banner above the scrollable scope and
+# canvas. Return to it after the reset tap before asserting the exact message.
+- scrollUntilVisible:
+    element:
+      text: "Route Flow node positions reset to the selected automatic layout."
+    direction: UP
+    timeout: 20000
 - assertVisible:
     text: "Route Flow node positions reset to the selected automatic layout."
+# Continue into the live graph and verify the selected PO-line operation nodes.
+- scrollUntilVisible:
+    element:
+      text: ".*OP-001.*Band saw cutting.*"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: ".*OP-001.*Band saw cutting.*"
 - assertVisible:
