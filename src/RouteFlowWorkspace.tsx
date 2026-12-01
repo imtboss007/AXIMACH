@@ -9,6 +9,7 @@ import { RouteFlowShowcase } from "./RouteFlowShowcase";
 import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
 import { routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import OperationInlineEditor from "./OperationInlineEditor";
 import OperationQuickCreate from "./OperationQuickCreate";
@@ -36,19 +37,9 @@ import {
 type NavigationContext = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string };
 type Props = { onBack:()=>void; onNotice:(message:string)=>void; notice:string; onSelectModule:(id:string,context?:NavigationContext)=>void; initialContext?:NavigationContext };
 
-const RELATIONSHIPS:Array<{id:RouteRelationshipType;label:string;description:string;symbol:string}> = [
-  {id:"main",label:"Main route",description:"Primary manufacturing flow",symbol:"→"},
-  {id:"alternate",label:"Alternate route",description:"Secondary / optional path",symbol:"↗"},
-  {id:"rework",label:"Rework route",description:"Corrective / reprocessing path",symbol:"↶"},
-  {id:"dependency",label:"Dependency",description:"Prerequisite / linked step",symbol:"⇢"},
-  {id:"parallel",label:"Parallel route",description:"Simultaneous process",symbol:"⇉"},
-  {id:"merge",label:"Merge route",description:"Converging processes",symbol:"⋎"},
-  {id:"split",label:"Split route",description:"Diverging processes",symbol:"⋔"},
-  {id:"follow-on",label:"Follow-on",description:"Next sequential activity",symbol:"⟶"},
-  {id:"feedback",label:"Feedback route",description:"Quality / result feedback loop",symbol:"⟳"},
-  {id:"conditional",label:"Conditional route",description:"Rule or result-dependent path",symbol:"◇"},
-  {id:"successor",label:"Successor",description:"Next linked operation",symbol:"⤷"}
-];
+const RELATIONSHIPS:Array<{id:RouteRelationshipType;label:string;description:string;symbol:string}> =
+  RELATIONSHIP_CONNECTOR_DEFINITIONS.filter(item=>item.category==="route")
+    .map(item=>({id:item.id as RouteRelationshipType,label:item.label,description:item.description,symbol:item.symbol}));
 const STATUS_OPTIONS:RouteRelationshipStatus[]=["Active","Planned","Conditional","Disabled"];
 const ROUTE_FLOW_GRAPH_LAYOUT_PREFIX="aximach.route-flow.graph-layout.v1:";
 const relationLabel=(type:RouteRelationshipType)=>RELATIONSHIPS.find(item=>item.id===type)?.label||type;
@@ -552,21 +543,9 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const edges:Edge[]=[];
     const edgeKeys=new Set<string>();
     const parallelEdgeCounts=new Map<string,number>();
-    const edgePalette:Record<string,{color:string;dash?:string}> = darkGraph?{
-      main:{color:"#35d4dc"},alternate:{color:"#ffc45c",dash:"9 5"},rework:{color:"#ff747e",dash:"7 5"},
-      dependency:{color:"#72b4ff",dash:"2 5"},parallel:{color:"#d19aff",dash:"8 3"},
-      merge:{color:"#c19aff"},split:{color:"#82b8ff",dash:"5 3"},
-      "follow-on":{color:"#a7c9ed"},feedback:{color:"#aaa4ff",dash:"2 4"},
-      conditional:{color:"#df9cff",dash:"10 4 2 4"},successor:{color:"#75e0b0"},
-      transport:{color:"#73caff",dash:"5 3"}
-    }:{
-      main:{color:"#087d8d"},alternate:{color:"#a86708",dash:"9 5"},rework:{color:"#b83245",dash:"7 5"},
-      dependency:{color:"#245fba",dash:"2 5"},parallel:{color:"#7836a7",dash:"8 3"},
-      merge:{color:"#71399b"},split:{color:"#245fba",dash:"5 3"},
-      "follow-on":{color:"#315675"},feedback:{color:"#414fae",dash:"2 4"},
-      conditional:{color:"#7d399e",dash:"10 4 2 4"},successor:{color:"#24764f"},
-      transport:{color:"#176a9f",dash:"5 3"}
-    };
+    const edgePalette:Record<string,{color:string;dash?:string}> = Object.fromEntries(
+      RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,{color:getRelationshipConnectorStyle(item.id,darkGraph).color,dash:item.dash}])
+    );
     const addEdge=(source:string,target:string,type:string,id:string,label:string)=>{
       if(!source||!target||source===target||!nodeIds.has(source)||!nodeIds.has(target))return;
       const key=source+"::"+target+"::"+type;
@@ -581,7 +560,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
       edges.push({
         id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label,animated,
-        data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions,flowMotion:!portrait&&["main","alternate","rework","transport","material"].includes(type)},
+        data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions,flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"},
         labelStyle:{fill:darkGraph?"#f4f8ff":"#142b43",fontSize:10,fontWeight:800},
         labelBgStyle:{fill:darkGraph?"#10243a":"#ffffff",fillOpacity:.98},
         labelBgPadding:[7,4],
@@ -669,7 +648,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const from=routeOperations.find(row=>row.id===fromOperationId),to=routeOperations.find(row=>row.id===toOperationId);
     if(!from||!to){onNotice("Both route endpoints must belong to the selected PO line.");return;}
     const criteria=validateRouteRelationshipCriteria({relationshipType,status:relationshipStatus,condition:relationshipCondition});
-    if(!criteria.ok){onNotice("Conditional and rework relationships need a written condition / acceptance rule before they can be saved.");return;}
+    if(!criteria.ok){onNotice("Conditional, rework, quality-inspection, hold/release and scrap-disposition relationships need a written condition / acceptance rule before they can be saved.");return;}
     const existing=relationships.find(row=>row.fromOperationId===fromOperationId&&row.toOperationId===toOperationId&&row.relationshipType===relationshipType&&row.status!=="Disabled");
     if(existing){onNotice("This relationship is already saved. Edit or disable its existing record before adding another identical link.");return;}
     const stamp=nowIso();
@@ -760,7 +739,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const exportRouteFile=async()=>{
     if(!routeNodes.length){onNotice("Select a PO component line with route stages before exporting.");return;}
     const width=Math.max(1100,routeNodes.length*380+100),height=520,nodeW=250,nodeH=220,gap=130,startX=50,nodeY=155;
-    const colors:Record<string,string>={main:"#12bfc8",alternate:"#e3a323",rework:"#e34b56",dependency:"#347de5",parallel:"#994bd4",merge:"#a04fc2",split:"#347de5","follow-on":"#173c6c",feedback:"#455bd6",conditional:"#9954ce",successor:"#203e62",transport:"#248bd0"};
+    const colors:Record<string,string>=Object.fromEntries(RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,getRelationshipConnectorStyle(item.id).color]));
     const nodeDetails=(node:FlowNode):string[]=>{
       if(node.kind==="operation")return [node.operation.name,node.operation.category+" · "+(node.operation.subcategory||"No sub-process"),"Qty "+node.operation.quantity+" · "+(vendors.find(v=>v.id===node.operation.vendorId)?.company||"Vendor not assigned"),money(node.operation.quantity*(node.operation.actualRatePerPart||node.operation.ratePerPart))+" process amount","Start "+dateTime(node.operation.plannedStart),"Due "+dateTime(node.operation.plannedEnd)];
       if(node.kind==="material")return [node.entry.materialName+" · "+node.entry.materialGrade,node.entry.partNumber||node.entry.partName||"Component material",node.entry.shapeType+" · Qty "+node.entry.quantity,"Weight "+Number(node.entry.totalWeightKg||0).toFixed(3)+" kg","Supplier "+(vendors.find(v=>v.id===node.entry.vendorId)?.company||"Not assigned"),money(node.entry.materialCost)+" material"];
@@ -1000,7 +979,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         <label>To process<select value={toOperationId} onChange={e=>setToOperationId(e.target.value)}><option value="">Select destination process…</option>{routeOperations.map(row=><option key={row.id} value={row.id}>{row.name} · OP-{row.sequence}</option>)}</select></label>
         <label>Relationship type<select value={relationshipType} onChange={e=>setRelationshipType(e.target.value as RouteRelationshipType)}>{RELATIONSHIPS.map(item=><option key={item.id} value={item.id}>{item.label} · {item.description}</option>)}</select></label>
         <label>Link status<select value={relationshipStatus} onChange={e=>setRelationshipStatus(e.target.value as RouteRelationshipStatus)}>{STATUS_OPTIONS.filter(value=>value!=="Disabled").map(value=><option key={value}>{value}</option>)}</select></label>
-        {routeRelationshipRequiresCriteria(relationshipType,relationshipStatus)&&<label className="route-flow-wide">Condition / acceptance rule *<input aria-label="Condition / acceptance rule" required value={relationshipCondition} onChange={e=>setRelationshipCondition(e.target.value)} placeholder="Example: Inspection result = Accepted; otherwise route to rework"/><small className="field-hint">Required for conditional/rework links and any relationship marked Conditional. A blank rule cannot be saved.</small></label>}
+        {routeRelationshipRequiresCriteria(relationshipType,relationshipStatus)&&<label className="route-flow-wide">Condition / acceptance rule *<input aria-label="Condition / acceptance rule" required value={relationshipCondition} onChange={e=>setRelationshipCondition(e.target.value)} placeholder="Example: CMM result = Accepted; otherwise hold, scrap or send to rework"/><small className="field-hint">Required for conditional/rework links and any relationship marked Conditional. A blank rule cannot be saved.</small></label>}
         <label className="route-flow-wide">Notes<input value={relationshipNotes} onChange={e=>setRelationshipNotes(e.target.value)} placeholder="Why these process steps are linked…"/></label>
       </div>
       <div className="route-flow-editor-actions"><small>The relationship is saved against this PO line and shown with its own arrow colour, curve and pattern.</small><button className="button-primary" onClick={saveRelationship}><Save size={14}/> Save relationship</button></div>
