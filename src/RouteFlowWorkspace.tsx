@@ -922,7 +922,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         })}
       </div></div></div>}
       </div><aside className="route-flow-relationship-panel">
-        <div><span className="eyebrow">ROUTE DESIGN TOOLKIT</span><h3>Relationship Types (11)</h3></div>
+        <div><span className="eyebrow">ROUTE DESIGN TOOLKIT</span><h3>Saved Relationship Types (21)</h3><small className="route-flow-connector-count-note">21 process links + Material + Transport = 23 connector styles</small></div>
         <div className="route-flow-relationship-types">
           {RELATIONSHIPS.map(item=><button type="button" key={item.id} className={"route-flow-relationship-type route-flow-curve-"+item.id+(relationshipType===item.id?" is-selected":"")} onClick={()=>{setRelationshipType(item.id);setShowRelationshipEditor(true);}}>
             <span className="route-flow-type-swatch" aria-hidden="true"/>
@@ -940,7 +940,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         <button type="button" className="button-primary compact-button" onClick={()=>setShowRelationshipEditor(true)}><GitBranch size={14}/> Add selected relationship</button>
       </aside></div>
       <div className="route-flow-legend">
-{RELATIONSHIPS.map(item=><span key={item.id} className={"route-flow-legend-item route-flow-curve-"+item.id}><i/>{item.label}</span>)}<span className="route-flow-legend-item route-flow-curve-transport"><Truck size={13}/> Transport leg</span></div>
+<RouteConnectorLegend compact/></div>
     </section>
 
     <RouteFlowShowcase/>
