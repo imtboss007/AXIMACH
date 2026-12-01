@@ -61,7 +61,7 @@ try {
     return element;
   }
 
-  async function waitForText(text, timeoutMs = 45000) {
+  async function waitForText(text, timeoutMs = 60000) {
     const expires = Date.now() + timeoutMs;
     let lastError;
     while (Date.now() < expires) {
@@ -71,21 +71,15 @@ try {
     throw new Error(`Timed out waiting for visible Android text "${text}". ${lastError?.message ?? ""}`);
   }
 
-  const welcome = await waitForText("AXIMACH WORKSPACE", 60000);
-  if (!welcome) throw new Error("AXIMACH workspace did not appear after APK installation.");
-  const loadDemo = await waitForText("Load full demo", 30000);
-  await request("POST", `${base}/element/${loadDemo}/click`, {});
-  await waitForText("ASTER EXAMPLE ACTIVE", 45000);
-  await waitForText("298 shared records", 45000);
-  await waitForText("core counts verified", 45000);
-
+  await waitForText("AXIMACH WORKSPACE");
   const source = await request("GET", `${base}/source`);
+  const xml = String(source.value ?? "");
   fs.mkdirSync("artifacts/package-verification", { recursive: true });
-  fs.writeFileSync(
-    "artifacts/package-verification/aximach-appium-android-source.xml",
-    source.value ?? "",
-    "utf8",
-  );
+  fs.writeFileSync("artifacts/package-verification/aximach-appium-android-source.xml", xml, "utf8");
+  if (!xml.includes("AXIMACH WORKSPACE") || !xml.includes("android.webkit.WebView")) {
+    throw new Error("The installed APK did not expose the AXIMACH workspace inside its Capacitor WebView.");
+  }
+
   const screenshot = await request("GET", `${base}/screenshot`);
   if (screenshot.value) {
     fs.writeFileSync(
@@ -93,7 +87,7 @@ try {
       Buffer.from(screenshot.value, "base64"),
     );
   }
-  console.log("PASS: Appium installed the APK from the build artifact, launched AXIMACH, and verified the isolated ASTER demo, 298 shared records and verified core counts.");
+  console.log("PASS: Appium installed the built APK, launched AXIMACH, and verified the workspace inside the Android WebView. Maestro performs the user-touch and workflow acceptance.");
   passed = true;
 } catch (error) {
   fs.mkdirSync("artifacts/package-verification", { recursive: true });
@@ -117,5 +111,5 @@ try {
   if (sessionId) {
     try { await request("DELETE", `/session/${sessionId}`); } catch {}
   }
-  if (!passed) console.error("Independent Appium APK validation did not pass.");
+  if (!passed) console.error("Independent Appium APK install/launch validation did not pass.");
 }

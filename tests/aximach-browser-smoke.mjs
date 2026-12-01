@@ -568,6 +568,42 @@ try {
   if (mobileGeometry.pageLeft > 1 || mobileGeometry.pageWidth < mobileGeometry.viewportWidth - 2 || mobileGeometry.headerHeight < 50) {
     throw new Error("Portrait mobile shell does not use the full viewport: " + JSON.stringify(mobileGeometry));
   }
+  const mobileRibbonGeometry = await mobilePage.evaluate(() => {
+    const rect = selector => {
+      const element = document.querySelector(selector);
+      const box = element?.getBoundingClientRect();
+      return box ? {left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height} : null;
+    };
+    return {
+      viewportWidth:document.documentElement.clientWidth,
+      documentWidth:document.documentElement.scrollWidth,
+      ribbon:rect(".status-ribbon"),
+      label:rect(".status-ribbon .ribbon-label"),
+      status:rect(".status-ribbon .ribbon-status"),
+      action:rect(".status-ribbon [data-testid='load-aster-demo']"),
+      page:rect("main.page-content")
+    };
+  });
+  if (mobileRibbonGeometry.documentWidth > mobileRibbonGeometry.viewportWidth + 1 ||
+      !mobileRibbonGeometry.ribbon || !mobileRibbonGeometry.label || !mobileRibbonGeometry.status ||
+      !mobileRibbonGeometry.action || !mobileRibbonGeometry.page ||
+      mobileRibbonGeometry.action.left < 0 ||
+      mobileRibbonGeometry.action.right > mobileRibbonGeometry.viewportWidth + 1 ||
+      mobileRibbonGeometry.action.top < mobileRibbonGeometry.status.bottom - 1 ||
+      mobileRibbonGeometry.page.top < mobileRibbonGeometry.ribbon.bottom - 1 ||
+      mobileRibbonGeometry.ribbon.height < 80) {
+    throw new Error("Phone status ribbon still clips or overlaps the ASTER load action: " + JSON.stringify(mobileRibbonGeometry));
+  }
+  const mobileLoadDemo = mobilePage.getByTestId("load-aster-demo");
+  await mobileLoadDemo.waitFor({state:"visible",timeout:10000});
+  await mobileLoadDemo.tap();
+  await mobilePage.waitForFunction(() => {
+    const status = document.querySelector(".status-ribbon .ribbon-status")?.textContent || "";
+    return status.includes("ASTER EXAMPLE ACTIVE") &&
+      status.includes("298 shared records") &&
+      status.includes("core counts verified");
+  }, null, {timeout:45000});
+  console.log("PASS phone status ribbon: load action is inside the viewport, does not overlap status text, responds to touch and loads all 298 ASTER shared records");
   await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
   const mobileNavigation = mobilePage.locator("nav.command-rail");
   await mobileNavigation.locator('button[title="Route Flow & Relationships"]').waitFor({ state: "visible" });

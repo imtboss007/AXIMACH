@@ -560,13 +560,14 @@ function App() {
         <button className="profile-trigger" onClick={() => setNotice("Profile and role management are not connected in this prototype.")}><span className="profile-mark">AX</span><span className="profile-name">Workspace</span><ChevronDown size={13} /></button>
       </header>
 
-      <div className="status-ribbon">
-        <span className="ribbon-dot" /> AXIMACH WORKSPACE
-        <span className="ribbon-separator">/</span>
-        <span>{activeDemoRecordCount ? `ASTER EXAMPLE ACTIVE · ${activeAsterScopeLabel || "linked data"} · ${activeDemoRecordCount} shared records · ${activeAsterCoreCountsMatch?"core counts verified":"core counts incomplete"}` : "No shared example loaded · live metrics use saved records"}</span>
+      <div className="status-ribbon" aria-label="AXIMACH workspace status">
+        <span className="ribbon-dot" aria-hidden="true" />
+        <span className="ribbon-label">AXIMACH WORKSPACE</span>
+        <span className="ribbon-separator" aria-hidden="true">/</span>
+        <span className="ribbon-status" role="status" aria-live="polite">{activeDemoRecordCount ? `ASTER EXAMPLE ACTIVE · ${activeAsterScopeLabel || "linked data"} · ${activeDemoRecordCount} shared records · ${activeAsterCoreCountsMatch?"core counts verified":"core counts incomplete"}` : "No shared example loaded · live metrics use saved records"}</span>
         {activeDemoRecordCount
-          ? <button type="button" className="button-danger compact-button" onClick={removeAsterExampleFromWorkspace} title="Archive only the synthetic ASTER example across all shared modules"><Trash2 size={12}/> Remove test data</button>
-          : <button type="button" className="button-quiet compact-button" onClick={loadAsterExampleFromWorkspace} title="Load a removable synthetic example into the normal AXIMACH modules"><Plus size={12}/> Load full demo</button>}
+          ? <button type="button" data-testid="remove-aster-demo" className="button-danger compact-button" onClick={removeAsterExampleFromWorkspace} title="Archive only the synthetic ASTER example across all shared modules" aria-label="Remove test data"><Trash2 size={12}/> Remove test data</button>
+          : <button type="button" data-testid="load-aster-demo" className="button-quiet compact-button" onClick={loadAsterExampleFromWorkspace} title="Load a removable synthetic example into the normal AXIMACH modules" aria-label="Load full demo"><Plus size={12}/> Load full demo</button>}
         <span className="ribbon-right"><ShieldCheck size={13} /> Safety gates are design requirements</span>
       </div>
 
