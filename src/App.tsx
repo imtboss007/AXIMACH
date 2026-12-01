@@ -41,7 +41,7 @@ const LinkedCostingWorkspace = lazy(() => import("./LinkedCostingWorkspace"));
 const InventoryWorkspace = lazy(() => import("./InventoryWorkspace"));
 const IntegrationHubWorkspace = lazy(() => import("./IntegrationHubWorkspace"));
 import { activeRows, emptyManufacturingData, makeId, mergeManufacturingData, nowIso, readManufacturingData, removeLegacyDemoData, useManufacturingData, type VendorRecord } from "./manufacturingData";
-import { ASTER_EXAMPLE_IDS, ASTER_EXAMPLE_PREFIX, ASTER_EXAMPLE_EXPECTED, ASTER_EXAMPLE_MODULE_COVERAGE, archiveAsterPrecisionExample, importAsterPrecisionExample } from "./asterPrecisionExample";
+import { ASTER_EXAMPLE_IDS, ASTER_EXAMPLE_PREFIX, ASTER_EXAMPLE_MODULE_COVERAGE, archiveAsterPrecisionExample, importAsterPrecisionExample } from "./asterPrecisionExample";
 
 function isAllowedAxMachServiceUrl(value: string) {
   try {
