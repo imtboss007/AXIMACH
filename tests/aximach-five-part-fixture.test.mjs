@@ -1973,19 +1973,25 @@ test("Dedicated full-screen Route Flow and Manufacturing Universe modules are wi
   assert.ok(data.includes('mergeRows(local.routeRelationships, remote.routeRelationships)'));
 });
 
-test("All eleven route relationship types have persisted styling and separate route workspace controls", () => {
+test("All 21 route relationship types have persisted styling and separate route workspace controls", () => {
   const route = readFileSync(new URL("../src/RouteFlowWorkspace.tsx", import.meta.url), "utf8");
   const universe = readFileSync(new URL("../src/ProcessUniverse3D.tsx", import.meta.url), "utf8");
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/aximach-ui.css", import.meta.url), "utf8");
-  for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"]) {
-    assert.ok(route.includes('id:"' + type + '"'), "missing relationship option " + type);
-    assert.ok(css.includes('.route-flow-curve-' + type), "missing route curve style " + type);
+  const visual = readFileSync(new URL("../src/aximach-visual-fixes.css", import.meta.url), "utf8");
+  const registry = readFileSync(new URL("../src/routeRelationshipStyles.mjs", import.meta.url), "utf8");
+  assert.ok(route.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS.filter"));
+  assert.ok(universe.includes("getRelationshipConnectorStyle(link.relationshipType)"));
+  for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link"]) {
+    assert.ok(registry.includes('id:"' + type + '"'), "missing relationship registry entry " + type);
+    assert.ok(visual.includes('.route-flow-curve-' + type), "missing route visual style " + type);
   }
   assert.ok(universe.includes('routeRelationships?: RouteRelationshipRecord[]'));
   assert.ok(universe.includes('edges.push({id:"relationship-"+link.id'));
+  assert.ok(scene.includes("getRelationshipConnectorStyle(relation)"));
   assert.ok(scene.includes('relation==="feedback"'));
   assert.ok(scene.includes('relation==="conditional"'));
+  assert.ok(scene.includes("dashPattern=getRelationshipConnectorStyle(relation).dash"));
 });
 
 test("Process Definition catalogue headings span the full grid instead of leaving an empty left column", () => {
@@ -2383,8 +2389,10 @@ test("AXIMACH integrates every shared route layout, independent material legs, c
   assert.ok(map.includes("<RouteConnectorLegend compact/>"));
   assert.ok(universe.includes("<RouteConnectorLegend compact/>"));
   assert.ok(map.includes("savedRelationship?.relationshipType"));
-  assert.ok(map.includes("routeRelationshipColors:Record<string,string>"));
-  for(const kind of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"]) assert.ok(css.includes(".process-route-flow-arrow.is-"+kind),"Process Map connector style missing "+kind);
+  assert.ok(map.includes("getRelationshipConnectorStyle(routeRelationshipType).color"));
+  assert.ok(map.includes("getRelationshipConnectorStyle(type)"));
+  assert.ok(map.includes('"is-"+routeRelationshipType'));
+  assert.ok(map.includes("style={{color:arrowColor}}"));
   assert.ok(picker.includes("CONNECTOR LEGEND"));
   assert.ok(scene.includes("hasMaterialSpecificLeg"));
   assert.ok(scene.includes("if(to&&!hasMaterialSpecificLeg)"));
