@@ -149,7 +149,7 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
   };
   const deleteDemo = () => {
     if (!demoLoaded) { onNotice("No active ASTER example records to remove."); return; }
-    if (!window.confirm("Remove the one-company ASTER example? Only ASTER-EXAMPLE- records will be archived. All real company, PO, component and production records remain unchanged.")) return;
+    if (!window.confirm("Remove the one-company ASTER example? Only ASTER-EXAMPLE records will be archived. All real company, PO, component and production records remain unchanged.")) return;
     update(current => archiveAsterPrecisionExample(current));
     onNotice("ASTER example records archived across the shared modules. Real records remain untouched; you can load the example again.");
   };
