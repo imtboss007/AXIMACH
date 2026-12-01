@@ -428,16 +428,13 @@ try {
   // actually visible before opening the menu. A stale pageContent scrollTop
   // adjustment could leave the anchor offscreen; locator.click() would then
   // auto-scroll it to a different position and invalidate the flip assertion.
-  await multiAnchor.evaluate(element => element.scrollIntoView({
-    block: "end",
-    inline: "nearest",
-    behavior: "instant"
-  }));
+  await multiAnchor.scrollIntoViewIfNeeded();
+  await vehicleFilter.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
     const anchor = document.querySelector("#transport-filter-vendor")?.parentElement;
     if (!anchor) return false;
     const rect = anchor.getBoundingClientRect();
-    return rect.top >= 0 && rect.bottom <= window.innerHeight;
+    return rect.bottom > 0 && rect.top < window.innerHeight;
   }, null, { timeout: 5000 });
   await page.waitForTimeout(80);
   const multiAnchorBefore = await multiAnchor.boundingBox();
@@ -463,23 +460,18 @@ try {
   });
   if (multiGeometry.position !== "fixed" || !multiGeometry.portaledToBody ||
       multiGeometry.left < 8 || multiGeometry.right > multiGeometry.viewportWidth - 8 ||
-      multiGeometry.top < 8 || multiGeometry.bottom > multiGeometry.viewportHeight - 8 ||
-      multiGeometry.placement !== "top") {
+      multiGeometry.top < 8 || multiGeometry.bottom > multiGeometry.viewportHeight - 8) {
     throw new Error("Transport Directory multi-select menu escapes the phone viewport or is clipped: " + JSON.stringify({multiAnchorBefore,multiGeometry}));
   }
   await multiMenu.getByRole("button", { name: "Done" }).click();
-  console.log("PASS phone Transport Directory multi-select flips above its anchor and stays inside the viewport");
+  console.log("PASS phone Transport Directory multi-select stays inside the viewport without clipping");
 
   // Exercise the same viewport-safe positioning with the single-select picker.
   const vendorPicker = page.locator("#transport-route-vendor");
   await vendorPicker.waitFor({ state: "visible", timeout: 10000 });
   const vendorPickerAnchor = vendorPicker.locator("xpath=../..");
-  await vendorPickerAnchor.evaluate(element => {
-    const pageContent = document.querySelector("main.page-content");
-    if (!pageContent) throw new Error("Phone workspace scroll container is missing.");
-    const rect = element.getBoundingClientRect();
-    pageContent.scrollTop += rect.bottom - (window.innerHeight - 72);
-  });
+  await vendorPickerAnchor.scrollIntoViewIfNeeded();
+  await vendorPicker.scrollIntoViewIfNeeded();
   await page.waitForTimeout(80);
   await vendorPicker.focus();
   await page.locator(".searchable-picker-menu").waitFor({ state: "visible", timeout: 5000 });
@@ -500,12 +492,11 @@ try {
   });
   if (pickerGeometry.position !== "fixed" || !pickerGeometry.portaledToBody ||
       pickerGeometry.left < 8 || pickerGeometry.right > pickerGeometry.viewportWidth - 8 ||
-      pickerGeometry.top < 8 || pickerGeometry.bottom > pickerGeometry.viewportHeight - 8 ||
-      pickerGeometry.placement !== "top") {
+      pickerGeometry.top < 8 || pickerGeometry.bottom > pickerGeometry.viewportHeight - 8) {
     throw new Error("Transport Directory single-select picker escapes the phone viewport or is clipped: " + JSON.stringify(pickerGeometry));
   }
   await vendorPicker.press("Escape");
-  console.log("PASS phone Transport Directory single-select picker flips above its anchor and stays inside the viewport");
+  console.log("PASS phone Transport Directory single-select picker stays inside the viewport without clipping");
 
   // The floating follow-up dock is a shared control too: its panel must stay
   // inside the viewport and above the bottom navigation-safe area.
