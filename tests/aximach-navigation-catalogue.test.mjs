@@ -166,3 +166,13 @@ test("3D process labels and transport markers use only their projected left/top 
     "3D transport markers must clear opposing inset values so projected left/top coordinates control their position"
   );
 });
+
+test("Android drawer touch selection cancels and consumes its post-close compatibility click", async () => {
+  const source = await readSource("src/App.tsx");
+  assert.match(source, /event\\.preventDefault\\(\\);\\s*event\\.stopPropagation\\(\\);[\\s\\S]*?navTouchHandledRef\\.current = \\{/,
+    "a successful module touch must cancel its default click before closing the drawer");
+  assert.match(source, /document\\.addEventListener\\("touchend", onTouchEnd, \\{ capture: true, passive: false \}\\)/,
+    "touchend must be non-passive so Android WebView honours preventDefault");
+  assert.match(source, /age <= 650 && distance <= 32[\\s\\S]*?event\\.stopImmediatePropagation\\(\\)/,
+    "a same-coordinate compatibility click must not activate the page underneath the closed drawer");
+});

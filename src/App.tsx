@@ -252,7 +252,7 @@ function App() {
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navTouchStartRef = useRef<{ moduleId: string; x: number; y: number } | null>(null);
-  const navTouchHandledRef = useRef<string | null>(null);
+  const navTouchHandledRef = useRef<{ moduleId: string; x: number; y: number; timestamp: number } | null>(null);
   const [iconStudioOpen, setIconStudioOpen] = useState(false);
   const [iconStudioTarget,setIconStudioTarget] = useState<{targetType:"process"|"component"|"subcategory";targetRecordId:string}|null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -455,11 +455,13 @@ function App() {
       const button = findModuleButton(event);
       const touch = event.touches[0];
       const moduleId = button?.dataset.moduleId;
+      // Clear a previous compatibility-click guard on every new physical touch,
+      // including touches outside the drawer.
+      navTouchHandledRef.current = null;
       if (!moduleId || !touch || event.touches.length !== 1) {
         navTouchStartRef.current = null;
         return;
       }
-      navTouchHandledRef.current = null;
       navTouchStartRef.current = { moduleId, x: touch.clientX, y: touch.clientY };
       console.info("[AXIMACH_NAV] touchstart", moduleId);
     };
@@ -476,11 +478,36 @@ function App() {
       const movement = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
       console.info("[AXIMACH_NAV] touchend", moduleId, "movement", movement);
       if (movement <= 14) {
-        navTouchHandledRef.current = moduleId;
+        // Changing the React tree closes the drawer before Android WebView emits
+        // its compatibility click. Cancel the touch default and keep a same-point
+        // guard so that click cannot land on a control in the newly opened page.
+        event.preventDefault();
+        event.stopPropagation();
+        navTouchHandledRef.current = {
+          moduleId,
+          x: touch.clientX,
+          y: touch.clientY,
+          timestamp: Date.now()
+        };
+        console.info("[AXIMACH_NAV] touchend-selected", moduleId, "movement", movement, "defaultPrevented", event.defaultPrevented);
         selectModule(moduleId);
       }
     };
     const onClick = (event: MouseEvent) => {
+      const handledTouch = navTouchHandledRef.current;
+      if (handledTouch) {
+        const age = Date.now() - handledTouch.timestamp;
+        const distance = Math.hypot(event.clientX - handledTouch.x, event.clientY - handledTouch.y);
+        if (age >= 0 && age <= 650 && distance <= 32) {
+          navTouchHandledRef.current = null;
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          console.info("[AXIMACH_NAV] touch-click-suppressed", handledTouch.moduleId, "age", age, "distance", distance);
+          return;
+        }
+        if (age > 650 || distance > 32) navTouchHandledRef.current = null;
+      }
       const button = findModuleButton(event);
       const moduleId = button?.dataset.moduleId;
       if (!moduleId) return;
@@ -494,7 +521,7 @@ function App() {
     };
     const onTouchCancel = () => { navTouchStartRef.current = null; };
     document.addEventListener("touchstart", onTouchStart, true);
-    document.addEventListener("touchend", onTouchEnd, true);
+    document.addEventListener("touchend", onTouchEnd, { capture: true, passive: false });
     document.addEventListener("touchcancel", onTouchCancel, true);
     document.addEventListener("click", onClick, true);
     return () => {
