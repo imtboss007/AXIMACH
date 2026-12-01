@@ -1442,3 +1442,10 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .route-connector-legend-item.route-flow-curve-transport .route-legend-arrow-marker{color:#2987C4!important}
 .route-flow-relationship-type.route-flow-curve-transport .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important;color:#2987C4!important}
 .route-flow-link-symbol.route-flow-curve-transport{color:#2987C4!important;border-color:#2987C455!important}
+
+/* AXE contrast corrections for compact graph and showcase metadata. */
+.route-flow-showcase-counts small,
+.route-flow-showcase-footer,
+.route-flow-showcase-footer span{color:#40546b!important}
+.ax-route-layout-picker>span{color:#eaf2fa!important}
+.manufacturing-universe-sync{color:#40546b!important}
