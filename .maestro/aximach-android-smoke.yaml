@@ -312,6 +312,13 @@ appId: com.aximach.manufacturingos
     direction: UP
     timeout: 20000
 - assertVisible:
+    text: "Reset node layout"
+# Exercise the actual React Flow reset handler, not just visibility.
+- tapOn:
+    text: "Reset node layout"
+- assertVisible:
+    text: "Route Flow node positions reset to the selected automatic layout."
+- assertVisible:
     text: ".*OP-001.*Band saw cutting.*"
 - assertVisible:
     text: ".*OP-002.*CNC shaft turning.*"
