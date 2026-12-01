@@ -393,6 +393,8 @@ test("one shared graph canvas renders every route type, material movement and ve
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual marked edge must remain observable in browser acceptance.");
   assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
     "Every route relationship must carry a closed, colour-matched destination arrow marker.");
+  assert.ok(map.includes('markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18}'),
+    "Every Process Map relationship must carry the same visible closed destination arrow marker.");
   assert.ok(map.includes('const transportId="material-transport:"+entry.id'),"Material inbound transport must be a distinct graph node.");
   assert.ok(map.includes("const materialTransportNodeIds=new Map<string,string>()")&&map.includes("const feedNode=inboundNode||procurementNode"),"Process Map must route inbound vehicle icons through BOM link nodes without duplicate direct arrows.");
   assert.ok(map.includes("relationshipRows.forEach(link=>"),"Saved typed relationships must be rendered in the Process Map.");
