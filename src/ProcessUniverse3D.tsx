@@ -6,6 +6,7 @@ import { ProcessIcon } from "./IconStudio";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual } from "./TransportVehicle";
 import { resolveProcessColor } from "./processPalette";
+import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import ProcessUniverseWebGLCore from "./ProcessUniverseWebGLCore";
 import ProcessScene3D from "./ProcessScene3D";
@@ -364,20 +365,20 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
       const lane = lanes.find(item=>item.key===groupKey);
       const branch = ordered[0]?.branch || "Main route";
       const relation = branch==="Main route" ? "main" : lane?.branchRelation==="rework" ? "rework" : "alternate";
-      const color = relation==="rework" ? "#e38b45" : relation==="alternate" ? "#4b95eb" : undefined;
+      const color = getRelationshipConnectorStyle(relation).color;
       for (let index=0; index<ordered.length-1; index++) {
         const from=ordered[index], to=ordered[index+1];
         if (!visibleIds.has(from.id) && !visibleIds.has(to.id)) continue;
         const pairId = from.id + "->" + to.id;
-        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation,color:color||accentFor(to)});
+        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation,color:color||getRelationshipConnectorStyle("main").color});
       }
       if (branch!=="Main route" && lane?.branchRoot && lane.parent && displayOperations.some(operation=>routeGroupKey(operation)===groupKey)) {
         const from=lane.parent, to=lane.branchRoot;
         const pairId = from.id + "->" + to.id;
-        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation:relation==="rework"?"rework":"alternate",color:relation==="rework"?"#e38b45":"#4b95eb"});
+        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation:relation==="rework"?"rework":"alternate",color:getRelationshipConnectorStyle(relation).color});
       }
     }
-    const relationshipColors:Record<string,string>={main:"#12c7df",alternate:"#f1a42b",rework:"#ef4c50",dependency:"#2f7cff",parallel:"#9b48e9",merge:"#b24be7",split:"#3c7ee8","follow-on":"#163b68",feedback:"#3866ea",conditional:"#a45be8",successor:"#132d52"};
+    const relationshipColors:Record<string,string>=Object.fromEntries(RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,getRelationshipConnectorStyle(item.id).color]));
     for(const link of validRouteRelationships){
       const from=operationsById.get(link.fromOperationId);
       const to=operationsById.get(link.toOperationId);
