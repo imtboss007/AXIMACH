@@ -78,10 +78,10 @@ test("multi-route example is visible and interactive in both Process Map and Tra
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.ok(processMap.includes("<TransportRoutingDemo onClose="));
   assert.ok(directory.includes("<TransportRoutingDemo onClose="));
-  assert.ok(app.includes("loadAsterExampleFromWorkspace"));
-  assert.ok(app.includes("removeAsterExampleFromWorkspace"));
-  assert.ok(app.includes("Load full demo"));
-  assert.ok(app.includes("Remove test data"));
+  assert.ok(app.includes("importAsterPrecisionExample(current)"));
+  assert.ok(app.includes("archiveAsterPrecisionExample(current)"));
+  assert.ok(app.includes("Load ASTER example into data"));
+  assert.ok(app.includes("Remove ASTER example"));
   assert.ok(!routeFlow.includes("importAsterPrecisionExample"));
   assert.ok(!routeFlow.includes("Load ASTER example into AXIMACH"));
   assert.ok(!routeFlow.includes("<TransportRoutingDemo onClose="), "Route Flow must use normal shared records instead of an isolated preview.");
