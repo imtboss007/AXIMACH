@@ -23,7 +23,9 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
 
   // Space is based on rendered card width, not viewport width. The previous
   // 194px mobile step placed 192px nodes almost edge-to-edge and hid connectors.
-  const stepX = compact ? 248 : 278;
+  // Reserve a full vehicle-icon corridor between adjacent part lanes:
+  // 192px operation card + 60px carrier node + 28px breathing space.
+  const stepX = compact ? 280 : 278;
   const stepY = compact ? 204 : 190;
   const positions = {};
   const total = Math.max(1, rows.length);
