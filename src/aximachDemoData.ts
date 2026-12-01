@@ -114,7 +114,7 @@ export function createAxMachTwoCompanyDemo():ManufacturingData{
    const d=defs.get("Grinding::Cylindrical grinding")!;
    const alternateOperationId=id("OPERATION","AST-1001-ALT-01");
    operations.push({id:alternateOperationId,poId,poLineId:lineId,componentId,processDefinitionId:d.id,sequence:3,name:"Internal grinding alternative",category:"Grinding",machine:"Internal grinder",vendorId:id("VENDOR","GRIND"),status:"Planned",plannedStart:date(9),plannedEnd:date(10),actualStart:"",actualEnd:"",quantity:p.qty,completed:0,accepted:0,rejected:0,ratePerPart:430,actualRatePerPart:0,transportVendorId:"",transportPickup:"",transportDelivery:"",transportCost:0,qualityNotes:"",inspectionResult:"Not assessed",notes:"DEMO alternate path.",paymentStatus:"Unpaid",paidAmount:0,paymentReference:"",subcategory:"OD finish grinding",processSubcategoryId:d.subcategoryIds?.[d.subcategories.indexOf("OD finish grinding")],executionType:"Outsourced",toleranceCategory:"Ultra Precision",inspectionRequired:false,transportFrom:"",transportTo:"",transportVehicleType:"",transportRouteId:"",processColor:d.displayColor,branch:"Alternate route",parentId:mainIds[1],relationType:"alternate",costIncluded:false,createdAt:stamp,updatedAt:stamp});
-   // The demo teaches all eleven saved relationship types on one removable PO line.
+   // The demo teaches all twenty-one saved operation-relationship types on one removable PO line.
    // These are explicitly synthetic workflow examples, not released process instructions.
    const examples:Array<{type:ManufacturingData["routeRelationships"][number]["relationshipType"];from:string;to:string;status:ManufacturingData["routeRelationships"][number]["status"];condition?:string;notes:string}>=[
     {type:"main",from:mainIds[0],to:mainIds[1],status:"Active",notes:"Normal production sequence from turning to heat treatment."},
@@ -127,7 +127,17 @@ export function createAxMachTwoCompanyDemo():ManufacturingData{
     {type:"follow-on",from:mainIds[2],to:mainIds[3],status:"Active",notes:"Final inspection follows the grinding operation."},
     {type:"feedback",from:mainIds[3],to:mainIds[0],status:"Conditional",condition:"Use only when the inspection finding requires a datum reset.",notes:"Inspection feedback loop for corrective review."},
     {type:"conditional",from:mainIds[1],to:mainIds[3],status:"Conditional",condition:"Continue directly to final inspection only when the approved inspection plan permits it.",notes:"Conditional process bypass example; not an approved production instruction."},
-    {type:"successor",from:alternateOperationId,to:mainIds[2],status:"Planned",notes:"Illustrative successor relationship from alternate grinding to the main route."}
+    {type:"successor",from:alternateOperationId,to:mainIds[2],status:"Planned",notes:"Illustrative successor relationship from alternate grinding to the main route."},
+    {type:"quality-inspection",from:mainIds[2],to:mainIds[3],status:"Conditional",condition:"Accept only when runout and bore measurements are within the approved drawing limits.",notes:"Quality inspection gate before final release."},
+    {type:"hold-release",from:mainIds[3],to:alternateOperationId,status:"Conditional",condition:"Release only after the quality hold is cleared by an authorised inspector.",notes:"Controlled hold and release decision."},
+    {type:"outsourced-operation",from:mainIds[0],to:alternateOperationId,status:"Planned",notes:"Subcontracted alternate grinding operation at an approved external supplier."},
+    {type:"tooling-fixture-dependency",from:mainIds[0],to:mainIds[2],status:"Active",notes:"Grinding depends on the correct fixture and workholding setup."},
+    {type:"setup-changeover",from:mainIds[1],to:mainIds[2],status:"Planned",notes:"Machine setup and changeover validation before grinding."},
+    {type:"calibration-dependency",from:mainIds[2],to:mainIds[3],status:"Conditional",condition:"CMM measurement is permitted only while calibration status is valid.",notes:"Calibration validity gate for metrology."},
+    {type:"material-substitution",from:mainIds[0],to:alternateOperationId,status:"Planned",notes:"Approved alternate material grade route; engineering approval remains mandatory."},
+    {type:"scrap-disposition",from:mainIds[3],to:mainIds[2],status:"Conditional",condition:"Scrap only after documented non-conformance review and authorised disposition.",notes:"Reject and scrap disposition decision path."},
+    {type:"queue-waiting",from:mainIds[1],to:mainIds[2],status:"Planned",notes:"Controlled queue and waiting time before the next operation."},
+    {type:"traceability-link",from:mainIds[0],to:mainIds[3],status:"Active",notes:"Preserve batch, heat number and serial genealogy through final inspection."}
    ];
    routeRelationships.push(...examples.map(example=>({
     id:id("ROUTE-RELATIONSHIP","AST-1001-"+example.type),poId,poLineId:lineId,componentId,
