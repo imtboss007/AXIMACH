@@ -1300,3 +1300,145 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .route-legend-arrow-traceability-link:after{content:"⛓"!important}
 .route-flow-relationship-type.route-flow-curve-merge .route-flow-type-swatch{background:#159D83!important;color:#159D83!important}
 .route-flow-relationship-type.route-flow-curve-split .route-flow-type-swatch{background:#D97732!important;color:#D97732!important}
+
+
+
+/* Single colour and dash standard shared by Route Flow, Process Map and Route Graph. */
+.route-flow-curve-main{color:#087F8C!important}
+.route-flow-legend-item.route-flow-curve-main i{background:#087F8C!important}
+.route-connector-legend-item.route-flow-curve-main .route-legend-line{background:#087F8C!important}
+.route-connector-legend-item.route-flow-curve-main .route-legend-arrow-marker{color:#087F8C!important}
+.route-flow-relationship-type.route-flow-curve-main .route-flow-type-swatch{background:#087F8C!important;color:#087F8C!important}
+.route-flow-link-symbol.route-flow-curve-main{color:#087F8C!important;border-color:#087F8C55!important}
+.route-flow-curve-alternate{color:#A86708!important}
+.route-flow-legend-item.route-flow-curve-alternate i{background:repeating-linear-gradient(90deg,#A86708 0 9px,transparent 9px 14px)!important}
+.route-connector-legend-item.route-flow-curve-alternate .route-legend-line{background:repeating-linear-gradient(90deg,#A86708 0 9px,transparent 9px 14px)!important}
+.route-connector-legend-item.route-flow-curve-alternate .route-legend-arrow-marker{color:#A86708!important}
+.route-flow-relationship-type.route-flow-curve-alternate .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#A86708 0 9px,transparent 9px 14px)!important;color:#A86708!important}
+.route-flow-link-symbol.route-flow-curve-alternate{color:#A86708!important;border-color:#A8670855!important}
+.route-flow-curve-rework{color:#B83245!important}
+.route-flow-legend-item.route-flow-curve-rework i{background:repeating-linear-gradient(90deg,#B83245 0 7px,transparent 7px 12px)!important}
+.route-connector-legend-item.route-flow-curve-rework .route-legend-line{background:repeating-linear-gradient(90deg,#B83245 0 7px,transparent 7px 12px)!important}
+.route-connector-legend-item.route-flow-curve-rework .route-legend-arrow-marker{color:#B83245!important}
+.route-flow-relationship-type.route-flow-curve-rework .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B83245 0 7px,transparent 7px 12px)!important;color:#B83245!important}
+.route-flow-link-symbol.route-flow-curve-rework{color:#B83245!important;border-color:#B8324555!important}
+.route-flow-curve-dependency{color:#245FBA!important}
+.route-flow-legend-item.route-flow-curve-dependency i{background:repeating-linear-gradient(90deg,#245FBA 0 2px,transparent 2px 7px)!important}
+.route-connector-legend-item.route-flow-curve-dependency .route-legend-line{background:repeating-linear-gradient(90deg,#245FBA 0 2px,transparent 2px 7px)!important}
+.route-connector-legend-item.route-flow-curve-dependency .route-legend-arrow-marker{color:#245FBA!important}
+.route-flow-relationship-type.route-flow-curve-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#245FBA 0 2px,transparent 2px 7px)!important;color:#245FBA!important}
+.route-flow-link-symbol.route-flow-curve-dependency{color:#245FBA!important;border-color:#245FBA55!important}
+.route-flow-curve-parallel{color:#7836A7!important}
+.route-flow-legend-item.route-flow-curve-parallel i{background:repeating-linear-gradient(90deg,#7836A7 0 8px,transparent 8px 11px)!important}
+.route-connector-legend-item.route-flow-curve-parallel .route-legend-line{background:repeating-linear-gradient(90deg,#7836A7 0 8px,transparent 8px 11px)!important}
+.route-connector-legend-item.route-flow-curve-parallel .route-legend-arrow-marker{color:#7836A7!important}
+.route-flow-relationship-type.route-flow-curve-parallel .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#7836A7 0 8px,transparent 8px 11px)!important;color:#7836A7!important}
+.route-flow-link-symbol.route-flow-curve-parallel{color:#7836A7!important;border-color:#7836A755!important}
+.route-flow-curve-merge{color:#159D83!important}
+.route-flow-legend-item.route-flow-curve-merge i{background:#159D83!important}
+.route-connector-legend-item.route-flow-curve-merge .route-legend-line{background:#159D83!important}
+.route-connector-legend-item.route-flow-curve-merge .route-legend-arrow-marker{color:#159D83!important}
+.route-flow-relationship-type.route-flow-curve-merge .route-flow-type-swatch{background:#159D83!important;color:#159D83!important}
+.route-flow-link-symbol.route-flow-curve-merge{color:#159D83!important;border-color:#159D8355!important}
+.route-flow-curve-split{color:#D97732!important}
+.route-flow-legend-item.route-flow-curve-split i{background:repeating-linear-gradient(90deg,#D97732 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-split .route-legend-line{background:repeating-linear-gradient(90deg,#D97732 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-split .route-legend-arrow-marker{color:#D97732!important}
+.route-flow-relationship-type.route-flow-curve-split .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#D97732 0 5px,transparent 5px 8px)!important;color:#D97732!important}
+.route-flow-link-symbol.route-flow-curve-split{color:#D97732!important;border-color:#D9773255!important}
+.route-flow-curve-follow-on{color:#315675!important}
+.route-flow-legend-item.route-flow-curve-follow-on i{background:#315675!important}
+.route-connector-legend-item.route-flow-curve-follow-on .route-legend-line{background:#315675!important}
+.route-connector-legend-item.route-flow-curve-follow-on .route-legend-arrow-marker{color:#315675!important}
+.route-flow-relationship-type.route-flow-curve-follow-on .route-flow-type-swatch{background:#315675!important;color:#315675!important}
+.route-flow-link-symbol.route-flow-curve-follow-on{color:#315675!important;border-color:#31567555!important}
+.route-flow-curve-feedback{color:#455BD6!important}
+.route-flow-legend-item.route-flow-curve-feedback i{background:repeating-linear-gradient(90deg,#455BD6 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-feedback .route-legend-line{background:repeating-linear-gradient(90deg,#455BD6 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-feedback .route-legend-arrow-marker{color:#455BD6!important}
+.route-flow-relationship-type.route-flow-curve-feedback .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#455BD6 0 2px,transparent 2px 6px)!important;color:#455BD6!important}
+.route-flow-link-symbol.route-flow-curve-feedback{color:#455BD6!important;border-color:#455BD655!important}
+.route-flow-curve-conditional{color:#9954CE!important}
+.route-flow-legend-item.route-flow-curve-conditional i{background:repeating-linear-gradient(90deg,#9954CE 0 10px,transparent 10px 14px)!important}
+.route-connector-legend-item.route-flow-curve-conditional .route-legend-line{background:repeating-linear-gradient(90deg,#9954CE 0 10px,transparent 10px 14px)!important}
+.route-connector-legend-item.route-flow-curve-conditional .route-legend-arrow-marker{color:#9954CE!important}
+.route-flow-relationship-type.route-flow-curve-conditional .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#9954CE 0 10px,transparent 10px 14px)!important;color:#9954CE!important}
+.route-flow-link-symbol.route-flow-curve-conditional{color:#9954CE!important;border-color:#9954CE55!important}
+.route-flow-curve-successor{color:#23845D!important}
+.route-flow-legend-item.route-flow-curve-successor i{background:repeating-linear-gradient(90deg,#23845D 0 4px,transparent 4px 6px)!important}
+.route-connector-legend-item.route-flow-curve-successor .route-legend-line{background:repeating-linear-gradient(90deg,#23845D 0 4px,transparent 4px 6px)!important}
+.route-connector-legend-item.route-flow-curve-successor .route-legend-arrow-marker{color:#23845D!important}
+.route-flow-relationship-type.route-flow-curve-successor .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#23845D 0 4px,transparent 4px 6px)!important;color:#23845D!important}
+.route-flow-link-symbol.route-flow-curve-successor{color:#23845D!important;border-color:#23845D55!important}
+.route-flow-curve-quality-inspection{color:#B95665!important}
+.route-flow-legend-item.route-flow-curve-quality-inspection i{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important}
+.route-connector-legend-item.route-flow-curve-quality-inspection .route-legend-line{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important}
+.route-connector-legend-item.route-flow-curve-quality-inspection .route-legend-arrow-marker{color:#B95665!important}
+.route-flow-relationship-type.route-flow-curve-quality-inspection .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important;color:#B95665!important}
+.route-flow-link-symbol.route-flow-curve-quality-inspection{color:#B95665!important;border-color:#B9566555!important}
+.route-flow-curve-hold-release{color:#6E5AA6!important}
+.route-flow-legend-item.route-flow-curve-hold-release i{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important}
+.route-connector-legend-item.route-flow-curve-hold-release .route-legend-line{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important}
+.route-connector-legend-item.route-flow-curve-hold-release .route-legend-arrow-marker{color:#6E5AA6!important}
+.route-flow-relationship-type.route-flow-curve-hold-release .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important;color:#6E5AA6!important}
+.route-flow-link-symbol.route-flow-curve-hold-release{color:#6E5AA6!important;border-color:#6E5AA655!important}
+.route-flow-curve-outsourced-operation{color:#168C86!important}
+.route-flow-legend-item.route-flow-curve-outsourced-operation i{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important}
+.route-connector-legend-item.route-flow-curve-outsourced-operation .route-legend-line{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important}
+.route-connector-legend-item.route-flow-curve-outsourced-operation .route-legend-arrow-marker{color:#168C86!important}
+.route-flow-relationship-type.route-flow-curve-outsourced-operation .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important;color:#168C86!important}
+.route-flow-link-symbol.route-flow-curve-outsourced-operation{color:#168C86!important;border-color:#168C8655!important}
+.route-flow-curve-tooling-fixture-dependency{color:#A45EBB!important}
+.route-flow-legend-item.route-flow-curve-tooling-fixture-dependency i{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-tooling-fixture-dependency .route-legend-line{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-tooling-fixture-dependency .route-legend-arrow-marker{color:#A45EBB!important}
+.route-flow-relationship-type.route-flow-curve-tooling-fixture-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important;color:#A45EBB!important}
+.route-flow-link-symbol.route-flow-curve-tooling-fixture-dependency{color:#A45EBB!important;border-color:#A45EBB55!important}
+.route-flow-curve-setup-changeover{color:#B85F08!important}
+.route-flow-legend-item.route-flow-curve-setup-changeover i{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important}
+.route-connector-legend-item.route-flow-curve-setup-changeover .route-legend-line{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important}
+.route-connector-legend-item.route-flow-curve-setup-changeover .route-legend-arrow-marker{color:#B85F08!important}
+.route-flow-relationship-type.route-flow-curve-setup-changeover .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important;color:#B85F08!important}
+.route-flow-link-symbol.route-flow-curve-setup-changeover{color:#B85F08!important;border-color:#B85F0855!important}
+.route-flow-curve-calibration-dependency{color:#526779!important}
+.route-flow-legend-item.route-flow-curve-calibration-dependency i{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important}
+.route-connector-legend-item.route-flow-curve-calibration-dependency .route-legend-line{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important}
+.route-connector-legend-item.route-flow-curve-calibration-dependency .route-legend-arrow-marker{color:#526779!important}
+.route-flow-relationship-type.route-flow-curve-calibration-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important;color:#526779!important}
+.route-flow-link-symbol.route-flow-curve-calibration-dependency{color:#526779!important;border-color:#52677955!important}
+.route-flow-curve-material-substitution{color:#99612F!important}
+.route-flow-legend-item.route-flow-curve-material-substitution i{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important}
+.route-connector-legend-item.route-flow-curve-material-substitution .route-legend-line{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important}
+.route-connector-legend-item.route-flow-curve-material-substitution .route-legend-arrow-marker{color:#99612F!important}
+.route-flow-relationship-type.route-flow-curve-material-substitution .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important;color:#99612F!important}
+.route-flow-link-symbol.route-flow-curve-material-substitution{color:#99612F!important;border-color:#99612F55!important}
+.route-flow-curve-scrap-disposition{color:#C62828!important}
+.route-flow-legend-item.route-flow-curve-scrap-disposition i{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-scrap-disposition .route-legend-line{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-scrap-disposition .route-legend-arrow-marker{color:#C62828!important}
+.route-flow-relationship-type.route-flow-curve-scrap-disposition .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important;color:#C62828!important}
+.route-flow-link-symbol.route-flow-curve-scrap-disposition{color:#C62828!important;border-color:#C6282855!important}
+.route-flow-curve-queue-waiting{color:#087DAF!important}
+.route-flow-legend-item.route-flow-curve-queue-waiting i{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important}
+.route-connector-legend-item.route-flow-curve-queue-waiting .route-legend-line{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important}
+.route-connector-legend-item.route-flow-curve-queue-waiting .route-legend-arrow-marker{color:#087DAF!important}
+.route-flow-relationship-type.route-flow-curve-queue-waiting .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important;color:#087DAF!important}
+.route-flow-link-symbol.route-flow-curve-queue-waiting{color:#087DAF!important;border-color:#087DAF55!important}
+.route-flow-curve-traceability-link{color:#8543C6!important}
+.route-flow-legend-item.route-flow-curve-traceability-link i{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important}
+.route-connector-legend-item.route-flow-curve-traceability-link .route-legend-line{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important}
+.route-connector-legend-item.route-flow-curve-traceability-link .route-legend-arrow-marker{color:#8543C6!important}
+.route-flow-relationship-type.route-flow-curve-traceability-link .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important;color:#8543C6!important}
+.route-flow-link-symbol.route-flow-curve-traceability-link{color:#8543C6!important;border-color:#8543C655!important}
+.route-flow-curve-material{color:#0D9F98!important}
+.route-flow-legend-item.route-flow-curve-material i{background:repeating-linear-gradient(90deg,#0D9F98 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-material .route-legend-line{background:repeating-linear-gradient(90deg,#0D9F98 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-material .route-legend-arrow-marker{color:#0D9F98!important}
+.route-flow-relationship-type.route-flow-curve-material .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#0D9F98 0 4px,transparent 4px 7px)!important;color:#0D9F98!important}
+.route-flow-link-symbol.route-flow-curve-material{color:#0D9F98!important;border-color:#0D9F9855!important}
+.route-flow-curve-transport{color:#2987C4!important}
+.route-flow-legend-item.route-flow-curve-transport i{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-transport .route-legend-line{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-transport .route-legend-arrow-marker{color:#2987C4!important}
+.route-flow-relationship-type.route-flow-curve-transport .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important;color:#2987C4!important}
+.route-flow-link-symbol.route-flow-curve-transport{color:#2987C4!important;border-color:#2987C455!important}
