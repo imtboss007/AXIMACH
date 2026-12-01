@@ -53,7 +53,7 @@ test("one-company ASTER fixture covers all 22 AXIMACH modules plus the Process M
     }
   }
   assert.ok(app.includes("Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).map(moduleId"));
-  assert.ok(app.includes("onSelectModule(moduleId)"), "Every module shortcut must open a normal AXIMACH module.");
+  assert.ok(app.includes("onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)"), "Every module shortcut must open the selected sample scope explicitly.");
 });
 
 test("all canonical ManufacturingData collections used by the example are imported into the shared store", () => {
@@ -133,13 +133,12 @@ test("all route relationship types and material / transport links survive as exp
   assert.ok(importer.includes('id("MATERIAL-ENTRY", materialEntryId)'));
 });
 
-test("the same ASTER company, PO and component context is visible on all normal module screens", () => {
-  assert.ok(app.includes("activeAsterScopeLabel"));
-  assert.ok(app.includes("activeAsterCompany?.name"));
-  assert.ok(app.includes("activeAsterPo?.number"));
-  assert.ok(app.includes("activeAsterComponent?.partNumber"));
-  assert.ok(app.includes("activeAsterCoreCountsMatch"));
-  assert.ok(app.includes("ASTER EXAMPLE ACTIVE"));
+test("ASTER sample scope is opt-in from Data Exchange rather than injected into every module", () => {
+  assert.ok(app.includes("ASTER_EXAMPLE_CONTEXT"));
+  assert.ok(app.includes("onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)"));
+  assert.ok(app.includes("setModuleContext(context ?? {});"));
+  assert.ok(!app.includes("activeDemoRecordCount"));
+  assert.doesNotMatch(app,/className="status-ribbon"/);
   assert.ok(integration.includes("initialContext?:IntegrationDemoContext"));
   assert.ok(integration.includes("aster-integration-demo-context"));
   assert.ok(integration.includes("This area is a connector catalogue"));
