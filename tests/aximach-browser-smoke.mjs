@@ -1425,9 +1425,9 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark" &&
     getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim().toLowerCase() === "#123456");
   console.log("PASS custom HEX theme applies and persists across a renderer reload");
-  // Exercise the complete shared ASTER demo lifecycle in the isolated browser
-  // fixture: load (covered above), archive through the visible ribbon, reload,
-  // and prove every pre-existing non-demo record and PO line remains present.
+  // Exercise the complete ASTER demo lifecycle in the isolated browser
+  // fixture: load from Data Exchange, archive there, reload, and prove every
+  // pre-existing non-demo record and PO line remains present.
   const baselineNonDemoIds = await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
     const prefix = "ASTER-EXAMPLE-";
@@ -1457,7 +1457,11 @@ try {
     const content = document.querySelector("main.page-content");
     if (content) content.scrollTop = 0;
   });
-  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  const menuButton = page.getByRole("button", { name: "Open navigation menu" });
+  if (await menuButton.isVisible()) await menuButton.click();
+  const dataExchangeButton = page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]');
+  await dataExchangeButton.waitFor({ state: "visible", timeout: 10000 });
+  await dataExchangeButton.click();
   const removeDemoButton = page.getByRole("button", { name: "Remove ASTER example", exact: true });
   await removeDemoButton.waitFor({ state: "visible", timeout: 10000 });
   let removalConfirmation = "";
