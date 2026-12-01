@@ -10,6 +10,7 @@ import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { RouteConnectorLegend } from "./RouteConnectorLegend";
 import { resolveProcessColor } from "./processPalette";
 import { getVehicleVisual, VehicleIcon } from "./TransportVehicle";
+import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 
 type Context = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string; subtab?:string };
 type GraphScope = {companyId?:string;poId?:string;poLineId?:string;componentId?:string};
@@ -34,6 +35,7 @@ const EDGE_LEGEND = [
 ];
 
 const edgeColor = (kind:string) => {
+  if(RELATIONSHIP_CONNECTOR_DEFINITIONS.some(item=>item.id===kind))return getRelationshipConnectorStyle(kind).color;
   if (/^main$|^successor$|owns|installed at|belongs to|contact for/.test(kind)) return "var(--ax-theme-graph-1,#2875bd)";
   if (/^alternate$/.test(kind)) return "#b17a27";
   if (/^rework$/.test(kind)) return "#c45b50";
@@ -489,12 +491,14 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
     };
     const parallelEdgeCounts=new Map<string,number>();
     const relationships:Edge[]=graph.edges.map(link=>{
-      const color=edgeColor(link.kind);
+      const connector=RELATIONSHIP_CONNECTOR_DEFINITIONS.find(item=>item.id===link.kind);
+      const visual=connector?getRelationshipConnectorStyle(link.kind):null;
+      const color=visual?.color||edgeColor(link.kind);
       const pairKey=link.from+"::"+link.to;
       const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
       parallelEdgeCounts.set(pairKey,parallelIndex+1);
       const geometry=routeRelationshipEdgeGeometry(link.kind,center(link.from),center(link.to),"organic",parallelIndex);
-      const routeType=/^(main|alternate|rework|dependency|parallel|merge|split|follow-on|feedback|conditional|successor|transport)$/.test(link.kind);
+      const routeType=Boolean(connector);
       return {
         id:link.id,
         source:link.from,
@@ -502,14 +506,15 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
         sourceHandle:geometry.sourceHandle,
         targetHandle:geometry.targetHandle,
         type:geometry.edgeType,
-        data:{relationshipType:link.kind,layout:"organic",parallelIndex,pathOptions:geometry.pathOptions,flowMotion:["main","alternate","rework","transport","feeds operation","allocated to"].includes(link.kind)},
-        label:routeType?link.kind.replaceAll("-"," ").toUpperCase():undefined,
+        data:{relationshipType:link.kind,layout:"organic",parallelIndex,pathOptions:geometry.pathOptions,flowMotion:routeType&&!["dependency","queue-waiting"].includes(link.kind)||["feeds operation","allocated to"].includes(link.kind)},
+        label:routeType?visual?.label.toUpperCase():undefined,
         labelStyle:{fontSize:8,fontWeight:750,fill:"#50677d"},
         labelBgStyle:{fill:"#ffffff",fillOpacity:.92},
         labelBgPadding:[4,2],
         selectable:false,
         focusable:false,
-        style:{stroke:color,strokeWidth:routeType?2.4:1.8,opacity:.9,...(/^(alternate|rework|dependency|parallel|split|feedback|conditional)$/.test(link.kind)?{strokeDasharray:"7 4"}:{})},
+        className:routeType?"ax-ecosystem-edge ax-ecosystem-edge-"+link.kind:undefined,
+        style:{stroke:color,strokeWidth:routeType?2.4:1.8,opacity:.9,...(visual?.dash?{strokeDasharray:visual.dash}:{})},
         markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18}
       };
     });
@@ -608,7 +613,7 @@ export default function ManufacturingEcosystemGraph({data,scope,onNavigate,onCon
         <span>Show more {group.title}</span><b>{group.renderedCount} / {group.count}</b>
       </button>)}
     </div>
-    <div className="ax-ecosystem-connect-tools"><label>New operation connection<select aria-label="New manufacturing connection type" value={relationshipType} onChange={event=>setRelationshipType(event.target.value)}>{["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"].map(kind=><option key={kind} value={kind}>{kind}</option>)}<option value="material">material</option><option value="transport">transport</option></select></label><small>Connect process, material, transport and quality nodes. Company, PO and component identities stay fixed.</small></div>
+    <div className="ax-ecosystem-connect-tools"><label>New operation connection<select aria-label="New manufacturing connection type" value={relationshipType} onChange={event=>setRelationshipType(event.target.value)}>{RELATIONSHIP_CONNECTOR_DEFINITIONS.filter(item=>item.category==="route").map(item=><option key={item.id} value={item.id}>{item.label}</option>)}<option value="material">material</option><option value="transport">transport</option></select></label><small>Connect process, material, transport and quality nodes. Company, PO and component identities stay fixed.</small></div>
     <div className="ax-ecosystem-edge-legend" aria-label="Relationship line colour legend">{EDGE_LEGEND.map(item=><span key={item.label}><i style={{background:item.color}}/>{item.label}</span>)}</div>
     <RouteConnectorLegend compact/>
     <div className="ax-ecosystem-flow-canvas" data-testid="ecosystem-flow-canvas" aria-label="Interactive manufacturing relationship canvas">
