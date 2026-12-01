@@ -59,6 +59,9 @@ test("Route Flow, Process Map, Route Graph, legend and showcase use the shared v
   const showcase=read("src/RouteFlowShowcase.tsx");
   const css=read("src/aximach-visual-fixes.css");
   assert.ok(flow.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS.map"));
+  assert.ok(flow.includes("<RouteConnectorLegend compact/>"));
+  assert.ok(flow.includes("Saved Relationship Types (21)"));
+  assert.ok(flow.includes("23 connector styles"));
   assert.ok(flow.includes("getRelationshipConnectorStyle(item.id,darkGraph)"));
   assert.ok(processMap.includes("getRelationshipConnectorStyle(type)"));
   assert.ok(routeGraph.includes("getRelationshipConnectorStyle(link.kind)"));
