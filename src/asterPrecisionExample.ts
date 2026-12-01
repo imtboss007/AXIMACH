@@ -503,7 +503,10 @@ const transportLegRows: ComponentTransportLegRecord[] = (source.transportLegs as
 
 const relationshipTypes = new Set<RouteRelationshipType>([
   "main", "alternate", "rework", "dependency", "parallel", "merge", "split",
-  "follow-on", "feedback", "conditional", "successor"
+  "follow-on", "feedback", "conditional", "successor", "quality-inspection",
+  "hold-release", "outsourced-operation", "tooling-fixture-dependency", "setup-changeover",
+  "calibration-dependency", "material-substitution", "scrap-disposition", "queue-waiting",
+  "traceability-link"
 ]);
 const operationSourceIds = new Set((source.operations as any[]).map(row => row.id));
 const edgeRows = (source.edges as any[])
