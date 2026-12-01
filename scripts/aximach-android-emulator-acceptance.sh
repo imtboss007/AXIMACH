@@ -43,6 +43,15 @@ fi
 node scripts/aximach-appium-android-smoke.mjs "$APK_PATH"
 echo "PASS: Appium independently installed, launched and checked the AXIMACH APK."
 
+# Appium fullReset must stay disabled so session teardown does not uninstall the app.
+# Verify that the same package remains installed before handing control to Maestro.
+PACKAGE_PATH="$(adb shell pm path com.aximach.manufacturingos | tr -d '\r')"
+if [[ "$PACKAGE_PATH" != package:* ]]; then
+  echo "AXIMACH package was not left installed after Appium session teardown: $PACKAGE_PATH" >&2
+  exit 1
+fi
+echo "PASS: AXIMACH remains installed after Appium closes; Maestro can now launch the package."
+
 # Appium already installed and launched this APK; let Maestro reset and exercise it.
 kill "$APPIUM_PID" 2>/dev/null || true
 wait "$APPIUM_PID" 2>/dev/null || true

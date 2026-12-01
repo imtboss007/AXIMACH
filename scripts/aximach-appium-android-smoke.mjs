@@ -38,7 +38,9 @@ try {
         "appium:app": apkPath,
         "appium:appPackage": "com.aximach.manufacturingos",
         "appium:appActivity": "com.aximach.manufacturingos.MainActivity",
-        "appium:fullReset": true,
+        // Keep the APK installed after Appium closes so Maestro can launch the same build.
+        // A fullReset uninstalls the AUT during DELETE /session.
+        "appium:fullReset": false,
         "appium:autoGrantPermissions": true,
         "appium:appWaitDuration": 60000,
         "appium:newCommandTimeout": 120,
