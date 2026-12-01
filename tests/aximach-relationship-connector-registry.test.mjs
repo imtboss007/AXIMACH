@@ -61,7 +61,8 @@ test("Route Flow, Process Map, Route Graph, legend and showcase use the shared v
   assert.ok(flow.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS.map"));
   assert.ok(flow.includes("getRelationshipConnectorStyle(item.id,darkGraph)"));
   assert.ok(processMap.includes("getRelationshipConnectorStyle(type)"));
-  assert.ok(routeGraph.includes("getRelationshipConnectorStyle(link.kind)"));
+  assert.ok(routeGraph.includes("relationshipColors[link.kind]"));
+  assert.ok(routeGraph.includes("getRelationshipConnectorStyle(item.id).color"));
   assert.ok(legend.includes("const CONNECTORS = RELATIONSHIP_CONNECTOR_DEFINITIONS"));
   assert.ok(showcase.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS.map"));
   assert.ok(showcase.includes("markerId(edge.kind)"));
