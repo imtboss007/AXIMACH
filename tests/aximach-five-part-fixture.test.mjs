@@ -1991,7 +1991,7 @@ test("All 21 route relationship types have persisted styling and separate route 
   assert.ok(universe.includes('routeRelationships?: RouteRelationshipRecord[]'));
   assert.ok(universe.includes('edges.push({id:"relationship-"+link.id'));
   assert.ok(scene.includes("getRelationshipConnectorStyle(relation)"));
-  assert.ok(scene.includes('relation==="feedback"'));
+  assert.ok(scene.includes('["feedback","alternate","rework","material-substitution","scrap-disposition"].includes(relation)'));
   assert.ok(scene.includes('["conditional","merge","split","quality-inspection","hold-release","scrap-disposition","calibration-dependency","traceability-link"].includes(relation)'));
   assert.ok(scene.includes("dashPattern=getRelationshipConnectorStyle(relation).dash"));
 });
