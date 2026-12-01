@@ -123,7 +123,9 @@ test("ASTER fixture count and permanent relationships match the requested manufa
   assert.equal(new Set(fixture.operations.map(item => item.category)).size, 18);
   assert.equal(fixture.materials.length, 7);
   assert.equal(fixture.transportLegs.length, 15);
-  for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","material","transport"]) {
+  for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link","material","transport"]) {
     assert.ok(fixture.edges.some(edge => edge.type === type), "Missing route edge type: " + type);
   }
+  assert.equal(fixture.expected.graphEdgeCount,fixture.edges.length);
+  assert.equal(fixture.expected.graphEdgeCount,89);
 });
