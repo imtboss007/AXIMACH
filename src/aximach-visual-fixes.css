@@ -1083,14 +1083,14 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
 
 /* Shared test-data status ribbon.
-   On narrow screens the old 26px nowrap strip clipped the status text and
-   placed the load button over it. Use dedicated rows and reserve page space. */
-.app-shell .status-ribbon{
+   Override the higher-specificity immersive-workspace strip as well as the
+   legacy generic rules: 26px + nowrap clipped the CTA on phone viewports. */
+.app-shell .status-ribbon.status-ribbon{
   box-sizing:border-box!important;
   z-index:120!important;
 }
 @media(max-width:650px){
-  .app-shell .status-ribbon{
+  .app-shell .status-ribbon.status-ribbon{
     position:absolute!important;
     top:58px!important;
     left:50px!important;
@@ -1127,9 +1127,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
     white-space:normal!important;
     overflow-wrap:anywhere!important;
   }
-  .app-shell .status-ribbon .ribbon-separator{
-    display:none!important;
-  }
+  .app-shell .status-ribbon .ribbon-separator{display:none!important}
   .app-shell .status-ribbon .ribbon-status{
     grid-area:status!important;
     display:block!important;
@@ -1161,12 +1159,8 @@ body{background:#f1f5fa!important;color:#12263f!important}
     line-height:1.2!important;
     touch-action:manipulation;
   }
-  .app-shell .status-ribbon .ribbon-right{
-    display:none!important;
-  }
-  .app-shell .page-content{
-    top:158px!important;
-  }
+  .app-shell .status-ribbon .ribbon-right{display:none!important}
+  .app-shell .page-content.page-content{top:158px!important}
 }
 
 
