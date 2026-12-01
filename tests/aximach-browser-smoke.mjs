@@ -567,46 +567,25 @@ try {
   if (mobileGeometry.pageLeft > 1 || mobileGeometry.pageWidth < mobileGeometry.viewportWidth - 2 || mobileGeometry.headerHeight < 50) {
     throw new Error("Portrait mobile shell does not use the full viewport: " + JSON.stringify(mobileGeometry));
   }
-  const mobileRibbonGeometry = await mobilePage.evaluate(() => {
-    const rect = selector => {
-      const element = document.querySelector(selector);
-      const box = element?.getBoundingClientRect();
-      return box ? {left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height} : null;
-    };
-    return {
-      viewportWidth:document.documentElement.clientWidth,
-      documentWidth:document.documentElement.scrollWidth,
-      ribbon:rect(".status-ribbon"),
-      label:rect(".status-ribbon .ribbon-label"),
-      status:rect(".status-ribbon .ribbon-status"),
-      action:rect(".status-ribbon [data-testid='load-aster-demo']"),
-      page:rect("main.page-content")
-    };
-  });
-  if (mobileRibbonGeometry.documentWidth > mobileRibbonGeometry.viewportWidth + 1 ||
-      !mobileRibbonGeometry.ribbon || !mobileRibbonGeometry.label || !mobileRibbonGeometry.status ||
-      !mobileRibbonGeometry.action || !mobileRibbonGeometry.page ||
-      mobileRibbonGeometry.action.left < 0 ||
-      mobileRibbonGeometry.action.right > mobileRibbonGeometry.viewportWidth + 1 ||
-      mobileRibbonGeometry.action.top < mobileRibbonGeometry.status.bottom - 1 ||
-      mobileRibbonGeometry.page.top < mobileRibbonGeometry.ribbon.bottom - 1 ||
-      mobileRibbonGeometry.ribbon.height < 80) {
-    throw new Error("Phone status ribbon still clips or overlaps the ASTER load action: " + JSON.stringify(mobileRibbonGeometry));
+  if (await mobilePage.locator(".status-ribbon").count() !== 0) {
+    throw new Error("ASTER demo status must not be rendered across every module.");
   }
-  const mobileLoadDemo = mobilePage.getByTestId("load-aster-demo");
+  await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
+  const mobileNavigation = mobilePage.locator("nav.command-rail");
+  await mobileNavigation.locator('button[title="Data Exchange Centre"]').waitFor({state:"visible"});
+  await mobileNavigation.locator('button[title="Data Exchange Centre"]').click();
+  const mobileLoadDemo = mobilePage.getByRole("button", { name: "Load ASTER example into data", exact: true });
   await mobileLoadDemo.waitFor({state:"visible",timeout:10000});
   await mobileLoadDemo.tap();
   await mobilePage.waitForFunction(() => {
-    const status = document.querySelector(".status-ribbon .ribbon-status")?.textContent || "";
-    return status.includes("ASTER EXAMPLE ACTIVE") &&
-      status.includes("298 shared records") &&
-      status.includes("core counts verified");
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const rows = Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
+    return rows.length === 298 &&
+      document.querySelector('[aria-label="One-company linked ASTER example"]')?.textContent?.includes("EXAMPLE STORED IN DATA");
   }, null, {timeout:45000});
-  console.log("PASS phone status ribbon: load action is inside the viewport, does not overlap status text, responds to touch and loads all 298 ASTER shared records");
-  await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
-  const mobileNavigation = mobilePage.locator("nav.command-rail");
-  await mobileNavigation.locator('button[title="Route Flow & Relationships"]').waitFor({ state: "visible" });
-  await mobileNavigation.locator('button[title="Route Flow & Relationships"]').click();
+  console.log("PASS phone Data Exchange: ASTER example is saved to canonical data, with no global demo ribbon");
+  await mobilePage.getByRole("button", { name: "Route Flow", exact: true }).tap();
   const landscapeToggle = mobilePage.getByRole("button", { name: "Open landscape canvas" });
   await landscapeToggle.waitFor({ state: "visible", timeout: 10000 });
   // Route Flow is lazy-loaded; wait for the workspace shell before measuring
@@ -824,8 +803,8 @@ try {
   if (!hybridShell.anyCoarse || hybridShell.phoneViewport !== "true") {
     throw new Error("Hybrid touch viewport was not identified: " + JSON.stringify(hybridShell));
   }
-  if (hybridShell.mobileMenuDisplay === "none" || hybridShell.desktopSwitcherDisplay !== "none" || hybridShell.ribbonDisplay !== "none") {
-    throw new Error("Hybrid touch viewport retained the crowded desktop header or status ribbon: " + JSON.stringify(hybridShell));
+  if (hybridShell.mobileMenuDisplay === "none" || hybridShell.desktopSwitcherDisplay !== "none" || hybridShell.ribbonDisplay !== "missing") {
+    throw new Error("Hybrid touch viewport retained the crowded desktop header or app-wide demo ribbon: " + JSON.stringify(hybridShell));
   }
   if (hybridShell.documentWidth > hybridShell.viewportWidth + 1 ||
       !hybridShell.header || !hybridShell.page ||
@@ -1033,13 +1012,13 @@ try {
   await page.locator(".route-flow-editor-title button.close-round").evaluate(element => element.click());
   console.log("PASS Route Flow vehicle picker: all 21 categories, 21 icons, searchable keyboard selection");
 
-  // The ASTER example must be imported into normal company / PO / component
-  // selectors and rendered by the live Route Flow graph, not an isolated demo.
-  // The immersive command rail is fixed to the viewport bottom. Reset scroll
-  // before activating the global ribbon so the rail cannot intercept the click.
+  // The ASTER example is stored through Data Exchange, then opened in Route Flow
+  // only through the explicit ASTER shortcut. Ordinary navigation stays neutral.
   await page.evaluate(() => { window.scrollTo(0, 0); const content=document.querySelector("main.page-content"); if(content) content.scrollTop=0; });
   await page.waitForTimeout(100);
-  await page.getByRole("button", { name: /Load full demo/ }).click();
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  await page.getByRole("button", { name: "Load ASTER example into data", exact: true }).click();
+  await page.getByRole("button", { name: "Route Flow", exact: true }).click();
   const asterExampleScopeSelects = page.locator(".route-flow-scope-bar select");
   await page.waitForFunction(() => {
     const selects = [...document.querySelectorAll(".route-flow-scope-bar select")];
@@ -1058,9 +1037,9 @@ try {
   }
   console.log("PASS ASTER example live import: normal company / PO / component selectors selected; 15 transport legs visible");
 
-  // Prove that one loaded company / PO / component context survives navigation
-  // through every normal AXIMACH module, rather than only the route preview.
-  // The shared-scope navigation acceptance must run at an actual phone width.
+  // Prove ordinary navigation remains free of an automatically injected demo scope.
+  // The demo can still be opened intentionally from Data Exchange Centre shortcuts.
+  // This module-navigation acceptance runs at an actual phone width.
   // Earlier smoke scenarios change viewport size for tablet/desktop render checks.
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(150);
@@ -1091,26 +1070,23 @@ try {
       throw new Error("Module navigation did not return "+moduleId+" to the top of its workspace; scrollTop="+moduleScrollTop);
     }
     const active=await target.evaluate(element=>element.classList.contains("rail-active"));
-    const ribbon=await page.locator(".status-ribbon").innerText();
-    if(!active||!ribbon.includes("ASTER Precision Works")||!ribbon.includes("ASTER-DEMO-PO-001")||
-       !ribbon.includes("AST-1001")||!ribbon.includes("Qty 250")||!ribbon.includes("core counts verified")){
-      throw new Error("The shared ASTER company / PO / component scope was lost in "+moduleId+": "+ribbon);
+    const demoRibbonCount=await page.locator(".status-ribbon").count();
+    if(!active||demoRibbonCount!==0){
+      throw new Error("Ordinary module navigation should not inject an app-wide ASTER demo ribbon: "+moduleId);
     }
-    console.log("PASS phone module switch resets page scroll: "+moduleId);
-    console.log("PASS same ASTER company / PO / component context: "+moduleId);
+    console.log("PASS phone module switch resets page scroll and keeps the demo scope opt-in: "+moduleId);
   }
   await page.getByRole("button",{name:"Open navigation menu"}).click();
   const processMapRail=page.locator("nav.command-rail.mobile-nav-open");
   await processMapRail.waitFor({state:"visible",timeout:5000});
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').waitFor({state:"visible",timeout:5000});
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
-  await page.getByRole("button",{name:"Process Map",exact:true}).click();
+  await page.getByRole("button",{name:"Process Map / 3D sub-workspace",exact:true}).click();
   await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({timeout:10000});
-  const processMapRibbon=await page.locator(".status-ribbon").innerText();
-  if(!processMapRibbon.includes("ASTER Precision Works")||!processMapRibbon.includes("ASTER-DEMO-PO-001")||!processMapRibbon.includes("AST-1001")){
-    throw new Error("The ASTER company / PO / component context was lost in Process Map: "+processMapRibbon);
+  if(await page.locator(".status-ribbon").count()!==0){
+    throw new Error("Process Map must not display the app-wide ASTER demo ribbon.");
   }
-  console.log("PASS same ASTER company / PO / component context: Process Map sub-workspace");
+  console.log("PASS explicit Data Exchange Process Map shortcut opens the sample without a global demo banner");
   await page.getByRole("button",{name:"Open navigation menu"}).click();
   const finalMobileRail=page.locator("nav.command-rail.mobile-nav-open");
   await finalMobileRail.waitFor({state:"visible",timeout:5000});
@@ -1474,7 +1450,8 @@ try {
     const content = document.querySelector("main.page-content");
     if (content) content.scrollTop = 0;
   });
-  const removeDemoButton = page.getByRole("button", { name: "Remove test data", exact: true });
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  const removeDemoButton = page.getByRole("button", { name: "Remove ASTER example", exact: true });
   await removeDemoButton.waitFor({ state: "visible", timeout: 10000 });
   let removalConfirmation = "";
   page.once("dialog", async dialog => {
@@ -1483,7 +1460,6 @@ try {
   });
   await removeDemoButton.click();
   await page.waitForFunction(() => {
-    const ribbon = document.querySelector(".status-ribbon");
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
     const rows = Object.entries(data)
       .filter(([, value]) => Array.isArray(value))
@@ -1492,7 +1468,7 @@ try {
     const active = rows.filter(row => !row.deletedAt);
     const lines = (data.purchaseOrders || []).flatMap(po => po.lines || [])
       .filter(line => String(line.id || "").startsWith("ASTER-EXAMPLE-"));
-    return Boolean(ribbon?.textContent?.includes("No shared example loaded"))
+    return !document.querySelector(".status-ribbon")
       && active.length === 0
       && rows.length > 0
       && [...rows, ...lines].every(row => Boolean(row.deletedAt));
@@ -1540,13 +1516,12 @@ try {
 
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(() => {
-    const ribbon = document.querySelector(".status-ribbon");
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
     const rows = Object.entries(data)
       .filter(([, value]) => Array.isArray(value))
       .flatMap(([, value]) => value)
       .filter(row => row && typeof row === "object" && String(row.id || "").startsWith("ASTER-EXAMPLE-"));
-    return Boolean(ribbon?.textContent?.includes("No shared example loaded"))
+    return !document.querySelector(".status-ribbon")
       && rows.length > 0
       && rows.every(row => Boolean(row.deletedAt));
   }, null, { timeout: 10000 });
