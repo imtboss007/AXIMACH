@@ -15,9 +15,9 @@ const iconStudio = read("../src/IconStudio.tsx");
 
 test("one reversible shared example is loaded and archived from Data Exchange Centre", () => {
   assert.ok(app.includes("importAsterPrecisionExample(current)"));
-  assert.ok(app.includes("updateAppData(current => importAsterPrecisionExample(current))"));
+  assert.ok(app.includes("update(current => importAsterPrecisionExample(current))"));
   assert.ok(app.includes("archiveAsterPrecisionExample(current)"));
-  assert.ok(app.includes("updateAppData(current => archiveAsterPrecisionExample(current))"));
+  assert.ok(app.includes("update(current => archiveAsterPrecisionExample(current))"));
   assert.ok(app.includes("Load ASTER example into data"));
   assert.ok(app.includes("Remove ASTER example"));
   assert.ok(app.includes("Only ASTER-EXAMPLE records will be archived"));
