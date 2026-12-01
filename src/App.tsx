@@ -511,11 +511,6 @@ function App() {
       const button = findModuleButton(event);
       const moduleId = button?.dataset.moduleId;
       if (!moduleId) return;
-      if (navTouchHandledRef.current === moduleId) {
-        navTouchHandledRef.current = null;
-        console.info("[AXIMACH_NAV] click-consumed", moduleId);
-        return;
-      }
       console.info("[AXIMACH_NAV] native-click", moduleId);
       selectModule(moduleId);
     };
