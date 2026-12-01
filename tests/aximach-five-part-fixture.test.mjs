@@ -1981,7 +1981,8 @@ test("All 21 route relationship types have persisted styling and separate route 
   const visual = readFileSync(new URL("../src/aximach-visual-fixes.css", import.meta.url), "utf8");
   const registry = readFileSync(new URL("../src/routeRelationshipStyles.mjs", import.meta.url), "utf8");
   assert.ok(route.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS.filter"));
-  assert.ok(universe.includes("getRelationshipConnectorStyle(link.relationshipType)"));
+  assert.ok(universe.includes("relationshipColors:Record<string,string>"));
+  assert.ok(universe.includes("getRelationshipConnectorStyle(item.id).color"));
   for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link"]) {
     assert.ok(registry.includes('id:"' + type + '"'), "missing relationship registry entry " + type);
     assert.ok(visual.includes('.route-flow-curve-' + type), "missing route visual style " + type);
