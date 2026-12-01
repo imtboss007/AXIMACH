@@ -10,16 +10,27 @@ const visual = read("../src/aximach-visual-fixes.css");
 
 const relationshipTypes = [
   "main", "alternate", "rework", "dependency", "parallel", "merge",
-  "split", "follow-on", "feedback", "conditional", "successor"
+  "split", "follow-on", "feedback", "conditional", "successor",
+  "quality-inspection", "hold-release", "outsourced-operation", "tooling-fixture-dependency",
+  "setup-changeover", "calibration-dependency", "material-substitution", "scrap-disposition",
+  "queue-waiting", "traceability-link"
 ];
 
-test("removable manufacturing demo seeds all eleven persisted Route Flow relationship types", () => {
+test("removable manufacturing demo seeds all 21 persisted Route Flow relationship types", () => {
   for (const type of relationshipTypes) {
     assert.ok(demo.includes('type:"' + type + '"'), "demo relationship example missing: " + type);
   }
   assert.ok(demo.includes('routeRelationships.push(...examples.map'));
   assert.ok(demo.includes('routeRelationships,followUpAssignments'));
   assert.ok(demo.includes("SYNTHETIC DEMO RELATIONSHIP"));
+  const model=read("../src/manufacturingData.ts");
+  const registry=read("../src/routeRelationshipStyles.mjs");
+  const connections=read("../src/manufacturingGraphConnections.ts");
+  for(const type of relationshipTypes){
+    assert.ok(model.includes('"'+type+'"'),"ManufacturingData missing persisted type "+type);
+    assert.ok(registry.includes('id:"'+type+'"'),"Shared connector registry missing "+type);
+    assert.ok(connections.includes('"'+type+'"'),"Graph connection allowlist missing "+type);
+  }
 });
 
 test("Route Flow graph contains all PO-line operations and renders saved relationship edges", () => {
