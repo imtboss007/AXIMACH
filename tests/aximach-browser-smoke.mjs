@@ -424,13 +424,21 @@ try {
   const vehicleFilter = page.locator("#transport-filter-vendor");
   await vehicleFilter.waitFor({ state: "visible", timeout: 10000 });
   const multiAnchor = vehicleFilter.locator("xpath=..");
-  await multiAnchor.evaluate(element => {
-    const pageContent = document.querySelector("main.page-content");
-    if (!pageContent) throw new Error("Phone workspace scroll container is missing.");
-    const rect = element.getBoundingClientRect();
-    const targetBottom = window.innerHeight - 156;
-    pageContent.scrollTop += rect.bottom - targetBottom;
-  });
+  // Use the browser's real scroll-into-view algorithm so the anchor is
+  // actually visible before opening the menu. A stale pageContent scrollTop
+  // adjustment could leave the anchor offscreen; locator.click() would then
+  // auto-scroll it to a different position and invalidate the flip assertion.
+  await multiAnchor.evaluate(element => element.scrollIntoView({
+    block: "end",
+    inline: "nearest",
+    behavior: "instant"
+  }));
+  await page.waitForFunction(() => {
+    const anchor = document.querySelector("#transport-filter-vendor")?.parentElement;
+    if (!anchor) return false;
+    const rect = anchor.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= window.innerHeight;
+  }, null, { timeout: 5000 });
   await page.waitForTimeout(80);
   const multiAnchorBefore = await multiAnchor.boundingBox();
   await vehicleFilter.click();
