@@ -32,8 +32,10 @@ test("vehicle marker is icon-only and popup resolves the saved directory route p
 test("material markers and connector legend distinguish material, main, alternate, rework and transport links", () => {
   const marker = readFileSync(new URL("../src/MaterialFlowMarker.tsx", import.meta.url), "utf8");
   const legend = readFileSync(new URL("../src/RouteConnectorLegend.tsx", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../src/routeRelationshipStyles.mjs", import.meta.url), "utf8");
   for (const value of ["MATERIAL → PROCESS LINK","BOM line:","Process operation:","PO requirement:"]) assert.ok(marker.includes(value));
-  for (const value of ["Main route","Alternate route","Rework route","Material → process","Transport"]) assert.ok(legend.includes(value));
+  assert.ok(legend.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS"));
+  for (const value of ["Main route","Alternate route","Rework route","Material → Process","Transport"]) assert.ok(styles.includes('label:"'+value+'"'));
 });
 
 test("Inventory creates independent material links scoped to the exact PO line, BOM and operation", () => {
