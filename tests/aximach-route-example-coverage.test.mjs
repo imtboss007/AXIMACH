@@ -72,7 +72,7 @@ test("Route Flow showcase contains exactly 27 unique route patterns and 9 layout
   const layoutStart = showcase.indexOf("type LayoutExample", patternStart);
   assert.ok(patternStart >= 0 && layoutStart > patternStart, "Route Flow pattern catalogue must remain discoverable.");
   const patternBlock = showcase.slice(patternStart, layoutStart);
-  const patternIds = [...patternBlock.matchAll(/\\{id:"([^"]+)",title:"/g)].map(match => match[1]);
+  const patternIds = [...patternBlock.matchAll(/\{id:"([^"]+)",title:"/g)].map(match => match[1]);
   assert.equal(patternIds.length, 27, "Route Flow must expose all 27 route-pattern examples.");
   assert.equal(new Set(patternIds).size, 27, "Every route-pattern example must have a unique ID.");
   for (const id of [
@@ -83,6 +83,6 @@ test("Route Flow showcase contains exactly 27 unique route patterns and 9 layout
   ]) assert.ok(patternIds.includes(id), "Missing route-pattern example: " + id);
 
   const layoutsBlock = showcase.slice(layoutStart);
-  const layoutIds = [...layoutsBlock.matchAll(/\\{id:"([^"]+)",title:"/g)].map(match => match[1]);
+  const layoutIds = [...layoutsBlock.matchAll(/\{id:"([^"]+)",title:"/g)].map(match => match[1]);
   assert.equal(layoutIds.length, 9, "Keep the 9 independent layout modes.");
 });
