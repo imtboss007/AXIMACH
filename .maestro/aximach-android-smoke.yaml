@@ -48,6 +48,13 @@ appId: com.aximach.manufacturingos
 
 # Company Directory has four separate factory/equipment sub-registers.
 - tapOn: "Open navigation menu"
+# The navigation drawer retains its previous scroll offset after module navigation.
+# Return to the first master-data entry before selecting Company Directory.
+- scrollUntilVisible:
+    element:
+      text: "Company Directory"
+    direction: UP
+    timeout: 20000
 - tapOn: "Company Directory"
 - assertVisible:
     text: ".*Company Directory.*"
