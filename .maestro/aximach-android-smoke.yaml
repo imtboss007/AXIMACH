@@ -31,12 +31,20 @@ appId: com.aximach.manufacturingos
     text: ".*(Load ASTER example into data|Refresh ASTER example).*"
 - tapOn:
     text: ".*(Load ASTER example into data|Refresh ASTER example).*"
+# The current Data Exchange screen exposes the stored-state label and live
+# linked-record counts; no transient toast is required for acceptance.
 - extendedWaitUntil:
     visible:
-      text: "EXAMPLE STORED IN DATA"
+      text: "One-company linked ASTER example"
     timeout: 30000
 - assertVisible:
-    text: "ASTER · One-company, one-component end-to-end example"
+    text: "One-company linked ASTER example"
+- assertVisible:
+    text: "Route relationships49"
+- assertVisible:
+    text: "Linked AXIMACH surfaces23"
+- assertVisible:
+    text: "Remove ASTER example"
 
 # Company Directory has four separate factory/equipment sub-registers.
 - tapOn: "Open navigation menu"
