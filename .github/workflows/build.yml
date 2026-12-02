@@ -80,7 +80,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Commit verified dependency lockfile to the active AXIMACH branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/adaptive-manufacturing-graph-routing' && github.sha == 'f796869adcbc873eabe77b0eb8816d020028d7d3'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/adaptive-manufacturing-graph-routing'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
