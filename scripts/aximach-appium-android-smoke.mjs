@@ -81,12 +81,12 @@ try {
   while (Date.now() < workspaceExpires) {
     const source = await request("GET", `${base}/source`);
     xml = String(source.value ?? "");
-    if (/AXIMACH\\s+workspace\\b/i.test(xml) && xml.includes("android.webkit.WebView")) break;
+    if (/AXIMACH\s+workspace\b/i.test(xml) && xml.includes("android.webkit.WebView")) break;
     await sleep(900);
   }
   fs.mkdirSync("artifacts/package-verification", { recursive: true });
   fs.writeFileSync("artifacts/package-verification/aximach-appium-android-source.xml", xml, "utf8");
-  if (!/AXIMACH\\s+workspace\\b/i.test(xml) || !xml.includes("android.webkit.WebView")) {
+  if (!/AXIMACH\s+workspace\b/i.test(xml) || !xml.includes("android.webkit.WebView")) {
     throw new Error("The installed APK did not expose the AXIMACH workspace inside its Capacitor WebView.");
   }
 
