@@ -71,7 +71,7 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Install axe-core accessibility audit engine
-        run: npm install --no-save --package-lock=false --no-audit --no-fund axe-core
+        run: npm install --no-save --no-audit --no-fund axe-core
       - name: Build application
         run: npm run build
       - name: Verify packaged frontend entrypoint
