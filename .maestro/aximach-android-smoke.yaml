@@ -11,18 +11,32 @@ appId: com.aximach.manufacturingos
     timeout: 90000
 - assertNotVisible:
     text: "Pixel Launcher isn't responding"
+# The ASTER example is managed from Data Exchange Centre. Refresh is
+# safe for an existing sample because only reserved ASTER-EXAMPLE IDs merge.
+- tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Data Exchange Centre"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Data Exchange Centre"
 - assertVisible:
-    text: "Load full demo"
-- tapOn:
-    text: "Load full demo"
-- extendedWaitUntil:
-    visible:
-      text: ".*ASTER EXAMPLE ACTIVE.*"
+    text: ".*Data Exchange Centre.*"
+- scrollUntilVisible:
+    element:
+      text: ".*(Load ASTER example into data|Refresh ASTER example).*"
+    direction: DOWN
     timeout: 30000
 - assertVisible:
-    text: ".*298 shared records.*"
+    text: ".*(Load ASTER example into data|Refresh ASTER example).*"
+- tapOn:
+    text: ".*(Load ASTER example into data|Refresh ASTER example).*"
+- extendedWaitUntil:
+    visible:
+      text: "EXAMPLE STORED IN DATA"
+    timeout: 30000
 - assertVisible:
-    text: ".*core counts verified.*"
+    text: "ASTER · One-company, one-component end-to-end example"
 
 # Company Directory has four separate factory/equipment sub-registers.
 - tapOn: "Open navigation menu"
@@ -310,6 +324,13 @@ appId: com.aximach.manufacturingos
     text: "Interactive graph"
 # Keep the interactive graph open: its toolbar contains the reset control.
 # Do not toggle back to Stage cards before exercising the graph toolbar.
+- scrollUntilVisible:
+    element:
+      text: ".*[1-9][0-9]* connections.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: ".*[1-9][0-9]* connections.*"
 - scrollUntilVisible:
     element:
       text: "Reset node layout"
