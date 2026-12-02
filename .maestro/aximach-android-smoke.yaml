@@ -65,7 +65,11 @@ appId: com.aximach.manufacturingos
     timeout: 20000
 - assertVisible:
     text: ".*ASTER Precision Works.*"
-
+- scrollUntilVisible:
+    element:
+      text: ".*Factories.*"
+    direction: UP
+    timeout: 20000
 - tapOn:
     text: ".*Factories.*"
 - assertVisible:
@@ -87,7 +91,8 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: ".*Company Directory.*"
 
-# Every main module gets its own page-heading and shared-record assertions.
+# Ordinary navigation is a page-heading smoke test. Synthetic records are checked
+# only in their own register or through the explicit Data Exchange shortcut.
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
     element:
@@ -659,6 +664,15 @@ appId: com.aximach.manufacturingos
     text: ".*Process Map.*"
 - assertVisible:
     text: ".*Process Map.*"
+- scrollUntilVisible:
+    element:
+      text: ".*AST-1001.*"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    text: ".*AST-1001.*"
+- assertVisible:
+    text: ".*ASTER-DEMO-PO-001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
