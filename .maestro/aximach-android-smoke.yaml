@@ -308,11 +308,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Stage cards"
 - assertVisible:
     text: "Interactive graph"
-- tapOn: "Interactive graph"
-- assertVisible:
-    text: "Stage cards"
-# The graph toolbar follows the PO-line canvas heading and controls.
-# Scroll down to the reset control before the relationship matrix below it.
+# Keep the interactive graph open: its toolbar contains the reset control.
+# Do not toggle back to Stage cards before exercising the graph toolbar.
 - scrollUntilVisible:
     element:
       text: "Reset node layout"
@@ -346,9 +343,9 @@ appId: com.aximach.manufacturingos
 # nodes have been verified, switch back to Stage cards so the page can scroll
 # naturally to the relationship palette and matrix below the canvas.
 - tapOn:
-    text: "Stage cards"
-- assertVisible:
     text: "Interactive graph"
+- assertVisible:
+    text: "Stage cards"
 - scrollUntilVisible:
     element:
       text: "Relationship Types \\(11\\)"
