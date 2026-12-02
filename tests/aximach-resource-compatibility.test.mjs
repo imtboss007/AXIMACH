@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {getEligibleToolingAssets,getEligibleFixtureAssets,validateOperationResourceAssignments,applyResourceUsageEvent} from "../src/manufacturingResourceCompatibility.mjs";
 const tooling=[
- {id:"t1",companyId:"c1",factoryId:"f1",assetCode:"EM-10",status:"Available",compatibleMachineIds:["m1"],machineTypeCapabilities:["VMC"],processDefinitionIds:["vmc"],materialCapabilities:["EN24"],toolLifeLimitMinutes:100,toolLifeUsedMinutes:20,toolLifeLimitCycles:1000,toolLifeUsedCycles:120,inspectionDueAt:"2026-12-01"},
+ {id:"t1",companyId:"c1",factoryId:"f1",assetCode:"EM-10",status:"Available",compatibleMachineIds:["m1"],machineTypeCapabilities:["VMC"],processDefinitionIds:["vmc"],materialCapabilities:["EN24"],toolLifeLimitMinutes:100,toolLifeUsedMinutes:20,toolLifeLimitCycles:1000,toolLifeUsedCycles:120,inspectionDueAt:"2099-12-01"},
  {id:"t2",companyId:"c2",factoryId:"f2",assetCode:"EM-11",status:"Available",processDefinitionIds:["vmc"],toolLifeLimitMinutes:100,toolLifeUsedMinutes:0},
  {id:"t3",companyId:"c1",factoryId:"f1",assetCode:"EM-12",status:"Needs regrind",processDefinitionIds:["vmc"],toolLifeLimitMinutes:100,toolLifeUsedMinutes:100},
  {id:"t4",companyId:"c1",factoryId:"f1",assetCode:"EM-13",status:"Available",processDefinitionIds:["turn"],toolLifeLimitMinutes:100,toolLifeUsedMinutes:0},
  {id:"t5",companyId:"c1",factoryId:"f1",assetCode:"EM-14",status:"Available",processDefinitionIds:["vmc"],toolLifeLimitMinutes:100,toolLifeUsedMinutes:0,inspectionDueAt:"2020-01-01"}
 ];
 const fixtures=[
- {id:"f1",companyId:"c1",factoryId:"f1",assetCode:"FIX-01",status:"Available",compatibleMachineIds:["m1"],processDefinitionIds:["vmc"],componentIds:["cpt1"],usageCycles:10,maxUsageCycles:100,inspectionDueAt:"2026-12-01"},
+ {id:"f1",companyId:"c1",factoryId:"f1",assetCode:"FIX-01",status:"Available",compatibleMachineIds:["m1"],processDefinitionIds:["vmc"],componentIds:["cpt1"],usageCycles:10,maxUsageCycles:100,inspectionDueAt:"2099-12-01"},
  {id:"f2",companyId:"c1",factoryId:"f1",assetCode:"FIX-02",status:"Available",componentIds:["other"],usageCycles:0},
  {id:"f3",companyId:"c1",factoryId:"f1",assetCode:"FIX-03",status:"Under maintenance",usageCycles:0}
 ];
