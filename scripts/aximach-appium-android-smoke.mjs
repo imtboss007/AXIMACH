@@ -73,12 +73,20 @@ try {
     throw new Error(`Timed out waiting for visible Android text "${text}". ${lastError?.message ?? ""}`);
   }
 
-  await waitForText("AXIMACH WORKSPACE");
-  const source = await request("GET", `${base}/source`);
-  const xml = String(source.value ?? "");
+  // The native accessibility tree may report this heading with title-case
+  // ("AXIMACH workspace: Company Directory") after the first render. Poll the
+  // actual WebView hierarchy rather than relying on one case-sensitive label.
+  const workspaceExpires = Date.now() + 60000;
+  let xml = "";
+  while (Date.now() < workspaceExpires) {
+    const source = await request("GET", `${base}/source`);
+    xml = String(source.value ?? "");
+    if (/AXIMACH\\s+workspace\\b/i.test(xml) && xml.includes("android.webkit.WebView")) break;
+    await sleep(900);
+  }
   fs.mkdirSync("artifacts/package-verification", { recursive: true });
   fs.writeFileSync("artifacts/package-verification/aximach-appium-android-source.xml", xml, "utf8");
-  if (!xml.includes("AXIMACH WORKSPACE") || !xml.includes("android.webkit.WebView")) {
+  if (!/AXIMACH\\s+workspace\\b/i.test(xml) || !xml.includes("android.webkit.WebView")) {
     throw new Error("The installed APK did not expose the AXIMACH workspace inside its Capacitor WebView.");
   }
 
