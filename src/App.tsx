@@ -37,6 +37,7 @@ const ImportCentreWorkspace = lazy(() => import("./IntelligenceWorkspaces").then
 const LinkedProcessWorkspace = lazy(() => import("./LinkedProcessWorkspace"));
 const RouteFlowWorkspace = lazy(() => import("./RouteFlowWorkspace"));
 const ManufacturingUniverseWorkspace = lazy(() => import("./ManufacturingUniverseWorkspace"));
+const FactoryAutonomyWorkspace = lazy(() => import("./FactoryAutonomyWorkspace"));
 const LinkedCostingWorkspace = lazy(() => import("./LinkedCostingWorkspace"));
 const InventoryWorkspace = lazy(() => import("./InventoryWorkspace"));
 const IntegrationHubWorkspace = lazy(() => import("./IntegrationHubWorkspace"));
@@ -83,6 +84,7 @@ const modules: ModuleItem[] = [
   { id: "production", title: "Production Plan & Process Plan", group: "Operations", description: "PO-wise component production, process assignments, transport and job completion.", icon: Activity, action: "Open production and process plans" },
   { id: "route-flow", title: "Route Flow & Relationships", group: "Manufacturing", description: "Full-screen editable material, transport and process route with 11 persisted relationship types.", icon: GitBranch, action: "Open full-screen route flow" },
   { id: "manufacturing-universe", title: "Manufacturing Universe", group: "Manufacturing", description: "Dedicated large-format live 3D manufacturing universe connected to all AXIMACH modules.", icon: Network, action: "Open live manufacturing universe" },
+  { id: "factory-autonomy", title: "Factory Autonomy Control Tower", group: "Manufacturing", description: "Human-approved machine readiness, production queue preflight, tooling and fixture checks, maintenance blocks and quality feedback.", icon: Bot, action: "Open factory autonomy control tower" },
   { id: "dispatch", title: "Transport & Dispatch", group: "Operations", description: "Transport vendors, pickup, delivery, cost and dispatch status.", icon: Truck, action: "Open transport and dispatch" },
   { id: "quality", title: "Quality Inspection", group: "Quality", description: "Inspection measurements, accepted and rejected quantities and quality status.", icon: ClipboardCheck, action: "Open quality inspection" },
   { id: "costing", title: "Costing & Payment", group: "Finance", description: "Company, PO and component-wise planned versus actual process costs and payments.", icon: CircleDollarSign, action: "Open costing and payment" },
@@ -572,6 +574,8 @@ function App() {
             onSelectModule={selectModule}
             onOpenModules={openModuleExplorer}
           />
+        ) : activeModuleId === "factory-autonomy" ? (
+          <FactoryAutonomyWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} onSelectModule={selectModule} />
         ) : activeModuleId === "manufacturing-universe" ? (
           <ManufacturingUniverseWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "route-flow" ? (
