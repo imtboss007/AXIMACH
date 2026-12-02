@@ -86,3 +86,23 @@ test("Route Flow showcase contains exactly 27 unique route patterns and 9 layout
   const layoutIds = [...layoutsBlock.matchAll(/\{id:"([^"]+)",title:"/g)].map(match => match[1]);
   assert.equal(layoutIds.length, 9, "Keep the 9 independent layout modes.");
 });
+
+
+test("mobile Route Flow uses a fresh responsive layout key and exposes live connection count",()=>{
+  assert.ok(route.includes('ROUTE_FLOW_GRAPH_LAYOUT_PREFIX="aximach.route-flow.graph-layout.v2:"'),
+    "the mobile layout revision must invalidate stale saved coordinates from the earlier graph layout");
+  assert.ok(route.includes('data-edge-count={routeFlowGraph.edges.length}'));
+  assert.ok(route.includes('data-testid="route-flow-edge-count"'));
+  assert.ok(route.includes('{routeFlowGraph.edges.length} connections'));
+  assert.ok(route.includes('fitView={!compactGraphViewport}'));
+});
+
+test("mobile Route Flow reset control remains tappable and does not overlap fullscreen",()=>{
+  assert.ok(visual.includes(".route-flow-graph-toolbar>button"));
+  assert.ok(visual.includes("pointer-events:auto!important"));
+  assert.ok(visual.includes("right:64px!important"));
+  assert.ok(visual.includes(".route-flow-canvas-tools>button"));
+  assert.ok(visual.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
+  assert.ok(visual.includes(".route-flow-relationship-panel .route-flow-connector-count-note"));
+  assert.ok(visual.includes("opacity:1!important"));
+});
