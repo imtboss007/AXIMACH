@@ -143,9 +143,13 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
     coveredSurfaces:Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).length
   };
   const loadDemo = () => {
-    if (demoLoaded) { onNotice("The one-company ASTER example is already stored in AXIMACH data. Open it only through an explicit ASTER shortcut or by selecting its records."); return; }
+    // The importer is idempotent and merges only reserved ASTER-EXAMPLE IDs.
+    // Re-running it refreshes older demo records with the current route links,
+    // fixture data and module coverage without replacing real company records.
     update(current => importAsterPrecisionExample(current));
-    onNotice("ASTER synthetic example saved in AXIMACH data collections. It is not auto-selected in other workspaces; use an explicit ASTER shortcut to open it. Real records were not replaced.");
+    onNotice(demoLoaded
+      ? "ASTER synthetic example refreshed. Existing ASTER-EXAMPLE records only were updated; real company, PO, component and production records were left unchanged."
+      : "ASTER synthetic example saved in AXIMACH data collections. It is not auto-selected in other workspaces; use an explicit ASTER shortcut to open it. Real records were not replaced.");
   };
   const deleteDemo = () => {
     if (!demoLoaded) { onNotice("No active ASTER example records to remove."); return; }
@@ -172,7 +176,7 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
           <div className="metric-card"><small>Material masters</small><strong>{demoCounts.materials}</strong></div><div className="metric-card"><small>BOM lines</small><strong>{demoCounts.bom}</strong></div><div className="metric-card"><small>Material → process links</small><strong>{demoCounts.links}</strong></div><div className="metric-card"><small>Material consumption / scrap / return</small><strong>{demoCounts.consumptions}</strong></div><div className="metric-card"><small>Transport legs</small><strong>{demoCounts.legs}</strong></div><div className="metric-card"><small>Ordered transport stops</small><strong>{demoCounts.transportStops}</strong></div><div className="metric-card"><small>Stop payload items</small><strong>{demoCounts.transportStopItems}</strong></div><div className="metric-card"><small>Transport routes</small><strong>{demoCounts.routes}</strong></div><div className="metric-card"><small>Route relationships</small><strong>{demoCounts.relationships}</strong></div><div className="metric-card"><small>Planned cost rows</small><strong>{demoCounts.plannedCosts}</strong></div><div className="metric-card"><small>Quality checks</small><strong>{demoCounts.qualityChecks}</strong></div><div className="metric-card"><small>Opening stock rows · synthetic</small><strong>{demoCounts.inventory}</strong></div><div className="metric-card"><small>Quotations · synthetic</small><strong>{demoCounts.quotations}</strong></div><div className="metric-card"><small>Contact profiles · synthetic</small><strong>{demoCounts.contacts}</strong></div><div className="metric-card"><small>Follow-up assignments</small><strong>{demoCounts.followUps}</strong></div><div className="metric-card"><small>Process payment transactions</small><strong>{demoCounts.paymentTransactions}</strong></div><div className="metric-card"><small>Supplier invoices</small><strong>{demoCounts.supplierInvoices}</strong></div><div className="metric-card"><small>Supplier payments · draft</small><strong>{demoCounts.supplierPayments}</strong></div><div className="metric-card"><small>Finance approvals</small><strong>{demoCounts.financeApprovals}</strong></div><div className="metric-card"><small>Payment allocations · draft</small><strong>{demoCounts.paymentAllocations}</strong></div><div className="metric-card"><small>Tool / fixture usage events</small><strong>{demoCounts.resourceUsage}</strong></div><div className="metric-card"><small>Maintenance plans / work orders</small><strong>{demoCounts.maintenancePlans} / {demoCounts.maintenanceOrders}</strong></div><div className="metric-card"><small>Machine downtime events</small><strong>{demoCounts.downtime}</strong></div><div className="metric-card"><small>Linked AXIMACH surfaces</small><strong>{demoCounts.coveredSurfaces}</strong></div>
         </div>
         <div className="linked-route-actions">
-          <button type="button" className="button-primary compact-button" disabled={demoLoaded} onClick={loadDemo}><Plus size={14}/> Load ASTER example into data</button>
+          <button type="button" className="button-primary compact-button" onClick={loadDemo}><Plus size={14}/> {demoLoaded?"Refresh ASTER example":"Load ASTER example into data"}</button>
           <button type="button" className="button-danger compact-button" disabled={!demoLoaded} onClick={deleteDemo}><Trash2 size={14}/> Remove ASTER example</button>
           <span className="muted-copy">Sync: {syncStatus} · Real records remain untouched</span>
         </div>
