@@ -7,6 +7,7 @@ const demo = read("../src/aximachDemoData.ts");
 const route = read("../src/RouteFlowWorkspace.tsx");
 const main = read("../src/main.tsx");
 const visual = read("../src/aximach-visual-fixes.css");
+const showcase = read("../src/RouteFlowShowcase.tsx");
 
 const relationshipTypes = [
   "main", "alternate", "rework", "dependency", "parallel", "merge",
@@ -63,4 +64,25 @@ test("global appearance fix is imported after the older AXIMACH stylesheet and e
   assert.ok(visual.includes('.ax-full3d-label strong'));
   assert.ok(visual.includes("height:var(--ax-scene-label-content-height)!important"));
   assert.ok(read("../src/ProcessScene3D.tsx").includes("height:sceneLayoutHeight,minHeight:sceneLayoutHeight"), "The scrollable Process Map content retains its measured layout height.");
+});
+
+
+test("Route Flow showcase contains exactly 27 unique route patterns and 9 layout modes", () => {
+  const patternStart = showcase.indexOf("const patterns:FlowExample[]");
+  const layoutStart = showcase.indexOf("type LayoutExample", patternStart);
+  assert.ok(patternStart >= 0 && layoutStart > patternStart, "Route Flow pattern catalogue must remain discoverable.");
+  const patternBlock = showcase.slice(patternStart, layoutStart);
+  const patternIds = [...patternBlock.matchAll(/\\{id:"([^"]+)",title:"/g)].map(match => match[1]);
+  assert.equal(patternIds.length, 27, "Route Flow must expose all 27 route-pattern examples.");
+  assert.equal(new Set(patternIds).size, 27, "Every route-pattern example must have a unique ID.");
+  for (const id of [
+    "subcontract-return", "material-substitution", "fixture-gated-start",
+    "calibration-gated-qc", "scrap-salvage-disposition", "queue-capacity-release",
+    "traceability-genealogy", "quality-hold-release", "multi-part-assembly",
+    "dual-supplier-alternate", "first-off-approval", "machine-outage-fallback"
+  ]) assert.ok(patternIds.includes(id), "Missing route-pattern example: " + id);
+
+  const layoutsBlock = showcase.slice(layoutStart);
+  const layoutIds = [...layoutsBlock.matchAll(/\\{id:"([^"]+)",title:"/g)].map(match => match[1]);
+  assert.equal(layoutIds.length, 9, "Keep the 9 independent layout modes.");
 });
