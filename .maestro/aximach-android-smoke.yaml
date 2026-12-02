@@ -348,11 +348,11 @@ appId: com.aximach.manufacturingos
     text: "Stage cards"
 - scrollUntilVisible:
     element:
-      text: "Relationship Types \\(11\\)"
+      text: "Saved Relationship Types \\(21\\)"
     direction: DOWN
     timeout: 20000
 - assertVisible:
-    text: "Relationship Types \\(11\\)"
+    text: "Saved Relationship Types \\(21\\)"
 - scrollUntilVisible:
     element:
       text: "Main route"
@@ -383,25 +383,25 @@ appId: com.aximach.manufacturingos
     text: "Dependency"
 - scrollUntilVisible:
     element:
-      text: "Parallel route"
+      text: "Parallel"
     direction: DOWN
     timeout: 20000
 - assertVisible:
-    text: "Parallel route"
+    text: "Parallel"
 - scrollUntilVisible:
     element:
-      text: "Merge route"
+      text: "Merge"
     direction: DOWN
     timeout: 20000
 - assertVisible:
-    text: "Merge route"
+    text: "Merge"
 - scrollUntilVisible:
     element:
-      text: "Split route"
+      text: "Split"
     direction: DOWN
     timeout: 20000
 - assertVisible:
-    text: "Split route"
+    text: "Split"
 - scrollUntilVisible:
     element:
       text: "Follow-on"
@@ -411,18 +411,18 @@ appId: com.aximach.manufacturingos
     text: "Follow-on"
 - scrollUntilVisible:
     element:
-      text: "Feedback route"
+      text: "Feedback"
     direction: DOWN
     timeout: 20000
 - assertVisible:
-    text: "Feedback route"
+    text: "Feedback"
 - scrollUntilVisible:
     element:
-      text: "Conditional route"
+      text: "Conditional"
     direction: DOWN
     timeout: 20000
 - assertVisible:
-    text: "Conditional route"
+    text: "Conditional"
 - scrollUntilVisible:
     element:
       text: "Successor"
@@ -430,6 +430,76 @@ appId: com.aximach.manufacturingos
     timeout: 20000
 - assertVisible:
     text: "Successor"
+- scrollUntilVisible:
+    element:
+      text: "Quality Inspection"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Quality Inspection"
+- scrollUntilVisible:
+    element:
+      text: "Hold / Release"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Hold / Release"
+- scrollUntilVisible:
+    element:
+      text: "Outsourced Operation"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Outsourced Operation"
+- scrollUntilVisible:
+    element:
+      text: "Tooling / Fixture Dependency"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Tooling / Fixture Dependency"
+- scrollUntilVisible:
+    element:
+      text: "Setup / Changeover"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Setup / Changeover"
+- scrollUntilVisible:
+    element:
+      text: "Calibration Dependency"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Calibration Dependency"
+- scrollUntilVisible:
+    element:
+      text: "Material Substitution"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Material Substitution"
+- scrollUntilVisible:
+    element:
+      text: "Scrap / Rejection Disposition"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Scrap / Rejection Disposition"
+- scrollUntilVisible:
+    element:
+      text: "Queue / Waiting"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Queue / Waiting"
+- scrollUntilVisible:
+    element:
+      text: "Traceability Link"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Traceability Link"
 - scrollUntilVisible:
     element:
       text: "Add transport leg"
@@ -485,6 +555,24 @@ appId: com.aximach.manufacturingos
     timeout: 20000
 - assertVisible:
     text: "Saved relationship links"
+
+
+# The visible showcase count must match the 27 selectable route patterns and 9 layouts.
+- scrollUntilVisible:
+    element:
+      text: "One component. Every route pattern."
+    direction: UP
+    timeout: 20000
+- assertVisible:
+    text: "One component. Every route pattern."
+- assertVisible:
+    text: "FLOW PATTERNS"
+- assertVisible:
+    text: "27"
+- assertVisible:
+    text: "LAYOUT STYLES"
+- assertVisible:
+    text: "9"
 
 # Remaining manufacturing, dispatch, quality, finance and insight modules.
 - tapOn: "Open navigation menu"
