@@ -179,3 +179,32 @@ test("material catalogue keeps kg and piece stock units and grade-driven density
   assert.ok(materialCatalogue.includes('export function materialDensityReference(grade:string,materialType:string)'));
   assert.ok(materialCatalogue.includes('TYPICAL_DENSITY_BY_MATERIAL_TYPE_KG_M3'));
 });
+
+
+test("ASTER import preserves direct operation-level split and merge relationships for Route Flow",()=>{
+  const directLinks=[
+    ["op-001","op-002","aster-split-shaft"],
+    ["op-001","op-007","aster-split-bracket"],
+    ["op-001","op-011","aster-split-base"],
+    ["op-001","op-014","aster-split-manifold"],
+    ["op-006","op-020","aster-merge-shaft"],
+    ["op-010","op-020","aster-merge-bracket"],
+    ["op-013","op-020","aster-merge-base"],
+    ["op-019","op-020","aster-merge-manifold"]
+  ];
+  for(const [from,to,id] of directLinks){
+    assert.ok(importer.includes('id: "'+id+'"'),"missing explicit operation relationship "+id);
+    assert.ok(importer.includes('from: "'+from+'", to: "'+to+'"'),"missing saved operation endpoints "+from+" -> "+to);
+  }
+  assert.ok(importer.includes("const routeRelationships: RouteRelationshipRecord[] = edgeRows.map"),
+    "operation-level edges must be persisted as route relationships, not left only in the read-only JSON drawing");
+});
+
+test("Data Exchange can refresh the reserved ASTER sample without disabling removal or changing real records",()=>{
+  assert.ok(app.includes("const loadDemo = () =>"));
+  assert.ok(app.includes("update(current => importAsterPrecisionExample(current))"));
+  assert.ok(app.includes('demoLoaded?"Refresh ASTER example":"Load ASTER example into data"'));
+  assert.ok(app.includes("Existing ASTER-EXAMPLE records only were updated"));
+  assert.ok(app.includes("archiveAsterPrecisionExample(current)"));
+  assert.ok(!app.includes('disabled={demoLoaded} onClick={loadDemo}'));
+});
