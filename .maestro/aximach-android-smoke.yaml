@@ -47,15 +47,14 @@ appId: com.aximach.manufacturingos
     text: "Remove ASTER example"
 
 # Company Directory has four separate factory/equipment sub-registers.
-- tapOn: "Open navigation menu"
-# The navigation drawer retains its previous scroll offset after module navigation.
-# Return to the first master-data entry before selecting Company Directory.
+# Use its explicit ASTER-scoped Data Exchange shortcut; do not rely on a
+# retained navigation-drawer scroll position after leaving the demo page.
 - scrollUntilVisible:
     element:
-      text: "Company Directory"
-    direction: UP
+      text: "Companies"
+    direction: DOWN
     timeout: 20000
-- tapOn: "Company Directory"
+- tapOn: "Companies"
 - assertVisible:
     text: ".*Company Directory.*"
 - scrollUntilVisible:
