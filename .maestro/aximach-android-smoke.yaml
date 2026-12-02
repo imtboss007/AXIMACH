@@ -7,7 +7,7 @@ appId: com.aximach.manufacturingos
     clearState: true
 - extendedWaitUntil:
     visible:
-      text: "AXIMACH WORKSPACE"
+      text: ".*AXIMACH workspace.*"
     timeout: 90000
 - assertNotVisible:
     text: "Pixel Launcher isn't responding"
