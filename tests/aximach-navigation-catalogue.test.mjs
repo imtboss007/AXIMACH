@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readSource = (path) => readFile(resolve(root, path), "utf8");
 
-test("the main module catalogue and 3D command sphere expose the same 23 unique workspaces", async () => {
+test("the main module catalogue and 3D command sphere expose the same 22 unique workspaces", async () => {
   const [app, orb] = await Promise.all([
     readSource("src/App.tsx"),
     readSource("src/AXIMACHOrb.tsx")
@@ -21,10 +21,10 @@ test("the main module catalogue and 3D command sphere expose the same 23 unique 
   const moduleIds = [...moduleBlock[1].matchAll(/\{\s*id:\s*"([^"]+)"\s*,\s*title:/g)].map((match) => match[1]);
   const satelliteIds = [...satelliteBlock[1].matchAll(/\{\s*id:\s*"([^"]+)"\s*,\s*label:/g)].map((match) => match[1]);
 
-  assert.equal(moduleIds.length, 23, "the main catalogue must contain 23 modules");
-  assert.equal(new Set(moduleIds).size, 23, "main module IDs must be unique");
-  assert.equal(satelliteIds.length, 23, "the 3D sphere must expose all 23 module controls");
-  assert.equal(new Set(satelliteIds).size, 23, "3D sphere module IDs must be unique");
+  assert.equal(moduleIds.length, 22, "the main catalogue must contain 22 modules");
+  assert.equal(new Set(moduleIds).size, 22, "main module IDs must be unique");
+  assert.equal(satelliteIds.length, 22, "the 3D sphere must expose all 22 module controls");
+  assert.equal(new Set(satelliteIds).size, 22, "3D sphere module IDs must be unique");
   assert.deepEqual([...satelliteIds].sort(), [...moduleIds].sort(), "the 3D sphere and navigation rail must expose identical module IDs");
 });
 
