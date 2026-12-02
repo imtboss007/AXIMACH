@@ -70,6 +70,13 @@ jobs:
         run: npm install --prefer-offline --no-audit --no-fund
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Upload resolved dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-resolved-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Install axe-core accessibility audit engine
         run: npm install --no-save --no-audit --no-fund axe-core
       - name: Build application
