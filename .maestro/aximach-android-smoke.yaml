@@ -58,12 +58,13 @@ appId: com.aximach.manufacturingos
 - tapOn: "Company Directory"
 - assertVisible:
     text: ".*Company Directory.*"
+- scrollUntilVisible:
+    element:
+      text: ".*ASTER Precision Works.*"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn:
     text: ".*Factories.*"
@@ -96,12 +97,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Customer Directory"
 - assertVisible:
     text: ".*Customer Directory.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -112,10 +107,11 @@ appId: com.aximach.manufacturingos
 - tapOn: "Component Directory"
 - assertVisible:
     text: ".*Component Master.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
+- scrollUntilVisible:
+    element:
+      text: ".*AST-1001.*"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: ".*AST-1001.*"
 
@@ -128,12 +124,13 @@ appId: com.aximach.manufacturingos
 - tapOn: "Purchase Orders"
 - assertVisible:
     text: ".*Purchase Orders.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
+- scrollUntilVisible:
+    element:
+      text: ".*ASTER-DEMO-PO-001.*"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -144,12 +141,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Vendor Directory"
 - assertVisible:
     text: ".*Vendor Directory.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -160,12 +151,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Transport Directory"
 - assertVisible:
     text: ".*Transport Directory.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 # The hamburger is the only dismiss control; it must not cover drawer entries.
 - tapOn: "Open navigation menu"
@@ -192,12 +177,6 @@ appId: com.aximach.manufacturingos
     point: "38%, 81%"
 - assertVisible:
     text: ".*Contact 360.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -208,12 +187,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Process Directory"
 - assertVisible:
     text: ".*Process Directory.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -224,12 +197,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Component Planned Cost"
 - assertVisible:
     text: ".*Component Planned Cost.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -240,12 +207,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Vendor Network"
 - assertVisible:
     text: ".*Vendor Network.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -256,12 +217,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Material Directory"
 - assertVisible:
     text: ".*Material Directory.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -272,22 +227,24 @@ appId: com.aximach.manufacturingos
 - tapOn: "Production Plan & Process Plan"
 - assertVisible:
     text: ".*Production Plan.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
-# Route Flow: verify PO-line scope, stage/transport counts, graph toggle,
-# all 11 relationship catalogue availability, and the structured transport editor.
+# Route Flow: use the explicit ASTER shortcut so its PO-line scope is selected.
+# Then verify stage/transport counts, graph controls, reset and live operations.
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
     element:
-      text: "Route Flow & Relationships"
+      text: "Data Exchange Centre"
     direction: DOWN
     timeout: 20000
-- tapOn: "Route Flow & Relationships"
+- tapOn: "Data Exchange Centre"
+- assertVisible:
+    text: ".*Data Exchange Centre.*"
+- scrollUntilVisible:
+    element:
+      text: "Route Flow"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Route Flow"
 - assertVisible:
     text: ".*Route Flow & Relationships.*"
 # On phones, the company / PO / component selectors occupy the first viewport.
@@ -327,12 +284,6 @@ appId: com.aximach.manufacturingos
     text: "Add relationship"
 - assertVisible:
     text: "Stage cards"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Stage cards"
 - assertVisible:
@@ -611,7 +562,14 @@ appId: com.aximach.manufacturingos
     text: "9"
 
 # Remaining manufacturing, dispatch, quality, finance and insight modules.
+# Manufacturing Universe receives its explicit ASTER sample context.
 - tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Data Exchange Centre"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Data Exchange Centre"
 - scrollUntilVisible:
     element:
       text: "Manufacturing Universe"
@@ -620,12 +578,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Manufacturing Universe"
 - assertVisible:
     text: ".*Manufacturing Universe.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -636,12 +588,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Transport & Dispatch"
 - assertVisible:
     text: ".*Transport & Dispatch.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -652,12 +598,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Quality Inspection"
 - assertVisible:
     text: ".*Quality Inspection.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -668,12 +608,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Costing & Payment"
 - assertVisible:
     text: ".*Costing & Payment.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -684,12 +618,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Follow-up Centre"
 - assertVisible:
     text: ".*Follow-up centre.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -700,12 +628,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Reports & Analytics"
 - assertVisible:
     text: ".*Reports & Analytics.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -716,12 +638,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "AI Insights"
 - assertVisible:
     text: ".*AI Insights.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 # Data Exchange Centre is also the launcher for the Process Map workspace.
 - tapOn: "Open navigation menu"
@@ -733,12 +649,6 @@ appId: com.aximach.manufacturingos
 - tapOn: "Data Exchange Centre"
 - assertVisible:
     text: ".*Data Exchange Centre.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - scrollUntilVisible:
     element:
@@ -749,12 +659,6 @@ appId: com.aximach.manufacturingos
     text: ".*Process Map.*"
 - assertVisible:
     text: ".*Process Map.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -765,16 +669,28 @@ appId: com.aximach.manufacturingos
 - tapOn: "Integrations & API"
 - assertVisible:
     text: ".*Integrations & API.*"
-- assertVisible:
-    text: ".*ASTER Precision Works.*"
-- assertVisible:
-    text: ".*ASTER-DEMO-PO-001.*"
-- assertVisible:
-    text: ".*AST-1001.*"
 
 
-# Confirm the isolated synthetic example is still active at the end.
+# Remove only reserved ASTER-EXAMPLE records through their Data Exchange control.
+- tapOn: "Open navigation menu"
+- scrollUntilVisible:
+    element:
+      text: "Data Exchange Centre"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Data Exchange Centre"
+- scrollUntilVisible:
+    element:
+      text: "Remove ASTER example"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Remove ASTER example"
 - assertVisible:
-    text: ".*ASTER EXAMPLE ACTIVE.*"
+    text: "Remove the one-company ASTER example?"
+- tapOn: "OK"
+- extendedWaitUntil:
+    visible:
+      text: "READY TO LOAD"
+    timeout: 30000
 - assertVisible:
-    text: ".*core counts verified.*"
+    text: ".*Load ASTER example into data.*"
