@@ -215,7 +215,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(flow.includes('window.addEventListener("orientationchange",syncViewport)'),"Phone rotation must recompute compact graph geometry.");
   assert.ok(flow.includes("workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"),"Viewport changes and saved positions must invalidate the live layout memo.");
   assert.ok(flow.includes("},[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"));
-  assert.ok(flow.includes('const ROUTE_FLOW_GRAPH_LAYOUT_PREFIX="aximach.route-flow.graph-layout.v1:"'),"Route Flow layout must use a dedicated storage namespace.");
+  assert.ok(flow.includes('const ROUTE_FLOW_GRAPH_LAYOUT_PREFIX="aximach.route-flow.graph-layout.v2:"'),"Route Flow layout must use a dedicated storage namespace.");
   assert.ok(flow.includes("loadRouteFlowGraphLayout(window.localStorage.getItem(routeGraphLayoutStorageKey))"),"Saved node positions must be loaded for the selected company / PO / component.");
   assert.ok(flow.includes("saveRouteFlowGraphPosition(current,node.id,node.position)"),"Dragged node positions must be written to scoped local storage.");
   assert.ok(flow.includes("onNodeDragStop={persistRouteGraphNodePosition}"),"Route Flow must persist node positions when a drag completes.");
@@ -234,8 +234,8 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   const connections=source("src/manufacturingGraphConnections.ts");
   assert.ok(connections.includes('validateRouteRelationshipCriteria({relationshipType:type,status,condition:""})'),"Drag-to-connect must not create blank conditional/rework links.");
   assert.ok(connections.includes("no blank link was saved"),"The user must be told to enter a condition before a conditional graph link is created.");
-  const visual=source("src/aximach-ui.css");
-  assert.ok(visual.includes(".route-flow-graph-toolbar button{pointer-events:auto}"),"The reset-layout button must receive pointer input above the graph canvas.");
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".route-flow-graph-toolbar>button")&&visual.includes("pointer-events:auto!important"),"The reset-layout button must receive pointer input above the graph canvas.");
   assert.ok(flow.includes("targetOperationIds") && flow.includes("sourceOperationIds"),"Transport must preserve explicit many-to-many operation references.");
   assert.ok(flow.includes("sourceMaterialEntryIds") && flow.includes("transportFromMaterialIds"),"Route Flow must support multiple material allocations as carrier pickups.");
   assert.ok(flow.includes("carrierLegs=routeLegs.filter"),"Material allocation edges must route through a selected carrier when one is saved.");
