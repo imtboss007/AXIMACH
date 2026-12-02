@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { motion, useMotionValue, useReducedMotion } from "motion/react";
-import { Activity, BarChart3, Bot, Box, Boxes, Building2, CircleDollarSign, ClipboardCheck, FileDown, GitBranch, Layers3, MessageCircle, Network, Package, Plug, Sparkles, Truck, Users, Wallet } from "lucide-react";
+import { Activity, BarChart3, Box, Boxes, Building2, CircleDollarSign, ClipboardCheck, FileDown, GitBranch, Layers3, MessageCircle, Network, Package, Plug, Sparkles, Truck, Users, Wallet } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import NumberTicker from "./visuals/NumberTicker";
 import AXIMACHWebGLSphere from "./AXIMACHWebGLSphere";
@@ -29,7 +29,6 @@ const satellites = [
   { id: "production", label: "Production Plan", Icon: Activity },
   { id: "route-flow", label: "Route Flow", Icon: GitBranch },
   { id: "manufacturing-universe", label: "Manufacturing Universe", Icon: Network },
-  { id: "factory-autonomy", label: "Factory Autonomy", Icon: Bot },
   { id: "dispatch", label: "Dispatch", Icon: Truck },
   { id: "quality", label: "Quality", Icon: ClipboardCheck },
   { id: "costing", label: "Cost & Payment", Icon: Wallet },
