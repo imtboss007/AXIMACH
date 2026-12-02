@@ -50,6 +50,8 @@ jobs:
 
   frontend:
     name: Type-check and build web app
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -77,6 +79,18 @@ jobs:
           path: package-lock.json
           if-no-files-found: error
           retention-days: 1
+      - name: Commit verified dependency lockfile to the active AXIMACH branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/adaptive-manufacturing-graph-routing' && github.sha == 'f796869adcbc873eabe77b0eb8816d020028d7d3'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "The generated lockfile is unchanged."
+            exit 0
+          fi
+          git commit -m "build: lock verified npm dependency versions"
+          git push origin HEAD:refs/heads/fix/adaptive-manufacturing-graph-routing
       - name: Install axe-core accessibility audit engine
         run: npm install --no-save --no-audit --no-fund axe-core
       - name: Build application
