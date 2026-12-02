@@ -4,6 +4,13 @@
 
 This change repairs connector geometry consistency across Route Flow, Process Map and Manufacturing Universe without replacing AXIMACH's persisted manufacturing relationship model or adding another graph dependency.
 
+
+## Manufacturing route-pattern catalogue
+
+The Route Flow showcase exposes exactly 27 unique, selectable manufacturing route-pattern examples. The scenarios include standard/alternate/rework paths, subcontracting and return inspection, approved material substitution, fixture/setup readiness, calibration gates, scrap disposition, queue/capacity release, traceability genealogy, quality hold/release, multi-part assembly, dual-supplier sourcing, first-off approval with feedback, and machine-outage fallback.
+
+These 27 examples are route scenarios, not 27 relationship-type definitions. The application keeps the catalogues separate: 27 route-pattern examples, 9 graph layout modes, 21 persisted operation-to-operation relationship types, and 23 connector definitions (the 21 route relationships plus dedicated material and transport connector categories). Regression tests assert the exact pattern and layout counts, unique route-pattern IDs, and the complete connector registry.
+
 ## Shared geometry
 
 `src/manufacturingGraphLayout.mjs` now provides `routeRelationshipEdgeGeometry` and geometry-aware `routeRelationshipHandles`.
@@ -23,7 +30,7 @@ This change repairs connector geometry consistency across Route Flow, Process Ma
 
 ## Verification
 
-The adaptive geometry tests cover directional ports, reverse and vertical edges, curved layouts, rounded orthogonal routing, all eleven route relationship types plus transport, and separate paths for parallel relationships. The functional suite runs these tests through `npm run test:functional`.
+The adaptive geometry tests cover directional ports, reverse and vertical edges, curved layouts, rounded orthogonal routing, the 11 core route relationships plus transport, and separate paths for parallel relationships. The connector-registry regressions separately verify all 21 persisted operation-to-operation relationship types and all 23 uniquely styled connectors, including the dedicated material and transport links. The functional suite runs these tests through `npm run test:functional`.
 
 A passing build is not visual acceptance. Real populated multi-branch fixtures and desktop/Android screenshots must still be reviewed for clipping, overlapping edges, label legibility and route consistency before this work is accepted.
 
@@ -45,7 +52,7 @@ The earlier demonstration embedded two unrelated examples: AST-1001 Motor mounti
 
 The canonical source is now `src/single-component-route-demo.json`. Both `SingleComponentRouteGraphDemo` and `TransportRoutingDemo` consume this same file. It identifies exactly one synthetic company, one PO, one PO line and one top-level component (AST-1001 Precision multi-process drive module assembly). BOM subassembly operations remain scoped to that one component and company.
 
-The example consolidates the existing process catalogue categories into the same component route: Sawing, Turning, Wire EDM, Gear Cutting, Heat Treatment, Grinding, Metrology, Laser Cutting, Forming, Fabrication, Welding, Finishing, Quality, VMC Machining, Deburring, Assembly, Packaging and a qualified Punching alternative. It shows 37 priced operations across 18 categories, eight BOM-backed sub-parts, seven material masters, eight BOM/material-process links, nine supplier records and 15 transport routes / legs. The graph has 64 nodes and 79 directed links, including all 11 saved process relationship types plus material and transport edges. It includes direct mill-to-multi-vendor laser supply, direct laser-to-machining, part-specific routes, multi-pickup / multi-drop carriers, a shared weldment consolidation, downstream split, parallel NDT, re-merge, qualified alternate routing, conditional rework and quality feedback.
+The example consolidates the existing process catalogue categories into the same component route: Sawing, Turning, Wire EDM, Gear Cutting, Heat Treatment, Grinding, Metrology, Laser Cutting, Forming, Fabrication, Welding, Finishing, Quality, VMC Machining, Deburring, Assembly, Packaging and a qualified Punching alternative. It shows 37 priced operations across 18 categories, eight BOM-backed sub-parts, seven material masters, eight BOM/material-process links, nine supplier records and 15 transport routes / legs. The graph has 64 nodes and 89 directed links, including all 21 saved process relationship types plus material and transport edges. It includes direct mill-to-multi-vendor laser supply, direct laser-to-machining, part-specific routes, multi-pickup / multi-drop carriers, a shared weldment consolidation, downstream split, parallel NDT, re-merge, qualified alternate routing, conditional rework and quality feedback.
 
 Every process operation carries a synthetic quantity, rate per piece and extended planned amount. The rate graph and cost table show each process line. Materials, process cost and transport cost remain separate; alternate and rework costs are excluded from the base scenario until selected. Transport legs and material feeds carry the same company, PO, PO-line and component identifiers.
 
