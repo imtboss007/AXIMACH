@@ -49,7 +49,7 @@ test("outsourced operation is kept out of the internal machine queue",()=>{
 });
 
 test("snapshot reports live readiness and quality exceptions without inventing OEE",()=>{
- const data={...base,inspectionMeasurements:[{id:"i1",result:"Fail"}],operations:[operation,{...operation,id:"op2",status:"Queued"}]};
+ const data={...base,inspectionMeasurements:[{id:"i1",result:"Fail"}],operations:[operation,{...operation,id:"op2",machineId:"m2",status:"Queued"}]};
  const result=getFactoryAutonomySnapshot(data,at);
  assert.equal(result.readyMachines,1);
  assert.equal(result.plannedOperations,1);
