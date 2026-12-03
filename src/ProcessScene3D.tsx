@@ -4,7 +4,7 @@ import { VehicleIcon as VehicleTypeIcon, getVehicleVisual } from "./TransportVeh
 import { resolveProcessColor } from "./processPalette";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import type { OperationRecord } from "./manufacturingData";
-import { processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js";
+import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js";
 
 type Mode = "factory"|"sphere"|"cube"|"vortex"|"helix"|"orbit"|"network"|"grid"|"pipeline"|"layered"|"stacked"|"matrix"|"tree"|"linear"|"horizontal"|"vertical"|"timeline"|"gantt"|"nodes"|"branch"|"combined"|"molecular"|"digital-mesh"|"route"|"orthogonal"|"s-curve"|"swimlane"|"radial"|"circular"|"organic";
 type CatalogueDefinition = { id:string; processType:string; category:string; displayColor?:string };
@@ -472,13 +472,28 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
  const projectedEdges=useMemo(()=>{
   const w=size.w,h=size.h,proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,angle),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));
   const positions=new Map(projected.map(item=>[item.op.id,item.screen]));
-  for(const anchor of anchorPoints){const screen=project(anchor.point,m,w,h);if(screen)positions.set(anchor.anchor.operation.id,screen);}
+  // Keep hidden branch-origin anchors only when they have no visible label card.
+  for(const anchor of anchorPoints){
+   const screen=project(anchor.point,m,w,h);
+   if(screen&&!positions.has(anchor.anchor.operation.id))positions.set(anchor.anchor.operation.id,screen);
+  }
   const materialPosition=new Map(projectedMaterials.map(item=>[item.id,item.screen]));
   const transportPosition=new Map(projectedTransports.map(item=>[item.id,item.screen]));
   const transportLegPosition=new Map(projectedTransportLegs.map(item=>[item.id,item.screen]));
+  const nodeBounds=new Map<string,{width:number;height:number}>();
+  const addBounds=(id:string,kind:"operation"|"material"|"transport"|"transportLeg")=>{
+   const bounds=processSceneLabelBounds(kind,size.vw);
+   nodeBounds.set(id,{width:bounds.width,height:bounds.height});
+  };
+  projected.forEach(item=>addBounds(item.op.id,"operation"));
+  projectedMaterials.forEach(item=>{addBounds(item.id,"material");addBounds("__material__"+item.id,"material");});
+  projectedTransports.forEach(item=>{addBounds(item.id,"transport");addBounds("__transport__"+item.id,"transport");});
+  projectedTransportLegs.forEach(item=>{addBounds(item.id,"transportLeg");addBounds("__transport_leg__"+item.id,"transportLeg");});
   const result:any[]=[];
   const add=(key:string,fromId:string,toId:string,fromName:string,toName:string,from:ProjectedPoint|undefined|null,to:ProjectedPoint|undefined|null,relation:string)=>{
-   if(!from||!to)return;const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);if(length<7)return;const inset=Math.min(20,length*.2);result.push({key,fromId,toId,from:fromName,to:toName,x:from.x+(dx/length)*inset,y:from.y+(dy/length)*inset,length:Math.max(7,length-inset*2),angle:Math.atan2(dy,dx)*180/Math.PI,relation});
+   const clipped=clipProcessSceneEdge(from,to,nodeBounds.get(fromId),nodeBounds.get(toId));
+   if(!clipped)return;
+   result.push({key,fromId,toId,from:fromName,to:toName,...clipped,relation});
   };
   const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({from:item.op,to:points[i+1].op,relation:"main",color:getRelationshipConnectorStyle("main").color}));
   const replaced=new Set([
