@@ -223,3 +223,29 @@ test("reports enough scrollable content height for every full-size label", () =>
       "scroll content must contain " + item.id);
   }
 });
+
+
+test("clips visible process connectors to the outside of both node cards", async () => {
+  const { clipProcessSceneEdge } = await import("../src/processSceneLabelLayout.js");
+  const horizontal = clipProcessSceneEdge(
+    { x: 100, y: 100 }, { x: 400, y: 100 },
+    { width: 134, height: 84 }, { width: 184, height: 112 }
+  );
+  assert.ok(horizontal);
+  assert.equal(horizontal.x, 172);
+  assert.equal(horizontal.y, 100);
+  assert.equal(horizontal.length, 107);
+  assert.equal(horizontal.angle, 0);
+
+  const diagonal = clipProcessSceneEdge(
+    { x: 100, y: 100 }, { x: 300, y: 250 },
+    { width: 134, height: 84 }, { width: 134, height: 84 }
+  );
+  assert.ok(diagonal);
+  const ux = Math.cos(diagonal.angle * Math.PI / 180);
+  const uy = Math.sin(diagonal.angle * Math.PI / 180);
+  assert.ok(diagonal.x > 100 && diagonal.y > 100);
+  assert.ok(diagonal.length > 0);
+  assert.ok(Number.isFinite(ux) && Number.isFinite(uy));
+  assert.equal(clipProcessSceneEdge({x:0,y:0},{x:2,y:2},{width:10,height:10},{width:10,height:10}), null);
+});
