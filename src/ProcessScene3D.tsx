@@ -471,11 +471,11 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
  const projectedCore=projectedLayout.center;
  const projectedEdges=useMemo(()=>{
   const w=size.w,h=size.h,proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,angle),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));
-  const positions=new Map(projected.map(item=>[item.op.id,item.anchor??item.screen]));
+  const positions=new Map(projected.map(item=>[item.op.id,item.screen]));
   for(const anchor of anchorPoints){const screen=project(anchor.point,m,w,h);if(screen)positions.set(anchor.anchor.operation.id,screen);}
-  const materialPosition=new Map(projectedMaterials.map(item=>[item.id,item.anchor??item.screen]));
-  const transportPosition=new Map(projectedTransports.map(item=>[item.id,item.anchor??item.screen]));
-  const transportLegPosition=new Map(projectedTransportLegs.map(item=>[item.id,item.anchor??item.screen]));
+  const materialPosition=new Map(projectedMaterials.map(item=>[item.id,item.screen]));
+  const transportPosition=new Map(projectedTransports.map(item=>[item.id,item.screen]));
+  const transportLegPosition=new Map(projectedTransportLegs.map(item=>[item.id,item.screen]));
   const result:any[]=[];
   const add=(key:string,fromId:string,toId:string,fromName:string,toName:string,from:ProjectedPoint|undefined|null,to:ProjectedPoint|undefined|null,relation:string)=>{
    if(!from||!to)return;const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);if(length<7)return;const inset=Math.min(20,length*.2);result.push({key,fromId,toId,from:fromName,to:toName,x:from.x+(dx/length)*inset,y:from.y+(dy/length)*inset,length:Math.max(7,length-inset*2),angle:Math.atan2(dy,dx)*180/Math.PI,relation});
