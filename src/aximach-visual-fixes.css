@@ -1787,6 +1787,12 @@ body{background:#f1f5fa!important;color:#12263f!important}
     min-height:calc(58px + env(safe-area-inset-top))!important;
     z-index:2147483502!important;
   }
+  .app-shell .command-deck,
+  .app-shell:has(.route-flow-workspace) .command-deck,
+  .app-shell:has(.manufacturing-universe-workspace) .command-deck,
+  .app-shell:has(.linked-process-page) .command-deck{
+    z-index:2147483502!important;
+  }
   .app-shell .page-content,
   .app-shell:has(.route-flow-workspace) .page-content,
   .app-shell:has(.manufacturing-universe-workspace) .page-content,

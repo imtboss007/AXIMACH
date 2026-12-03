@@ -206,4 +206,8 @@ test("all phone modules share one full-width content offset below the fixed comm
     "Manufacturing Universe must use the same phone shell as every other module.");
   assert.ok(visual.includes("app-shell:has(.linked-process-page) .page-content"),
     "Process Map must use the same phone shell as every other module.");
+  assert.ok(visual.includes(".app-shell:has(.route-flow-workspace) .command-deck") &&
+    visual.includes(".app-shell:has(.manufacturing-universe-workspace) .command-deck") &&
+    visual.includes(".app-shell:has(.linked-process-page) .command-deck"),
+    "Immersive module header selectors must explicitly remain above the navigation overlay.");
 });
