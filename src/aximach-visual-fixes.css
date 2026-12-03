@@ -1594,9 +1594,9 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
 /* Shared mobile shell: one header offset, no stacked blank band, and a real drawer backdrop. */
 @media(max-width:760px){
-  /* Keep the backdrop behind the drawer. These are deliberately small, ordered
-     z-index values: values near the signed 32-bit ceiling are inconsistently
-     clamped by Android WebView and can put the scrim above its own drawer. */
+  /* This late-loaded stylesheet must preserve the drawer-over-backdrop order.
+     A smaller local layer value is more reliable than leaving the two layers
+     to be compared against older, very large mobile-shell z-index values. */
   .app-shell{isolation:isolate!important}
   .app-shell .mobile-nav-backdrop{
     z-index:100!important;pointer-events:auto!important;
