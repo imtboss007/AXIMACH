@@ -104,7 +104,7 @@ test("mobile shell removes the doubled page offset and dims the uncovered drawer
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(visual.includes(".app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}"));
   assert.ok(visual.includes("height:26px!important;min-height:26px!important;max-height:26px!important;"));
-  assert.ok(!visual.includes("min-height:100px!important"));
+  assert.ok(visual.includes("width:142px!important;height:100px!important"),"The phone Process Map card must use the exact dimensions used by its collision layout.");
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
   assert.ok(visual.includes(".app-shell .mobile-nav-backdrop{\n    z-index:100!important;pointer-events:auto!important;"));
