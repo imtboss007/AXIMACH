@@ -123,7 +123,7 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: ".*AST-1001.*"
 - takeScreenshot:
-    path: "aximach-process-map-mobile-graph"
+    path: "aximach-component-directory-mobile"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -680,6 +680,22 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
+- takeScreenshot:
+    path: "aximach-process-map-2d-mobile"
+
+# Open the separate WebGL Manufacturing Universe within Process Map and capture
+# it independently from the React Flow graph above.
+- scrollUntilVisible:
+    element:
+      text: "MANUFACTURING UNIVERSE · GRAPH"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "MANUFACTURING UNIVERSE · GRAPH"
+- assertVisible:
+    text: "Manufacturing process universe"
+- takeScreenshot:
+    path: "aximach-process-map-3d-mobile"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
