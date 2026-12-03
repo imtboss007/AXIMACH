@@ -1172,6 +1172,7 @@ try {
   if(await desktopSphereMode.getAttribute("aria-pressed")!=="true")await desktopSphereMode.click();
   const desktopSphereDisclosure=page.locator("details.process-universe-collapsible").filter({hasText:"MANUFACTURING UNIVERSE · SPHERE"}).first();
   await desktopSphereDisclosure.waitFor({state:"attached",timeout:10000});
+  await desktopSphereDisclosure.scrollIntoViewIfNeeded();
   if(!await desktopSphereDisclosure.evaluate(element=>element.open))await desktopSphereDisclosure.locator("summary").click();
   await page.waitForFunction(() => document.querySelectorAll(".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon").length >= 5, null, { timeout: 10000 });
   const processLabelTypography = await page.locator(".ax-full3d-label-layer .ax-full3d-label:not(.ax-full3d-material-label)").first().evaluate(element => ({
@@ -1237,6 +1238,7 @@ try {
   if(await phoneSphereMode.getAttribute("aria-pressed")!=="true")await phoneSphereMode.click();
   const phoneSphereDisclosure=page.locator("details.process-universe-collapsible").filter({hasText:"MANUFACTURING UNIVERSE · SPHERE"}).first();
   await phoneSphereDisclosure.waitFor({state:"attached",timeout:10000});
+  await phoneSphereDisclosure.scrollIntoViewIfNeeded();
   if(!await phoneSphereDisclosure.evaluate(element=>element.open))await phoneSphereDisclosure.locator("summary").click();
   await page.waitForFunction(() => document.querySelectorAll(".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon").length >= 5, null, { timeout: 10000 });
   const phoneSceneSnapshotHandle = await page.waitForFunction(() => {
