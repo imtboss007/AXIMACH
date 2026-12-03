@@ -80,6 +80,23 @@ test("Machine Register uses company and factory ownership and blocks orphaning a
   assert.ok(scope.includes("duplicateAssetCode"));
 });
 
+test("Process Map transport legs are compact, individually expandable records",()=>{
+  const map=source("src/LinkedProcessWorkspace.tsx");
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(map.includes('className="component-transport-leg-item"'),"Each saved transport leg must have its own disclosure row.");
+  assert.ok(map.includes('<summary><Truck size={16}/>'),"The compact summary must show the vehicle and route.");
+  assert.ok(map.includes('className="component-transport-leg-details"'),"Expanded rows must retain route, endpoint and cost details.");
+  assert.ok(map.includes('onClick={()=>editTransportLeg(leg)}')&&map.includes('onClick={()=>archiveTransportLeg(leg)}'),"Edit and archive actions must remain available.");
+  assert.ok(visual.includes(".component-transport-map-strip .component-transport-leg-item>summary"),"Transport disclosure rows must have consistent styling.");
+});
+
+test("mobile shell removes the doubled page offset and dims the uncovered drawer area",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".app-shell .page-content.page-content{top:84px!important}"));
+  assert.ok(visual.includes("body:has(.command-rail.mobile-nav-open)::before"));
+  assert.ok(visual.includes("z-index:101!important;overscroll-behavior:contain!important"));
+});
+
 test("Process Map assigns an internal operation to an eligible registered machine ID",()=>{
   const processMap=source("src/LinkedProcessWorkspace.tsx");
   const helper=source("src/machineCapabilities.mjs");
