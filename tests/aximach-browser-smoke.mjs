@@ -718,6 +718,35 @@ try {
   // must remain separated and inside the phone viewport on all 22 modules.
   for (const [title, moduleId] of modules) {
     await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
+    const drawerGeometry = await mobilePage.evaluate(() => {
+      const rect = element => {
+        const box=element?.getBoundingClientRect();
+        return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;
+      };
+      const header=document.querySelector(".command-deck");
+      const drawer=document.querySelector("nav.command-rail.mobile-nav-open");
+      const backdrop=document.querySelector(".mobile-nav-backdrop");
+      return {
+        viewportWidth:document.documentElement.clientWidth,
+        viewportHeight:window.innerHeight,
+        header:rect(header),drawer:rect(drawer),backdrop:rect(backdrop),
+        headerZ:Number.parseInt(getComputedStyle(header).zIndex||"0",10),
+        drawerZ:Number.parseInt(getComputedStyle(drawer).zIndex||"0",10),
+        backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
+        drawerPosition:drawer?getComputedStyle(drawer).position:"missing",
+        backdropPosition:backdrop?getComputedStyle(backdrop).position:"missing"
+      };
+    });
+    if(!drawerGeometry.header||!drawerGeometry.drawer||!drawerGeometry.backdrop||
+       drawerGeometry.drawerPosition!=="fixed"||drawerGeometry.backdropPosition!=="fixed"||
+       drawerGeometry.drawer.left < -1||drawerGeometry.drawer.top < drawerGeometry.header.bottom-1||
+       drawerGeometry.drawer.bottom < drawerGeometry.viewportHeight-1||
+       drawerGeometry.backdrop.left > 1||drawerGeometry.backdrop.top < drawerGeometry.header.bottom-1||
+       drawerGeometry.backdrop.right < drawerGeometry.viewportWidth-1||
+       drawerGeometry.backdrop.bottom < drawerGeometry.viewportHeight-1||
+       !(drawerGeometry.headerZ>drawerGeometry.drawerZ&&drawerGeometry.drawerZ>drawerGeometry.backdropZ)){
+      throw new Error("Phone navigation drawer is not a full-page overlay in "+moduleId+": "+JSON.stringify(drawerGeometry));
+    }
     await mobileNavigation.locator('button[title="' + title + '"]').waitFor({ state: "visible" });
     // Use a real touch tap on the touch-enabled mobile page, not only a desktop-style click.
     await mobileNavigation.locator('button[title="' + title + '"]').tap();
@@ -757,8 +786,8 @@ try {
         !phoneLayout.header || !phoneLayout.page ||
         phoneLayout.page.left < -1 ||
         phoneLayout.page.right > phoneLayout.viewportWidth + 1 ||
-        phoneLayout.page.top < phoneLayout.header.bottom - 1) {
-      throw new Error("Phone workspace shell overflows or its header collides with content in " + moduleId + ": " + JSON.stringify(phoneLayout));
+        Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1) {
+      throw new Error("Phone workspace shell overflows or does not start immediately below the header in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
     const headerControls = phoneLayout.controls.slice().sort((a,b)=>a.left-b.left);
     for (let i=0;i<headerControls.length-1;i++) {

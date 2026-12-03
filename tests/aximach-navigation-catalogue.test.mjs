@@ -195,7 +195,7 @@ test("phone shell uses one header offset and keeps the navigation drawer above a
 });
 
 test("all phone modules share one full-width content offset below the fixed command deck",()=>{
-  const visual=source("src/aximach-visual-fixes.css");
+  const visual=await readSource("src/aximach-visual-fixes.css");
   assert.ok(visual.includes("inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;"),
     "The page content must start immediately below the one fixed phone header.");
   assert.ok(visual.includes("position:fixed!important;"),
