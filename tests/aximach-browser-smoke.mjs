@@ -1166,6 +1166,13 @@ try {
   const linePicker = page.getByRole("combobox", { name: "PO component line" });
   await linePicker.fill("AST-1001");
   await page.getByRole("option", { name: /AST-1001/ }).click();
+  // Sphere 3D is the explicit WebGL view; Interactive Graph is the direct 2D React Flow view.
+  const desktopSphereMode=page.getByRole("button",{name:/Sphere 3D/});
+  await desktopSphereMode.scrollIntoViewIfNeeded();
+  if(await desktopSphereMode.getAttribute("aria-pressed")!=="true")await desktopSphereMode.click();
+  const desktopSphereDisclosure=page.locator("details.process-universe-collapsible").filter({hasText:"MANUFACTURING UNIVERSE · SPHERE"}).first();
+  await desktopSphereDisclosure.waitFor({state:"attached",timeout:10000});
+  if(!await desktopSphereDisclosure.evaluate(element=>element.open))await desktopSphereDisclosure.locator("summary").click();
   await page.waitForFunction(() => document.querySelectorAll(".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon").length >= 5, null, { timeout: 10000 });
   const processLabelTypography = await page.locator(".ax-full3d-label-layer .ax-full3d-label:not(.ax-full3d-material-label)").first().evaluate(element => ({
     cardWidth:element.getBoundingClientRect().width,
@@ -1225,6 +1232,12 @@ try {
   await assertCollisionFreeScene("short-landscape mobile-sized Process Map");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(350);
+  const phoneSphereMode=page.getByRole("button",{name:/Sphere 3D/});
+  await phoneSphereMode.scrollIntoViewIfNeeded();
+  if(await phoneSphereMode.getAttribute("aria-pressed")!=="true")await phoneSphereMode.click();
+  const phoneSphereDisclosure=page.locator("details.process-universe-collapsible").filter({hasText:"MANUFACTURING UNIVERSE · SPHERE"}).first();
+  await phoneSphereDisclosure.waitFor({state:"attached",timeout:10000});
+  if(!await phoneSphereDisclosure.evaluate(element=>element.open))await phoneSphereDisclosure.locator("summary").click();
   await page.waitForFunction(() => document.querySelectorAll(".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon").length >= 5, null, { timeout: 10000 });
   const phoneSceneSnapshotHandle = await page.waitForFunction(() => {
     const selector = ".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon";
@@ -1332,7 +1345,8 @@ try {
   if (await processGraphMode.getAttribute("aria-pressed") !== "true") {
     throw new Error("Process Map Interactive Graph view did not become active.");
   }
-  console.log("PASS Process Map Interactive Graph view selection");
+  await page.locator(".process-map-graph-canvas").waitFor({state:"visible",timeout:10000});
+  console.log("PASS Process Map Interactive Graph opens the visible 2D React Flow canvas");
   if (await page.evaluate(() => document.documentElement.clientWidth <= 760)) {
     const phoneProcessGraph = await page.locator(".process-map-graph-canvas").evaluate(canvas => {
       const rect = element => {

@@ -237,7 +237,8 @@ test("Route Flow graph animates only edges attached to real Running operation re
 test("Phone Process Map opens the compact PO-line graph and preserves the collapsible 3D scene",()=>{
   const map=source("src/LinkedProcessWorkspace.tsx");
   assert.match(map,/matchMedia\("\(pointer:coarse\)"\)\.matches && window\.matchMedia\("\(orientation:portrait\)"\)\.matches \? "graph"/);
-  assert.ok(map.includes('["graph","sphere","cube"'),"The 3D universe must remain available from graph-first mode.");
+  assert.ok(map.includes('["sphere","cube"')&&!map.includes('["graph","sphere","cube"'),"The 3D universe must remain available as a separate Sphere/Cube view, not intercept Interactive Graph.");
+  assert.ok(map.includes('visualStyle==="graph" && exportOperations.length ? <div className="process-map-graph-canvas"'),"Interactive Graph must render the 2D React Flow canvas directly.");
   assert.ok(map.includes('const processMapLayout=(compactViewport?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1]'),"Phone Process Map branches must use their own wider, collision-safe lanes.");
   assert.ok(map.includes("buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport)"),"The internal phone lane layout must be used for the actual Process Map graph nodes.");
   assert.ok(map.includes("compactViewport?62+index*420:96+index*278"),"Fallback Process Map positions must preserve the mobile lane gap.");

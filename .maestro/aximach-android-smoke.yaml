@@ -686,11 +686,18 @@ appId: com.aximach.manufacturingos
 # it independently from the React Flow graph above.
 - scrollUntilVisible:
     element:
-      text: "MANUFACTURING UNIVERSE · GRAPH"
+      text: ".*Sphere 3D.*"
+    direction: UP
+    timeout: 30000
+- tapOn:
+    text: ".*Sphere 3D.*"
+- scrollUntilVisible:
+    element:
+      text: "MANUFACTURING UNIVERSE · SPHERE"
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: "MANUFACTURING UNIVERSE · GRAPH"
+    text: "MANUFACTURING UNIVERSE · SPHERE"
 - assertVisible:
     text: "Manufacturing process universe"
 - takeScreenshot:
