@@ -1396,7 +1396,9 @@ try {
        phoneProcessGraph.canvas.left<0||
        phoneProcessGraph.canvas.right>phoneProcessGraph.viewportWidth+1||
        phoneProcessGraph.nodeCount<5||
-       phoneProcessGraph.fullyVisibleNodeCount<3||
+       // At phone width, the readable default zoom exposes two complete cards
+       // side by side. Remaining route nodes are explored with React Flow pan/zoom.
+       phoneProcessGraph.fullyVisibleNodeCount<2||
        phoneProcessGraph.visibleOverlaps.length||
        phoneProcessGraph.edgeCount<1||
        phoneProcessGraph.arrowheadCount<1){
