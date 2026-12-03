@@ -718,6 +718,13 @@ try {
   // must remain separated and inside the phone viewport on all 22 modules.
   for (const [title, moduleId] of modules) {
     await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
+    // The drawer has a short slide-in transition. Measure its settled position,
+    // not the first animation frame immediately after the tap.
+    await mobilePage.waitForFunction(() => {
+      const drawer=document.querySelector("nav.command-rail.mobile-nav-open");
+      if(!drawer||getComputedStyle(drawer).visibility!=="visible")return false;
+      return drawer.getBoundingClientRect().left>=-1;
+    }, null, {timeout:1500});
     const drawerGeometry = await mobilePage.evaluate(() => {
       const rect = element => {
         const box=element?.getBoundingClientRect();
