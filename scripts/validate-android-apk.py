@@ -60,7 +60,7 @@ def main() -> int:
     rendered = json.dumps(result, indent=2)
     if args.metadata_output:
         args.metadata_output.parent.mkdir(parents=True, exist_ok=True)
-        args.metadata_output.write_text(rendered + "\\n", encoding="utf-8")
+        args.metadata_output.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
     return 0
 

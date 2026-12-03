@@ -102,7 +102,7 @@ fi
 adb -s "$ADB_SERIAL" wait-for-device
 booted=0
 for attempt in $(seq 1 240); do
-  if [[ "$(adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" == "1" ]]; then
+  if [[ "$(adb -s "$ADB_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then
     booted=1
     break
   fi
@@ -113,7 +113,7 @@ if [[ "$booted" -ne 1 ]]; then
   exit 1
 fi
 
-API_LEVEL="$(adb -s "$ADB_SERIAL" shell getprop ro.build.version.sdk | tr -d '\\r')"
+API_LEVEL="$(adb -s "$ADB_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')"
 if [[ "$API_LEVEL" != "34" ]]; then
   echo "Expected Android API 34 from the Google U system image; got API $API_LEVEL." >&2
   exit 1
@@ -121,14 +121,14 @@ fi
 {
   echo "serial=$ADB_SERIAL"
   echo "api_level=$API_LEVEL"
-  echo "release=$(adb -s "$ADB_SERIAL" shell getprop ro.build.version.release | tr -d '\\r')"
-  echo "fingerprint=$(adb -s "$ADB_SERIAL" shell getprop ro.build.fingerprint | tr -d '\\r')"
+  echo "release=$(adb -s "$ADB_SERIAL" shell getprop ro.build.version.release | tr -d '\r')"
+  echo "fingerprint=$(adb -s "$ADB_SERIAL" shell getprop ro.build.fingerprint | tr -d '\r')"
   echo "apk_package=$PACKAGE"
   echo "apk_launcher_activity=$LAUNCHER_ACTIVITY"
 } > "$ARTIFACT_DIR/android-device-info.txt"
 
 adb -s "$ADB_SERIAL" install -r "$APK_PATH"
-PACKAGE_PATH="$(adb -s "$ADB_SERIAL" shell pm path "$PACKAGE" | tr -d '\\r')"
+PACKAGE_PATH="$(adb -s "$ADB_SERIAL" shell pm path "$PACKAGE" | tr -d '\r')"
 if [[ "$PACKAGE_PATH" != package:* ]]; then
   echo "AXIMACH package was not installed: $PACKAGE_PATH" >&2
   exit 1
@@ -139,7 +139,7 @@ adb -s "$ADB_SERIAL" shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" > "$ARTI
 
 app_pid=""
 for attempt in $(seq 1 60); do
-  app_pid="$(adb -s "$ADB_SERIAL" shell pidof "$PACKAGE" | tr -d '\\r' || true)"
+  app_pid="$(adb -s "$ADB_SERIAL" shell pidof "$PACKAGE" | tr -d '\r' || true)"
   if [[ -n "$app_pid" ]]; then
     break
   fi
@@ -163,7 +163,7 @@ if [[ ! -s "$ARTIFACT_DIR/aximach-android-launch.png" ]] || [[ "$(wc -c < "$ARTI
   echo "AXIMACH launch screenshot is missing or unexpectedly small." >&2
   exit 1
 fi
-PNG_SIGNATURE="$(head -c 8 "$ARTIFACT_DIR/aximach-android-launch.png" | od -An -tx1 | tr -d ' \\n')"
+PNG_SIGNATURE="$(head -c 8 "$ARTIFACT_DIR/aximach-android-launch.png" | od -An -tx1 | tr -d ' \n')"
 if [[ "$PNG_SIGNATURE" != "89504e470d0a1a0a" ]]; then
   echo "Android screenshot is not a valid PNG file." >&2
   exit 1
