@@ -238,7 +238,8 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
   const map=source("src/LinkedProcessWorkspace.tsx");
   assert.match(map,/matchMedia\("\(pointer:coarse\)"\)\.matches && window\.matchMedia\("\(orientation:portrait\)"\)\.matches \? "graph"/);
   assert.ok(map.includes('["graph","sphere","cube"'),"The 3D universe must remain available from graph-first mode.");
-  assert.ok(map.includes('buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical-spaced":routeLayout,compactViewport)'),"Phone Process Map branches must use their own wider, collision-safe lanes.");
+  assert.ok(map.includes('const processMapLayout=(compactViewport?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1]'),"Phone Process Map branches must use their own wider, collision-safe lanes.");
+  assert.ok(map.includes("buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport)"),"The internal phone lane layout must be used for the actual Process Map graph nodes.");
   assert.ok(map.includes("compactViewport?62+index*420:96+index*278"),"Fallback Process Map positions must preserve the mobile lane gap.");
   assert.ok(map.includes("400+row*820"),"Each component route branch gets a dedicated material/process/transport band.");
   assert.ok(map.includes("fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}"));
