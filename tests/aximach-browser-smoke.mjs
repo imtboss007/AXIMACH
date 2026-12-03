@@ -1333,7 +1333,7 @@ try {
     throw new Error("Process Map Interactive Graph view did not become active.");
   }
   console.log("PASS Process Map Interactive Graph view selection");
-  if (phoneViewport.width <= 760) {
+  if (await page.evaluate(() => document.documentElement.clientWidth <= 760)) {
     const phoneProcessGraph = await page.locator(".process-map-graph-canvas").evaluate(canvas => {
       const rect = element => {
         const box=element?.getBoundingClientRect();
