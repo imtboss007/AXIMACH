@@ -247,7 +247,7 @@ jobs:
           if len(matches) != 1:
               raise SystemExit("Expected exactly one Gradle 8.11.1 distributionUrl; refusing an unverified rewrite.")
           lines[matches[0]] = "distributionUrl=https\\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
-          wrapper.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          wrapper.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("Using the pinned Gradle 8.11.1 distribution mirror.")
           PY
           for attempt in 1 2 3; do
@@ -263,7 +263,7 @@ jobs:
           if len(matches) != 1:
               raise SystemExit("Expected exactly one Gradle 8.11.1 distributionUrl for fallback; refusing an unverified rewrite.")
           lines[matches[0]] = "distributionUrl=https\\://mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"
-          wrapper.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          wrapper.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("Switching Gradle 8.11.1 download to the secondary distribution mirror.")
           PY
             fi
