@@ -1159,7 +1159,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
     touch-action:manipulation;
   }
   .app-shell .status-ribbon .ribbon-right{display:none!important}
-  .app-shell .page-content.page-content{top:158px!important}
+  .app-shell .page-content.page-content{top:84px!important}
 }
 
 
@@ -1590,3 +1590,53 @@ body{background:#f1f5fa!important;color:#12263f!important}
     padding:11px!important;
   }
 }
+
+
+/* Shared mobile shell: one header offset, no stacked blank band, and a real drawer backdrop. */
+@media(max-width:760px){
+  body:has(.command-rail.mobile-nav-open)::before{
+    content:"";position:fixed;inset:58px 0 0;z-index:99;
+    background:rgba(2,10,19,.64);backdrop-filter:blur(2px);
+    -webkit-backdrop-filter:blur(2px);pointer-events:auto;
+  }
+  .app-shell .command-rail.mobile-nav-open{
+    z-index:101!important;overscroll-behavior:contain!important;
+  }
+  .app-shell .page-content{
+    scroll-padding-top:8px;
+  }
+}
+
+/* Transport records are compact disclosure rows, not a wall of full-width text. */
+.component-transport-map-strip .component-transport-node-track{
+  display:grid;gap:8px;align-items:start;
+}
+.component-transport-map-strip .component-transport-leg-item{
+  min-width:0;border:1px solid var(--ax-theme-border,var(--line,#31475b));
+  border-radius:10px;background:var(--ax-theme-panel,var(--panel,#15283a));
+  overflow:hidden;
+}
+.component-transport-map-strip .component-transport-leg-item>summary{
+  display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;
+  cursor:pointer;list-style:none;color:var(--ax-theme-text,var(--ink,#e7f0f8));
+}
+.component-transport-map-strip .component-transport-leg-item>summary::-webkit-details-marker{display:none}
+.component-transport-map-strip .component-transport-leg-item>summary::after{
+  content:"＋";margin-left:auto;flex:0 0 auto;color:var(--ax-theme-accent,var(--blue,#52b9e8));
+  font-size:17px;font-weight:700;
+}
+.component-transport-map-strip .component-transport-leg-item[open]>summary::after{content:"−"}
+.component-transport-map-strip .component-transport-leg-item>summary>svg{flex:0 0 auto;color:var(--ax-theme-accent,var(--blue,#52b9e8))}
+.component-transport-map-strip .component-transport-leg-item>summary>span{display:grid;gap:3px;min-width:0}
+.component-transport-map-strip .component-transport-leg-item>summary strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.component-transport-map-strip .component-transport-leg-item>summary small{font-size:9px;line-height:1.35;color:var(--ax-theme-muted,var(--muted,#93a7ba));overflow-wrap:anywhere}
+.component-transport-map-strip .component-transport-leg-details{
+  display:grid;gap:7px;padding:9px 12px 11px;border-top:1px solid var(--ax-theme-border,var(--line,#31475b));
+  font-size:10px;color:var(--ax-theme-muted,var(--muted,#93a7ba));
+}
+.component-transport-map-strip .component-transport-leg-details>span{overflow-wrap:anywhere}
+.component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+  display:flex;gap:7px;flex-wrap:wrap;
+}
+.component-transport-map-strip .component-transport-node-actions button{min-height:34px;padding:6px 12px}
+.component-transport-map-strip .component-transport-add{width:100%;min-height:46px}
