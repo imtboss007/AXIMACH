@@ -826,7 +826,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const id="bom-link:"+link.id;
       const label=materialProcessPartLabels[link.id]||"BOM part";
       const x=compactViewport?operation.x+nodeWidth+30:(link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25);
-      const y=compactViewport?operation.y+(link.placement==="before"?-125:125):operation.y+145;
+      const y=compactViewport?operation.y+(link.placement==="before"?-65:135):operation.y+145;
       nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175}});
       const source=link.placement==="before"?id:"operation:"+link.operationId;
       const target=link.placement==="before"?"operation:"+link.operationId:id;
