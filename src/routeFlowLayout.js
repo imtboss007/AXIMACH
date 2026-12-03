@@ -25,7 +25,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   // 194px mobile step placed 192px nodes almost edge-to-edge and hid connectors.
   // Reserve a full vehicle-icon corridor between adjacent part lanes:
   // 192px operation card + 60px carrier node + 28px breathing space.
-  const stepX = compact ? 280 : 278;
+  const stepX = compact ? (layout === "vertical-spaced" ? 420 : 280) : 278;
   const stepY = compact ? 204 : 190;
   const positions = {};
   const total = Math.max(1, rows.length);
@@ -67,6 +67,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
 
     switch (layout) {
       case "vertical":
+      case "vertical-spaced":
         point = { x: xStart + lane * stepX, y: yStart + sequence * stepY };
         break;
       case "swimlane":
@@ -111,6 +112,10 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   // The saved parentId is used only as an anchor; the stored relationship stays authoritative.
   for (const row of rows) {
     if (!row.parentId || (row.relationType !== "alternate" && row.relationType !== "rework")) continue;
+    // Process Map phone branches stay in their own spaced lane. Their saved
+    // parent relationship is still rendered as an explicit graph edge; do not
+    // pull the branch node back into the parent lane where material cards sit.
+    if (layout === "vertical-spaced") continue;
     const parent = positions[row.parentId];
     if (!parent) continue;
     const branch = row.branch || "Main route";

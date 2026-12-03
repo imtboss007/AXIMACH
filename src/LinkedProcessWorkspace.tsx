@@ -714,7 +714,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
     const nodeWidth=compactViewport?176:210;
     // Keep part-specific routes separate and readable on compact screens.
-     const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical":routeLayout,compactViewport);
+     const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical-spaced":routeLayout,compactViewport);
     const graphNodeCenter=(id:string)=>{
       const node=nodes.find(row=>row.id===id);
       if(!node)return {x:0,y:0};
@@ -743,7 +743,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
         // A horizontal, lane-based flow works consistently on phones and desktops.
-        const routedPoint=routedOperationPositions[operation.id]||{x:compactViewport?48+index*248:96+index*278,y:400+row*820};
+        const routedPoint=routedOperationPositions[operation.id]||{x:compactViewport?62+index*420:96+index*278,y:400+row*820};
         const x=routedPoint.x+(compactViewport?360:0);
         const y=routedPoint.y;
         operationPositions.set(operation.id,{x,y,branch,index});

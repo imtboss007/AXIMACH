@@ -238,7 +238,8 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
   const map=source("src/LinkedProcessWorkspace.tsx");
   assert.match(map,/matchMedia\("\(pointer:coarse\)"\)\.matches && window\.matchMedia\("\(orientation:portrait\)"\)\.matches \? "graph"/);
   assert.ok(map.includes('["graph","sphere","cube"'),"The 3D universe must remain available from graph-first mode.");
-  assert.ok(map.includes("compactViewport?48+index*248:96+index*278"),"Phone and desktop graph nodes must use the collision-spaced horizontal flow.");
+  assert.ok(map.includes('buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical-spaced":routeLayout,compactViewport)'),"Phone Process Map branches must use their own wider, collision-safe lanes.");
+  assert.ok(map.includes("compactViewport?62+index*420:96+index*278"),"Fallback Process Map positions must preserve the mobile lane gap.");
   assert.ok(map.includes("400+row*820"),"Each component route branch gets a dedicated material/process/transport band.");
   assert.ok(map.includes("fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}"));
 });
@@ -304,6 +305,10 @@ test("Every selected route layout yields stable compact positions and retains sa
   const phone=buildRouteFlowOperationPositions(operations,"horizontal",true);
   const desktop=buildRouteFlowOperationPositions(operations,"horizontal",false);
   assert.ok(desktop.m2.x-phone.m2.x>0,"Compact and desktop spacing must be independently tuned.");
+  const processMapPhone=buildRouteFlowOperationPositions(operations,"vertical-spaced",true);
+  assert.ok(processMapPhone.a1.x-processMapPhone.m1.x>=420,"Process Map mobile branch lanes must reserve enough room for the adjacent material column.");
+  assert.equal(processMapPhone.a1.y>processMapPhone.m1.y,true,"Process Map alternate routes remain vertically ordered.");
+  assert.notEqual(processMapPhone.a1.x,processMapPhone.m1.x,"Alternate route lanes must not be pulled back over the main route material column.");
 });
 
 test("Route Flow contrast, touch and vehicle marker rules remain explicit",()=>{
