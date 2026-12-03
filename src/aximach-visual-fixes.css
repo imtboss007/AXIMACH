@@ -1120,7 +1120,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
     white-space:nowrap!important;overflow:visible!important;font-size:8px!important;line-height:1.2!important;
     touch-action:manipulation;
   }
-  .app-shell .page-content.page-content{top:84px!important}
+  .app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}
 }
 
 /* Transport route entities are vehicle symbols, never large information cards. */
@@ -1658,4 +1658,116 @@ body{background:#f1f5fa!important;color:#12263f!important}
   max-width:100%!important;
   white-space:normal!important;
   overflow-wrap:anywhere!important;
+}
+
+
+/* -------------------------------------------------------------------------
+   Phone acceptance corrections — one shell offset, modal drawer layering,
+   measured Process Map labels, and individually expandable transport legs.
+   ------------------------------------------------------------------------- */
+@media(max-width:760px){
+  .app-shell{isolation:isolate!important}
+  .app-shell .page-content{
+    top:calc(58px + env(safe-area-inset-top))!important;
+    left:0!important;z-index:0!important;
+  }
+  .app-shell .command-deck{z-index:2147483502!important}
+  .app-shell .mobile-nav-backdrop{
+    display:block!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:2147483500!important;width:100vw!important;height:auto!important;
+    margin:0!important;padding:0!important;border:0!important;
+    background:rgba(1,9,18,.82)!important;backdrop-filter:blur(3px)!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    position:fixed!important;top:calc(58px + env(safe-area-inset-top))!important;
+    bottom:0!important;left:0!important;right:auto!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;
+    height:auto!important;max-height:none!important;z-index:2147483501!important;
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    box-shadow:18px 0 44px rgba(0,0,0,.48)!important;
+  }
+
+  /* Keep the rendered card footprint equal to processSceneLabelBounds(). */
+  .ax-full3d-scene .ax-full3d-label-layer{
+    overflow-x:hidden!important;overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+    touch-action:pan-y!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label{
+    box-sizing:border-box!important;display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:min-content!important;
+    align-content:start!important;justify-items:stretch!important;
+    width:142px!important;height:100px!important;min-width:142px!important;max-width:142px!important;
+    min-height:100px!important;max-height:100px!important;
+    gap:4px!important;padding:7px 8px!important;overflow:hidden!important;white-space:normal!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label>small,
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label>strong,
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label>em{
+    position:static!important;display:block!important;float:none!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    line-height:1.2!important;box-sizing:border-box!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label>small{
+    font-size:7px!important;overflow:hidden!important;
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label>strong{
+    font-size:9px!important;overflow:hidden!important;
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-layer>.ax-full3d-label>em{
+    font-size:7px!important;overflow:hidden!important;
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;
+  }
+
+  /* Transport legs are a clean, one-column accordion; only one leg stays open. */
+  .component-transport-map-strip{min-width:0!important;overflow:hidden!important}
+  .component-transport-map-strip>.component-transport-node-track{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+    width:100%!important;min-width:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item{
+    display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;border-radius:12px!important;
+    background:var(--ax-theme-panel,var(--panel,#15283a))!important;overflow:hidden!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;min-height:62px!important;padding:11px 12px!important;
+    box-sizing:border-box!important;list-style:none!important;cursor:pointer!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary::-webkit-details-marker{display:none!important}
+  .component-transport-map-strip .component-transport-leg-item>summary>span{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:4px!important;flex:1 1 auto!important;min-width:0!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary strong,
+  .component-transport-map-strip .component-transport-leg-item>summary small{
+    display:block!important;width:100%!important;min-width:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:8px!important;padding:10px 12px 12px!important;
+    border-top:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    line-height:1.4!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span{
+    display:block!important;min-width:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+    display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button{
+    flex:1 1 90px!important;min-height:36px!important;
+  }
 }

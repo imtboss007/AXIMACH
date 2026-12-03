@@ -180,3 +180,16 @@ test("Android drawer touch selection cancels and consumes its post-close compati
   assert.ok(source.includes("event.stopImmediatePropagation();"),
     "a same-coordinate compatibility click must not activate the page underneath the closed drawer");
 });
+
+
+test("phone shell uses one header offset and keeps the navigation drawer above a full-page dimmer", async () => {
+  const styles = await readSource("src/aximach-visual-fixes.css");
+  assert.ok(styles.includes(".app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}"),
+    "Every phone module must start immediately below the fixed command bar.");
+  assert.ok(styles.includes("z-index:2147483500!important"),
+    "The backdrop must cover every workspace behind the open drawer.");
+  assert.ok(styles.includes("z-index:2147483501!important"),
+    "The drawer must remain above its backdrop on all modules.");
+  assert.ok(styles.includes("background:rgba(1,9,18,.82)!important"),
+    "The open navigation drawer must visibly dim the workspace behind it.");
+});

@@ -92,6 +92,8 @@ test("Process Map transport legs are compact, individually expandable records",(
   const map=source("src/LinkedProcessWorkspace.tsx");
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(map.includes('className="component-transport-leg-item"'),"Each saved transport leg must have its own disclosure row.");
+  assert.ok(map.includes('name="aximach-transport-legs"'),"Saved transport legs must behave as one exclusive dropdown list.");
+  assert.ok(visual.includes(".component-transport-map-strip>.component-transport-node-track"),"Phone transport entries must stack as individually spaced rows.");
   assert.ok(map.includes('<summary><Truck size={16}/>'),"The compact summary must show the vehicle and route.");
   assert.ok(map.includes('className="component-transport-leg-details"'),"Expanded rows must retain route, endpoint and cost details.");
   assert.ok(map.includes('onClick={()=>editTransportLeg(leg)}')&&map.includes('onClick={()=>archiveTransportLeg(leg)}'),"Edit and archive actions must remain available.");
@@ -422,7 +424,9 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes('markerEnd={props.markerEnd}'),"The shared edge renderer must pass the real React Flow destination marker to BaseEdge.");
+  assert.ok(edge.includes('data-testid="manufacturing-explicit-arrowhead"'),"The shared edge renderer must draw an explicit destination arrowhead in SVG.");
+  assert.ok(edge.includes("targetPosition")&&edge.includes("targetX")&&edge.includes("targetY"),"The explicit arrowhead must follow the actual target-handle direction.");
+  assert.ok(edge.includes("markerEnd={undefined}"),"Android WebView rendering must not rely on context-stroke marker inheritance.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual marked edge must remain observable in browser acceptance.");
   assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
     "Every route relationship must carry a closed, colour-matched destination arrow marker.");
@@ -642,3 +646,13 @@ test("Manufacturing Universe preferences reveal new tooling and fixture groups w
  assert.ok(model.includes("return { version: 5, visibleKinds, visibleLimits: normalizedLimits }"));
 });
 
+
+
+test("phone Process Map labels remain measured, collision-free and vertically scrollable",()=>{
+  const scene=source("src/ProcessScene3D.tsx");
+  const layout=source("src/processSceneLabelLayout.js");
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(scene.includes('touchAction:"pan-y"'),"Dense Process Map labels must remain vertically scrollable by touch.");
+  assert.ok(layout.includes("operation: { width: 142, height: 100 }"),"Phone collision bounds must match rendered operation cards.");
+  assert.ok(visual.includes("width:142px!important;height:100px!important"),"The mobile projected card must use the measured collision footprint.");
+});

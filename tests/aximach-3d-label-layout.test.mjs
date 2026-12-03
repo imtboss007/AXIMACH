@@ -1,26 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { relaxProcessSceneLabels } from "../src/processSceneLabelLayout.js";
+import { processSceneLabelBounds, relaxProcessSceneLabels } from "../src/processSceneLabelLayout.js";
 
 function boundsByKind(kind, width, responsiveWidth = width) {
-  if (responsiveWidth <= 600) {
-    return ({
-      operation: { width: 134, height: 84 },
-      material: { width: 134, height: 88 },
-      transport: { width: 32, height: 32 },
-      transportLeg: { width: 32, height: 32 },
-      catalogue: { width: 134, height: 84 },
-      core: { width: 100, height: 42 }
-    })[kind];
-  }
   if (responsiveWidth <= 760) {
     return ({
-      operation: { width: 148, height: 104 },
-      material: { width: 148, height: 116 },
-      transport: { width: 34, height: 34 },
-      transportLeg: { width: 34, height: 34 },
-      catalogue: { width: 148, height: 104 },
-      core: { width: 120, height: 56 }
+      operation: { width: 142, height: 100 },
+      material: { width: 142, height: 100 },
+      transport: { width: 32, height: 32 },
+      transportLeg: { width: 32, height: 32 },
+      catalogue: { width: 142, height: 100 },
+      core: { width: 100, height: 42 }
     })[kind];
   }
   return ({
@@ -195,7 +185,7 @@ test("keeps a dense short-landscape label shelf collision-free by expanding the 
   assert.ok(result.every(item => item.screen.collision === false), "the dense layout must not return fallback overlaps");
 });
 
-test("packs populated phone portrait Process Map labels into two readable columns without clipping", () => {
+test("packs populated phone portrait Process Map labels to their rendered footprint without clipping", () => {
   const items = [
     ...Array.from({length:5},(_,i)=>({id:"phone-operation-"+i,kind:"operation",screen:{x:148,y:168,z:0}})),
     ...Array.from({length:2},(_,i)=>({id:"phone-material-"+i,kind:"material",screen:{x:148,y:168,z:0}})),
@@ -203,9 +193,17 @@ test("packs populated phone portrait Process Map labels into two readable column
   ];
   const result = relaxProcessSceneLabels(items,297,336,390);
   assert.equal(result.length,items.length,"all operation, material and transport markers must remain present");
-  assert.ok(result.layoutHeight<=500,"phone portrait label plane must fit the existing scrollable 500px mobile content: "+result.layoutHeight);
+  assert.ok(result.layoutHeight>336,"dense phone routes must expose scrollable content instead of forcing overlapping cards into one viewport");
   assertNoCollisions(result,297,390);
   assert.ok(result.every(item=>item.screen.collision===false),"every visible phone label must have a collision-free position");
+});
+
+test("phone/tablet collision bounds match the final projected-card CSS dimensions",()=>{
+  for(const width of [390,640,760]){
+    assert.deepEqual(processSceneLabelBounds("operation",width),{width:142,height:100});
+    assert.deepEqual(processSceneLabelBounds("material",width),{width:142,height:100});
+    assert.deepEqual(processSceneLabelBounds("catalogue",width),{width:142,height:100});
+  }
 });
 
 test("reports enough scrollable content height for every full-size label", () => {

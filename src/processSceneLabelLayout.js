@@ -10,27 +10,18 @@ const CARD_BOUNDS = Object.freeze({
 // Use the actual responsive CSS footprints instead of desktop-sized estimates
 // on narrow screens. Oversized estimates force premature collision fallback.
 export function processSceneLabelBounds(kind, viewportWidth) {
-  if (viewportWidth <= 600) {
+  // The final phone/tablet CSS renders projected cards at 142 × 100 CSS pixels.
+  // Collision math must use that exact footprint or the visible cards overlap.
+  if (viewportWidth <= 760) {
     const compact = {
-      operation: { width: 134, height: 84 },
-      material: { width: 134, height: 88 },
+      operation: { width: 142, height: 100 },
+      material: { width: 142, height: 100 },
       transport: { width: 32, height: 32 },
       transportLeg: { width: 32, height: 32 },
-      catalogue: { width: 134, height: 84 },
+      catalogue: { width: 142, height: 100 },
       core: { width: 100, height: 42 }
     };
     return compact[kind] || compact.operation;
-  }
-  if (viewportWidth <= 760) {
-    const tablet = {
-      operation: { width: 148, height: 104 },
-      material: { width: 148, height: 116 },
-      transport: { width: 34, height: 34 },
-      transportLeg: { width: 34, height: 34 },
-      catalogue: { width: 148, height: 104 },
-      core: { width: 120, height: 56 }
-    };
-    return tablet[kind] || tablet.operation;
   }
   return CARD_BOUNDS[kind] || CARD_BOUNDS.operation;
 }
