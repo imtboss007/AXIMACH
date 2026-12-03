@@ -1594,11 +1594,6 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
 /* Shared mobile shell: one header offset, no stacked blank band, and a real drawer backdrop. */
 @media(max-width:760px){
-  body:has(.command-rail.mobile-nav-open)::before{
-    content:"";position:fixed;inset:58px 0 0;z-index:99;
-    background:rgba(2,10,19,.64);backdrop-filter:blur(2px);
-    -webkit-backdrop-filter:blur(2px);pointer-events:auto;
-  }
   .app-shell .command-rail.mobile-nav-open{
     z-index:101!important;overscroll-behavior:contain!important;
   }
