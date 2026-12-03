@@ -22,6 +22,14 @@ test("Route Flow React Flow graph draws all PO-line branches and persisted relat
   assert.ok(flow.includes('useState<"cards"|"graph">("graph")'), "The branch-aware interactive graph is the default Route Flow view.");
 });
 
+test("Process Map cards use the measured React Flow node width and wrap long labels",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".process-map-graph-card{\n  box-sizing:border-box!important;\n  width:100%!important;"));
+  assert.ok(visual.includes(".process-map-graph-card>strong,\n.process-map-graph-card>small"));
+  assert.ok(visual.includes("-webkit-line-clamp:2"));
+  assert.ok(visual.includes("-webkit-line-clamp:3"));
+});
+
 test("Process Map graph is scoped to the selected PO line and preserves branch, BOM and transport relationships", () => {
   const map = source("src/LinkedProcessWorkspace.tsx");
   assert.match(map, /const processMapGraph = useMemo\(/);
