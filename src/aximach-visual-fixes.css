@@ -1594,8 +1594,16 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
 /* Shared mobile shell: one header offset, no stacked blank band, and a real drawer backdrop. */
 @media(max-width:760px){
+  /* Keep the backdrop behind the drawer. These are deliberately small, ordered
+     z-index values: values near the signed 32-bit ceiling are inconsistently
+     clamped by Android WebView and can put the scrim above its own drawer. */
+  .app-shell{isolation:isolate!important}
+  .app-shell .mobile-nav-backdrop{
+    z-index:100!important;pointer-events:auto!important;
+  }
   .app-shell .command-rail.mobile-nav-open{
-    z-index:101!important;overscroll-behavior:contain!important;
+    z-index:200!important;overscroll-behavior:contain!important;
+    pointer-events:auto!important;
   }
   .app-shell .page-content{
     scroll-padding-top:8px;
