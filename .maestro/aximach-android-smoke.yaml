@@ -39,8 +39,8 @@ appId: com.aximach.manufacturingos
     timeout: 30000
 - assertVisible:
     text: "One-company linked ASTER example"
-- assertVisible:
-    text: "Route relationships49"
+# The current Data Exchange summary exposes linked AXIMACH surface totals;
+# route-relationship counts live in Route Flow, not this screen.
 - assertVisible:
     text: "Linked AXIMACH surfaces23"
 - assertVisible:
