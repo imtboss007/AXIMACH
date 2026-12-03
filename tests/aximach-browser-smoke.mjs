@@ -949,13 +949,12 @@ try {
       accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
-    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge-path[marker-end]")];
-    const visibleArrowheads=arrowedEdges.filter(edge=>{
-      const markerUrl=edge.getAttribute("marker-end")||"";
-      const markerId=markerUrl.match(/#([^)'"]+)/)?.[1];
-      const marker=markerId?document.getElementById(markerId):null;
-      const box=rect(edge);
-      return Boolean(marker?.querySelector("path,polygon,polyline")&&box&&canvasRect&&box.width>0&&box.height>0&&
+    // ManufacturingRelationshipEdge draws a real SVG triangle for the
+    // destination arrowhead; do not depend on marker-end/context-stroke support.
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-explicit-arrowhead']")];
+    const visibleArrowheads=arrowedEdges.filter(arrow=>{
+      const box=rect(arrow);
+      return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
         box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
     });
     const reset=canvas?.querySelector(".route-flow-graph-toolbar button");
@@ -991,7 +990,7 @@ try {
   await page.locator(".notice-banner").filter({hasText:"node positions reset"}).waitFor({timeout:5000});
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.waitForTimeout(200);
-  console.log("PASS populated Route Flow graph, nodes, edges and reset control at 390×844 phone width");
+  console.log("PASS populated Route Flow graph, nodes, 71 explicit directional SVG arrowheads and reset control at 390×844 phone width");
   const routeTitleColor = await page.locator(".route-flow-workspace-head h1").first().evaluate(element => getComputedStyle(element).color);
   const routeTitleRgb = routeTitleColor.match(/\d+/g)?.map(Number) || [];
   if (routeTitleRgb.length < 3 || routeTitleRgb.every(channel => channel > 210)) {
