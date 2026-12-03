@@ -181,10 +181,9 @@ appId: com.aximach.manufacturingos
 - assertVisible:
     text: "Close navigation menu"
 - takeScreenshot: "contact360-drawer-before-tap.png"
-# The drawer row is visible at the lower-left. Use its measured screen hitbox
-# because Android WebView text-node tap bounds are stale after drawer scrolling.
-- tapOn:
-    point: "38%, 81%"
+# Tap the actual visible drawer entry. A hard-coded screen percentage can
+# drift when the drawer width, safe area or menu scroll position changes.
+- tapOn: "Contact 360"
 - assertVisible:
     text: ".*Contact 360.*"
 
