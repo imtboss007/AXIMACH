@@ -714,7 +714,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
     const nodeWidth=compactViewport?176:210;
     // Keep part-specific routes separate and readable on compact screens.
-     const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,compactViewport?"vertical-spaced":routeLayout,compactViewport);
+     const processMapLayout=(compactViewport?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1];
+     const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport);
     const graphNodeCenter=(id:string)=>{
       const node=nodes.find(row=>row.id===id);
       if(!node)return {x:0,y:0};
