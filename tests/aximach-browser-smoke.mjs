@@ -1166,6 +1166,13 @@ try {
   const linePicker = page.getByRole("combobox", { name: "PO component line" });
   await linePicker.fill("AST-1001");
   await page.getByRole("option", { name: /AST-1001/ }).click();
+  // The Route graph panel is the parent disclosure for both the 2D React Flow
+  // canvas and the separate 3D universe disclosure. Open it before either test.
+  const routeCanvasPanel=page.locator("details.linked-route-canvas").first();
+  await routeCanvasPanel.waitFor({state:"attached",timeout:10000});
+  await routeCanvasPanel.scrollIntoViewIfNeeded();
+  if(!await routeCanvasPanel.evaluate(element=>element.open))
+    await routeCanvasPanel.locator(":scope > summary").click();
   // Sphere 3D is the explicit WebGL view; Interactive Graph is the direct 2D React Flow view.
   const desktopSphereMode=page.getByRole("button",{name:/Sphere 3D/});
   await desktopSphereMode.scrollIntoViewIfNeeded();

@@ -679,6 +679,16 @@ appId: com.aximach.manufacturingos
     text: ".*AST-1001.*"
 - assertVisible:
     text: ".*ASTER-DEMO-PO-001.*"
+# The 2D React Flow graph and 3D disclosure are children of the Route graph panel.
+- scrollUntilVisible:
+    element:
+      text: ".*Route graph.*"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: ".*Route graph.*"
+- assertVisible:
+    text: ".*[0-9]+ nodes.*route links.*"
 - takeScreenshot:
     path: "aximach-process-map-2d-mobile"
 
