@@ -262,3 +262,41 @@ export function relaxProcessSceneLabels(items, width, height, responsiveWidth = 
   });
   return packed;
 }
+
+
+/**
+ * Clip a centre-to-centre route connector to the visible node rectangles.
+ * Returns a line segment whose endpoints sit just outside the card edges.
+ */
+export function clipProcessSceneEdge(from, to, fromBounds, toBounds, gap = 5) {
+  if (!from || !to) return null;
+  const dx = Number(to.x) - Number(from.x);
+  const dy = Number(to.y) - Number(from.y);
+  const length = Math.hypot(dx, dy);
+  if (!Number.isFinite(length) || length < 7) return null;
+  const ux = dx / length;
+  const uy = dy / length;
+  const fallback = Math.min(20, length * 0.2);
+  const trim = bounds => {
+    const width = Number(bounds?.width);
+    const height = Number(bounds?.height);
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return fallback;
+    const horizontal = Math.abs(ux) > 0.0001 ? (width / 2 + gap) / Math.abs(ux) : Number.POSITIVE_INFINITY;
+    const vertical = Math.abs(uy) > 0.0001 ? (height / 2 + gap) / Math.abs(uy) : Number.POSITIVE_INFINITY;
+    return Math.min(length * 0.45, horizontal, vertical);
+  };
+  const startTrim = trim(fromBounds);
+  const endTrim = trim(toBounds);
+  const x = from.x + ux * startTrim;
+  const y = from.y + uy * startTrim;
+  const endX = to.x - ux * endTrim;
+  const endY = to.y - uy * endTrim;
+  const visibleLength = Math.hypot(endX - x, endY - y);
+  if (visibleLength < 7) return null;
+  return {
+    x,
+    y,
+    length: visibleLength,
+    angle: Math.atan2(dy, dx) * 180 / Math.PI
+  };
+}
