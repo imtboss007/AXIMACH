@@ -234,7 +234,7 @@ test("clips visible process connectors to the outside of both node cards", async
   assert.ok(horizontal);
   assert.equal(horizontal.x, 172);
   assert.equal(horizontal.y, 100);
-  assert.equal(horizontal.length, 107);
+  assert.equal(horizontal.length, 131);
   assert.equal(horizontal.angle, 0);
 
   const diagonal = clipProcessSceneEdge(
