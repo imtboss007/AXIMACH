@@ -93,10 +93,12 @@ appId: com.aximach.manufacturingos
 # Ordinary navigation is a page-heading smoke test. Synthetic records are checked
 # only in their own register or through the explicit Data Exchange shortcut.
 - tapOn: "Open navigation menu"
+# The drawer preserves its scroll offset when returning from the Company Directory.
+# Rewind to the top before checking the next module entry.
 - scrollUntilVisible:
     element:
       text: "Customer Directory"
-    direction: DOWN
+    direction: UP
     timeout: 20000
 - tapOn: "Customer Directory"
 - assertVisible:
