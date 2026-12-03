@@ -34,7 +34,8 @@ test("phone Process Map defaults to the compact graph and restores 3D in landsca
   assert.ok(workspace.includes('window.matchMedia("(pointer:coarse)").matches && window.matchMedia("(orientation:portrait)").matches ? "graph" : "sphere"'));
   assert.ok(workspace.includes('window.addEventListener("orientationchange",syncResponsiveProcessView)'));
   assert.ok(workspace.includes('portrait && current === "sphere" ? "graph" : !portrait && current === "graph" ? "sphere" : current'));
-  assert.ok(workspace.includes('["graph","sphere","cube"'));
+  assert.ok(workspace.includes('["sphere","cube"')&&!workspace.includes('["graph","sphere","cube"'));
+  assert.ok(workspace.includes('visualStyle==="graph" && exportOperations.length ? <div className="process-map-graph-canvas"'),"Portrait graph mode must render the compact 2D React Flow canvas.");
   assert.ok(workspace.includes('className={"linked-node-scroll process-visual-"+visualStyle'));
 });
 
