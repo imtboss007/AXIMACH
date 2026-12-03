@@ -1935,3 +1935,51 @@ body{background:#f1f5fa!important;color:#12263f!important}
     flex:1 1 90px!important;min-height:38px!important;
   }
 }
+
+
+/* Portrait Process Map route cards: keep the relationship between stacked stages
+   visible. The former compact-phone rule hid these arrows entirely. */
+@media (orientation:portrait) and (max-width:900px){
+  .linked-process-page .process-route-flow-track{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button{
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card{
+    align-self:stretch!important;width:100%!important;max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow{
+    display:flex!important;position:relative!important;align-self:center!important;
+    flex:0 0 28px!important;width:28px!important;height:28px!important;
+    margin:0 auto!important;transform:rotate(90deg)!important;
+    opacity:1!important;visibility:visible!important;color:currentColor!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow::before{
+    display:block!important;border-top:2.5px solid currentColor!important;opacity:1!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow svg{
+    display:block!important;position:relative!important;z-index:1!important;
+    width:17px!important;height:17px!important;background:#071a2b!important;
+  }
+  .linked-process-page .linked-route-lane .linked-node-arrow{
+    display:flex!important;align-self:center!important;justify-content:center!important;
+    flex:0 0 26px!important;width:26px!important;height:26px!important;
+    margin:3px auto!important;transform:rotate(90deg)!important;
+    opacity:1!important;visibility:visible!important;
+  }
+  .linked-process-page .linked-route-lane .linked-node-arrow::before{
+    display:block!important;border-top:2.5px solid currentColor!important;opacity:1!important;
+  }
+  .linked-process-page .linked-route-lane .linked-node-arrow svg{
+    display:block!important;width:17px!important;height:17px!important;
+    background:#071a2b!important;z-index:1!important;
+  }
+}

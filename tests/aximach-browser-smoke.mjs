@@ -1419,6 +1419,29 @@ try {
       visibleArrowheads:phoneProcessGraph.visibleArrowheadCount
     });
   }
+  // The compact Process Map route is a vertical sequence on phones.
+  // Verify each inter-stage connector remains rendered and points down the route.
+  const phoneRouteCards=page.locator("details.process-route-flow-collapsible");
+  if(await phoneRouteCards.count()){
+    const routeSummary=phoneRouteCards.first().locator(":scope > summary");
+    if(!(await phoneRouteCards.first().evaluate(element=>element.open))) await routeSummary.click();
+    const mobileCardArrows=await phoneRouteCards.first().evaluate(element=>{
+      const arrows=[...element.querySelectorAll(".process-route-flow-track .process-route-flow-arrow")];
+      return arrows.map(arrow=>({
+        display:getComputedStyle(arrow).display,
+        visibility:getComputedStyle(arrow).visibility,
+        transform:getComputedStyle(arrow).transform,
+        width:arrow.getBoundingClientRect().width,
+        height:arrow.getBoundingClientRect().height
+      }));
+    });
+    if(mobileCardArrows.length<1||mobileCardArrows.some(arrow=>
+      arrow.display==="none"||arrow.visibility==="hidden"||arrow.width<=0||arrow.height<=0||
+      arrow.transform==="none")){
+      throw new Error("Phone Process Map card route must retain visible directional arrows between stacked stages: "+JSON.stringify(mobileCardArrows));
+    }
+    console.log("PASS phone Process Map card route shows vertical directional connectors:",mobileCardArrows.length);
+  }
   // Return to the desktop shell before desktop-only command search assertions.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(200);
@@ -1527,7 +1550,7 @@ try {
       backdropColour:getComputedStyle(backdrop).backgroundColor};
   });
   if(!phoneDrawerState.nav||!phoneDrawerState.backdrop||
-     phoneDrawerState.nav.left>1||phoneDrawerState.nav.right>document.documentElement.clientWidth+1||
+     phoneDrawerState.nav.left>1||phoneDrawerState.nav.right>phoneDrawerState.viewportWidth+1||
      phoneDrawerState.backdropZ<=phoneDrawerState.pageZ||
      !phoneDrawerState.backdropColour.includes("0.84")){
     throw new Error("Phone navigation drawer/backdrop does not cover and block the underlying workspace: "+JSON.stringify(phoneDrawerState));
