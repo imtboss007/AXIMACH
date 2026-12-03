@@ -307,7 +307,8 @@ test("Every selected route layout yields stable compact positions and retains sa
   assert.ok(desktop.m2.x-phone.m2.x>0,"Compact and desktop spacing must be independently tuned.");
   const processMapPhone=buildRouteFlowOperationPositions(operations,"vertical-spaced",true);
   assert.ok(processMapPhone.a1.x-processMapPhone.m1.x>=420,"Process Map mobile branch lanes must reserve enough room for the adjacent material column.");
-  assert.equal(processMapPhone.a1.y>processMapPhone.m1.y,true,"Process Map alternate routes remain vertically ordered.");
+  assert.equal(processMapPhone.a1.y,processMapPhone.m1.y,"Each process branch starts on the same operation row while occupying its own horizontal lane.");
+  assert.ok(processMapPhone.m2.y-processMapPhone.m1.y>=204,"Operations within a mobile branch remain vertically spaced.");
   assert.notEqual(processMapPhone.a1.x,processMapPhone.m1.x,"Alternate route lanes must not be pulled back over the main route material column.");
 });
 

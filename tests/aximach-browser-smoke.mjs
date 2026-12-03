@@ -1333,6 +1333,53 @@ try {
     throw new Error("Process Map Interactive Graph view did not become active.");
   }
   console.log("PASS Process Map Interactive Graph view selection");
+  if (phoneViewport.width <= 760) {
+    const phoneProcessGraph = await page.locator(".process-map-graph-canvas").evaluate(canvas => {
+      const rect = element => {
+        const box=element?.getBoundingClientRect();
+        return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;
+      };
+      const canvasRect=rect(canvas);
+      const root=canvas.querySelector('[data-testid="process-map-react-flow"]');
+      const nodes=[...(root?.querySelectorAll(".react-flow__node")||[])].map(node=>rect(node)).filter(Boolean);
+      const visible=nodes.filter(node=>canvasRect&&node.right>canvasRect.left&&node.left<canvasRect.right&&node.bottom>canvasRect.top&&node.top<canvasRect.bottom);
+      const fullyVisible=visible.filter(node=>canvasRect&&node.left>=canvasRect.left-1&&node.right<=canvasRect.right+1&&node.top>=canvasRect.top-1&&node.bottom<=canvasRect.bottom+1);
+      const overlaps=[];
+      for(let i=0;i<fullyVisible.length;i++)for(let j=i+1;j<fullyVisible.length;j++){
+        const a=fullyVisible[i],b=fullyVisible[j];
+        const overlapX=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+        const overlapY=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+        if(overlapX>4&&overlapY>4)overlaps.push({a,b,overlapX,overlapY});
+      }
+      const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
+      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')||[])].map(rect).filter(Boolean);
+      return {
+        viewportWidth:document.documentElement.clientWidth,
+        documentWidth:document.documentElement.scrollWidth,
+        canvas:canvasRect,
+        nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,
+        visibleOverlaps:overlaps,
+        edgeCount:edges.length,arrowheadCount:arrows.length
+      };
+    });
+    if(!phoneProcessGraph.canvas||
+       phoneProcessGraph.documentWidth>phoneProcessGraph.viewportWidth+1||
+       phoneProcessGraph.canvas.left<0||
+       phoneProcessGraph.canvas.right>phoneProcessGraph.viewportWidth+1||
+       phoneProcessGraph.nodeCount<5||
+       phoneProcessGraph.fullyVisibleNodeCount<3||
+       phoneProcessGraph.visibleOverlaps.length||
+       phoneProcessGraph.edgeCount<1||
+       phoneProcessGraph.arrowheadCount<1){
+      throw new Error("Phone Process Map graph nodes or material lane are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
+    }
+    console.log("PASS phone Process Map graph lane geometry:",{
+      nodes:phoneProcessGraph.nodeCount,
+      fullyVisible:phoneProcessGraph.fullyVisibleNodeCount,
+      edges:phoneProcessGraph.edgeCount,
+      arrowheads:phoneProcessGraph.arrowheadCount
+    });
+  }
   // Return to the desktop shell before desktop-only command search assertions.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(200);
