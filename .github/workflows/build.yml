@@ -331,6 +331,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install .
           emu-docker --help
+      - name: Accept Android SDK licenses for Google emulator image
+        run: yes | sdkmanager --licenses
       - name: Build Android 34 emulator image using Google's scripts
         working-directory: .ci/google-android-emulator-container-scripts
         run: |
