@@ -135,7 +135,9 @@ test("3D process label layout includes every node class in one shared collision 
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
   assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw)'));
   assert.ok(scene.includes('anchor:item.screen'));
-  assert.ok(scene.includes('item.anchor??item.screen'), "Edge endpoints must keep the original WebGL projection after label decluttering.");
+  assert.ok(scene.includes("projected.map(item=>[item.op.id,item.screen])"), "Route connectors must terminate at the collision-adjusted operation cards.");
+  assert.ok(scene.includes("projectedMaterials.map(item=>[item.id,item.screen])"), "Material connectors must terminate at the visible material cards.");
+  assert.ok(scene.includes("projectedTransportLegs.map(item=>[item.id,item.screen])"), "Transport connectors must terminate at the visible transport markers.");
   assert.ok(layout.includes('catalogue: { width: 184, height: 112 }'));
   assert.ok(layout.includes('core: { width: 140, height: 56 }'));
   assert.ok(layout.includes('findNearestFreeSlot'));
