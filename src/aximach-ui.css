@@ -7174,3 +7174,22 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   .route-flow-relationship-matrix{overflow:visible!important;}
   .route-flow-matrix-row{min-width:0!important;}
 }
+
+
+/* Keep directional relationships visible above the graph canvas on every theme. */
+:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__edges{
+  z-index:2!important;overflow:visible!important;
+}
+:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__edge{
+  z-index:2!important;opacity:1!important;
+}
+:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__edge-path{
+  stroke-width:2.8px!important;stroke-opacity:1!important;opacity:1!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__arrowhead{
+  fill:context-stroke!important;stroke:context-stroke!important;opacity:1!important;
+}
+:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__marker path{
+  fill:context-stroke!important;stroke:context-stroke!important;opacity:1!important;
+}
