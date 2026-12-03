@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aximach-build-\${{ github.ref }}-\${{ github.sha }}
+  group: aximach-build-${{ github.ref }}-${{ github.sha }}
   # Let an active feature-branch build complete; GitHub retains the newest pending run.
   cancel-in-progress: false
 
@@ -31,9 +31,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
+          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
           restore-keys: |
-            \${{ runner.os }}-node-22-npm-
+            ${{ runner.os }}-node-22-npm-
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
         env:
@@ -63,9 +63,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
+          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
           restore-keys: |
-            \${{ runner.os }}-node-22-npm-
+            ${{ runner.os }}-node-22-npm-
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
         env:
@@ -119,9 +119,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
+          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
           restore-keys: |
-            \${{ runner.os }}-node-22-npm-
+            ${{ runner.os }}-node-22-npm-
       - name: Install dependencies
         shell: pwsh
         run: |
@@ -199,9 +199,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
+          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
           restore-keys: |
-            \${{ runner.os }}-node-22-npm-
+            ${{ runner.os }}-node-22-npm-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
