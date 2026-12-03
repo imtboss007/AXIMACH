@@ -1183,7 +1183,7 @@ test("Android packaging rewrites the generated Gradle wrapper to verified distri
   assert.ok(android.includes("mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"));
   assert.ok(android.includes("mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"));
   assert.ok(android.includes("for attempt in 1 2 3; do"));
-  assert.ok(android.includes("Expected Gradle 8.11.1 wrapper URL was not found"));
+  assert.ok(android.includes("Expected exactly one Gradle 8.11.1 distributionUrl"));
 });
 
 test("Windows packaging retries Electron downloads through a configured mirror", () => {
