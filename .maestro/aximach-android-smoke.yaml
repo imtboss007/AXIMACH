@@ -93,6 +93,8 @@ appId: com.aximach.manufacturingos
 # Ordinary navigation is a page-heading smoke test. Synthetic records are checked
 # only in their own register or through the explicit Data Exchange shortcut.
 - tapOn: "Open navigation menu"
+- takeScreenshot:
+    path: "aximach-mobile-navigation-drawer"
 # The drawer preserves its scroll offset when returning from the Company Directory.
 # Rewind to the top before checking the next module entry.
 - scrollUntilVisible:
@@ -120,6 +122,8 @@ appId: com.aximach.manufacturingos
     timeout: 20000
 - assertVisible:
     text: ".*AST-1001.*"
+- takeScreenshot:
+    path: "aximach-process-map-mobile-graph"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
@@ -584,6 +588,8 @@ appId: com.aximach.manufacturingos
 - tapOn: "Manufacturing Universe"
 - assertVisible:
     text: ".*Manufacturing Universe.*"
+- takeScreenshot:
+    path: "aximach-manufacturing-universe-mobile"
 
 - tapOn: "Open navigation menu"
 - scrollUntilVisible:
