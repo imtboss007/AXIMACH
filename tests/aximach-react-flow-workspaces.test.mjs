@@ -102,7 +102,7 @@ test("Process Map transport legs are compact, individually expandable records",(
 
 test("mobile shell removes the doubled page offset and dims the uncovered drawer area",()=>{
   const visual=source("src/aximach-visual-fixes.css");
-  assert.ok(visual.includes(".app-shell .page-content.page-content{top:84px!important}"));
+  assert.ok(visual.includes(".app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}"));
   assert.ok(visual.includes("height:26px!important;min-height:26px!important;max-height:26px!important;"));
   assert.ok(!visual.includes("min-height:100px!important"));
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
@@ -329,7 +329,8 @@ test("Process Map uses one connector legend and the 3D scene remains enlarged an
   assert.ok(!map.includes("<RouteConnectorLegend compact/><RouteConnectorLegend/>"));
   assert.ok(scene.includes('perspective(.74'));
   assert.ok(scene.includes("-4.15"));
-  assert.ok(scene.includes('touchAction:"none"'));
+  assert.ok(scene.includes('touchAction:"pan-y"'),"The projected Process Map label layer must scroll vertically on touch.");
+  assert.ok(scene.includes("onPointerDown=")&&scene.includes("onPointerMove="),"The surrounding 3D scene must retain drag-to-rotate interaction.");
   assert.ok(visual.includes(".process-scene-zoom-viewport"));
   assert.ok(visual.includes(".ax-full3d-transport-icon{width:25px"));
 });
