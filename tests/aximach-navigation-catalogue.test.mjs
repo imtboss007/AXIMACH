@@ -193,3 +193,17 @@ test("phone shell uses one header offset and keeps the navigation drawer above a
   assert.ok(styles.includes("background:rgba(1,9,18,.82)!important"),
     "The open navigation drawer must visibly dim the workspace behind it.");
 });
+
+test("all phone modules share one full-width content offset below the fixed command deck",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes("inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;"),
+    "The page content must start immediately below the one fixed phone header.");
+  assert.ok(visual.includes("position:fixed!important;"),
+    "The mobile content shell must use one stable viewport coordinate system.");
+  assert.ok(visual.includes("app-shell:has(.route-flow-workspace) .page-content"),
+    "Route Flow must use the same phone shell as every other module.");
+  assert.ok(visual.includes("app-shell:has(.manufacturing-universe-workspace) .page-content"),
+    "Manufacturing Universe must use the same phone shell as every other module.");
+  assert.ok(visual.includes("app-shell:has(.linked-process-page) .page-content"),
+    "Process Map must use the same phone shell as every other module.");
+});

@@ -105,6 +105,8 @@ test("mobile shell removes the doubled page offset and dims the uncovered drawer
   assert.ok(visual.includes(".app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}"));
   assert.ok(visual.includes("height:26px!important;min-height:26px!important;max-height:26px!important;"));
   assert.ok(visual.includes("width:142px!important;height:100px!important"),"The phone Process Map card must use the exact dimensions used by its collision layout.");
+  assert.ok(visual.includes(".ax-full3d-label-content>.ax-full3d-label{"),"Phone card sizing must target labels inside the actual nested label-content wrapper.");
+  assert.ok(!visual.includes(".ax-full3d-label-layer>.ax-full3d-label{"),"Do not target labels as direct children when the scene inserts a content wrapper.");
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
   assert.ok(visual.includes(".app-shell .mobile-nav-backdrop{\n    z-index:100!important;pointer-events:auto!important;"));
