@@ -1381,14 +1381,18 @@ try {
         if(overlapX>4&&overlapY>4)overlaps.push({a,b,overlapX,overlapY});
       }
       const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
+      const edgeRects=edges.map(rect).filter(Boolean);
+      const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
       const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')||[])].map(rect).filter(Boolean);
+      const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
       return {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
         canvas:canvasRect,
         nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,
         visibleOverlaps:overlaps,
-        edgeCount:edges.length,arrowheadCount:arrows.length
+        edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
+        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length
       };
     });
     if(!phoneProcessGraph.canvas||
@@ -1401,14 +1405,18 @@ try {
        phoneProcessGraph.fullyVisibleNodeCount<2||
        phoneProcessGraph.visibleOverlaps.length||
        phoneProcessGraph.edgeCount<1||
-       phoneProcessGraph.arrowheadCount<1){
+       phoneProcessGraph.visibleEdgeCount<1||
+       phoneProcessGraph.arrowheadCount<1||
+       phoneProcessGraph.visibleArrowheadCount<1){
       throw new Error("Phone Process Map graph nodes or material lane are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
     }
     console.log("PASS phone Process Map graph lane geometry:",{
       nodes:phoneProcessGraph.nodeCount,
       fullyVisible:phoneProcessGraph.fullyVisibleNodeCount,
       edges:phoneProcessGraph.edgeCount,
-      arrowheads:phoneProcessGraph.arrowheadCount
+      visibleEdges:phoneProcessGraph.visibleEdgeCount,
+      arrowheads:phoneProcessGraph.arrowheadCount,
+      visibleArrowheads:phoneProcessGraph.visibleArrowheadCount
     });
   }
   // Return to the desktop shell before desktop-only command search assertions.
@@ -1506,6 +1514,27 @@ try {
   }
   console.log("PASS mobile live 3D record shell:", JSON.stringify(mobileRecordShellState));
 
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  const phoneDrawerState=await page.evaluate(()=>{
+    const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
+    const backdrop=document.querySelector(".mobile-nav-backdrop");
+    const pageContent=document.querySelector("main.page-content");
+    const box=element=>{const r=element?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+    return {nav:box(nav),backdrop:box(backdrop),
+      navZ:Number.parseInt(getComputedStyle(nav).zIndex||"0",10),
+      backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
+      pageZ:Number.parseInt(getComputedStyle(pageContent).zIndex||"0",10),
+      backdropColour:getComputedStyle(backdrop).backgroundColor};
+  });
+  if(!phoneDrawerState.nav||!phoneDrawerState.backdrop||
+     phoneDrawerState.nav.left>1||phoneDrawerState.nav.right>document.documentElement.clientWidth+1||
+     phoneDrawerState.backdropZ<=phoneDrawerState.pageZ||
+     !phoneDrawerState.backdropColour.includes("0.84")){
+    throw new Error("Phone navigation drawer/backdrop does not cover and block the underlying workspace: "+JSON.stringify(phoneDrawerState));
+  }
+  const phoneViewportWidth=await page.evaluate(()=>document.documentElement.clientWidth);
+  await page.locator(".mobile-nav-backdrop").click({position:{x:Math.max(1,phoneViewportWidth-12),y:80}});
+  await page.waitForFunction(()=>!document.querySelector('nav[aria-label="AXIMACH navigation"]')?.classList.contains("mobile-nav-open"));
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Purchase Orders"]').click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Purchase Orders");

@@ -1808,3 +1808,130 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .app-shell .page-content>:first-child{margin-block-start:0!important}
   .app-shell .status-ribbon{display:none!important}
 }
+
+
+/* Final phone acceptance: one top offset, a true modal drawer, leg-by-leg transport
+   disclosure, and high-contrast directional connectors in both graph workspaces. */
+@media(max-width:760px){
+  .app-shell,
+  .app-shell:has(.route-flow-workspace),
+  .app-shell:has(.manufacturing-universe-workspace),
+  .app-shell:has(.linked-process-page){
+    position:relative!important;height:100dvh!important;min-height:100dvh!important;
+    padding:0!important;overflow:hidden!important;isolation:isolate!important;
+  }
+  .app-shell .page-content,
+  .app-shell:has(.route-flow-workspace) .page-content,
+  .app-shell:has(.manufacturing-universe-workspace) .page-content,
+  .app-shell:has(.linked-process-page) .page-content{
+    position:fixed!important;inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:0!important;width:100%!important;max-width:none!important;min-width:0!important;
+    margin:0!important;padding:8px 10px calc(18px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;
+    overscroll-behavior:contain!important;
+  }
+  .app-shell .page-content>:first-child{margin-block-start:0!important}
+  .app-shell :is(.route-flow-workspace,.manufacturing-universe-workspace,.linked-process-page){
+    margin-block-start:0!important;padding-block-start:0!important;transform:none!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    display:block!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:2147483500!important;width:100vw!important;height:auto!important;
+    margin:0!important;padding:0!important;border:0!important;
+    background:rgba(1,9,18,.84)!important;opacity:1!important;
+    backdrop-filter:blur(3px)!important;pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    position:fixed!important;inset:calc(58px + env(safe-area-inset-top)) auto 0 0!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;height:auto!important;max-height:none!important;
+    z-index:2147483501!important;visibility:visible!important;
+    transform:translateX(0)!important;pointer-events:auto!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+
+  /* Keep process cards and route connectors legible at touch zoom. */
+  .process-map-graph-canvas{
+    width:100%!important;min-width:0!important;height:clamp(520px,68dvh,680px)!important;
+    min-height:520px!important;overflow:hidden!important;border-radius:13px!important;
+  }
+  .process-map-graph-header{
+    top:8px!important;left:8px!important;right:8px!important;
+    align-items:flex-start!important;gap:5px!important;
+  }
+  .process-map-graph-header strong,.process-map-graph-header span{
+    max-width:100%!important;white-space:normal!important;line-height:1.35!important;
+  }
+  .process-map-graph-card{
+    box-sizing:border-box!important;width:176px!important;min-width:176px!important;
+    max-width:176px!important;min-height:104px!important;padding:9px!important;gap:6px!important;
+    border-radius:11px!important;box-shadow:0 8px 20px rgba(10,35,58,.16)!important;
+  }
+  .process-map-graph-canvas .react-flow__edge-path{
+    stroke-width:3.6px!important;stroke-opacity:1!important;opacity:1!important;
+  }
+  .process-map-graph-canvas [data-testid="manufacturing-explicit-arrowhead"]{
+    opacity:1!important;visibility:visible!important;stroke-width:1.5px!important;
+    filter:drop-shadow(0 1px 2px rgba(8,28,46,.4));
+  }
+
+  /* Each transport leg remains a separate, single-open disclosure card. */
+  .component-transport-map-strip{min-width:0!important;overflow:hidden!important}
+  .component-transport-map-strip>.component-transport-node-track{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    width:100%!important;min-width:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item{
+    display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    border-radius:12px!important;background:var(--ax-theme-panel,var(--panel,#15283a))!important;overflow:hidden!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;min-height:66px!important;padding:12px!important;
+    box-sizing:border-box!important;list-style:none!important;cursor:pointer!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary::-webkit-details-marker{display:none!important}
+  .component-transport-map-strip .component-transport-leg-item>summary>span{
+    display:grid!important;gap:5px!important;flex:1 1 auto!important;min-width:0!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary strong{
+    color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+    font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary small{
+    color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+    font-size:9px!important;line-height:1.4!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary::after{
+    content:"⌄";display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b));border-radius:8px;
+    color:var(--ax-theme-accent,var(--blue,#52b9e8));font-size:17px;font-weight:700;line-height:1;
+  }
+  .component-transport-map-strip .component-transport-leg-item[open]>summary::after{
+    content:"⌃";background:rgba(64,173,218,.1);
+  }
+  .component-transport-map-strip .component-transport-leg-details{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    padding:11px 12px 12px!important;border-top:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    line-height:1.45!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span{
+    display:block!important;min-width:0!important;overflow-wrap:anywhere!important;
+    color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span strong{
+    color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+    display:flex!important;gap:8px!important;flex-wrap:wrap!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button{
+    flex:1 1 90px!important;min-height:38px!important;
+  }
+}
