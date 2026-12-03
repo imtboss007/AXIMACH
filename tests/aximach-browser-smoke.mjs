@@ -1354,7 +1354,13 @@ try {
   if (await processGraphMode.getAttribute("aria-pressed") !== "true") {
     throw new Error("Process Map Interactive Graph view did not become active.");
   }
-  await page.locator(".process-map-graph-canvas").waitFor({state:"visible",timeout:10000});
+  const processGraphCanvas=page.locator(".process-map-graph-canvas");
+  await processGraphCanvas.waitFor({state:"visible",timeout:10000});
+  // The route editor, export settings and material panels can make the graph
+  // several screens below the Process Map title. Bring the actual canvas into
+  // the phone viewport before judging which nodes are visible or clipped.
+  await processGraphCanvas.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(120);
   console.log("PASS Process Map Interactive Graph opens the visible 2D React Flow canvas");
   if (await page.evaluate(() => document.documentElement.clientWidth <= 760)) {
     const phoneProcessGraph = await page.locator(".process-map-graph-canvas").evaluate(canvas => {
