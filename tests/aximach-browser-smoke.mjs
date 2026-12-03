@@ -777,14 +777,18 @@ try {
       };
       const header = document.querySelector(".command-deck");
       const page = document.querySelector("main.page-content");
+      const firstContent = page?.firstElementChild || null;
       const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".ax-orientation-toggle",".deck-icon.alert-trigger"];
       const controls = controlSelectors.flatMap(selector => [...document.querySelectorAll(selector)].filter(isVisible).map(element => ({selector,...rect(element)})));
       const dock = document.querySelector(".ax-followup-assignment-trigger");
+      const pageRect=rect(page),firstContentRect=rect(firstContent);
       return {
         viewportWidth: document.documentElement.clientWidth,
         documentWidth: document.documentElement.scrollWidth,
         header: rect(header),
-        page: rect(page),
+        page: pageRect,
+        firstContent:firstContentRect,
+        firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
         dock: isVisible(dock) ? rect(dock) : null
       };
@@ -793,8 +797,10 @@ try {
         !phoneLayout.header || !phoneLayout.page ||
         phoneLayout.page.left < -1 ||
         phoneLayout.page.right > phoneLayout.viewportWidth + 1 ||
-        Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1) {
-      throw new Error("Phone workspace shell overflows or does not start immediately below the header in " + moduleId + ": " + JSON.stringify(phoneLayout));
+        Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1 ||
+        !phoneLayout.firstContent ||
+        phoneLayout.firstContentGap > 52) {
+      throw new Error("Phone workspace shell/content has overflow, a header collision or an excessive top gap in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
     const headerControls = phoneLayout.controls.slice().sort((a,b)=>a.left-b.left);
     for (let i=0;i<headerControls.length-1;i++) {
@@ -808,7 +814,7 @@ try {
          phoneLayout.dock.bottom > 844)) {
       throw new Error("Phone follow-up dock escapes the viewport in " + moduleId + ": " + JSON.stringify(phoneLayout.dock));
     }
-    console.log("PASS phone workspace shell and header geometry:", moduleId);
+    console.log("PASS phone workspace shell and first-content offset:", moduleId, phoneLayout.firstContentGap);
   }
   console.log("PASS 22-module phone responsive shell and shared navigation geometry");
 
