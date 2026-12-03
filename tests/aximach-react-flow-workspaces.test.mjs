@@ -95,7 +95,8 @@ test("mobile shell removes the doubled page offset and dims the uncovered drawer
   assert.ok(visual.includes(".app-shell .page-content.page-content{top:84px!important}"));
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
-  assert.ok(visual.includes("z-index:101!important;overscroll-behavior:contain!important"));
+  assert.ok(visual.includes(".app-shell .mobile-nav-backdrop{\n    z-index:100!important;pointer-events:auto!important;"));
+  assert.ok(visual.includes(".app-shell .command-rail.mobile-nav-open{\n    z-index:200!important;overscroll-behavior:contain!important;"));
 });
 
 test("Process Map assigns an internal operation to an eligible registered machine ID",()=>{
