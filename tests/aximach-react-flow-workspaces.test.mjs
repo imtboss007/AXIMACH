@@ -101,6 +101,8 @@ test("Process Map transport legs are compact, individually expandable records",(
 test("mobile shell removes the doubled page offset and dims the uncovered drawer area",()=>{
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(visual.includes(".app-shell .page-content.page-content{top:84px!important}"));
+  assert.ok(visual.includes("height:26px!important;min-height:26px!important;max-height:26px!important;"));
+  assert.ok(!visual.includes("min-height:100px!important"));
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
   assert.ok(visual.includes(".app-shell .mobile-nav-backdrop{\n    z-index:100!important;pointer-events:auto!important;"));
