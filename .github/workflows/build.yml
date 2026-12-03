@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aximach-build-${{ github.ref }}-${{ github.sha }}
+  group: aximach-build-\${{ github.ref }}-\${{ github.sha }}
   # Let an active feature-branch build complete; GitHub retains the newest pending run.
   cancel-in-progress: false
 
@@ -31,9 +31,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
+          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-22-npm-
+            \${{ runner.os }}-node-22-npm-
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
         env:
@@ -63,9 +63,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
+          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-22-npm-
+            \${{ runner.os }}-node-22-npm-
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
         env:
@@ -119,9 +119,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
+          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-22-npm-
+            \${{ runner.os }}-node-22-npm-
       - name: Install dependencies
         shell: pwsh
         run: |
@@ -199,9 +199,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: ${{ runner.os }}-node-22-npm-${{ hashFiles('package.json') }}
+          key: \${{ runner.os }}-node-22-npm-\${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-22-npm-
+            \${{ runner.os }}-node-22-npm-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -242,8 +242,8 @@ jobs:
           from pathlib import Path
           wrapper = Path("gradle/wrapper/gradle-wrapper.properties")
           config = wrapper.read_text(encoding="utf-8")
-          original = r"https\://services.gradle.org/distributions/gradle-8.11.1-all.zip"
-          mirror = r"https\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
+          original = r"https\\://services.gradle.org/distributions/gradle-8.11.1-all.zip"
+          mirror = r"https\\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
           if original not in config:
               raise SystemExit("Expected Gradle 8.11.1 wrapper URL was not found; refusing an unverified rewrite.")
           wrapper.write_text(config.replace(original, mirror), encoding="utf-8")
@@ -257,8 +257,8 @@ jobs:
           from pathlib import Path
           wrapper = Path("gradle/wrapper/gradle-wrapper.properties")
           config = wrapper.read_text(encoding="utf-8")
-          primary = r"https\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
-          fallback = r"https\://mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"
+          primary = r"https\\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
+          fallback = r"https\\://mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"
           if primary not in config:
               raise SystemExit("Primary Gradle mirror URL changed unexpectedly; refusing an unverified fallback rewrite.")
           wrapper.write_text(config.replace(primary, fallback), encoding="utf-8")
@@ -280,7 +280,6 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
-
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -290,55 +289,58 @@ jobs:
           retention-days: 14
 
   android-emulator-acceptance:
-    name: Android emulator acceptance (Maestro)
+    name: Android API 34 emulator acceptance (Google container + ADB)
     needs: android-apk
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
-      - name: Checkout
+      - name: Checkout AXIMACH
         uses: actions/checkout@v4
       - name: Download Android APK artifact
         uses: actions/download-artifact@v4
         with:
           name: aximach-android-debug-apk
           path: artifacts/android
-      - name: Enable KVM for Android emulator acceptance
+      - name: Checkout Google Android Emulator Container Scripts (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: google/android-emulator-container-scripts
+          ref: 0aa7b0dc0556a8fa1827bf5c8a2f2a04e5301fb6
+          path: .ci/google-android-emulator-container-scripts
+          persist-credentials: false
+      - name: Setup Python for Google's emulator builder
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Setup Android platform-tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Enable KVM and verify Docker
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Install Maestro mobile UI test runner
+          test -e /dev/kvm
+          docker info >/dev/null
+      - name: Install Google's emulator-container builder
+        working-directory: .ci/google-android-emulator-container-scripts
         run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          "$HOME/.maestro/bin/maestro" --version
-      - name: Install independent Appium and UiAutomator2 acceptance runner
+          python -m pip install --upgrade pip
+          python -m pip install .
+          emu-docker --help
+      - name: Build Android 34 emulator image using Google's scripts
+        working-directory: .ci/google-android-emulator-container-scripts
         run: |
-          npm install --global appium@4.0.2
-          appium driver install uiautomator2@10.2.0
-          appium driver list --installed
-      - name: Run AXIMACH on Android emulator with Appium and Maestro
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          # AOSP image avoids Pixel Launcher / Play-services first-boot ANRs
-          # that were covering AXIMACH in the Google APIs Pixel 7 Pro image.
-          target: default
-          arch: x86_64
-          profile: Nexus 6
-          cores: 4
-          ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          script: |
-            bash scripts/aximach-android-emulator-acceptance.sh artifacts/android/app-debug.apk
-      - name: Upload Maestro Android UI test diagnostics
+          emu-docker create stable "U google_apis x86_64" --dest "$RUNNER_TEMP/aximach-emulator" --no-metrics --name aximach-api34
+          docker image inspect us-docker.pkg.dev/android-emulator-268719/images/aximach-api34:latest >/dev/null
+      - name: Install and launch AXIMACH with ADB on Google emulator
+        run: bash scripts/aximach-android-adb-acceptance.sh artifacts/android/app-debug.apk
+      - name: Upload Google emulator diagnostics and screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aximach-maestro-android-ui-report
-          path: |
-            ~/.maestro/tests/
-            artifacts/package-verification/
+          name: aximach-google-android-emulator-report
+          path: artifacts/package-verification/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14
