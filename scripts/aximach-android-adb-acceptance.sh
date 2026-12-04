@@ -195,8 +195,8 @@ fi
 
 # Inspect the actual Android WebView document through Chrome DevTools Protocol.
 # This checks React's rendered DOM, not merely that the native activity is alive.
-APP_MAIN_PID="\${app_pid%% *}"
-WEBVIEW_SOCKET="webview_devtools_remote_\${APP_MAIN_PID}"
+APP_MAIN_PID="${app_pid%% *}"
+WEBVIEW_SOCKET="webview_devtools_remote_${APP_MAIN_PID}"
 adb -s "$ADB_SERIAL" forward --remove tcp:9222 >/dev/null 2>&1 || true
 if adb -s "$ADB_SERIAL" shell cat /proc/net/unix | grep -q "$WEBVIEW_SOCKET"; then
   adb -s "$ADB_SERIAL" forward tcp:9222 "localabstract:$WEBVIEW_SOCKET"
