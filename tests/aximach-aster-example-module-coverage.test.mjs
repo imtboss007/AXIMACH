@@ -133,7 +133,13 @@ test("all route relationship types and material / transport links survive as exp
   assert.ok(importer.includes('id("MATERIAL-ENTRY", materialEntryId)'));
 });
 
-test("ASTER sample scope is opt-in from Data Exchange rather than injected into every module", () => {
+test("ASTER sample seeds only on a clean first install while module shortcuts remain explicitly scoped", () => {
+  assert.ok(app.includes('const ASTER_FIRST_INSTALL_MARKER = "aximach.aster-example.first-install.v1"'));
+  assert.ok(app.includes("seedAsterExampleForFirstInstall()"));
+  assert.ok(app.includes("storage.getItem(MANUFACTURING_DATA_KEY) !== null"), "Existing canonical stores must not be overwritten.");
+  assert.ok(app.includes("storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded))"), "The example must be persisted in the shared data store.");
+  assert.ok(app.includes('storage.setItem(ASTER_FIRST_INSTALL_MARKER, "done")'), "The one-time marker must prevent reseeding after removal.");
+  assert.ok(app.includes("archiveAsterPrecisionExample(current)"), "The example must remain removable.");
   assert.ok(app.includes("ASTER_EXAMPLE_CONTEXT"));
   assert.ok(app.includes("onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)"));
   assert.ok(app.includes("setModuleContext(context ?? {});"));
