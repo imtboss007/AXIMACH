@@ -1179,6 +1179,37 @@ try {
   await routeCanvasPanel.scrollIntoViewIfNeeded();
   if(!await routeCanvasPanel.evaluate(element=>element.open))
     await routeCanvasPanel.locator(":scope > summary").click();
+
+  // Exercise the actual transport-leg dropdowns on the selected PO component.
+  const transportPanel=page.locator("details.component-transport-map-strip").first();
+  await transportPanel.waitFor({state:"attached",timeout:10000});
+  await transportPanel.scrollIntoViewIfNeeded();
+  if(!await transportPanel.evaluate(element=>element.open))
+    await transportPanel.locator(":scope > summary").click();
+  const transportTriggers=transportPanel.locator(".component-transport-leg-trigger");
+  await page.waitForFunction(()=>document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger").length>=2,null,{timeout:10000});
+  if(await transportTriggers.count()<2)throw new Error("Process Map transport dropdown acceptance requires at least two saved transport legs.");
+  const firstTransportTrigger=transportTriggers.nth(0);
+  const secondTransportTrigger=transportTriggers.nth(1);
+  await firstTransportTrigger.click();
+  await page.waitForFunction(()=>document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger[aria-expanded='true']").length===1);
+  if(await firstTransportTrigger.getAttribute("aria-expanded")!=="true"||
+     await firstTransportTrigger.locator("xpath=..").locator(".component-transport-leg-details").count()!==1){
+    throw new Error("Opening a transport leg must reveal that leg's route, flow, carrier and actions.");
+  }
+  await secondTransportTrigger.click();
+  await page.waitForFunction(()=>{
+    const triggers=[...document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger")];
+    return triggers.length>=2&&triggers[0].getAttribute("aria-expanded")==="false"&&triggers[1].getAttribute("aria-expanded")==="true";
+  });
+  if(await firstTransportTrigger.getAttribute("aria-expanded")!=="false"||
+     await secondTransportTrigger.getAttribute("aria-expanded")!=="true"){
+    throw new Error("Expanding another transport leg must close the previously expanded leg.");
+  }
+  await secondTransportTrigger.click();
+  await page.waitForFunction(()=>document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger[aria-expanded='true']").length===0);
+  console.log("PASS Process Map transport dropdowns: separate rows, one-open accordion, full details and collapse");
+
   // Sphere 3D is the explicit WebGL view; Interactive Graph is the direct 2D React Flow view.
   const desktopSphereMode=page.getByRole("button",{name:/Sphere 3D/});
   await desktopSphereMode.scrollIntoViewIfNeeded();
