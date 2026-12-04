@@ -114,7 +114,7 @@ let graphAcceptanceError = null;
 try {
   const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
   const context = browser.contexts()[0];
-  const page = context && context.pages().find(candidate => /https?:\\/\\/localhost/.test(candidate.url()));
+  const page = context && context.pages().find(candidate => candidate.url().includes("localhost"));
   if (!page) throw new Error("Playwright could not attach to the AXIMACH Android WebView page.");
   page.setDefaultTimeout(15000);
 
