@@ -153,6 +153,7 @@ try {
 
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
+  await waitFor("!![...document.querySelectorAll('h1')].some(h=>(h.textContent||'').includes('Data Exchange Centre'))","Data Exchange Centre workspace",15000);
   await clickButtonContaining("Load ASTER example into data");
   await waitFor("(()=>{const data=JSON.parse(localStorage.getItem('aximach.manufacturingData.v1')||'{}');const rows=Object.values(data).filter(Array.isArray).flat().filter(row=>row&&typeof row.id==='string'&&row.id.startsWith('ASTER-EXAMPLE-')&&!row.deletedAt);return rows.length>=298;})()","saved ASTER example records",45000);
 
@@ -176,6 +177,8 @@ try {
 
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
+  await waitFor("!![...document.querySelectorAll('h1')].some(h=>(h.textContent||'').includes('Data Exchange Centre'))","Data Exchange Centre workspace before Process Map shortcut",15000);
+  await waitFor("!![...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Process Map / 3D sub-workspace'))","Process Map / 3D shortcut",15000);
   await clickButtonContaining("Process Map / 3D sub-workspace");
   await waitFor("!!document.querySelector('.linked-process-page > .workspace-title-row h1')","Process Map workspace");
   await selectCombobox("Company","ASTER Precision Works");
