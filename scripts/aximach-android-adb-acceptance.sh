@@ -127,6 +127,9 @@ fi
   echo "apk_launcher_activity=$LAUNCHER_ACTIVITY"
 } > "$ARTIFACT_DIR/android-device-info.txt"
 
+# Record the actual system WebView provider/version used by this emulator.
+adb -s "$ADB_SERIAL" shell dumpsys webviewupdate > "$ARTIFACT_DIR/android-webview-provider.txt" 2>&1 || true
+
 adb -s "$ADB_SERIAL" install -r "$APK_PATH"
 PACKAGE_PATH="$(adb -s "$ADB_SERIAL" shell pm path "$PACKAGE" | tr -d '\r')"
 if [[ "$PACKAGE_PATH" != package:* ]]; then
@@ -187,6 +190,39 @@ adb -s "$ADB_SERIAL" logcat -d -v threadtime > "$ARTIFACT_DIR/android-logcat.txt
 if grep -q "ANR in $PACKAGE" "$ARTIFACT_DIR/android-logcat.txt" || \
    { grep -q "FATAL EXCEPTION" "$ARTIFACT_DIR/android-logcat.txt" && grep -q "Process: $PACKAGE" "$ARTIFACT_DIR/android-logcat.txt"; }; then
   echo "AXIMACH encountered a fatal exception or ANR during the launch smoke test." >&2
+  exit 1
+fi
+
+# Inspect the actual Android WebView document through Chrome DevTools Protocol.
+# This checks React's rendered DOM, not merely that the native activity is alive.
+APP_MAIN_PID="\${app_pid%% *}"
+WEBVIEW_SOCKET="webview_devtools_remote_\${APP_MAIN_PID}"
+adb -s "$ADB_SERIAL" forward --remove tcp:9222 >/dev/null 2>&1 || true
+if adb -s "$ADB_SERIAL" shell cat /proc/net/unix | grep -q "$WEBVIEW_SOCKET"; then
+  adb -s "$ADB_SERIAL" forward tcp:9222 "localabstract:$WEBVIEW_SOCKET"
+  if node scripts/aximach-android-webview-probe.mjs "$ARTIFACT_DIR/android-webview-probe.json"; then
+    WEBVIEW_PROBE_STATUS=0
+  else
+    WEBVIEW_PROBE_STATUS=$?
+  fi
+else
+  printf '{"error":"Android WebView DevTools socket not found","expected_socket":"%s","app_pid":"%s"}\n' "$WEBVIEW_SOCKET" "$APP_MAIN_PID" > "$ARTIFACT_DIR/android-webview-probe.json"
+  WEBVIEW_PROBE_STATUS=1
+fi
+
+if python scripts/check-android-screenshot.py "$ARTIFACT_DIR/aximach-android-launch.png" > "$ARTIFACT_DIR/android-screenshot-analysis.json"; then
+  SCREENSHOT_STATUS=0
+else
+  SCREENSHOT_STATUS=$?
+fi
+
+if [[ "$WEBVIEW_PROBE_STATUS" -ne 0 ]]; then
+  echo "AXIMACH Android WebView did not render a complete, visible React workspace. See android-webview-probe.json." >&2
+  exit 1
+fi
+if [[ "$SCREENSHOT_STATUS" -ne 0 ]]; then
+  cat "$ARTIFACT_DIR/android-screenshot-analysis.json" >&2 || true
+  echo "AXIMACH Android screenshot is blank or effectively uniform; launch acceptance must fail." >&2
   exit 1
 fi
 

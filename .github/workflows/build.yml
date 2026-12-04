@@ -219,6 +219,42 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Enable WebView DOM inspection for debug APK acceptance
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected exactly one generated MainActivity.java, found {len(candidates)}.")
+          path = candidates[0]
+          original = path.read_text(encoding="utf-8")
+          package = re.search(r"^package\s+[\w.]+\s*;", original, re.M)
+          if not package:
+              raise SystemExit("Generated MainActivity.java has no package declaration; refusing an unsafe rewrite.")
+          if "WebView.setWebContentsDebuggingEnabled(true)" in original:
+              print("WebView DOM inspection is already enabled in this generated debug activity.")
+          else:
+              replacement = package.group(0) + """
+
+          import android.content.pm.ApplicationInfo;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                      WebView.setWebContentsDebuggingEnabled(true);
+                  }
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          """
+              path.write_text(replacement, encoding="utf-8")
+          PY
       - name: Permit private-LAN HTTP connection to the user's PC server
         run: |
           python - <<'PY'
