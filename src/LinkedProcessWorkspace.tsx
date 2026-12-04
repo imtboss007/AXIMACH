@@ -2166,7 +2166,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 nodeTypes={PROCESS_MAP_NODE_TYPES}
                  key={(selectedLine?.id||"process-map-no-line")+":"+(compactViewport?"mobile":"desktop")}
                  fitView={!compactViewport}
-                 defaultViewport={compactViewport?{x:-330,y:-72,zoom:.82}:undefined}
+                 defaultViewport={compactViewport?{x:-330,y:-100,zoom:.82}:undefined}
                  nodesDraggable={false}
                  nodesConnectable={false}
                  fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}
