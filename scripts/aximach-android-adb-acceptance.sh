@@ -206,7 +206,7 @@ done
 adb -s "$ADB_SERIAL" forward --remove tcp:9222 >/dev/null 2>&1 || true
 if [[ -n "$WEBVIEW_SOCKET" ]]; then
   adb -s "$ADB_SERIAL" forward tcp:9222 "localabstract:$WEBVIEW_SOCKET"
-  if node scripts/aximach-android-webview-probe.mjs "$ARTIFACT_DIR/android-webview-probe.json"; then
+  if node scripts/aximach-android-webview-probe.mjs "$ARTIFACT_DIR/android-webview-probe.json" "$ARTIFACT_DIR/aximach-android-process-map-graph.png"; then
     WEBVIEW_PROBE_STATUS=0
   else
     WEBVIEW_PROBE_STATUS=$?
