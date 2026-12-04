@@ -577,8 +577,23 @@ try {
   // The clean mobile browser context now receives the synthetic ASTER dataset on first launch.
   await mobilePage.waitForFunction(() => {
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
-    return Object.values(data).filter(Array.isArray).flat().filter(row =>
-      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt).length >= 298;
+    const rows = Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
+    const relationships = (Array.isArray(data.routeRelationships) ? data.routeRelationships : [])
+      .filter(row => row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
+    const requiredTypes = [
+      "main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor",
+      "quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover",
+      "calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link"
+    ];
+    const storedTypes = new Set(relationships.map(row => row.relationshipType));
+    const criteriaTypes = ["conditional","rework","quality-inspection","hold-release","scrap-disposition"];
+    const criteriaPresent = criteriaTypes.every(type => relationships.some(row =>
+      row.relationshipType === type && typeof row.condition === "string" && row.condition.trim().length > 0));
+    return rows.length >= 298 &&
+      requiredTypes.every(type => storedTypes.has(type)) &&
+      criteriaPresent &&
+      document.querySelector('[aria-label="One-company linked ASTER example"]')?.textContent?.includes("EXAMPLE STORED IN DATA");
   }, null, {timeout:45000});
   console.log("PASS phone Data Exchange: ASTER example is saved to canonical data, with no global demo ribbon");
   await mobilePage.getByRole("button", { name: "Route Flow", exact: true }).tap();
