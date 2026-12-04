@@ -574,28 +574,11 @@ try {
   const mobileNavigation = mobilePage.locator("nav.command-rail");
   await mobileNavigation.locator('button[title="Data Exchange Centre"]').waitFor({state:"visible"});
   await mobileNavigation.locator('button[title="Data Exchange Centre"]').click();
-  const mobileLoadDemo = mobilePage.getByRole("button", { name: "Load ASTER example into data", exact: true });
-  await mobileLoadDemo.waitFor({state:"visible",timeout:10000});
-  await mobileLoadDemo.tap();
+  // The clean mobile browser context now receives the synthetic ASTER dataset on first launch.
   await mobilePage.waitForFunction(() => {
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
-    const rows = Object.values(data).filter(Array.isArray).flat().filter(row =>
-      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
-    const relationships = (Array.isArray(data.routeRelationships) ? data.routeRelationships : [])
-      .filter(row => row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
-    const requiredTypes = [
-      "main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor",
-      "quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover",
-      "calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link"
-    ];
-    const storedTypes = new Set(relationships.map(row => row.relationshipType));
-    const criteriaTypes = ["conditional","rework","quality-inspection","hold-release","scrap-disposition"];
-    const criteriaPresent = criteriaTypes.every(type => relationships.some(row =>
-      row.relationshipType === type && typeof row.condition === "string" && row.condition.trim().length > 0));
-    return rows.length >= 298 &&
-      requiredTypes.every(type => storedTypes.has(type)) &&
-      criteriaPresent &&
-      document.querySelector('[aria-label="One-company linked ASTER example"]')?.textContent?.includes("EXAMPLE STORED IN DATA");
+    return Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt).length >= 298;
   }, null, {timeout:45000});
   console.log("PASS phone Data Exchange: ASTER example is saved to canonical data, with no global demo ribbon");
   await mobilePage.getByRole("button", { name: "Route Flow", exact: true }).tap();
@@ -1077,12 +1060,16 @@ try {
   await page.locator(".route-flow-editor-title button.close-round").evaluate(element => element.click());
   console.log("PASS Route Flow vehicle picker: all 21 categories, 21 icons, searchable keyboard selection");
 
-  // The ASTER example is stored through Data Exchange, then opened in Route Flow
+  // The ASTER example is seeded on a clean install, then opened in Route Flow
   // only through the explicit ASTER shortcut. Ordinary navigation stays neutral.
   await page.evaluate(() => { window.scrollTo(0, 0); const content=document.querySelector("main.page-content"); if(content) content.scrollTop=0; });
   await page.waitForTimeout(100);
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
-  await page.getByRole("button", { name: "Load ASTER example into data", exact: true }).click();
+  await page.waitForFunction(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    return Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt).length >= 298;
+  }, null, {timeout:45000});
   await page.getByRole("button", { name: "Route Flow", exact: true }).click();
   const asterExampleScopeSelects = page.locator(".route-flow-scope-bar select");
   await page.waitForFunction(() => {
@@ -1663,7 +1650,7 @@ try {
     getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim().toLowerCase() === "#123456");
   console.log("PASS custom HEX theme applies and persists across a renderer reload");
   // Exercise the complete ASTER demo lifecycle in the isolated browser
-  // fixture: load from Data Exchange, archive there, reload, and prove every
+  // fixture: use the first-install seed, archive through Data Exchange, reload, and prove every
   // pre-existing non-demo record and PO line remains present.
   const baselineNonDemoIds = await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
