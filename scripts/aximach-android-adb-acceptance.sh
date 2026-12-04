@@ -6,7 +6,7 @@ METADATA_PATH="$2"
 ADB_SERIAL="localhost:15555"
 CONTAINER_NAME="aximach-google-android-emulator"
 ARTIFACT_DIR="artifacts/package-verification"
-IMAGE="us-docker.pkg.dev/android-emulator-268719/images/aximach-api34:latest"
+IMAGE="us-docker.pkg.dev/android-emulator-268719/images/aximach-api31:latest"
 
 mkdir -p "$ARTIFACT_DIR"
 if [[ ! -f "$APK_PATH" ]]; then
@@ -114,8 +114,8 @@ if [[ "$booted" -ne 1 ]]; then
 fi
 
 API_LEVEL="$(adb -s "$ADB_SERIAL" shell getprop ro.build.version.sdk | tr -d '\r')"
-if [[ "$API_LEVEL" != "34" ]]; then
-  echo "Expected Android API 34 from the Google U system image; got API $API_LEVEL." >&2
+if [[ "$API_LEVEL" != "31" ]]; then
+  echo "Expected Android 12 API 31 from the Google S system image; got API $API_LEVEL." >&2
   exit 1
 fi
 {
@@ -232,4 +232,4 @@ if [[ "$SCREENSHOT_STATUS" -ne 0 ]]; then
   exit 1
 fi
 
-echo "PASS: Google Android API $API_LEVEL emulator booted; APK inspection selected $PACKAGE/$LAUNCHER_ACTIVITY; ADB installed AXIMACH; foreground activity verified; app process $app_pid stayed alive; valid PNG screenshot and logcat were captured."
+echo "PASS: Google Android 12 API $API_LEVEL emulator booted; APK inspection selected $PACKAGE/$LAUNCHER_ACTIVITY; ADB installed AXIMACH; foreground activity verified; app process $app_pid stayed alive; valid PNG screenshot and logcat were captured."
