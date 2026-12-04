@@ -116,7 +116,8 @@ test("inspection, hold/release and scrap disposition cannot be saved without cri
 test("ASTER demo persists all 21 route types with required quality and disposition criteria",()=>{
   const importer=read("src/asterPrecisionExample.ts");
   for(const type of ["conditional","rework","quality-inspection","hold-release","scrap-disposition"]){
-    assert.ok(importer.includes('"'+type+'":'),"ASTER demo must define an explicit criterion for "+type);
+    const key=type.includes("-")?'"'+type+'"':type;
+    assert.ok(importer.includes(key+":"),"ASTER demo must define an explicit criterion for "+type);
   }
   assert.ok(importer.includes("condition: RELATIONSHIP_REQUIRED_CONDITIONS[row.type] || \"\""),
     "ASTER demo must attach the relationship-specific criterion to the saved relationship record.");
