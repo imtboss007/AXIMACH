@@ -92,25 +92,25 @@ test("Process Map transport legs are compact, individually expandable records",(
   const map=source("src/LinkedProcessWorkspace.tsx");
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(map.includes('className="component-transport-leg-item"'),"Each saved transport leg must have its own disclosure row.");
-  assert.ok(map.includes('name="aximach-transport-legs"'),"Saved transport legs must behave as one exclusive dropdown list.");
+  assert.ok(map.includes('className="component-transport-leg-trigger"')&&map.includes('aria-expanded={expandedTransportLegId===leg.id}'),"Saved transport legs must use a controlled one-open accordion, not several native details panels.");
   assert.ok(visual.includes(".component-transport-map-strip>.component-transport-node-track"),"Phone transport entries must stack as individually spaced rows.");
-  assert.ok(map.includes('<summary><Truck size={16}/>'),"The compact summary must show the vehicle and route.");
+  assert.ok(map.includes('<Truck size={16}/><span><strong>LEG '),"The compact trigger must show the vehicle, leg number and route.");
   assert.ok(map.includes('className="component-transport-leg-details"'),"Expanded rows must retain route, endpoint and cost details.");
   assert.ok(map.includes('onClick={()=>editTransportLeg(leg)}')&&map.includes('onClick={()=>archiveTransportLeg(leg)}'),"Edit and archive actions must remain available.");
-  assert.ok(visual.includes(".component-transport-map-strip .component-transport-leg-item>summary"),"Transport disclosure rows must have consistent styling.");
+  assert.ok(visual.includes(".component-transport-map-strip .component-transport-leg-trigger"),"Transport dropdown triggers must have consistent card styling.");
 });
 
 test("mobile shell removes the doubled page offset and dims the uncovered drawer area",()=>{
   const visual=source("src/aximach-visual-fixes.css");
-  assert.ok(visual.includes(".app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}"));
+  assert.ok(visual.includes(".app-shell:has(.linked-process-page) .page-content")&&visual.includes("left:0!important;right:0!important;top:calc(58px + env(safe-area-inset-top))!important;"),"Every phone module must use the full-width content region immediately below the command deck.");
   assert.ok(visual.includes("height:26px!important;min-height:26px!important;max-height:26px!important;"));
   assert.ok(visual.includes("width:142px!important;height:100px!important"),"The phone Process Map card must use the exact dimensions used by its collision layout.");
   assert.ok(visual.includes(".ax-full3d-label-content>.ax-full3d-label{"),"Phone card sizing must target labels inside the actual nested label-content wrapper.");
   assert.ok(!visual.includes(".ax-full3d-label-layer>.ax-full3d-label{"),"Do not target labels as direct children when the scene inserts a content wrapper.");
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
-  assert.ok(visual.includes(".app-shell .mobile-nav-backdrop{\n    z-index:100!important;pointer-events:auto!important;"));
-  assert.ok(visual.includes(".app-shell .command-rail.mobile-nav-open{\n    z-index:200!important;overscroll-behavior:contain!important;"));
+  assert.ok(visual.includes("z-index:2147483500!important;touch-action:manipulation!important;"),"The backdrop must cover the page behind the drawer.");
+  assert.ok(visual.includes("transform:translateX(-110%)!important;visibility:hidden!important;")&&visual.includes("transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;"),"The drawer must be hidden when closed and overlay the full-width page when open.");
 });
 
 test("Process Map assigns an internal operation to an eligible registered machine ID",()=>{
