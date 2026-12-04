@@ -129,7 +129,7 @@ try {
     if(!result)throw new Error("Android WebView could not find "+label+" ("+selector+").");
   }
   async function clickButtonContaining(label) {
-    const result=await evaluate("(()=>{const target="+JSON.stringify(label)+";const e=[...document.querySelectorAll('button')].find(b=>(b.textContent||'').replace(/\\\\s+/g,' ').trim().includes(target));if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;})()");
+    const result=await evaluate("(()=>{const target="+JSON.stringify(label)+";const e=[...document.querySelectorAll('button')].find(b=>(b.textContent||'').replace(/\\s+/g,' ').trim().includes(target));if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;})()");
     if(!result)throw new Error("Android WebView could not find button containing: "+label);
   }
   async function openMobileNavigation() {
@@ -137,8 +137,8 @@ try {
     await waitFor("!!document.querySelector('nav.command-rail.mobile-nav-open')","expanded mobile navigation");
   }
   async function selectNativeOption(index,label) {
-    const result=await evaluate("(()=>{const selects=[...document.querySelectorAll('.route-flow-scope-bar select')];const select=selects["+index+"];if(!select)return null;const option=[...select.options].find(o=>(o.textContent||'').trim()==="+JSON.stringify(label)+");if(!option)return {missing:true,options:[...select.options].map(o=>o.textContent)};select.value=option.value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:option.value,label:option.textContent.trim()};})()");
-    if(!result||result.missing)throw new Error("Could not select Route Flow scope "+label+": "+JSON.stringify(result));
+    const result=await evaluate("(()=>{const selects=[...document.querySelectorAll('.route-flow-scope-bar select')];const select=selects["+index+"];if(!select)return null;const option=[...select.options].find(o=>(o.textContent||'').trim()==="+JSON.stringify(label)+");if(!option)return {missing:true,options:[...select.options].map(o=>o.textContent)};const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')?.set;if(!setter)return {error:'native select value setter unavailable'};setter.call(select,option.value);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:option.value,label:option.textContent.trim()};})()");
+    if(!result||result.missing||result.error)throw new Error("Could not select Route Flow scope "+label+": "+JSON.stringify(result));
   }
   async function selectCombobox(label,value) {
     const result=await evaluate("(()=>{const label=[...document.querySelectorAll('label')].find(e=>(e.textContent||'').trim()==="+JSON.stringify(label)+");if(!label)return {error:'label missing'};const input=document.getElementById(label.htmlFor);if(!(input instanceof HTMLInputElement))return {error:'input missing'};input.scrollIntoView({block:'center'});input.focus();const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,"+JSON.stringify(value)+");input.dispatchEvent(new Event('input',{bubbles:true}));return {ok:true};})()");
