@@ -1080,6 +1080,18 @@ try {
   await page.evaluate(() => { window.scrollTo(0, 0); const content=document.querySelector("main.page-content"); if(content) content.scrollTop=0; });
   await page.waitForTimeout(100);
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  const desktopSampleAlreadyActive = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    return Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt).length >= 298;
+  });
+  // This desktop smoke context has already created local records, so first-install
+  // seeding correctly preserves it; explicitly add the sample only when absent.
+  if (!desktopSampleAlreadyActive) {
+    const loadSample = page.getByRole("button", { name: "Load ASTER example into data", exact: true });
+    await loadSample.waitFor({state:"visible",timeout:10000});
+    await loadSample.click();
+  }
   await page.waitForFunction(() => {
     const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
     return Object.values(data).filter(Array.isArray).flat().filter(row =>
