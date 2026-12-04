@@ -98,17 +98,34 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
 }
 const ROUTE_FLOW_NODE_TYPES = {routeStage:RouteFlowGraphStage} satisfies NodeTypes;
 
-function RouteFlowFitController({revision,compact}:{revision:string;compact:boolean}) {
-  const {fitView,setViewport}=useReactFlow<RouteFlowGraphNode,Edge>();
+function RouteFlowFitController({revision,compact,focusNodeIds}:{revision:string;compact:boolean;focusNodeIds:string[]}) {
+  const {fitView}=useReactFlow<RouteFlowGraphNode,Edge>();
+  const focusKey=focusNodeIds.join("|");
   useEffect(()=>{
-    const frame=window.requestAnimationFrame(()=>{
-      // Keep phone cards readable; pan down the process route instead of
-      // shrinking the complete PO line into unreadable thumbnails.
-      if(compact)void setViewport({x:-340,y:-74,zoom:.82},{duration:180});
-      else void fitView({padding:.16,duration:220});
+    let secondFrame=0;
+    const firstFrame=window.requestAnimationFrame(()=>{
+      // On phones, focus the first connected process stages instead of using
+      // a fixed camera that pushes large vertical routes outside the canvas.
+      // Remaining branches stay reachable through pan and pinch zoom.
+      secondFrame=window.requestAnimationFrame(()=>{
+        if(compact&&focusNodeIds.length){
+          void fitView({
+            nodes:focusNodeIds.map(id=>({id})),
+            padding:.18,
+            minZoom:.12,
+            maxZoom:.92,
+            duration:220
+          });
+        }else{
+          void fitView({padding:.16,minZoom:.12,maxZoom:1.35,duration:220});
+        }
+      });
     });
-    return ()=>window.cancelAnimationFrame(frame);
-  },[fitView,setViewport,revision,compact]);
+    return ()=>{
+      window.cancelAnimationFrame(firstFrame);
+      if(secondFrame)window.cancelAnimationFrame(secondFrame);
+    };
+  },[fitView,revision,compact,focusKey]);
   return null;
 }
 
@@ -887,9 +904,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           edges={routeFlowGraph.edges}
           nodeTypes={ROUTE_FLOW_NODE_TYPES}
            fitView={!compactGraphViewport}
-           defaultViewport={compactGraphViewport?{x:-340,y:-74,zoom:.82}:undefined}
-           fitViewOptions={{padding:.14,minZoom:.16,maxZoom:1.35}}
-           minZoom={compactGraphViewport?.48:.12}
+           fitViewOptions={{padding:.14,minZoom:.12,maxZoom:1.35}}
+           minZoom={.12}
           maxZoom={2.8}
           nodesDraggable
           nodesConnectable
@@ -903,7 +919,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           className="route-flow-shared-graph-layer"
           testId="route-flow-shared-canvas"
         >
-          <RouteFlowFitController compact={compactGraphViewport} revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}/>
+          <RouteFlowFitController compact={compactGraphViewport} focusNodeIds={lane.slice(0,3).map(operation=>operation.id)} revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}/>
         </ManufacturingGraphCanvas>
       </div>:
       <div className="route-flow-stage-scroll" ref={routeViewportRef}><div className="route-flow-stage-zoom-content" style={{zoom:routeZoom}}>{relationshipOverlaySize.width>0&&<svg className="route-flow-relationship-overlay" width={relationshipOverlaySize.width} height={relationshipOverlaySize.height} aria-hidden="true">{relationshipOverlay.map(item=><g key={item.id} className={"route-flow-curve-"+item.type}><path className="route-flow-curve-shadow" d={item.path}/><path className="route-flow-curve-path" d={item.path}/><path className="route-flow-curve-head" d={item.arrow}/><text className="route-flow-overlay-label" x={item.x} y={item.y}>{item.label}</text></g>)}</svg>}<RouteConnectorLegend/><div className="route-flow-stage-track" data-route-layout={routeLayout}>
