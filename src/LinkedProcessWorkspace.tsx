@@ -926,6 +926,38 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     return {nodes,edges};
   },[exportGraphBranches,exportOperations,graphOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
+  // Open mobile Process Map on the first connected segment of the saved main route.
+  // All other nodes remain reachable through pan, pinch zoom and the React Flow minimap.
+  const processMapPhoneDefaultViewport = useMemo(()=>{
+    if(!compactViewport)return undefined;
+    const mainRouteOperations=graphOperations
+      .filter(operation=>(operation.branch||"Main route")==="Main route")
+      .slice()
+      .sort((a,b)=>a.sequence-b.sequence);
+    const focusPartId=mainRouteOperations[0]?.partId;
+    const focusIds=new Set(mainRouteOperations
+      .filter(operation=>operation.partId===focusPartId)
+      .slice(0,3)
+      .map(operation=>"operation:"+operation.id));
+    const focusNodes=processMapGraph.nodes.filter(node=>focusIds.has(node.id));
+    if(!focusNodes.length)return {x:0,y:0,zoom:.82};
+    const cardWidth=176;
+    const cardHeight=132;
+    const left=Math.min(...focusNodes.map(node=>node.position.x));
+    const right=Math.max(...focusNodes.map(node=>node.position.x+cardWidth));
+    const top=Math.min(...focusNodes.map(node=>node.position.y));
+    const bottom=Math.max(...focusNodes.map(node=>node.position.y+cardHeight));
+    const canvasWidth=Math.max(280,(typeof window!=="undefined"?window.innerWidth:390)-39);
+    const usableWidth=Math.max(250,canvasWidth-20);
+    const usableHeight=520;
+    const zoom=Math.min(.92,usableWidth/Math.max(1,right-left),usableHeight/Math.max(1,bottom-top));
+    return {
+      x:canvasWidth/2-((left+right)/2)*zoom,
+      y:74-top*zoom,
+      zoom:Math.max(.56,zoom)
+    };
+  },[compactViewport,graphOperations,processMapGraph.nodes]);
+
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
       case "company": return selectedCompany?.name || "";
@@ -1861,7 +1893,17 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     </section>}
     <details className="surface-panel component-transport-map-strip">
       <summary className="panel-heading"><div><div className="eyebrow"><Truck size={12}/> ROUTE TRANSPORT NODES</div><h3>Transport legs · {componentTransportLegs.length}</h3><p>Transport is displayed as route nodes here; the master rates remain in Transport Directory and dispatch execution remains in Transport &amp; Dispatch.</p></div><div className="relationship-actions"><button className="button-quiet compact-button" onClick={event=>{event.preventDefault();event.stopPropagation();onSelectModule("transport-master",{companyId,poId,poLineId,componentId:selectedLine?.componentId});}}>Transport Directory</button><button className="button-primary compact-button" disabled={!selectedLine} onClick={event=>{event.preventDefault();event.stopPropagation();openTransportEditor();}}><Plus size={13}/> Add transport node</button></div></summary>
-      {componentTransportLegs.length?<div className="component-transport-node-track"><div className="component-transport-node component-transport-start"><Truck size={15}/><strong>Component start</strong></div>{componentTransportLegs.map(leg=>{const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);const targetIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);const sourceNames=sourceIds.map(id=>routeOperations.find(op=>op.id===id)?.name||id);const targetNames=targetIds.map(id=>routeOperations.find(op=>op.id===id)?.name||id);const vendor=vendors.find(v=>v.id===leg.vendorId);const placement=leg.placement==="before"?"Before":leg.placement==="after"?"After":"At start";const pickup=sourceNames.length?sourceNames.join(" + "):"Component / material start";const delivery=targetNames.length?targetNames.join(" + "):"Location only";return <details name="aximach-transport-legs" className="component-transport-leg-item" data-transport-leg-id={leg.id} key={leg.id} open={expandedTransportLegId===leg.id} onToggle={event=>{const isOpen=event.currentTarget.open;setExpandedTransportLegId(current=>isOpen?leg.id:current===leg.id?"":current);}}><summary><Truck size={16}/><span><strong>{placement} · {pickup}</strong><small>{leg.fromLocation} → {leg.toLocation} · {leg.vehicleType||"Vehicle not set"} · {leg.tripCount} trip(s) · {sourceIds.length} pickup · {targetIds.length} drop</small></span></summary><div className="component-transport-leg-details"><span><strong>Route</strong> · {[leg.fromLocation,...(leg.waypoints||[]),leg.toLocation].filter(Boolean).join(" → ")}</span><span><strong>Flow</strong> · {sourceNames.length?"FROM "+sourceNames.length+" PROCESS SOURCE(S)":"FROM COMPONENT / MATERIAL"} → {delivery}</span><span><strong>Carrier</strong> · {vendor?.company||"Vendor"} · {leg.tripDirection} · {money(leg.fixedAmount*leg.tripCount)}</span><span className="component-transport-node-actions"><button type="button" onClick={()=>editTransportLeg(leg)}>Edit</button><button type="button" onClick={()=>archiveTransportLeg(leg)}>Archive</button></span></div></details>;})}<button className="component-transport-node component-transport-add" onClick={()=>onSelectModule("transport-dispatch",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}><Truck size={15}/><strong>Dispatch status</strong><small>Open Transport &amp; Dispatch</small></button></div>:<div className="module-empty-state"><Truck size={22}/><p>No transport nodes added for this PO component. Add a route in Transport Directory, then add its usage here.</p></div>}
+      {componentTransportLegs.length?<div className="component-transport-node-track"><div className="component-transport-node component-transport-start"><Truck size={15}/><strong>Component start</strong></div>{componentTransportLegs.map(leg=>{const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);const targetIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);const sourceNames=sourceIds.map(id=>routeOperations.find(op=>op.id===id)?.name||id);const targetNames=targetIds.map(id=>routeOperations.find(op=>op.id===id)?.name||id);const vendor=vendors.find(v=>v.id===leg.vendorId);const placement=leg.placement==="before"?"Before":leg.placement==="after"?"After":"At start";const pickup=sourceNames.length?sourceNames.join(" + "):"Component / material start";const delivery=targetNames.length?targetNames.join(" + "):"Location only";return <div className="component-transport-leg-item" data-transport-leg-id={leg.id} key={leg.id}>
+<button type="button" className="component-transport-leg-trigger" aria-expanded={expandedTransportLegId===leg.id} aria-controls={"transport-leg-details-"+leg.id.replace(/[^a-zA-Z0-9_-]/g,"-")} onClick={()=>setExpandedTransportLegId(current=>current===leg.id?"":leg.id)}>
+<Truck size={16}/><span><strong>LEG {String(leg.sequence).padStart(2,"0")} · {placement} · {pickup}</strong><small>{leg.fromLocation||"Origin"} → {leg.toLocation||"Destination"} · {leg.vehicleType||"Vehicle not set"} · {leg.tripCount} trip(s) · {sourceIds.length} pickup · {targetIds.length} drop</small></span>
+</button>
+{expandedTransportLegId===leg.id&&<div id={"transport-leg-details-"+leg.id.replace(/[^a-zA-Z0-9_-]/g,"-")} className="component-transport-leg-details">
+<span><strong>Route</strong> · {[leg.fromLocation,...(leg.waypoints||[]),leg.toLocation].filter(Boolean).join(" → ")}</span>
+<span><strong>Flow</strong> · {sourceNames.length?"FROM "+sourceNames.length+" PROCESS SOURCE(S)":"FROM COMPONENT / MATERIAL"} → {delivery}</span>
+<span><strong>Carrier</strong> · {vendor?.company||"Vendor"} · {leg.tripDirection} · {money(leg.fixedAmount*leg.tripCount)}</span>
+<span className="component-transport-node-actions"><button type="button" onClick={()=>editTransportLeg(leg)}>Edit</button><button type="button" onClick={()=>archiveTransportLeg(leg)}>Archive</button></span>
+</div>}
+</div>;})}<button className="component-transport-node component-transport-add" onClick={()=>onSelectModule("transport-dispatch",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}><Truck size={15}/><strong>Dispatch status</strong><small>Open Transport &amp; Dispatch</small></button></div>:<div className="module-empty-state"><Truck size={22}/><p>No transport nodes added for this PO component. Add a route in Transport Directory, then add its usage here.</p></div>}
     </details>
     <details className="surface-panel process-map-filter-panel">
       <summary className="panel-heading"><div><div className="eyebrow">ROUTE FILTERS / SAVED OPERATIONS</div><h3>Filter this PO component route</h3><p>Process category, process type and subcategory are linked to Process Directory stable references.</p></div></summary>
@@ -2166,11 +2208,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 nodeTypes={PROCESS_MAP_NODE_TYPES}
                  key={(selectedLine?.id||"process-map-no-line")+":"+(compactViewport?"mobile":"desktop")}
                  fitView={!compactViewport}
-                 defaultViewport={compactViewport?{x:-330,y:-100,zoom:.82}:undefined}
+                 defaultViewport={compactViewport?processMapPhoneDefaultViewport:undefined}
                  nodesDraggable={false}
                  nodesConnectable={false}
                  fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}
-                 minZoom={compactViewport?.48:.1}
+                 minZoom={compactViewport?.32:.1}
                 maxZoom={2}
                 nodesFocusable
                 minimapNodeColor={node=>node.data.accent}
