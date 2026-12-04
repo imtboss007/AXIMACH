@@ -19,7 +19,7 @@ const materialCatalogue = read("../src/materialCatalogue.ts");
 
 const routeTypes = ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"];
 
-test("ASTER fixture is stored through Data Exchange and opened only by explicit shortcuts", () => {
+test("ASTER fixture auto-seeds on a clean first install and remains manageable through Data Exchange", () => {
   assert.ok(importer.includes('import fixture from "./single-component-route-demo.json"'));
   assert.ok(importer.includes("export function importAsterPrecisionExample(current: ManufacturingData)"));
   assert.ok(importer.includes("companies: mergeById(current.companies"));
@@ -28,6 +28,11 @@ test("ASTER fixture is stored through Data Exchange and opened only by explicit 
   assert.ok(importer.includes("operations: mergeById(current.operations"));
   assert.ok(importer.includes("transportLegs: mergeById(current.transportLegs"));
   assert.ok(importer.includes("routeRelationships: mergeById(current.routeRelationships"));
+  assert.ok(app.includes("seedAsterExampleForFirstInstall()"));
+  assert.ok(app.includes('const ASTER_FIRST_INSTALL_MARKER = "aximach.aster-example.first-install.v1"'));
+  assert.ok(app.includes("storage.getItem(MANUFACTURING_DATA_KEY) !== null"));
+  assert.ok(app.includes("storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded))"));
+  assert.ok(app.includes('storage.getItem(ASTER_FIRST_INSTALL_MARKER) === "done"'));
   assert.ok(app.includes("Load ASTER example into data"));
   assert.ok(app.includes("Remove ASTER example"));
   assert.ok(app.includes("EXAMPLE STORED IN DATA"));
