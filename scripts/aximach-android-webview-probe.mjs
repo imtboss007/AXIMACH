@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import { chromium } from "playwright";
 
 const outputPath = process.argv[2] || "artifacts/package-verification/android-webview-probe.json";
 const endpoint = "http://127.0.0.1:9222/json/list";
@@ -105,109 +104,110 @@ try {
   await pause(700);
 } catch (error) {
   probeError = String(error && error.message || error);
-} finally {
-  try { socket.close(); } catch {}
 }
 
 let graphAcceptance = null;
 let graphAcceptanceError = null;
 try {
-  const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
-  const context = browser.contexts()[0];
-  const page = context && context.pages().find(candidate => candidate.url().includes("localhost"));
-  if (!page) throw new Error("Playwright could not attach to the AXIMACH Android WebView page.");
-  page.setDefaultTimeout(15000);
-
-  const nav = page.locator('nav[aria-label="AXIMACH navigation"]');
-  await page.getByRole("button", {name:"Open navigation menu"}).click();
-  await page.locator("nav.command-rail.mobile-nav-open").waitFor({state:"visible"});
-  await nav.locator('button[title="Data Exchange Centre"]').click();
-  await page.getByRole("button", {name:"Load ASTER example into data", exact:true}).click();
-  await page.waitForFunction(() => {
-    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
-    const rows = Object.values(data).filter(Array.isArray).flat().filter(row => row &&
-      typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
-    return rows.length >= 298;
-  }, null, {timeout:45000});
-
-  await page.getByRole("button", {name:"Open navigation menu"}).click();
-  await page.locator("nav.command-rail.mobile-nav-open").waitFor({state:"visible"});
-  await nav.locator('button[title="Route Flow & Relationships"]').click();
-  await page.locator(".route-flow-workspace").waitFor({state:"visible",timeout:20000});
-  const routeSelects = page.locator(".route-flow-scope-bar select");
-  await routeSelects.nth(0).selectOption({label:"ASTER Precision Works"});
-  await page.waitForFunction(() => (document.querySelectorAll(".route-flow-scope-bar select")[1]?.options.length || 0) > 1, null, {timeout:15000});
-  await routeSelects.nth(1).selectOption({label:"ASTER-DEMO-PO-001"});
-  await page.waitForFunction(() => (document.querySelectorAll(".route-flow-scope-bar select")[2]?.options.length || 0) > 1, null, {timeout:15000});
-  await routeSelects.nth(2).selectOption({index:1});
-  await page.locator('[data-testid="route-flow-react-canvas"]').waitFor({state:"visible",timeout:15000});
-  await page.waitForFunction(() => document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length >= 11, null, {timeout:15000});
-  const routeMetrics = await page.locator(".route-flow-graph-canvas").evaluate(canvas => {
-    const rect=element=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
-    const bounds=rect(canvas);
-    const edges=[...canvas.querySelectorAll(".react-flow__edge")];
-    const arrows=[...canvas.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')];
-    const markers=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')];
-    const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});
-    return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,
-      markerCount:markers.length,visibleMarkers:visible(markers).length,
-      distinctSymbols:new Set(markers.map(item=>(item.textContent||"").trim()).filter(Boolean)).size};
-  });
-  if (routeMetrics.edgeCount < 11 || routeMetrics.arrowheadCount < routeMetrics.edgeCount ||
-      routeMetrics.markerCount < routeMetrics.edgeCount || routeMetrics.visibleArrowheads < 1 ||
-      routeMetrics.visibleMarkers < 1 || routeMetrics.distinctSymbols < 6) {
-    throw new Error("Android Route Flow graph did not render the full set of directional and semantic markers: " + JSON.stringify(routeMetrics));
+  async function evaluate(expression) {
+    const response = await send("Runtime.evaluate", {expression,returnByValue:true,awaitPromise:true});
+    if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || "Android WebView expression failed.");
+    return response.result && response.result.value !== undefined ? response.result.value : null;
+  }
+  async function waitFor(expression, label, timeout=20000) {
+    const deadline=Date.now()+timeout;
+    let last=null;
+    while(Date.now()<deadline){
+      last=await evaluate(expression);
+      if(last) return last;
+      await pause(300);
+    }
+    throw new Error("Timed out waiting for Android WebView: "+label+"; last="+JSON.stringify(last));
+  }
+  async function clickSelector(selector,label) {
+    const result=await evaluate("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;})()");
+    if(!result)throw new Error("Android WebView could not find "+label+" ("+selector+").");
+  }
+  async function clickButtonContaining(label) {
+    const result=await evaluate("(()=>{const target="+JSON.stringify(label)+";const e=[...document.querySelectorAll('button')].find(b=>(b.textContent||'').replace(/\\\\s+/g,' ').trim().includes(target));if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;})()");
+    if(!result)throw new Error("Android WebView could not find button containing: "+label);
+  }
+  async function openMobileNavigation() {
+    await clickSelector('button[aria-label="Open navigation menu"]',"mobile navigation menu");
+    await waitFor("!!document.querySelector('nav.command-rail.mobile-nav-open')","expanded mobile navigation");
+  }
+  async function selectNativeOption(index,label) {
+    const result=await evaluate("(()=>{const selects=[...document.querySelectorAll('.route-flow-scope-bar select')];const select=selects["+index+"];if(!select)return null;const option=[...select.options].find(o=>(o.textContent||'').trim()==="+JSON.stringify(label)+");if(!option)return {missing:true,options:[...select.options].map(o=>o.textContent)};select.value=option.value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:option.value,label:option.textContent.trim()};})()");
+    if(!result||result.missing)throw new Error("Could not select Route Flow scope "+label+": "+JSON.stringify(result));
+  }
+  async function selectCombobox(label,value) {
+    const result=await evaluate("(()=>{const label=[...document.querySelectorAll('label')].find(e=>(e.textContent||'').trim()==="+JSON.stringify(label)+");if(!label)return {error:'label missing'};const input=document.getElementById(label.htmlFor);if(!(input instanceof HTMLInputElement))return {error:'input missing'};input.scrollIntoView({block:'center'});input.focus();const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,"+JSON.stringify(value)+");input.dispatchEvent(new Event('input',{bubbles:true}));return {ok:true};})()");
+    if(!result||!result.ok)throw new Error("Could not search Process Map "+label+" picker: "+JSON.stringify(result));
+    await waitFor("!![...document.querySelectorAll('[role=option]')].find(e=>(e.textContent||'').includes("+JSON.stringify(value)+"))","option "+value,12000);
+    const clicked=await evaluate("(()=>{const target="+JSON.stringify(value)+";const option=[...document.querySelectorAll('[role=option]')].find(e=>(e.textContent||'').includes(target));if(!option)return false;option.click();return true;})()");
+    if(!clicked)throw new Error("Could not choose option "+value+" in Process Map "+label+" picker.");
+  }
+  async function graphMetrics(selector) {
+    return evaluate("(()=>{const canvas=document.querySelector("+JSON.stringify(selector)+");if(!canvas)return null;const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};const bounds=rect(canvas);const edges=[...canvas.querySelectorAll('.react-flow__edge')];const arrows=[...canvas.querySelectorAll('[data-testid=manufacturing-explicit-arrowhead]')];const markers=[...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,markerCount:markers.length,visibleMarkers:visible(markers).length,distinctSymbols:new Set(markers.map(item=>(item.textContent||'').trim()).filter(Boolean)).size,canvas:bounds};})()");
   }
 
-  await page.getByRole("button", {name:"Open navigation menu"}).click();
-  await page.locator("nav.command-rail.mobile-nav-open").waitFor({state:"visible"});
-  await nav.locator('button[title="Data Exchange Centre"]').click();
-  await page.getByRole("button", {name:"Process Map / 3D sub-workspace", exact:true}).click();
-  await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({timeout:20000});
-  const company = page.getByRole("combobox", {name:"Company"});
-  await company.fill("ASTER Precision Works");
-  await page.getByRole("option", {name:/ASTER Precision Works Selected/}).click();
-  const po = page.getByRole("combobox", {name:"Purchase order"});
-  await po.fill("ASTER-DEMO-PO-001");
-  await page.getByRole("option", {name:/ASTER-DEMO-PO-001/}).click();
-  const line = page.getByRole("combobox", {name:"PO component line"});
-  await line.fill("AST-1001");
-  await page.getByRole("option", {name:/AST-1001/}).click();
-  const routePanel = page.locator("details.linked-route-canvas").first();
-  await routePanel.waitFor({state:"attached",timeout:15000});
-  await routePanel.scrollIntoViewIfNeeded();
-  if (!(await routePanel.evaluate(element=>element.open))) await routePanel.locator(":scope > summary").click();
-  const graphMode = page.getByRole("button", {name:"Interactive Graph"});
-  await graphMode.scrollIntoViewIfNeeded();
-  if (await graphMode.getAttribute("aria-pressed") !== "true") await graphMode.click();
-  const processCanvas = page.locator(".process-map-graph-canvas");
-  await processCanvas.waitFor({state:"visible",timeout:15000});
-  await processCanvas.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelectorAll(".process-map-graph-canvas .react-flow__edge").length >= 2, null, {timeout:15000});
-  const processMetrics = await processCanvas.evaluate(canvas => {
-    const rect=element=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
-    const bounds=rect(canvas);
-    const edges=[...canvas.querySelectorAll(".react-flow__edge")];
-    const arrows=[...canvas.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')];
-    const markers=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')];
-    const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});
-    return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,
-      markerCount:markers.length,visibleMarkers:visible(markers).length,
-      distinctSymbols:new Set(markers.map(item=>(item.textContent||"").trim()).filter(Boolean)).size};
-  });
-  if (processMetrics.edgeCount < 2 || processMetrics.arrowheadCount < processMetrics.edgeCount ||
-      processMetrics.markerCount < processMetrics.edgeCount || processMetrics.visibleArrowheads < 2 ||
-      processMetrics.visibleMarkers < 2 || processMetrics.distinctSymbols < 2) {
-    throw new Error("Android Process Map graph did not render visible directional and semantic markers: " + JSON.stringify(processMetrics));
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
+  await clickButtonContaining("Load ASTER example into data");
+  await waitFor("(()=>{const data=JSON.parse(localStorage.getItem('aximach.manufacturingData.v1')||'{}');const rows=Object.values(data).filter(Array.isArray).flat().filter(row=>row&&typeof row.id==='string'&&row.id.startsWith('ASTER-EXAMPLE-')&&!row.deletedAt);return rows.length>=298;})()","saved ASTER example records",45000);
+
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]',"Route Flow navigation");
+  await waitFor("!!document.querySelector('.route-flow-workspace')","Route Flow workspace");
+  await waitFor("document.querySelectorAll('.route-flow-scope-bar select').length>=3","Route Flow scope selectors");
+  await selectNativeOption(0,"ASTER Precision Works");
+  await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[1]?.options.length||0)>1","ASTER purchase-order options");
+  await selectNativeOption(1,"ASTER-DEMO-PO-001");
+  await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[2]?.options.length||0)>1","ASTER component-line options");
+  await selectNativeOption(2,(await evaluate("document.querySelectorAll('.route-flow-scope-bar select')[2].options[1].textContent.trim()")));
+  await waitFor("(document.querySelectorAll('.route-flow-graph-canvas .react-flow__edge').length)>=11","populated Route Flow graph",25000);
+  await evaluate("document.querySelector('.route-flow-graph-canvas')?.scrollIntoView({block:'center'})");
+  const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
+  if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
+     routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleArrowheads<1||
+     routeMetrics.visibleMarkers<1||routeMetrics.distinctSymbols<6){
+    throw new Error("Android Route Flow graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(routeMetrics));
   }
-  await page.screenshot({path:graphScreenshotPath,fullPage:false});
-  graphAcceptance = {routeFlow:routeMetrics,processMap:processMetrics,screenshot:graphScreenshotPath,
-    deviceViewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent}))};
-  console.log("PASS Android WebView Route Flow and Process Map directional-arrow + semantic-marker acceptance:",JSON.stringify(graphAcceptance));
-  await browser.close();
-} catch (error) {
-  graphAcceptanceError = String(error && error.stack || error);
-  console.error("ANDROID GRAPH VISUAL ACCEPTANCE FAILED:", graphAcceptanceError);
+
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
+  await clickButtonContaining("Process Map / 3D sub-workspace");
+  await waitFor("!!document.querySelector('.linked-process-page > .workspace-title-row h1')","Process Map workspace");
+  await selectCombobox("Company","ASTER Precision Works");
+  await selectCombobox("Purchase order","ASTER-DEMO-PO-001");
+  await selectCombobox("PO component line","AST-1001");
+  await waitFor("!!document.querySelector('details.linked-route-canvas')","Process Map graph disclosure");
+  await evaluate("(()=>{const d=document.querySelector('details.linked-route-canvas');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d;})()");
+  await waitFor("!![...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Interactive Graph'))","Interactive Graph control");
+  const graphActive=await evaluate("(()=>[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Interactive Graph'))?.getAttribute('aria-pressed'))()");
+  if(graphActive!=="true")await clickButtonContaining("Interactive Graph");
+  await waitFor("!!document.querySelector('.process-map-graph-canvas')","Process Map React Flow canvas",20000);
+  await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'center'})");
+  await waitFor("(document.querySelectorAll('.process-map-graph-canvas .react-flow__edge').length)>=2","populated Process Map route graph",20000);
+  const processMetrics=await graphMetrics(".process-map-graph-canvas");
+  if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
+     processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
+     processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2){
+    throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
+  }
+
+  const screenshot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+  if(!screenshot.data)throw new Error("Android Process Map graph screenshot capture returned no image bytes.");
+  fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
+  fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
+  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,screenshot:graphScreenshotPath,
+    deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
+  console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
+} catch(error) {
+  graphAcceptanceError=String(error&&error.stack||error);
+  console.error("ANDROID GRAPH VISUAL ACCEPTANCE FAILED:",graphAcceptanceError);
+} finally {
+  try { socket.close(); } catch {}
 }
 
 const report = {
