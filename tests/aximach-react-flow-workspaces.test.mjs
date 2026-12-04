@@ -668,3 +668,13 @@ test("phone Process Map labels remain measured, collision-free and vertically sc
   assert.ok(layout.includes("operation: { width: 142, height: 100 }"),"Phone collision bounds must match rendered operation cards.");
   assert.ok(visual.includes("width:142px!important;height:100px!important"),"The mobile projected card must use the measured collision footprint.");
 });
+
+test("Android 12 WebView installs Object.hasOwn compatibility before loading React Flow", () => {
+  const html = source("index.html");
+  const fallback = html.indexOf('if (typeof Object.hasOwn !== "function")');
+  const moduleEntry = html.indexOf('<script type="module" src="./src/main.tsx"></script>');
+  assert.ok(fallback >= 0, "The HTML bootstrap must install Object.hasOwn for older Android WebViews.");
+  assert.ok(moduleEntry > fallback, "The compatibility fallback must execute before application dependencies.");
+  assert.ok(html.includes("Object.prototype.hasOwnProperty.call(Object(object), propertyKey)"),
+    "The fallback must use the native hasOwnProperty implementation and preserve own-property semantics.");
+});
