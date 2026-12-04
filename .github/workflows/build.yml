@@ -376,7 +376,7 @@ jobs:
           emu-docker --help
       - name: Accept Google emulator system-image licenses
         run: emu-docker licenses --accept
-      - name: Build Android 34 emulator image using Google's scripts
+      - name: Build Android 12 API 31 emulator image using Google's scripts
         working-directory: .ci/google-android-emulator-container-scripts
         run: |
           emu-docker create stable "S google_apis x86_64" --dest "$RUNNER_TEMP/aximach-emulator" --no-metrics --name aximach-api31
