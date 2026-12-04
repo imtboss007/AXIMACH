@@ -1857,8 +1857,8 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
   /* Keep process cards and route connectors legible at touch zoom. */
   .process-map-graph-canvas{
-    width:100%!important;min-width:0!important;height:clamp(520px,68dvh,680px)!important;
-    min-height:520px!important;overflow:hidden!important;border-radius:13px!important;
+    width:100%!important;min-width:0!important;height:clamp(700px,82dvh,780px)!important;
+    min-height:700px!important;overflow:hidden!important;border-radius:13px!important;
   }
   .process-map-graph-header{
     top:8px!important;left:8px!important;right:8px!important;
