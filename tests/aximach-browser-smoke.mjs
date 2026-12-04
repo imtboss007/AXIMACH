@@ -972,6 +972,10 @@ try {
   if (routeEdgeCount < 11) throw new Error("Route Flow graph must render the 11 relationship examples; found " + routeEdgeCount);
   const routeArrowheadCount = await page.locator('[data-testid="manufacturing-edge-arrowhead"]').count();
   if (routeArrowheadCount < routeEdgeCount) throw new Error("Every Route Flow edge must have a visible directional arrowhead; edges="+routeEdgeCount+" arrowheads="+routeArrowheadCount);
+  const routeMarkerSymbols = await page.locator('.route-flow-graph-canvas [data-testid="manufacturing-edge-marker-symbol"]').evaluateAll(elements => elements.map(element => element.textContent?.trim() || ""));
+  if (routeMarkerSymbols.length < routeEdgeCount || routeMarkerSymbols.some(symbol => !symbol) || new Set(routeMarkerSymbols).size < 6) {
+    throw new Error("Route Flow edges must render distinct, non-empty registered connector symbols; edges="+routeEdgeCount+" markers="+routeMarkerSymbols.length+" distinct="+new Set(routeMarkerSymbols).size);
+  }
   const routeEdgeLabels = (await page.locator(".route-flow-graph-canvas .react-flow__edge-text").evaluateAll(elements => elements.map(element => element.textContent || "").join(" "))).toUpperCase();
   for (const label of ["MAIN","ALTERNATE","REWORK","DEPENDENCY","PARALLEL","MERGE","SPLIT","FOLLOW-ON","FEEDBACK","CONDITIONAL","SUCCESSOR"]) {
     if (!routeEdgeLabels.includes(label)) throw new Error("Route Flow graph did not display relationship label "+label+": "+routeEdgeLabels);
@@ -1422,6 +1426,10 @@ try {
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
       const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')||[])].map(rect).filter(Boolean);
       const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
+      const markers=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')||[])];
+      const markerRects=markers.map(rect).filter(Boolean);
+      const visibleMarkers=markerRects.filter(marker=>canvasRect&&marker.right>canvasRect.left&&marker.left<canvasRect.right&&marker.bottom>canvasRect.top&&marker.top<canvasRect.bottom&&marker.width>0&&marker.height>0);
+      const markerSymbols=markers.map(marker=>(marker.textContent||"").trim()).filter(Boolean);
       return {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
@@ -1429,7 +1437,8 @@ try {
         nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
-        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length
+        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,
+        markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size
       };
     });
     if(!phoneProcessGraph.canvas||
@@ -1444,7 +1453,10 @@ try {
        phoneProcessGraph.edgeCount<2||
        phoneProcessGraph.visibleEdgeCount<2||
        phoneProcessGraph.arrowheadCount<2||
-       phoneProcessGraph.visibleArrowheadCount<2){
+       phoneProcessGraph.visibleArrowheadCount<2||
+       phoneProcessGraph.markerCount<phoneProcessGraph.edgeCount||
+       phoneProcessGraph.visibleMarkerCount<2||
+       phoneProcessGraph.distinctMarkerSymbols<2){
       throw new Error("Phone Process Map graph nodes or material lane are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
     }
     console.log("PASS phone Process Map graph lane geometry:",{
@@ -1453,7 +1465,10 @@ try {
       edges:phoneProcessGraph.edgeCount,
       visibleEdges:phoneProcessGraph.visibleEdgeCount,
       arrowheads:phoneProcessGraph.arrowheadCount,
-      visibleArrowheads:phoneProcessGraph.visibleArrowheadCount
+      visibleArrowheads:phoneProcessGraph.visibleArrowheadCount,
+      semanticMarkers:phoneProcessGraph.markerCount,
+      visibleSemanticMarkers:phoneProcessGraph.visibleMarkerCount,
+      distinctMarkerSymbols:phoneProcessGraph.distinctMarkerSymbols
     });
   }
   // The compact Process Map route is a vertical sequence on phones.
