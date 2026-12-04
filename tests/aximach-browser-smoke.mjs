@@ -1544,12 +1544,19 @@ try {
   console.log("PASS mobile live 3D record shell:", JSON.stringify(mobileRecordShellState));
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
+  // Let the intentional drawer slide transition finish before measuring its bounds.
+  await page.waitForFunction(()=>{
+    const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
+    if(!nav?.classList.contains("mobile-nav-open"))return false;
+    const rect=nav.getBoundingClientRect();
+    return rect.left>=-1&&rect.right<=window.innerWidth+1;
+  },null,{timeout:3000});
   const phoneDrawerState=await page.evaluate(()=>{
     const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
     const backdrop=document.querySelector(".mobile-nav-backdrop");
     const pageContent=document.querySelector("main.page-content");
     const box=element=>{const r=element?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
-    return {nav:box(nav),backdrop:box(backdrop),
+    return {nav:box(nav),backdrop:box(backdrop),viewportWidth:document.documentElement.clientWidth,
       navZ:Number.parseInt(getComputedStyle(nav).zIndex||"0",10),
       backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
       pageZ:Number.parseInt(getComputedStyle(pageContent).zIndex||"0",10),
