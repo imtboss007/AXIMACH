@@ -40,8 +40,34 @@ const ManufacturingUniverseWorkspace = lazy(() => import("./ManufacturingUnivers
 const LinkedCostingWorkspace = lazy(() => import("./LinkedCostingWorkspace"));
 const InventoryWorkspace = lazy(() => import("./InventoryWorkspace"));
 const IntegrationHubWorkspace = lazy(() => import("./IntegrationHubWorkspace"));
-import { activeRows, emptyManufacturingData, makeId, mergeManufacturingData, nowIso, readManufacturingData, removeLegacyDemoData, useManufacturingData, type VendorRecord } from "./manufacturingData";
+import { MANUFACTURING_DATA_KEY, activeRows, emptyManufacturingData, makeId, mergeManufacturingData, nowIso, readManufacturingData, removeLegacyDemoData, useManufacturingData, type VendorRecord } from "./manufacturingData";
 import { ASTER_EXAMPLE_IDS, ASTER_EXAMPLE_PREFIX, ASTER_EXAMPLE_MODULE_COVERAGE, archiveAsterPrecisionExample, importAsterPrecisionExample } from "./asterPrecisionExample";
+// Seed a removable synthetic example only on a genuinely clean first install.
+// Existing local data is never overwritten, and the marker prevents the example
+// from reappearing after a user archives it from Data Exchange Centre.
+const ASTER_FIRST_INSTALL_MARKER = "aximach.aster-example.first-install.v1";
+function seedAsterExampleForFirstInstall() {
+  if (typeof window === "undefined") return;
+  try {
+    const storage = window.localStorage;
+    if (storage.getItem(ASTER_FIRST_INSTALL_MARKER) === "done") return;
+    const hasCanonicalStore = storage.getItem(MANUFACTURING_DATA_KEY) !== null;
+    const existing = readManufacturingData();
+    const hasExistingRecords = Object.values(existing).some(value =>
+      Array.isArray(value) && value.some((row: any) =>
+        row && typeof row.id === "string" && !row.id.startsWith("DEMO-")
+      )
+    );
+    if (!hasCanonicalStore && !hasExistingRecords) {
+      const seeded = importAsterPrecisionExample(existing);
+      storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded));
+    }
+    storage.setItem(ASTER_FIRST_INSTALL_MARKER, "done");
+  } catch (error) {
+    console.error("AXIMACH first-install example seed failed:", error);
+  }
+}
+
 
 function isAllowedAxMachServiceUrl(value: string) {
   try {
@@ -204,7 +230,7 @@ type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: s
 const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPLE_IDS.company, poId: ASTER_EXAMPLE_IDS.purchaseOrder, poLineId: ASTER_EXAMPLE_IDS.poLine, componentId: ASTER_EXAMPLE_IDS.component };
 
 function App() {
-  useState(() => { removeLegacyDemoData(); return true; });
+  useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   // Run after each workspace commit: React reuses the fixed-height main scroll
   // container, and browser scroll anchoring can restore the previous module offset.
