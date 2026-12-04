@@ -930,15 +930,19 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   // All other nodes remain reachable through pan, pinch zoom and the React Flow minimap.
   const processMapPhoneDefaultViewport = useMemo(()=>{
     if(!compactViewport)return undefined;
-    const mainRouteOperations=graphOperations
-      .filter(operation=>(operation.branch||"Main route")==="Main route")
-      .slice()
-      .sort((a,b)=>a.sequence-b.sequence);
-    const focusPartId=mainRouteOperations[0]?.partId;
-    const focusIds=new Set(mainRouteOperations
-      .filter(operation=>operation.partId===focusPartId)
-      .slice(0,3)
-      .map(operation=>"operation:"+operation.id));
+    const routeGroups=new Map<string,typeof graphOperations>();
+    graphOperations.forEach(operation=>{
+      const branch=String(operation.branch||"Main route");
+      if(/alternate|rework/i.test(branch))return;
+      const key=[operation.poLineId||operation.componentId||"",operation.partId||"__component__",branch].join("::");
+      const group=routeGroups.get(key)||[];
+      group.push(operation);
+      routeGroups.set(key,group);
+    });
+    const focusOperations=[...routeGroups.values()]
+      .map(group=>group.slice().sort((a,b)=>a.sequence-b.sequence))
+      .sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0))[0]||[];
+    const focusIds=new Set(focusOperations.slice(0,3).map(operation=>"operation:"+operation.id));
     const focusNodes=processMapGraph.nodes.filter(node=>focusIds.has(node.id));
     if(!focusNodes.length)return {x:0,y:0,zoom:.82};
     const cardWidth=176;
