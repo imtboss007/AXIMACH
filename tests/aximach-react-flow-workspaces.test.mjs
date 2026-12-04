@@ -196,7 +196,7 @@ test("short-landscape graph canvases adapt to the available viewport and hide se
   for (const canvas of [".route-flow-graph-canvas", ".process-map-graph-canvas", ".ax-ecosystem-flow-canvas"]) {
     assert.ok(responsiveRule.includes(canvas), "Missing short-landscape sizing for " + canvas);
   }
-  assert.ok(responsiveRule.includes("height:clamp(220px,calc(100dvh - 160px),380px)"));
+  assert.ok(responsiveRule.includes("height:clamp(220px,calc(100vh - 160px),380px)"));
   assert.ok(responsiveRule.includes("min-height:220px"));
   assert.ok(responsiveRule.includes(".react-flow__minimap"));
   assert.ok(responsiveRule.includes("display:none!important"));
