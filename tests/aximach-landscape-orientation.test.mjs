@@ -71,7 +71,7 @@ test("portrait Route Flow uses a vertical stage list and all graph canvases fit 
   const css = read("../src/aximach-ui.css");
   assert.ok(css.includes(".route-flow-stage-track{\n    display:flex!important;flex-direction:column!important"));
   assert.ok(css.includes(".route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas"));
-  assert.ok(css.includes("height:clamp(320px,52dvh,500px)!important"));
+  assert.ok(css.includes("height:clamp(320px,52vh,500px)!important"));
   assert.ok(css.includes(".process-map-graph-canvas .react-flow__minimap,.route-flow-graph-canvas .react-flow__minimap,.ax-ecosystem-flow-canvas .react-flow__minimap"));
 });
 
