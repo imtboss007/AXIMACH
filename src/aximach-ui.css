@@ -6951,6 +6951,13 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
 .process-map-graph-shared-layer .react-flow{
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
 }
+/* React Flow's viewport transform must be anchored at the graph's top-left.
+   A centered origin on tall phone graphs shifts nodes and all SVG arrows off-canvas. */
+.ax-ecosystem-flow-layer .react-flow__viewport,
+.route-flow-shared-graph-layer .react-flow__viewport,
+.process-map-graph-shared-layer .react-flow__viewport{
+  transform-origin:0 0!important;
+}
 .route-flow-shared-graph-layer{z-index:1!important}
 .route-flow-graph-toolbar{position:relative;z-index:3;pointer-events:none}
 .route-flow-graph-toolbar button{pointer-events:auto}
