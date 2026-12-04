@@ -6963,3 +6963,13 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   .route-flow-graph-node{width:192px!important;min-height:88px!important}
   .process-map-graph-card{width:176px!important;min-height:96px!important}
 }
+
+
+/* Keep the command header interactive above the floating route/workspace rail. */
+/* The route rail floats over page content, never over the global search or header actions. */
+.app-shell:has(.route-flow-workspace) .command-deck,
+.app-shell:has(.manufacturing-universe-workspace) .command-deck {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+}
