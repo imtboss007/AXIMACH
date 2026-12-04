@@ -3,10 +3,8 @@ set -euo pipefail
 
 APK_PATH="$1"
 METADATA_PATH="$2"
-ADB_SERIAL="localhost:15555"
-CONTAINER_NAME="aximach-google-android-emulator"
+ADB_SERIAL="${ANDROID_SERIAL:-emulator-${EMULATOR_PORT:-5554}}"
 ARTIFACT_DIR="artifacts/package-verification"
-IMAGE="us-docker.pkg.dev/android-emulator-268719/images/aximach-api31:latest"
 
 mkdir -p "$ARTIFACT_DIR"
 if [[ ! -f "$APK_PATH" ]]; then
@@ -17,12 +15,7 @@ if [[ ! -f "$METADATA_PATH" ]]; then
   echo "APK inspection metadata not found: $METADATA_PATH" >&2
   exit 2
 fi
-if [[ ! -e /dev/kvm ]]; then
-  echo "/dev/kvm is unavailable; Google Android Emulator Container Scripts requires KVM." >&2
-  exit 2
-fi
 command -v adb >/dev/null
-command -v docker >/dev/null
 command -v python >/dev/null
 
 # The package and launcher component are read from Androguard's inspection
@@ -62,43 +55,16 @@ PACKAGE="${APK_COMPONENT[0]}"
 LAUNCHER_ACTIVITY="${APK_COMPONENT[1]}"
 cp "$METADATA_PATH" "$ARTIFACT_DIR/android-apk-metadata.json"
 
-mkdir -p "$HOME/.android"
-if [[ ! -s "$HOME/.android/adbkey" ]]; then
-  adb keygen "$HOME/.android/adbkey" >/dev/null
-fi
-ADBKEY="$(cat "$HOME/.android/adbkey")"
-
 cleanup() {
-  docker logs "$CONTAINER_NAME" > "$ARTIFACT_DIR/google-android-emulator-container.log" 2>&1 || true
-  docker stop "$CONTAINER_NAME" >/dev/null 2>&1 || true
+  adb -s "$ADB_SERIAL" logcat -d -v threadtime > "$ARTIFACT_DIR/android-logcat.txt" 2>&1 || true
 }
 trap cleanup EXIT
 
-docker run --detach --rm \
-  --name "$CONTAINER_NAME" \
-  --privileged \
-  --device /dev/kvm \
-  --publish 127.0.0.1:15555:5555/tcp \
-  --publish 127.0.0.1:18554:8554/tcp \
-  --env "ADBKEY=$ADBKEY" \
-  "$IMAGE"
-
-adb start-server
-connected=0
-for attempt in $(seq 1 90); do
-  adb connect "$ADB_SERIAL" >/dev/null 2>&1 || true
-  if adb -s "$ADB_SERIAL" get-state >/dev/null 2>&1; then
-    connected=1
-    break
-  fi
-  sleep 2
-done
-if [[ "$connected" -ne 1 ]]; then
-  docker logs "$CONTAINER_NAME" || true
-  echo "Could not connect ADB to the Google Android emulator container." >&2
+if ! adb -s "$ADB_SERIAL" get-state >/dev/null 2>&1; then
+  echo "The Android Emulator Runner did not expose the expected ADB device: $ADB_SERIAL" >&2
+  adb devices -l >&2 || true
   exit 1
 fi
-
 adb -s "$ADB_SERIAL" wait-for-device
 booted=0
 for attempt in $(seq 1 240); do
