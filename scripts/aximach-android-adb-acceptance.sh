@@ -151,6 +151,17 @@ if [[ -z "$app_pid" ]]; then
   exit 1
 fi
 
+# The launcher activity can exist before Capacitor's WebView has rendered React.
+# Wait beyond index.html's 10-second startup monitor, then verify the process
+# and foreground activity again before capturing the screenshot.
+sleep 15
+app_pid="$(adb -s "$ADB_SERIAL" shell pidof "$PACKAGE" | tr -d '\r' || true)"
+if [[ -z "$app_pid" ]]; then
+  echo "AXIMACH process exited while the WebView workspace was starting." >&2
+  adb -s "$ADB_SERIAL" logcat -d -v threadtime > "$ARTIFACT_DIR/android-logcat.txt" || true
+  exit 1
+fi
+
 adb -s "$ADB_SERIAL" shell dumpsys activity activities > "$ARTIFACT_DIR/android-activities.txt"
 FOREGROUND_ACTIVITY="$(grep -E 'mResumedActivity|topResumedActivity' "$ARTIFACT_DIR/android-activities.txt" | head -n 1 || true)"
 if [[ -z "$FOREGROUND_ACTIVITY" || "$FOREGROUND_ACTIVITY" != *"$PACKAGE"* ]]; then
@@ -158,6 +169,9 @@ if [[ -z "$FOREGROUND_ACTIVITY" || "$FOREGROUND_ACTIVITY" != *"$PACKAGE"* ]]; th
   exit 1
 fi
 adb -s "$ADB_SERIAL" shell dumpsys package "$PACKAGE" > "$ARTIFACT_DIR/android-package.txt"
+# Save Android's accessibility tree as a second signal about visible content.
+adb -s "$ADB_SERIAL" shell uiautomator dump /sdcard/aximach-window.xml >/dev/null 2>&1 || true
+adb -s "$ADB_SERIAL" pull /sdcard/aximach-window.xml "$ARTIFACT_DIR/android-window-hierarchy.xml" >/dev/null 2>&1 || true
 adb -s "$ADB_SERIAL" exec-out screencap -p > "$ARTIFACT_DIR/aximach-android-launch.png"
 if [[ ! -s "$ARTIFACT_DIR/aximach-android-launch.png" ]] || [[ "$(wc -c < "$ARTIFACT_DIR/aximach-android-launch.png")" -lt 10000 ]]; then
   echo "AXIMACH launch screenshot is missing or unexpectedly small." >&2
