@@ -97,7 +97,8 @@ try {
     'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
     '})()';
   const evaluated = await send("Runtime.evaluate", {expression,returnByValue:true,awaitPromise:true});
-  snapshot = evaluated.result && evaluated.result.result && evaluated.result.result.value || null;
+  if (evaluated.exceptionDetails) throw new Error(evaluated.exceptionDetails.text || "WebView DOM evaluation threw an exception.");
+  snapshot = evaluated.result && evaluated.result.value !== undefined ? evaluated.result.value : null;
   if (!snapshot) throw new Error("WebView DOM evaluation returned no serializable result.");
   await pause(700);
 } catch (error) {
