@@ -698,3 +698,9 @@ test("Phone Route Flow fits the first connected process stages instead of pinnin
   assert.ok(!flow.includes("setViewport({x:-340,y:-74,zoom:.82}"),"A fixed pan must not push nodes and arrows outside the phone canvas.");
   assert.ok(flow.includes("minZoom={.12}"),"Users must be able to zoom out beyond the old restrictive phone minimum.");
 });
+test("Shared React Flow phone canvases keep viewport transforms anchored at the top-left",()=>{
+  const ui=source("src/aximach-ui.css");
+  assert.ok(ui.includes(".route-flow-shared-graph-layer .react-flow__viewport"),"Route Flow must explicitly anchor React Flow viewport transforms.");
+  assert.ok(ui.includes(".process-map-graph-shared-layer .react-flow__viewport"),"Process Map must use the same viewport transform origin.");
+  assert.ok(ui.includes("transform-origin:0 0!important"),"A centered transform origin shifts tall mobile graphs and arrows off-canvas.");
+});
