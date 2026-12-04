@@ -211,6 +211,11 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - name: Restore stable CI-only Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: aximach-android-debug-keystore-v1
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
         env:
@@ -329,7 +334,7 @@ jobs:
           retention-days: 14
 
   android-emulator-acceptance:
-    name: Android API 34 emulator acceptance (Google container + ADB)
+    name: Android 12 API 31 emulator acceptance (Google container + ADB)
     needs: android-apk
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -374,8 +379,8 @@ jobs:
       - name: Build Android 34 emulator image using Google's scripts
         working-directory: .ci/google-android-emulator-container-scripts
         run: |
-          emu-docker create stable "U google_apis x86_64" --dest "$RUNNER_TEMP/aximach-emulator" --no-metrics --name aximach-api34
-          docker image inspect us-docker.pkg.dev/android-emulator-268719/images/aximach-api34:latest >/dev/null
+          emu-docker create stable "S google_apis x86_64" --dest "$RUNNER_TEMP/aximach-emulator" --no-metrics --name aximach-api31
+          docker image inspect us-docker.pkg.dev/android-emulator-268719/images/aximach-api31:latest >/dev/null
       - name: Install and launch AXIMACH with ADB on Google emulator
         run: bash scripts/aximach-android-adb-acceptance.sh artifacts/android/app-debug.apk artifacts/android/android-apk-metadata.json
       - name: Upload Google emulator diagnostics and screenshot
