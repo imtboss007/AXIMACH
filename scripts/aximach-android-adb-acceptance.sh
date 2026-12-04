@@ -195,10 +195,16 @@ fi
 
 # Inspect the actual Android WebView document through Chrome DevTools Protocol.
 # This checks React's rendered DOM, not merely that the native activity is alive.
-APP_MAIN_PID="${app_pid%% *}"
-WEBVIEW_SOCKET="webview_devtools_remote_${APP_MAIN_PID}"
+WEBVIEW_SOCKET=""
+for attempt in $(seq 1 30); do
+  WEBVIEW_SOCKET="$(adb -s "$ADB_SERIAL" shell cat /proc/net/unix 2>/dev/null | tr -d '\r' | grep -oE 'webview_devtools_remote_[0-9]+' | head -n 1 || true)"
+  if [[ -n "$WEBVIEW_SOCKET" ]]; then
+    break
+  fi
+  sleep 1
+done
 adb -s "$ADB_SERIAL" forward --remove tcp:9222 >/dev/null 2>&1 || true
-if adb -s "$ADB_SERIAL" shell cat /proc/net/unix | grep -q "$WEBVIEW_SOCKET"; then
+if [[ -n "$WEBVIEW_SOCKET" ]]; then
   adb -s "$ADB_SERIAL" forward tcp:9222 "localabstract:$WEBVIEW_SOCKET"
   if node scripts/aximach-android-webview-probe.mjs "$ARTIFACT_DIR/android-webview-probe.json"; then
     WEBVIEW_PROBE_STATUS=0
@@ -206,7 +212,7 @@ if adb -s "$ADB_SERIAL" shell cat /proc/net/unix | grep -q "$WEBVIEW_SOCKET"; th
     WEBVIEW_PROBE_STATUS=$?
   fi
 else
-  printf '{"error":"Android WebView DevTools socket not found","expected_socket":"%s","app_pid":"%s"}\n' "$WEBVIEW_SOCKET" "$APP_MAIN_PID" > "$ARTIFACT_DIR/android-webview-probe.json"
+  printf '{"error":"Android WebView DevTools socket not found after 30 seconds","app_pid":"%s"}\n' "$app_pid" > "$ARTIFACT_DIR/android-webview-probe.json"
   WEBVIEW_PROBE_STATUS=1
 fi
 
