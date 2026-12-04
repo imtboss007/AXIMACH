@@ -1406,14 +1406,14 @@ try {
        phoneProcessGraph.canvas.left<0||
        phoneProcessGraph.canvas.right>phoneProcessGraph.viewportWidth+1||
        phoneProcessGraph.nodeCount<5||
-       // At phone width, the readable default zoom exposes two complete cards
-       // side by side. Remaining route nodes are explored with React Flow pan/zoom.
-       phoneProcessGraph.fullyVisibleNodeCount<2||
+       // The initial phone view must show a connected, readable route segment,
+       // not isolated cards that only become connected after a manual pan.
+       phoneProcessGraph.fullyVisibleNodeCount<3||
        phoneProcessGraph.visibleOverlaps.length||
-       phoneProcessGraph.edgeCount<1||
-       phoneProcessGraph.visibleEdgeCount<1||
-       phoneProcessGraph.arrowheadCount<1||
-       phoneProcessGraph.visibleArrowheadCount<1){
+       phoneProcessGraph.edgeCount<2||
+       phoneProcessGraph.visibleEdgeCount<2||
+       phoneProcessGraph.arrowheadCount<2||
+       phoneProcessGraph.visibleArrowheadCount<2){
       throw new Error("Phone Process Map graph nodes or material lane are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
     }
     console.log("PASS phone Process Map graph lane geometry:",{
