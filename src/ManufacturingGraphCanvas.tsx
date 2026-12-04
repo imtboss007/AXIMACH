@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import type { Connection, Edge, EdgeTypes, Node, NodeMouseHandler, NodeTypes, OnNodesChange } from "@xyflow/react";
 import { ManufacturingRelationshipEdge } from "./ManufacturingRelationshipEdge";
 import "@xyflow/react/style.css";
@@ -41,7 +41,7 @@ type Props<TNode extends Node = Node> = {
 };
 
 /** Shared React Flow canvas used by Route Flow, Process Map and Manufacturing Universe. */
-export function ManufacturingGraphCanvas<TNode extends Node = Node>({
+function ManufacturingGraphCanvasContent<TNode extends Node = Node>({
   nodes,edges,nodeTypes,edgeTypes=DEFAULT_MANUFACTURING_EDGE_TYPES,fitView=true,defaultViewport,fitViewOptions,minZoom=.14,maxZoom=2,
   nodesDraggable=false,nodesConnectable=false,elementsSelectable=false,nodesFocusable=true,edgesFocusable=false,
   panOnDrag=true,zoomOnScroll=false,zoomOnPinch=true,zoomOnDoubleClick=false,
@@ -49,6 +49,16 @@ export function ManufacturingGraphCanvas<TNode extends Node = Node>({
 }:Props<TNode>) {
   const [canvasNodes,setCanvasNodes]=useState<TNode[]>(nodes);
   const positionOverrides=useRef(new Map<string,{x:number;y:number}>());
+  const {setViewport}=useReactFlow<TNode,Edge>();
+  // defaultViewport is only an initial hint. Re-apply the saved camera after
+  // React Flow mounts so Android WebView cannot retain an earlier route view.
+  useEffect(()=>{
+    if(fitView||!defaultViewport)return;
+    const frame=window.requestAnimationFrame(()=>{
+      void setViewport(defaultViewport,{duration:0});
+    });
+    return ()=>window.cancelAnimationFrame(frame);
+  },[fitView,defaultViewport?.x,defaultViewport?.y,defaultViewport?.zoom,setViewport]);
   useEffect(()=>{
     setCanvasNodes(nodes.map(node=>({...node,position:positionOverrides.current.get(node.id)||node.position}) as TNode));
   },[nodes]);
@@ -60,8 +70,7 @@ export function ManufacturingGraphCanvas<TNode extends Node = Node>({
     });
     onNodesChange?.(changes);
   };
-  return <ReactFlowProvider>
-    <div className={className} style={style} data-testid={testId} aria-label={ariaLabel}>
+  return <div className={className} style={style} data-testid={testId} aria-label={ariaLabel}>
       <ReactFlow<TNode,Edge>
         nodes={canvasNodes}
         edges={edges}
@@ -93,6 +102,9 @@ export function ManufacturingGraphCanvas<TNode extends Node = Node>({
         <MiniMap pannable zoomable nodeColor={(node:TNode)=>minimapNodeColor?.(node)||"#8fc4e5"}/>
         {children}
       </ReactFlow>
-    </div>
-  </ReactFlowProvider>;
+  </div>;
+}
+
+export function ManufacturingGraphCanvas<TNode extends Node = Node>(props:Props<TNode>) {
+  return <ReactFlowProvider><ManufacturingGraphCanvasContent<TNode> {...props}/></ReactFlowProvider>;
 }
