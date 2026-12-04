@@ -3,6 +3,7 @@ import fs from "node:fs";
 const outputPath = process.argv[2] || "artifacts/package-verification/android-webview-probe.json";
 const endpoint = "http://127.0.0.1:9222/json/list";
 const graphScreenshotPath = process.argv[3] || "artifacts/package-verification/aximach-android-process-map-graph.png";
+const routeScreenshotPath = graphScreenshotPath.replace("process-map", "route-flow");
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function getTarget() {
@@ -148,7 +149,7 @@ try {
     if(!clicked)throw new Error("Could not choose option "+value+" in Process Map "+label+" picker.");
   }
   async function graphMetrics(selector) {
-    return evaluate("(()=>{const canvas=document.querySelector("+JSON.stringify(selector)+");if(!canvas)return null;const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};const bounds=rect(canvas);const edges=[...canvas.querySelectorAll('.react-flow__edge')];const arrows=[...canvas.querySelectorAll('[data-testid=manufacturing-explicit-arrowhead]')];const markers=[...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,markerCount:markers.length,visibleMarkers:visible(markers).length,distinctSymbols:new Set(markers.map(item=>(item.textContent||'').trim()).filter(Boolean)).size,canvas:bounds};})()");
+    return evaluate("(()=>{const canvas=document.querySelector("+JSON.stringify(selector)+");if(!canvas)return null;const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};const bounds=rect(canvas);const edges=[...canvas.querySelectorAll('.react-flow__edge')];const arrows=[...canvas.querySelectorAll('[data-testid=manufacturing-explicit-arrowhead]')];const markers=[...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});const describe=item=>{const r=rect(item),style=getComputedStyle(item),svg=item.ownerSVGElement;let bbox=null;try{const b=item.getBBox();bbox={x:b.x,y:b.y,width:b.width,height:b.height};}catch{}return {rect:r,bbox,svgRect:svg?rect(svg):null,display:style.display,visibility:style.visibility,opacity:style.opacity,fill:style.fill,stroke:style.stroke,parentClass:item.parentElement?.getAttribute('class')||''};};const main=document.querySelector('main.page-content');return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,markerCount:markers.length,visibleMarkers:visible(markers).length,distinctSymbols:new Set(markers.map(item=>(item.textContent||'').trim()).filter(Boolean)).size,canvas:bounds,viewport:{width:innerWidth,height:innerHeight,scrollY,main:main?rect(main):null},arrowDiagnostics:arrows.slice(0,4).map(describe),markerDiagnostics:markers.slice(0,4).map(describe),edgeDiagnostics:edges.slice(0,3).map(describe)};})()");
   }
 
   await openMobileNavigation();
@@ -168,6 +169,9 @@ try {
   await selectNativeOption(2,(await evaluate("document.querySelectorAll('.route-flow-scope-bar select')[2].options[1].textContent.trim()")));
   await waitFor("(document.querySelectorAll('.route-flow-graph-canvas .react-flow__edge').length)>=11","populated Route Flow graph",25000);
   await evaluate("document.querySelector('.route-flow-graph-canvas')?.scrollIntoView({block:'center'})");
+  await pause(350);
+  const routeShot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+  if(routeShot.data){fs.mkdirSync(routeScreenshotPath.substring(0,Math.max(0,routeScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(routeScreenshotPath,Buffer.from(routeShot.data,"base64"));}
   const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
   if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
      routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleArrowheads<1||
@@ -203,7 +207,7 @@ try {
   if(!screenshot.data)throw new Error("Android Process Map graph screenshot capture returned no image bytes.");
   fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
   fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
-  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,screenshot:graphScreenshotPath,
+  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {
