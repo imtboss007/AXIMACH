@@ -688,3 +688,13 @@ test("Android 12 WebView layout uses legacy-compatible viewport height units", (
   assert.doesNotMatch(visual, /dvh/, "Final mobile shell and graph sizing must remain visible on Android 12.");
   assert.ok(visual.includes("height:100vh!important;min-height:100vh!important"), "The mobile shell must occupy the Android WebView viewport.");
 });
+
+test("Phone Route Flow fits the first connected process stages instead of pinning a fixed off-canvas viewport",()=>{
+  const flow=source("src/RouteFlowWorkspace.tsx");
+  assert.ok(flow.includes("focusNodeIds:string[]"),"The phone camera needs an explicit focus set.");
+  assert.ok(flow.includes("nodes:focusNodeIds.map(id=>({id}))"),"The phone camera must fit real route-stage nodes.");
+  assert.ok(flow.includes("focusNodeIds={lane.slice(0,3).map(operation=>operation.id)}"),"The initial phone view must focus the first three stages of the selected route.");
+  assert.ok(flow.includes("padding:.18")&&flow.includes("minZoom:.12")&&flow.includes("maxZoom:.92"),"The focus fit must respect the real phone canvas and remain zoomable.");
+  assert.ok(!flow.includes("setViewport({x:-340,y:-74,zoom:.82}"),"A fixed pan must not push nodes and arrows outside the phone canvas.");
+  assert.ok(flow.includes("minZoom={.12}"),"Users must be able to zoom out beyond the old restrictive phone minimum.");
+});
