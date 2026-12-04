@@ -678,3 +678,13 @@ test("Android 12 WebView installs Object.hasOwn compatibility before loading Rea
   assert.ok(html.includes("Object.prototype.hasOwnProperty.call(Object(object), propertyKey)"),
     "The fallback must use the native hasOwnProperty implementation and preserve own-property semantics.");
 });
+
+test("Android 12 WebView layout uses legacy-compatible viewport height units", () => {
+  const base = source("src/styles.css");
+  const ui = source("src/aximach-ui.css");
+  const visual = source("src/aximach-visual-fixes.css");
+  assert.doesNotMatch(base, /dvh/, "The base shell must not depend on unsupported dynamic viewport units.");
+  assert.doesNotMatch(ui, /dvh/, "Workspace dimensions must remain compatible with Android WebView 91.");
+  assert.doesNotMatch(visual, /dvh/, "Final mobile shell and graph sizing must remain visible on Android 12.");
+  assert.ok(visual.includes("height:100vh!important;min-height:100vh!important"), "The mobile shell must occupy the Android WebView viewport.");
+});
