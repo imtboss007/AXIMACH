@@ -7193,3 +7193,13 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
 :is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__marker path{
   fill:context-stroke!important;stroke:context-stroke!important;opacity:1!important;
 }
+
+
+/* Keep the command header interactive above the floating route/workspace rail. */
+/* The route rail floats over page content, never over the global search or header actions. */
+.app-shell:has(.route-flow-workspace) .command-deck,
+.app-shell:has(.manufacturing-universe-workspace) .command-deck {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+}
