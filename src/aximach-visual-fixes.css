@@ -1983,3 +1983,165 @@ body{background:#f1f5fa!important;color:#12263f!important}
     background:#071a2b!important;z-index:1!important;
   }
 }
+
+
+
+/* Final Android/mobile shell override.
+   The older 52px icon-rail rules were still winning for closed drawers and
+   offsetting every module. Keep the page full width and make navigation modal. */
+@media(max-width:760px){
+  .app-shell,
+  .app-shell:has(.route-flow-workspace),
+  .app-shell:has(.manufacturing-universe-workspace),
+  .app-shell:has(.linked-process-page){
+    position:relative!important;width:100%!important;max-width:100%!important;
+    height:100dvh!important;min-height:100dvh!important;padding:0!important;
+    overflow:hidden!important;isolation:isolate!important;
+  }
+  .app-shell .command-deck,
+  .app-shell:has(.route-flow-workspace) .command-deck,
+  .app-shell:has(.manufacturing-universe-workspace) .command-deck,
+  .app-shell:has(.linked-process-page) .command-deck{
+    position:fixed!important;inset:0 0 auto 0!important;
+    width:100%!important;height:calc(58px + env(safe-area-inset-top))!important;
+    min-height:calc(58px + env(safe-area-inset-top))!important;
+    padding:env(safe-area-inset-top) 8px 0!important;z-index:2147483502!important;
+  }
+  .app-shell .status-ribbon{display:none!important}
+  .app-shell .page-content,
+  .app-shell:has(.route-flow-workspace) .page-content,
+  .app-shell:has(.manufacturing-universe-workspace) .page-content,
+  .app-shell:has(.linked-process-page) .page-content{
+    position:fixed!important;inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    left:0!important;right:0!important;top:calc(58px + env(safe-area-inset-top))!important;
+    width:100%!important;height:auto!important;max-width:none!important;min-width:0!important;
+    margin:0!important;padding:5px 10px calc(18px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    box-sizing:border-box!important;z-index:0!important;
+  }
+  .app-shell .page-content>:first-child,
+  .app-shell .page-content>:first-child.workspace-page,
+  .app-shell .page-content>:first-child.module-functional-page,
+  .app-shell .page-content>:first-child.linked-process-page,
+  .app-shell .page-content>:first-child.manufacturing-universe-workspace,
+  .app-shell .page-content>:first-child.route-flow-workspace{
+    margin-block-start:0!important;
+  }
+  .app-shell .command-rail,
+  .app-shell:has(.route-flow-workspace) .command-rail,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail,
+  .app-shell:has(.linked-process-page) .command-rail{
+    display:flex!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) auto 0 0!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;
+    height:auto!important;max-height:none!important;min-height:0!important;
+    margin:0!important;padding:12px 12px calc(16px + env(safe-area-inset-bottom))!important;
+    flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:5px!important;overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    border:0!important;border-right:1px solid rgba(118,164,202,.25)!important;
+    border-radius:0 18px 18px 0!important;background:#071625!important;
+    box-shadow:18px 0 44px rgba(0,0,0,.38)!important;
+    transform:translateX(-110%)!important;visibility:hidden!important;
+    pointer-events:none!important;z-index:2147483501!important;
+    transition:transform .22s ease,visibility .22s ease!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    inset:calc(58px + env(safe-area-inset-top)) auto 0 0!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+    z-index:2147483501!important;
+  }
+  .app-shell .command-rail .rail-section-label{display:block!important;width:100%!important}
+  .app-shell .command-rail>button{
+    display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+    align-items:center!important;justify-content:flex-start!important;gap:12px!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    min-height:45px!important;height:auto!important;padding:10px 12px!important;
+    border-radius:10px!important;text-align:left!important;
+  }
+  .app-shell .command-rail>button span{
+    display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+    overflow:visible!important;white-space:normal!important;overflow-wrap:normal!important;
+    word-break:normal!important;text-align:left!important;line-height:1.25!important;font-size:12px!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    display:block!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    width:100vw!important;height:auto!important;margin:0!important;padding:0!important;
+    border:0!important;background:rgba(1,9,18,.78)!important;
+    backdrop-filter:blur(3px)!important;opacity:1!important;pointer-events:auto!important;
+    z-index:2147483500!important;touch-action:manipulation!important;
+  }
+  .app-shell .page-content .workspace-page,
+  .app-shell .page-content .module-functional-page,
+  .app-shell .page-content .linked-process-page,
+  .app-shell .page-content .route-flow-workspace,
+  .app-shell .page-content .manufacturing-universe-workspace,
+  .app-shell .page-content .dashboard-cockpit{
+    margin-block-start:0!important;
+  }
+
+  /* One clean, one-open transport accordion per route leg. */
+  .component-transport-map-strip{min-width:0!important;overflow:hidden!important}
+  .component-transport-map-strip .component-transport-node-track{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;gap:9px!important;width:100%!important;
+    min-width:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item{
+    display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    border-radius:12px!important;background:var(--ax-theme-panel,var(--panel,#15283a))!important;
+    overflow:hidden!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;min-height:66px!important;padding:12px!important;
+    box-sizing:border-box!important;border:0!important;border-radius:0!important;
+    background:transparent!important;color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+    text-align:left!important;cursor:pointer!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger>svg{flex:0 0 auto!important;color:var(--ax-theme-accent,var(--blue,#52b9e8))!important}
+  .component-transport-map-strip .component-transport-leg-trigger>span{
+    display:grid!important;gap:5px!important;flex:1 1 auto!important;min-width:0!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger strong{
+    display:block!important;color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+    font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger small{
+    display:block!important;color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+    font-size:9px!important;line-height:1.4!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger::after{
+    content:"⌄";display:grid!important;place-items:center!important;flex:0 0 26px!important;
+    width:26px!important;height:26px!important;border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    border-radius:8px!important;color:var(--ax-theme-accent,var(--blue,#52b9e8))!important;
+    font-size:17px!important;font-weight:700!important;line-height:1!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger[aria-expanded="true"]::after{
+    content:"⌃";background:rgba(64,173,218,.1)!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    padding:11px 12px 12px!important;border-top:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    line-height:1.45!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span{
+    display:block!important;min-width:0!important;overflow-wrap:anywhere!important;
+    color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span strong{
+    color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+    display:flex!important;gap:8px!important;flex-wrap:wrap!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button{
+    flex:1 1 90px!important;min-height:38px!important;
+  }
+}
