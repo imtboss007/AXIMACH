@@ -1,7 +1,9 @@
 import fs from "node:fs";
+import { chromium } from "playwright";
 
 const outputPath = process.argv[2] || "artifacts/package-verification/android-webview-probe.json";
 const endpoint = "http://127.0.0.1:9222/json/list";
+const graphScreenshotPath = process.argv[3] || "artifacts/package-verification/aximach-android-process-map-graph.png";
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function getTarget() {
@@ -107,9 +109,112 @@ try {
   try { socket.close(); } catch {}
 }
 
+let graphAcceptance = null;
+let graphAcceptanceError = null;
+try {
+  const browser = await chromium.connectOverCDP("http://127.0.0.1:9222");
+  const context = browser.contexts()[0];
+  const page = context && context.pages().find(candidate => /https?:\\/\\/localhost/.test(candidate.url()));
+  if (!page) throw new Error("Playwright could not attach to the AXIMACH Android WebView page.");
+  page.setDefaultTimeout(15000);
+
+  const nav = page.locator('nav[aria-label="AXIMACH navigation"]');
+  await page.getByRole("button", {name:"Open navigation menu"}).click();
+  await page.locator("nav.command-rail.mobile-nav-open").waitFor({state:"visible"});
+  await nav.locator('button[title="Data Exchange Centre"]').click();
+  await page.getByRole("button", {name:"Load ASTER example into data", exact:true}).click();
+  await page.waitForFunction(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const rows = Object.values(data).filter(Array.isArray).flat().filter(row => row &&
+      typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
+    return rows.length >= 298;
+  }, null, {timeout:45000});
+
+  await page.getByRole("button", {name:"Open navigation menu"}).click();
+  await page.locator("nav.command-rail.mobile-nav-open").waitFor({state:"visible"});
+  await nav.locator('button[title="Route Flow & Relationships"]').click();
+  await page.locator(".route-flow-workspace").waitFor({state:"visible",timeout:20000});
+  const routeSelects = page.locator(".route-flow-scope-bar select");
+  await routeSelects.nth(0).selectOption({label:"ASTER Precision Works"});
+  await page.waitForFunction(() => (document.querySelectorAll(".route-flow-scope-bar select")[1]?.options.length || 0) > 1, null, {timeout:15000});
+  await routeSelects.nth(1).selectOption({label:"ASTER-DEMO-PO-001"});
+  await page.waitForFunction(() => (document.querySelectorAll(".route-flow-scope-bar select")[2]?.options.length || 0) > 1, null, {timeout:15000});
+  await routeSelects.nth(2).selectOption({index:1});
+  await page.locator('[data-testid="route-flow-react-canvas"]').waitFor({state:"visible",timeout:15000});
+  await page.waitForFunction(() => document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length >= 11, null, {timeout:15000});
+  const routeMetrics = await page.locator(".route-flow-graph-canvas").evaluate(canvas => {
+    const rect=element=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+    const bounds=rect(canvas);
+    const edges=[...canvas.querySelectorAll(".react-flow__edge")];
+    const arrows=[...canvas.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')];
+    const markers=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')];
+    const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});
+    return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,
+      markerCount:markers.length,visibleMarkers:visible(markers).length,
+      distinctSymbols:new Set(markers.map(item=>(item.textContent||"").trim()).filter(Boolean)).size};
+  });
+  if (routeMetrics.edgeCount < 11 || routeMetrics.arrowheadCount < routeMetrics.edgeCount ||
+      routeMetrics.markerCount < routeMetrics.edgeCount || routeMetrics.visibleArrowheads < 1 ||
+      routeMetrics.visibleMarkers < 1 || routeMetrics.distinctSymbols < 6) {
+    throw new Error("Android Route Flow graph did not render the full set of directional and semantic markers: " + JSON.stringify(routeMetrics));
+  }
+
+  await page.getByRole("button", {name:"Open navigation menu"}).click();
+  await page.locator("nav.command-rail.mobile-nav-open").waitFor({state:"visible"});
+  await nav.locator('button[title="Data Exchange Centre"]').click();
+  await page.getByRole("button", {name:"Process Map / 3D sub-workspace", exact:true}).click();
+  await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({timeout:20000});
+  const company = page.getByRole("combobox", {name:"Company"});
+  await company.fill("ASTER Precision Works");
+  await page.getByRole("option", {name:/ASTER Precision Works Selected/}).click();
+  const po = page.getByRole("combobox", {name:"Purchase order"});
+  await po.fill("ASTER-DEMO-PO-001");
+  await page.getByRole("option", {name:/ASTER-DEMO-PO-001/}).click();
+  const line = page.getByRole("combobox", {name:"PO component line"});
+  await line.fill("AST-1001");
+  await page.getByRole("option", {name:/AST-1001/}).click();
+  const routePanel = page.locator("details.linked-route-canvas").first();
+  await routePanel.waitFor({state:"attached",timeout:15000});
+  await routePanel.scrollIntoViewIfNeeded();
+  if (!(await routePanel.evaluate(element=>element.open))) await routePanel.locator(":scope > summary").click();
+  const graphMode = page.getByRole("button", {name:"Interactive Graph"});
+  await graphMode.scrollIntoViewIfNeeded();
+  if (await graphMode.getAttribute("aria-pressed") !== "true") await graphMode.click();
+  const processCanvas = page.locator(".process-map-graph-canvas");
+  await processCanvas.waitFor({state:"visible",timeout:15000});
+  await processCanvas.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelectorAll(".process-map-graph-canvas .react-flow__edge").length >= 2, null, {timeout:15000});
+  const processMetrics = await processCanvas.evaluate(canvas => {
+    const rect=element=>{const r=element.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+    const bounds=rect(canvas);
+    const edges=[...canvas.querySelectorAll(".react-flow__edge")];
+    const arrows=[...canvas.querySelectorAll('[data-testid="manufacturing-explicit-arrowhead"]')];
+    const markers=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')];
+    const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});
+    return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,
+      markerCount:markers.length,visibleMarkers:visible(markers).length,
+      distinctSymbols:new Set(markers.map(item=>(item.textContent||"").trim()).filter(Boolean)).size};
+  });
+  if (processMetrics.edgeCount < 2 || processMetrics.arrowheadCount < processMetrics.edgeCount ||
+      processMetrics.markerCount < processMetrics.edgeCount || processMetrics.visibleArrowheads < 2 ||
+      processMetrics.visibleMarkers < 2 || processMetrics.distinctSymbols < 2) {
+    throw new Error("Android Process Map graph did not render visible directional and semantic markers: " + JSON.stringify(processMetrics));
+  }
+  await page.screenshot({path:graphScreenshotPath,fullPage:false});
+  graphAcceptance = {routeFlow:routeMetrics,processMap:processMetrics,screenshot:graphScreenshotPath,
+    deviceViewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent}))};
+  console.log("PASS Android WebView Route Flow and Process Map directional-arrow + semantic-marker acceptance:",JSON.stringify(graphAcceptance));
+  await browser.close();
+} catch (error) {
+  graphAcceptanceError = String(error && error.stack || error);
+  console.error("ANDROID GRAPH VISUAL ACCEPTANCE FAILED:", graphAcceptanceError);
+}
+
 const report = {
   target:{title:target.title,url:target.url},
   snapshot,
+  graphAcceptance,
+  graphAcceptanceError,
   runtimeEvents:events,
   probeError,
   checkedAt:new Date().toISOString()
@@ -120,6 +225,8 @@ console.log(JSON.stringify(report,null,2));
 
 const failures = [];
 if (probeError) failures.push(probeError);
+if (graphAcceptanceError) failures.push(graphAcceptanceError);
+if (!graphAcceptance) failures.push("Android Route Flow and Process Map visual graph acceptance was not completed.");
 if (!snapshot) failures.push("No DOM snapshot was collected.");
 else {
   if (!snapshot.appShellPresent) failures.push("React .app-shell did not mount.");
