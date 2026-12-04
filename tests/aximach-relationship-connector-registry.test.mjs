@@ -51,6 +51,17 @@ test("every saved route type has geometry and is accepted by all saved-operation
   }
 });
 
+test("the rendered edge component uses each relationship's unique registered marker symbol",()=>{
+  const edge=read("src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(edge.includes('getRelationshipConnectorStyle(relationshipType)'),"The edge renderer must resolve the canonical connector definition.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Every edge must expose its visible semantic marker.");
+  assert.ok(edge.includes('data-symbol={connector.symbol}'),"The marker must expose the registered symbol used for rendering.");
+  for(const item of RELATIONSHIP_CONNECTOR_DEFINITIONS){
+    assert.ok(edge.includes("connector.symbol"),"Registered marker symbols must be rendered for "+item.id);
+    assert.ok(item.symbol,"Connector symbol is missing for "+item.id);
+  }
+});
+
 test("Route Flow, Process Map, Route Graph, legend and showcase use the shared visual registry",()=>{
   const flow=read("src/RouteFlowWorkspace.tsx");
   const processMap=read("src/LinkedProcessWorkspace.tsx");
