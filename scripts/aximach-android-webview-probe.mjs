@@ -155,8 +155,7 @@ try {
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
   await waitFor("!![...document.querySelectorAll('h1')].some(h=>(h.textContent||'').includes('Data Exchange Centre'))","Data Exchange Centre workspace",15000);
-  const hasAutomaticSample=await evaluate("(()=>{const data=JSON.parse(localStorage.getItem('aximach.manufacturingData.v1')||'{}');const rows=Object.values(data).filter(Array.isArray).flat().filter(row=>row&&typeof row.id==='string'&&row.id.startsWith('ASTER-EXAMPLE-')&&!row.deletedAt);return rows.length>=298;})()");
-  if(!hasAutomaticSample)await clickButtonContaining("Load ASTER example into data");
+  // Do not click the Data Exchange load action: this checks automatic first-install seeding.
   await waitFor("(()=>{const data=JSON.parse(localStorage.getItem('aximach.manufacturingData.v1')||'{}');const rows=Object.values(data).filter(Array.isArray).flat().filter(row=>row&&typeof row.id==='string'&&row.id.startsWith('ASTER-EXAMPLE-')&&!row.deletedAt);return rows.length>=298;})()","automatic first-install ASTER example records",45000);
 
   await openMobileNavigation();
@@ -197,17 +196,18 @@ try {
   await waitFor("!!document.querySelector('.process-map-graph-canvas')","Process Map React Flow canvas",20000);
   await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'center'})");
   await waitFor("(document.querySelectorAll('.process-map-graph-canvas .react-flow__edge').length)>=2","populated Process Map route graph",20000);
+  // Save the screen before assertions so failed visibility checks still include
+  // the actual Android-rendered Process Map graph for inspection.
+  const screenshot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+  if(!screenshot.data)throw new Error("Android Process Map graph screenshot capture returned no image bytes.");
+  fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
+  fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
   const processMetrics=await graphMetrics(".process-map-graph-canvas");
   if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
      processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
      processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2){
     throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
   }
-
-  const screenshot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
-  if(!screenshot.data)throw new Error("Android Process Map graph screenshot capture returned no image bytes.");
-  fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
-  fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
   graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
