@@ -20,7 +20,8 @@ export function buildRouteFlowOperationPositions(
   compact?:boolean
 ):Record<string,RouteFlowPoint>;
 export function selectRouteFlowPhoneFocusNodeIds(
-  operations:RouteFlowLayoutOperation[]
+  operations:RouteFlowLayoutOperation[],
+  nodePositions?:Record<string,RouteFlowPoint>|Map<string,RouteFlowPoint>
 ):string[];
 
 export interface RouteFlowPhoneViewport { x:number; y:number; zoom:number }
