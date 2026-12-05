@@ -418,6 +418,7 @@ test("manufacturing relationship arrows retain screen-size visibility at deep mo
   assert.ok(edge.includes("4*screenScale")&&edge.includes("16*screenScale"),"Arrowhead tip and base must remain a readable screen-space size.");
   assert.ok(edge.includes("fontSize={13*screenScale}"),"Relationship symbols must remain readable at the same zoom.");
   assert.ok(edge.includes('vectorEffect="non-scaling-stroke"'),"Arrow strokes must remain visible at low zoom.");
+  assert.ok(edge.includes('style={{...props.style,vectorEffect:"non-scaling-stroke"}}'),"Connector strokes must retain their screen width at low zoom.");
 });
 
 test("one shared graph canvas renders every route type, material movement and vehicle-specific transport node",()=>{
