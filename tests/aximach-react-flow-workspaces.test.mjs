@@ -249,7 +249,7 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
 
 test("Route Flow applies the selected layout to the live graph, preserves explicit transport endpoints and enables pinch zoom",()=>{
   const flow=source("src/RouteFlowWorkspace.tsx");
-  assert.ok(flow.includes('import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js"'));
+  assert.ok(flow.includes('import { buildRouteFlowOperationPositions, calculateRouteFlowPhoneViewport, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js"'));
   assert.ok(flow.includes('buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait)'));
   assert.ok(flow.includes('window.addEventListener("orientationchange",syncViewport)'),"Phone rotation must recompute compact graph geometry.");
   assert.ok(flow.includes("workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"),"Viewport changes and saved positions must invalidate the live layout memo.");
@@ -699,7 +699,9 @@ test("Phone Route Flow fits the first connected process stages instead of pinnin
   assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations)"),"The phone camera must select a real connected route rather than the currently selected branch tab.");
   assert.ok(flow.includes("focusNodeIds={routeFlowGraph.focusNodeIds}"),"The initial phone view must use the graph-derived focus stages.");
   assert.ok(source("src/routeFlowLayout.js").includes("relation!==\"alternate\"&&relation!==\"rework\""),"Alternate/rework branches must not displace the preferred primary route.");
-  assert.ok(flow.includes("padding:.18")&&flow.includes("minZoom:.12")&&flow.includes("maxZoom:.92"),"The focus fit must respect the real phone canvas and remain zoomable.");
+  assert.ok(flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The focus fit must centre the measured route in the phone canvas.");
+  assert.ok(source("src/routeFlowLayout.js").includes("Math.max(.2, Math.min(.82"),"The camera zoom must be clamped to a usable phone range.");
+  assert.ok(flow.includes("useNodesInitialized({includeHiddenNodes:true})"),"The camera must wait until real node dimensions are measured.");
   assert.ok(!flow.includes("setViewport({x:-340,y:-74,zoom:.82}"),"A fixed pan must not push nodes and arrows outside the phone canvas.");
   assert.ok(flow.includes("minZoom={.12}"),"Users must be able to zoom out beyond the old restrictive phone minimum.");
 });
