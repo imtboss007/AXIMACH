@@ -139,7 +139,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
  * Branch labels such as "Shaft subassembly" are valid primary routes; only
  * explicit alternate and rework branches are excluded from the preferred set.
  */
-export function selectRouteFlowPhoneFocusNodeIds(operations) {
+export function selectRouteFlowPhoneFocusNodeIds(operations, nodePositions) {
   const rows=(operations||[]).filter(row=>row&&row.id&&row.relationType!=="subprocess"&&!row.deletedAt);
   const primary=rows.filter(row=>{
     const branch=String(row.branch||"Main route");
@@ -159,9 +159,25 @@ export function selectRouteFlowPhoneFocusNodeIds(operations) {
     group.push(row);
     groups.set(key,group);
   }
-  const best=[...groups.values()]
-    .map(group=>group.slice().sort((a,b)=>(a.sequence||0)-(b.sequence||0)))
-    .sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0)||String(a[0]?.id||"").localeCompare(String(b[0]?.id||"")))[0]||[];
+  const ordered=[...groups.values()]
+    .map(group=>group.slice().sort((a,b)=>(a.sequence||0)-(b.sequence||0)));
+  // On a phone, the first branch with multiple connected process stages is
+  // the useful initial viewport. The longest route can be several lanes to
+  // the right (because part/branch lanes preserve source order), which makes
+  // a perfectly centred camera appear blank if the first/default lanes are
+  // what the user expects to see. Prefer the leftmost real connected lane.
+  const connected=ordered.filter(group=>group.length>1);
+  const positionOf=id=>nodePositions instanceof Map?nodePositions.get(id):nodePositions?.[id];
+  if(nodePositions&&connected.length){
+    connected.sort((a,b)=>{
+      const minX=group=>Math.min(...group.map(row=>positionOf(row.id)?.x??Number.POSITIVE_INFINITY));
+      const left=minX(a)-minX(b);
+      return left||b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0)||String(a[0]?.id||"").localeCompare(String(b[0]?.id||""));
+    });
+  }else{
+    ordered.sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0)||String(a[0]?.id||"").localeCompare(String(b[0]?.id||"")));
+  }
+  const best=(nodePositions&&connected.length?connected[0]:ordered[0])||[];
   return best.slice(0,3).map(row=>row.id);
 }
 
