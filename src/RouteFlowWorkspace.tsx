@@ -668,7 +668,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     // On phones, focus a connected part route, not the selected branch tab.
     // A component may contain only one "Main route" stage while its real
     // manufacturing sequence lives in named subassembly lanes.
-    const focusNodeIds=selectRouteFlowPhoneFocusNodeIds(lineOperations)
+    const operationNodePositions:Record<string,{x:number;y:number}>={};
+    lineOperations.forEach(operation=>{
+      const position=nodeById.get(operation.id)?.position;
+      if(position)operationNodePositions[operation.id]=position;
+    });
+    const focusNodeIds=selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions)
       .filter(id=>nodeIds.has(id));
     return {nodes,edges,focusNodeIds};
   },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
