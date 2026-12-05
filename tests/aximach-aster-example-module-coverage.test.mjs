@@ -136,7 +136,10 @@ test("all route relationship types and material / transport links survive as exp
 test("ASTER sample seeds only on a clean first install while module shortcuts remain explicitly scoped", () => {
   assert.ok(app.includes('const ASTER_FIRST_INSTALL_MARKER = "aximach.aster-example.first-install.v1"'));
   assert.ok(app.includes("seedAsterExampleForFirstInstall()"));
-  assert.ok(app.includes("storage.getItem(MANUFACTURING_DATA_KEY) !== null"), "Existing canonical stores must not be overwritten.");
+  assert.ok(app.includes("const hasExistingRecords"), "Existing user records must be detected before seeding.");
+  assert.ok(app.includes("!row.id.startsWith(ASTER_EXAMPLE_PREFIX)"));
+  assert.ok(app.includes("if (!hasExistingRecords)"), "An empty canonical store must still receive the first-install example.");
+  assert.ok(!app.includes("!hasCanonicalStore && !hasExistingRecords"), "The mere presence of an empty canonical store must not suppress first-install seeding.");
   assert.ok(app.includes("storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded))"), "The example must be persisted in the shared data store.");
   assert.ok(app.includes('storage.setItem(ASTER_FIRST_INSTALL_MARKER, "done")'), "The one-time marker must prevent reseeding after removal.");
   assert.ok(app.includes("archiveAsterPrecisionExample(current)"), "The example must remain removable.");
