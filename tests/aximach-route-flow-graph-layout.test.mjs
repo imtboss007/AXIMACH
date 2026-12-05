@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "../src/routeFlowGraphLayout.mjs";
+import { calculateRouteFlowPhoneViewport } from "../src/routeFlowLayout.js";
 
 test("Route Flow graph layout loads valid saved node coordinates", () => {
   assert.deepEqual(
@@ -71,4 +72,27 @@ test("Route Flow phone focus falls back safely when only alternate/rework stages
     {id:"alternate-1",sequence:1,branch:"Alternate route",relationType:"alternate"}
   ];
   assert.deepEqual(selectRouteFlowPhoneFocusNodeIds(operations),["alternate-1","alternate-2"]);
+});
+
+
+test("Route Flow phone camera centres an off-origin lane below the graph toolbar",()=>{
+  const nodes=[
+    {id:"stage-1",position:{x:3240,y:420},width:192,height:116},
+    {id:"stage-2",position:{x:3240,y:624},width:192,height:116},
+    {id:"stage-3",position:{x:3240,y:828},width:192,height:116}
+  ];
+  const viewport={width:378,height:418};
+  const camera=calculateRouteFlowPhoneViewport(nodes,viewport,86,24);
+  assert.ok(camera,"A measured route and non-zero phone viewport must produce a camera target.");
+  assert.equal(camera.x,3336);
+  assert.ok(camera.zoom>.2&&camera.zoom<.82,"The camera must fit the three connected phone stages.");
+  const top=(Math.min(...nodes.map(node=>node.position.y))-camera.y)*camera.zoom+viewport.height/2;
+  const bottom=(Math.max(...nodes.map(node=>node.position.y+node.height))-camera.y)*camera.zoom+viewport.height/2;
+  assert.ok(top>=86-2,"The first stage must sit below the floating graph toolbar.");
+  assert.ok(bottom<=viewport.height-24+2,"The final focused stage must remain inside the phone canvas.");
+});
+
+test("Route Flow phone camera refuses empty and zero-sized inputs",()=>{
+  assert.equal(calculateRouteFlowPhoneViewport([], {width:378,height:418}),null);
+  assert.equal(calculateRouteFlowPhoneViewport([{id:"stage",position:{x:0,y:0}}], {width:0,height:0}),null);
 });
