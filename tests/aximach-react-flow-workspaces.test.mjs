@@ -413,7 +413,7 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
 
 test("manufacturing relationship arrows retain screen-size visibility at deep mobile zoom",()=>{
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
-  assert.ok(edge.includes("useStore(state=>state.transform[2])"),"The shared edge must react to the live React Flow zoom.");
+  assert.ok(edge.includes("useViewport()"),"The shared edge must react to the live React Flow zoom.");
   assert.ok(edge.includes("const screenScale=1/Math.max(0.12,Math.min(zoom,2.5))"),"Arrow geometry must compensate for phone zoom without unbounded scaling.");
   assert.ok(edge.includes("4*screenScale")&&edge.includes("16*screenScale"),"Arrowhead tip and base must remain a readable screen-space size.");
   assert.ok(edge.includes("fontSize={13*screenScale}"),"Relationship symbols must remain readable at the same zoom.");
