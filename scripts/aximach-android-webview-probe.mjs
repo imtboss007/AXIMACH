@@ -89,10 +89,10 @@ try {
     'const root=document.getElementById("root"); const shell=root&&root.querySelector(".app-shell");' +
     'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
     'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
-    'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||'').replace(/\\s+/g," ").slice(0,1800),' +
+    'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||\'\').replace(/\\s+/g," ").slice(0,1800),' +
     'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
-    'appShellPresent:!!shell,appShell:rect(shell),headerPresent:!!header,header:rect(header),headerText:header?(header.innerText||'').slice(0,500):"",'+
-    'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||'').replace(/\\s+/g," ").slice(0,1200):"",'+
+    'appShellPresent:!!shell,appShell:rect(shell),headerPresent:!!header,header:rect(header),headerText:header?(header.innerText||\'\').slice(0,500):"",'+
+    'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||\'\').replace(/\\s+/g," ").slice(0,1200):"",'+
     'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
     'boot:rect(boot),bootText:boot?boot.innerText:"",'+
     'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
