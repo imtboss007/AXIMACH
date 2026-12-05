@@ -914,7 +914,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           <button type="button" className="ax-map-zoom-fit" onClick={()=>setRouteZoom(.82)} title="Fit route">Fit</button>
         </div>}
       {routeNodes.length===0?<div className="route-flow-empty"><Package size={28}/><strong>Select a PO line with saved route data</strong><span>Material allocations and production operations will appear here.</span></div>:routeCanvasMode==="graph"?
-      <div className="route-flow-graph-canvas" data-testid="route-flow-react-canvas" data-edge-count={routeFlowGraph.edges.length} aria-label={"Route Flow graph: "+routeFlowGraph.nodes.length+" nodes and "+routeFlowGraph.edges.length+" connections"}>
+      <div className="route-flow-graph-canvas" data-testid="route-flow-react-canvas" data-edge-count={routeFlowGraph.edges.length} data-focus-node-ids={routeFlowGraph.focusNodeIds.join(",")} aria-label={"Route Flow graph: "+routeFlowGraph.nodes.length+" nodes and "+routeFlowGraph.edges.length+" connections"}>
         <div className="route-flow-graph-toolbar"><span>MAIN · ALTERNATE · REWORK · TRANSPORT</span><span className="route-flow-edge-count" data-testid="route-flow-edge-count">{routeFlowGraph.edges.length} connections</span><small>Drag nodes to arrange · drag from a node handle to another to save a connection · pinch / wheel to zoom</small><button type="button" className="button-quiet compact-button" onClick={resetRouteGraphLayout} disabled={!routeGraphLayoutStorageKey}>Reset node layout</button></div>
         <RouteConnectorLegend/>
         <ManufacturingGraphCanvas
