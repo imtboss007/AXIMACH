@@ -1,4 +1,4 @@
-import { BaseEdge, getBezierPath, getSmoothStepPath, useStore } from "@xyflow/react";
+import { BaseEdge, getBezierPath, getSmoothStepPath, useViewport } from "@xyflow/react";
 import type { Edge, EdgeProps } from "@xyflow/react";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 
@@ -19,7 +19,7 @@ type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"ma
 
 /** Shared manufacturing connector with per-edge Bezier or rounded orthogonal routing. */
 export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelationshipEdgeModel>) {
-  const zoom=useStore(state=>state.transform[2]);
+  const {zoom}=useViewport();
   const screenScale=1/Math.max(0.12,Math.min(zoom,2.5));
   const options=props.data?.pathOptions;
   const [path,labelX,labelY]=options?.mode==="smoothstep"
