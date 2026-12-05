@@ -2182,3 +2182,150 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .component-transport-map-strip .component-transport-leg-trigger:focus-visible{
   outline:2px solid var(--ax-theme-accent,var(--blue,#52b9e8));outline-offset:-3px;
 }
+
+/* AXIMACH mobile acceptance repairs: keep transport nodes square and route
+   summaries readable on narrow Android screens without dropping route data. */
+@media (max-width:760px) {
+  .route-flow-workspace .route-flow-stage-card.route-flow-stage-transport,
+  .route-flow-workspace .route-flow-stage-card.route-flow-stage-material-transport {
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex:0 0 56px!important;
+    width:56px!important;
+    min-width:56px!important;
+    max-width:56px!important;
+    height:56px!important;
+    min-height:56px!important;
+    max-height:56px!important;
+    padding:0!important;
+    margin-inline:auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    overflow:visible!important;
+  }
+  .route-flow-workspace .route-flow-stage-transport .ax-transport-icon-trigger,
+  .route-flow-workspace .route-flow-stage-material-transport .ax-transport-icon-trigger {
+    box-sizing:border-box!important;
+    flex:0 0 42px!important;
+    width:42px!important;
+    min-width:42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    padding:0!important;
+    aspect-ratio:1 / 1!important;
+    border-radius:12px!important;
+  }
+
+  /* The old five-column supplier → carrier → delivery row left only tiny
+     text columns on a phone. Stack each real stage vertically instead. */
+  .manufacturing-universe-workspace .process-orbit-material-route {
+    min-width:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-ident,
+  .manufacturing-universe-workspace .process-orbit-material-flow,
+  .manufacturing-universe-workspace .process-orbit-material-dates {
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    justify-items:stretch!important;
+    gap:5px!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow>span {
+    display:grid!important;
+    grid-column:1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow>b {
+    display:block!important;
+    justify-self:center!important;
+    grid-column:1!important;
+    width:18px!important;
+    height:16px!important;
+    line-height:16px!important;
+    transform:rotate(90deg)!important;
+    text-align:center!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow>.process-orbit-material-transport-slot {
+    display:flex!important;
+    grid-column:1!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow :is(strong,em,small) {
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+    white-space:normal!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-dates {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:start!important;
+    gap:7px 9px!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-dates>* {
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+    white-space:normal!important;
+  }
+
+  /* Transport leg details are a separate block; Edit and Archive must never
+     remain inline with route narration or collide with long factory names. */
+  .component-transport-map-strip .component-transport-leg-details {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:start!important;
+    justify-items:stretch!important;
+    gap:9px!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span {
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.45!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-wrap:wrap!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding-top:5px!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button {
+    display:inline-flex!important;
+    flex:1 1 96px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:auto!important;
+    min-width:96px!important;
+    min-height:38px!important;
+    box-sizing:border-box!important;
+  }
+}
