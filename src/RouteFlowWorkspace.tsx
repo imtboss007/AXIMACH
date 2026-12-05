@@ -6,7 +6,7 @@ import { useReducedMotion } from "motion/react";
 import ImmersiveWorkspaceControls from "./ImmersiveWorkspaceControls";
 import { RouteLayoutPicker, useRouteLayout, type RouteLayoutMode } from "./RouteLayoutPicker";
 import { RouteFlowShowcase } from "./RouteFlowShowcase";
-import { buildRouteFlowOperationPositions, calculateRouteFlowPhoneViewport, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js";
+import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
 import { routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
@@ -99,7 +99,7 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
 const ROUTE_FLOW_NODE_TYPES = {routeStage:RouteFlowGraphStage} satisfies NodeTypes;
 
 function RouteFlowFitController({revision,compact,focusNodeIds}:{revision:string;compact:boolean;focusNodeIds:string[]}) {
-  const {fitView,getNodes,setCenter}=useReactFlow<RouteFlowGraphNode,Edge>();
+  const {fitView,getNodes}=useReactFlow<RouteFlowGraphNode,Edge>();
   const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
   const focusKey=focusNodeIds.join("|");
   useEffect(()=>{
@@ -109,22 +109,17 @@ function RouteFlowFitController({revision,compact,focusNodeIds}:{revision:string
     const firstFrame=window.requestAnimationFrame(()=>{
       secondFrame=window.requestAnimationFrame(()=>{
         if(cancelled)return;
-        if(compact&&focusNodeIds.length){
-          const canvas=document.querySelector<HTMLElement>(".route-flow-graph-canvas .react-flow");
-          const bounds=canvas?.getBoundingClientRect();
-          const allNodes=getNodes();
-          const nodeById=new Map(allNodes.map(node=>[node.id,node]));
-          const focusedNodes=focusNodeIds.map(id=>nodeById.get(id)).filter((node):node is RouteFlowGraphNode=>Boolean(node));
-          const phoneViewport=bounds&&focusedNodes.length===focusNodeIds.length
-            ?calculateRouteFlowPhoneViewport(focusedNodes,{width:bounds.width,height:bounds.height})
-            :null;
-          if(phoneViewport){
-            // Explicitly centre the measured route nodes in the area below the
-            // floating graph toolbar. A delayed fitView with ID-only stubs can
-            // calculate a valid zoom around a stale/zero-sized phone viewport.
-            void setCenter(phoneViewport.x,phoneViewport.y,{zoom:phoneViewport.zoom,duration:220});
-            return;
-          }
+        const allNodes=getNodes();
+        const nodeById=new Map(allNodes.map(node=>[node.id,node]));
+        const focusedNodes=compact
+          ?focusNodeIds.map(id=>nodeById.get(id)).filter((node):node is RouteFlowGraphNode=>Boolean(node))
+          :[];
+        // Fit the actual measured nodes through React Flow. The previous
+        // hand-built camera transform left the SVG edges visible while every
+        // selected operation card remained below the Android canvas.
+        if(compact&&focusedNodes.length===focusNodeIds.length&&focusedNodes.length>0){
+          void fitView({nodes:focusedNodes,padding:.18,minZoom:.22,maxZoom:.9,duration:260});
+          return;
         }
         void fitView({padding:.16,minZoom:.12,maxZoom:1.35,duration:220});
       });
@@ -134,7 +129,7 @@ function RouteFlowFitController({revision,compact,focusNodeIds}:{revision:string
       window.cancelAnimationFrame(firstFrame);
       if(secondFrame)window.cancelAnimationFrame(secondFrame);
     };
-  },[fitView,getNodes,setCenter,revision,compact,focusKey,nodesInitialized]);
+  },[fitView,getNodes,revision,compact,focusKey,nodesInitialized]);
   return null;
 }
 
