@@ -249,7 +249,7 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
 
 test("Route Flow applies the selected layout to the live graph, preserves explicit transport endpoints and enables pinch zoom",()=>{
   const flow=source("src/RouteFlowWorkspace.tsx");
-  assert.ok(flow.includes('import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js"'));
+  assert.ok(flow.includes('import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js"'));
   assert.ok(flow.includes('buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait)'));
   assert.ok(flow.includes('window.addEventListener("orientationchange",syncViewport)'),"Phone rotation must recompute compact graph geometry.");
   assert.ok(flow.includes("workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"),"Viewport changes and saved positions must invalidate the live layout memo.");
