@@ -22,3 +22,17 @@ export function buildRouteFlowOperationPositions(
 export function selectRouteFlowPhoneFocusNodeIds(
   operations:RouteFlowLayoutOperation[]
 ):string[];
+
+export interface RouteFlowPhoneViewport { x:number; y:number; zoom:number }
+export function calculateRouteFlowPhoneViewport(
+  nodes:Array<{
+    position?:RouteFlowPoint;
+    width?:number;
+    height?:number;
+    measured?:{width?:number;height?:number};
+    style?:{width?:number|string;height?:number|string};
+  }>,
+  viewport:{width:number;height:number},
+  topInset?:number,
+  bottomInset?:number
+):RouteFlowPhoneViewport|null;
