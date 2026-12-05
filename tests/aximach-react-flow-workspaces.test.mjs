@@ -711,3 +711,13 @@ test("Shared React Flow phone canvases keep viewport transforms anchored at the 
   assert.ok(ui.includes(".process-map-graph-shared-layer .react-flow__viewport"),"Process Map must use the same viewport transform origin.");
   assert.ok(ui.includes("transform-origin:0 0!important"),"A centered transform origin shifts tall mobile graphs and arrows off-canvas.");
 });
+
+test("Phone manufacturing routes keep transport markers square and mobile text/actions separated",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".route-flow-workspace .route-flow-stage-card.route-flow-stage-transport"));
+  assert.ok(visual.includes("height:56px!important")&&visual.includes("max-height:56px!important"),"Route Flow transport stages must not stretch into tall pills.");
+  assert.ok(visual.includes(".manufacturing-universe-workspace .process-orbit-material-flow"));
+  assert.ok(visual.includes("grid-template-columns:minmax(0,1fr)!important"),"Phone material routes must stack supplier, carrier and delivery instead of compressing five columns.");
+  assert.ok(visual.includes(".component-transport-map-strip .component-transport-leg-details .component-transport-node-actions"));
+  assert.ok(visual.includes("flex-wrap:wrap!important")&&visual.includes("min-height:38px!important"),"Transport Edit / Archive controls must wrap into separate touch targets.");
+});
