@@ -134,3 +134,34 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   }
   return positions;
 }
+/**
+ * Choose a connected primary route for the initial compact phone camera.
+ * Branch labels such as "Shaft subassembly" are valid primary routes; only
+ * explicit alternate and rework branches are excluded from the preferred set.
+ */
+export function selectRouteFlowPhoneFocusNodeIds(operations) {
+  const rows=(operations||[]).filter(row=>row&&row.id&&row.relationType!=="subprocess"&&!row.deletedAt);
+  const primary=rows.filter(row=>{
+    const branch=String(row.branch||"Main route");
+    const relation=String(row.relationType||"").toLowerCase();
+    return relation!=="alternate"&&relation!=="rework"&&!/alternate|rework/i.test(branch);
+  });
+  const candidates=primary.length?primary:rows;
+  const groups=new Map();
+  const routeKey=row=>[
+    row.poLineId||row.componentId||"",
+    row.partId||row.componentPartId||"__component__",
+    row.branch||"Main route"
+  ].join("::");
+  for(const row of candidates){
+    const key=routeKey(row);
+    const group=groups.get(key)||[];
+    group.push(row);
+    groups.set(key,group);
+  }
+  const best=[...groups.values()]
+    .map(group=>group.slice().sort((a,b)=>(a.sequence||0)-(b.sequence||0)))
+    .sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0)||String(a[0]?.id||"").localeCompare(String(b[0]?.id||"")))[0]||[];
+  return best.slice(0,3).map(row=>row.id);
+}
+
