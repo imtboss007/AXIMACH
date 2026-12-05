@@ -2421,3 +2421,31 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-transport-icon-node>button .vehicle-custom-glyph svg{
   flex:0 0 auto!important;width:31px!important;height:31px!important;
 }
+
+/* React Flow 13 base-layout compatibility for the legacy React DOM class
+   names emitted by the shipped canvas runtime. Without these rules, nodes
+   enter normal document flow while SVG edges remain in graph coordinates. */
+.route-flow-shared-graph-layer .react-flow__container,
+.process-map-graph-canvas .react-flow__container,
+.ax-ecosystem-flow-canvas .react-flow__container,
+.single-component-route-demo-canvas .react-flow__container {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+.route-flow-shared-graph-layer .react-flow__nodes,
+.process-map-graph-canvas .react-flow__nodes,
+.ax-ecosystem-flow-canvas .react-flow__nodes,
+.single-component-route-demo-canvas .react-flow__nodes,
+.route-flow-shared-graph-layer .react-flow__edges,
+.process-map-graph-canvas .react-flow__edges,
+.ax-ecosystem-flow-canvas .react-flow__edges,
+.single-component-route-demo-canvas .react-flow__edges {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  transform-origin:0 0!important;
+}
+.route-flow-shared-graph-layer .react-flow__node,
+.process-map-graph-canvas .react-flow__node,
+.ax-ecosystem-flow-canvas .react-flow__node,
+.single-component-route-demo-canvas .react-flow__node {
+  position:absolute!important;top:0!important;left:0!important;margin:0!important;
+  box-sizing:border-box!important;transform-origin:0 0!important;
+}
