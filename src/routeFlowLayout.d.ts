@@ -2,6 +2,10 @@ export type RouteFlowLayoutName = "orthogonal"|"s-curve"|"horizontal"|"vertical"
 export interface RouteFlowLayoutOperation {
   id:string;
   sequence?:number;
+  poLineId?:string;
+  componentId?:string;
+  partId?:string;
+  componentPartId?:string;
   branch?:string;
   relationType?:string;
   parentId?:string;
@@ -15,3 +19,6 @@ export function buildRouteFlowOperationPositions(
   layout?:RouteFlowLayoutName,
   compact?:boolean
 ):Record<string,RouteFlowPoint>;
+export function selectRouteFlowPhoneFocusNodeIds(
+  operations:RouteFlowLayoutOperation[]
+):string[];
