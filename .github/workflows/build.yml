@@ -207,6 +207,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Cache Gradle dependencies and wrapper
+        uses: gradle/actions/setup-gradle@v4
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
