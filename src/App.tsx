@@ -51,14 +51,17 @@ function seedAsterExampleForFirstInstall() {
   try {
     const storage = window.localStorage;
     if (storage.getItem(ASTER_FIRST_INSTALL_MARKER) === "done") return;
-    const hasCanonicalStore = storage.getItem(MANUFACTURING_DATA_KEY) !== null;
     const existing = readManufacturingData();
+    // The canonical key may already exist as an empty store after startup or
+    // migration. Only actual non-example records should suppress first-run seeding.
     const hasExistingRecords = Object.values(existing).some(value =>
       Array.isArray(value) && value.some((row: any) =>
-        row && typeof row.id === "string" && !row.id.startsWith("DEMO-")
+        row && typeof row.id === "string" &&
+        !row.id.startsWith("DEMO-") &&
+        !row.id.startsWith(ASTER_EXAMPLE_PREFIX)
       )
     );
-    if (!hasCanonicalStore && !hasExistingRecords) {
+    if (!hasExistingRecords) {
       const seeded = importAsterPrecisionExample(existing);
       storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded));
     }
