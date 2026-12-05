@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Handle, MarkerType, Position } from "@xyflow/react";
+import { Handle, MarkerType, Position, useNodesInitialized, useReactFlow } from "@xyflow/react";
 import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import "@xyflow/react/style.css";
 import { Activity, ArrowDown, ArrowRight, ArrowUp, Boxes, CalendarClock, Check, CircleDollarSign, ClipboardCheck, FileText, FileDown, Maximize2, Minimize2, Printer, GitBranch, Package, Plus, Search, ShieldAlert, ShieldCheck, Truck, Users, Workflow, Wrench, X, Trash2 } from "lucide-react";
@@ -14,7 +14,7 @@ import TransportRecordInspector from "./TransportRecordInspector";
 import MaterialTransportRecordInspector from "./MaterialTransportRecordInspector";
 import { transportPopupAnchor, transportPopupAnchorFromPoint } from "./transportPopup";
 import { RouteLayoutPicker, RouteConnectorLegend as RouteLayoutConnectorLegend, useRouteLayout } from "./RouteLayoutPicker";
-import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js";
+import { buildRouteFlowOperationPositions, calculateRouteFlowPhoneViewport } from "./routeFlowLayout.js";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
@@ -82,6 +82,41 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
   </article>;
 }
 const PROCESS_MAP_NODE_TYPES = {processMapEntity:ProcessMapGraphCard} satisfies NodeTypes;
+
+/** Fit a measured Process Map focus route into the real mobile canvas. */
+function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:boolean;focusNodeIds:string[];revision:string}) {
+  const {getNodes,setCenter,fitView}=useReactFlow<ProcessMapGraphNode,Edge>();
+  const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
+  const focusKey=focusNodeIds.join("|");
+  useEffect(()=>{
+    if(!compact||!nodesInitialized)return;
+    let firstFrame=0,secondFrame=0,cancelled=false;
+    firstFrame=window.requestAnimationFrame(()=>{
+      secondFrame=window.requestAnimationFrame(()=>{
+        if(cancelled)return;
+        const canvas=document.querySelector<HTMLElement>(".process-map-graph-canvas .react-flow");
+        const bounds=canvas?.getBoundingClientRect();
+        const nodesById=new Map(getNodes().map(node=>[node.id,node]));
+        const focusedNodes=focusNodeIds.map(id=>nodesById.get(id)).filter((node):node is ProcessMapGraphNode=>Boolean(node));
+        const viewport=bounds&&focusedNodes.length===focusNodeIds.length
+          ?calculateRouteFlowPhoneViewport(focusedNodes,{width:bounds.width,height:bounds.height},78,24)
+          :null;
+        if(viewport){
+          void setCenter(viewport.x,viewport.y,{zoom:viewport.zoom,duration:220});
+          return;
+        }
+        void fitView({padding:.12,minZoom:.12,maxZoom:1.2,duration:220});
+      });
+    });
+    return ()=>{
+      cancelled=true;
+      if(firstFrame)window.cancelAnimationFrame(firstFrame);
+      if(secondFrame)window.cancelAnimationFrame(secondFrame);
+    };
+  },[compact,fitView,getNodes,setCenter,focusKey,nodesInitialized,revision]);
+  return null;
+}
+
 type ProcessCardField = "category"|"subcategory"|"execution"|"machine"|"vendor"|"plannedStart"|"plannedEnd"|"actualStart"|"actualEnd"|"quantity"|"completed"|"accepted"|"rejected"|"price"|"amount"|"status"|"transportVendor"|"transportRoute"|"vehicle"|"transportPickup"|"transportDelivery"|"transportLegCost"|"combinedAmount"|"company"|"po"|"component"|"materialShape"|"materialDensity"|"materialQuantity"|"materialWeight"|"materialVendor"|"materialGiven"|"materialDelivery"|"materialReceived"|"materialCost"|"materialCuttingCost"|"materialTransportCost";
 const DEFAULT_PROCESS_COLOR = "#6fa9e5";
 const ALTERNATE_ROUTE_COLOR = "#4b95eb";
@@ -926,10 +961,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     return {nodes,edges};
   },[exportGraphBranches,exportOperations,graphOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
-  // Open mobile Process Map on the first connected segment of the saved main route.
-  // All other nodes remain reachable through pan, pinch zoom and the React Flow minimap.
-  const processMapPhoneDefaultViewport = useMemo(()=>{
-    if(!compactViewport)return undefined;
+  // Select a small, connected segment of the longest saved main-route lane.
+  // The controller below measures these actual nodes before placing the phone camera.
+  const processMapPhoneFocusNodeIds = useMemo(()=>{
+    if(!compactViewport)return [];
     const routeGroups=new Map<string,typeof graphOperations>();
     graphOperations.forEach(operation=>{
       const branch=String(operation.branch||"Main route");
@@ -942,25 +977,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const focusOperations=[...routeGroups.values()]
       .map(group=>group.slice().sort((a,b)=>a.sequence-b.sequence))
       .sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0))[0]||[];
-    const focusIds=new Set(focusOperations.slice(0,3).map(operation=>"operation:"+operation.id));
-    const focusNodes=processMapGraph.nodes.filter(node=>focusIds.has(node.id));
-    if(!focusNodes.length)return {x:0,y:0,zoom:.82};
-    const cardWidth=176;
-    const cardHeight=132;
-    const left=Math.min(...focusNodes.map(node=>node.position.x));
-    const right=Math.max(...focusNodes.map(node=>node.position.x+cardWidth));
-    const top=Math.min(...focusNodes.map(node=>node.position.y));
-    const bottom=Math.max(...focusNodes.map(node=>node.position.y+cardHeight));
-    const canvasWidth=Math.max(280,(typeof window!=="undefined"?window.innerWidth:390)-39);
-    const usableWidth=Math.max(250,canvasWidth-20);
-    const usableHeight=520;
-    const zoom=Math.min(.92,usableWidth/Math.max(1,right-left),usableHeight/Math.max(1,bottom-top));
-    return {
-      x:canvasWidth/2-((left+right)/2)*zoom,
-      y:74-top*zoom,
-      zoom:Math.max(.56,zoom)
-    };
-  },[compactViewport,graphOperations,processMapGraph.nodes]);
+    return focusOperations.slice(0,3).map(operation=>"operation:"+operation.id);
+  },[compactViewport,graphOperations,selectedLine?.id,selectedPart?.id]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
@@ -2212,7 +2230,6 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 nodeTypes={PROCESS_MAP_NODE_TYPES}
                  key={(selectedLine?.id||"process-map-no-line")+":"+(compactViewport?"mobile":"desktop")}
                  fitView={!compactViewport}
-                 defaultViewport={compactViewport?processMapPhoneDefaultViewport:undefined}
                  nodesDraggable={false}
                  nodesConnectable={false}
                  fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}
@@ -2222,7 +2239,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 minimapNodeColor={node=>node.data.accent}
                 className="process-map-graph-shared-layer"
                 testId="process-map-react-flow"
-              />
+              >
+                <ProcessMapPhoneFitController compact={compactViewport} focusNodeIds={processMapPhoneFocusNodeIds}
+                  revision={(selectedLine?.id||"") + ":" + (selectedPart?.id||"") + ":" + processMapPhoneFocusNodeIds.join(";")}/>
+              </ManufacturingGraphCanvas>
             </div>
           : exportOperations.length ? <div className={"linked-node-scroll process-visual-"+visualStyle+" " + (visualStyle==="vertical" ? "linked-node-vertical" : "")}><nav className="linked-process-index" aria-label="Jump to process operation"><strong>STEPS</strong>{exportOperations.map(operation=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+operation.sequence+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="linked-route-lanes" style={{transform:"scale(" + zoom + ")",transformOrigin:"top left"}}>{exportBranches.map(routeGroup => {
           const laneOperations = exportOperations.filter(op => (op.poLineId||op.componentId)+"::"+(op.branch||"Main route") === routeGroup).slice().sort((a,b)=>a.sequence-b.sequence);
