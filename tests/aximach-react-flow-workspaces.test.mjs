@@ -754,3 +754,17 @@ test("Process Map phone camera waits for measured nodes and transport buttons st
   assert.ok(visual.includes("width:50px!important;min-width:50px!important;max-width:50px!important"));
   assert.ok(visual.includes("height:50px!important;min-height:50px!important;max-height:50px!important"));
 });
+
+test("React Flow shared canvases keep viewport, node layer, edge layer and nodes out of normal document flow",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  for(const selector of [
+    ".route-flow-shared-graph-layer .react-flow__container",
+    ".process-map-graph-canvas .react-flow__container",
+    ".route-flow-shared-graph-layer .react-flow__nodes",
+    ".process-map-graph-canvas .react-flow__edges",
+    ".route-flow-shared-graph-layer .react-flow__node",
+    ".process-map-graph-canvas .react-flow__node"
+  ]) assert.ok(visual.includes(selector),"Missing absolute React Flow layout compatibility for "+selector);
+  assert.ok(visual.includes("position:absolute!important;"),"React Flow nodes and coordinate layers must not use document flow.");
+  assert.ok(visual.includes("inset:0!important;")&&visual.includes("height:100%!important;"),"Viewport sublayers must stay aligned to the visible canvas bounds.");
+});
