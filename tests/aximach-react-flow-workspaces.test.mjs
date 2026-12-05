@@ -411,6 +411,15 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
   assert.ok(visual.includes("var(--ax-theme-text"));
 });
 
+test("manufacturing relationship arrows retain screen-size visibility at deep mobile zoom",()=>{
+  const edge=source("src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(edge.includes("useStore(state=>state.transform[2])"),"The shared edge must react to the live React Flow zoom.");
+  assert.ok(edge.includes("const screenScale=1/Math.max(0.12,Math.min(zoom,2.5))"),"Arrow geometry must compensate for phone zoom without unbounded scaling.");
+  assert.ok(edge.includes("4*screenScale")&&edge.includes("16*screenScale"),"Arrowhead tip and base must remain a readable screen-space size.");
+  assert.ok(edge.includes("fontSize={13*screenScale}"),"Relationship symbols must remain readable at the same zoom.");
+  assert.ok(edge.includes('vectorEffect="non-scaling-stroke"'),"Arrow strokes must remain visible at low zoom.");
+});
+
 test("one shared graph canvas renders every route type, material movement and vehicle-specific transport node",()=>{
   const shared=source("src/ManufacturingGraphCanvas.tsx");
   const route=source("src/RouteFlowWorkspace.tsx");
