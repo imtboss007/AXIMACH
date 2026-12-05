@@ -696,7 +696,7 @@ test("Phone Route Flow fits the first connected process stages instead of pinnin
   assert.ok(flow.includes("const allNodes=getNodes()"),"The phone camera must use the complete measured node objects, not ID-only placeholders.");
   assert.ok(flow.includes("calculateRouteFlowPhoneViewport(focusedNodes"),"The phone camera must calculate a viewport from the actual focused-node bounds.");
   assert.ok(flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The initial phone camera must centre the route below its floating toolbar.");
-  assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations)"),"The phone camera must select a real connected route rather than the currently selected branch tab.");
+  assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions)"),"The phone camera must select a connected route using its actual rendered lane positions.");
   assert.ok(flow.includes("focusNodeIds={routeFlowGraph.focusNodeIds}"),"The initial phone view must use the graph-derived focus stages.");
   assert.ok(source("src/routeFlowLayout.js").includes("relation!==\"alternate\"&&relation!==\"rework\""),"Alternate/rework branches must not displace the preferred primary route.");
   assert.ok(flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The focus fit must centre the measured route in the phone canvas.");
