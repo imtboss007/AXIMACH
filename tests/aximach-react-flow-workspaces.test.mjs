@@ -721,3 +721,13 @@ test("Phone manufacturing routes keep transport markers square and mobile text/a
   assert.ok(visual.includes(".component-transport-map-strip .component-transport-leg-details .component-transport-node-actions"));
   assert.ok(visual.includes("flex-wrap:wrap!important")&&visual.includes("min-height:38px!important"),"Transport Edit / Archive controls must wrap into separate touch targets.");
 });
+
+test("Phone Process Map procurement rows stack supplier, material, carrier and destination content",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".linked-process-page .process-material-route-node>strong"));
+  assert.ok(visual.includes("grid-column:1!important"),"Every procurement label must use the full phone card width.");
+  assert.ok(visual.includes("white-space:normal!important")&&visual.includes("overflow-wrap:anywhere!important"),"Long supplier, material and destination values must wrap.");
+  assert.ok(visual.includes(".linked-process-page .process-material-route-node>button.ax-transport-icon-trigger"));
+  assert.ok(visual.includes("aspect-ratio:1 / 1!important"),"Inbound transport must remain a square vehicle touch target.");
+  assert.ok(visual.includes(".linked-process-page .process-material-route-arrow"));
+});
