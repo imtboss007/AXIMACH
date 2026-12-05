@@ -731,3 +731,16 @@ test("Phone Process Map procurement rows stack supplier, material, carrier and d
   assert.ok(visual.includes("aspect-ratio:1 / 1!important"),"Inbound transport must remain a square vehicle touch target.");
   assert.ok(visual.includes(".linked-process-page .process-material-route-arrow"));
 });
+
+
+test("Process Map phone camera waits for measured nodes and transport buttons stay circular",()=>{
+  const map=source("src/LinkedProcessWorkspace.tsx");
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(map.includes("useNodesInitialized({includeHiddenNodes:true})"),"Process Map phone camera must wait for actual node dimensions.");
+  assert.ok(map.includes("calculateRouteFlowPhoneViewport(focusedNodes"),"Process Map phone camera must use measured focus-node bounds.");
+  assert.ok(map.includes("setCenter(viewport.x,viewport.y"),"Process Map phone camera must centre the focus lane after layout.");
+  assert.ok(!map.includes("processMapPhoneDefaultViewport"),"The unmeasured static phone camera must not override the measured camera.");
+  assert.ok(visual.includes(".process-map-transport-icon-node>button{"));
+  assert.ok(visual.includes("width:50px!important;min-width:50px!important;max-width:50px!important"));
+  assert.ok(visual.includes("height:50px!important;min-height:50px!important;max-height:50px!important"));
+});
