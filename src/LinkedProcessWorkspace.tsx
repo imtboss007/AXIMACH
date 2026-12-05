@@ -14,7 +14,7 @@ import TransportRecordInspector from "./TransportRecordInspector";
 import MaterialTransportRecordInspector from "./MaterialTransportRecordInspector";
 import { transportPopupAnchor, transportPopupAnchorFromPoint } from "./transportPopup";
 import { RouteLayoutPicker, RouteConnectorLegend as RouteLayoutConnectorLegend, useRouteLayout } from "./RouteLayoutPicker";
-import { buildRouteFlowOperationPositions, calculateRouteFlowPhoneViewport } from "./routeFlowLayout.js";
+import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
@@ -85,7 +85,7 @@ const PROCESS_MAP_NODE_TYPES = {processMapEntity:ProcessMapGraphCard} satisfies 
 
 /** Fit a measured Process Map focus route into the real mobile canvas. */
 function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:boolean;focusNodeIds:string[];revision:string}) {
-  const {getNodes,setCenter,fitView}=useReactFlow<ProcessMapGraphNode,Edge>();
+  const {getNodes,fitView}=useReactFlow<ProcessMapGraphNode,Edge>();
   const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
   const focusKey=focusNodeIds.join("|");
   useEffect(()=>{
@@ -94,15 +94,10 @@ function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:b
     firstFrame=window.requestAnimationFrame(()=>{
       secondFrame=window.requestAnimationFrame(()=>{
         if(cancelled)return;
-        const canvas=document.querySelector<HTMLElement>(".process-map-graph-canvas .react-flow");
-        const bounds=canvas?.getBoundingClientRect();
         const nodesById=new Map(getNodes().map(node=>[node.id,node]));
         const focusedNodes=focusNodeIds.map(id=>nodesById.get(id)).filter((node):node is ProcessMapGraphNode=>Boolean(node));
-        const viewport=bounds&&focusedNodes.length===focusNodeIds.length
-          ?calculateRouteFlowPhoneViewport(focusedNodes,{width:bounds.width,height:bounds.height},78,24)
-          :null;
-        if(viewport){
-          void setCenter(viewport.x,viewport.y,{zoom:viewport.zoom,duration:220});
+        if(focusedNodes.length===focusNodeIds.length&&focusedNodes.length>0){
+          void fitView({nodes:focusedNodes,padding:.16,minZoom:.22,maxZoom:.9,duration:260});
           return;
         }
         void fitView({padding:.12,minZoom:.12,maxZoom:1.2,duration:220});
@@ -113,7 +108,7 @@ function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:b
       if(firstFrame)window.cancelAnimationFrame(firstFrame);
       if(secondFrame)window.cancelAnimationFrame(secondFrame);
     };
-  },[compact,fitView,getNodes,setCenter,focusKey,nodesInitialized,revision]);
+  },[compact,fitView,getNodes,focusKey,nodesInitialized,revision]);
   return null;
 }
 
