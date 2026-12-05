@@ -1,0 +1,260 @@
+import fs from "node:fs";
+
+const outputPath = process.argv[2] || "artifacts/package-verification/android-webview-probe.json";
+const endpoint = "http://127.0.0.1:9222/json/list";
+const graphScreenshotPath = process.argv[3] || "artifacts/package-verification/aximach-android-process-map-graph.png";
+const routeScreenshotPath = graphScreenshotPath.replace("process-map", "route-flow");
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function getTarget() {
+  const deadline = Date.now() + 45000;
+  let lastError = "No WebView DevTools page target was advertised.";
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(endpoint);
+      if (!response.ok) throw new Error("DevTools endpoint returned HTTP " + response.status);
+      const targets = await response.json();
+      const target = targets.find(item =>
+        item && item.type === "page" && item.webSocketDebuggerUrl &&
+        (String(item.url || "").startsWith("https://localhost") || String(item.url || "").startsWith("http://localhost"))
+      );
+      if (target) return target;
+      lastError = "DevTools is reachable, but no AXIMACH localhost page target exists. Targets: " +
+        JSON.stringify(targets.map(item => ({type:item.type,title:item.title,url:item.url})));
+    } catch (error) {
+      lastError = String(error && error.message || error);
+    }
+    await pause(1000);
+  }
+  throw new Error(lastError);
+}
+
+const events = [];
+const target = await getTarget();
+const socket = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => {
+  const timeout = setTimeout(() => reject(new Error("Timed out connecting to Android WebView DevTools.")), 12000);
+  socket.addEventListener("open", () => { clearTimeout(timeout); resolve(); }, {once:true});
+  socket.addEventListener("error", () => { clearTimeout(timeout); reject(new Error("Could not connect to Android WebView DevTools websocket.")); }, {once:true});
+});
+
+let nextId = 0;
+const pending = new Map();
+socket.addEventListener("message", event => {
+  let packet;
+  try { packet = JSON.parse(event.data); } catch { return; }
+  if (packet.id && pending.has(packet.id)) {
+    const item = pending.get(packet.id);
+    pending.delete(packet.id);
+    if (packet.error) item.reject(new Error(packet.error.message || JSON.stringify(packet.error)));
+    else item.resolve(packet.result || {});
+    return;
+  }
+  if (packet.method === "Runtime.exceptionThrown") {
+    const details = packet.params && packet.params.exceptionDetails || {};
+    events.push({kind:"exception",text:details.text || "",url:details.url || "",line:details.lineNumber});
+  } else if (packet.method === "Log.entryAdded") {
+    const entry = packet.params && packet.params.entry || {};
+    if (entry.level === "error" || entry.level === "warning") {
+      events.push({kind:entry.level,text:entry.text || "",url:entry.url || ""});
+    }
+  } else if (packet.method === "Runtime.consoleAPICalled") {
+    const params = packet.params || {};
+    if (params.type === "error") {
+      events.push({kind:"console-error",text:(params.args || []).map(arg=>arg.value || arg.description || "").join(" ")});
+    }
+  }
+});
+
+function send(method, params = {}) {
+  const id = ++nextId;
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error("DevTools command timed out: " + method)); }, 12000);
+    pending.set(id, {
+      resolve:value=>{clearTimeout(timeout);resolve(value);},
+      reject:error=>{clearTimeout(timeout);reject(error);}
+    });
+    socket.send(JSON.stringify({id,method,params}));
+  });
+}
+
+let snapshot = null;
+let probeError = null;
+try {
+  await send("Runtime.enable");
+  await send("Log.enable");
+  await send("Page.enable");
+  const expression = '(() => {' +
+    'const rect = e => { if (!e) return null; const r=e.getBoundingClientRect(); const s=getComputedStyle(e); return {x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),display:s.display,visibility:s.visibility,opacity:s.opacity}; };' +
+    'const root=document.getElementById("root"); const shell=root&&root.querySelector(".app-shell");' +
+    'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
+    'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
+    'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||"").replace(/\\s+/g," ").slice(0,1800),' +
+    'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
+    'appShellPresent:!!shell,appShell:rect(shell),headerPresent:!!header,header:rect(header),headerText:header?(header.innerText||"").slice(0,500):"",'+
+    'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||"").replace(/\\s+/g," ").slice(0,1200):"",'+
+    'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
+    'boot:rect(boot),bootText:boot?boot.innerText:"",'+
+    'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
+    'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
+    '})()';
+  const evaluated = await send("Runtime.evaluate", {expression,returnByValue:true,awaitPromise:true});
+  if (evaluated.exceptionDetails) throw new Error(evaluated.exceptionDetails.text || "WebView DOM evaluation threw an exception.");
+  snapshot = evaluated.result && evaluated.result.value !== undefined ? evaluated.result.value : null;
+  if (!snapshot) throw new Error("WebView DOM evaluation returned no serializable result.");
+  await pause(700);
+} catch (error) {
+  probeError = String(error && error.message || error);
+}
+
+let graphAcceptance = null;
+let graphAcceptanceError = null;
+try {
+  async function evaluate(expression) {
+    const response = await send("Runtime.evaluate", {expression,returnByValue:true,awaitPromise:true});
+    if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || "Android WebView expression failed.");
+    return response.result && response.result.value !== undefined ? response.result.value : null;
+  }
+  async function waitFor(expression, label, timeout=20000) {
+    const deadline=Date.now()+timeout;
+    let last=null;
+    while(Date.now()<deadline){
+      last=await evaluate(expression);
+      if(last) return last;
+      await pause(300);
+    }
+    throw new Error("Timed out waiting for Android WebView: "+label+"; last="+JSON.stringify(last));
+  }
+  async function clickSelector(selector,label) {
+    const result=await evaluate("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;})()");
+    if(!result)throw new Error("Android WebView could not find "+label+" ("+selector+").");
+  }
+  async function clickButtonContaining(label) {
+    const result=await evaluate("(()=>{const target="+JSON.stringify(label)+";const e=[...document.querySelectorAll('button')].find(b=>(b.textContent||'').replace(/\\s+/g,' ').trim().includes(target));if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;})()");
+    if(!result)throw new Error("Android WebView could not find button containing: "+label);
+  }
+  async function openMobileNavigation() {
+    await clickSelector('button[aria-label="Open navigation menu"]',"mobile navigation menu");
+    await waitFor("!!document.querySelector('nav.command-rail.mobile-nav-open')","expanded mobile navigation");
+  }
+  async function selectNativeOption(index,label) {
+    const result=await evaluate("(()=>{const selects=[...document.querySelectorAll('.route-flow-scope-bar select')];const select=selects["+index+"];if(!select)return null;const option=[...select.options].find(o=>(o.textContent||'').trim()==="+JSON.stringify(label)+");if(!option)return {missing:true,options:[...select.options].map(o=>o.textContent)};const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')?.set;if(!setter)return {error:'native select value setter unavailable'};setter.call(select,option.value);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:option.value,label:option.textContent.trim()};})()");
+    if(!result||result.missing||result.error)throw new Error("Could not select Route Flow scope "+label+": "+JSON.stringify(result));
+  }
+  async function selectCombobox(label,value) {
+    const result=await evaluate("(()=>{const label=[...document.querySelectorAll('label')].find(e=>(e.textContent||'').trim()==="+JSON.stringify(label)+");if(!label)return {error:'label missing'};const input=document.getElementById(label.htmlFor);if(!(input instanceof HTMLInputElement))return {error:'input missing'};input.scrollIntoView({block:'center'});input.focus();const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,"+JSON.stringify(value)+");input.dispatchEvent(new Event('input',{bubbles:true}));return {ok:true};})()");
+    if(!result||!result.ok)throw new Error("Could not search Process Map "+label+" picker: "+JSON.stringify(result));
+    await waitFor("!![...document.querySelectorAll('[role=option]')].find(e=>(e.textContent||'').includes("+JSON.stringify(value)+"))","option "+value,12000);
+    const clicked=await evaluate("(()=>{const target="+JSON.stringify(value)+";const option=[...document.querySelectorAll('[role=option]')].find(e=>(e.textContent||'').includes(target));if(!option)return false;option.click();return true;})()");
+    if(!clicked)throw new Error("Could not choose option "+value+" in Process Map "+label+" picker.");
+  }
+  async function graphMetrics(selector) {
+    return evaluate("(()=>{const canvas=document.querySelector("+JSON.stringify(selector)+");if(!canvas)return null;const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};const bounds=rect(canvas);const edges=[...canvas.querySelectorAll('.react-flow__edge')];const arrows=[...canvas.querySelectorAll('[data-testid=manufacturing-explicit-arrowhead]')];const markers=[...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];const visible=items=>items.filter(item=>{const r=rect(item);return r.width>0&&r.height>0&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;});const transportNodes=[...canvas.querySelectorAll('.process-map-transport-icon-node,.route-flow-transport-icon-node')];const transportButtons=transportNodes.map(node=>node.querySelector("button")).filter(Boolean);const transportButtonSizes=transportButtons.map(item=>{const r=rect(item);return {width:r.width,height:r.height,ratio:r.height>0?r.width/r.height:0};});const visibleTransportButtons=visible(transportButtons).length;const squareTransportButtons=transportButtonSizes.filter(size=>size.width>=44&&size.height>=44&&Math.abs(size.width-size.height)<=2).length;const processCards=[...canvas.querySelectorAll('.process-map-graph-card')];const visibleProcessCards=visible(processCards).length;const processCardSizes=visible(processCards).slice(0,6).map(item=>{const r=rect(item);return {width:r.width,height:r.height};});const focusNodeIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);const focusNodeElements=[...canvas.querySelectorAll('.react-flow__node')].filter(node=>focusNodeIds.includes(node.getAttribute("data-id")||""));const visibleFocusNodes=visible(focusNodeElements).length;const focusNodeDiagnostics=focusNodeElements.map(node=>({id:node.getAttribute("data-id"),rect:rect(node),transform:getComputedStyle(node).transform}));const visibleTransportNodes=visible(transportNodes).length;const describe=item=>{const r=rect(item),style=getComputedStyle(item),svg=item.ownerSVGElement;let bbox=null;try{const b=item.getBBox();bbox={x:b.x,y:b.y,width:b.width,height:b.height};}catch{}return {rect:r,bbox,svgRect:svg?rect(svg):null,display:style.display,visibility:style.visibility,opacity:style.opacity,fill:style.fill,stroke:style.stroke,parentClass:item.parentElement?.getAttribute('class')||''};};const main=document.querySelector('main.page-content');const flowViewport=canvas.querySelector('.react-flow__viewport');const firstNode=canvas.querySelector('.react-flow__node');const flowRenderer=canvas.querySelector('.react-flow__renderer');const flowViewportStyle=flowViewport?getComputedStyle(flowViewport):null;return {edgeCount:edges.length,arrowheadCount:arrows.length,visibleArrowheads:visible(arrows).length,markerCount:markers.length,visibleMarkers:visible(markers).length,distinctSymbols:new Set(markers.map(item=>(item.textContent||'').trim()).filter(Boolean)).size,transportNodeCount:transportNodes.length,transportButtonCount:transportButtons.length,visibleTransportButtons,squareTransportButtons,transportButtonSizes,visibleProcessCards,processCardSizes,focusNodeIds,focusNodeCount:focusNodeElements.length,visibleFocusNodes,focusNodeDiagnostics,visibleTransportNodes,canvas:bounds,viewport:{width:innerWidth,height:innerHeight,scrollY,main:main?rect(main):null,renderer:flowRenderer?rect(flowRenderer):null,reactFlowViewport:flowViewport?{rect:rect(flowViewport),transform:flowViewportStyle?.transform||'',transformOrigin:flowViewportStyle?.transformOrigin||'',inlineTransform:flowViewport.getAttribute('style')||''}:null,firstNode:firstNode?{rect:rect(firstNode),id:firstNode.getAttribute('data-id')||'',transform:getComputedStyle(firstNode).transform}:null},arrowDiagnostics:arrows.slice(0,4).map(describe),markerDiagnostics:markers.slice(0,4).map(describe),edgeDiagnostics:edges.slice(0,3).map(describe)};})()");
+  }
+
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
+  await waitFor("!![...document.querySelectorAll('h1')].some(h=>(h.textContent||'').includes('Data Exchange Centre'))","Data Exchange Centre workspace",15000);
+  // Do not click the Data Exchange load action: this checks automatic first-install seeding.
+  await waitFor("(()=>{const data=JSON.parse(localStorage.getItem('aximach.manufacturingData.v1')||'{}');const rows=Object.values(data).filter(Array.isArray).flat().filter(row=>row&&typeof row.id==='string'&&row.id.startsWith('ASTER-EXAMPLE-')&&!row.deletedAt);return rows.length>=298;})()","automatic first-install ASTER example records",45000);
+
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]',"Route Flow navigation");
+  await waitFor("!!document.querySelector('.route-flow-workspace')","Route Flow workspace");
+  await waitFor("document.querySelectorAll('.route-flow-scope-bar select').length>=3","Route Flow scope selectors");
+  await selectNativeOption(0,"ASTER Precision Works");
+  await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[1]?.options.length||0)>1","ASTER purchase-order options");
+  await selectNativeOption(1,"ASTER-DEMO-PO-001");
+  await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[2]?.options.length||0)>1","ASTER component-line options");
+  await selectNativeOption(2,(await evaluate("document.querySelectorAll('.route-flow-scope-bar select')[2].options[1].textContent.trim()")));
+  await waitFor("(document.querySelectorAll('.route-flow-graph-canvas .react-flow__edge').length)>=11","populated Route Flow graph",25000);
+  await evaluate("document.querySelector('.route-flow-graph-canvas')?.scrollIntoView({block:'center'})");
+  await pause(350);
+  const routeShot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+  if(routeShot.data){fs.mkdirSync(routeScreenshotPath.substring(0,Math.max(0,routeScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(routeScreenshotPath,Buffer.from(routeShot.data,"base64"));}
+  const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
+  if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
+     routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleArrowheads<1||
+     routeMetrics.visibleMarkers<1||routeMetrics.distinctSymbols<6||
+     (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
+     (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
+    throw new Error("Android Route Flow graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(routeMetrics));
+  }
+
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
+  await waitFor("!![...document.querySelectorAll('h1')].some(h=>(h.textContent||'').includes('Data Exchange Centre'))","Data Exchange Centre workspace before Process Map shortcut",15000);
+  await waitFor("!![...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Process Map / 3D sub-workspace'))","Process Map / 3D shortcut",15000);
+  await clickButtonContaining("Process Map / 3D sub-workspace");
+  await waitFor("!!document.querySelector('.linked-process-page > .workspace-title-row h1')","Process Map workspace");
+  await selectCombobox("Company","ASTER Precision Works");
+  await selectCombobox("Purchase order","ASTER-DEMO-PO-001");
+  await selectCombobox("PO component line","AST-1001");
+  await waitFor("!!document.querySelector('details.linked-route-canvas')","Process Map graph disclosure");
+  await evaluate("(()=>{const d=document.querySelector('details.linked-route-canvas');if(d&&!d.open)d.querySelector(':scope > summary')?.click();return !!d;})()");
+  await waitFor("!![...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Interactive Graph'))","Interactive Graph control");
+  const graphActive=await evaluate("(()=>[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Interactive Graph'))?.getAttribute('aria-pressed'))()");
+  if(graphActive!=="true")await clickButtonContaining("Interactive Graph");
+  await waitFor("!!document.querySelector('.process-map-graph-canvas')","Process Map React Flow canvas",20000);
+  await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'center'})");
+  await waitFor("(document.querySelectorAll('.process-map-graph-canvas .react-flow__edge').length)>=2","populated Process Map route graph",20000);
+  // Save the screen before assertions so failed visibility checks still include
+  // the actual Android-rendered Process Map graph for inspection.
+  const screenshot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+  if(!screenshot.data)throw new Error("Android Process Map graph screenshot capture returned no image bytes.");
+  fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
+  fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
+  const processMetrics=await graphMetrics(".process-map-graph-canvas");
+  if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
+     processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
+     processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2||
+     processMetrics.visibleProcessCards<2||
+     (processMetrics.transportNodeCount>0&&(processMetrics.transportButtonCount!==processMetrics.transportNodeCount||
+      processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
+    throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
+  }
+  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+    deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
+  console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
+} catch(error) {
+  graphAcceptanceError=String(error&&error.stack||error);
+  console.error("ANDROID GRAPH VISUAL ACCEPTANCE FAILED:",graphAcceptanceError);
+} finally {
+  try { socket.close(); } catch {}
+}
+
+const report = {
+  target:{title:target.title,url:target.url},
+  snapshot,
+  graphAcceptance,
+  graphAcceptanceError,
+  runtimeEvents:events,
+  probeError,
+  checkedAt:new Date().toISOString()
+};
+fs.mkdirSync(outputPath.substring(0,Math.max(0,outputPath.lastIndexOf("/"))) || ".",{recursive:true});
+fs.writeFileSync(outputPath,JSON.stringify(report,null,2)+"\n");
+console.log(JSON.stringify(report,null,2));
+
+const failures = [];
+if (probeError) failures.push(probeError);
+if (graphAcceptanceError) failures.push(graphAcceptanceError);
+if (!graphAcceptance) failures.push("Android Route Flow and Process Map visual graph acceptance was not completed.");
+if (!snapshot) failures.push("No DOM snapshot was collected.");
+else {
+  if (!snapshot.appShellPresent) failures.push("React .app-shell did not mount.");
+  if (!snapshot.headerPresent || !snapshot.header || snapshot.header.width < 100 || snapshot.header.height < 20) {
+    failures.push("AXIMACH command header is missing or not visibly laid out.");
+  }
+  if (!snapshot.mainPresent || !snapshot.main || snapshot.main.width < 100 || snapshot.main.height < 100) {
+    failures.push("AXIMACH workspace viewport is missing or has zero size.");
+  }
+  if (snapshot.loadingVisible) failures.push("AXIMACH remained on its workspace loading fallback.");
+  if ((snapshot.mainText || "").trim().length < 20) failures.push("AXIMACH workspace rendered no readable module content.");
+}
+if (failures.length) {
+  console.error("ANDROID WEBVIEW ACCEPTANCE FAILED: " + failures.join(" | "));
+  process.exitCode = 1;
+} else {
+  console.log("PASS: Android WebView DOM contains the visible AXIMACH shell, command header and rendered workspace content.");
+}

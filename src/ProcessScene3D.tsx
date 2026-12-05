@@ -1,24 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Truck } from "lucide-react";
-import { VehicleIcon as VehicleTypeIcon } from "./TransportVehicle";
+import { VehicleIcon as VehicleTypeIcon, getVehicleVisual } from "./TransportVehicle";
+import { resolveProcessColor } from "./processPalette";
+import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import type { OperationRecord } from "./manufacturingData";
-import { processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js";
+import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js";
 
 type Mode = "factory"|"sphere"|"cube"|"vortex"|"helix"|"orbit"|"network"|"grid"|"pipeline"|"layered"|"stacked"|"matrix"|"tree"|"linear"|"horizontal"|"vertical"|"timeline"|"gantt"|"nodes"|"branch"|"combined"|"molecular"|"digital-mesh"|"route"|"orthogonal"|"s-curve"|"swimlane"|"radial"|"circular"|"organic";
 type CatalogueDefinition = { id:string; processType:string; category:string; displayColor?:string };
 type RouteAnchor = { operation:OperationRecord; relation:string; color:string };
-type MaterialRouteNode = { id:string; poLineId?:string; partLabel:string; partNumber?:string; partName?:string; materialLabel:string; dimensionsLabel?:string; companyLabel?:string; poLabel?:string; componentLabel?:string; densityKgM3?:number; anchorOperationId?:string; anchorOperationName?:string; quantity:number; weightKg:number; supplier:string; transporter:string; from:string; to:string; vehicle:string; materialGivenAt:string; materialDueAt:string; materialReceivedAt:string; pickupAt:string; deliveryAt:string; status:string; materialRate:number; priceUnit:"kg"|"lb"; materialCost:number; cuttingType:string; cuttingBasis:string; cuttingRate:number; cuttingCost:number; transportCost:number };
-type TransportLegNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
-const vehicleClassFor=(value:string)=>{
- const type=(value||"").toLowerCase();
- if(/bike|motorcycle|scooter|two.wheeler/.test(type))return "bike";
- if(/bus/.test(type))return "bus";
- if(/car|taxi|auto|three.wheeler/.test(type))return "car";
- if(/air|plane|flight/.test(type))return "air";
- if(/ship|boat|vessel/.test(type))return "ship";
- if(/train|rail/.test(type))return "rail";
- return "truck";
-};
+type MaterialRouteNode = { id:string; poLineId?:string; partLabel:string; partNumber?:string; partName?:string; materialLabel:string; dimensionsLabel?:string; companyLabel?:string; poLabel?:string; componentLabel?:string; densityKgM3?:number; anchorOperationId?:string; anchorOperationName?:string; quantity:number; weightKg:number; supplier:string; transporter:string; from:string; to:string; vehicle:string; materialGivenAt:string; materialDueAt:string; materialReceivedAt:string; pickupAt:string; deliveryAt:string; status:string; materialRate:number; priceUnit:"kg"|"lb"|"piece"; materialCost:number; cuttingType:string; cuttingBasis:string; cuttingRate:number; cuttingCost:number; transportCost:number };
+type TransportLegNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; sourceOperationIds?:string[]; targetOperationIds?:string[]; sourceMaterialEntryIds?:string[]; waypoints?:string[]; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
+const vehicleClassFor=(value:string)=>getVehicleVisual(value).className;
 const hasMaterialTransport=(route:MaterialRouteNode)=>Boolean(
  route.transporter&&route.transporter!=="Transporter not assigned" ||
  route.from || route.to || route.vehicle || route.transportCost>0 || route.pickupAt || route.deliveryAt
@@ -118,7 +111,7 @@ function nodeDateTime(value?:string):string{
  return parsed.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"});
 }
 function hexRgb(hex?:string):number[]{const value=(hex||"#477fbd").replace("#","");if(!/^[0-9a-fA-F]{6}$/.test(value))return [.28,.5,.74];return [parseInt(value.slice(0,2),16)/255,parseInt(value.slice(2,4),16)/255,parseInt(value.slice(4,6),16)/255];}
-function operationRgb(operation:OperationRecord):number[]{if(operation.relationType==="rework")return [.9,.43,.12];if(operation.status==="Complete")return [.12,.64,.4];if(operation.relationType==="alternate")return [.12,.48,.88];return hexRgb(operation.processColor);}
+function operationRgb(operation:OperationRecord):number[]{if(operation.relationType==="rework")return [.9,.43,.12];if(operation.status==="Complete")return [.12,.64,.4];if(operation.relationType==="alternate")return [.12,.48,.88];return hexRgb(resolveProcessColor({category:operation.category,processType:operation.name,processColor:operation.processColor}));}
 function operationCode(operation:OperationRecord):string{
  const relation=operation.relationType==="alternate"?"ALT":operation.relationType==="rework"?"REWORK":operation.relationType==="subprocess"?"SUB":"";
  return "OP-"+String(operation.sequence).padStart(3,"0")+(relation?" · "+relation:"");
@@ -234,27 +227,45 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
  }),[materialRoutes,geometryRows,geometryPoints]);
  const transportLegPlacements=useMemo(()=>transportLegs.map((leg,index)=>{
   const lineRows=geometryRows.filter(operation=>(!leg.poLineId||operation.poLineId===leg.poLineId)&&operation.relationType!=="subprocess").sort((a,b)=>a.sequence-b.sequence);
-  const anchor=leg.anchorOperationId?lineRows.find(operation=>operation.id===leg.anchorOperationId):undefined;
-  const target=leg.targetOperationId?lineRows.find(operation=>operation.id===leg.targetOperationId):undefined;
-  const branch=anchor?.branch||target?.branch||"Main route";
+  const sourceIds=[...new Set(leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]))];
+  const sourceOperations=sourceIds.map(id=>lineRows.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation));
+  const sourceMaterialIds=[...new Set(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))];
+  const sourceMaterialPlacements=sourceMaterialIds.map(materialEntryId=>materialPlacements.find(item=>item.route.id===materialEntryId)).filter((item):item is NonNullable<typeof item>=>Boolean(item));
+  const sourceMaterialPoints=sourceMaterialPlacements.map(item=>hasMaterialTransport(item.route)?item.transportPoint:item.materialPoint);
+  const legacyAnchor=leg.anchorOperationId?lineRows.find(operation=>operation.id===leg.anchorOperationId):undefined;
+  const branch=(sourceOperations[0]||legacyAnchor)?.branch||"Main route";
   const branchRows=lineRows.filter(operation=>(operation.branch||"Main route")===branch);
-  const anchorIndex=anchor?branchRows.findIndex(operation=>operation.id===anchor.id):-1;
-  const fromOperation=leg.placement==="start"?undefined:leg.placement==="before"?(anchorIndex>0?branchRows[anchorIndex-1]:undefined):anchor;
-  // Honour an explicit destination even when it is non-adjacent or on a
-  // different branch of this PO line. Only inferred neighbours stay branch-local.
-  const toOperation=target||(leg.placement==="start"?lineRows.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence)[0]||lineRows[0]:leg.placement==="before"?anchor:(anchorIndex>=0?branchRows[anchorIndex+1]:undefined));
-  const fromPoint=fromOperation?geometryPoints.find(item=>item.op.id===fromOperation.id)?.p:undefined;
-  const toPoint=toOperation?geometryPoints.find(item=>item.op.id===toOperation.id)?.p:undefined;
-  const siblings=transportLegs.filter(other=>other.poLineId===leg.poLineId&&other.placement===leg.placement&&(leg.targetOperationId?other.targetOperationId===leg.targetOperationId:other.anchorOperationId===leg.anchorOperationId));
+  const anchorIndex=legacyAnchor?branchRows.findIndex(operation=>operation.id===legacyAnchor.id):-1;
+  // Explicit multi-pickup IDs are actual pickup points. Older legs retain their
+  // before/after anchor semantics and are not guessed from current card order.
+  const fromOperations=sourceOperations.length?sourceOperations:leg.placement==="start"?[]:legacyAnchor?(leg.placement==="before"?(anchorIndex>0?[branchRows[anchorIndex-1]]:[]):[legacyAnchor]):[];
+  const savedTargetIds=[...new Set(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]))];
+  const targetOperations=savedTargetIds.length
+    ?savedTargetIds.map(id=>lineRows.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation))
+    :[];
+  const pointsFor=(list:OperationRecord[])=>list.map(operation=>geometryPoints.find(item=>item.op.id===operation.id)?.p).filter((point):point is P=>Boolean(point));
+  const fromPoints=[...pointsFor(fromOperations),...sourceMaterialPoints];
+  const toPoints=pointsFor(targetOperations);
+  const centroid=(points:P[])=>points.length?{
+    x:points.reduce((sum,point)=>sum+point.x,0)/points.length,
+    y:points.reduce((sum,point)=>sum+point.y,0)/points.length,
+    z:points.reduce((sum,point)=>sum+point.z,0)/points.length
+  }:undefined;
+  const fromPoint=centroid(fromPoints);
+  const toPoint=centroid(toPoints);
+  const endpointKey=(row:TransportLegNode,kind:"source"|"target")=>kind==="source"
+    ?(row.sourceOperationIds?.length?row.sourceOperationIds:[row.anchorOperationId||""]).join("::")
+    :(row.targetOperationIds?.length?row.targetOperationIds:[row.targetOperationId||""]).join("::");
+  const siblings=transportLegs.filter(other=>other.poLineId===leg.poLineId&&other.placement===leg.placement&&endpointKey(other,"source")===endpointKey(leg,"source")&&endpointKey(other,"target")===endpointKey(leg,"target"));
   const lane=(siblings.findIndex(other=>other.id===leg.id)-(siblings.length-1)/2)*.17;
   let point:P;
   if(fromPoint&&toPoint)point={x:(fromPoint.x+toPoint.x)/2,y:(fromPoint.y+toPoint.y)/2+lane,z:(fromPoint.z+toPoint.z)/2+.16};
   else if(toPoint)point={x:toPoint.x-.34,y:toPoint.y+.22+lane,z:toPoint.z+.18};
   else if(fromPoint)point={x:fromPoint.x+.34,y:fromPoint.y+.22+lane,z:fromPoint.z+.18};
   else point={x:-.8+lane,y:-.65,z:.32};
-  return {leg,index,fromOperation,toOperation,point};
- }),[transportLegs,geometryRows,geometryPoints]);
- const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.id)).filter((item):item is {op:OperationRecord;p:P}=>!!item),[rows,geometryPoints]);
+  return {leg,index,fromOperation:fromOperations[0],toOperation:targetOperations[0],fromOperations,toOperations:targetOperations,sourceMaterialPlacements,point};
+}),[transportLegs,geometryRows,geometryPoints]);
+const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.id)).filter((item):item is {op:OperationRecord;p:P}=>!!item),[rows,geometryPoints]);
  const anchorPoints=useMemo(()=>anchors.filter(anchor=>!rows.some(op=>op.id===anchor.operation.id)).map(anchor=>({anchor,point:geometryPoints.find(item=>item.op.id===anchor.operation.id)?.p})).filter((item):item is {anchor:RouteAnchor;point:P}=>!!item),[anchors,rows,geometryPoints]);
  const cataloguePoints=useMemo(()=>catalogue.map((definition,index)=>({definition,p:pointFor(index,catalogue.length,mode)})),[catalogue,mode]);
  useEffect(()=>{const el=canvas.current;if(!el)return;
@@ -273,7 +284,11 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
  };
  const gl=el.getContext("webgl",{alpha:true,antialias:true});if(!gl)return;
  window.addEventListener("aximach-theme-updated",refreshTheme);
- let program:WebGLProgram;try{program=gl.createProgram()!;gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error("link");}catch{return;}gl.useProgram(program);const pos=gl.createBuffer()!,normal=gl.createBuffer()!;const loc=gl.getAttribLocation(program,"aPosition"),nl=gl.getAttribLocation(program,"aNormal"),mvp=gl.getUniformLocation(program,"uMvp"),color=gl.getUniformLocation(program,"uColor");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);let last=0,lastOverlayUpdate=0,raf=0;const render=(now:number)=>{const dt=Math.min(40,now-last);last=now;if(autoRotate&&!drag.current){rotationRef.current+=dt*.00022;if(now-lastOverlayUpdate>=33){lastOverlayUpdate=now;setAngle(rotationRef.current);}}const w=el.clientWidth,h=el.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(el.width!==Math.floor(w*dpr)||el.height!==Math.floor(h*dpr)){el.width=Math.floor(w*dpr);el.height=Math.floor(h*dpr);}gl.viewport(0,0,el.width,el.height);gl.clearColor(.94,.97,1,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,rotationRef.current),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));gl.uniformMatrix4fv(mvp,false,new Float32Array(m));const draw=(mesh:{v:number[];n:number[]},rgb:number[])=>{gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.v),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,normal);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.n),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(nl);gl.vertexAttribPointer(nl,3,gl.FLOAT,false,0,0);gl.uniform3fv(color,new Float32Array(rgb));gl.drawArrays(gl.TRIANGLES,0,mesh.v.length/3);};const center={x:0,y:0,z:0};
+ let program:WebGLProgram;try{program=gl.createProgram()!;gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error("link");}catch{return;}gl.useProgram(program);const pos=gl.createBuffer()!,normal=gl.createBuffer()!;const loc=gl.getAttribLocation(program,"aPosition"),nl=gl.getAttribLocation(program,"aNormal"),mvp=gl.getUniformLocation(program,"uMvp"),color=gl.getUniformLocation(program,"uColor");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);let last=0,lastRender=0,lastOverlayUpdate=0,raf=0,inViewport=true,pageVisible=!document.hidden;
+  let observer:IntersectionObserver|null=null;
+  let render:(now:number)=>void;
+  const scheduleRender=()=>{if(!raf&&inViewport&&pageVisible&&(autoRotate||motionEnabled))raf=requestAnimationFrame(render);};
+  render=(now:number)=>{raf=0;if(!inViewport||!pageVisible)return;if(now-lastRender<32){scheduleRender();return;}lastRender=now;const dt=Math.min(40,now-last);last=now;if(autoRotate&&!drag.current){rotationRef.current+=dt*.00022;if(now-lastOverlayUpdate>=66){lastOverlayUpdate=now;setAngle(rotationRef.current);}}const w=el.clientWidth,h=el.clientHeight,dpr=Math.min(1.35,window.devicePixelRatio||1);if(el.width!==Math.floor(w*dpr)||el.height!==Math.floor(h*dpr)){el.width=Math.floor(w*dpr);el.height=Math.floor(h*dpr);}gl.viewport(0,0,el.width,el.height);gl.clearColor(.94,.97,1,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,rotationRef.current),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));gl.uniformMatrix4fv(mvp,false,new Float32Array(m));const frameBatches:FactoryMeshBatch=new Map();const draw=(mesh:{v:number[];n:number[]},rgb:number[])=>addFactoryMesh(frameBatches,mesh,rgb);const center={x:0,y:0,z:0};
  if(mode==="factory"){
   const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(geometryPoints.length*1.25)))),rows=Math.ceil(Math.max(1,geometryPoints.length)/columns);
   const halfX=(columns-1)*.31+.40,halfZ=(rows-1)*.29+.38;
@@ -298,30 +313,43 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   ...materialPlacements.filter(item=>item.fromOperation&&item.toOperation).map(item=>item.fromOperation!.id+"->"+item.toOperation!.id),
   ...transportLegPlacements.filter(item=>item.fromOperation&&item.toOperation).map(item=>item.fromOperation!.id+"->"+item.toOperation!.id)
  ]);
- const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({id:undefined,from:item.op,to:points[i+1].op,relation:"main",color:"#4b95eb"}));
+ const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({id:undefined,from:item.op,to:points[i+1].op,relation:"main",color:getRelationshipConnectorStyle("main").color}));
  let flowIndex=0;
  const drawOperationFlow=(p:P,q:P,offset:number,rgb:number[],relation:string="main")=>{
   const delta={x:q.x-p.x,y:q.y-p.y,z:q.z-p.z},length=Math.hypot(delta.x,delta.y,delta.z)||1;
   const planar=Math.hypot(delta.x,delta.y)||1;
-  const bend=relation==="feedback"?.52:relation==="parallel"?.32:relation==="merge"||relation==="split"?.26:relation==="conditional"?.22:relation==="dependency"?.18:.14;
-  const direction=relation==="feedback"||relation==="alternate"?-1:1;
+  const bends:Record<string,number>={"main":.14,"alternate":.38,"rework":.54,"dependency":.18,"parallel":.32,"merge":.26,"split":.26,"follow-on":.20,"feedback":.52,"conditional":.22,"successor":.12,"quality-inspection":.24,"hold-release":.42,"outsourced-operation":.30,"tooling-fixture-dependency":.18,"setup-changeover":.34,"calibration-dependency":.16,"material-substitution":.46,"scrap-disposition":.58,"queue-waiting":.10,"traceability-link":.40};
+  const bend=bends[relation]??.14;
+  const direction=["feedback","alternate","rework","material-substitution","scrap-disposition"].includes(relation)?-1:1;
   const control={x:(p.x+q.x)/2+(-delta.y/planar)*bend*direction,y:(p.y+q.y)/2+(delta.x/planar)*bend*direction,z:(p.z+q.z)/2+(relation==="parallel"?.14:relation==="feedback"?.20:0)};
   const pointAt=(t:number):P=>{const u=1-t;return{x:u*u*p.x+2*u*t*control.x+t*t*q.x,y:u*u*p.y+2*u*t*control.y+t*t*q.y,z:u*u*p.z+2*u*t*control.z+t*t*q.z};};
-  const dashed=relation==="rework"||relation==="dependency"||relation==="conditional";
-  const segments=16;
+  const dashPattern=getRelationshipConnectorStyle(relation).dash?.split(/\s+/).map(Number).filter(value=>Number.isFinite(value)&&value>0)||[];
+  const dashTotal=dashPattern.reduce((sum,value)=>sum+value,0);
+  const segments=32;
   for(let i=0;i<segments;i++){
-   if(dashed&&(i%4===1||i%4===2))continue;
+   if(dashPattern.length){
+    let dashPosition=(((i+.5)/segments)*dashTotal)%dashTotal;
+    let dashIndex=0;
+    while(dashIndex<dashPattern.length-1&&dashPosition>=dashPattern[dashIndex]){dashPosition-=dashPattern[dashIndex];dashIndex++;}
+    if(dashIndex%2===1)continue;
+   }
    const a=pointAt(i/segments),b=pointAt((i+1)/segments);
-   draw(lineMesh(a,b,relation==="parallel"?.026:.035),rgb);
+   if(relation==="parallel"){
+    const sx=b.x-a.x,sy=b.y-a.y,sl=Math.hypot(sx,sy)||1,nx=-sy/sl*.022,ny=sx/sl*.022;
+    const a1={x:a.x+nx,y:a.y+ny,z:a.z+.008},b1={x:b.x+nx,y:b.y+ny,z:b.z+.008};
+    const a2={x:a.x-nx,y:a.y-ny,z:a.z-.008},b2={x:b.x-nx,y:b.y-ny,z:b.z-.008};
+    draw(lineMesh(a1,b1,.018),rgb);draw(lineMesh(a2,b2,.018),rgb);
+   }else draw(lineMesh(a,b,.035),rgb);
   }
   if(showArrows){
    const tangent={x:q.x-control.x,y:q.y-control.y,z:q.z-control.z},tLen=Math.hypot(tangent.x,tangent.y,tangent.z)||1;
    const tip={x:q.x-tangent.x/tLen*.14,y:q.y-tangent.y/tLen*.14,z:q.z-tangent.z/tLen*.14};
    draw(arrowHeadMesh(tip,q,.095),rgb);
    if(motionEnabled){const phase=((now*.00012+offset*.23)%1+1)%1,particle=pointAt(phase);draw(sphereMesh(particle.x,particle.y,particle.z,.045,4,6),[.24,.86,1]);}
-   if(relation==="conditional"||relation==="merge"||relation==="split"){
+   if(["conditional","merge","split","quality-inspection","hold-release","scrap-disposition","calibration-dependency","traceability-link"].includes(relation)){
     const mid=pointAt(.52);
-    draw(sphereMesh(mid.x,mid.y,mid.z,relation==="conditional"?.065:.05,5,7),rgb);
+    const markerRadius=["conditional","hold-release","scrap-disposition"].includes(relation)?.065:.05;
+    draw(sphereMesh(mid.x,mid.y,mid.z,markerRadius,5,7),rgb);
    }
   }
  };
@@ -338,9 +366,9 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   let p=pointById.get(edge.from.id),q=pointById.get(edge.to.id);
   if(mode==="gantt"){const fromIndex=geometryRows.findIndex(op=>op.id===edge.from.id),toIndex=geometryRows.findIndex(op=>op.id===edge.to.id);if(fromIndex>=0&&toIndex>=0){p=ganttSegment(fromIndex,geometryRows,ganttScale).end;q=ganttSegment(toIndex,geometryRows,ganttScale).start;}}
   if(!p||!q)return;
-  const fallback=edge.relation==="rework"?[.93,.25,.29]:edge.relation==="alternate"?[.95,.61,.12]:themePrimary;
-  const hex=String(edge.color||"").replace("#","");
-  const baseRgb=edge.relation==="main"&&(!edge.color||edge.color==="#4b95eb")?themePrimary:/^[0-9a-f]{6}$/i.test(hex)?[0,2,4].map(index=>parseInt(hex.slice(index,index+2),16)/255):fallback;
+  const fallbackColor=getRelationshipConnectorStyle(edge.relation).color;
+  const hex=String(edge.color||fallbackColor).replace("#","");
+  const baseRgb=/^[0-9a-f]{6}$/i.test(hex)?[0,2,4].map(index=>parseInt(hex.slice(index,index+2),16)/255):themePrimary;
   const isSimulationEdge=!!simulatedOperation&&edge.to.id===simulatedOperation.id;
   const rgb=isSimulationEdge?[.05,.86,1]:baseRgb;
   drawOperationFlow(p,q,edgeIndex,rgb,isSimulationEdge?"main":edge.relation);
@@ -364,23 +392,46 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   if(isSimulationMaterial){const radius=.23+Math.sin(now*.008)*.035;for(let segment=0;segment<24;segment++){const a=segment*Math.PI*2/24,b=(segment+1)*Math.PI*2/24;draw(lineMesh({x:placement.materialPoint.x+Math.cos(a)*radius,y:placement.materialPoint.y+Math.sin(a)*radius,z:placement.materialPoint.z+.015},{x:placement.materialPoint.x+Math.cos(b)*radius,y:placement.materialPoint.y+Math.sin(b)*radius,z:placement.materialPoint.z+.015},.01),[.04,.86,1]);}}
  });
  transportLegPlacements.forEach((placement,index)=>{
-  const from=placement.fromOperation?pointById.get(placement.fromOperation.id):undefined;
-  const to=placement.toOperation?pointById.get(placement.toOperation.id):undefined;
-  const isSimulationTransport=!!simulatedOperation&&placement.toOperation?.id===simulatedOperation.id;
+  const sourcePoints=placement.fromOperations.map(operation=>pointById.get(operation.id)).filter((point):point is P=>Boolean(point));
+  const targetPoints=placement.toOperations.map(operation=>pointById.get(operation.id)).filter((point):point is P=>Boolean(point));
+  const isSimulationTransport=!!simulatedOperation&&placement.toOperations.some(operation=>operation.id===simulatedOperation.id);
   const rgb=isSimulationTransport?[.04,.88,1]:placement.leg.relation==="rework"?[.9,.43,.12]:placement.leg.relation==="alternate"?[.18,.49,.88]:themeSecondary;
   const materialSource=placement.leg.materialEntryId
    ?materialPlacements.find(item=>item.route.id===placement.leg.materialEntryId)
-   :placement.leg.placement==="start"&&!placement.leg.anchorOperationId
+   :placement.leg.placement==="start"&&!placement.leg.anchorOperationId&&!sourcePoints.length
     ?materialPlacements.filter(item=>!placement.leg.poLineId||item.route.poLineId===placement.leg.poLineId).slice().sort((a,b)=>a.index-b.index)[0]
     :undefined;
   const fromMaterial=materialSource?(hasMaterialTransport(materialSource.route)?materialSource.transportPoint:materialSource.materialPoint):undefined;
-  if(from)drawFlow(from,placement.point,index*2,rgb,.034);else if(fromMaterial)drawFlow(fromMaterial,placement.point,index*2,rgb,.034);
-  if(to)drawFlow(placement.point,to,index*2+1,rgb,.034);
+  if(sourcePoints.length)sourcePoints.forEach((point,sourceIndex)=>drawFlow(point,placement.point,index*5+sourceIndex,rgb,.034));
+  placement.sourceMaterialPlacements.forEach((material,indexSource)=>drawFlow(hasMaterialTransport(material.route)?material.transportPoint:material.materialPoint,placement.point,index*5+sourcePoints.length+indexSource,rgb,.034));
+  if(!sourcePoints.length&&!placement.sourceMaterialPlacements.length&&fromMaterial)drawFlow(fromMaterial,placement.point,index*5,rgb,.034);
+  if(targetPoints.length)targetPoints.forEach((point,targetIndex)=>drawFlow(placement.point,point,index*5+3+targetIndex,rgb,.034));
   draw(boxMesh(placement.point.x,placement.point.y,placement.point.z,isSimulationTransport ? .15 : .115),isSimulationTransport?[.04,.78,.98]:themePrimary);
   draw(sphereMesh(placement.point.x,placement.point.y,placement.point.z,isSimulationTransport ? .085 : .065),isSimulationTransport?[.04,.95,1]:themeSecondary);
   if(isSimulationTransport){const radius=.21+Math.sin(now*.008)*.035;for(let segment=0;segment<24;segment++){const a=segment*Math.PI*2/24,b=(segment+1)*Math.PI*2/24;draw(lineMesh({x:placement.point.x+Math.cos(a)*radius,y:placement.point.y+Math.sin(a)*radius,z:placement.point.z+.015},{x:placement.point.x+Math.cos(b)*radius,y:placement.point.y+Math.sin(b)*radius,z:placement.point.z+.015},.01),[.04,.86,1]);}}
+
  });
- const factoryBatches:FactoryMeshBatch=new Map();points.forEach(({p,op})=>{const rgb=operationRgb(op);if(mode==="factory")drawFactoryMachine(factoryBatches,p,op,op.id===selectedOperationId,now,motionEnabled);else draw(mode==="cube"||mode==="digital-mesh"||mode==="grid"||mode==="stacked"||mode==="layered"||mode==="matrix"?boxMesh(p.x,p.y,p.z,.13):sphereMesh(p.x,p.y,p.z,.14),rgb);if(op.id===simulatedOperation?.id){if(motionEnabled){const radius=.22+Math.sin(now*.008)*.035;for(let segment=0;segment<32;segment++){const a=segment*Math.PI*2/32,b=(segment+1)*Math.PI*2/32;draw(lineMesh({x:p.x+Math.cos(a)*radius,y:p.y+Math.sin(a)*radius,z:p.z+.015},{x:p.x+Math.cos(b)*radius,y:p.y+Math.sin(b)*radius,z:p.z+.015},.012),[.04,.86,1]);}}draw(sphereMesh(p.x,p.y,p.z,.065),[.05,.88,1]);}});for(const batch of factoryBatches.values())draw({v:batch.v,n:batch.n},batch.color);anchorPoints.forEach(({point})=>draw(sphereMesh(point.x,point.y,point.z,.085),[.38,.58,.82]));cataloguePoints.forEach(({p,definition})=>{const rgb=definition.displayColor?[.22,.55,.86]:themeGraph3;draw(mode==="cube"||mode==="digital-mesh"?boxMesh(p.x,p.y,p.z,.13):sphereMesh(p.x,p.y,p.z,.14),rgb);});if(autoRotate||motionEnabled)raf=requestAnimationFrame(render);};raf=requestAnimationFrame(render);return()=>{cancelAnimationFrame(raf);window.removeEventListener("aximach-theme-updated",refreshTheme);};},[geometryRows,geometryPoints,points,anchorPoints,cataloguePoints,edges,mode,autoRotate,showArrows,ganttScale,materialPlacements,transportLegPlacements,simulationIndex,selectedOperationId,motionEnabled]);
+ const factoryBatches:FactoryMeshBatch=new Map();points.forEach(({p,op})=>{const rgb=operationRgb(op);if(mode==="factory")drawFactoryMachine(factoryBatches,p,op,op.id===selectedOperationId,now,motionEnabled);else draw(mode==="cube"||mode==="digital-mesh"||mode==="grid"||mode==="stacked"||mode==="layered"||mode==="matrix"?boxMesh(p.x,p.y,p.z,.13):sphereMesh(p.x,p.y,p.z,.14),rgb);if(op.id===simulatedOperation?.id){if(motionEnabled){const radius=.22+Math.sin(now*.008)*.035;for(let segment=0;segment<32;segment++){const a=segment*Math.PI*2/32,b=(segment+1)*Math.PI*2/32;draw(lineMesh({x:p.x+Math.cos(a)*radius,y:p.y+Math.sin(a)*radius,z:p.z+.015},{x:p.x+Math.cos(b)*radius,y:p.y+Math.sin(b)*radius,z:p.z+.015},.012),[.04,.86,1]);}}draw(sphereMesh(p.x,p.y,p.z,.065),[.05,.88,1]);}});for(const batch of factoryBatches.values())draw({v:batch.v,n:batch.n},batch.color);anchorPoints.forEach(({point})=>draw(sphereMesh(point.x,point.y,point.z,.085),[.38,.58,.82]));cataloguePoints.forEach(({p,definition})=>{const rgb=definition.displayColor?[.22,.55,.86]:themeGraph3;draw(mode==="cube"||mode==="digital-mesh"?boxMesh(p.x,p.y,p.z,.13):sphereMesh(p.x,p.y,p.z,.14),rgb);});
+  // One GPU upload/draw per colour per frame replaces thousands of tiny
+  // bufferData/drawArrays calls from the former per-segment renderer.
+  for(const batch of frameBatches.values()){
+   gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(batch.v),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+   gl.bindBuffer(gl.ARRAY_BUFFER,normal);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(batch.n),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(nl);gl.vertexAttribPointer(nl,3,gl.FLOAT,false,0,0);
+   gl.uniform3fv(color,new Float32Array(batch.color));gl.drawArrays(gl.TRIANGLES,0,batch.v.length/3);
+  }
+  if(autoRotate||motionEnabled)scheduleRender();};
+  if(typeof IntersectionObserver!=="undefined"){
+    observer=new IntersectionObserver(entries=>{
+      inViewport=entries.some(entry=>entry.isIntersecting);
+      if(inViewport)scheduleRender();
+      else if(raf){cancelAnimationFrame(raf);raf=0;}
+    });
+    observer.observe(el);
+  }
+  const handleVisibility=()=>{pageVisible=!document.hidden;if(pageVisible)scheduleRender();else if(raf){cancelAnimationFrame(raf);raf=0;}};
+  document.addEventListener("visibilitychange",handleVisibility);
+  scheduleRender();
+  return()=>{cancelAnimationFrame(raf);observer?.disconnect();document.removeEventListener("visibilitychange",handleVisibility);window.removeEventListener("aximach-theme-updated",refreshTheme);};},[geometryRows,geometryPoints,points,anchorPoints,cataloguePoints,edges,mode,autoRotate,showArrows,ganttScale,materialPlacements,transportLegPlacements,simulationIndex,selectedOperationId,motionEnabled]);
  useEffect(()=>{
   const element=scene.current;
   if(!element)return;
@@ -420,16 +471,31 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
  const projectedCore=projectedLayout.center;
  const projectedEdges=useMemo(()=>{
   const w=size.w,h=size.h,proj=perspective(.74,w/Math.max(1,h),.1,30),rot=rotation(-.24,angle),view=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,-4.15,1],m=matMul(proj,matMul(view,rot));
-  const positions=new Map(projected.map(item=>[item.op.id,item.anchor??item.screen]));
-  for(const anchor of anchorPoints){const screen=project(anchor.point,m,w,h);if(screen)positions.set(anchor.anchor.operation.id,screen);}
-  const materialPosition=new Map(projectedMaterials.map(item=>[item.id,item.anchor??item.screen]));
-  const transportPosition=new Map(projectedTransports.map(item=>[item.id,item.anchor??item.screen]));
-  const transportLegPosition=new Map(projectedTransportLegs.map(item=>[item.id,item.anchor??item.screen]));
+  const positions=new Map(projected.map(item=>[item.op.id,item.screen]));
+  // Keep hidden branch-origin anchors only when they have no visible label card.
+  for(const anchor of anchorPoints){
+   const screen=project(anchor.point,m,w,h);
+   if(screen&&!positions.has(anchor.anchor.operation.id))positions.set(anchor.anchor.operation.id,screen);
+  }
+  const materialPosition=new Map(projectedMaterials.map(item=>[item.id,item.screen]));
+  const transportPosition=new Map(projectedTransports.map(item=>[item.id,item.screen]));
+  const transportLegPosition=new Map(projectedTransportLegs.map(item=>[item.id,item.screen]));
+  const nodeBounds=new Map<string,{width:number;height:number}>();
+  const addBounds=(id:string,kind:"operation"|"material"|"transport"|"transportLeg")=>{
+   const bounds=processSceneLabelBounds(kind,size.vw);
+   nodeBounds.set(id,{width:bounds.width,height:bounds.height});
+  };
+  projected.forEach(item=>addBounds(item.op.id,"operation"));
+  projectedMaterials.forEach(item=>{addBounds(item.id,"material");addBounds("__material__"+item.id,"material");});
+  projectedTransports.forEach(item=>{addBounds(item.id,"transport");addBounds("__transport__"+item.id,"transport");});
+  projectedTransportLegs.forEach(item=>{addBounds(item.id,"transportLeg");addBounds("__transport_leg__"+item.id,"transportLeg");});
   const result:any[]=[];
   const add=(key:string,fromId:string,toId:string,fromName:string,toName:string,from:ProjectedPoint|undefined|null,to:ProjectedPoint|undefined|null,relation:string)=>{
-   if(!from||!to)return;const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);if(length<7)return;const inset=Math.min(20,length*.2);result.push({key,fromId,toId,from:fromName,to:toName,x:from.x+(dx/length)*inset,y:from.y+(dy/length)*inset,length:Math.max(7,length-inset*2),angle:Math.atan2(dy,dx)*180/Math.PI,relation});
+   const clipped=clipProcessSceneEdge(from,to,nodeBounds.get(fromId),nodeBounds.get(toId));
+   if(!clipped)return;
+   result.push({key,fromId,toId,from:fromName,to:toName,...clipped,relation});
   };
-  const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({from:item.op,to:points[i+1].op,relation:"main",color:"#4b95eb"}));
+  const routeEdges=edges.length?edges:points.slice(0,-1).map((item,i)=>({from:item.op,to:points[i+1].op,relation:"main",color:getRelationshipConnectorStyle("main").color}));
   const replaced=new Set([
    ...materialPlacements.filter(item=>item.fromOperation&&item.toOperation).map(item=>item.fromOperation!.id+"->"+item.toOperation!.id),
    ...transportLegPlacements.filter(item=>item.fromOperation&&item.toOperation).map(item=>item.fromOperation!.id+"->"+item.toOperation!.id)
@@ -445,24 +511,43 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
    const routeStartLegs=explicitMaterialLegs.length||!isFirstMaterialForLine?[]:transportLegPlacements.filter(leg=>leg.leg.poLineId===item.route.poLineId&&leg.leg.placement==="start"&&!leg.leg.anchorOperationId&&!leg.leg.materialEntryId);
    const legsForMaterial=explicitMaterialLegs.length?explicitMaterialLegs:routeStartLegs;
    const exit=trans||mat;
-   if(from&&mat)add("material-in-"+item.route.id,item.fromOperation!.id,"",item.fromOperation!.name,"Material · "+item.route.materialLabel,from,mat,"material");
-   if(mat&&trans)add("material-transport-"+item.route.id,"","","Material · "+item.route.materialLabel,"Transport · "+item.route.transporter,mat,trans,"material");
+   if(from&&mat)add("material-in-"+item.route.id,item.fromOperation!.id,"__material__"+item.route.id,item.fromOperation!.name,"Material · "+item.route.materialLabel,from,mat,"material");
+   if(mat&&trans)add("material-transport-"+item.route.id,"__material__"+item.route.id,"__transport__"+item.route.id,"Material · "+item.route.materialLabel,"Transport · "+item.route.transporter,mat,trans,"material");
    if(exit&&legsForMaterial.length)legsForMaterial.forEach(leg=>{
     const node=transportLegPosition.get(leg.leg.id);
-    if(node)add("material-start-transport-"+item.route.id+"-"+leg.leg.id,"","__transport_leg__"+leg.leg.id,"Material · "+item.route.materialLabel,"Transport · "+leg.leg.fromLocation+" → "+leg.leg.toLocation,exit,node,"material");
+    if(node)add("material-start-transport-"+item.route.id+"-"+leg.leg.id,trans?"__transport__"+item.route.id:"__material__"+item.route.id,"__transport_leg__"+leg.leg.id,"Material · "+item.route.materialLabel,"Transport · "+leg.leg.fromLocation+" → "+leg.leg.toLocation,exit,node,"material");
    });
-   else if(exit&&to&&!trans&&!explicitMaterialLegs.length)add("material-process-"+item.route.id,"",item.toOperation!.id,"Material · "+item.route.materialLabel,item.toOperation!.name,exit,to,"material");
+   else if(exit&&to&&!trans&&!explicitMaterialLegs.length)add("material-process-"+item.route.id,trans?"__transport__"+item.route.id:"__material__"+item.route.id,item.toOperation!.id,"Material · "+item.route.materialLabel,item.toOperation!.name,exit,to,"material");
    else if(trans&&to&&!legsForMaterial.length&&!explicitMaterialLegs.length)add("transport-process-"+item.route.id,"__transport__"+item.route.id,item.toOperation!.id,"Transport · "+item.route.transporter,item.toOperation!.name,trans,to,"material");
   });
   transportLegPlacements.forEach(item=>{
    const node=transportLegPosition.get(item.leg.id);
-   const from=item.fromOperation?positions.get(item.fromOperation.id):undefined;
-   const fromMaterial=item.leg.materialEntryId?(transportPosition.get(item.leg.materialEntryId)||materialPosition.get(item.leg.materialEntryId)):undefined;
-   const to=item.toOperation?positions.get(item.toOperation.id):undefined;
    const relation=item.leg.relation;
-   if(from&&node)add("operation-transport-"+item.leg.id,item.fromOperation!.id,"__transport_leg__"+item.leg.id,item.fromOperation!.name,"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
-   else if(fromMaterial&&node)add("material-transport-leg-"+item.leg.id,"__material__"+item.leg.materialEntryId,"__transport_leg__"+item.leg.id,"Material · "+(materialPlacements.find(row=>row.route.id===item.leg.materialEntryId)?.route.materialLabel||"Allocation"),"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,fromMaterial,node,relation);
-   if(node&&to)add("transport-operation-"+item.leg.id,"__transport_leg__"+item.leg.id,item.toOperation!.id,"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,item.toOperation!.name,node,to,relation);
+   if(!node)return;
+   // One vehicle marker is shared by every saved pickup and delivery endpoint.
+   item.fromOperations.forEach(source=>{
+    const from=positions.get(source.id);
+    if(from)add("operation-transport-"+item.leg.id+"-"+source.id,source.id,"__transport_leg__"+item.leg.id,source.name,"Transport pickup · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
+   });
+   item.sourceMaterialPlacements.forEach(sourceMaterial=>{
+    const materialId=sourceMaterial.route.id;
+    const from=transportPosition.get(materialId)||materialPosition.get(materialId);
+    if(from)add("material-transport-leg-"+item.leg.id+"-"+materialId,"__material__"+materialId,"__transport_leg__"+item.leg.id,"Material · "+sourceMaterial.route.materialLabel,"Transport pickup · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
+   });
+   // Preserve the legacy start-of-route fallback when older records have no explicit source IDs.
+   if(!item.fromOperations.length&&!item.sourceMaterialPlacements.length){
+    const materialSource=item.leg.materialEntryId?materialPlacements.find(row=>row.route.id===item.leg.materialEntryId):
+      item.leg.placement==="start"&&!item.leg.anchorOperationId?materialPlacements.filter(row=>!item.leg.poLineId||row.route.poLineId===item.leg.poLineId).slice().sort((a,b)=>a.index-b.index)[0]:undefined;
+    if(materialSource){
+     const materialId=materialSource.route.id;
+     const from=transportPosition.get(materialId)||materialPosition.get(materialId);
+     if(from)add("material-transport-leg-"+item.leg.id+"-"+materialId,"__material__"+materialId,"__transport_leg__"+item.leg.id,"Material · "+materialSource.route.materialLabel,"Transport pickup · "+item.leg.fromLocation+" → "+item.leg.toLocation,from,node,relation);
+    }
+   }
+   item.toOperations.forEach(target=>{
+    const to=positions.get(target.id);
+    if(node&&to)add("transport-operation-"+item.leg.id+"-"+target.id,"__transport_leg__"+item.leg.id,target.id,"Transport · "+item.leg.fromLocation+" → "+item.leg.toLocation,"Delivery · "+target.name,node,to,relation);
+   });
   });
   return result;
  },[projected,projectedMaterials,projectedTransports,projectedTransportLegs,materialPlacements,transportLegPlacements,edges,points,anchorPoints,size,angle]);
@@ -484,7 +569,7 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
  const sceneLayoutHeight=Math.max(size.h,projectedLayout.layoutHeight||0,Math.ceil(projectedLabelBottom));
  return <div ref={scene} className={"ax-full3d-scene"+(mode==="factory"?" is-factory-floor":"")} style={{height:size.h,minHeight:size.h,"--ax-scene-label-content-height":sceneLayoutHeight+"px"} as CSSProperties} data-scene-layout-width={size.w} data-scene-layout-height={size.h} data-scene-label-layout-height={sceneLayoutHeight} onPointerDown={e=>{if(e.pointerType!=="mouse"&&e.target instanceof Element&&e.target.closest(".ax-full3d-label-layer"))return;drag.current={x:e.clientX,y:e.clientY,angle:rotationRef.current};e.currentTarget.setPointerCapture(e.pointerId);setDragging(true);}} onPointerMove={e=>{if(drag.current){rotationRef.current=drag.current.angle+(e.clientX-drag.current.x)*.008;setAngle(rotationRef.current);}}} onPointerUp={()=>{drag.current=null;setDragging(false);}} onPointerCancel={()=>{drag.current=null;setDragging(false);}}>
   <canvas ref={canvas} aria-label={mode==="factory"?"Interactive 3D factory floor with selectable manufacturing machines and workcells":"Interactive WebGL 3D manufacturing process graph"}/>
-  <div className="ax-full3d-label-layer" style={{height:size.h,minHeight:0,maxHeight:size.h,overflowY:sceneLayoutHeight>size.h?"auto":"hidden",overflowX:"hidden",pointerEvents:"auto",touchAction:"none",bottom:"auto"}}>
+  <div className="ax-full3d-label-layer" style={{height:size.h,minHeight:0,maxHeight:size.h,overflowY:sceneLayoutHeight>size.h?"auto":"hidden",overflowX:"hidden",pointerEvents:"auto",touchAction:"pan-y",bottom:"auto"}}>
    <div className="ax-full3d-label-content" style={{position:"relative",height:sceneLayoutHeight,minHeight:sceneLayoutHeight,width:"100%"}}> {projectedCore&&mode==="sphere"&&<div className="ax-full3d-core-label" style={{"--ax-scene-left":projectedCore.x+"px","--ax-scene-top":projectedCore.y+"px"} as CSSProperties}><strong>AXIMACH</strong><small>MANUFACTURING FLOW</small></div>}
    {ganttStatus&&<div className="ax-full3d-gantt-status">{ganttStatus}</div>}
    {projectedGanttTicks.map(tick=>tick&&<div key={tick.key} className="ax-full3d-gantt-tick" style={{left:tick.x}}>{tick.label}</div>)}
@@ -495,8 +580,8 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
      {visibleFields.includes("materialVendor")&&<small>Supplier · {route.supplier}</small>}
    </div>;})}
    {projectedTransports.map(item=>{const route=materialRoutes.find(row=>row.id===item.id);if(!route)return null;const vehicleTone=vehicleClassFor(route.vehicle);return <button type="button" key={"transport-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleTone} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectMaterialTransport?.(route.id,{x:rect.left,y:rect.top});}} aria-label={"Open inbound material transport popup · "+route.from+" to "+route.to} title={(route.vehicle||"Transport")+" · "+(route.transporter||"Transporter not assigned")}><VehicleTypeIcon vehicleType={route.vehicle} size={17}/></button>;})}
-    {projectedTransportLegs.map(item=>{const leg=transportLegs.find(row=>row.id===item.id);if(!leg)return null;return <button type="button" key={"transport-leg-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleClassFor(leg.vehicleType)} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectTransportLeg?.(leg.id,{x:rect.left,y:rect.top});}} aria-label={"Open transport popup · "+leg.fromLocation+" to "+leg.toLocation} title={(leg.vehicleType||"Transport")+" · "+(leg.vendorName||"Transporter not assigned")}><VehicleTypeIcon vehicleType={leg.vehicleType} size={17}/></button>;})}
-   {projected.map(({op,screen})=>screen&&<button key={op.id} type="button" className={"ax-full3d-label"+(selectedOperationId===op.id?" selected":"")} style={{"--ax-scene-left":screen.x+"px","--ax-scene-top":screen.y+"px","--ax-scene-scale":String(screen.scale??1)} as CSSProperties} onPointerDown={e=>e.stopPropagation()} onClick={()=>{onSelectOperation(op.id);onExpandOperation?.(op.id);}} aria-controls="process-orbit-selected-details" aria-expanded={expandedOperationId===op.id} aria-label={"Open details for "+op.name+" · "+operationCode(op)} title={operationCode(op)+" · "+op.name+" · "+nodeDateTime(op.plannedStart)+" → "+nodeDateTime(op.plannedEnd)}>
+    {projectedTransportLegs.map(item=>{const leg=transportLegs.find(row=>row.id===item.id);if(!leg)return null;const pickupCount=(leg.sourceOperationIds?.length||Number(Boolean(leg.anchorOperationId)))+(leg.sourceMaterialEntryIds?.length||Number(Boolean(leg.materialEntryId)));const dropCount=leg.targetOperationIds?.length||Number(Boolean(leg.targetOperationId));return <button type="button" key={"transport-leg-card-"+item.id} className={"ax-full3d-transport-icon vehicle-"+vehicleClassFor(leg.vehicleType)} style={{"--ax-scene-left":item.screen.x+"px","--ax-scene-top":item.screen.y+"px"} as CSSProperties} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();const rect=event.currentTarget.getBoundingClientRect();onSelectTransportLeg?.(leg.id,{x:rect.left,y:rect.top});}} aria-label={"Open transport popup · "+leg.fromLocation+" to "+leg.toLocation+" · "+pickupCount+" pickup(s) · "+dropCount+" drop(s)"} title={[leg.vehicleType||"Transport",leg.vendorName||"Transporter not assigned",(leg.sourceOperationIds||[]).length+" process pickup(s)",(leg.sourceMaterialEntryIds||[]).length+" material pickup(s)",(leg.targetOperationIds||[]).length+" process drop(s)",...(leg.waypoints||[])].filter(Boolean).join(" · ")}><VehicleTypeIcon vehicleType={leg.vehicleType} size={17}/>{(pickupCount>1||dropCount>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{pickupCount+"→"+dropCount}</small>}</button>;})}
+   {projected.map(({op,screen})=>screen&&<button key={op.id} type="button" className={"ax-full3d-label"+(selectedOperationId===op.id?" selected":"")} style={{"--ax-scene-left":screen.x+"px","--ax-scene-top":screen.y+"px","--ax-scene-scale":String(screen.scale??1),"--process-accent":resolveProcessColor({category:op.category,processType:op.name,processColor:op.processColor})} as CSSProperties} onPointerDown={e=>e.stopPropagation()} onClick={()=>{onSelectOperation(op.id);onExpandOperation?.(op.id);}} aria-controls="process-orbit-selected-details" aria-expanded={expandedOperationId===op.id} aria-label={"Open details for "+op.name+" · "+operationCode(op)} title={operationCode(op)+" · "+op.name+" · "+nodeDateTime(op.plannedStart)+" → "+nodeDateTime(op.plannedEnd)}>
      <small>{operationCode(op)}</small><strong>{op.name}</strong>
      {mode==="factory"&&<small className="ax-full3d-machine-label">{op.machine||("Workcell · "+(op.category||"General"))}</small>}
      <em>{visibleFields.includes("status")?op.status:"Process step"} · Qty {op.quantity.toLocaleString("en-IN")} {quantityUnit}</em>

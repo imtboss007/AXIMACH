@@ -53,18 +53,22 @@ test("Process Plan enforces whole-number operation and production quantities", (
 
 test("Inventory ledger enforces transaction direction, source references and live linked records", () => {
   const workspace = readFileSync(new URL("../src/InventoryWorkspace.tsx", import.meta.url), "utf8");
+  const ledger = readFileSync(new URL("../src/inventoryLedger.mjs", import.meta.url), "utf8");
   assert.ok(workspace.includes('"Issue to production": "out"'));
   assert.ok(workspace.includes('"Finished goods receipt": "in"'));
   assert.ok(workspace.includes("const requiredDirection = fixedStockDirections[transactionType]"));
   assert.ok(workspace.includes('if (!reference.trim())'));
   assert.ok(workspace.includes("The selected operation does not belong to the chosen PO line"));
-  assert.ok(workspace.includes('(!scope.companyId || row.companyId === scope.companyId) && (!scope.factoryId || row.factoryId === scope.factoryId)'), "stock balances must isolate company and factory");
-  assert.ok(workspace.includes('stockBalance("material", materialId, { companyId: bomIssueSelection.po.companyId, factoryId: bomIssueSelection.po.factoryId })'), "BOM issue shortage preview must use the owning PO factory balance");
+  assert.ok(ledger.includes("if(scope.companyId&&row.companyId!==scope.companyId)"), "stock balances must isolate company");
+  assert.ok(ledger.includes("if(scope.factoryId&&row.factoryId!==scope.factoryId)"), "stock balances must isolate factory");
+  assert.ok(workspace.includes("buildBomMaterialIssuePlan({"), "BOM preview and posting must share the same stock planning helper");
+  assert.ok(ledger.includes("companyId:po.companyId,factoryId:po.factoryId"), "BOM issue revalidation must use the owning PO factory balance");
   assert.ok(workspace.includes("op.id === bomIssueOperationId && op.poId === po.id && op.poLineId === line.id && !op.deletedAt"));
 });
 test("BOM and material masters reject invalid quantities, scrap limits and inactive links", () => {
   const workspace = readFileSync(new URL("../src/InventoryWorkspace.tsx", import.meta.url), "utf8");
-  assert.ok(workspace.includes("Number.isFinite(Number(materialDraft.ratePerUnit))"));
+  assert.ok(workspace.includes("const materialRateValue = materialRateInput.trim() === \"\" ? 0 : Number(materialRateInput)"));
+  assert.ok(workspace.includes("!Number.isFinite(materialRateValue) || materialRateValue < 0"));
   assert.ok(workspace.includes("!components.some(component => component.id === bomDraft.componentId)"));
   assert.ok(workspace.includes("bomDraft.scrapPercent > 100"));
 });
@@ -505,7 +509,9 @@ test("Production Plan routes transport entry through Process Plan and keeps tran
   assert.ok(processPlan.includes("Add transport between route nodes"));
   assert.ok(processPlan.includes("Create a new route here"));
   assert.ok(processPlan.includes("Save route to Transport Directory"));
-  assert.ok(processPlan.includes("anchorOperationId: transportPlacement === \"start\" ? \"\" : transportAnchorOperationId"));
+  assert.ok(processPlan.includes('anchorOperationId: effectivePlacement === "start" ? "" : (selectedSourceIds[0]||"")'));
+  assert.ok(processPlan.includes("sourceOperationIds:effectivePlacement===\"start\"?[]:selectedSourceIds"));
+  assert.ok(processPlan.includes("targetOperationIds:selectedTargetIds"));
 });
 
 test("Process Plan Add operation dropdown exposes working operation and route actions", () => {
@@ -560,7 +566,7 @@ test("Alternate and rework routes use different arrow colours while process type
   assert.ok(workspace.includes('className={"process-route-flow-arrow is-transport "+'));
   assert.ok(workspace.includes("const processColor=processAccent(operation)"));
   assert.ok(workspace.includes("displayColor: draft.processColor"));
-  assert.ok(universe.includes("processDefinition?.displayColor || operation.processColor"));
+  assert.ok(universe.includes("resolveProcessColor({category:processDefinition?.category||operation.category"));
   assert.ok(css.includes(".process-universe-lane.is-branch.is-alternate .process-universe-connector"));
   assert.ok(css.includes(".process-universe-lane.is-branch.is-rework .process-universe-connector"));
   assert.ok(css.includes(".process-universe-branch-link.is-rework"));
@@ -739,9 +745,9 @@ test("AXIMACH command sphere module buttons can be dragged without losing click 
 test("Process Directory stores a colour per process type and route exports share the selected scope", () => {
   const directory = readFileSync(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
   const workspace = readFileSync(new URL("../src/LinkedProcessWorkspace.tsx", import.meta.url), "utf8");
-  assert.ok(directory.includes("displayColor:processColor"));
-  assert.ok(directory.includes('setProcessColor(row.displayColor||"#4b95eb")'));
-  assert.ok(directory.includes('type="color" value={processColor}'));
+  assert.ok(directory.includes("displayColor:processColor||processPaletteColor(category,processType)"));
+  assert.ok(directory.includes("setProcessColor(resolveProcessColor(row))"));
+  assert.ok(directory.includes('type="color" value={processColor||processPaletteColor(category,processType)}'));
   assert.ok(workspace.includes("const exportOperations = getRouteScopeOperations(exportScope)"));
   for (const exportName of ["exportCsv", "exportExcel", "exportVisual", "exportPowerPoint", "printExport"]) {
     const start = workspace.indexOf("const " + exportName);
@@ -862,7 +868,7 @@ test("five synthetic component names resolve to the intended mechanical logo fam
   for (const part of fixture.parts) {
     assert.equal(glyphFor(part.name + " " + part.partNumber), expected.get(part.partNumber), part.partNumber + " mechanical logo family");
   }
-  assert.ok(iconSource.indexOf("gear|sprocket|rack|worm wheel|splined") < iconSource.indexOf("shaft|spindle|axle|pinion shaft|drive shaft"), "gear identity must take priority over the generic shaft rule");
+  assert.equal(glyphFor("gear shaft"), "hob", "gear identity must take priority over the generic shaft rule");
 });
 
 
@@ -896,7 +902,7 @@ test("Logo Studio limits selectable and persisted symbols to mechanical and tran
   assert.ok(studio.includes("const ICONS: IconMeta[] = engineeredMechanicalIcons;"));
   assert.ok(!studio.includes("tablerIconCatalogue"));
   assert.ok(studio.includes("useState(() => iconKey(ICONS[0]))"));
-  assert.ok(studio.includes("Mechanical &amp; transport logos"));
+  assert.ok(studio.includes("Unique engineering SVG symbols · not colour variants"));
   assert.ok(studio.includes("!isMechanicalStudioIcon(assignment.iconName)"));
   assert.ok(mechanical.includes('mechanicalGlyphForOperation(operation) || "component-block"'));
 });
@@ -1125,7 +1131,7 @@ test("Logo Studio lists and renders the authored mechanical tool and transport g
   assert.ok(mechanical.includes('[/\\bhmc\\b|horizontal machining centre|horizontal machining center/, "cnc-machine"]'));
   assert.ok(studio.includes("const ICONS: IconMeta[] = engineeredMechanicalIcons;"));
   assert.ok(studio.includes("useState(() => iconKey(ICONS[0]))"));
-  assert.ok(studio.includes("Mechanical &amp; transport logos"));
+  assert.ok(studio.includes("Unique engineering SVG symbols · not colour variants"));
   assert.ok(studio.includes("Search mechanical process, machine, tool or transport logo"));
   assert.ok(!studio.includes("tablerIconCatalogue"));
 });
@@ -1177,7 +1183,7 @@ test("Android packaging rewrites the generated Gradle wrapper to verified distri
   assert.ok(android.includes("mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"));
   assert.ok(android.includes("mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"));
   assert.ok(android.includes("for attempt in 1 2 3; do"));
-  assert.ok(android.includes("Expected Gradle 8.11.1 wrapper URL was not found"));
+  assert.ok(android.includes("Expected exactly one Gradle 8.11.1 distributionUrl"));
 });
 
 test("Windows packaging retries Electron downloads through a configured mirror", () => {
@@ -1271,7 +1277,8 @@ test("Sphere view is a full 3D globe with visible route cylinders and distinct a
   assert.ok(scene.includes('"REWORK"'));
   assert.ok(scene.includes("const drawOperationFlow=(p:P,q:P,offset:number,rgb:number[],relation:string=\"main\")=>"));
   assert.ok(scene.includes("const pointAt=(t:number):P=>"));
-  assert.ok(scene.includes("draw(lineMesh(a,b,relation===\"parallel\"?.026:.035),rgb)"));
+  assert.ok(scene.includes("draw(lineMesh(a1,b1,.018),rgb);draw(lineMesh(a2,b2,.018),rgb)"));
+  assert.ok(scene.includes("dashPattern=getRelationshipConnectorStyle(relation).dash"));
   assert.ok(scene.includes("drawOperationFlow(p,q,edgeIndex,rgb,isSimulationEdge?\"main\":edge.relation)"));
   assert.ok(scene.includes("isSimulationEdge"));
 });
@@ -1554,7 +1561,7 @@ test("390px mobile layout keeps the spherical command centre and Process Map con
 });
 
 
-test("bundled two-company five-part demo is opt-in, fully linked and removable", () => {
+test("legacy two-company demo remains identifiable for cleanup but is no longer importable", () => {
   const demo = readFileSync(new URL("../src/aximachDemoData.ts", import.meta.url), "utf8");
   const importer = readFileSync(new URL("../src/IntelligenceWorkspaces.tsx", import.meta.url), "utf8");
   const inventory = readFileSync(new URL("../src/InventoryWorkspace.tsx", import.meta.url), "utf8");
@@ -1564,7 +1571,7 @@ test("bundled two-company five-part demo is opt-in, fully linked and removable",
   const partKeys = [...demo.matchAll(/key:"(AST-1001|AST-1002|AST-1003|MER-2001|MER-2002)"/g)].map(match => match[1]);
   assert.equal(partKeys.length, 5, "bundled demo must include exactly five component examples");
   assert.equal(new Set(partKeys).size, 5, "demo component IDs must be unique");
-  for (const collection of ["companies", "customers", "prospects", "factories", "purchaseOrders", "components", "vendors", "operations", "quotations", "materials", "bomLines", "inventoryTransactions", "contactProfiles", "processDefinitions", "plannedCosts", "transportRoutes", "transportLegs", "paymentTransactions", "inspectionMeasurements", "followUpAssignments"]) {
+  for (const collection of ["companies", "customers", "prospects", "factories", "machines", "purchaseOrders", "components", "vendors", "operations", "quotations", "materials", "bomLines", "inventoryTransactions", "contactProfiles", "processDefinitions", "plannedCosts", "transportRoutes", "transportLegs", "paymentTransactions", "inspectionMeasurements", "followUpAssignments"]) {
     assert.ok(demo.includes(collection), "demo dataset must include " + collection);
   }
   assert.ok(demo.includes('processSubcategoryId:def.subcategoryIds?.[def.subcategories.indexOf(s.sub)]'));
@@ -1576,14 +1583,16 @@ test("bundled two-company five-part demo is opt-in, fully linked and removable",
   assert.ok(demo.includes('materialCostEntries.push({id:id("MATERIAL-ALLOCATION"'));
   assert.ok(demo.includes('scope:"process-map"'));
   assert.ok(demo.includes('transportVendorId:id("VENDOR","LOG")'));
-  assert.ok(demo.includes('return {updatedAt:stamp,companies,customers:[],prospects:[],factories,purchaseOrders,components,vendors,operations,quotations,materials,componentParts:[],materialCostEntries,bomLines'));
+  assert.ok(demo.includes('return {updatedAt:stamp,companies,customers:[],prospects:[],factories,machines,toolingAssets:[],fixtureAssets:[],resourceUsageEvents:[],maintenancePlans:[],maintenanceWorkOrders:[],machineDowntime:[],purchaseOrders,components,vendors,operations,quotations,materials,componentParts:[],materialCostEntries,bomLines'));
   assert.ok(demo.includes('export function archiveAxMachTwoCompanyDemo'));
-  assert.ok(demo.includes('row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)'));
-  assert.ok(importer.includes('onClick={loadTwoCompanyDemo}'));
-  assert.ok(importer.includes('onClick={removeTwoCompanyDemo}'));
-  assert.ok(importer.includes('mergeManufacturingData(current,createAxMachTwoCompanyDemo())'));
-  assert.ok(importer.includes('archiveAxMachTwoCompanyDemo(current)'));
-  assert.ok(importer.includes('window.confirm("Archive all AXIMACH DEMO records'));
+  assert.ok(demo.includes('row.id?.startsWith(AXIMACH_DEMO_ID_PREFIX)'));
+  assert.ok(!importer.includes("loadTwoCompanyDemo"));
+  assert.ok(!importer.includes("createAxMachTwoCompanyDemo"));
+  assert.ok(importer.includes("One-company / one-PO / one-component manufacturing preview"));
+  const cleanup=readFileSync(new URL("../src/manufacturingData.ts", import.meta.url), "utf8");
+  assert.ok(cleanup.includes('marker = "aximach.demo-data-cleanup.v3"'));
+  assert.ok(cleanup.includes('row.id.startsWith("DEMO-")'));
+  assert.ok(cleanup.includes("supplierPaymentAllocations:archiveRows(canonical.supplierPaymentAllocations)"));
   assert.ok(inventory.includes('const inventoryTransactions = activeRows(data.inventoryTransactions);'));
   assert.ok(!inventory.includes('data.inventoryTransactions.filter('), "archived demo stock movements must not remain visible");
 });
@@ -1645,7 +1654,8 @@ test("expanded process record provides edit and linked custom colour controls wi
   assert.ok(workspace.includes("onChangeProcessColor={(id,color)=>updateOperation(id,{processColor:color})}"));
   assert.ok(scene.includes('if(operation.relationType==="rework")return [.9,.43,.12]'));
   assert.ok(scene.includes('if(operation.status==="Complete")return [.12,.64,.4]'));
-  assert.ok(scene.includes("return hexRgb(operation.processColor)"));
+  assert.ok(scene.includes("return hexRgb(resolveProcessColor({category:operation.category,processType:operation.name,processColor:operation.processColor}))"));
+  assert.ok(scene.includes('"--process-accent":resolveProcessColor({category:op.category,processType:op.name,processColor:op.processColor})'));
 });
 
 
@@ -1846,7 +1856,7 @@ test("Manufacturing Universe uses compact 3D nodes and keeps full operation deta
   assert.ok(scene.includes("<small>{operationCode(op)}</small><strong>{op.name}</strong>"));
   assert.ok(scene.includes('Qty {op.quantity.toLocaleString("en-IN")} {quantityUnit}'));
   assert.ok(scene.includes('visibleFields.includes("category")'));
-  assert.ok(scene.includes('import { processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js"'));
+  assert.ok(scene.includes('import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js"'));
   assert.ok(labelLayout.includes("operation: { width: 184, height: 112 }"));
   assert.ok(labelLayout.includes("material: { width: 190, height: 202 }"));
   assert.ok(labelLayout.includes("findNearestFreeSlot"));
@@ -1917,7 +1927,7 @@ test("Process Map routes integrate material and saved transport legs before and 
   assert.ok(scene.includes("const transportLegPlacements=useMemo"));
   assert.ok(scene.includes("projectedTransportLegs.map"));
   assert.ok(scene.includes('ax-full3d-transport-icon'));
-  assert.ok(scene.includes('title={(leg.vehicleType||"Transport")+" · "+(leg.vendorName||"Transporter not assigned")}'));
+  assert.ok(scene.includes('title={[leg.vehicleType||"Transport",leg.vendorName||"Transporter not assigned",(leg.sourceOperationIds||[]).length+" process pickup(s)",(leg.sourceMaterialEntryIds||[]).length+" material pickup(s)",(leg.targetOperationIds||[]).length+" process drop(s)",...(leg.waypoints||[])].filter(Boolean).join(" · ")}'));
   assert.ok(scene.includes('"operation-transport-"+item.leg.id'));
 });
 
@@ -1953,7 +1963,9 @@ test("Dedicated full-screen Route Flow and Manufacturing Universe modules are wi
   assert.ok(app.includes('<ManufacturingUniverseWorkspace'));
   assert.ok(route.includes('const RELATIONSHIPS:Array<{id:RouteRelationshipType;label:string;description:string;symbol:string}>'));
   assert.ok(route.includes('routeRelationships:[...(current.routeRelationships||[]),record]'));
-  assert.ok(route.includes('targetOperationId:to.id'));
+  assert.ok(route.includes("targetOperationId:selectedTargetIds.length===1?selectedTargetIds[0]:undefined"));
+  assert.ok(route.includes("targetOperationIds:selectedTargetIds"));
+  assert.ok(route.includes("sourceOperationIds:sourceOperations.map(operation=>operation.id)"));
   assert.ok(route.includes('<RouteCurve type={connector.type}'));
   assert.ok(universe.includes('<ProcessUniverse3D'));
   assert.ok(universe.includes('routeRelationships={routeRelationships}'));
@@ -1962,19 +1974,26 @@ test("Dedicated full-screen Route Flow and Manufacturing Universe modules are wi
   assert.ok(data.includes('mergeRows(local.routeRelationships, remote.routeRelationships)'));
 });
 
-test("All eleven route relationship types have persisted styling and separate route workspace controls", () => {
+test("All 21 route relationship types have persisted styling and separate route workspace controls", () => {
   const route = readFileSync(new URL("../src/RouteFlowWorkspace.tsx", import.meta.url), "utf8");
   const universe = readFileSync(new URL("../src/ProcessUniverse3D.tsx", import.meta.url), "utf8");
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/aximach-ui.css", import.meta.url), "utf8");
-  for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"]) {
-    assert.ok(route.includes('id:"' + type + '"'), "missing relationship option " + type);
-    assert.ok(css.includes('.route-flow-curve-' + type), "missing route curve style " + type);
+  const visual = readFileSync(new URL("../src/aximach-visual-fixes.css", import.meta.url), "utf8");
+  const registry = readFileSync(new URL("../src/routeRelationshipStyles.mjs", import.meta.url), "utf8");
+  assert.ok(route.includes("RELATIONSHIP_CONNECTOR_DEFINITIONS.filter"));
+  assert.ok(universe.includes("relationshipColors:Record<string,string>"));
+  assert.ok(universe.includes("getRelationshipConnectorStyle(item.id).color"));
+  for (const type of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor","quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover","calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link"]) {
+    assert.ok(registry.includes('id:"' + type + '"'), "missing relationship registry entry " + type);
+    assert.ok(visual.includes('.route-flow-curve-' + type), "missing route visual style " + type);
   }
   assert.ok(universe.includes('routeRelationships?: RouteRelationshipRecord[]'));
   assert.ok(universe.includes('edges.push({id:"relationship-"+link.id'));
-  assert.ok(scene.includes('relation==="feedback"'));
-  assert.ok(scene.includes('relation==="conditional"'));
+  assert.ok(scene.includes("getRelationshipConnectorStyle(relation)"));
+  assert.ok(scene.includes('["feedback","alternate","rework","material-substitution","scrap-disposition"].includes(relation)'));
+  assert.ok(scene.includes('["conditional","merge","split","quality-inspection","hold-release","scrap-disposition","calibration-dependency","traceability-link"].includes(relation)'));
+  assert.ok(scene.includes("dashPattern=getRelationshipConnectorStyle(relation).dash"));
 });
 
 test("Process Definition catalogue headings span the full grid instead of leaving an empty left column", () => {
@@ -2021,14 +2040,15 @@ test("3D route arrows stay enabled and narrow-screen process metadata is not hid
 test("Route Flow draws vehicle-specific transport icons on curved connectors and supports multiple vehicle types", () => {
   const route = readFileSync(new URL("../src/RouteFlowWorkspace.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/aximach-ui.css", import.meta.url), "utf8");
-  assert.ok(route.includes('import { VehicleIcon as VehicleTypeIcon } from "./TransportVehicle"'));
+  assert.ok(route.includes('import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle"'));
+  assert.ok(route.includes('import VehicleTypePicker from "./VehicleTypePicker"'));
   assert.ok(route.includes('<VehicleTypeIcon vehicleType={vehicleType} size={17}/>'));
   assert.ok(route.includes('<VehicleTypeIcon vehicleType={node.leg.vehicleType} size={20}/>'));
   assert.ok(route.includes('<VehicleTypeIcon vehicleType={node.entry.transportVehicleType||""} size={20}/>'));
   assert.ok(route.includes("vehicleType={connector.vehicleType}"));
   assert.ok(route.includes("tripCount={connector.tripCount}"));
   assert.ok(route.includes("route-flow-vehicle-marker"));
-  assert.ok(route.includes("transportFromMaterialId"));
+  assert.ok(route.includes("transportFromMaterialIds"));
   assert.ok(css.includes(".route-flow-vehicle-marker"));
 });
 
@@ -2243,14 +2263,14 @@ test("A material allocation can have its own independent transport legs to proce
   const scene=readFileSync(new URL("../src/ProcessScene3D.tsx",import.meta.url),"utf8");
   const universe=readFileSync(new URL("../src/ManufacturingUniverseWorkspace.tsx",import.meta.url),"utf8");
   const map=readFileSync(new URL("../src/LinkedProcessWorkspace.tsx",import.meta.url),"utf8");
-  assert.ok(data.includes("materialEntryId?: string"));
-  assert.ok(flow.includes("transportFromMaterialId"));
-  assert.ok(flow.includes("materialEntryId:fromMaterial?.id"));
-  assert.ok(flow.includes('routeLegs.filter(leg=>leg.materialEntryId===entry.id)'));
-  assert.ok(scene.includes("placement.leg.materialEntryId\n   ?materialPlacements.find(item=>item.route.id===placement.leg.materialEntryId)"));
-  assert.ok(scene.includes("material-transport-leg-"));
-  assert.ok(universe.includes("materialEntryId:leg.materialEntryId||"));
-  assert.ok(map.includes("materialEntryId:leg.materialEntryId||"));
+  assert.ok(data.includes("sourceMaterialEntryIds?: string[]"));
+  assert.ok(flow.includes("transportFromMaterialIds"));
+  assert.ok(flow.includes("sourceMaterialEntryIds:selectedSourceMaterialIds"));
+  assert.ok(flow.includes("carrierLegs=routeLegs.filter"));
+  assert.ok(scene.includes("sourceMaterialPlacements=sourceMaterialIds.map"));
+  assert.ok(scene.includes("placement.sourceMaterialPlacements.forEach"));
+  assert.ok(universe.includes("sourceMaterialEntryIds:leg.sourceMaterialEntryIds||[]"));
+  assert.ok(map.includes("sourceMaterialEntryIds:leg.sourceMaterialEntryIds||[]"));
 });
 
 test("Multiple transport legs remain separate and visible for each source and target process", () => {
@@ -2261,7 +2281,8 @@ test("Multiple transport legs remain separate and visible for each source and ta
   assert.ok(flow.includes('id:"transport-"+leg.id,leg'));
   assert.ok(flow.includes("operation.id===leg.anchorOperationId||operation.id===leg.targetOperationId"));
   assert.ok(scene.includes("transportLegs.map((leg,index)"));
-  assert.ok(scene.includes("other.targetOperationId===leg.targetOperationId"));
+  assert.ok(scene.includes('const endpointKey=(row:TransportLegNode,kind:"source"|"target")=>kind==="source"'));
+  assert.ok(scene.includes('row.targetOperationIds?.length?row.targetOperationIds:[row.targetOperationId||""]'));
   assert.ok(scene.includes("other.placement===leg.placement"));
   assert.ok(universe.includes("routeLegs.map(leg=>"));
 });
@@ -2370,8 +2391,10 @@ test("AXIMACH integrates every shared route layout, independent material legs, c
   assert.ok(map.includes("<RouteConnectorLegend compact/>"));
   assert.ok(universe.includes("<RouteConnectorLegend compact/>"));
   assert.ok(map.includes("savedRelationship?.relationshipType"));
-  assert.ok(map.includes("routeRelationshipColors:Record<string,string>"));
-  for(const kind of ["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"]) assert.ok(css.includes(".process-route-flow-arrow.is-"+kind),"Process Map connector style missing "+kind);
+  assert.ok(map.includes("getRelationshipConnectorStyle(routeRelationshipType).color"));
+  assert.ok(map.includes("getRelationshipConnectorStyle(type)"));
+  assert.ok(map.includes('"is-"+routeRelationshipType'));
+  assert.ok(map.includes("style={{color:arrowColor}}"));
   assert.ok(picker.includes("CONNECTOR LEGEND"));
   assert.ok(scene.includes("hasMaterialSpecificLeg"));
   assert.ok(scene.includes("if(to&&!hasMaterialSpecificLeg)"));

@@ -247,3 +247,169 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){
   .theme-studio-trigger,.ax-theme-preset,.ax-theme-mode{transition:none!important}
 }
+
+/* Fixed dark engineering registers retain readable light text in every Theme Studio mode. */
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row h1 span{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row p{
+  color:#b7cbe0!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row .eyebrow{
+  color:#69d2e9!important;
+  opacity:1!important;
+}
+
+
+/* Theme-aware accessibility overrides: legacy dark CSS must not leave pale text on light surfaces. */
+.app-shell[data-theme] .command-deck .command-search span{
+  color:var(--ax-theme-muted)!important;
+}
+.app-shell[data-theme] .command-deck .profile-name{
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .workspace-topline .back-link{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .button-primary,
+.app-shell[data-theme] .command-rail .rail-all{
+  background:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
+  border-color:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
+  color:#fff!important;
+}
+
+
+/* WCAG AA remediation for legacy module cards which keep a dark industrial surface. */
+.app-shell[data-theme] .page-content .module-record-copy>strong,
+.app-shell[data-theme] .page-content .vendor-record-copy>strong,
+.app-shell[data-theme] .page-content .related-row>span>strong{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+}
+.app-shell[data-theme] .page-content .module-record-copy>span,
+.app-shell[data-theme] .page-content .module-record-copy>p,
+.app-shell[data-theme] .page-content .vendor-record-copy>small,
+.app-shell[data-theme] .page-content .related-row>span>small{
+  color:#c4d3e2!important;
+  -webkit-text-fill-color:#c4d3e2!important;
+}
+.app-shell[data-theme] .page-content .module-safety-note>span,
+.app-shell[data-theme] .page-content .contact-sync-guidance>span{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .command-rail .rail-section-label{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .command-rail button.rail-active>span{
+  color:#124f84!important;
+  -webkit-text-fill-color:#124f84!important;
+}
+.app-shell[data-theme] .page-content .specialized-record-copy>span,
+.app-shell[data-theme] .page-content .specialized-record-copy>p,
+.app-shell[data-theme] .page-content .specialized-record-copy>small{
+  color:#263b50!important;
+  -webkit-text-fill-color:#263b50!important;
+}
+.app-shell[data-theme] .page-content .record-state{
+  color:#245b9d!important;
+  -webkit-text-fill-color:#245b9d!important;
+}
+.app-shell[data-theme] .page-content .route-flow-scope-stats>span,
+.app-shell[data-theme] .page-content .route-flow-empty>span,
+.app-shell[data-theme] .page-content .manufacturing-universe-current>span{
+  color:#4b6077!important;
+  -webkit-text-fill-color:#4b6077!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button:not(.is-active){
+  color:#465c73!important;
+  -webkit-text-fill-color:#465c73!important;
+}
+.app-shell[data-theme] .page-content .manufacturing-universe-live-state{
+  color:#126747!important;
+  -webkit-text-fill-color:#126747!important;
+}
+.app-shell[data-theme] .page-content .transport-vehicle-chip.vehicle-heavy-tempo{
+  color:#7b2b40!important;
+  -webkit-text-fill-color:#7b2b40!important;
+}
+
+
+/* WCAG AA fixes for remaining dense operational and manufacturing summaries. */
+.app-shell[data-theme] .page-content .vendor-record-copy .vendor-process-logo-chip small{color:#c5d4e3!important;-webkit-text-fill-color:#c5d4e3!important}
+.app-shell[data-theme] .page-content .ax-ecosystem-graph-count>span,
+.app-shell[data-theme] .page-content .manufacturing-universe-current>span,
+.app-shell[data-theme] .page-content .route-flow-scope-stats>span,
+.app-shell[data-theme] .page-content .route-flow-empty>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+.app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+.app-shell[data-theme] .page-content .manufacturing-universe-live-state{color:#125d43!important;-webkit-text-fill-color:#125d43!important}
+.app-shell[data-theme] .page-content .transport-vehicle-chip>span:last-child{color:#26394d!important;-webkit-text-fill-color:#26394d!important}
+.app-shell[data-theme] .page-content .supplier-ap-panel .dashboard-job-summary>div>span{color:#263b50!important;-webkit-text-fill-color:#263b50!important}
+.app-shell[data-theme] .page-content .scheduler-subheading span,
+.app-shell[data-theme] .page-content .vendor-empty{color:#445a70!important;-webkit-text-fill-color:#445a70!important}
+.app-shell[data-theme] .page-content .metric-card-top>span,
+.app-shell[data-theme] .page-content .metric-card-bottom>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+
+
+/* Selected vendor details use a fixed dark card surface even under Light Theme Studio mode. */
+.app-shell[data-theme] .page-content .vendor-master-page .vendor-contact-grid small{
+  color:#69d2e9!important;
+  -webkit-text-fill-color:#69d2e9!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page .vendor-contact-grid strong{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page .record-state{
+  color:#c6efff!important;
+  -webkit-text-fill-color:#c6efff!important;
+}
+
+/* Inactive Manufacturing Universe filter chips use a distinct fill, not opacity,
+   so their labels remain WCAG AA readable in Light Theme Studio. */
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button,
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button[aria-pressed=false]{
+  opacity:1!important;
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button[aria-pressed=false]{
+  background:#e9eef3!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button b{
+  color:#315c80!important;
+  -webkit-text-fill-color:#315c80!important;
+}
+
+/* Summary labels in Reports use a light grey tile, not the dark AP summary tile. */
+.app-shell[data-theme] .page-content .intelligence-workspace .dashboard-job-summary>div>span{
+  color:#263b50!important;
+  -webkit-text-fill-color:#263b50!important;
+}
+
+
+/* Small Manufacturing Universe reset control: meet WCAG AA on its white tile. */
+.app-shell[data-theme] .page-content .ax-ecosystem-reset-view{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+  background:#e9eef3!important;
+  border-color:#c4d0dc!important;
+}

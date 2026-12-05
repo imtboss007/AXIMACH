@@ -202,6 +202,26 @@ function luminance(hex: string): number {
     value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4));
   return channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722;
 }
+function contrastRatio(first: string, second: string): number {
+  const a=luminance(first),b=luminance(second);
+  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+}
+function blendHex(first: string, second: string, amount: number): string {
+  const channel=(start:number)=>Math.round(
+    parseInt(first.slice(start,start+2),16)*(1-amount)+parseInt(second.slice(start,start+2),16)*amount
+  ).toString(16).padStart(2,"0");
+  return "#"+channel(1)+channel(3)+channel(5);
+}
+function accessibleAccentForWhiteText(accent: string): string {
+  if(contrastRatio(accent,"#ffffff")>=4.5)return accent;
+  let low=0,high=1;
+  for(let step=0;step<24;step++){
+    const mid=(low+high)/2;
+    if(contrastRatio(blendHex(accent,"#000000",mid),"#ffffff")>=4.5)high=mid;
+    else low=mid;
+  }
+  return blendHex(accent,"#000000",high);
+}
 
 export interface ResolvedTheme {
   appearance: "light" | "dark";
@@ -232,6 +252,7 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     "--ax-theme-sidebar": tokens.sidebar, "--ax-theme-border": tokens.border,
     "--ax-theme-text": tokens.text, "--ax-theme-muted": tokens.mutedText,
     "--ax-theme-accent": tokens.accent, "--ax-theme-secondary": tokens.secondaryAccent,
+    "--ax-theme-button-accent": accessibleAccentForWhiteText(tokens.accent),
     "--ax-theme-selected": tokens.selected, "--ax-theme-active": tokens.active,
     "--ax-theme-color-scheme": dark ? "dark" : "light"
   };
