@@ -165,3 +165,42 @@ export function selectRouteFlowPhoneFocusNodeIds(operations) {
   return best.slice(0,3).map(row=>row.id);
 }
 
+/**
+ * Calculate a real phone camera target for a compact Route Flow lane.
+ * The top toolbar sits over the React Flow canvas, so the usable content
+ * rectangle is vertically biased below it rather than centred behind it.
+ */
+function positiveDimension(value, fallback) {
+  const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+export function calculateRouteFlowPhoneViewport(nodes, viewport, topInset = 86, bottomInset = 24) {
+  const entries = (nodes || []).filter(node =>
+    node && node.position && Number.isFinite(node.position.x) && Number.isFinite(node.position.y)
+  ).map(node => ({
+    x: node.position.x,
+    y: node.position.y,
+    width: positiveDimension(node.measured?.width ?? node.width ?? node.style?.width, 192),
+    height: positiveDimension(node.measured?.height ?? node.height ?? node.style?.height, 116)
+  }));
+  if (!entries.length || !viewport || !Number.isFinite(viewport.width) || !Number.isFinite(viewport.height) ||
+      viewport.width <= 0 || viewport.height <= topInset + bottomInset + 40) return null;
+
+  const left = Math.min(...entries.map(node => node.x));
+  const top = Math.min(...entries.map(node => node.y));
+  const right = Math.max(...entries.map(node => node.x + node.width));
+  const bottom = Math.max(...entries.map(node => node.y + node.height));
+  const contentWidth = Math.max(1, right - left) + 44;
+  const contentHeight = Math.max(1, bottom - top) + 44;
+  const availableWidth = Math.max(120, viewport.width - 32);
+  const availableHeight = Math.max(120, viewport.height - topInset - bottomInset);
+  const zoom = Math.max(.2, Math.min(.82, availableWidth / contentWidth, availableHeight / contentHeight));
+  const toolbarBias = (topInset - bottomInset) / 2;
+
+  return {
+    x: (left + right) / 2,
+    y: (top + bottom) / 2 - toolbarBias / zoom,
+    zoom
+  };
+}
