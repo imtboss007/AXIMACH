@@ -704,12 +704,12 @@ test("Phone Route Flow fits the first connected process stages instead of pinnin
   assert.ok(flow.includes("focusNodeIds:string[]"),"The phone camera needs an explicit focus set.");
   assert.ok(flow.includes("useNodesInitialized({includeHiddenNodes:true})"),"The phone camera must wait for measured React Flow nodes.");
   assert.ok(flow.includes("const allNodes=getNodes()"),"The phone camera must use the complete measured node objects, not ID-only placeholders.");
-  assert.ok(flow.includes("calculateRouteFlowPhoneViewport(focusedNodes"),"The phone camera must calculate a viewport from the actual focused-node bounds.");
-  assert.ok(flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The initial phone camera must centre the route below its floating toolbar.");
+  assert.ok(flow.includes("fitView({nodes:focusedNodes,padding:.18"),"The phone camera must fit the actual measured process nodes.");
+  assert.ok(!flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The initial phone camera must not use a parallel estimated camera transform.");
   assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions)"),"The phone camera must select a connected route using its actual rendered lane positions.");
   assert.ok(flow.includes("focusNodeIds={routeFlowGraph.focusNodeIds}"),"The initial phone view must use the graph-derived focus stages.");
   assert.ok(source("src/routeFlowLayout.js").includes("relation!==\"alternate\"&&relation!==\"rework\""),"Alternate/rework branches must not displace the preferred primary route.");
-  assert.ok(flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The focus fit must centre the measured route in the phone canvas.");
+  assert.ok(flow.includes("fitView({nodes:focusedNodes"),"The focus fit must use React Flow measured-node bounds.");
   assert.ok(source("src/routeFlowLayout.js").includes("Math.max(.2, Math.min(.82"),"The camera zoom must be clamped to a usable phone range.");
   assert.ok(flow.includes("useNodesInitialized({includeHiddenNodes:true})"),"The camera must wait until real node dimensions are measured.");
   assert.ok(!flow.includes("setViewport({x:-340,y:-74,zoom:.82}"),"A fixed pan must not push nodes and arrows outside the phone canvas.");
@@ -747,8 +747,8 @@ test("Process Map phone camera waits for measured nodes and transport buttons st
   const map=source("src/LinkedProcessWorkspace.tsx");
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(map.includes("useNodesInitialized({includeHiddenNodes:true})"),"Process Map phone camera must wait for actual node dimensions.");
-  assert.ok(map.includes("calculateRouteFlowPhoneViewport(focusedNodes"),"Process Map phone camera must use measured focus-node bounds.");
-  assert.ok(map.includes("setCenter(viewport.x,viewport.y"),"Process Map phone camera must centre the focus lane after layout.");
+  assert.ok(map.includes("fitView({nodes:focusedNodes"),"Process Map phone camera must fit measured focus-node objects.");
+  assert.ok(!map.includes("setCenter(viewport.x,viewport.y"),"Process Map phone camera must not use a parallel estimated camera transform.");
   assert.ok(!map.includes("processMapPhoneDefaultViewport"),"The unmeasured static phone camera must not override the measured camera.");
   assert.ok(visual.includes(".process-map-transport-icon-node>button{"));
   assert.ok(visual.includes("width:50px!important;min-width:50px!important;max-width:50px!important"));
