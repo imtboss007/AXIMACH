@@ -6,7 +6,7 @@ import { useReducedMotion } from "motion/react";
 import ImmersiveWorkspaceControls from "./ImmersiveWorkspaceControls";
 import { RouteLayoutPicker, useRouteLayout, type RouteLayoutMode } from "./RouteLayoutPicker";
 import { RouteFlowShowcase } from "./RouteFlowShowcase";
-import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js";
+import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
 import { routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
@@ -656,7 +656,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       sourceMaterialNodeIds.forEach(sourceId=>addEdge(sourceId,transportId,"transport","transport-from-material:"+leg.id+":"+sourceId,"MATERIAL PICKUP"));
       deliveryTargets.forEach(operation=>addEdge(transportId,operation.id,"transport","transport-to:"+leg.id+":"+operation.id,(leg.vehicleType||"TRANSPORT").toUpperCase()));
     });
-    return {nodes,edges};
+    // On phones, focus a connected part route, not the selected branch tab.
+    // A component may contain only one "Main route" stage while its real
+    // manufacturing sequence lives in named subassembly lanes.
+    const focusNodeIds=selectRouteFlowPhoneFocusNodeIds(lineOperations)
+      .filter(id=>nodeIds.has(id));
+    return {nodes,edges,focusNodeIds};
   },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
 
   const saveRelationship=()=>{
@@ -919,7 +924,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           className="route-flow-shared-graph-layer"
           testId="route-flow-shared-canvas"
         >
-          <RouteFlowFitController compact={compactGraphViewport} focusNodeIds={lane.slice(0,3).map(operation=>operation.id)} revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}/>
+          <RouteFlowFitController compact={compactGraphViewport} focusNodeIds={routeFlowGraph.focusNodeIds} revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}/>
         </ManufacturingGraphCanvas>
       </div>:
       <div className="route-flow-stage-scroll" ref={routeViewportRef}><div className="route-flow-stage-zoom-content" style={{zoom:routeZoom}}>{relationshipOverlaySize.width>0&&<svg className="route-flow-relationship-overlay" width={relationshipOverlaySize.width} height={relationshipOverlaySize.height} aria-hidden="true">{relationshipOverlay.map(item=><g key={item.id} className={"route-flow-curve-"+item.type}><path className="route-flow-curve-shadow" d={item.path}/><path className="route-flow-curve-path" d={item.path}/><path className="route-flow-curve-head" d={item.arrow}/><text className="route-flow-overlay-label" x={item.x} y={item.y}>{item.label}</text></g>)}</svg>}<RouteConnectorLegend/><div className="route-flow-stage-track" data-route-layout={routeLayout}>
