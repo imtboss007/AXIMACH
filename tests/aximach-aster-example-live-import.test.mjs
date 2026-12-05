@@ -7,6 +7,7 @@ const fixture = JSON.parse(read("../src/single-component-route-demo.json"));
 const importer = read("../src/asterPrecisionExample.ts");
 const route = read("../src/RouteFlowWorkspace.tsx");
 const app = read("../src/App.tsx");
+const androidProbe = read("../scripts/aximach-android-webview-probe.mjs");
 const iconSource = read("../src/MechanicalOperationIcon.tsx");
 const iconStudio = read("../src/IconStudio.tsx");
 const componentMaster = read("../src/ManufacturingMasterWorkspace.tsx");
@@ -30,7 +31,11 @@ test("ASTER fixture auto-seeds on a clean first install and remains manageable t
   assert.ok(importer.includes("routeRelationships: mergeById(current.routeRelationships"));
   assert.ok(app.includes("seedAsterExampleForFirstInstall()"));
   assert.ok(app.includes('const ASTER_FIRST_INSTALL_MARKER = "aximach.aster-example.first-install.v1"'));
-  assert.ok(app.includes("storage.getItem(MANUFACTURING_DATA_KEY) !== null"));
+  assert.ok(app.includes("const hasExistingRecords"));
+  assert.ok(app.includes('!row.id.startsWith("DEMO-")'));
+  assert.ok(app.includes("!row.id.startsWith(ASTER_EXAMPLE_PREFIX)"));
+  assert.ok(app.includes("if (!hasExistingRecords)"));
+  assert.ok(!app.includes("!hasCanonicalStore && !hasExistingRecords"), "An empty canonical store must not block first-install seeding.");
   assert.ok(app.includes("storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded))"));
   assert.ok(app.includes('storage.getItem(ASTER_FIRST_INSTALL_MARKER) === "done"'));
   assert.ok(app.includes("Load ASTER example into data"));
@@ -41,6 +46,10 @@ test("ASTER fixture auto-seeds on a clean first install and remains manageable t
   assert.ok(app.includes("onClick={()=>onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)}"), "Demo scope is opened only from an explicit Data Exchange shortcut.");
   assert.ok(app.includes("setModuleContext(context ?? {});"), "Ordinary navigation must not auto-select the synthetic example.");
   assert.ok(!app.includes("activeDemoRecordCount"), "The app shell must not track or display an app-wide demo banner.");
+  assert.ok(androidProbe.includes('"automatic first-install ASTER example records"'));
+  assert.ok(!androidProbe.includes('if(!hasAutomaticSample)await clickButtonContaining("Load ASTER example into data")'),
+    "Android acceptance must not manually load the fixture and hide a broken automatic first-install seed.");
+  assert.ok(app.includes("archiveAsterPrecisionExample(current)"), "The auto-loaded sample must remain removable.");
   assert.ok(!route.includes("importAsterPrecisionExample"), "Route Flow must not own a separate demo loader.");
 });
 
