@@ -96,3 +96,28 @@ test("Route Flow phone camera refuses empty and zero-sized inputs",()=>{
   assert.equal(calculateRouteFlowPhoneViewport([], {width:378,height:418}),null);
   assert.equal(calculateRouteFlowPhoneViewport([{id:"stage",position:{x:0,y:0}}], {width:0,height:0}),null);
 });
+
+test("Route Flow phone focus chooses the leftmost connected lane in the rendered phone layout",()=>{
+  const operations=[
+    {id:"component-entry",sequence:1,branch:"Main route"},
+    {id:"far-shaft-1",sequence:2,branch:"Shaft subassembly"},
+    {id:"far-shaft-2",sequence:3,branch:"Shaft subassembly"},
+    {id:"far-shaft-3",sequence:4,branch:"Shaft subassembly"},
+    {id:"near-bracket-1",sequence:5,branch:"Bracket subassembly"},
+    {id:"near-bracket-2",sequence:6,branch:"Bracket subassembly"},
+    {id:"near-bracket-3",sequence:7,branch:"Bracket subassembly"}
+  ];
+  const positions={
+    "component-entry":{x:442,y:420},
+    "far-shaft-1":{x:3242,y:420},
+    "far-shaft-2":{x:3242,y:624},
+    "far-shaft-3":{x:3242,y:828},
+    "near-bracket-1":{x:722,y:420},
+    "near-bracket-2":{x:722,y:624},
+    "near-bracket-3":{x:722,y:828}
+  };
+  assert.deepEqual(
+    selectRouteFlowPhoneFocusNodeIds(operations,positions),
+    ["near-bracket-1","near-bracket-2","near-bracket-3"]
+  );
+});
