@@ -44,3 +44,31 @@ test("Route Flow graph layout rejects invalid writes without losing existing pos
     { "operation-a": { x: 10, y: 20 } }
   );
 });
+
+import { selectRouteFlowPhoneFocusNodeIds } from "../src/routeFlowLayout.js";
+
+test("Route Flow phone focus selects the first connected stages of the longest primary part route", () => {
+  const operations=[
+    {id:"component-entry",sequence:1,branch:"Main route",partId:"__component__"},
+    {id:"shaft-1",sequence:2,branch:"Shaft subassembly",partId:"shaft"},
+    {id:"shaft-2",sequence:3,branch:"Shaft subassembly",partId:"shaft"},
+    {id:"shaft-3",sequence:4,branch:"Shaft subassembly",partId:"shaft"},
+    {id:"shaft-4",sequence:5,branch:"Shaft subassembly",partId:"shaft"},
+    {id:"bracket-1",sequence:6,branch:"Bracket subassembly",partId:"bracket"},
+    {id:"bracket-2",sequence:7,branch:"Bracket subassembly",partId:"bracket"},
+    {id:"rework-1",sequence:8,branch:"Rework route",partId:"shaft",relationType:"rework"},
+    {id:"rework-2",sequence:9,branch:"Rework route",partId:"shaft",relationType:"rework"},
+    {id:"alternate-1",sequence:10,branch:"Alternate route",partId:"shaft",relationType:"alternate"},
+    {id:"alternate-2",sequence:11,branch:"Alternate route",partId:"shaft",relationType:"alternate"},
+    {id:"nested",sequence:12,branch:"Shaft subassembly",partId:"shaft",relationType:"subprocess"}
+  ];
+  assert.deepEqual(selectRouteFlowPhoneFocusNodeIds(operations),["shaft-1","shaft-2","shaft-3"]);
+});
+
+test("Route Flow phone focus falls back safely when only alternate/rework stages exist", () => {
+  const operations=[
+    {id:"alternate-2",sequence:2,branch:"Alternate route",relationType:"alternate"},
+    {id:"alternate-1",sequence:1,branch:"Alternate route",relationType:"alternate"}
+  ];
+  assert.deepEqual(selectRouteFlowPhoneFocusNodeIds(operations),["alternate-1","alternate-2"]);
+});
