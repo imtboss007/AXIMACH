@@ -274,6 +274,11 @@ try {
         visibleFocusNodes,
         focusNodeDiagnostics,
         flowLayers,
+        baseLayout:{
+          containerPosition:flowLayers.find(layer=>layer.selector===".react-flow__container")?.style?.position||"",
+          nodesPosition:getComputedStyle(canvas.querySelector('.react-flow__node')||canvas).position,
+          edgesPosition:getComputedStyle(canvas.querySelector('.react-flow__edges')||canvas).position
+        },
         visibleTransportNodes,
         canvas:bounds,
         viewport:{
@@ -324,6 +329,7 @@ try {
   if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
      routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleArrowheads<1||
      routeMetrics.visibleMarkers<1||routeMetrics.distinctSymbols<6||
+     routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
     throw new Error("Android Route Flow graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(routeMetrics));
