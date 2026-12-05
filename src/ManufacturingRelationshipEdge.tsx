@@ -62,7 +62,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
     "Z"
   ].join(" ");
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}>
-    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={undefined} style={props.style}
+    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={undefined} style={{...props.style,vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
