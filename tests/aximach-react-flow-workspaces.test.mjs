@@ -695,7 +695,7 @@ test("Phone Route Flow fits the first connected process stages instead of pinnin
   assert.ok(flow.includes("nodes:focusNodeIds.map(id=>({id}))"),"The phone camera must fit real route-stage nodes.");
   assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations)"),"The phone camera must select a real connected route rather than the currently selected branch tab.");
   assert.ok(flow.includes("focusNodeIds={routeFlowGraph.focusNodeIds}"),"The initial phone view must use the graph-derived focus stages.");
-  assert.ok(flow.includes("relation!==\"alternate\"&&relation!==\"rework\""),"Alternate/rework branches must not displace the preferred primary route.");
+  assert.ok(source("src/routeFlowLayout.js").includes("relation!==\"alternate\"&&relation!==\"rework\""),"Alternate/rework branches must not displace the preferred primary route.");
   assert.ok(flow.includes("padding:.18")&&flow.includes("minZoom:.12")&&flow.includes("maxZoom:.92"),"The focus fit must respect the real phone canvas and remain zoomable.");
   assert.ok(!flow.includes("setViewport({x:-340,y:-74,zoom:.82}"),"A fixed pan must not push nodes and arrows outside the phone canvas.");
   assert.ok(flow.includes("minZoom={.12}"),"Users must be able to zoom out beyond the old restrictive phone minimum.");
