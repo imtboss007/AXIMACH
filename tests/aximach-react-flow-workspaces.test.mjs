@@ -768,3 +768,9 @@ test("React Flow shared canvases keep viewport, node layer, edge layer and nodes
   assert.ok(visual.includes("position:absolute!important;"),"React Flow nodes and coordinate layers must not use document flow.");
   assert.ok(visual.includes("inset:0!important;")&&visual.includes("height:100%!important;"),"Viewport sublayers must stay aligned to the visible canvas bounds.");
 });
+
+test("mobile React Flow vehicle buttons remain 44px touch targets after graph zoom",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes("width:76px!important;height:76px!important"),"Mobile transport graph nodes must compensate for the initial graph fit zoom.");
+  assert.ok(visual.includes("width:68px!important;height:68px!important"),"Mobile vehicle icon buttons must remain large enough for touch.");
+});
