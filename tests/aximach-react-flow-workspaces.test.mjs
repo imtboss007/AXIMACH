@@ -915,7 +915,7 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
     "The base mobile navigation must retain its blocking backdrop and header-safe positioning.");
   assert.ok(visualFixes.includes("/* Final mobile navigation drawer: cover the complete workspace width. */")&&visualFixes.includes("width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;"),
     "The final late-loaded drawer rule must cover the full viewport width with no exposed workspace strip.");
-  assert.ok(androidProbe.includes("aximach-android-mobile-drawer.png")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd"),
+  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&androidProbe.includes("fs.writeFileSync(drawerScreenshotPath")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd"),
     "Android acceptance must capture the real drawer, verify full-width layering, and scroll to the final module.");
 });
 
