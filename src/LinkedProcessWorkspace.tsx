@@ -960,6 +960,30 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   // The controller below measures these actual nodes before placing the phone camera.
   const processMapPhoneFocusNodeIds = useMemo(()=>{
     if(!compactViewport)return [];
+    // Prefer an existing operation → vehicle → operation path so the first
+    // phone view contains a real carrier marker with its two saved endpoints.
+    const graphNodesById=new Map(processMapGraph.nodes.map(node=>[node.id,node]));
+    const operationsById=new Map(graphOperations.map(operation=>[operation.id,operation]));
+    const transportPaths:Array<{sourceId:string;transportId:string;targetId:string;score:number}>=[];
+    for(const transportNode of processMapGraph.nodes.filter(node=>String(node.data?.kind||"").includes("TRANSPORT")&&node.id.startsWith("transport:"))){
+      const incoming=processMapGraph.edges.filter(edge=>edge.target===transportNode.id&&edge.source.startsWith("operation:")).map(edge=>edge.source);
+      const outgoing=processMapGraph.edges.filter(edge=>edge.source===transportNode.id&&edge.target.startsWith("operation:")).map(edge=>edge.target);
+      for(const sourceId of incoming)for(const targetId of outgoing){
+        const sourceNode=graphNodesById.get(sourceId),targetNode=graphNodesById.get(targetId);
+        const sourceOperation=operationsById.get(sourceId.slice("operation:".length));
+        const targetOperation=operationsById.get(targetId.slice("operation:".length));
+        if(!sourceNode||!targetNode||!sourceOperation||!targetOperation)continue;
+        const sameBranch=(sourceOperation.branch||"Main route")===(targetOperation.branch||"Main route");
+        const samePart=(sourceOperation.partId||"__component__")===(targetOperation.partId||"__component__");
+        const distance=Math.hypot(targetNode.position.x-sourceNode.position.x,targetNode.position.y-sourceNode.position.y);
+        transportPaths.push({sourceId,transportId:transportNode.id,targetId,score:distance+(sameBranch?0:600)+(samePart?0:240)});
+      }
+    }
+    if(transportPaths.length){
+      transportPaths.sort((a,b)=>a.score-b.score||a.sourceId.localeCompare(b.sourceId)||a.targetId.localeCompare(b.targetId)||a.transportId.localeCompare(b.transportId));
+      const best=transportPaths[0];
+      return [best.sourceId,best.transportId,best.targetId];
+    }
     const routeGroups=new Map<string,typeof graphOperations>();
     graphOperations.forEach(operation=>{
       const branch=String(operation.branch||"Main route");
@@ -973,7 +997,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       .map(group=>group.slice().sort((a,b)=>a.sequence-b.sequence))
       .sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0))[0]||[];
     return focusOperations.slice(0,3).map(operation=>"operation:"+operation.id);
-  },[compactViewport,graphOperations,selectedLine?.id,selectedPart?.id]);
+  },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
