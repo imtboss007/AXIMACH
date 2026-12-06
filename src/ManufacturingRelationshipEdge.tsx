@@ -13,6 +13,7 @@ type ManufacturingRelationshipData = {
   parallelIndex?:number;
   pathOptions?:RelationshipPathOptions;
   flowMotion?:boolean;
+  denseMarkers?:boolean;
 };
 
 type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"manufacturing">;
@@ -41,10 +42,11 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const relationshipType=String(props.data?.relationshipType||"main").toLowerCase();
   const connector=getRelationshipConnectorStyle(relationshipType);
   const pulseColour=typeof props.style?.stroke==="string"?props.style.stroke:connector.color;
-  const markerSize=22*screenScale;
-  const markerFontSize=12*screenScale;
-  const arrowWidth=16*screenScale;
-  const arrowHeight=12*screenScale;
+  const denseMarkers=Boolean(props.data?.denseMarkers);
+  const markerSize=(denseMarkers?13:22)*screenScale;
+  const markerFontSize=(denseMarkers?7.5:12)*screenScale;
+  const arrowWidth=(denseMarkers?11:16)*screenScale;
+  const arrowHeight=(denseMarkers?8:12)*screenScale;
   const targetDirections:Record<string,{x:number;y:number;rotation:number}>={
     left:{x:1,y:0,rotation:0},
     right:{x:-1,y:0,rotation:180},
