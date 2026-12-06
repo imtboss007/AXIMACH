@@ -713,7 +713,8 @@ test("Phone Route Flow fits the first connected process stages instead of pinnin
   assert.ok(flow.includes("const allNodes=getNodes()"),"The phone camera must use the complete measured node objects, not ID-only placeholders.");
   assert.ok(flow.includes("fitView({nodes:focusedNodes,padding:.18"),"The phone camera must fit the actual measured process nodes.");
   assert.ok(!flow.includes("setCenter(phoneViewport.x,phoneViewport.y"),"The initial phone camera must not use a parallel estimated camera transform.");
-  assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions)"),"The phone camera must select a connected route using its actual rendered lane positions.");
+  assert.ok(flow.includes("selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions,routeLegs,nodeIds)"),"The phone camera must select a real saved vehicle path using its actual rendered nodes and transport endpoints.");
+  assert.ok(flow.includes("? from.x+198"),"A vertical-route vehicle marker must sit in the side corridor, not cover the process card.");
   assert.ok(flow.includes("focusNodeIds={routeFlowGraph.focusNodeIds}"),"The initial phone view must use the graph-derived focus stages.");
   assert.ok(source("src/routeFlowLayout.js").includes("relation!==\"alternate\"&&relation!==\"rework\""),"Alternate/rework branches must not displace the preferred primary route.");
   assert.ok(flow.includes("fitView({nodes:focusedNodes"),"The focus fit must use React Flow measured-node bounds.");
@@ -791,4 +792,16 @@ test("browser and Android graph acceptance inspect native React Flow marker-end 
   }
   assert.ok(android.includes("nativeMarkedEdgeCount<routeMetrics.edgeCount"),"Android Route Flow must require a native arrow marker for each edge.");
   assert.ok(android.includes("nativeMarkedEdgeCount<processMetrics.edgeCount"),"Android Process Map must require a native arrow marker for each edge.");
+});
+
+test("Phone Process Map camera includes a real saved vehicle transfer when the graph has one",()=>{
+  const map=source("src/LinkedProcessWorkspace.tsx");
+  assert.ok(map.includes("processMapGraph.nodes.filter(node=>String(node.data?.kind||\"\").includes(\"TRANSPORT\")&&node.id.startsWith(\"transport:\"))"),
+    "Process Map must consider actual transport-leg nodes, not synthetic markers.");
+  assert.ok(map.includes("processMapGraph.edges.filter(edge=>edge.target===transportNode.id&&edge.source.startsWith(\"operation:\"))"),
+    "The vehicle focus must use persisted process-to-transport edges.");
+  assert.ok(map.includes("processMapGraph.edges.filter(edge=>edge.source===transportNode.id&&edge.target.startsWith(\"operation:\"))"),
+    "The vehicle focus must follow persisted transport-to-process delivery edges.");
+  assert.ok(map.includes("return [best.sourceId,best.transportId,best.targetId]"),
+    "The initial phone camera must frame a connected process → vehicle → process path.");
 });
