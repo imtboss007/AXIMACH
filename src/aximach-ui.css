@@ -7208,3 +7208,67 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   top: 0 !important;
   z-index: 60 !important;
 }
+
+
+/* AXIMACH mobile navigation: one full-width overlay, with all page popups below it. */
+@media(max-width:760px){
+  .app-shell .command-deck{
+    position:relative!important;z-index:2147483300!important;
+  }
+  .app-shell .command-rail,
+  .app-shell:has(.route-flow-workspace) .command-rail,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail,
+  .app-shell:has(.linked-process-page) .command-rail{
+    position:fixed!important;left:0!important;right:0!important;
+    top:calc(58px + env(safe-area-inset-top))!important;bottom:0!important;
+    width:100vw!important;max-width:100vw!important;min-width:100vw!important;
+    height:auto!important;max-height:none!important;min-height:0!important;
+    margin:0!important;padding:12px 16px calc(18px + env(safe-area-inset-bottom))!important;
+    border:0!important;border-radius:0!important;
+    z-index:2147483200!important;
+    background:#081a2a!important;
+    box-shadow:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important;
+    transition:transform .18s ease,visibility .18s ease!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    left:0!important;right:0!important;top:calc(58px + env(safe-area-inset-top))!important;bottom:0!important;
+    width:100vw!important;max-width:100vw!important;min-width:100vw!important;
+    height:auto!important;max-height:none!important;
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+    z-index:2147483200!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    position:fixed!important;left:0!important;right:0!important;
+    top:calc(58px + env(safe-area-inset-top))!important;bottom:0!important;
+    width:100vw!important;height:auto!important;margin:0!important;padding:0!important;
+    z-index:2147483100!important;background:rgba(1,8,16,.72)!important;
+    backdrop-filter:blur(3px)!important;
+  }
+  .app-shell .command-rail>button,
+  .app-shell .command-rail.mobile-nav-open>button{
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    width:100%!important;max-width:none!important;min-height:48px!important;height:auto!important;
+    margin:0!important;padding:12px 15px!important;gap:13px!important;
+    border-radius:11px!important;text-align:left!important;
+  }
+  .app-shell .command-rail>button span,
+  .app-shell .command-rail.mobile-nav-open>button span{
+    min-width:0!important;flex:1 1 auto!important;white-space:normal!important;
+    overflow-wrap:normal!important;word-break:normal!important;text-align:left!important;
+    font-size:14px!important;line-height:1.3!important;
+  }
+  .app-shell .command-rail .rail-section-label{
+    width:100%!important;display:block!important;margin:15px 0 7px!important;
+    padding:0 12px!important;font-size:10px!important;letter-spacing:.14em!important;
+  }
+  /* Portalled pickers are intentionally below the navigation backdrop. */
+  .searchable-picker-menu,.ax-search-multi-menu,.vehicle-type-picker-menu{
+    z-index:2147482900!important;
+  }
+}
