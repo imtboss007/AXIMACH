@@ -926,10 +926,10 @@ test("Process Map initial phone camera includes a reachable saved transport node
 
 test("Mobile Route Flow stages use a clean full-width card stack without overlapping details",()=>{
   const visual=source("src/aximach-visual-fixes.css");
-  const flow=source("src/RouteFlowWorkspace.tsx");
-  assert.ok(flow.includes('data-route-layout={routeLayout}')||flow.includes("data-route-layout"),
+  const map=source("src/LinkedProcessWorkspace.tsx");
+  assert.ok(map.includes('data-route-layout={routeLayout}'),
     "The selected route layout remains connected to the card renderer.");
-  assert.ok(visual.includes(".linked-process-page .process-route-flow-track")&&visual.includes("grid-template-columns:36px minmax(0,1fr)"),
+  assert.ok(visual.includes(".linked-process-page .process-route-flow-track")&&visual.includes("flex-direction:column!important"),
     "Mobile process names, operation numbers, categories and vendor/quantity details must occupy separate card rows.");
   assert.ok(visual.includes("process-route-flow-card")&&visual.includes("route-flow-mobile-step")&&visual.includes("flex-direction:column!important"),
     "The route card styling must be consistent across operation and material stages.");
