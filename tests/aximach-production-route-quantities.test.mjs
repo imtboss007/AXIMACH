@@ -30,6 +30,11 @@ test("production route metrics stay compatible with Android System WebView 91", 
   assert.doesNotMatch(source, /\.at\s*\(/, "Array.prototype.at is unavailable in the Android 12 WebView 91 runtime");
 });
 
+test("Process Map does not use Array.prototype.at in its Android WebView render path", () => {
+  const source = readFileSync(new URL("../src/LinkedProcessWorkspace.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /\\.at\\s*\\(/, "Array.prototype.at is unavailable in the Android 12 WebView 91 runtime");
+});
+
 test("empty production routes return no final operation", () => {
   assert.equal(getFinalProductionOperation([]), undefined);
 });
