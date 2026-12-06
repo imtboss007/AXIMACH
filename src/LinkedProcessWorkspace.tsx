@@ -884,7 +884,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
          const transportId="material-transport:"+entry.id;
          materialTransportNodeIds.set(entry.id,transportId);
          const vehicle=entry.transportVehicleType||"truck";
-         nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-60)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+         nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-90)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:compactViewport?90:60,height:compactViewport?90:60}});
          addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
          if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(transportId,"operation:"+operationId,"main","material-to-operation:"+entry.id+":"+operationId,"MATERIAL READY"));
        }else if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT"));
@@ -986,7 +986,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const vehicle=leg.vehicleType||"truck";
       const routeStops=(leg.waypoints||[]).filter(Boolean);
       const destinationLabel=routeStops.length?[...routeStops,leg.toLocation||"Destination"].join(" → "):(leg.toLocation||"Destination");
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",sourcePoints.length+" process pickup(s)",sourceMaterialIds.length+" material pickup(s)",legTargetOperationIds.length+" process drop(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,pickupCount:legSourceOperationIds.length+sourceMaterialIds.length,dropCount:legTargetOperationIds.length,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:60,height:60}});
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",sourcePoints.length+" process pickup(s)",sourceMaterialIds.length+" material pickup(s)",legTargetOperationIds.length+" process drop(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,pickupCount:legSourceOperationIds.length+sourceMaterialIds.length,dropCount:legTargetOperationIds.length,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:compactViewport?90:60,height:compactViewport?90:60}});
       sourceMaterialNodeIds.forEach(sourceNodeId=>addEdge(sourceNodeId,id,"transport","transport-from-material:"+leg.id+":"+sourceNodeId,"MATERIAL PICKUP"));
       legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"));
       linkedBomTargets.forEach(link=>addEdge(id,"bom-link:"+link.id,"transport","transport-to-bom-link:"+leg.id+":"+link.id,"CARRIER TO BOM"));
@@ -997,32 +997,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
 
   // Select a small, connected segment of the longest saved main-route lane.
   // The controller below measures these actual nodes before placing the phone camera.
+  // Open Process Map on the leftmost connected main-route lane. The longest
+  // branch can be an independent subassembly many graph-columns away, which
+  // previously left the phone camera parked over empty space.
   const processMapPhoneFocusNodeIds = useMemo(()=>{
     if(!compactViewport)return [];
-    // Prefer an existing operation → vehicle → operation path so the first
-    // phone view contains a real carrier marker with its two saved endpoints.
     const graphNodesById=new Map(processMapGraph.nodes.map(node=>[node.id,node]));
-    const operationsById=new Map(graphOperations.map(operation=>[operation.id,operation]));
-    const transportPaths:Array<{sourceId:string;transportId:string;targetId:string;score:number}>=[];
-    for(const transportNode of processMapGraph.nodes.filter(node=>String(node.data?.kind||"").includes("TRANSPORT")&&node.id.startsWith("transport:"))){
-      const incoming=processMapGraph.edges.filter(edge=>edge.target===transportNode.id&&edge.source.startsWith("operation:")).map(edge=>edge.source);
-      const outgoing=processMapGraph.edges.filter(edge=>edge.source===transportNode.id&&edge.target.startsWith("operation:")).map(edge=>edge.target);
-      for(const sourceId of incoming)for(const targetId of outgoing){
-        const sourceNode=graphNodesById.get(sourceId),targetNode=graphNodesById.get(targetId);
-        const sourceOperation=operationsById.get(sourceId.slice("operation:".length));
-        const targetOperation=operationsById.get(targetId.slice("operation:".length));
-        if(!sourceNode||!targetNode||!sourceOperation||!targetOperation)continue;
-        const sameBranch=(sourceOperation.branch||"Main route")===(targetOperation.branch||"Main route");
-        const samePart=(sourceOperation.partId||"__component__")===(targetOperation.partId||"__component__");
-        const distance=Math.hypot(targetNode.position.x-sourceNode.position.x,targetNode.position.y-sourceNode.position.y);
-        transportPaths.push({sourceId,transportId:transportNode.id,targetId,score:distance+(sameBranch?0:600)+(samePart?0:240)});
-      }
-    }
-    if(transportPaths.length){
-      transportPaths.sort((a,b)=>a.score-b.score||a.sourceId.localeCompare(b.sourceId)||a.targetId.localeCompare(b.targetId)||a.transportId.localeCompare(b.transportId));
-      const best=transportPaths[0];
-      return [best.sourceId,best.transportId,best.targetId];
-    }
     const routeGroups=new Map<string,typeof graphOperations>();
     graphOperations.forEach(operation=>{
       const branch=String(operation.branch||"Main route");
@@ -1032,10 +1012,40 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       group.push(operation);
       routeGroups.set(key,group);
     });
-    const focusOperations=[...routeGroups.values()]
-      .map(group=>group.slice().sort((a,b)=>a.sequence-b.sequence))
-      .sort((a,b)=>b.length-a.length||(a[0]?.sequence||0)-(b[0]?.sequence||0))[0]||[];
-    return focusOperations.slice(0,3).map(operation=>"operation:"+operation.id);
+    const rankedRoutes=[...routeGroups.values()].map(group=>{
+      const operations=group.slice().sort((a,b)=>a.sequence-b.sequence);
+      const firstNode=graphNodesById.get("operation:"+operations[0]?.id);
+      return {operations,left:firstNode?.position.x??Number.POSITIVE_INFINITY,firstSequence:operations[0]?.sequence||0};
+    }).sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length||a.firstSequence-b.firstSequence);
+    const primaryRoute=rankedRoutes[0]?.operations||[];
+    if(!primaryRoute.length){
+      const fallback=graphOperations.slice().sort((a,b)=>{
+        const leftA=graphNodesById.get("operation:"+a.id)?.position.x??Number.POSITIVE_INFINITY;
+        const leftB=graphNodesById.get("operation:"+b.id)?.position.x??Number.POSITIVE_INFINITY;
+        return leftA-leftB||a.sequence-b.sequence;
+      }).slice(0,3);
+      return fallback.map(operation=>"operation:"+operation.id);
+    }
+    const primaryIds=new Set(primaryRoute.map(operation=>"operation:"+operation.id));
+    const transportPaths=processMapGraph.nodes
+      .filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))
+      .flatMap(transportNode=>{
+        const incoming=processMapGraph.edges.filter(edge=>edge.target===transportNode.id&&primaryIds.has(edge.source)).map(edge=>edge.source);
+        const outgoing=processMapGraph.edges.filter(edge=>edge.source===transportNode.id&&primaryIds.has(edge.target)).map(edge=>edge.target);
+        return incoming.flatMap(sourceId=>outgoing.map(targetId=>({sourceId,transportId:transportNode.id,targetId})));
+      });
+    if(transportPaths.length){
+      transportPaths.sort((a,b)=>{
+        const aSource=graphNodesById.get(a.sourceId)?.position.y??0;
+        const bSource=graphNodesById.get(b.sourceId)?.position.y??0;
+        return aSource-bSource||a.sourceId.localeCompare(b.sourceId)||a.targetId.localeCompare(b.targetId);
+      });
+      const best=transportPaths[0];
+      const targetIndex=primaryRoute.findIndex(operation=>"operation:"+operation.id===best.targetId);
+      const nextOperation=targetIndex>=0?primaryRoute[targetIndex+1]:undefined;
+      return [best.sourceId,best.transportId,best.targetId,...(nextOperation?["operation:"+nextOperation.id]:[])];
+    }
+    return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
   },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
@@ -2291,7 +2301,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 </label>
                 <RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/>
               </div>
-              <div className="process-map-graph-canvas" data-testid="process-map-react-canvas">
+              <div className="process-map-graph-canvas" data-testid="process-map-react-canvas" data-focus-node-ids={processMapPhoneFocusNodeIds.join(",")}>
                 <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapGraph.edges.length} route links · {graphPartFilterId==="all"?"All line parts":selectedGraphPart?[selectedGraphPart.partNumber,selectedGraphPart.name].filter(Boolean).join(" · "):"Selected part"}</span></div>
               <ManufacturingGraphCanvas
                 nodes={processMapGraph.nodes}
