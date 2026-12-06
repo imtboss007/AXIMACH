@@ -411,14 +411,21 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
   assert.ok(visual.includes("var(--ax-theme-text"));
 });
 
-test("manufacturing relationship arrows retain screen-size visibility at deep mobile zoom",()=>{
+test("manufacturing relationship arrows use native SVG markers and viewport-safe semantic glyphs",()=>{
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
-  assert.ok(edge.includes("useViewport()"),"The shared edge must react to the live React Flow zoom.");
-  assert.ok(edge.includes("const screenScale=1/Math.max(0.12,Math.min(zoom,2.5))"),"Arrow geometry must compensate for phone zoom without unbounded scaling.");
-  assert.ok(edge.includes("4*screenScale")&&edge.includes("16*screenScale"),"Arrowhead tip and base must remain a readable screen-space size.");
-  assert.ok(edge.includes("fontSize={13*screenScale}"),"Relationship symbols must remain readable at the same zoom.");
-  assert.ok(edge.includes('vectorEffect="non-scaling-stroke"'),"Arrow strokes must remain visible at low zoom.");
-  assert.ok(edge.includes('style={{...props.style,vectorEffect:"non-scaling-stroke"}}'),"Connector strokes must retain their screen width at low zoom.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Relationship glyphs must use React Flow's viewport-aware HTML edge-label layer.");
+  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The shared edge must pass its native destination arrow marker through to BaseEdge.");
+  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Relationship glyphs must remain screen-readable without unbounded inverse zoom.");
+  assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its distinct registered glyph.");
+  assert.ok(!edge.includes("markerEnd={undefined}"),"The native arrow marker must not be discarded by the custom edge.");
+});
+test("compact Route Flow phone cards leave space for their connector arrows",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  const layout=source("src/routeFlowLayout.js");
+  assert.ok(visual.includes("height:168px!important;min-height:168px!important;max-height:168px!important"),"Phone graph cards must not grow into adjacent connector paths.");
+  assert.ok(visual.includes("-webkit-line-clamp:2"),"Long card titles and details must not push the node beyond its measured phone height.");
+  assert.ok(layout.includes("const stepY = compact ? 204 : 190"),"Compact route spacing must exceed the fixed phone card height.");
 });
 
 test("one shared graph canvas renders every route type, material movement and vehicle-specific transport node",()=>{
