@@ -277,6 +277,8 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
+      - name: Install AXIMACH native Downloads and PrintManager bridge
+        run: python scripts/patch-android-download-bridge.py
       - name: Build debug APK
         run: |
           cd android
