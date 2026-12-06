@@ -993,10 +993,8 @@ try {
       accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
-    // The custom edge passes React Flow's native markerEnd to BaseEdge.
-    // Count actual SVG edge paths carrying the native marker, not removed
-    // manually drawn arrowhead polygons.
-    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge-path[marker-end]")];
+    // Count the HTML arrow tips drawn at the actual target handles.
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-edge-arrowhead-tip']")];
     const visibleArrowheads=arrowedEdges.filter(arrow=>{
       const box=rect(arrow);
       return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
@@ -1035,7 +1033,7 @@ try {
   await page.locator(".notice-banner").filter({hasText:"node positions reset"}).waitFor({timeout:5000});
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.waitForTimeout(200);
-  console.log("PASS populated Route Flow graph, nodes, native SVG marker-end relationships and reset control at 390×844 phone width");
+  console.log("PASS populated Route Flow graph, nodes, visible HTML directional arrow tips and reset control at 390×844 phone width");
   const routeTitleColor = await page.locator(".route-flow-workspace-head h1").first().evaluate(element => getComputedStyle(element).color);
   const routeTitleRgb = routeTitleColor.match(/\d+/g)?.map(Number) || [];
   if (routeTitleRgb.length < 3 || routeTitleRgb.every(channel => channel > 210)) {
@@ -1439,7 +1437,7 @@ try {
       const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
-      const arrows=[...(root?.querySelectorAll('.react-flow__edge-path[marker-end]')||[])].map(rect).filter(Boolean);
+      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
       const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
       const markers=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')||[])];
       const markerRects=markers.map(rect).filter(Boolean);
