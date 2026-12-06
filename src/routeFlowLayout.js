@@ -25,7 +25,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   // 194px mobile step placed 192px nodes almost edge-to-edge and hid connectors.
   // Reserve a full vehicle-icon corridor between adjacent part lanes:
   // 192px operation card + 60px carrier node + 28px breathing space.
-  const stepX = compact ? (layout === "vertical-spaced" ? 420 : 280) : 278;
+  const stepX = compact ? ((layout === "vertical" || layout === "vertical-spaced") ? 420 : 280) : 278;
   const stepY = compact ? 204 : 190; // Mobile cards are clamped to 168px to leave a 36px connector gap.
   const positions = {};
   const total = Math.max(1, rows.length);
