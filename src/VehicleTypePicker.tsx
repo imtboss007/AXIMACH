@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, Truck } from "lucide-react";
 import { VehicleIcon, VEHICLE_TYPES } from "./TransportVehicle";
 import { useFloatingMenuPosition } from "./useFloatingMenuPosition";
+import { useExclusiveFloatingMenu } from "./useExclusiveFloatingMenu";
 
 type Props = {
   id: string;
@@ -19,6 +20,7 @@ export default function VehicleTypePicker({
   id, label, value, onChange, options = [], placeholder = "Search vehicle type…", disabled = false
 }: Props) {
   const [open, setOpen] = useState(false);
+  useExclusiveFloatingMenu(id,open,setOpen);
   const [query, setQuery] = useState("");
   const controlRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export default function VehicleTypePicker({
     </div>
     {open && !disabled && menuPosition && createPortal(
       <div ref={menuRef} className="vehicle-type-picker-menu" id={id + "-options"} role="listbox" aria-label="Transport vehicle types"
-        style={{position:menuPosition.position,top:menuPosition.top,left:menuPosition.left,width:menuPosition.width,maxHeight:menuPosition.maxHeight,boxSizing:"border-box",zIndex:2147483300}}>
+        style={{position:menuPosition.position,top:menuPosition.top,left:menuPosition.left,width:menuPosition.width,maxHeight:menuPosition.maxHeight,boxSizing:"border-box",zIndex:2147482900}}>
         <div className="vehicle-type-picker-count"><Search size={12}/><span>{matches.length} of {choices.length} vehicle types</span></div>
         {matches.length ? matches.map(item => <button type="button" role="option" aria-selected={item === value} key={item}
           onMouseDown={event => event.preventDefault()} onClick={() => select(item)}>
