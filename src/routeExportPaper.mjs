@@ -117,5 +117,5 @@ export function createRoutePrintHtml(sourceSvg,{paperSize="A3",orientation="land
     .ax-print-footer{height:${FOOTER_MM}mm;min-height:${FOOTER_MM}mm;border-top:1px solid #d6e3ed;display:flex;align-items:flex-end;justify-content:space-between;color:#71889a;font-size:7pt}
     @media screen{.ax-print-page{margin:12px auto;box-shadow:0 6px 28px rgba(15,47,72,.18)}}
     @media print{html,body{background:#fff}.ax-print-page{margin:0;box-shadow:none}}
-  </style></head><body>${pages.join("")}</body></html>`;
+  </style></head><body>${pages.join("")}<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),350));</script></body></html>`;
 }
