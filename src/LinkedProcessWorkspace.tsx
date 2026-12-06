@@ -1030,25 +1030,6 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       }).slice(0,3);
       return fallback.map(operation=>"operation:"+operation.id);
     }
-    const primaryIds=new Set(primaryRoute.map(operation=>"operation:"+operation.id));
-    const transportPaths=processMapGraph.nodes
-      .filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))
-      .flatMap(transportNode=>{
-        const incoming=processMapGraph.edges.filter(edge=>edge.target===transportNode.id&&primaryIds.has(edge.source)).map(edge=>edge.source);
-        const outgoing=processMapGraph.edges.filter(edge=>edge.source===transportNode.id&&primaryIds.has(edge.target)).map(edge=>edge.target);
-        return incoming.flatMap(sourceId=>outgoing.map(targetId=>({sourceId,transportId:transportNode.id,targetId})));
-      });
-    if(transportPaths.length){
-      transportPaths.sort((a,b)=>{
-        const aSource=graphNodesById.get(a.sourceId)?.position.y??0;
-        const bSource=graphNodesById.get(b.sourceId)?.position.y??0;
-        return aSource-bSource||a.sourceId.localeCompare(b.sourceId)||a.targetId.localeCompare(b.targetId);
-      });
-      const best=transportPaths[0];
-      const targetIndex=primaryRoute.findIndex(operation=>"operation:"+operation.id===best.targetId);
-      const nextOperation=targetIndex>=0?primaryRoute[targetIndex+1]:undefined;
-      return [best.sourceId,best.transportId,best.targetId,...(nextOperation?["operation:"+nextOperation.id]:[])];
-    }
     return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
   },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
 
