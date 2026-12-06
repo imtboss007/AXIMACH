@@ -2488,3 +2488,13 @@ body{background:#f1f5fa!important;color:#12263f!important}
   -webkit-text-size-adjust:none!important;
 }
 .manufacturing-edge-marker-html>span {display:block!important;line-height:1!important}
+
+/* Explicit HTML arrow tips remain visible in Android WebView; these are
+   anchored to React Flow's transformed edge-label layer, not SVG markers. */
+.manufacturing-edge-arrowhead-html {
+  display:block!important;min-width:0!important;min-height:0!important;
+  border:0!important;border-radius:1px!important;opacity:1!important;
+  visibility:visible!important;filter:drop-shadow(0 1px 1px rgba(8,28,46,.45));
+  transform-origin:center center!important;z-index:7!important;
+  -webkit-transform-style:preserve-3d!important;
+}
