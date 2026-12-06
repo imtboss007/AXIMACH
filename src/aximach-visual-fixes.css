@@ -2671,3 +2671,94 @@ body{background:#f1f5fa!important;color:#12263f!important}
     border-radius:50%!important;touch-action:manipulation!important;
   }
 }
+
+
+/* Process Map phone route cards: one readable operation per card, with no absolute-positioned text collisions. */
+@media(max-width:760px){
+  .linked-process-page .process-route-flow-track{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:0!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    padding:4px 0 14px!important;overflow:visible!important;
+  }
+  .linked-process-page .process-route-flow-track .route-flow-mobile-step{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    margin:0!important;padding:0!important;box-sizing:border-box!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card{
+    position:relative!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;
+    margin:0!important;padding:14px 15px!important;box-sizing:border-box!important;
+    border:1px solid rgba(94,161,205,.55)!important;border-left:4px solid var(--ax-theme-accent,#56c4ee)!important;
+    border-radius:15px!important;background:linear-gradient(145deg,rgba(18,54,79,.98),rgba(8,30,48,.98))!important;
+    box-shadow:0 5px 16px rgba(0,0,0,.18)!important;text-align:left!important;overflow:hidden!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>*{
+    position:static!important;inset:auto!important;float:none!important;transform:none!important;
+    display:block!important;flex:0 0 auto!important;min-width:0!important;max-width:100%!important;
+    margin:0!important;text-align:left!important;white-space:normal!important;overflow:visible!important;
+    overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>svg:first-child,
+  .linked-process-page .process-route-flow-track .process-route-flow-card>.lucide{
+    align-self:flex-start!important;width:25px!important;height:25px!important;flex:0 0 25px!important;
+    color:#8fd9f0!important;margin-bottom:1px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>strong{
+    display:block!important;width:100%!important;font-size:15px!important;font-weight:850!important;
+    line-height:1.35!important;color:#f0f7ff!important;letter-spacing:.005em!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>small{
+    display:block!important;width:100%!important;font-size:11px!important;font-weight:550!important;
+    line-height:1.42!important;color:#a9c3d6!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>em{
+    display:inline-flex!important;align-self:flex-start!important;width:auto!important;max-width:100%!important;
+    padding:5px 9px!important;border-radius:999px!important;font-size:10px!important;line-height:1.2!important;
+    font-style:normal!important;font-weight:800!important;color:#fff!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card.is-selected{
+    outline:2px solid rgba(88,201,244,.9)!important;outline-offset:2px!important;
+    box-shadow:0 0 0 5px rgba(69,177,228,.13)!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow{
+    position:relative!important;display:flex!important;flex:0 0 40px!important;
+    align-items:center!important;justify-content:center!important;align-self:center!important;
+    width:40px!important;height:40px!important;margin:2px auto!important;padding:0!important;
+    border:1px solid rgba(75,168,213,.34)!important;border-radius:12px!important;
+    background:rgba(7,29,47,.92)!important;color:#55bde9!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow svg{
+    display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card{
+    gap:8px!important;padding:15px!important;
+    border-color:rgba(47,188,194,.55)!important;border-left-color:#47d0d5!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card>small{
+    color:#9dc9d8!important;font-size:10px!important;letter-spacing:.04em!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card>strong{
+    color:#edfdff!important;font-size:14px!important;line-height:1.4!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-transport{
+    align-items:center!important;padding:0 0 2px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-transport .ax-transport-icon-trigger{
+    display:grid!important;place-items:center!important;position:static!important;
+    width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;
+    margin:4px auto!important;border-radius:50%!important;touch-action:manipulation!important;
+  }
+  .process-route-layout-toolbar{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;min-width:0!important;gap:8px!important;margin:10px 0!important;
+  }
+  .process-route-layout-toolbar .ax-route-layout-picker{
+    grid-template-columns:78px minmax(0,1fr)!important;width:100%!important;min-width:0!important;
+  }
+  .process-route-layout-toolbar .ax-route-connector-legend{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;min-width:0!important;
+  }
+}
