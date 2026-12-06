@@ -840,3 +840,97 @@ test("Process Map keeps real saved vehicle transfers connected beside the three-
   assert.ok(map.includes("return primaryRoute.slice(0,3).map(operation=>\"operation:\"+operation.id)"),
     "The phone camera must frame the first three process stages and leave the vehicle corridor available by pan/zoom.");
 });
+
+
+test("Route Flow export targets print-ready A0 to A4 sheets and exposes paper controls",async()=>{
+  const flow=source("src/RouteFlowWorkspace.tsx");
+  assert.ok(flow.includes('aria-label="Export paper size"')&&flow.includes('aria-label="Export orientation"'),
+    "The Route Flow export bar must expose paper size and orientation selectors.");
+  assert.ok(flow.includes("createPaperSvg")&&flow.includes("createRoutePrintHtml"),
+    "Vector and print exports must use the same A-series page layout helper.");
+  assert.ok(flow.includes("await downloadBlob(")&&flow.includes("printHtmlDocument("),
+    "Downloads must use the Android-capable file bridge and PDF must use native printing when available.");
+  const paper=await import("../src/routeExportPaper.mjs");
+  const a4=paper.getRoutePaperDimensions("A4","landscape");
+  const a0=paper.getRoutePaperDimensions("A0","portrait");
+  assert.deepEqual([a4.widthMm,a4.heightMm],[297,210]);
+  assert.deepEqual([a0.widthMm,a0.heightMm],[841,1189]);
+  assert.deepEqual(["A1","A2","A3","A4"].map(size=>paper.getRoutePaperDimensions(size,"portrait").widthMm),[594,420,297,210]);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="520" viewBox="0 0 2600 520"><rect width="2600" height="520" fill="#fff"/></svg>';
+  const paperSvg=paper.createPaperSvg(svg,{paperSize:"A4",orientation:"landscape",title:"A4 route sheet"});
+  assert.match(paperSvg,/width="297mm" height="210mm"/);
+  assert.match(paperSvg,/A4/);
+  const document=paper.createRoutePrintHtml(svg,{paperSize:"A4",orientation:"landscape",title:"AXIMACH route",company:"ASTER",po:"PO-001",component:"BRACKET"});
+  assert.match(document,/@page\s*\{[^}]*size:\s*297mm\s+210mm/i);
+  assert.ok((document.match(/class="ax-print-page"/g)||[]).length>=2,
+    "Long manufacturing routes must be tiled into readable A-series pages rather than reduced to illegible thumbnails.");
+  assert.match(document,/ASTER/);
+  assert.match(document,/PO-001/);
+});
+
+test("Android file download and native print bridge are part of the generated Capacitor app",()=>{
+  const helper=source("src/downloadExport.ts");
+  const patch=source("scripts/patch-android-download-bridge.py");
+  const workflow=source(".github/workflows/build.yml");
+  assert.ok(helper.includes("AXIMACH_DOWNLOAD_BRIDGE")&&helper.includes("beginDownload")&&helper.includes("appendDownloadChunk")&&helper.includes("finishDownload"),
+    "Android exports must be written through the native Downloads bridge instead of relying on WebView blob-anchor downloads.");
+  assert.ok(helper.includes("printHtml")&&helper.includes("printHtmlDocument"),
+    "Android PDF export must invoke Android PrintManager when the native bridge is available.");
+  assert.ok(patch.includes("MediaStore.Downloads")&&patch.includes("JavascriptInterface")&&patch.includes("PrintManager"),
+    "The generated Android activity must save files into the public Downloads/AXIMACH folder and support PDF printing.");
+  assert.ok(workflow.includes("scripts/patch-android-download-bridge.py"),
+    "The Android CI APK must include the download/print bridge before packaging.");
+});
+
+test("Transport Directory supports One-way, Two-way and saved Multi-stop routes",()=>{
+  const data=source("src/manufacturingData.ts");
+  const directory=source("src/TransportDirectoryWorkspace.tsx");
+  const processMap=source("src/LinkedProcessWorkspace.tsx");
+  assert.ok(data.includes('export type TransportTripDirection = "One-way" | "Two-way" | "Multi-stop"'));
+  assert.ok(data.includes("waypoints?: string[];")&&data.includes("tripDirection: TransportTripDirection"),
+    "Transport master records must store their own ordered intermediate stops without changing legacy records.");
+  assert.ok(directory.includes('id:"Multi-stop"')&&directory.includes("waypointsText")&&directory.includes("waypoints:"),
+    "Transport Directory must create, edit and retain a Multi-stop route's intermediate stop list.");
+  assert.ok(directory.includes('options={[{id:"One-way"')&&directory.includes('{id:"Two-way"')&&directory.includes('{id:"Multi-stop"'),
+    "The trip pattern picker and filter must offer all three route modes.");
+  assert.ok(processMap.includes('newTransportDirection,setNewTransportDirection=useState<TransportTripDirection>')&&processMap.includes("directoryRouteWaypoints"),
+    "The inline Process Plan route creator must carry the saved multi-stop route into its component transport leg.");
+});
+
+test("Mobile navigation is an exclusive full-width drawer above page pickers",()=>{
+  const app=source("src/App.tsx");
+  const visual=source("src/aximach-ui.css");
+  const picker=source("src/SearchablePicker.tsx");
+  const multi=source("src/SearchableMultiSelect.tsx");
+  const vehicle=source("src/VehicleTypePicker.tsx");
+  const hook=source("src/useExclusiveFloatingMenu.ts");
+  assert.ok(app.includes("closeAllFloatingMenus()")&&app.includes("mobileNavOpen"),
+    "Opening the navigation drawer must close every picker left open in the page.");
+  for(const component of [picker,multi,vehicle])assert.ok(component.includes("useExclusiveFloatingMenu"),
+    "Only one page-level search/dropdown popup may be open at a time.");
+  assert.ok(hook.includes("aximach-floating-menu-open")&&hook.includes("aximach-floating-menu-close-all"));
+  assert.ok(visual.includes("width:100vw!important;max-width:100vw!important;"),
+    "The phone navigation drawer must cover the uncovered page strip instead of leaving clipped controls peeking through.");
+});
+
+test("Process Map initial phone camera includes a reachable saved transport node",()=>{
+  const map=source("src/LinkedProcessWorkspace.tsx");
+  const android=source("scripts/aximach-android-webview-probe.mjs");
+  assert.ok(map.includes("processMapPhoneFocusNodeIds")&&map.includes("focusedTransportNodeIds"),
+    "The focus set must include a saved vehicle transfer when the selected route has one.");
+  assert.ok(map.includes("processMapTransportFocusOffset")&&map.includes("compactViewport?"),
+    "Phone vehicle nodes must sit in the adjacent visible corridor, not hundreds of graph pixels beyond the focused stages.");
+  assert.ok(android.includes("processMetrics.visibleTransportButtons<1"),
+    "Android acceptance must keep requiring a visible, tappable vehicle node.");
+});
+
+test("Mobile Route Flow stages use a clean full-width card stack without overlapping details",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  const flow=source("src/RouteFlowWorkspace.tsx");
+  assert.ok(flow.includes('data-route-layout={routeLayout}')||flow.includes("data-route-layout"),
+    "The selected route layout remains connected to the card renderer.");
+  assert.ok(visual.includes(".linked-process-page .process-route-flow-track")&&visual.includes("grid-template-columns:36px minmax(0,1fr)"),
+    "Mobile process names, operation numbers, categories and vendor/quantity details must occupy separate card rows.");
+  assert.ok(visual.includes("process-route-flow-card")&&visual.includes("route-flow-mobile-step"),
+    "The route card styling must be consistent across operation and material stages.");
+});
