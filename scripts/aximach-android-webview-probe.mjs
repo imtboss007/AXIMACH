@@ -401,6 +401,7 @@ try {
      processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
      processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2||
      processMetrics.visibleProcessCards<2||
+     processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
      (processMetrics.transportNodeCount>0&&(processMetrics.transportButtonCount!==processMetrics.transportNodeCount||
       processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
     throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
