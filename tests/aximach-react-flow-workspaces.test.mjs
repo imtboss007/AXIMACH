@@ -411,14 +411,16 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
   assert.ok(visual.includes("var(--ax-theme-text"));
 });
 
-test("manufacturing relationship arrows use native SVG markers and viewport-safe semantic glyphs",()=>{
+test("manufacturing relationship arrows use visible HTML endpoint tips and viewport-safe semantic glyphs",()=>{
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
-  assert.ok(edge.includes("EdgeLabelRenderer"),"Relationship glyphs must use React Flow's viewport-aware HTML edge-label layer.");
-  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The shared edge must pass its native destination arrow marker through to BaseEdge.");
-  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Relationship glyphs must remain screen-readable without unbounded inverse zoom.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship glyphs must use React Flow's transformed HTML overlay.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-tip"'),"Each edge must render a separate visible directional arrow tip.");
+  assert.ok(edge.includes('clipPath:"polygon(0 0,100% 50%,0 100%)"'),"The endpoint tip must be a filled directional triangle, not a symbol inside a circle.");
+  assert.ok(edge.includes("targetDirection.rotation"),"Arrow orientation must follow the actual target handle side.");
+  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Arrow tips and relationship glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its distinct registered glyph.");
-  assert.ok(!edge.includes("markerEnd={undefined}"),"The native arrow marker must not be discarded by the custom edge.");
+  assert.ok(edge.includes("markerEnd={undefined}"),"Only the HTML endpoint triangle should draw the destination arrowhead, avoiding duplicate SVG/HTML tips.");
 });
 test("compact Route Flow phone cards leave space for their connector arrows",()=>{
   const visual=source("src/aximach-visual-fixes.css");
@@ -453,9 +455,9 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The shared edge renderer must pass each colour-matched native arrow marker to BaseEdge.");
-  assert.ok(edge.includes("EdgeLabelRenderer"),"Relationship type symbols must render in the viewport-aware edge-label layer.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual marked edge must remain observable in browser acceptance.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-tip"'),"The shared edge renderer must expose a directionally oriented HTML arrow tip.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship type symbols must render in the viewport-aware edge-label layer.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual edge must remain observable in browser acceptance.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its unique registered symbol.");
   assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
     "Every route relationship must carry a closed, colour-matched destination arrow marker.");
@@ -783,15 +785,16 @@ test("mobile React Flow vehicle buttons remain 44px touch targets after graph zo
   assert.ok(visual.includes("width:68px!important;height:68px!important"),"Mobile vehicle icon buttons must remain large enough for touch.");
 });
 
-test("browser and Android graph acceptance inspect native React Flow marker-end paths",()=>{
+test("browser and Android graph acceptance inspect visible HTML arrow tips",()=>{
   const browser=source("tests/aximach-browser-smoke.mjs");
   const android=source("scripts/aximach-android-webview-probe.mjs");
   for(const script of [browser,android]) {
-    assert.ok(script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must inspect the SVG edge paths carrying native arrow markers.");
-    assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on removed manual arrowhead polygons.");
+    assert.ok(script.includes("manufacturing-edge-arrowhead-tip"),"Graph acceptance must inspect the visible endpoint triangles rendered in the HTML overlay.");
+    assert.ok(!script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must not rely on Android WebView SVG marker rendering.");
+    assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on the removed manually positioned SVG polygon.");
   }
-  assert.ok(android.includes("nativeMarkedEdgeCount<routeMetrics.edgeCount"),"Android Route Flow must require a native arrow marker for each edge.");
-  assert.ok(android.includes("nativeMarkedEdgeCount<processMetrics.edgeCount"),"Android Process Map must require a native arrow marker for each edge.");
+  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional endpoint triangles.");
+  assert.ok(android.includes("processMetrics.visibleArrowheads<2"),"Android Process Map must require visible directional endpoint triangles.");
 });
 
 test("Phone Process Map camera includes a real saved vehicle transfer when the graph has one",()=>{
