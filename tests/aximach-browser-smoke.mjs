@@ -1620,16 +1620,29 @@ try {
       navZ:Number.parseInt(getComputedStyle(nav).zIndex||"0",10),
       backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
       pageZ:Number.parseInt(getComputedStyle(pageContent).zIndex||"0",10),
+      navPointerEvents:getComputedStyle(nav).pointerEvents,
+      menuButtonPointerEvents:getComputedStyle(nav.querySelector("button")).pointerEvents,
       backdropColour:getComputedStyle(backdrop).backgroundColor};
   });
   if(!phoneDrawerState.nav||!phoneDrawerState.backdrop||
-     phoneDrawerState.nav.left>1||phoneDrawerState.nav.right>phoneDrawerState.viewportWidth+1||
+     phoneDrawerState.nav.left>1||phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1||phoneDrawerState.nav.right<phoneDrawerState.viewportWidth-1||
+     phoneDrawerState.navPointerEvents!=="none"||phoneDrawerState.menuButtonPointerEvents!=="auto"||
      phoneDrawerState.backdropZ<=phoneDrawerState.pageZ||
      !phoneDrawerState.backdropColour.includes("0.84")){
-    throw new Error("Phone navigation drawer/backdrop does not cover and block the underlying workspace: "+JSON.stringify(phoneDrawerState));
+    throw new Error("Phone navigation drawer/backdrop does not fully cover and block the underlying workspace: "+JSON.stringify(phoneDrawerState));
   }
-  const phoneViewportWidth=await page.evaluate(()=>document.documentElement.clientWidth);
-  await page.locator(".mobile-nav-backdrop").click({position:{x:Math.max(1,phoneViewportWidth-12),y:80}});
+  const outsidePoint=await page.evaluate(()=>{
+    const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
+    const backdrop=document.querySelector(".mobile-nav-backdrop");
+    if(!nav||!backdrop)return null;
+    const rect=nav.getBoundingClientRect();
+    const x=Math.max(1,Math.min(window.innerWidth-2,rect.right-12));
+    const y=Math.min(window.innerHeight-2,rect.top+2);
+    const target=document.elementFromPoint(x,y);
+    return {x,y,targetIsBackdrop:target===backdrop||backdrop.contains(target),target:target?.className||target?.tagName||"none"};
+  });
+  if(!outsidePoint?.targetIsBackdrop)throw new Error("The empty drawer padding must pass an outside tap to the blocking backdrop: "+JSON.stringify(outsidePoint));
+  await page.mouse.click(outsidePoint.x,outsidePoint.y);
   await page.waitForFunction(()=>!document.querySelector('nav[aria-label="AXIMACH navigation"]')?.classList.contains("mobile-nav-open"));
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Purchase Orders"]').click();

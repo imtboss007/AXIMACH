@@ -2815,7 +2815,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .route-flow-workspace-head p{max-width:100%!important;font-size:12px!important;line-height:1.45!important}
 }
 
-/* Final mobile navigation drawer: cover the complete workspace width. */
+/* Final mobile navigation drawer: full-width opaque surface with a dismissible empty-area hit target. */
 @media(max-width:760px){
   .app-shell .command-rail.mobile-nav-open,
   .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
@@ -2823,5 +2823,12 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
     left:0!important;right:0!important;
     width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;border-radius:0!important;
+    pointer-events:none!important;
+  }
+  .app-shell .command-rail.mobile-nav-open>button,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open>button,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open>button,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open>button{
+    pointer-events:auto!important;
   }
 }

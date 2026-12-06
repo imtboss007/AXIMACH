@@ -913,10 +913,13 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
   const androidProbe=source("scripts/aximach-android-webview-probe.mjs");
   assert.ok(visual.includes("width:82vw!important;max-width:520px!important;min-width:0!important;right:auto!important;")&&visual.includes("width:100vw!important;height:auto!important;")&&visual.includes("background:rgba(1,8,16,.84)!important;"),
     "The base mobile navigation must retain its blocking backdrop and header-safe positioning.");
-  assert.ok(visualFixes.includes("/* Final mobile navigation drawer: cover the complete workspace width. */")&&visualFixes.includes("width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;"),
-    "The final late-loaded drawer rule must cover the full viewport width with no exposed workspace strip.");
-  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&androidProbe.includes("fs.writeFileSync(drawerScreenshotPath")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd"),
-    "Android acceptance must capture the real drawer, verify full-width layering, and scroll to the final module.");
+  assert.ok(visualFixes.includes("/* Final mobile navigation drawer: full-width opaque surface with a dismissible empty-area hit target. */")&&visualFixes.includes("width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;")&&visualFixes.includes("pointer-events:none!important;")&&visualFixes.includes("pointer-events:auto!important;"),
+    "The final drawer must cover the viewport while routing empty-area taps to the backdrop and keeping menu buttons interactive.");
+  const browserSmoke=source("tests/aximach-browser-smoke.mjs");
+  assert.ok(browserSmoke.includes("phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1")&&browserSmoke.includes("targetIsBackdrop")&&browserSmoke.includes("page.mouse.click(outsidePoint.x,outsidePoint.y)"),
+    "Browser acceptance must verify full-width drawer geometry and click a genuine backdrop hit target.");
+  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&androidProbe.includes("fs.writeFileSync(drawerScreenshotPath")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd")&&androidProbe.includes("outsideDismissTarget")&&androidProbe.includes("closeByBackdropTap"),
+    "Android acceptance must capture the drawer, verify layering, scrolling and outside-tap dismissal.");
 });
 
 test("Process Map initial phone camera includes a reachable saved transport node",()=>{
