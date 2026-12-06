@@ -85,7 +85,7 @@ test("part-specific PO lines with the same branch name occupy separate graph lan
   {id:"part-b-op-1",poLineId:"line-b",componentId:"component-1",branch:"Main route",sequence:1}
  ],"vertical",true);
  assert.deepEqual(positions["part-a-op-1"],{x:62,y:420});
- assert.deepEqual(positions["part-b-op-1"],{x:342,y:420});
+ assert.deepEqual(positions["part-b-op-1"],{x:482,y:420});
 });
 test("multiple sub-parts on one PO line keep separate process lanes and arrow sequences",()=>{
  const positions=buildRouteFlowOperationPositions([
