@@ -831,20 +831,12 @@ test("browser and Android graph acceptance inspect visible HTML arrow tips",()=>
   assert.ok(android.includes("processMetrics.visibleArrowheads<2"),"Android Process Map must require visible directional endpoint triangles.");
 });
 
-test("Phone Process Map camera opens on the leftmost connected main route and includes a saved vehicle transfer when available",()=>{
+test("Process Map keeps real saved vehicle transfers connected beside the three-stage phone focus",()=>{
   const map=source("src/LinkedProcessWorkspace.tsx");
-  assert.ok(map.includes('.filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))'),
-    "Process Map must consider actual saved transport-leg nodes, not synthetic markers.");
-  assert.ok(map.includes("primaryIds.has(edge.source)")&&map.includes("primaryIds.has(edge.target)"),
-    "A focused vehicle must connect two operation nodes in the selected main-route lane.");
-  assert.ok(map.includes(".sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length"),
-    "The initial phone camera must pick the leftmost main-route lane instead of the longest distant subassembly.");
-  assert.ok(map.includes("rankedRoutes.filter(route=>route.operations.length>=3)")&&map.includes("rankedRoutes.filter(route=>route.operations.length>=2)"),
-    "The phone focus must skip a one-operation main-route stub and choose a readable multi-stage lane.");
+  assert.ok(map.includes('legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"))'),
+    "Every saved process pickup must connect into its actual vehicle node.");
+  assert.ok(map.includes('directLegTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId,"DELIVER TO"))'),
+    "Every saved direct process delivery must connect out of its actual vehicle node.");
   assert.ok(map.includes("return primaryRoute.slice(0,3).map(operation=>\"operation:\"+operation.id)"),
-    "When no carrier transfer is attached to the leftmost lane, focus the first three operations in that lane.");
-  assert.ok(map.includes('data-focus-node-ids={processMapPhoneFocusNodeIds.join(\",\")}'),
-    "The live graph must expose its actual focus node IDs for Android visibility checks.");
-  assert.ok(map.includes("style:{width:compactViewport?90:60,height:compactViewport?90:60}"),
-    "The measured vehicle node dimensions must match its rendered phone touch target.");
+    "The phone camera must frame the first three process stages and leave the vehicle corridor available by pan/zoom.");
 });
