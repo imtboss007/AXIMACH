@@ -1017,7 +1017,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const firstNode=graphNodesById.get("operation:"+operations[0]?.id);
       return {operations,left:firstNode?.position.x??Number.POSITIVE_INFINITY,firstSequence:operations[0]?.sequence||0};
     }).sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length||a.firstSequence-b.firstSequence);
-    const primaryRoute=rankedRoutes[0]?.operations||[];
+    // A single global "Main route" stub can be leftmost but is not a useful
+    // phone viewport. Prefer a complete three-stage lane, then a two-stage lane.
+    const readableRoutes=rankedRoutes.filter(route=>route.operations.length>=3);
+    const connectedRoutes=rankedRoutes.filter(route=>route.operations.length>=2);
+    const primaryRoute=(readableRoutes.length?readableRoutes:connectedRoutes.length?connectedRoutes:rankedRoutes)[0]?.operations||[];
     if(!primaryRoute.length){
       const fallback=graphOperations.slice().sort((a,b)=>{
         const leftA=graphNodesById.get("operation:"+a.id)?.position.x??Number.POSITIVE_INFINITY;
