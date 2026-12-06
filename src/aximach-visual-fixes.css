@@ -2832,3 +2832,31 @@ body{background:#f1f5fa!important;color:#12263f!important}
     pointer-events:auto!important;
   }
 }
+
+/* Android drawer acceptance: apply the same full-viewport hit-testing contract
+   on the dashboard and every module, not only pages matched by :has(). */
+@media(max-width:760px){
+  .app-shell .command-rail.mobile-nav-open{
+    position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    width:100vw!important;min-width:100vw!important;max-width:100vw!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    box-sizing:border-box!important;margin:0!important;
+    z-index:2147483501!important;
+    transform:translateX(0)!important;visibility:visible!important;
+    pointer-events:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+  }
+  .app-shell .command-rail.mobile-nav-open>button{
+    pointer-events:auto!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:2147483500!important;
+    width:100vw!important;height:auto!important;
+    pointer-events:auto!important;
+  }
+}
