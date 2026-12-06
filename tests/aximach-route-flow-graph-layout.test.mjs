@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "../src/routeFlowGraphLayout.mjs";
-import { calculateRouteFlowPhoneViewport } from "../src/routeFlowLayout.js";
+import { buildRouteFlowOperationPositions, calculateRouteFlowPhoneViewport } from "../src/routeFlowLayout.js";
 
 test("Route Flow graph layout loads valid saved node coordinates", () => {
   assert.deepEqual(
@@ -157,4 +157,14 @@ test("Route Flow phone focus ignores transport legs whose vehicle node or proces
     selectRouteFlowPhoneFocusNodeIds(operations,positions,legs,new Set(["stage-a","stage-b"])),
     ["stage-a","stage-b"]
   );
+});
+
+test("compact vertical phone lanes leave a full separate corridor for process and vehicle nodes",()=>{
+  const operations=[
+    {id:"main-op",sequence:1,branch:"Main route"},
+    {id:"subassembly-op",sequence:1,branch:"Shaft subassembly"}
+  ];
+  const positions=buildRouteFlowOperationPositions(operations,"vertical",true);
+  assert.equal(positions["subassembly-op"].x-positions["main-op"].x,420,
+    "Adjacent vertical phone lanes must not intrude into the focused process/vehicle corridor.");
 });
