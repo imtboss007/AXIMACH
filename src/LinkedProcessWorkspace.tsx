@@ -719,7 +719,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const routeCost = totalProcessCost;
   const durationDays = activeRouteOperations.reduce((sum, op) => sum + daysBetween(op.plannedStart, op.plannedEnd), 0);
   const timelineStart = routeOperations.map(op => op.plannedStart).filter(Boolean).sort()[0] || "";
-  const timelineEnd = routeOperations.map(op => op.plannedEnd).filter(Boolean).sort().at(-1) || finalDelivery;
+  const sortedPlannedEndDates = routeOperations.map(op => op.plannedEnd).filter(Boolean).sort();
+  const timelineEnd = sortedPlannedEndDates[sortedPlannedEndDates.length - 1] || finalDelivery;
   const ganttBaseDate = timelineStart || finalDelivery || new Date().toISOString().slice(0,10);
   const ganttSpanDays = Math.max(1,daysBetween(ganttBaseDate,timelineEnd||ganttBaseDate));
   const ganttStepDays = ganttScale==="day"?1:ganttScale==="week"?7:30;
