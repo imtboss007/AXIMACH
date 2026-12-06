@@ -139,7 +139,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
  * Branch labels such as "Shaft subassembly" are valid primary routes; only
  * explicit alternate and rework branches are excluded from the preferred set.
  */
-export function selectRouteFlowPhoneFocusNodeIds(operations, nodePositions) {
+export function selectRouteFlowPhoneFocusNodeIds(operations, nodePositions, transportLegs = [], availableNodeIds) {
   const rows=(operations||[]).filter(row=>row&&row.id&&row.relationType!=="subprocess"&&!row.deletedAt);
   const primary=rows.filter(row=>{
     const branch=String(row.branch||"Main route");
@@ -168,6 +168,41 @@ export function selectRouteFlowPhoneFocusNodeIds(operations, nodePositions) {
   // what the user expects to see. Prefer the leftmost real connected lane.
   const connected=ordered.filter(group=>group.length>1);
   const positionOf=id=>nodePositions instanceof Map?nodePositions.get(id):nodePositions?.[id];
+  // Prefer a real process → transport → process path when one is available.
+  // This keeps a vehicle symbol in the first phone viewport and never invents
+  // a connection from visual adjacency alone.
+  const allowedIds=availableNodeIds instanceof Set?availableNodeIds:null;
+  const rowsById=new Map(rows.map(row=>[row.id,row]));
+  const transportCandidates=[];
+  for(const leg of transportLegs||[]){
+    if(!leg?.id)continue;
+    const transportId="transport-"+leg.id;
+    if(allowedIds&&!allowedIds.has(transportId))continue;
+    const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+    const targetIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);
+    for(const sourceId of sourceIds){
+      const source=rowsById.get(sourceId);
+      const sourcePosition=positionOf(sourceId);
+      if(!source||!sourcePosition||(allowedIds&&!allowedIds.has(sourceId)))continue;
+      for(const targetId of targetIds){
+        const target=rowsById.get(targetId);
+        const targetPosition=positionOf(targetId);
+        if(!target||!targetPosition||(allowedIds&&!allowedIds.has(targetId)))continue;
+        const sameBranch=(source.branch||"Main route")===(target.branch||"Main route");
+        const samePart=(source.partId||source.componentPartId||"__component__")===(target.partId||target.componentPartId||"__component__");
+        const distance=Math.hypot(targetPosition.x-sourcePosition.x,targetPosition.y-sourcePosition.y);
+        transportCandidates.push({
+          sourceId,targetId,transportId,
+          score:distance+(sameBranch?0:600)+(samePart?0:240)
+        });
+      }
+    }
+  }
+  if(transportCandidates.length){
+    transportCandidates.sort((a,b)=>a.score-b.score||a.sourceId.localeCompare(b.sourceId)||a.targetId.localeCompare(b.targetId)||a.transportId.localeCompare(b.transportId));
+    const bestTransport=transportCandidates[0];
+    return [bestTransport.sourceId,bestTransport.transportId,bestTransport.targetId];
+  }
   if(nodePositions&&connected.length){
     connected.sort((a,b)=>{
       const minX=group=>Math.min(...group.map(row=>positionOf(row.id)?.x??Number.POSITIVE_INFINITY));
