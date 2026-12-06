@@ -1033,7 +1033,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         const leftA=graphNodesById.get("operation:"+a.id)?.position.x??Number.POSITIVE_INFINITY;
         const leftB=graphNodesById.get("operation:"+b.id)?.position.x??Number.POSITIVE_INFINITY;
         return leftA-leftB||a.sequence-b.sequence;
-      }).slice(0,2);
+      }).slice(0,3);
       return fallback.map(operation=>"operation:"+operation.id);
     }
     const firstOperations=primaryRoute.slice(0,2);
@@ -1051,7 +1051,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     if(firstConnectedTransport){
       return [firstConnectedTransport.sourceId,firstConnectedTransport.node.id,firstConnectedTransport.targetId];
     }
-    return primaryRoute.slice(0,2).map(operation=>"operation:"+operation.id);
+    return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
   },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
