@@ -95,7 +95,7 @@ function ManufacturingGraphCanvasContent<TNode extends Node = Node>({
         onNodeDragStop={onNodeDragStop}
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
-        proOptions={{hideAttribution:false}}
+        proOptions={{hideAttribution:true}}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="#b5c9da"/>
         <Controls showInteractive={false}/>

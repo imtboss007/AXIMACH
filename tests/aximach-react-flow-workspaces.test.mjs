@@ -943,3 +943,17 @@ test("Mobile Route Flow stages use a clean full-width card stack without overlap
   assert.ok(visual.includes("process-route-flow-card")&&visual.includes("route-flow-mobile-step")&&visual.includes("flex-direction:column!important"),
     "The route card styling must be consistent across operation and material stages.");
 });
+
+
+test("phone graph and route export contract uses measured cards and paper-aware packing",()=>{
+  const flow=source("src/RouteFlowWorkspace.tsx");
+  const processMap=source("src/LinkedProcessWorkspace.tsx");
+  const visual=source("src/aximach-visual-fixes.css");
+  const canvas=source("src/ManufacturingGraphCanvas.tsx");
+  assert.ok(canvas.includes("proOptions={{hideAttribution:true}}"),"Production graph canvases hide React Flow attribution.");
+  assert.ok(flow.includes("...(portrait?{height:168}:{})"),"Route Flow mobile node height is explicit and matches its card.");
+  assert.ok(processMap.includes("const nodeHeight=compactViewport?210:168")&&processMap.includes("height:nodeHeight"),"Process Map geometry uses the measured mobile card height.");
+  assert.ok(flow.includes("columnsByPaperSize")&&flow.includes("row%2===0?slot:columns-1-slot"),"A-series exports use a serpentine multi-row route sheet.");
+  assert.ok(visual.includes(".vehicle-type-picker-overlay")&&visual.includes("align-items:flex-end"),"Vehicle selector is a viewport-safe phone bottom sheet.");
+  assert.ok(visual.includes(".route-flow-editor-grid>label")&&visual.includes("grid-template-columns:minmax(0,1fr)!important"),"Phone transport forms stack fields vertically.");
+});

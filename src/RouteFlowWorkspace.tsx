@@ -555,7 +555,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         kind="ROUTE REQUIREMENT";actionLabel="Open Process Map";onAction=()=>openProcessMap();
       }
       const iconTransport=node.kind==="transport"||node.kind==="material-transport";
-      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,tripCount:node.kind==="transport"?node.leg.tripCount:1,pickupCount:node.kind==="transport"?((node.leg.sourceOperationIds?.length||Number(Boolean(node.leg.anchorOperationId)))+(node.leg.sourceMaterialEntryIds?.length||Number(Boolean(node.leg.materialEntryId)))):0,dropCount:node.kind==="transport"?(node.leg.targetOperationIds?.length||Number(Boolean(node.leg.targetOperationId))):0,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192}};
+      return {id:node.id,type:"routeStage",position:positionFor(node,index),data:{title,detail,kind,accent:accentFor(node),vehicleType:node.kind==="transport"?node.leg.vehicleType:node.kind==="material-transport"?node.entry.transportVehicleType||"truck":undefined,tripCount:node.kind==="transport"?node.leg.tripCount:1,pickupCount:node.kind==="transport"?((node.leg.sourceOperationIds?.length||Number(Boolean(node.leg.anchorOperationId)))+(node.leg.sourceMaterialEntryIds?.length||Number(Boolean(node.leg.materialEntryId)))):0,dropCount:node.kind==="transport"?(node.leg.targetOperationIds?.length||Number(Boolean(node.leg.targetOperationId))):0,actionLabel,onAction},draggable:true,selectable:true,focusable:true,style:iconTransport?{width:60,height:60}:{width:node.kind==="material"?190:192,...(portrait?{height:168}:{})}};
     });
     const nodeIds=new Set(nodes.map(node=>node.id));
     const nodeById=new Map(nodes.map(node=>[node.id,node]));
@@ -563,7 +563,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const node=nodeById.get(id);
       if(!node)return {x:0,y:0};
       const width=typeof node.style?.width==="number"?node.style.width:192;
-      const height=typeof node.style?.height==="number"?node.style.height:116;
+      const height=typeof node.style?.height==="number"?node.style.height:(portrait?168:116);
       return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const edges:Edge[]=[];
@@ -784,7 +784,30 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const escSvg=(value:unknown)=>String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const exportRouteFile=async()=>{
     if(!routeNodes.length){onNotice("Select a PO component line with route stages before exporting.");return;}
-    const width=Math.max(1100,routeNodes.length*380+100),height=520,nodeW=250,nodeH=220,gap=130,startX=50,nodeY=155;
+    const columnsByPaperSize:Record<RoutePaperSize,number>={A0:6,A1:5,A2:4,A3:3,A4:2};
+    const baseColumns=columnsByPaperSize[exportPaperSize]||3;
+    const columns=Math.max(1,exportOrientation==="portrait"?baseColumns-1:baseColumns);
+    const nodeW=240,nodeH=206,gapX=72,gapY=76,startX=54,startY=154;
+    const rows=Math.max(1,Math.ceil(routeNodes.length/columns));
+    const width=startX*2+columns*nodeW+(columns-1)*gapX;
+    const height=startY+rows*nodeH+(rows-1)*gapY+64;
+    const positions=routeNodes.map((node,index)=>{
+      const row=Math.floor(index/columns),slot=index%columns,column=row%2===0?slot:columns-1-slot;
+      return {x:startX+column*(nodeW+gapX),y:startY+row*(nodeH+gapY),row,column};
+    });
+    const wrapSvgText=(value:unknown,maxChars:number,maxLines:number)=>{
+      const words=String(value??"").split(/\\s+/).filter(Boolean),lines:string[]=[];
+      let current="";
+      for(const word of words){
+        const next=current?current+" "+word:word;
+        if(next.length>maxChars&&current){lines.push(current);current=word;}else current=next;
+        if(lines.length===maxLines)break;
+      }
+      if(current&&lines.length<maxLines)lines.push(current);
+      const consumed=lines.join(" ").length;
+      if(String(value??"").trim().length>consumed&&lines.length)lines[lines.length-1]=lines[lines.length-1].replace(/[.…]+$/,"")+"…";
+      return lines;
+    };
     const colors:Record<string,string>=Object.fromEntries(RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,getRelationshipConnectorStyle(item.id).color]));
     const nodeDetails=(node:FlowNode):string[]=>{
       if(node.kind==="operation")return [node.operation.name,node.operation.category+" · "+(node.operation.subcategory||"No sub-process"),"Qty "+node.operation.quantity+" · "+(vendors.find(v=>v.id===node.operation.vendorId)?.company||"Vendor not assigned"),money(node.operation.quantity*(node.operation.actualRatePerPart||node.operation.ratePerPart))+" process amount","Start "+dateTime(node.operation.plannedStart),"Due "+dateTime(node.operation.plannedEnd)];
@@ -794,23 +817,33 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       return ["Material allocation missing","Create a material / grade allocation before production."];
     };
     const nodeMarkup=routeNodes.map((node,index)=>{
-      const x=startX+index*(nodeW+gap),lines=nodeDetails(node),kind=node.kind==="operation"?"PROCESS":node.kind.toUpperCase().replace("-"," ");
-      const title=lines[0]||kind;
-      const body=lines.slice(1);
+      const {x,y}=positions[index],lines=nodeDetails(node),kind=node.kind==="operation"?"PROCESS OPERATION":node.kind==="transport"?"TRANSPORT LEG":node.kind==="material-transport"?"INBOUND MATERIAL":node.kind==="material"?"MATERIAL ALLOCATION":"REQUIRED MATERIAL";
+      const titleLines=wrapSvgText(lines[0]||kind,28,2),body=lines.slice(1).flatMap(line=>wrapSvgText(line,34,1)).slice(0,4);
       const stroke=node.kind==="transport"||node.kind==="material-transport"?"#2689c8":node.kind==="material"?"#1aa6b9":"#527fb8";
-      const headerFill=node.kind==="transport"||node.kind==="material-transport"?"#e6f5fc":node.kind==="material"?"#e6f8f8":"#e9f0f9";
-      return '<g><rect x="'+x+'" y="'+nodeY+'" width="'+nodeW+'" height="'+nodeH+'" rx="16" fill="#f5faff" stroke="'+stroke+'" stroke-width="2.5"/><rect x="'+x+'" y="'+nodeY+'" width="'+nodeW+'" height="9" rx="4" fill="'+stroke+'"/><text x="'+(x+18)+'" y="'+(nodeY+34)+'" font-family="Arial" font-size="12" font-weight="700" fill="#42719e">'+escSvg(kind)+'</text><text x="'+(x+18)+'" y="'+(nodeY+62)+'" font-family="Arial" font-size="17" font-weight="700" fill="#173954">'+escSvg(title)+'</text>'+body.map((line,i)=>'<text x="'+(x+18)+'" y="'+(nodeY+96+i*21)+'" font-family="Arial" font-size="12" fill="#36546f">'+escSvg(line)+'</text>').join("")+'</g>';
+      const badge=node.kind==="transport"||node.kind==="material-transport"?"#e6f5fc":node.kind==="material"?"#e6f8f8":"#e9f0f9";
+      const titleMarkup=titleLines.map((line,i)=>'<text x="'+(x+17)+'" y="'+(y+61+i*20)+'" font-family="Arial" font-size="15" font-weight="700" fill="#173954">'+escSvg(line)+'</text>').join("");
+      const bodyMarkup=body.map((line,i)=>'<text x="'+(x+17)+'" y="'+(y+113+i*18)+'" font-family="Arial" font-size="11" fill="#36546f">'+escSvg(line)+'</text>').join("");
+      return '<g><rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+nodeH+'" rx="14" fill="#ffffff" stroke="'+stroke+'" stroke-width="2"/><rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="8" rx="4" fill="'+stroke+'"/><rect x="'+(x+13)+'" y="'+(y+18)+'" width="'+(nodeW-26)+'" height="22" rx="6" fill="'+badge+'"/><text x="'+(x+21)+'" y="'+(y+33)+'" font-family="Arial" font-size="10" font-weight="700" letter-spacing=".6" fill="'+stroke+'">'+escSvg(kind)+'</text>'+titleMarkup+bodyMarkup+'</g>';
     }).join("");
     const connectorMarkup=routeNodes.slice(0,-1).map((node,index)=>{
-      const connector=connectorFor(index),color=colors[connector.transport?"transport":connector.type]||"#2ab9d5";
-      const x1=startX+index*(nodeW+gap)+nodeW,x2=startX+(index+1)*(nodeW+gap),y=nodeY+nodeH/2;
+      const connector=connectorFor(index),color=colors[connector.transport?"transport":connector.type]||"#2ab9d5",a=positions[index],b=positions[index+1];
       const label=connector.transport?(connector.vehicleType||"TRANSPORT"):(connector.label||relationLabel(connector.type));
       const dash=connector.type==="rework"?"8 7":connector.type==="dependency"?"3 6":connector.type==="feedback"?"7 5":"";
-      return '<path d="M '+x1+' '+y+' C '+(x1+gap*.45)+' '+(y-72)+' '+(x2-gap*.45)+' '+(y+72)+' '+x2+' '+y+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':"")+' marker-end="url(#routeArrow)"/><text x="'+((x1+x2)/2)+'" y="'+(y-88)+'" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="'+color+'">'+escSvg(label)+'</text>';
+      let d="",labelX=0,labelY=0;
+      if(a.row===b.row){
+        const forward=b.x>a.x,fromX=a.x+(forward?nodeW:0),toX=b.x+(forward?0:nodeW),midY=a.y+nodeH/2;
+        d="M "+fromX+" "+midY+" C "+(fromX+(toX-fromX)*.4)+" "+(midY-44)+" "+(toX-(toX-fromX)*.4)+" "+(midY+44)+" "+toX+" "+midY;
+        labelX=(fromX+toX)/2;labelY=midY-48;
+      }else{
+        const fromX=a.x+nodeW/2,toX=b.x+nodeW/2,fromY=a.y+nodeH,toY=b.y;
+        d="M "+fromX+" "+fromY+" C "+fromX+" "+(fromY+gapY*.48)+" "+toX+" "+(toY-gapY*.48)+" "+toX+" "+toY;
+        labelX=(fromX+toX)/2+18;labelY=(fromY+toY)/2;
+      }
+      return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':"")+' marker-end="url(#routeArrow)"/><text x="'+labelX+'" y="'+labelY+'" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="'+color+'">'+escSvg(label)+'</text>';
     }).join("");
     const title=(component?.partNumber||"Route")+" · "+(component?.name||"Manufacturing Route")+" · "+(order?.number||"No PO");
-    const subtitle="Company: "+(company?.name||"—")+" · PO line quantity: "+(line?.quantity||0)+" · Branch: "+branch+" · "+routeNodes.length+" stages";
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><marker id="routeArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#2ab9d5"/></marker></defs><rect width="100%" height="100%" fill="#eef5fc"/><text x="50" y="55" font-family="Arial" font-size="26" font-weight="700" fill="#173954">'+escSvg(title)+'</text><text x="50" y="86" font-family="Arial" font-size="14" fill="#55718c">'+escSvg(subtitle)+'</text>'+connectorMarkup+nodeMarkup+'</svg>';
+    const subtitle="Company: "+(company?.name||"—")+" · PO line quantity: "+(line?.quantity||0)+" · Branch: "+branch+" · "+routeNodes.length+" stages · "+rows+" visual row(s)";
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><marker id="routeArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#2689c8"/></marker><linearGradient id="routeSheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6faff"/><stop offset="1" stop-color="#eaf2f9"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#routeSheet)"/><text x="54" y="58" font-family="Arial" font-size="25" font-weight="700" fill="#173954">'+escSvg(title)+'</text><text x="54" y="88" font-family="Arial" font-size="13" fill="#55718c">'+escSvg(subtitle)+'</text><path d="M54 112 H'+(width-54)+'" stroke="#c9d9e7" stroke-width="1.5"/>'+connectorMarkup+nodeMarkup+'</svg>';
     const safeName=(title||"aximach-route").replace(/[^a-z0-9-_]+/gi,"-").replace(/-+/g,"-");
     const paperMetadata={paperSize:exportPaperSize,orientation:exportOrientation,title,company:company?.name||"",po:order?.number||"",component:component?.partNumber||component?.name||"",branch};
     const download=async(blob:Blob,name:string)=>{
@@ -847,7 +880,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         const image=new Image();
         await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("The A-series vector page could not be rendered for PNG."));image.src=svgUrl;});
         const printScale=180/96;
-        const pixelScale=Math.min(printScale,Math.sqrt(28000000/(spec.widthPx*spec.heightPx)));
+        const maxExportPixels=typeof window!=="undefined"&&window.AXIMACH_DOWNLOAD_BRIDGE?8000000:20000000;
+        const pixelScale=Math.min(printScale,Math.sqrt(maxExportPixels/(spec.widthPx*spec.heightPx)));
         const canvas=document.createElement("canvas");
         canvas.width=Math.max(1,Math.round(spec.widthPx*pixelScale));
         canvas.height=Math.max(1,Math.round(spec.heightPx*pixelScale));
@@ -1048,7 +1082,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         <label>To location<input list="route-flow-locations" value={transportTo} onChange={e=>setTransportTo(e.target.value)} placeholder="Search or enter new destination"/></label>
         <datalist id="route-flow-locations">{locationHints.map(value=><option key={value} value={value}/>)}</datalist>
         <VehicleTypePicker id="route-flow-vehicle-type" label="Vehicle type" value={vehicleType} onChange={setVehicleType} options={[...VEHICLE_TYPES,...routes.map(row=>row.vehicleType),...legs.map(row=>row.vehicleType)]}/>
-        <label>Trip pattern<select value={tripDirection} onChange={e=>setTripDirection(e.target.value as TransportTripDirection)}><option>One-way</option><option>Two-way</option><option>Multi-stop</option></select></label>
+        <label>Trip pattern<select value={tripDirection} onChange={e=>setTripDirection(e.target.value as TransportTripDirection)}><option value="One-way">One-way · direct journey</option><option value="Two-way">Two-way · return trip</option><option value="Multi-stop">Multi-stop · multiple pickups / drops</option></select></label>
         <label>Trips / carries<input type="number" min="1" step="1" value={tripCount} onChange={e=>setTripCount(e.target.value)}/></label>
         <label>Amount per trip (₹)<input type="number" min="0" step="0.01" value={transportAmount} onChange={e=>setTransportAmount(e.target.value)}/></label>
         <label>Pickup date &amp; time<input type="datetime-local" value={pickupAt} onChange={e=>setPickupAt(e.target.value)}/></label>

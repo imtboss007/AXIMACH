@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FocusEvent } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Search, Truck } from "lucide-react";
+import { Check, ChevronDown, Search, Truck, X } from "lucide-react";
 import { VehicleIcon, VEHICLE_TYPES } from "./TransportVehicle";
 import { useFloatingMenuPosition } from "./useFloatingMenuPosition";
 import { useExclusiveFloatingMenu } from "./useExclusiveFloatingMenu";
@@ -71,15 +71,24 @@ export default function VehicleTypePicker({
       </button>
     </div>
     {open && !disabled && menuPosition && createPortal(
-      <div ref={menuRef} className="vehicle-type-picker-menu" id={id + "-options"} role="listbox" aria-label="Transport vehicle types"
-        style={{position:menuPosition.position,top:menuPosition.top,left:menuPosition.left,width:menuPosition.width,maxHeight:menuPosition.maxHeight,boxSizing:"border-box",zIndex:2147482900}}>
-        <div className="vehicle-type-picker-count"><Search size={12}/><span>{matches.length} of {choices.length} vehicle types</span></div>
-        {matches.length ? matches.map(item => <button type="button" role="option" aria-selected={item === value} key={item}
-          onMouseDown={event => event.preventDefault()} onClick={() => select(item)}>
-          <span className="vehicle-type-picker-option-icon"><VehicleIcon vehicleType={item} size={22}/></span>
-          <span className="vehicle-type-picker-option-label">{item}</span>
-          {item === value && <Check size={14} className="vehicle-type-picker-selected"/>}
-        </button>) : <div className="vehicle-type-picker-empty">No matching vehicle type. Choose one of the supported types.</div>}
+      <div className="vehicle-type-picker-overlay" onClick={event=>{if(event.target===event.currentTarget){setQuery("");setOpen(false);}}}>
+        <div ref={menuRef} className="vehicle-type-picker-menu" id={id + "-options"} role="listbox" aria-label="Transport vehicle types"
+          style={{position:menuPosition.position,top:menuPosition.top,left:menuPosition.left,width:menuPosition.width,maxHeight:menuPosition.maxHeight,boxSizing:"border-box",zIndex:2147483604}}>
+          <div className="vehicle-type-picker-sheet-heading">
+            <span><strong>Choose vehicle type</strong><small>Search or select one of {choices.length} supported vehicle types</small></span>
+            <button type="button" className="vehicle-type-picker-close" aria-label="Close vehicle type selector"
+              onMouseDown={event=>event.preventDefault()} onClick={()=>{setQuery("");setOpen(false);}}><X size={18}/></button>
+          </div>
+          <div className="vehicle-type-picker-count"><Search size={12}/><span>{matches.length} of {choices.length} vehicle types</span></div>
+          <div className="vehicle-type-picker-options">
+            {matches.length ? matches.map(item => <button type="button" role="option" aria-selected={item === value} key={item}
+              onMouseDown={event => event.preventDefault()} onClick={() => select(item)}>
+              <span className="vehicle-type-picker-option-icon"><VehicleIcon vehicleType={item} size={22}/></span>
+              <span className="vehicle-type-picker-option-label">{item}</span>
+              {item === value && <Check size={14} className="vehicle-type-picker-selected"/>}
+            </button>) : <div className="vehicle-type-picker-empty">No matching vehicle type. Choose one of the supported types.</div>}
+          </div>
+        </div>
       </div>,
       document.body
     )}

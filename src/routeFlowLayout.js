@@ -89,7 +89,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
         const rowIndex = Math.floor(sequence / columns);
         const slot = sequence % columns;
         const column = rowIndex % 2 ? columns - 1 - slot : slot;
-        point = { x: xStart + column * stepX, y: yStart + lane * stepY * 2 + rowIndex * (compact ? 166 : 154) };
+        point = { x: xStart + column * stepX, y: yStart + lane * stepY * 2 + rowIndex * (compact ? 228 : 154) };
         break;
       }
       case "s-curve": {

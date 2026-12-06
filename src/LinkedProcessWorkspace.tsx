@@ -773,8 +773,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const relationStyle=(type:string)=>getRelationshipConnectorStyle(type);
     const edgeKeys=new Set<string>();
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
-    const nodeWidth=compactViewport?176:210;
-     const processMapTransportFocusOffset=compactViewport?nodeWidth+80:30;
+    const nodeWidth=compactViewport?196:210;
+    const nodeHeight=compactViewport?210:168;
+    const materialNodeHeight=compactViewport?178:152;
+    const processMapTransportFocusOffset=compactViewport?nodeWidth+80:30;
     // Keep part-specific routes separate and readable on compact screens.
      const processMapLayout=(compactViewport&&routeLayout==="orthogonal"?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1];
      const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport);
@@ -782,7 +784,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const node=nodes.find(row=>row.id===id);
       if(!node)return {x:0,y:0};
       const width=typeof node.style?.width==="number"?node.style.width:nodeWidth;
-      const height=typeof node.style?.height==="number"?node.style.height:116;
+      const height=typeof node.style?.height==="number"?node.style.height:nodeHeight;
       return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const parallelEdgeCounts=new Map<string,number>();
@@ -820,7 +822,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         const x=routedPoint.x+(compactViewport?360:0);
         const y=routedPoint.y;
         operationPositions.set(operation.id,{x,y,branch,index});
-        nodes.push({id:"operation:"+operation.id,type:"processMapEntity",position:{x,y},data:{title:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name,detail:[partLaneLabel(partId),operation.category,operation.subcategory,vendors.find(v=>v.id===operation.vendorId)?.company||"Vendor not assigned","Qty "+operation.quantity].filter(Boolean).join(" · "),kind:"PROCESS OPERATION · "+partLaneLabel(partId),accent:branchAccent(operation),status:operation.status,actionLabel:"Select operation",onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        nodes.push({id:"operation:"+operation.id,type:"processMapEntity",position:{x,y},data:{title:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name,detail:[partLaneLabel(partId),operation.category,operation.subcategory,vendors.find(v=>v.id===operation.vendorId)?.company||"Vendor not assigned","Qty "+operation.quantity].filter(Boolean).join(" · "),kind:"PROCESS OPERATION · "+partLaneLabel(partId),accent:branchAccent(operation),status:operation.status,actionLabel:"Select operation",onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth,height:nodeHeight}});
       });
       const branchType=branch.toLowerCase().includes("rework")?"rework":branch==="Main route"?"main":"alternate";
       for(let index=0;index<ops.length-1;index++){
@@ -840,7 +842,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       let sourceId="operation:"+origin.parent.id;
       if(!operationPositions.has(origin.parent.id)){
         sourceId="branch-origin:"+origin.parent.id+":"+partId+":"+branch;
-        nodes.push({id:sourceId,type:"processMapEntity",position:{x:branchRootPosition.x+nodeWidth+40,y:branchRootPosition.y-145},data:{title:"OP-"+String(origin.parent.sequence).padStart(3,"0")+" · "+origin.parent.name,detail:"Parent process · outside the current route scope · "+partLaneLabel(partId),kind:"BRANCH ORIGIN REFERENCE · "+partLaneLabel(partId),accent:"#647d93",status:origin.parent.status,actionLabel:"Select parent",onAction:()=>{setSelectedOperationId(origin.parent.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        nodes.push({id:sourceId,type:"processMapEntity",position:{x:branchRootPosition.x+nodeWidth+40,y:branchRootPosition.y-145},data:{title:"OP-"+String(origin.parent.sequence).padStart(3,"0")+" · "+origin.parent.name,detail:"Parent process · outside the current route scope · "+partLaneLabel(partId),kind:"BRANCH ORIGIN REFERENCE · "+partLaneLabel(partId),accent:"#647d93",status:origin.parent.status,actionLabel:"Select parent",onAction:()=>{setSelectedOperationId(origin.parent.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth,height:nodeHeight}});
       }
       const relation=origin.branchRoot.relationType==="rework"||/rework/i.test(branch)?"rework":"alternate";
       addEdge(sourceId,"operation:"+origin.branchRoot.id,relation,"branch-origin:"+origin.parent.id+":"+origin.branchRoot.id,relation==="rework"?"REWORK BRANCH":"ALTERNATE BRANCH",origin.parent.status==="Running"||origin.branchRoot.status==="Running");
@@ -881,7 +883,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const materialY=base?base.y+(compactViewport?-260+index*260:-285+index*112):110+index*112;
       const supplier=vendors.find(v=>v.id===entry.vendorId)?.company||"Supplier not assigned";
        const partRecord=entry.partId?componentParts.find(part=>part.id===entry.partId):undefined;
-       nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
+       nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth,height:materialNodeHeight}});
        if(hasInbound){
          const transportId="material-transport:"+entry.id;
          materialTransportNodeIds.set(entry.id,transportId);
@@ -899,7 +901,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const label=materialProcessPartLabels[link.id]||"BOM part";
       const x=compactViewport?operation.x+nodeWidth+230:(link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25);
       const y=compactViewport?operation.y+(link.placement==="before"?-65:135):operation.y+145;
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175}});
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175,height:compactViewport?142:118}});
       const source=link.placement==="before"?id:"operation:"+link.operationId;
       const target=link.placement==="before"?"operation:"+link.operationId:id;
       const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
@@ -946,7 +948,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         const sourceNode=nodes.find(node=>node.id===nodeId);
         if(!sourceNode)return undefined;
         const width=typeof sourceNode.style?.width==="number"?sourceNode.style.width:nodeWidth;
-        const height=typeof sourceNode.style?.height==="number"?sourceNode.style.height:116;
+        const height=typeof sourceNode.style?.height==="number"?sourceNode.style.height:materialNodeHeight;
         return {x:sourceNode.position.x+width/2,y:sourceNode.position.y+height/2};
       }).filter((point):point is {x:number;y:number}=>Boolean(point));
       const legSourcePoints=[...sourcePoints,...sourceMaterialPoints];
@@ -1031,7 +1033,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         const leftA=graphNodesById.get("operation:"+a.id)?.position.x??Number.POSITIVE_INFINITY;
         const leftB=graphNodesById.get("operation:"+b.id)?.position.x??Number.POSITIVE_INFINITY;
         return leftA-leftB||a.sequence-b.sequence;
-      }).slice(0,3);
+      }).slice(0,2);
       return fallback.map(operation=>"operation:"+operation.id);
     }
     const firstOperations=primaryRoute.slice(0,2);
@@ -1049,7 +1051,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     if(firstConnectedTransport){
       return [firstConnectedTransport.sourceId,firstConnectedTransport.node.id,firstConnectedTransport.targetId];
     }
-    return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
+    return primaryRoute.slice(0,2).map(operation=>"operation:"+operation.id);
   },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {

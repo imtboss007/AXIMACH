@@ -2860,3 +2860,60 @@ body{background:#f1f5fa!important;color:#12263f!important}
     pointer-events:auto!important;
   }
 }
+
+
+/* AXIMACH phone acceptance: measured graph cards, readable controls and form stacking. */
+.vehicle-type-picker-overlay{display:contents}
+.vehicle-type-picker-menu{
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  border:1px solid #cbd9e6;border-radius:13px;background:#fff;color:#17334d;
+  box-shadow:0 18px 48px rgba(4,20,38,.26);
+}
+.vehicle-type-picker-sheet-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 14px;border-bottom:1px solid #e0e8ef;background:#f7fafc;
+}
+.vehicle-type-picker-sheet-heading>span{display:grid;gap:3px;min-width:0}
+.vehicle-type-picker-sheet-heading strong{font-size:14px;line-height:1.3;color:#17334d}
+.vehicle-type-picker-sheet-heading small{font-size:10px;line-height:1.4;color:#61788d}
+.vehicle-type-picker-close{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid #d6e1ea;border-radius:10px;background:#fff;color:#31536d}
+.vehicle-type-picker-count{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 14px;border-bottom:1px solid #e4ebf1;background:#fff;color:#60778c;font:700 10px/1.3 'DM Mono',monospace}
+.vehicle-type-picker-options{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vehicle-type-picker-options>button{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:58px;padding:10px 14px;border:0;border-bottom:1px solid #edf1f5;background:#fff;color:#233e55;text-align:left;font-size:13px;touch-action:manipulation}
+.vehicle-type-picker-options>button[aria-selected="true"]{background:#edf6ff}
+.vehicle-type-picker-option-label{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .vehicle-type-picker-overlay{position:fixed!important;inset:0!important;z-index:2147483603!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;background:rgba(3,12,23,.72)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;pointer-events:auto!important}
+  .vehicle-type-picker-menu{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:100%!important;max-width:680px!important;max-height:min(72dvh,560px)!important;min-height:180px!important;border-radius:18px!important;box-shadow:0 18px 60px rgba(0,0,0,.38)!important}
+  .vehicle-type-picker-sheet-heading{min-height:62px!important;padding:12px 14px!important}
+  .vehicle-type-picker-options{flex:1 1 auto!important;max-height:none!important}
+  .vehicle-type-picker-options>button{min-height:60px!important;padding:11px 15px!important;font-size:14px!important}
+  .module-form-grid,.route-flow-editor-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:13px!important;width:100%!important;min-width:0!important}
+  .module-form-grid>label,.route-flow-editor-grid>label,.module-form-grid>.vehicle-type-picker,.route-flow-editor-grid>.vehicle-type-picker{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:7px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;font-size:12px!important;line-height:1.35!important}
+  .module-form-grid input,.module-form-grid select,.module-form-grid textarea,.route-flow-editor-grid input,.route-flow-editor-grid select,.route-flow-editor-grid textarea,.route-flow-editor-grid .searchable-picker,.route-flow-editor-grid .searchable-multiselect,.module-form-grid .searchable-picker,.module-form-grid .searchable-multiselect{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;min-height:46px!important;padding:10px 12px!important;font-size:14px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  .module-form-grid textarea,.route-flow-editor-grid textarea{min-height:100px!important;resize:vertical!important}
+  .module-form-grid .module-form-wide,.route-flow-editor-grid .route-flow-wide{grid-column:1/-1!important}
+  .route-flow-editor-title{align-items:flex-start!important;gap:10px!important}
+  .route-flow-editor-title h3{font-size:17px!important;line-height:1.3!important}
+  .route-flow-editor-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  .route-flow-editor-actions>button{width:100%!important;min-height:46px!important}
+  .route-flow-graph-canvas{height:clamp(520px,72vh,660px)!important;min-height:500px!important}
+  .route-flow-graph-node{box-sizing:border-box!important;width:100%!important;height:168px!important;min-height:168px!important;max-height:168px!important;padding:10px!important;gap:6px!important;overflow:hidden!important;justify-content:flex-start!important}
+  .route-flow-graph-node>strong{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important;font-size:12px!important;line-height:1.3!important}
+  .route-flow-graph-node>small{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important;font-size:10px!important;line-height:1.35!important}
+  .route-flow-graph-node>button{flex:0 0 auto!important;min-height:28px!important;font-size:10px!important}
+  .route-flow-graph-canvas .react-flow__attribution,.process-map-graph-canvas .react-flow__attribution{display:none!important}
+  .process-map-graph-canvas{height:clamp(580px,76vh,720px)!important;min-height:560px!important;position:relative!important;overflow:hidden!important}
+  .process-map-graph-header{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:30!important;display:flex!important;align-items:center!important;min-height:58px!important;padding:8px 11px!important;gap:6px!important;background:rgba(247,250,253,.97)!important;border-bottom:1px solid #d6e2ec!important;box-shadow:0 3px 12px rgba(18,38,63,.08)!important}
+  .process-map-graph-header strong{font-size:10px!important;line-height:1.3!important}
+  .process-map-graph-header span{font-size:9px!important;line-height:1.3!important}
+  .process-map-graph-canvas .process-map-graph-shared-layer{position:absolute!important;inset:58px 0 0!important;width:100%!important;height:auto!important}
+  .process-map-graph-canvas .react-flow__controls{position:absolute!important;left:auto!important;right:8px!important;top:auto!important;bottom:8px!important;z-index:24!important}
+  .process-map-graph-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;padding:10px!important;gap:6px!important;overflow:hidden!important;border-radius:12px!important;box-shadow:0 5px 15px rgba(10,35,58,.13)!important}
+  .process-map-graph-card-heading{flex:0 0 auto!important;min-width:0!important;gap:6px!important}
+  .process-map-graph-card-heading>span:last-child{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;overflow:hidden!important;font-size:8px!important;line-height:1.2!important}
+  .process-map-graph-card>strong{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;flex:0 0 auto!important;min-width:0!important;overflow:hidden!important;font-size:12px!important;line-height:1.28!important;overflow-wrap:anywhere!important}
+  .process-map-graph-card>small{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;font-size:9.5px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+  .process-map-graph-card>em{flex:0 0 auto!important;font-size:9px!important;line-height:1.2!important}
+  .process-map-graph-card>button{flex:0 0 auto!important;align-self:flex-start!important;min-height:28px!important;padding:5px 8px!important;font-size:9px!important}
+}
