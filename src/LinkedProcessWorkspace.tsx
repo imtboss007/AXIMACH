@@ -809,7 +809,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       // Compact graphs use colour, dash and small semantic badges for meaning;
       // inline labels are hidden on phones so text never stacks over connectors.
       const edgeLabel=compactViewport?undefined:label;
-      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout:processMapLayout,parallelIndex,routingLaneIndex,denseMarkers:compactViewport,pathOptions:geometry.pathOptions},label:edgeLabel,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],className:"process-map-edge process-map-edge-"+type,style:{stroke:color,strokeWidth:type==="transport"?2:1.8,...(visual.dash?{strokeDasharray:visual.dash}:{})},animated,selectable:false,focusable:false});
+      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout:processMapLayout,parallelIndex,routingLaneIndex,denseMarkers:compactViewport,pathOptions:geometry.pathOptions},label:edgeLabel,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],className:"process-map-edge process-map-edge-"+type,style:{stroke:color,strokeWidth:type==="transport"?2:1.8,...(visual.dash?{strokeDasharray:visual.dash}:{})},markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18},animated,selectable:false,focusable:false});
     };
     branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
