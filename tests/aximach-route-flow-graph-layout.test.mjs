@@ -165,6 +165,8 @@ test("compact vertical phone lanes leave a full separate corridor for process an
     {id:"subassembly-op",sequence:1,branch:"Shaft subassembly"}
   ];
   const positions=buildRouteFlowOperationPositions(operations,"vertical",true);
-  assert.equal(positions["subassembly-op"].x-positions["main-op"].x,420,
-    "Adjacent vertical phone lanes must not intrude into the focused process/vehicle corridor.");
+  assert.equal(positions["subassembly-op"].x-positions["main-op"].x,780,
+    "Process Map vertical phone lanes must reserve separate material, BOM-link and transport corridors.");
+  assert.equal(positions["subassembly-op"].y,positions["main-op"].y,
+    "Sibling part lanes should stay level while keeping a wide independent horizontal corridor.");
 });
