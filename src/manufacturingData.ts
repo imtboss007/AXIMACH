@@ -123,10 +123,10 @@ export type PurchaseOrderRecord = {
   targetDelivery: string; status: string; notes: string; lines: PurchaseOrderLine[];
   createdAt: string; updatedAt: string; deletedAt?: string;
 };
-export type TransportTripDirection = "One-way" | "Two-way";
+export type TransportTripDirection = "One-way" | "Two-way" | "Multi-stop";
 export type TransportRouteRecord = {
   id: string; vendorId: string; fromLocation: string; toLocation: string;
-  tripDirection: TransportTripDirection; vehicleType: string; fixedAmount: number;
+  tripDirection: TransportTripDirection; vehicleType: string; fixedAmount: number; waypoints?: string[];
   currency: "INR"; active: boolean; notes: string;
   createdAt: string; updatedAt: string; deletedAt?: string;
 };
