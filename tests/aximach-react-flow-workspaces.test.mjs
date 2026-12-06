@@ -430,6 +430,23 @@ test("compact Route Flow phone cards leave space for their connector arrows",()=
   assert.ok(layout.includes('const stepY = compact ? (layout === "vertical-spaced" ? 248 : 204) : 190'),"Compact route spacing must exceed the fixed phone card height.");
 });
 
+test("phone Process Map Route Flow cards and layout dropdown remain readable and touch-friendly",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  const map=source("src/LinkedProcessWorkspace.tsx");
+  assert.ok(map.includes('<RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/>'),
+    "Process Map must expose the complete route layout catalogue through the existing dropdown.");
+  assert.ok(visual.includes(".process-route-layout-toolbar .ax-route-layout-picker>select"),
+    "The vertical route strip layout dropdown must open in a full-width phone control.");
+  assert.ok(visual.includes("min-height:48px!important;font-size:13px!important"),
+    "The phone layout dropdown must have a sufficiently large touch target.");
+  assert.ok(visual.includes(".process-route-flow-step>button strong")&&visual.includes("overflow-wrap:anywhere!important"),
+    "Long process names must wrap instead of colliding with category and vendor details.");
+  assert.ok(visual.includes(".process-route-flow-step>button small")&&visual.includes("line-height:1.4!important"),
+    "Vendor and quantity details must be readable in their own wrapped rows.");
+  assert.ok(visual.includes(".ax-route-connector-legend-item")&&visual.includes("grid-template-columns:repeat(2,minmax(0,1fr))"),
+    "The route relationship legend must remain readable on narrow screens.");
+});
+
 test("one shared graph canvas renders every route type, material movement and vehicle-specific transport node",()=>{
   const shared=source("src/ManufacturingGraphCanvas.tsx");
   const route=source("src/RouteFlowWorkspace.tsx");
