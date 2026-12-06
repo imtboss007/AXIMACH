@@ -288,7 +288,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(flow.includes("sourceMaterialEntryIds") && flow.includes("transportFromMaterialIds"),"Route Flow must support multiple material allocations as carrier pickups.");
   assert.ok(flow.includes("carrierLegs=routeLegs.filter"),"Material allocation edges must route through a selected carrier when one is saved.");
   assert.ok(flow.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'));
-  assert.ok(flow.includes("strokeWidth:type===\"transport\"?3.4:3.8"));
+  assert.ok(flow.includes("strokeWidth:portrait?(type===\"transport\"?1.8:2.2):(type===\"transport\"?3.4:3.8)"));
 });
 
 test("Every selected route layout yields stable compact positions and retains saved branch parent anchors",async()=>{
@@ -437,6 +437,14 @@ test("compact Route Flow phone cards leave space for their connector arrows",()=
   assert.ok(visual.includes("height:168px!important;min-height:168px!important;max-height:168px!important"),"Phone graph cards must not grow into adjacent connector paths.");
   assert.ok(visual.includes("-webkit-line-clamp:2"),"Long card titles and details must not push the node beyond its measured phone height.");
   assert.ok(layout.includes('const stepY = compact ? (layout === "vertical-spaced" ? 248 : 204) : 190'),"Compact route spacing must exceed the fixed phone card height.");
+});
+
+test("Process Map transport touch targets remain at least 44px after phone graph zoom",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".process-map-transport-icon-node>button{\n    box-sizing:border-box!important;flex:0 0 82px!important;"),
+    "The native vehicle button must retain an 82px graph-space hit target before camera scaling.");
+  assert.ok(visual.includes("width:90px!important;min-width:90px!important;max-width:90px!important;"),
+    "The React Flow vehicle node bounds must match the wider phone touch target.");
 });
 
 test("phone Process Map Route Flow cards and layout dropdown remain readable and touch-friendly",()=>{
@@ -823,14 +831,18 @@ test("browser and Android graph acceptance inspect visible HTML arrow tips",()=>
   assert.ok(android.includes("processMetrics.visibleArrowheads<2"),"Android Process Map must require visible directional endpoint triangles.");
 });
 
-test("Phone Process Map camera includes a real saved vehicle transfer when the graph has one",()=>{
+test("Phone Process Map camera opens on the leftmost connected main route and includes a saved vehicle transfer when available",()=>{
   const map=source("src/LinkedProcessWorkspace.tsx");
-  assert.ok(map.includes("processMapGraph.nodes.filter(node=>String(node.data?.kind||\"\").includes(\"TRANSPORT\")&&node.id.startsWith(\"transport:\"))"),
-    "Process Map must consider actual transport-leg nodes, not synthetic markers.");
-  assert.ok(map.includes("processMapGraph.edges.filter(edge=>edge.target===transportNode.id&&edge.source.startsWith(\"operation:\"))"),
-    "The vehicle focus must use persisted process-to-transport edges.");
-  assert.ok(map.includes("processMapGraph.edges.filter(edge=>edge.source===transportNode.id&&edge.target.startsWith(\"operation:\"))"),
-    "The vehicle focus must follow persisted transport-to-process delivery edges.");
-  assert.ok(map.includes("return [best.sourceId,best.transportId,best.targetId]"),
-    "The initial phone camera must frame a connected process → vehicle → process path.");
+  assert.ok(map.includes('.filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))'),
+    "Process Map must consider actual saved transport-leg nodes, not synthetic markers.");
+  assert.ok(map.includes("primaryIds.has(edge.source)")&&map.includes("primaryIds.has(edge.target)"),
+    "A focused vehicle must connect two operation nodes in the selected main-route lane.");
+  assert.ok(map.includes(".sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length"),
+    "The initial phone camera must pick the leftmost main-route lane instead of the longest distant subassembly.");
+  assert.ok(map.includes("return primaryRoute.slice(0,3).map(operation=>\"operation:\"+operation.id)"),
+    "When no carrier transfer is attached to the leftmost lane, focus the first three operations in that lane.");
+  assert.ok(map.includes('data-focus-node-ids={processMapPhoneFocusNodeIds.join(\",\")}'),
+    "The live graph must expose its actual focus node IDs for Android visibility checks.");
+  assert.ok(map.includes("style:{width:compactViewport?90:60,height:compactViewport?90:60}"),
+    "The measured vehicle node dimensions must match its rendered phone touch target.");
 });
