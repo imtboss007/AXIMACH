@@ -19,9 +19,18 @@ export function buildRouteFlowOperationPositions(
   layout?:RouteFlowLayoutName,
   compact?:boolean
 ):Record<string,RouteFlowPoint>;
+export interface RouteFlowTransportFocusLeg {
+  id:string;
+  sourceOperationIds?:string[];
+  anchorOperationId?:string;
+  targetOperationIds?:string[];
+  targetOperationId?:string;
+}
 export function selectRouteFlowPhoneFocusNodeIds(
   operations:RouteFlowLayoutOperation[],
-  nodePositions?:Record<string,RouteFlowPoint>|Map<string,RouteFlowPoint>
+  nodePositions?:Record<string,RouteFlowPoint>|Map<string,RouteFlowPoint>,
+  transportLegs?:RouteFlowTransportFocusLeg[],
+  availableNodeIds?:Set<string>
 ):string[];
 
 export interface RouteFlowPhoneViewport { x:number; y:number; zoom:number }
