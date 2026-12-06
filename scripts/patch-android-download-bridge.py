@@ -12,7 +12,7 @@ if not package:
     raise SystemExit("Generated MainActivity.java has no package declaration.")
 imports=[
 "import android.app.Activity;",
-"import android.app.PrintManager;",
+"import android.print.PrintManager;",
 "import android.content.ContentValues;",
 "import android.content.Context;",
 "import android.net.Uri;",
