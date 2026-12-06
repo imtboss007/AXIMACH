@@ -796,7 +796,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       return {x:startX+column*(nodeW+gapX),y:startY+row*(nodeH+gapY),row,column};
     });
     const wrapSvgText=(value:unknown,maxChars:number,maxLines:number)=>{
-      const words=String(value??"").split(/\\s+/).filter(Boolean),lines:string[]=[];
+      const words=String(value??"").split(/\s+/).filter(Boolean),lines:string[]=[];
       let current="";
       for(const word of words){
         const next=current?current+" "+word:word;
