@@ -25,8 +25,11 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   // 194px mobile step placed 192px nodes almost edge-to-edge and hid connectors.
   // Reserve a full vehicle-icon corridor between adjacent part lanes:
   // 192px operation card + 60px carrier node + 28px breathing space.
-  const stepX = compact ? ((layout === "vertical" || layout === "vertical-spaced") ? 420 : 280) : 278;
-  const stepY = compact ? 204 : 190; // Mobile cards are clamped to 168px to leave a 36px connector gap.
+  // Process Map's vertical-spaced layout reserves three dedicated side corridors
+  // for material cards, BOM links and vehicle markers; other phone views retain
+  // their existing geometry so Route Flow's compact camera is unchanged.
+  const stepX = compact ? (layout === "vertical-spaced" ? 780 : (layout === "vertical" ? 420 : 280)) : 278;
+  const stepY = compact ? (layout === "vertical-spaced" ? 248 : 204) : 190;
   const positions = {};
   const total = Math.max(1, rows.length);
   const dateValues = rows.map(row => numberDate(row.plannedStart || row.actualStart)).filter(Number.isFinite);
