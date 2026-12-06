@@ -272,6 +272,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [exportScope,setExportScope] = useState<string>("all");
   const [exportArrows] = useState(true);
   const [routeLayout,setRouteLayout]=useRouteLayout();
+  const [graphPartFilterId,setGraphPartFilterId]=useState("all");
+  useEffect(()=>{setGraphPartFilterId("all");},[poLineId]);
   const [visualStyle,setVisualStyle] = useState<"sphere"|"cube"|"vortex"|"helix"|"orbit"|"stacked"|"pipeline"|"network"|"grid"|"linear"|"horizontal"|"vertical"|"timeline"|"gantt"|"nodes"|"branch"|"digital-mesh"|"molecular"|"combined"|"graph">(() => typeof window !== "undefined" && window.matchMedia("(pointer:coarse)").matches && window.matchMedia("(orientation:portrait)").matches ? "graph" : "sphere");
   // Phones open on the compact PO-line flowchart. The WebGL manufacturing universe
   // remains available below as a separate collapsible 3D view.
@@ -412,6 +414,14 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const ids=[...(operationPartIds.get(operationId)||[])];
     return ids.length===1?ids[0]:ids.length>1?"__shared__":"__component__";
   };
+  const graphPartIds=new Set<string>();
+  operationPartIds.forEach(ids=>ids.forEach(id=>graphPartIds.add(id)));
+  (data.bomLines||[]).filter(row=>row.componentId===selectedLine?.componentId&&row.partId).forEach(row=>graphPartIds.add(row.partId!));
+  processMapMaterialEntries.forEach(entry=>{if(entry.partId)graphPartIds.add(entry.partId);});
+  const graphPartOptions=componentParts.filter(part=>graphPartIds.has(part.id)).sort((a,b)=>
+    String(a.partNumber||a.name).localeCompare(String(b.partNumber||b.name))
+  );
+  const selectedGraphPart=graphPartOptions.find(part=>part.id===graphPartFilterId);
   const partLaneLabel=(partId:string)=>{
     if(partId==="__shared__")return "SHARED PARTS";
     if(partId==="__component__")return "COMPONENT-WIDE";
@@ -731,7 +741,25 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
 
   const exportColumns = PROCESS_EXPORT_FIELDS.filter(field=>exportFields.includes(field.key));
   const simulationOperations = exportOperations.filter(operation => operation.relationType !== "subprocess");
-  const graphOperations=exportOperations.map(operation=>({...operation,partId:operationPartId(operation.id)}));
+  const allGraphOperations=exportOperations.map(operation=>({...operation,partId:operationPartId(operation.id)}));
+  const graphOperations=graphPartFilterId==="all"
+    ? allGraphOperations
+    : allGraphOperations.filter(operation=>operation.partId===graphPartFilterId||operation.partId==="__shared__"||operation.partId==="__component__");
+  const graphMaterialEntries=processMapMaterialEntries.filter(entry=>graphPartFilterId==="all"||!entry.partId||entry.partId===graphPartFilterId);
+  const graphMaterialProcessLinks=componentMaterialProcessLinks.filter(link=>{
+    if(graphPartFilterId==="all")return true;
+    const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
+    return !bom?.partId||bom.partId===graphPartFilterId;
+  });
+  const graphOperationIds=new Set(graphOperations.map(operation=>operation.id));
+  const graphMaterialEntryIds=new Set(graphMaterialEntries.map(entry=>entry.id));
+  const graphTransportLegs=componentTransportLegs.filter(leg=>{
+    if(graphPartFilterId==="all")return true;
+    const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+    const targetIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);
+    const materialIds=leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]);
+    return sourceIds.some(id=>graphOperationIds.has(id))||targetIds.some(id=>graphOperationIds.has(id))||materialIds.some(id=>graphMaterialEntryIds.has(id));
+  });
   const exportBranches=[...new Set(exportOperations.map(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
   const exportGraphBranches=[...new Set(graphOperations.map(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
   const processAccent = (operation:OperationRecord) => {const definition=processDefinitions.find(item=>item.id===operation.processDefinitionId);return resolveProcessColor({category:definition?.category||operation.category,processType:definition?.processType||operation.name,displayColor:definition?.displayColor,processColor:operation.processColor});};
@@ -746,7 +774,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
     const nodeWidth=compactViewport?176:210;
     // Keep part-specific routes separate and readable on compact screens.
-     const processMapLayout=(compactViewport?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1];
+     const processMapLayout=(compactViewport&&routeLayout==="orthogonal"?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1];
      const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport);
     const graphNodeCenter=(id:string)=>{
       const node=nodes.find(row=>row.id===id);
@@ -756,6 +784,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       return {x:node.position.x+width/2,y:node.position.y+height/2};
     };
     const parallelEdgeCounts=new Map<string,number>();
+    const sourceFanoutCounts=new Map<string,number>();
+    const targetFaninCounts=new Map<string,number>();
     const branchRows=exportGraphBranches.map((key,row)=>{
       const operationsInBranch=graphOperations.filter(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")===key).slice().sort((a,b)=>a.sequence-b.sequence);
       return {key,row,partId:operationsInBranch[0]?.partId||"__component__",branch:operationsInBranch[0]?.branch||"Main route",operations:operationsInBranch};
@@ -770,8 +800,16 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const pairKey=source+"::"+target;
       const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
       parallelEdgeCounts.set(pairKey,parallelIndex+1);
-      const geometry=routeRelationshipEdgeGeometry(type,graphNodeCenter(source),graphNodeCenter(target),routeLayout,parallelIndex);
-      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions},label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],className:"process-map-edge process-map-edge-"+type,style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(visual.dash?{strokeDasharray:visual.dash}:{})},markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18},animated,selectable:false,focusable:false});
+      const sourceLane=sourceFanoutCounts.get(source)||0;
+      const targetLane=targetFaninCounts.get(target)||0;
+      sourceFanoutCounts.set(source,sourceLane+1);
+      targetFaninCounts.set(target,targetLane+1);
+      const routingLaneIndex=Math.max(parallelIndex,sourceLane,targetLane);
+      const geometry=routeRelationshipEdgeGeometry(type,graphNodeCenter(source),graphNodeCenter(target),processMapLayout,parallelIndex,routingLaneIndex);
+      // Compact graphs use colour, dash and small semantic badges for meaning;
+      // inline labels are hidden on phones so text never stacks over connectors.
+      const edgeLabel=compactViewport?undefined:label;
+      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout:processMapLayout,parallelIndex,routingLaneIndex,denseMarkers:compactViewport,pathOptions:geometry.pathOptions},label:edgeLabel,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],className:"process-map-edge process-map-edge-"+type,style:{stroke:color,strokeWidth:type==="transport"?2:1.8,...(visual.dash?{strokeDasharray:visual.dash}:{})},animated,selectable:false,focusable:false});
     };
     branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
@@ -813,13 +851,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     });
     const materialNodeIds=new Map<string,string>();
     const materialTransportNodeIds=new Map<string,string>();
-    processMapMaterialEntries.forEach((entry,index)=>{
+    graphMaterialEntries.forEach((entry,index)=>{
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
        const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
          bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&
          (!entry.partId||!bom.partId||bom.partId===entry.partId)
        ).map(bom=>bom.id));
-       const linkedPartOperations=componentMaterialProcessLinks.filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId));
+       const linkedPartOperations=graphMaterialProcessLinks.filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId));
        const materialLineId=entry.poLineId||selectedLine?.id||"";
        const preferredMain=branchRows.find(row=>row.branch==="Main route"&&row.partId===(entry.partId||"__component__")&&row.key.startsWith(materialLineId+"::"))
          ||(entry.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(materialLineId+"::")):undefined)
@@ -851,37 +889,37 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
          if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(transportId,"operation:"+operationId,"main","material-to-operation:"+entry.id+":"+operationId,"MATERIAL READY"));
        }else if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT"));
     });
-    componentMaterialProcessLinks.forEach(link=>{
+    graphMaterialProcessLinks.forEach(link=>{
       const material=materialMasterRecords.find(row=>row.id===link.materialId);
       const operation=operationPositions.get(link.operationId);
       if(!material||!operation)return;
       const id="bom-link:"+link.id;
       const label=materialProcessPartLabels[link.id]||"BOM part";
-      const x=compactViewport?operation.x+nodeWidth+30:(link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25);
+      const x=compactViewport?operation.x+nodeWidth+230:(link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25);
       const y=compactViewport?operation.y+(link.placement==="before"?-65:135):operation.y+145;
       nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175}});
       const source=link.placement==="before"?id:"operation:"+link.operationId;
       const target=link.placement==="before"?"operation:"+link.operationId:id;
       const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
       if(link.flowType!=="Output"){
-        const materialEntry=processMapMaterialEntries.find(entry=>
+        const materialEntry=graphMaterialEntries.find(entry=>
           (bom?.sourceMaterialCostEntryId&&entry.id===bom.sourceMaterialCostEntryId)
           ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
             (!entry.partId||!bom?.partId||entry.partId===bom.partId))
         );
-        const linkedEntryIds=new Set(processMapMaterialEntries.filter(entry=>
+        const linkedEntryIds=new Set(graphMaterialEntries.filter(entry=>
           (bom?.sourceMaterialCostEntryId&&entry.id===bom.sourceMaterialCostEntryId)
           ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
             (!entry.partId||!bom?.partId||entry.partId===bom.partId))
         ).map(entry=>entry.id));
         // If this material is explicitly collected by a saved carrier, feed the
         // BOM link from that carrier. Do not draw a second procurement → BOM path.
-        const carrierLegs=componentTransportLegs.filter(leg=>
+        const carrierLegs=graphTransportLegs.filter(leg=>
           [...(leg.sourceMaterialEntryIds||[]),...(leg.materialEntryId?[leg.materialEntryId]:[])].some(materialEntryId=>linkedEntryIds.has(materialEntryId))
-          &&(leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:componentMaterialProcessLinks.filter(candidate=>{
+          &&(leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:graphMaterialProcessLinks.filter(candidate=>{
             const candidateBom=(data.bomLines||[]).find(row=>row.id===candidate.bomLineId);
             return [...(leg.sourceMaterialEntryIds||[]),...(leg.materialEntryId?[leg.materialEntryId]:[])].some(materialEntryId=>{
-              const sourceEntry=processMapMaterialEntries.find(entry=>entry.id===materialEntryId);
+              const sourceEntry=graphMaterialEntries.find(entry=>entry.id===materialEntryId);
               return Boolean(sourceEntry&&candidate.materialId===sourceEntry.materialId&&candidate.componentId===sourceEntry.componentId&&
                 (!sourceEntry.partId||!candidateBom?.partId||sourceEntry.partId===candidateBom.partId));
             });
@@ -895,7 +933,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       }
       addEdge(source,target,"main","bom-link-edge:"+link.id,link.placement==="before"?"INPUT TO PROCESS":"OUTPUT FROM PROCESS");
     });
-    componentTransportLegs.forEach((leg,index)=>{
+    graphTransportLegs.forEach((leg,index)=>{
       const id="transport:"+leg.id;
       const legacySourceIds=leg.anchorOperationId?[leg.anchorOperationId]:[];
       const legSourceOperationIds=[...new Set(leg.sourceOperationIds?.length?leg.sourceOperationIds:legacySourceIds)].filter(operationId=>operationPositions.has(operationId));
@@ -916,15 +954,15 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       }:undefined;
       const legLineId=leg.poLineId||selectedLine?.id||"";
       const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(legLineId+"::"))?.operations[0];
-      const linkedEntries=sourceMaterialIds.map(materialEntryId=>processMapMaterialEntries.find(entry=>entry.id===materialEntryId)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
+      const linkedEntries=sourceMaterialIds.map(materialEntryId=>graphMaterialEntries.find(entry=>entry.id===materialEntryId)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
       const linkedLegTargets=linkedEntries.flatMap(linkedEntry=>{
         const legBomIds=new Set((data.bomLines||[]).filter(bom=>bom.componentId===linkedEntry.componentId&&bom.materialId===linkedEntry.materialId&&(!linkedEntry.partId?!bom.partId:!bom.partId||bom.partId===linkedEntry.partId)).map(bom=>bom.id));
-        return componentMaterialProcessLinks.filter(link=>link.materialId===linkedEntry.materialId&&legBomIds.has(link.bomLineId)).map(link=>link.operationId);
+        return graphMaterialProcessLinks.filter(link=>link.materialId===linkedEntry.materialId&&legBomIds.has(link.bomLineId)).map(link=>link.operationId);
       });
       const savedTargetIds=leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[];
       const hasExplicitTarget=savedTargetIds.length>0||Boolean(leg.targetOperationId);
       const legTargetOperationIds=[...new Set(hasExplicitTarget?savedTargetIds:linkedLegTargets)].filter(operationId=>operationPositions.has(operationId));
-      const linkedBomTargets=componentMaterialProcessLinks.filter(link=>{
+      const linkedBomTargets=graphMaterialProcessLinks.filter(link=>{
         if(link.flowType==="Output"||!legTargetOperationIds.includes(link.operationId))return false;
         const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
         return linkedEntries.some(entry=>entry.materialId===link.materialId&&entry.componentId===link.componentId&&
@@ -937,13 +975,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         x:legTargetPoints.reduce((sum,point)=>sum+point.x,0)/legTargetPoints.length,
         y:legTargetPoints.reduce((sum,point)=>sum+point.y,0)/legTargetPoints.length
       }:undefined;
-      const peerLegs=componentTransportLegs.filter(other=>other.poLineId===leg.poLineId&&
+      const peerLegs=graphTransportLegs.filter(other=>other.poLineId===leg.poLineId&&
         JSON.stringify(other.sourceOperationIds?.length?other.sourceOperationIds:(other.anchorOperationId?[other.anchorOperationId]:[]))===JSON.stringify(leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]))&&
         JSON.stringify(other.sourceMaterialEntryIds?.length?other.sourceMaterialEntryIds:(other.materialEntryId?[other.materialEntryId]:[]))===JSON.stringify(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))&&
         JSON.stringify(other.targetOperationIds?.length?other.targetOperationIds:(other.targetOperationId?[other.targetOperationId]:[]))===JSON.stringify(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[])));
       const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===leg.id));
       const peerOffset=(peerIndex-(peerLegs.length-1)/2)*66;
-      const x=compactViewport?(from||effectiveTarget?(from||effectiveTarget)!.x+nodeWidth+30:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+30:24):(from&&effectiveTarget?Math.max(18,(from.x+effectiveTarget.x)/2-30):from?from.x+52:effectiveTarget?Math.max(18,effectiveTarget.x-90):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
+      const x=compactViewport?(from||effectiveTarget?(from||effectiveTarget)!.x+nodeWidth+414:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+414:24):(from&&effectiveTarget?Math.max(18,(from.x+effectiveTarget.x)/2-30):from?from.x+52:effectiveTarget?Math.max(18,effectiveTarget.x-90):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
       const y=(from&&effectiveTarget?(compactViewport?(from.y+effectiveTarget.y)/2:Math.max(from.y,effectiveTarget.y)+290):from?(compactViewport?from.y+145:from.y+290):effectiveTarget?(compactViewport?effectiveTarget.y:effectiveTarget.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135)+peerOffset;
       const vehicle=leg.vehicleType||"truck";
       const routeStops=(leg.waypoints||[]).filter(Boolean);
@@ -955,7 +993,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       directLegTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId,"DELIVER TO"));
     });
     return {nodes,edges};
-  },[exportGraphBranches,exportOperations,graphOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
+  },[exportGraphBranches,exportOperations,graphOperations,graphMaterialEntries,graphMaterialProcessLinks,graphTransportLegs,graphPartFilterId,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
   // Select a small, connected segment of the longest saved main-route lane.
   // The controller below measures these actual nodes before placing the phone camera.
@@ -2242,8 +2280,19 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
               <div className="process-gantt-toolbar"><label>Scale<select value={ganttScale} onChange={e=>setGanttScale(e.target.value as "day"|"week"|"month")}><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label><span>Timeline · {exportOperations.length} operations in {exportScopeLabel}</span></div><div className="process-gantt-axis"><strong>Process</strong><div style={{gridTemplateColumns:"repeat("+ganttTicks.length+",minmax(0,1fr))"}}>{ganttTicks.map((tick,index)=><small key={index}>{tick}</small>)}</div></div>
               {exportOperations.map(op=>{const start=op.plannedStart||op.actualStart||finalDelivery;const end=op.plannedEnd||op.actualEnd||start;const startDate=start?dateValue(start):new Date();const endDate=end?dateValue(end):startDate;const span=Math.max(1,Math.round((endDate.getTime()-startDate.getTime())/86400000)+1);const offset=start?Math.max(0,Math.round((startDate.getTime()-dateValue(timelineStart||start).getTime())/86400000)):0;const total=Math.max(1,daysBetween(timelineStart||start,timelineEnd||end));const left=Math.min(92,offset/total*100);const width=Math.max(3,Math.min(100-left,span/total*100));const branch=op.branch||"Main route";const color=processAccent(op);const routeColor=branchAccent(op);return <div className={"process-gantt-row "+(branch==="Main route"?"":"is-branch")} key={op.id}><button onClick={()=>{setSelectedOperationId(op.id);setShowEditor(false);}}><strong>OP-{op.sequence} · {op.name}</strong><small><i style={{display:"inline-block",width:7,height:7,borderRadius:"50%",background:routeColor,marginRight:5}}/>{branch} · {shortDate(op.plannedStart)} → {shortDate(op.plannedEnd)}</small></button><div className="process-gantt-track"><span className={"process-gantt-bar status-"+op.status.toLowerCase().replaceAll(" ","-")} style={{left:left+"%",width:width+"%",backgroundColor:color}} title={op.status+" · "+shortDate(op.plannedStart)+" to "+shortDate(op.plannedEnd)} /></div></div>;})}
             </div>
-          : visualStyle==="graph" && exportOperations.length ? <div className="process-map-graph-canvas" data-testid="process-map-react-canvas">
-              <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"} · {selectedPart?.partNumber||"All line parts"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapGraph.edges.length} route links</span></div>
+          : visualStyle==="graph" && exportOperations.length ? <section className="process-map-graph-shell" data-testid="process-map-graph-shell">
+              <div className="process-map-graph-toolbar">
+                <label className="process-map-part-picker">
+                  <span>PART VIEW</span>
+                  <select aria-label="Filter Process Map by part" data-testid="process-map-part-filter" value={graphPartFilterId} onChange={event=>setGraphPartFilterId(event.target.value)}>
+                    <option value="all">All line parts</option>
+                    {graphPartOptions.map(part=><option key={part.id} value={part.id}>{[part.partNumber,part.name].filter(Boolean).join(" · ")}</option>)}
+                  </select>
+                </label>
+                <RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/>
+              </div>
+              <div className="process-map-graph-canvas" data-testid="process-map-react-canvas">
+                <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapGraph.edges.length} route links · {graphPartFilterId==="all"?"All line parts":selectedGraphPart?[selectedGraphPart.partNumber,selectedGraphPart.name].filter(Boolean).join(" · "):"Selected part"}</span></div>
               <ManufacturingGraphCanvas
                 nodes={processMapGraph.nodes}
                 edges={processMapGraph.edges}
@@ -2253,7 +2302,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                  nodesDraggable={false}
                  nodesConnectable={false}
                  fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}
-                 minZoom={compactViewport?.32:.1}
+                 minZoom={compactViewport?.12:.1}
                 maxZoom={2}
                 nodesFocusable
                 minimapNodeColor={node=>node.data.accent}
@@ -2261,9 +2310,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 testId="process-map-react-flow"
               >
                 <ProcessMapPhoneFitController compact={compactViewport} focusNodeIds={processMapPhoneFocusNodeIds}
-                  revision={(selectedLine?.id||"") + ":" + (selectedPart?.id||"") + ":" + processMapPhoneFocusNodeIds.join(";")}/>
+                  revision={(selectedLine?.id||"") + ":" + (selectedPart?.id||"") + ":" + graphPartFilterId + ":" + routeLayout + ":" + processMapPhoneFocusNodeIds.join(";")}/>
               </ManufacturingGraphCanvas>
-            </div>
+              </div>
+            </section>
           : exportOperations.length ? <div className={"linked-node-scroll process-visual-"+visualStyle+" " + (visualStyle==="vertical" ? "linked-node-vertical" : "")}><nav className="linked-process-index" aria-label="Jump to process operation"><strong>STEPS</strong>{exportOperations.map(operation=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+operation.sequence+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="linked-route-lanes" style={{transform:"scale(" + zoom + ")",transformOrigin:"top left"}}>{exportBranches.map(routeGroup => {
           const laneOperations = exportOperations.filter(op => (op.poLineId||op.componentId)+"::"+(op.branch||"Main route") === routeGroup).slice().sort((a,b)=>a.sequence-b.sequence);
           const branch = laneOperations[0]?.branch || "Main route";
