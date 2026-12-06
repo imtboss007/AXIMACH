@@ -6,6 +6,7 @@ const endpoint = "http://127.0.0.1:9222/json/list";
 const graphScreenshotPath = process.argv[3] || "artifacts/package-verification/aximach-android-process-map-graph.png";
 const routeScreenshotPath = graphScreenshotPath.replace("process-map", "route-flow");
 const drawerScreenshotPath = graphScreenshotPath.replace("process-map-graph.png", "mobile-drawer.png");
+const vehiclePickerScreenshotPath = graphScreenshotPath.replace("process-map-graph.png", "vehicle-picker.png");
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function getTarget() {
@@ -190,14 +191,17 @@ try {
         return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
       };
       const bounds = rect(canvas);
+      const main = document.querySelector("main.page-content");
+      const mainBounds = main ? rect(main) : {left:0,right:innerWidth,top:0,bottom:innerHeight,width:innerWidth,height:innerHeight};
+      const viewportBounds = {left:0,right:innerWidth,top:Math.max(0,mainBounds.top),bottom:Math.min(innerHeight,mainBounds.bottom),width:innerWidth,height:innerHeight};
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
       const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-tip]')];
       const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];
-      const visible = items => items.filter(item => {
+      const visible = (items,clip=bounds) => items.filter(item => {
         const r = rect(item);
         return r.width > 0 && r.height > 0 &&
-          r.right > bounds.left && r.left < bounds.right &&
-          r.bottom > bounds.top && r.top < bounds.bottom;
+          r.right > clip.left && r.left < clip.right &&
+          r.bottom > clip.top && r.top < clip.bottom;
       });
       const transportNodes = [...canvas.querySelectorAll('.process-map-transport-icon-node,.route-flow-transport-icon-node')];
       const transportButtons = transportNodes.map(node => node.querySelector('button')).filter(Boolean);
@@ -224,6 +228,8 @@ try {
       }));
       const focusNodeElements = allGraphNodes.filter(node => focusNodeIds.includes(node.getAttribute('data-id') || ''));
       const visibleFocusNodes = visible(focusNodeElements).length;
+      const viewportVisibleFocusNodes = visible(focusNodeElements,viewportBounds).length;
+      const viewportVisibleProcessCards = visible(processCards,viewportBounds).length;
       const ancestry = node => {
         const rows = [];
         let current = node;
@@ -305,6 +311,9 @@ try {
         visibleGraphNodeDiagnostics,
         focusNodeCount:focusNodeElements.length,
         visibleFocusNodes,
+        viewportVisibleFocusNodes,
+        viewportVisibleProcessCards,
+        viewportBounds,
         focusNodeDiagnostics,
         flowLayers,
         baseLayout:{
@@ -383,7 +392,8 @@ try {
   const graphActive=await evaluate("(()=>[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('Interactive Graph'))?.getAttribute('aria-pressed'))()");
   if(graphActive!=="true")await clickButtonContaining("Interactive Graph");
   await waitFor("!!document.querySelector('.process-map-graph-canvas')","Process Map React Flow canvas",20000);
-  await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'center'})");
+  await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'start',inline:'nearest'})");
+  await pause(500);
   await waitFor("(document.querySelectorAll('.process-map-graph-canvas .react-flow__edge').length)>=2","populated Process Map route graph",20000);
 
   // Exercise the real native dropdowns on Android WebView, not just their markup.
@@ -429,16 +439,75 @@ try {
      processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2||
      processMetrics.visibleProcessCards<2||
      processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
+     processMetrics.viewportVisibleFocusNodes<2||processMetrics.viewportVisibleProcessCards<2||
      (processMetrics.transportNodeCount>0&&(processMetrics.transportButtonCount!==processMetrics.transportNodeCount||
       processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
     throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
   }
-    const bridgeFileName="AXIMACH-android-download-bridge-probe.txt";
+    
+  // Test actual Route Flow app Download controls and verify A0-A4 SVG + A4 PNG in Android Downloads.
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]',"Route Flow for export acceptance");
+  await waitFor("!!document.querySelector('.route-flow-workspace')","Route Flow before export acceptance");
+  await waitFor("!!document.querySelector('.route-flow-export-controls select[aria-label=\\"Route export format\\"]')","Route Flow export controls");
+  await selectNativeDropdown('.route-flow-scope-bar select',"ASTER Precision Works");
+  await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[1]?.options.length||0)>1","Route Flow PO options");
+  await selectNativeOption(1,"ASTER-DEMO-PO-001");
+  await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[2]?.options.length||0)>1","Route Flow component options");
+  await selectNativeOption(2,await evaluate("document.querySelectorAll('.route-flow-scope-bar select')[2].options[1].textContent.trim()"));
+  const setExportValue=async(label,value)=>{
+    const result=await evaluate("(()=>{const select=document.querySelector("+JSON.stringify('.route-flow-export-controls select[aria-label="'+label+'"]')+");if(!(select instanceof HTMLSelectElement))return {error:'select missing'};const option=[...select.options].find(item=>item.value==="+JSON.stringify(value)+");if(!option)return {error:'option missing',options:[...select.options].map(item=>({value:item.value,label:(item.textContent||'').trim()}))};const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')?.set;if(!setter)return {error:'native value setter missing'};setter.call(select,option.value);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:select.value,label:(option.textContent||'').trim()};})()");
+    if(!result||result.error)throw new Error("Could not set "+label+" to "+value+": "+JSON.stringify(result));
+    return result;
+  };
+  const verifyAppDownload=async(expectedSuffix)=>{
+    await waitFor("!!document.querySelector('.notice-banner')?.innerText.includes('Saved to Downloads/AXIMACH/') && document.querySelector('.notice-banner').innerText.includes("+JSON.stringify(expectedSuffix)+")","Android export notice "+expectedSuffix,30000);
+    const noticeText=await evaluate("document.querySelector('.notice-banner')?.innerText||''");
+    const fileName=noticeText.split("Saved to Downloads/AXIMACH/").pop().trim().replace(/[.\\s]+$/,"");
+    if(!fileName.endsWith(expectedSuffix))throw new Error("Unexpected app export filename: "+noticeText);
+    const listing=execFileSync("adb",["shell","ls","-l","/sdcard/Download/AXIMACH/"+fileName],{encoding:"utf8"}).trim();
+    if(!listing.includes(fileName))throw new Error("App Download button reported success but file is missing: "+fileName);
+    return {fileName,listing};
+  };
+  const appExportFiles=[];
+  await setExportValue("Route export format","svg");
+  for(const size of ["A0","A1","A2","A3","A4"]){
+    await setExportValue("Export paper size",size);
+    await setExportValue("Export orientation","landscape");
+    await clickSelector('.route-flow-export-controls button',"Route Flow app Download button");
+    appExportFiles.push({format:"SVG",paper:size,...await verifyAppDownload("-"+size+"-landscape.svg")});
+  }
+  await setExportValue("Route export format","png");
+  await setExportValue("Export paper size","A4");
+  await clickSelector('.route-flow-export-controls button',"Route Flow PNG Download button");
+  appExportFiles.push({format:"PNG",paper:"A4",...await verifyAppDownload("-A4-landscape.png")});
+
+  // Test the real Transport Directory phone form and vehicle selector bottom sheet.
+  await openMobileNavigation();
+  await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Transport Directory"]',"Transport Directory form navigation");
+  await waitFor("!!document.querySelector('.module-form-grid')","Transport Directory form");
+  await evaluate("document.querySelector('.module-form-grid')?.scrollIntoView({block:'start',inline:'nearest'})");
+  await pause(350);
+  const transportFormMetrics=await evaluate("(()=>{const grid=document.querySelector('.module-form-grid');if(!grid)return null;const fields=[...grid.querySelectorAll(':scope > label')].map(label=>{const input=label.querySelector('input,select,textarea');const l=label.getBoundingClientRect(),r=input?.getBoundingClientRect();return {label:(label.innerText||'').replace(/\\s+/g,' ').trim(),labelRect:{left:l.left,right:l.right,top:l.top,bottom:l.bottom},inputRect:r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null};}).filter(item=>item.inputRect);return {viewport:{width:innerWidth,height:innerHeight},fields,overlaps:fields.filter(item=>item.inputRect.top<item.labelRect.top+14||item.inputRect.left<item.labelRect.left-1||item.inputRect.right>item.labelRect.right+1).map(item=>item.label)};})()");
+  if(!transportFormMetrics||transportFormMetrics.fields.length<3||transportFormMetrics.overlaps.length)throw new Error("Transport Directory labels/fields overlap or escape the mobile form grid: "+JSON.stringify(transportFormMetrics));
+  if(!await evaluate("(()=>{const input=document.querySelector('#transport-route-vehicle');if(!input)return false;input.scrollIntoView({block:'center'});input.focus();return true;})()"))throw new Error("Transport Directory vehicle selector input is missing.");
+  await waitFor("!!document.querySelector('.vehicle-type-picker-overlay .vehicle-type-picker-menu')","vehicle type bottom sheet");
+  const vehiclePickerMetrics=await evaluate("(()=>{const overlay=document.querySelector('.vehicle-type-picker-overlay'),menu=overlay?.querySelector('.vehicle-type-picker-menu'),options=menu?[...menu.querySelectorAll('[role=option]')]:[];if(!overlay||!menu)return null;const o=overlay.getBoundingClientRect(),m=menu.getBoundingClientRect(),style=getComputedStyle(overlay);return {viewport:{width:innerWidth,height:innerHeight},overlay:{left:o.left,right:o.right,top:o.top,bottom:o.bottom,width:o.width,height:o.height,position:style.position,zIndex:style.zIndex},menu:{left:m.left,right:m.right,top:m.top,bottom:m.bottom,width:m.width,height:m.height},optionCount:options.length,closeButton:!!menu.querySelector('.vehicle-type-picker-close')};})()");
+  if(!vehiclePickerMetrics||vehiclePickerMetrics.overlay.position!=="fixed"||vehiclePickerMetrics.overlay.top>1||vehiclePickerMetrics.overlay.left>1||vehiclePickerMetrics.menu.bottom>vehiclePickerMetrics.viewport.height+1||vehiclePickerMetrics.menu.width>vehiclePickerMetrics.viewport.width||vehiclePickerMetrics.optionCount<10||!vehiclePickerMetrics.closeButton)throw new Error("Vehicle selector overlaps the mobile form/navigation or is clipped: "+JSON.stringify(vehiclePickerMetrics));
+  const vehicleShot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+  if(vehicleShot.data){fs.mkdirSync(vehiclePickerScreenshotPath.substring(0,Math.max(0,vehiclePickerScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(vehiclePickerScreenshotPath,Buffer.from(vehicleShot.data,"base64"));}
+  await clickSelector('.vehicle-type-picker-close',"close vehicle type bottom sheet");
+  if(!await evaluate("(()=>{const input=document.querySelector('#transport-route-direction');if(!input)return false;input.scrollIntoView({block:'center'});input.focus();return true;})()"))throw new Error("Transport Directory trip pattern selector is missing.");
+  await waitFor("!!document.querySelector('.searchable-picker-menu[role=listbox]')","trip pattern choices");
+  const tripPatternOptions=await evaluate("(()=>[...document.querySelectorAll('.searchable-picker-menu [role=option]')].map(option=>(option.innerText||option.textContent||'').replace(/\\s+/g,' ').trim()))()");
+  for(const pattern of ["One-way","Two-way","Multi-stop"])if(!tripPatternOptions.some(label=>label.startsWith(pattern)))throw new Error("Trip pattern selector is missing "+pattern+": "+JSON.stringify(tripPatternOptions));
+  await evaluate("(()=>{const input=document.querySelector('#transport-route-direction');input?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));input?.blur();return true;})()");
+  const bridgeFileName="AXIMACH-android-download-bridge-probe.txt";
   const bridgeProbe=await evaluate("(()=>{const bridge=window.AXIMACH_DOWNLOAD_BRIDGE;if(!bridge)return {error:'native bridge missing'};const begin=bridge.beginDownload("+JSON.stringify("AXIMACH-android-download-bridge-probe.txt")+",'text/plain');if(!begin)return {error:'beginDownload failed'};const append=bridge.appendDownloadChunk('QVhJTUFDSCBBbmRyb2lkIERvd25sb2FkcyBicmlkZ2UgdmVyaWZpZWQ=');if(!append){bridge.cancelDownload();return {error:'appendDownloadChunk failed'};}const finish=bridge.finishDownload();return {begin,append,finish};})()");
   if(!bridgeProbe||bridgeProbe.error||!bridgeProbe.begin||!bridgeProbe.append||!bridgeProbe.finish)throw new Error("Android native download bridge call failed: "+JSON.stringify(bridgeProbe));
   const androidDownloadListing=execFileSync("adb",["shell","ls","-1","/sdcard/Download/AXIMACH/"+bridgeFileName],{encoding:"utf8"}).trim();
   if(!androidDownloadListing.includes(bridgeFileName))throw new Error("The Android bridge reported success but the test file is missing from Downloads/AXIMACH.");
-graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,mobileDrawer:drawerAcceptance,androidDownload:{bridge:bridgeProbe,file:androidDownloadListing},partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,mobileDrawer:drawerAcceptance,appExportFiles,transportFormMetrics,vehiclePickerMetrics,tripPatternOptions,vehiclePickerScreenshot:vehiclePickerScreenshotPath,androidDownload:{bridge:bridgeProbe,file:androidDownloadListing},partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {
