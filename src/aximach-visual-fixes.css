@@ -2917,3 +2917,40 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .process-map-graph-card>em{flex:0 0 auto!important;font-size:9px!important;line-height:1.2!important}
   .process-map-graph-card>button{flex:0 0 auto!important;align-self:flex-start!important;min-height:28px!important;padding:5px 8px!important;font-size:9px!important}
 }
+
+
+/* React Flow v13 phone card fix: Handles must remain anchored to the node
+   perimeter, never participate in the card's flex layout. */
+.route-flow-graph-canvas .react-flow__node .route-flow-graph-node,
+.process-map-graph-canvas .react-flow__node .process-map-graph-card {
+  position:relative!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle,
+.process-map-graph-canvas .react-flow__node .react-flow__handle {
+  position:absolute!important;
+  z-index:8!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  pointer-events:all!important;
+  touch-action:none!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-left,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-left {
+  left:0!important;right:auto!important;top:50%;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-right,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-right {
+  right:0!important;left:auto!important;top:50%;bottom:auto!important;
+  transform:translate(50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-top,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-top {
+  top:0!important;bottom:auto!important;left:50%;right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-bottom,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-bottom {
+  bottom:0!important;top:auto!important;left:50%;right:auto!important;
+  transform:translate(-50%,50%)!important;
+}

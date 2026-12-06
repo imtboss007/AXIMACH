@@ -290,8 +290,30 @@ try {
       const firstNode = canvas.querySelector('.react-flow__node');
       const flowRenderer = canvas.querySelector('.react-flow__renderer');
       const flowViewportStyle = flowViewport ? getComputedStyle(flowViewport) : null;
+      const allHandles=[...canvas.querySelectorAll('.react-flow__node .react-flow__handle')];
+      const nonAbsoluteHandleCount=allHandles.filter(handle=>getComputedStyle(handle).position!=="absolute").length;
+      const graphCards=[...canvas.querySelectorAll('.route-flow-graph-node,.process-map-graph-card')];
+      const cardContentDiagnostics=graphCards.slice(0,10).map(card=>{
+        const cardRect=rect(card);
+        const heading=card.querySelector('.route-flow-node-heading,.process-map-graph-card-heading');
+        const title=card.querySelector(':scope > strong');
+        const detail=card.querySelector(':scope > small');
+        return {
+          className:typeof card.className==="string"?card.className:"",
+          headingOffsetTop:heading?Math.round(rect(heading).top-cardRect.top):null,
+          titleOffsetTop:title?Math.round(rect(title).top-cardRect.top):null,
+          detailOffsetTop:detail?Math.round(rect(detail).top-cardRect.top):null,
+          cardHeight:Math.round(cardRect.height)
+        };
+      });
+      const displacedCardHeadingCount=cardContentDiagnostics.filter(item=>item.headingOffsetTop!==null&&item.headingOffsetTop>42).length;
       return {
         edgeCount:edges.length,
+        handleCount:allHandles.length,
+        nonAbsoluteHandleCount,
+        graphCardCount:graphCards.length,
+        displacedCardHeadingCount,
+        cardContentDiagnostics,
         arrowheadCount:arrows.length,
         visibleArrowheads:visible(arrows).length,
         markerCount:markers.length,
@@ -369,6 +391,7 @@ try {
   const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
   if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
      routeMetrics.visibleArrowheads<2||
+     routeMetrics.nonAbsoluteHandleCount>0||routeMetrics.displacedCardHeadingCount>0||
      routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleMarkers<2||routeMetrics.distinctSymbols<6||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
@@ -434,6 +457,7 @@ try {
   const processMetrics=await graphMetrics(".process-map-graph-canvas");
   if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
      processMetrics.visibleArrowheads<2||
+     processMetrics.nonAbsoluteHandleCount>0||processMetrics.displacedCardHeadingCount>0||
      processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
      processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2||
      processMetrics.visibleProcessCards<2||
