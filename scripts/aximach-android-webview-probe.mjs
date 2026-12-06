@@ -5,6 +5,7 @@ const outputPath = process.argv[2] || "artifacts/package-verification/android-we
 const endpoint = "http://127.0.0.1:9222/json/list";
 const graphScreenshotPath = process.argv[3] || "artifacts/package-verification/aximach-android-process-map-graph.png";
 const routeScreenshotPath = graphScreenshotPath.replace("process-map", "route-flow");
+const drawerScreenshotPath = graphScreenshotPath.replace("process-map-graph.png", "mobile-drawer.png");
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function getTarget() {
@@ -109,6 +110,7 @@ try {
 }
 
 let graphAcceptance = null;
+let drawerAcceptance = null;
 let graphAcceptanceError = null;
 try {
   async function evaluate(expression) {
@@ -137,6 +139,25 @@ try {
   async function openMobileNavigation() {
     await clickSelector('button[aria-label="Open navigation menu"]',"mobile navigation menu");
     await waitFor("!!document.querySelector('nav.command-rail.mobile-nav-open')","expanded mobile navigation");
+    if(!drawerAcceptance){
+      const metrics=await evaluate("(()=>{const drawer=document.querySelector('nav.command-rail.mobile-nav-open');const backdrop=document.querySelector('.mobile-nav-backdrop');const header=document.querySelector('.command-deck');const main=document.querySelector('main.page-content');if(!drawer||!backdrop||!header||!main)return null;const d=drawer.getBoundingClientRect(),b=backdrop.getBoundingClientRect(),h=header.getBoundingClientRect(),m=main.getBoundingClientRect();const x=Math.max(1,innerWidth-2),y=Math.min(innerHeight-2,Math.max(h.bottom+2,(h.bottom+innerHeight)/2));const stack=document.elementsFromPoint(x,y);const bg=getComputedStyle(drawer).backgroundColor;return {viewport:{width:innerWidth,height:innerHeight},drawer:{left:d.left,right:d.right,top:d.top,bottom:d.bottom,width:d.width,height:d.height,background:bg,overflowY:getComputedStyle(drawer).overflowY,scrollHeight:drawer.scrollHeight,clientHeight:drawer.clientHeight},backdrop:{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height,zIndex:getComputedStyle(backdrop).zIndex},header:{bottom:h.bottom},main:{left:m.left,right:m.right,top:m.top,bottom:m.bottom,zIndex:getComputedStyle(main).zIndex},drawerZ:getComputedStyle(drawer).zIndex,drawerOnTop:stack.length>0&&drawer.contains(stack[0]),backdropInHitStack:stack.indexOf(backdrop),mainInHitStack:stack.findIndex(element=>main.contains(element)),opaqueDrawer:bg!=='transparent'&&bg!=='rgba(0, 0, 0, 0)',scrollContainer:getComputedStyle(drawer).overflowY==='auto'||getComputedStyle(drawer).overflowY==='scroll'};})()");
+      if(!metrics||metrics.drawer.left>1||metrics.drawer.width<metrics.viewport.width-1||metrics.drawer.right<metrics.viewport.width-1||metrics.drawer.top<metrics.header.bottom-1||metrics.drawer.bottom<metrics.viewport.height-1||metrics.backdrop.left>1||metrics.backdrop.width<metrics.viewport.width-1||Number(metrics.drawerZ)<=Number(metrics.backdrop.zIndex)||!metrics.drawerOnTop||!metrics.opaqueDrawer||!metrics.scrollContainer){
+        throw new Error("Android mobile drawer does not fully cover the workspace or blocks the wrong layer: "+JSON.stringify(metrics));
+      }
+      const shot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
+      if(!shot.data)throw new Error("Android mobile drawer screenshot capture returned no image bytes.");
+      fs.mkdirSync(drawerScreenshotPath.substring(0,Math.max(0,drawerScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
+      fs.writeFileSync(drawerScreenshotPath,Buffer.from(shot.data,"base64"));
+      const scrollAcceptance=await evaluate("(()=>{const drawer=document.querySelector('nav.command-rail.mobile-nav-open');const modules=drawer?[...drawer.querySelectorAll('button[data-module-id]')]:[];const last=modules[modules.length-1];if(!drawer||!last)return null;drawer.scrollTop=drawer.scrollHeight;const d=drawer.getBoundingClientRect(),r=last.getBoundingClientRect();const state={moduleCount:modules.length,scrollTop:drawer.scrollTop,maxScroll:drawer.scrollHeight-drawer.clientHeight,lastModule:(last.innerText||'').trim(),lastModuleVisibleAtScrollEnd:r.top>=d.top-1&&r.bottom<=d.bottom+1};drawer.scrollTop=0;return state;})()");
+      if(!scrollAcceptance||scrollAcceptance.maxScroll<1||!scrollAcceptance.lastModuleVisibleAtScrollEnd)throw new Error("The final navigation module is not reachable by scrolling the full-height Android drawer: "+JSON.stringify(scrollAcceptance));
+      await clickSelector('button[aria-label="Close navigation menu"]',"close mobile navigation using the persistent header");
+      await waitFor("!document.querySelector('nav.command-rail.mobile-nav-open')","closed mobile navigation",8000);
+      await clickSelector('button[aria-label="Open navigation menu"]',"re-open mobile navigation after close acceptance");
+      await waitFor("!!document.querySelector('nav.command-rail.mobile-nav-open')","reopened mobile navigation",8000);
+      const reopened=await evaluate("(()=>{const drawer=document.querySelector('nav.command-rail.mobile-nav-open');if(!drawer)return null;const r=drawer.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,viewportWidth:innerWidth};})()");
+      if(!reopened||reopened.left>1||reopened.width<reopened.viewportWidth-1||reopened.right<reopened.viewportWidth-1)throw new Error("Mobile drawer did not reopen at full viewport width: "+JSON.stringify(reopened));
+      drawerAcceptance={...metrics,scrollAcceptance,closeByHeaderToggle:true,reopened:true,reopenedGeometry:reopened,screenshot:drawerScreenshotPath};
+    }
   }
   async function selectNativeOption(index,label) {
     const result=await evaluate("(()=>{const selects=[...document.querySelectorAll('.route-flow-scope-bar select')];const select=selects["+index+"];if(!select)return null;const option=[...select.options].find(o=>(o.textContent||'').trim()==="+JSON.stringify(label)+");if(!option)return {missing:true,options:[...select.options].map(o=>o.textContent)};const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')?.set;if(!setter)return {error:'native select value setter unavailable'};setter.call(select,option.value);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:option.value,label:option.textContent.trim()};})()");
@@ -412,7 +433,7 @@ try {
   if(!bridgeProbe||bridgeProbe.error||!bridgeProbe.begin||!bridgeProbe.append||!bridgeProbe.finish)throw new Error("Android native download bridge call failed: "+JSON.stringify(bridgeProbe));
   const androidDownloadListing=execFileSync("adb",["shell","ls","-1","/sdcard/Download/AXIMACH/"+bridgeFileName],{encoding:"utf8"}).trim();
   if(!androidDownloadListing.includes(bridgeFileName))throw new Error("The Android bridge reported success but the test file is missing from Downloads/AXIMACH.");
-graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,androidDownload:{bridge:bridgeProbe,file:androidDownloadListing},partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,mobileDrawer:drawerAcceptance,androidDownload:{bridge:bridgeProbe,file:androidDownloadListing},partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {

@@ -909,8 +909,14 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
   for(const component of [picker,multi,vehicle])assert.ok(component.includes("useExclusiveFloatingMenu"),
     "Only one page-level search/dropdown popup may be open at a time.");
   assert.ok(hook.includes("aximach-floating-menu-open")&&hook.includes("aximach-floating-menu-close-all"));
+  const visualFixes=source("src/aximach-visual-fixes.css");
+  const androidProbe=source("scripts/aximach-android-webview-probe.mjs");
   assert.ok(visual.includes("width:82vw!important;max-width:520px!important;min-width:0!important;right:auto!important;")&&visual.includes("width:100vw!important;height:auto!important;")&&visual.includes("background:rgba(1,8,16,.84)!important;"),
-    "The phone drawer must cover the page with a blocking backdrop while leaving an outside tap target that closes the drawer.");
+    "The base mobile navigation must retain its blocking backdrop and header-safe positioning.");
+  assert.ok(visualFixes.includes("/* Final mobile navigation drawer: cover the complete workspace width. */")&&visualFixes.includes("width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;"),
+    "The final late-loaded drawer rule must cover the full viewport width with no exposed workspace strip.");
+  assert.ok(androidProbe.includes("aximach-android-mobile-drawer.png")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd"),
+    "Android acceptance must capture the real drawer, verify full-width layering, and scroll to the final module.");
 });
 
 test("Process Map initial phone camera includes a reachable saved transport node",()=>{
