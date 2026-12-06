@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent } from "react";
 import { createPortal } from "react-dom";
 import { useFloatingMenuPosition } from "./useFloatingMenuPosition";
+import { useExclusiveFloatingMenu } from "./useExclusiveFloatingMenu";
 
 export type SearchableOption = { id: string; label: string };
 type Props = { id: string; label: string; value: string; options: SearchableOption[]; onChange: (id: string) => void; placeholder?: string; disabled?: boolean; allowCustom?: boolean; maxResults?: number; };
@@ -11,6 +12,7 @@ export default function SearchablePicker({ id, label, value, options, onChange, 
   const listId = id + "-choices-" + reactId;
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  useExclusiveFloatingMenu(id,open,setOpen);
   const controlRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuPosition = useFloatingMenuPosition(controlRef, open && !disabled, 250);
@@ -55,7 +57,7 @@ export default function SearchablePicker({ id, label, value, options, onChange, 
           width: menuPosition.width,
           maxHeight: menuPosition.maxHeight,
           boxSizing: "border-box",
-          zIndex: 2147483300
+          zIndex: 2147482900
         }}
       >
         {matches.length ? matches.map(option => <button type="button" role="option" aria-selected={option.id === value} key={option.id} onMouseDown={event => event.preventDefault()} onClick={() => select(option)}><span>{option.label}</span>{option.id === value && <b>Selected</b>}</button>) : <div className="searchable-picker-empty">{allowCustom ? "Press Enter to use this value." : "No exact or partial match."}</div>}
