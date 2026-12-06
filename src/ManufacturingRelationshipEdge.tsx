@@ -19,8 +19,9 @@ type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"ma
 
 /**
  * Shared manufacturing connector.
- * React Flow owns the path and native SVG arrow marker. The semantic glyph is
- * rendered in EdgeLabelRenderer so it shares the live viewport transform on Android.
+ * The SVG path is drawn by React Flow. Its endpoint arrowhead and semantic
+ * relationship glyph are drawn in EdgeLabelRenderer, which stays in the same
+ * transformed HTML overlay on Android WebView and desktop browsers.
  */
 export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelationshipEdgeModel>) {
   const {zoom}=useViewport();
@@ -42,14 +43,36 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const pulseColour=typeof props.style?.stroke==="string"?props.style.stroke:connector.color;
   const markerSize=22*screenScale;
   const markerFontSize=12*screenScale;
+  const arrowWidth=16*screenScale;
+  const arrowHeight=12*screenScale;
+  const targetDirections:Record<string,{x:number;y:number;rotation:number}>={
+    left:{x:1,y:0,rotation:0},
+    right:{x:-1,y:0,rotation:180},
+    top:{x:0,y:1,rotation:90},
+    bottom:{x:0,y:-1,rotation:270}
+  };
+  const targetDirection=targetDirections[String(props.targetPosition)]||targetDirections.left;
+  const arrowCenterX=props.targetX-targetDirection.x*(arrowWidth/2+2*screenScale);
+  const arrowCenterY=props.targetY-targetDirection.y*(arrowHeight/2+2*screenScale);
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
-    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={props.markerEnd}
+    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={undefined}
       style={{...props.style,vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
     <EdgeLabelRenderer>
+      <div data-testid="manufacturing-edge-arrowhead-tip"
+        className="manufacturing-edge-arrowhead-html nodrag nopan"
+        data-direction={String(props.targetPosition)}
+        data-edge-id={props.id}
+        aria-hidden="true"
+        style={{
+          position:"absolute",left:0,top:0,width:arrowWidth,height:arrowHeight,
+          transform:`translate(-50%,-50%) translate(${arrowCenterX}px,${arrowCenterY}px) rotate(${targetDirection.rotation}deg)`,
+          background:pulseColour,clipPath:"polygon(0 0,100% 50%,0 100%)",
+          pointerEvents:"none"
+        }}/>
       <div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
