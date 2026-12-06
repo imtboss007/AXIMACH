@@ -148,6 +148,12 @@ try {
     const clicked=await evaluate("(()=>{const target="+JSON.stringify(value)+";const option=[...document.querySelectorAll('[role=option]')].find(e=>(e.textContent||'').includes(target));if(!option)return false;option.click();return true;})()");
     if(!clicked)throw new Error("Could not choose option "+value+" in Process Map "+label+" picker.");
   }
+  async function selectNativeDropdown(selector, label) {
+    const result=await evaluate("(()=>{const select=document.querySelector("+JSON.stringify(selector)+");if(!(select instanceof HTMLSelectElement))return {error:'native select missing'};const options=[...select.options];const option=options.find(item=>(item.textContent||'').trim()==="+JSON.stringify(label)+");if(!option)return {error:'option missing',options:options.map(item=>({value:item.value,label:(item.textContent||'').trim()}))};const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')?.set;if(!setter)return {error:'native select value setter unavailable'};select.scrollIntoView({block:'center'});select.click();setter.call(select,option.value);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));return {value:option.value,label:(option.textContent||'').trim(),optionCount:options.length,options:options.map(item=>(item.textContent||'').trim())};})()");
+    if(!result||result.error)throw new Error("Could not open/select "+label+" in "+selector+": "+JSON.stringify(result));
+    return result;
+  }
+
   async function graphMetrics(selector) {
     const expression = `(() => {
       const canvas = document.querySelector(${JSON.stringify(selector)});
@@ -352,6 +358,36 @@ try {
   await waitFor("!!document.querySelector('.process-map-graph-canvas')","Process Map React Flow canvas",20000);
   await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'center'})");
   await waitFor("(document.querySelectorAll('.process-map-graph-canvas .react-flow__edge').length)>=2","populated Process Map route graph",20000);
+
+  // Exercise the real native dropdowns on Android WebView, not just their markup.
+  const partSelector='select[aria-label="Filter Process Map by part"]';
+  const layoutSelector='select[aria-label="Choose route flow layout"]';
+  await waitFor("!!document.querySelector("+JSON.stringify('select[aria-label="Filter Process Map by part"]')+")","Process Map part dropdown",12000);
+  const dataBeforePartFilter=await evaluate("localStorage.getItem('aximach.manufacturingData.v1')");
+  const allPartState=await evaluate("(()=>{const select=document.querySelector('select[aria-label=\"Filter Process Map by part\"]');const canvas=document.querySelector('.process-map-graph-canvas');return {value:select?.value,options:[...(select?.options||[])].map(option=>({value:option.value,label:(option.textContent||'').trim()})),nodeCount:canvas?.querySelectorAll('.react-flow__node').length||0,header:document.querySelector('.process-map-graph-header')?.innerText||''};})()");
+  if(!allPartState||allPartState.value!=="all"||allPartState.options.length<2||!allPartState.header.includes("All line parts")||allPartState.nodeCount<2){
+    throw new Error("Process Map All line parts dropdown did not expose the saved subassembly options: "+JSON.stringify(allPartState));
+  }
+  const firstPartOption=allPartState.options.find(option=>option.value!=="all");
+  const partFilterResult=await selectNativeDropdown(partSelector,firstPartOption.label);
+  await waitFor("document.querySelector('.process-map-graph-header')?.innerText.includes("+JSON.stringify(firstPartOption.label)+")","selected Process Map part view",12000);
+  const filteredPartState=await evaluate("(()=>({nodeCount:document.querySelector('.process-map-graph-canvas')?.querySelectorAll('.react-flow__node').length||0,header:document.querySelector('.process-map-graph-header')?.innerText||''}))()");
+  if(filteredPartState.nodeCount<2||filteredPartState.nodeCount>=allPartState.nodeCount){
+    throw new Error("Selecting a subassembly did not narrow the Process Map view: "+JSON.stringify({all:allPartState,filtered:filteredPartState}));
+  }
+  const restoredPartState=await selectNativeDropdown(partSelector,"All line parts");
+  await waitFor("document.querySelector('.process-map-graph-header')?.innerText.includes('All line parts')","restored All line parts view",12000);
+  const layoutState=await evaluate("(()=>{const select=document.querySelector('select[aria-label=\"Choose route flow layout\"]');return {value:select?.value,options:[...(select?.options||[])].map(option=>(option.textContent||'').trim())};})()");
+  if(!layoutState||layoutState.options.length!==9)throw new Error("Process Map layout dropdown must expose all nine layout modes: "+JSON.stringify(layoutState));
+  const chosenLayout=await selectNativeDropdown(layoutSelector,layoutState.options.find(label=>label.startsWith("S-Curve")));
+  await waitFor("document.querySelector('select[aria-label=\"Choose route flow layout\"]')?.value==='s-curve'","S-Curve layout selection",12000);
+  await selectNativeDropdown(layoutSelector,layoutState.options.find(label=>label.startsWith("Orthogonal")));
+  await waitFor("document.querySelector('select[aria-label=\"Choose route flow layout\"]')?.value==='orthogonal'","restored Orthogonal layout",12000);
+  const dataAfterPartFilter=await evaluate("localStorage.getItem('aximach.manufacturingData.v1')");
+  if(dataBeforePartFilter!==dataAfterPartFilter){
+    throw new Error("Changing the Process Map part dropdown must not mutate saved manufacturing records.");
+  }
+
   // Save the screen before assertions so failed visibility checks still include
   // the actual Android-rendered Process Map graph for inspection.
   const screenshot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
@@ -368,7 +404,7 @@ try {
       processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
     throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
   }
-  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:"Orthogonal"},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {
