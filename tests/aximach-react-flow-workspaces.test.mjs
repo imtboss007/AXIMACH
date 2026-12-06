@@ -238,9 +238,9 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
   const map=source("src/LinkedProcessWorkspace.tsx");
   assert.match(map,/matchMedia\("\(pointer:coarse\)"\)\.matches && window\.matchMedia\("\(orientation:portrait\)"\)\.matches \? "graph"/);
   assert.ok(map.includes('["sphere","cube"')&&!map.includes('["graph","sphere","cube"'),"The 3D universe must remain available as a separate Sphere/Cube view, not intercept Interactive Graph.");
-  assert.ok(map.includes('visualStyle==="graph" && exportOperations.length ? <div className="process-map-graph-canvas"'),"Interactive Graph must render the 2D React Flow canvas directly.");
-  assert.ok(map.includes('const processMapLayout=(compactViewport?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1]'),"Phone Process Map branches must use their own wider, collision-safe lanes.");
-  assert.ok(map.includes("buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport)"),"The internal phone lane layout must be used for the actual Process Map graph nodes.");
+  assert.ok(map.includes('visualStyle==="graph" && exportOperations.length ? <section className="process-map-graph-shell"')&&map.includes('className="process-map-graph-canvas" data-testid="process-map-react-canvas"'),"Interactive Graph must render the 2D React Flow canvas directly.");
+  assert.ok(map.includes('const processMapLayout=(compactViewport&&routeLayout==="orthogonal"?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1]'),"Phone Process Map branches must use their own wider, collision-safe lanes.");
+  assert.ok(map.includes("buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport)")&&map.includes('<RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/>')&&map.includes('aria-label="Filter Process Map by part"')&&map.includes('<option value="all">All line parts</option>'),"The internal phone lane layout must be used for the actual Process Map graph nodes.");
   assert.ok(map.includes("compactViewport?62+index*420:96+index*278"),"Fallback Process Map positions must preserve the mobile lane gap.");
   assert.ok(map.includes('const y=compactViewport?operation.y+(link.placement==="before"?-65:135):operation.y+145'),"Phone material, inbound vehicle and BOM/process link nodes must occupy separate vertical slots.");
   assert.ok(map.includes("400+row*820"),"Each component route branch gets a dedicated material/process/transport band.");
@@ -427,7 +427,7 @@ test("compact Route Flow phone cards leave space for their connector arrows",()=
   const layout=source("src/routeFlowLayout.js");
   assert.ok(visual.includes("height:168px!important;min-height:168px!important;max-height:168px!important"),"Phone graph cards must not grow into adjacent connector paths.");
   assert.ok(visual.includes("-webkit-line-clamp:2"),"Long card titles and details must not push the node beyond its measured phone height.");
-  assert.ok(layout.includes("const stepY = compact ? 204 : 190"),"Compact route spacing must exceed the fixed phone card height.");
+  assert.ok(layout.includes('const stepY = compact ? (layout === "vertical-spaced" ? 248 : 204) : 190'),"Compact route spacing must exceed the fixed phone card height.");
 });
 
 test("one shared graph canvas renders every route type, material movement and vehicle-specific transport node",()=>{
