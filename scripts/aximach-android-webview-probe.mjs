@@ -361,7 +361,7 @@ try {
 
   // Exercise the real native dropdowns on Android WebView, not just their markup.
   const partSelector='select[aria-label="Filter Process Map by part"]';
-  const layoutSelector='select[aria-label="Choose route flow layout"]';
+  const layoutSelector='.process-map-graph-toolbar select[aria-label="Choose route flow layout"]';
   await waitFor("!!document.querySelector("+JSON.stringify('select[aria-label="Filter Process Map by part"]')+")","Process Map part dropdown",12000);
   const dataBeforePartFilter=await evaluate("localStorage.getItem('aximach.manufacturingData.v1')");
   const allPartState=await evaluate("(()=>{const select=document.querySelector('select[aria-label=\"Filter Process Map by part\"]');const canvas=document.querySelector('.process-map-graph-canvas');return {value:select?.value,options:[...(select?.options||[])].map(option=>({value:option.value,label:(option.textContent||'').trim()})),nodeCount:canvas?.querySelectorAll('.react-flow__node').length||0,header:document.querySelector('.process-map-graph-header')?.innerText||''};})()");
@@ -377,12 +377,13 @@ try {
   }
   const restoredPartState=await selectNativeDropdown(partSelector,"All line parts");
   await waitFor("document.querySelector('.process-map-graph-header')?.innerText.includes('All line parts')","restored All line parts view",12000);
-  const layoutState=await evaluate("(()=>{const select=document.querySelector('select[aria-label=\"Choose route flow layout\"]');return {value:select?.value,options:[...(select?.options||[])].map(option=>(option.textContent||'').trim())};})()");
+  const layoutState=await evaluate("(()=>{const select=document.querySelector('.process-map-graph-toolbar select[aria-label=\"Choose route flow layout\"]');return {value:select?.value,options:[...(select?.options||[])].map(option=>({value:option.value,label:(option.textContent||'').trim()}))};})()");
   if(!layoutState||layoutState.options.length!==9)throw new Error("Process Map layout dropdown must expose all nine layout modes: "+JSON.stringify(layoutState));
-  const chosenLayout=await selectNativeDropdown(layoutSelector,layoutState.options.find(label=>label.startsWith("S-Curve")));
-  await waitFor("document.querySelector('select[aria-label=\"Choose route flow layout\"]')?.value==='s-curve'","S-Curve layout selection",12000);
-  await selectNativeDropdown(layoutSelector,layoutState.options.find(label=>label.startsWith("Orthogonal")));
-  await waitFor("document.querySelector('select[aria-label=\"Choose route flow layout\"]')?.value==='orthogonal'","restored Orthogonal layout",12000);
+  const chosenLayout=await selectNativeDropdown(layoutSelector,layoutState.options.find(option=>option.label.startsWith("S-Curve")).label);
+  await waitFor("document.querySelector("+JSON.stringify(layoutSelector)+")?.value==='s-curve'","S-Curve layout selection",12000);
+  const originalLayoutOption=layoutState.options.find(option=>option.value===layoutState.value);
+  const restoredLayout=await selectNativeDropdown(layoutSelector,originalLayoutOption.label);
+  await waitFor("document.querySelector("+JSON.stringify(layoutSelector)+")?.value==="+JSON.stringify(layoutState.value),"restored original Process Map layout",12000);
   const dataAfterPartFilter=await evaluate("localStorage.getItem('aximach.manufacturingData.v1')");
   if(dataBeforePartFilter!==dataAfterPartFilter){
     throw new Error("Changing the Process Map part dropdown must not mutate saved manufacturing records.");
@@ -404,7 +405,7 @@ try {
       processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
     throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
   }
-  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:"Orthogonal"},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {
