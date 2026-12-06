@@ -18,6 +18,7 @@ import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerC
 import FollowUpAssignmentsLauncher from "./FollowUpAssignments";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import SearchablePicker from "./SearchablePicker";
+import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
 
 // Lazy module workspaces keep the initial dashboard bundle small on mobile.
 const AXIMACHOrb = lazy(() => import("./AXIMACHOrb"));
@@ -263,6 +264,7 @@ function App() {
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>({});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(()=>{if(mobileNavOpen)closeAllFloatingMenus();},[mobileNavOpen]);
   const navTouchStartRef = useRef<{ moduleId: string; x: number; y: number } | null>(null);
   const navTouchHandledRef = useRef<{ moduleId: string; x: number; y: number; timestamp: number } | null>(null);
   const [iconStudioOpen, setIconStudioOpen] = useState(false);
