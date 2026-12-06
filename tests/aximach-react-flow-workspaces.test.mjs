@@ -891,9 +891,9 @@ test("Transport Directory supports One-way, Two-way and saved Multi-stop routes"
     "Transport master records must store their own ordered intermediate stops without changing legacy records.");
   assert.ok(directory.includes('id:"Multi-stop"')&&directory.includes("waypointsText")&&directory.includes("waypoints:"),
     "Transport Directory must create, edit and retain a Multi-stop route's intermediate stop list.");
-  assert.ok(directory.includes('options={[{id:"One-way"')&&directory.includes('{id:"Two-way"')&&directory.includes('{id:"Multi-stop"'),
+  assert.ok(directory.includes("options={tripDirectionOptions}")&&directory.includes('{id:"One-way"')&&directory.includes('{id:"Two-way"')&&directory.includes('{id:"Multi-stop"'),
     "The trip pattern picker and filter must offer all three route modes.");
-  assert.ok(processMap.includes('newTransportDirection,setNewTransportDirection=useState<TransportTripDirection>')&&processMap.includes("directoryRouteWaypoints"),
+  assert.ok(processMap.includes("newTransportDirection")&&processMap.includes("useState<TransportTripDirection>")&&processMap.includes("directoryRouteWaypoints"),
     "The inline Process Plan route creator must carry the saved multi-stop route into its component transport leg.");
 });
 
@@ -931,6 +931,6 @@ test("Mobile Route Flow stages use a clean full-width card stack without overlap
     "The selected route layout remains connected to the card renderer.");
   assert.ok(visual.includes(".linked-process-page .process-route-flow-track")&&visual.includes("grid-template-columns:36px minmax(0,1fr)"),
     "Mobile process names, operation numbers, categories and vendor/quantity details must occupy separate card rows.");
-  assert.ok(visual.includes("process-route-flow-card")&&visual.includes("route-flow-mobile-step"),
+  assert.ok(visual.includes("process-route-flow-card")&&visual.includes("route-flow-mobile-step")&&visual.includes("flex-direction:column!important"),
     "The route card styling must be consistent across operation and material stages.");
 });
