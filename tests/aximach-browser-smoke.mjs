@@ -1447,6 +1447,7 @@ try {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
         canvas:canvasRect,
+        focusNodeIds:(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean),
         nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
