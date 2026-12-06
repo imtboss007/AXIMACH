@@ -363,6 +363,7 @@ try {
   fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
   const processMetrics=await graphMetrics(".process-map-graph-canvas");
   if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
+     processMetrics.nativeMarkedEdgeCount<processMetrics.edgeCount||processMetrics.visibleNativeMarkedEdges<2||
      processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
      processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2||
      processMetrics.visibleProcessCards<2||
