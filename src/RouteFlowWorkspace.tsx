@@ -34,7 +34,7 @@ import { Activity, ArrowLeft, ArrowRight, Box, Check, ChevronDown, CircleDashed,
 import {
   activeRows, makeId, nowIso, useManufacturingData,
   type ComponentTransportLegRecord, type MaterialCostEntryRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type RouteRelationshipRecord,
-  type RouteRelationshipType, type RouteRelationshipStatus
+  type RouteRelationshipType, type RouteRelationshipStatus, type TransportTripDirection
 } from "./manufacturingData";
 
 type NavigationContext = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string };
@@ -232,7 +232,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const [transportFrom,setTransportFrom]=useState("");
   const [transportTo,setTransportTo]=useState("");
   const [vehicleType,setVehicleType]=useState("4-wheeler / Car");
-  const [tripDirection,setTripDirection]=useState<"One-way"|"Two-way">("One-way");
+  const [tripDirection,setTripDirection]=useState<TransportTripDirection>("One-way");
   const [tripCount,setTripCount]=useState("1");
   const [transportAmount,setTransportAmount]=useState("");
   const [pickupAt,setPickupAt]=useState("");
@@ -350,11 +350,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const transportChoices = [
     ...routes.filter(route=>route.active!==false).map(route=>({
       id:route.id,vendorId:route.vendorId,fromLocation:route.fromLocation,toLocation:route.toLocation,
-      tripDirection:route.tripDirection,vehicleType:route.vehicleType,fixedAmount:route.fixedAmount,legacy:false as const
+      tripDirection:route.tripDirection,waypoints:route.waypoints||[],vehicleType:route.vehicleType,fixedAmount:route.fixedAmount,legacy:false as const
     })),
     ...vendors.flatMap(vendor=>(vendor.transportRoutes||[]).map(route=>({
       id:route.id,sourceRouteId:route.id,vendorId:vendor.id,fromLocation:route.fromLocation,toLocation:route.toLocation,
-      tripDirection:route.tripDirection||"One-way" as const,vehicleType:route.vehicleType,fixedAmount:route.fixedCost,legacy:true as const
+      tripDirection:route.tripDirection||"One-way" as const,waypoints:[],vehicleType:route.vehicleType,fixedAmount:route.fixedCost,legacy:true as const
     })))
   ];
   const selectedTransportRoute=transportChoices.find(route=>route.id===transportRouteId);
@@ -759,7 +759,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       tripDirection:route?.tripDirection||tripDirection,vehicleType:vehicleType.trim()||route?.vehicleType||"Vehicle not set",
       fixedAmount:route?.fixedAmount??amount,tripCount:count,anchorOperationId:sourceOperations[0]?.id||"",targetOperationId:selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
       sourceOperationIds:sourceOperations.map(operation=>operation.id),sourceMaterialEntryIds:selectedSourceMaterialIds,targetOperationIds:selectedTargetIds,materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
-      waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
+      waypoints:[...new Map([...(route?.waypoints||[]),...transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean)].map(value=>[value.toLocaleLowerCase(),value])).values()],
       stops:parsedStops.stops.length?parsedStops.stops:undefined,
       placement:sourceOperations.length?"after":"start",pickupAt,deliveryAt,status:"Planned",notes:transportNotes.trim(),createdAt:stamp,updatedAt:stamp
     };
@@ -1043,12 +1043,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         <label className="route-flow-wide">Intermediate stops / supplier & vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={e=>setTransportWaypointsText(e.target.value)} placeholder={"Raw-material mill pickup\nLaser cutting vendor · drop ribs and webs\nCNC machining vendor · collect machined parts\nReturn to factory"} /></label>
         <label className="route-flow-wide">Structured stop payload manifest · one payload per line<textarea rows={4} value={transportStopsText} onChange={e=>setTransportStopsText(e.target.value)} placeholder={"1 | Pickup | Raw material mill | VENDOR-ID |  | material-entry | MATERIAL-ENTRY-ID | 378 | kg | Planned |  |  |  |  |  | STOP-ID | ITEM-ID\n2 | Drop | Laser vendor A | VENDOR-ID | OPERATION-ID | component-part | COMPONENT-PART-ID | 250 | pcs | Planned |  |  |  |  |  | STOP-ID | ITEM-ID"} /><small className="field-hint">15 base columns plus optional stop ID and item ID (17 total): sequence, action, location, vendor ID, process ID, payload type, payload ID, planned quantity, unit, status, handed-over quantity, received quantity, rejected quantity, actual time, handover reference, stop ID, item ID. Reuse the same stop ID for grouped payload lines; retain an item ID when editing. Repeat a sequence/location to add another payload item to the same stop.</small></label>
         <label>Transport vendor<select value={transportVendorId} onChange={e=>{setTransportVendorId(e.target.value);setTransportRouteId("");}}><option value="">Select a carrier…</option>{vendors.map(v=><option key={v.id} value={v.id}>{v.company} · {v.phone||"No phone"}</option>)}</select></label>
-        <label>Saved route<select value={transportRouteId} onChange={e=>{setTransportRouteId(e.target.value);const r=transportChoices.find(item=>item.id===e.target.value);if(r){setTransportVendorId(r.vendorId);setTransportFrom(r.fromLocation);setTransportTo(r.toLocation);setVehicleType(r.vehicleType);setTripDirection(r.tripDirection);setTransportAmount(String(r.fixedAmount || ""));}}}><option value="">Choose a saved route or enter new locations…</option>{transportChoices.filter(r=>!transportVendorId||r.vendorId===transportVendorId).map(r=><option key={r.id} value={r.id}>{r.fromLocation} → {r.toLocation} · {r.vehicleType} · {money(r.fixedAmount)}</option>)}</select></label>
+        <label>Saved route<select value={transportRouteId} onChange={e=>{setTransportRouteId(e.target.value);const r=transportChoices.find(item=>item.id===e.target.value);if(r){setTransportVendorId(r.vendorId);setTransportFrom(r.fromLocation);setTransportTo(r.toLocation);setVehicleType(r.vehicleType);setTripDirection(r.tripDirection);setTransportWaypointsText((r.waypoints||[]).join("\n"));setTransportAmount(String(r.fixedAmount || ""));}}}><option value="">Choose a saved route or enter new locations…</option>{transportChoices.filter(r=>!transportVendorId||r.vendorId===transportVendorId).map(r=><option key={r.id} value={r.id}>{r.fromLocation} → {r.toLocation} · {r.vehicleType} · {money(r.fixedAmount)}</option>)}</select></label>
         <label>From location<input list="route-flow-locations" value={transportFrom} onChange={e=>setTransportFrom(e.target.value)} placeholder="Search or enter new pickup location"/></label>
         <label>To location<input list="route-flow-locations" value={transportTo} onChange={e=>setTransportTo(e.target.value)} placeholder="Search or enter new destination"/></label>
         <datalist id="route-flow-locations">{locationHints.map(value=><option key={value} value={value}/>)}</datalist>
         <VehicleTypePicker id="route-flow-vehicle-type" label="Vehicle type" value={vehicleType} onChange={setVehicleType} options={[...VEHICLE_TYPES,...routes.map(row=>row.vehicleType),...legs.map(row=>row.vehicleType)]}/>
-        <label>Trip direction<select value={tripDirection} onChange={e=>setTripDirection(e.target.value as "One-way"|"Two-way")}><option>One-way</option><option>Two-way</option></select></label>
+        <label>Trip pattern<select value={tripDirection} onChange={e=>setTripDirection(e.target.value as TransportTripDirection)}><option>One-way</option><option>Two-way</option><option>Multi-stop</option></select></label>
         <label>Trips / carries<input type="number" min="1" step="1" value={tripCount} onChange={e=>setTripCount(e.target.value)}/></label>
         <label>Amount per trip (₹)<input type="number" min="0" step="0.01" value={transportAmount} onChange={e=>setTransportAmount(e.target.value)}/></label>
         <label>Pickup date &amp; time<input type="datetime-local" value={pickupAt} onChange={e=>setPickupAt(e.target.value)}/></label>
