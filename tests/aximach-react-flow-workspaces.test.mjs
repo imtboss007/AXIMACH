@@ -781,3 +781,14 @@ test("mobile React Flow vehicle buttons remain 44px touch targets after graph zo
   assert.ok(visual.includes("width:76px!important;height:76px!important"),"Mobile transport graph nodes must compensate for the initial graph fit zoom.");
   assert.ok(visual.includes("width:68px!important;height:68px!important"),"Mobile vehicle icon buttons must remain large enough for touch.");
 });
+
+test("browser and Android graph acceptance inspect native React Flow marker-end paths",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const android=source("scripts/aximach-android-webview-probe.mjs");
+  for(const script of [browser,android]) {
+    assert.ok(script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must inspect the SVG edge paths carrying native arrow markers.");
+    assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on removed manual arrowhead polygons.");
+  }
+  assert.ok(android.includes("nativeMarkedEdgeCount<routeMetrics.edgeCount"),"Android Route Flow must require a native arrow marker for each edge.");
+  assert.ok(android.includes("nativeMarkedEdgeCount<processMetrics.edgeCount"),"Android Process Map must require a native arrow marker for each edge.");
+});
