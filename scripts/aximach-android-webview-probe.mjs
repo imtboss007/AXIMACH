@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const outputPath = process.argv[2] || "artifacts/package-verification/android-webview-probe.json";
 const endpoint = "http://127.0.0.1:9222/json/list";
@@ -406,7 +407,12 @@ try {
       processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
     throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
   }
-  graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+    const bridgeFileName="AXIMACH-android-download-bridge-probe.txt";
+  const bridgeProbe=await evaluate("(()=>{const bridge=window.AXIMACH_DOWNLOAD_BRIDGE;if(!bridge)return {error:'native bridge missing'};const begin=bridge.beginDownload("+JSON.stringify("AXIMACH-android-download-bridge-probe.txt")+",'text/plain');if(!begin)return {error:'beginDownload failed'};const append=bridge.appendDownloadChunk('QVhJTUFDSCBBbmRyb2lkIERvd25sb2FkcyBicmlkZ2UgdmVyaWZpZWQ=');if(!append){bridge.cancelDownload();return {error:'appendDownloadChunk failed'};}const finish=bridge.finishDownload();return {begin,append,finish};})()");
+  if(!bridgeProbe||bridgeProbe.error||!bridgeProbe.begin||!bridgeProbe.append||!bridgeProbe.finish)throw new Error("Android native download bridge call failed: "+JSON.stringify(bridgeProbe));
+  const androidDownloadListing=execFileSync("adb",["shell","ls","-1","/sdcard/Download/AXIMACH/"+bridgeFileName],{encoding:"utf8"}).trim();
+  if(!androidDownloadListing.includes(bridgeFileName))throw new Error("The Android bridge reported success but the test file is missing from Downloads/AXIMACH.");
+graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,androidDownload:{bridge:bridgeProbe,file:androidDownloadListing},partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {
