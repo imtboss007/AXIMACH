@@ -497,7 +497,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           return {
             x:portrait
               ? Math.abs(to.x-from.x)<8
-                ? from.x+66
+                ? from.x+198
                 : Math.min(from.x,to.x)+192+Math.max(0,(Math.abs(to.x-from.x)-192-60)/2)
               : Math.max(18,(from.x+to.x)/2-30),
             y:(portrait?(from.y+to.y)/2:(from.y+to.y)/2+150)+(peerIndex-(peerLegs.length-1)/2)*66
@@ -668,7 +668,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const position=nodeById.get(operation.id)?.position;
       if(position)operationNodePositions[operation.id]=position;
     });
-    const focusNodeIds=selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions)
+    const focusNodeIds=selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions,routeLegs,nodeIds)
       .filter(id=>nodeIds.has(id));
     return {nodes,edges,focusNodeIds};
   },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
