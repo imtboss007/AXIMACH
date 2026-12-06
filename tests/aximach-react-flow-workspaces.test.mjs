@@ -227,7 +227,7 @@ test("factory floor mode renders manufacturing-specific selectable workcells and
 test("Route Flow graph animates only edges attached to real Running operation records", () => {
   const route = source("src/RouteFlowWorkspace.tsx"), visual = source("src/aximach-visual-fixes.css");
   assert.ok(route.includes('const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running")'));
-  assert.ok(route.includes("label,animated,"));
+  assert.ok(route.includes("label:edgeLabel,animated"));
   assert.ok(visual.includes(".route-flow-graph-canvas .react-flow__edge.animated .react-flow__edge-path"));
   assert.ok(visual.includes(".process-map-graph-canvas .react-flow__edge.animated .react-flow__edge-path"));
   assert.ok(visual.includes("@media(prefers-reduced-motion:reduce)"));
@@ -262,7 +262,9 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(flow.includes("setRouteGraphResetRevision(value=>value+1)")&&flow.includes("key={routeGraphResetRevision}"),"Reset must remount the canvas to clear in-memory drag overrides and refit the automatic layout.");
   assert.ok(flow.includes('revision={routeLayout+":"+routeGraphLayoutStorageKey+":"+(compactGraphViewport?"compact":"wide")+":"+routeFlowGraph.nodes.map(node=>node.id).join(";")}'),"Auto-fit must react to scope or node-set changes, not manual position changes.");
   assert.ok(!flow.includes('node.id+"@"+node.position.x'),"Dragging must not retrigger camera auto-fit.");
-  assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
+  assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
+  assert.ok(flow.includes("const sourceLane=sourceFanoutCounts.get(source)||0")&&flow.includes("const targetLane=targetFaninCounts.get(target)||0"),"Route Flow must fan out connectors by both source and destination degree.");
+  assert.ok(flow.includes("denseMarkers:portrait")&&flow.includes("const edgeLabel=portrait?undefined:label"),"Compact Route Flow must keep arrows readable without overlapping inline captions.");
   assert.ok(flow.includes("type:geometry.edgeType,label,animated"),"The edge path type must be selected per relationship.");
   assert.ok(flow.includes("pathOptions:geometry.pathOptions"),"Per-edge routing geometry must be carried in edge data.");
   assert.ok(flow.includes("zoomOnScroll") && flow.includes("zoomOnPinch"),"Route Flow must support wheel and pinch zoom through the shared graph.");
