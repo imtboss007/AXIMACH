@@ -2173,7 +2173,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   if(item.kind==="material"){
                     const entry=item.entry;
                     return <div className="process-route-flow-step process-route-flow-material" key={item.id}>
-                      <div className="process-route-flow-material-card" title="Material procurement · mandatory route stage">
+                      <div className="process-route-flow-material-card process-route-flow-card" title="Material procurement · mandatory route stage">
                         <Package size={18}/><small>MATERIAL / GRADE</small>
                         <strong>{entry.materialName} · {entry.materialGrade}</strong>
                         <small>{entry.partNumber||entry.partName||"Component allocation"} · {entry.shapeType}</small>
@@ -2211,8 +2211,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   }
                   const operation=item.operation as OperationRecord;
                   const processColor=processAccent(operation);
-                  return <div className="process-route-flow-step" key={item.id}>
-                    <button type="button" className={activeOperation?.id===operation.id?"is-selected":""} style={{borderColor:processColor}} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} title={"Select "+operation.name+" · OP-"+operation.sequence}>
+                  return <div className="process-route-flow-step route-flow-mobile-step" key={item.id}>
+                    <button type="button" className={"process-route-flow-card route-flow-mobile-step"+(activeOperation?.id===operation.id?" is-selected":"")} style={{borderColor:processColor}} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} title={"Select "+operation.name+" · OP-"+operation.sequence}>
                       <ProcessIcon processId={operation.processDefinitionId} processName={operation.name} category={operation.category} subcategory={operation.subcategory} fallback={<Workflow size={16}/>}/>
                       <strong>{operation.name}</strong><small>OP-{String(operation.sequence).padStart(3,"0")}</small>
                       <em style={{background:processColor}}>{operation.category||"Process"}</em>{operation.subcategory&&<small className="process-route-flow-subcategory">SUB · {operation.subcategory}</small>}
