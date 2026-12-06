@@ -449,7 +449,7 @@ try {
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]',"Route Flow for export acceptance");
   await waitFor("!!document.querySelector('.route-flow-workspace')","Route Flow before export acceptance");
-  await waitFor("!!document.querySelector('.route-flow-export-controls select[aria-label=\\"Route export format\\"]')","Route Flow export controls");
+  await waitFor("!!document.querySelector('.route-flow-export-controls select[aria-label=\"Route export format\"]')","Route Flow export controls");
   await selectNativeDropdown('.route-flow-scope-bar select',"ASTER Precision Works");
   await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[1]?.options.length||0)>1","Route Flow PO options");
   await selectNativeOption(1,"ASTER-DEMO-PO-001");
@@ -463,7 +463,7 @@ try {
   const verifyAppDownload=async(expectedSuffix)=>{
     await waitFor("!!document.querySelector('.notice-banner')?.innerText.includes('Saved to Downloads/AXIMACH/') && document.querySelector('.notice-banner').innerText.includes("+JSON.stringify(expectedSuffix)+")","Android export notice "+expectedSuffix,30000);
     const noticeText=await evaluate("document.querySelector('.notice-banner')?.innerText||''");
-    const fileName=noticeText.split("Saved to Downloads/AXIMACH/").pop().trim().replace(/[.\\s]+$/,"");
+    const fileName=noticeText.split("Saved to Downloads/AXIMACH/").pop().trim().replace(/[.\s]+$/,"");
     if(!fileName.endsWith(expectedSuffix))throw new Error("Unexpected app export filename: "+noticeText);
     const listing=execFileSync("adb",["shell","ls","-l","/sdcard/Download/AXIMACH/"+fileName],{encoding:"utf8"}).trim();
     if(!listing.includes(fileName))throw new Error("App Download button reported success but file is missing: "+fileName);
