@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFloatingMenuPosition } from "./useFloatingMenuPosition";
+import { useExclusiveFloatingMenu } from "./useExclusiveFloatingMenu";
 import type { SearchableOption } from "./SearchablePicker";
 type Props = { id: string; label: string; options: SearchableOption[]; selected: string[]; onChange: (next: string[]) => void; placeholder?: string; emptyMeansAll?: boolean; disabled?: boolean; maxResults?: number; };
 
@@ -8,6 +9,7 @@ type Props = { id: string; label: string; options: SearchableOption[]; selected:
 export default function SearchableMultiSelect({ id, label, options, selected, onChange, placeholder = "Search and select…", emptyMeansAll = false, disabled = false, maxResults = 100 }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  useExclusiveFloatingMenu(id,open,setOpen);
   const anchorRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuPosition = useFloatingMenuPosition(anchorRef, open && !disabled, 310, 210);
@@ -43,7 +45,7 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
           width: menuPosition.width,
           maxHeight: menuPosition.maxHeight,
           boxSizing: "border-box",
-          zIndex: 2147483300
+          zIndex: 2147482900
         }}
       >
         <input
