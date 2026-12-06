@@ -7194,11 +7194,9 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   stroke-width:2.8px!important;stroke-opacity:1!important;opacity:1!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
-:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__arrowhead{
-  fill:context-stroke!important;stroke:context-stroke!important;opacity:1!important;
-}
+:is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__arrowhead,
 :is(.route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas) .react-flow__marker path{
-  fill:context-stroke!important;stroke:context-stroke!important;opacity:1!important;
+  opacity:1!important;
 }
 
 
