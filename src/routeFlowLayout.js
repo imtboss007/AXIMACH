@@ -26,7 +26,7 @@ export function buildRouteFlowOperationPositions(operations, layout = "orthogona
   // Reserve a full vehicle-icon corridor between adjacent part lanes:
   // 192px operation card + 60px carrier node + 28px breathing space.
   const stepX = compact ? (layout === "vertical-spaced" ? 420 : 280) : 278;
-  const stepY = compact ? 204 : 190;
+  const stepY = compact ? 204 : 190; // Mobile cards are clamped to 168px to leave a 36px connector gap.
   const positions = {};
   const total = Math.max(1, rows.length);
   const dateValues = rows.map(row => numberDate(row.plannedStart || row.actualStart)).filter(Number.isFinite);
