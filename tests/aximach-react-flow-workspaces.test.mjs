@@ -909,8 +909,8 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
   for(const component of [picker,multi,vehicle])assert.ok(component.includes("useExclusiveFloatingMenu"),
     "Only one page-level search/dropdown popup may be open at a time.");
   assert.ok(hook.includes("aximach-floating-menu-open")&&hook.includes("aximach-floating-menu-close-all"));
-  assert.ok(visual.includes("width:100vw!important;max-width:100vw!important;"),
-    "The phone navigation drawer must cover the uncovered page strip instead of leaving clipped controls peeking through.");
+  assert.ok(visual.includes("width:82vw!important;max-width:520px!important;min-width:0!important;right:auto!important;")&&visual.includes("width:100vw!important;height:auto!important;")&&visual.includes("background:rgba(1,8,16,.84)!important;"),
+    "The phone drawer must cover the page with a blocking backdrop while leaving an outside tap target that closes the drawer.");
 });
 
 test("Process Map initial phone camera includes a reachable saved transport node",()=>{
