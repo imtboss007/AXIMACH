@@ -121,3 +121,40 @@ test("Route Flow phone focus chooses the leftmost connected lane in the rendered
     ["near-bracket-1","near-bracket-2","near-bracket-3"]
   );
 });
+
+test("Route Flow phone focus selects a real compact process-transport-process path when available",()=>{
+  const operations=[
+    {id:"op-remote-a",sequence:1,branch:"Shaft subassembly",partId:"shaft"},
+    {id:"op-remote-b",sequence:2,branch:"Final assembly",partId:"assembly"},
+    {id:"op-near-a",sequence:3,branch:"Final assembly",partId:"assembly"},
+    {id:"op-near-b",sequence:4,branch:"Final assembly",partId:"assembly"}
+  ];
+  const positions={
+    "op-remote-a":{x:100,y:420},
+    "op-remote-b":{x:900,y:1600},
+    "op-near-a":{x:900,y:420},
+    "op-near-b":{x:900,y:624}
+  };
+  const legs=[
+    {id:"remote-leg",sourceOperationIds:["op-remote-a"],targetOperationIds:["op-remote-b"]},
+    {id:"near-leg",sourceOperationIds:["op-near-a"],targetOperationIds:["op-near-b"]}
+  ];
+  const available=new Set(["op-remote-a","op-remote-b","op-near-a","op-near-b","transport-remote-leg","transport-near-leg"]);
+  assert.deepEqual(
+    selectRouteFlowPhoneFocusNodeIds(operations,positions,legs,available),
+    ["op-near-a","transport-near-leg","op-near-b"]
+  );
+});
+
+test("Route Flow phone focus ignores transport legs whose vehicle node or process endpoint is outside the graph",()=>{
+  const operations=[
+    {id:"stage-a",sequence:1,branch:"Main route"},
+    {id:"stage-b",sequence:2,branch:"Main route"}
+  ];
+  const positions={"stage-a":{x:100,y:100},"stage-b":{x:100,y:304}};
+  const legs=[{id:"missing-vehicle",sourceOperationIds:["stage-a"],targetOperationIds:["stage-b"]}];
+  assert.deepEqual(
+    selectRouteFlowPhoneFocusNodeIds(operations,positions,legs,new Set(["stage-a","stage-b"])),
+    ["stage-a","stage-b"]
+  );
+});
