@@ -1726,6 +1726,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const legId = editingTransportLegId || makeId("component-transport");
     const old = componentTransportLegs.find(leg => leg.id === legId);
     const sequenceInLine = componentTransportLegs.filter(leg=>leg.poLineId===recordPoLineId);
+     const directoryRouteWaypoints=selectedTransportDirectoryRoute.waypoints||[];
     const record: ComponentTransportLegRecord = {
       id: legId, poId: selectedPO.id, poLineId: recordPoLineId, componentId: selectedComponent.id,
       sequence: old?.sequence ?? (Math.max(0, ...sequenceInLine.map(leg => leg.sequence)) + 1),
@@ -1739,7 +1740,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       sourceMaterialEntryIds:selectedSourceMaterialIds,
       materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
       targetOperationIds:selectedTargetIds,
-      waypoints:[...new Map([...(selectedTransportDirectoryRoute.waypoints||[]),...transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean)].map(value=>[value.toLocaleLowerCase(),value])).values()],
+      waypoints:[...new Map([...directoryRouteWaypoints,...transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean)].map(value=>[value.toLocaleLowerCase(),value])).values()],
       stops:parsedStops.stops.length?parsedStops.stops:undefined,
       placement: effectivePlacement,
       notes: transportLegNotes.trim(),
