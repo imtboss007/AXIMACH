@@ -3,7 +3,7 @@ import { Handle, MarkerType, Position, useNodesInitialized, useReactFlow } from 
 import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import "@xyflow/react/style.css";
 import { Activity, ArrowDown, ArrowRight, ArrowUp, Boxes, CalendarClock, Check, CircleDollarSign, ClipboardCheck, FileText, FileDown, Maximize2, Minimize2, Printer, GitBranch, Package, Plus, Search, ShieldAlert, ShieldCheck, Truck, Users, Workflow, Wrench, X, Trash2 } from "lucide-react";
-import { activeRows, makeId, nowIso, useManufacturingData, type ComponentTransportLegRecord, type LifecycleStatus, type MaterialCostEntryRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type ProcessDefinitionRecord, type PurchaseOrderLine, type TransportRouteRecord } from "./manufacturingData";
+import { activeRows, makeId, nowIso, useManufacturingData, type ComponentTransportLegRecord, type LifecycleStatus, type MaterialCostEntryRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type ProcessDefinitionRecord, type PurchaseOrderLine, type TransportRouteRecord, type TransportTripDirection } from "./manufacturingData";
 import { getProductionRouteMetrics, getRequiredRouteOperations, inheritsRouteInclusion } from "./productionRouteMetrics.mjs";
 import SearchablePicker from "./SearchablePicker";
 import SearchableMultiSelect from "./SearchableMultiSelect";
@@ -244,7 +244,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [newTransportFrom, setNewTransportFrom] = useState("");
   const [newTransportTo, setNewTransportTo] = useState("");
   const [newTransportVehicle, setNewTransportVehicle] = useState("4-wheeler / Car");
-  const [newTransportDirection, setNewTransportDirection] = useState<"One-way"|"Two-way">("One-way");
+  const [newTransportDirection, setNewTransportDirection] = useState<TransportTripDirection>("One-way");
+  const [newTransportWaypointsText,setNewTransportWaypointsText]=useState("");
   const [newTransportAmount, setNewTransportAmount] = useState("");
   const [newTransportNotes, setNewTransportNotes] = useState("");
   const [editingId, setEditingId] = useState("");
@@ -1633,6 +1634,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     setNewTransportTo(leg?.toLocation||"");
     setNewTransportVehicle(leg?.vehicleType||"4-wheeler / Car");
     setNewTransportDirection(leg?.tripDirection||"One-way");
+    setNewTransportWaypointsText((leg?.waypoints||[]).join("\n"));
     setNewTransportAmount("");
     setNewTransportNotes("");
     setEditingTransportLegId(leg?.id || "");
@@ -1656,10 +1658,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const saveNewTransportDirectoryRoute = () => {
     if(!newTransportVendorId||!vendors.some(vendor=>vendor.id===newTransportVendorId)){onNotice("Select an active transport vendor from Vendor Directory.");return;}
     if(!newTransportFrom.trim()||!newTransportTo.trim()||!newTransportVehicle.trim()){onNotice("Enter both transport locations and a vehicle type.");return;}
-    const amount=Number(newTransportAmount);
+    const newRouteWaypoints=[...new Map(newTransportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).map(value=>[value.toLocaleLowerCase(),value])).values()];
+     if(newTransportDirection==="Multi-stop"&&!newRouteWaypoints.length){onNotice("Add at least one intermediate stop for this Multi-stop route.");return;}
+     const amount=Number(newTransportAmount);
     if(!Number.isFinite(amount)||amount<0){onNotice("Enter a valid transport route amount in rupees.");return;}
     const stamp=nowIso();
-    const route:TransportRouteRecord={id:makeId("transport-route"),vendorId:newTransportVendorId,fromLocation:newTransportFrom.trim(),toLocation:newTransportTo.trim(),tripDirection:newTransportDirection,vehicleType:newTransportVehicle.trim(),fixedAmount:amount,currency:"INR",active:true,notes:newTransportNotes.trim(),createdAt:stamp,updatedAt:stamp};
+    const route:TransportRouteRecord={id:makeId("transport-route"),vendorId:newTransportVendorId,fromLocation:newTransportFrom.trim(),toLocation:newTransportTo.trim(),tripDirection:newTransportDirection,vehicleType:newTransportVehicle.trim(),fixedAmount:amount,waypoints:newTransportDirection==="Multi-stop"?newRouteWaypoints:[],currency:"INR",active:true,notes:newTransportNotes.trim(),createdAt:stamp,updatedAt:stamp};
     update(current=>({...current,transportRoutes:[route,...(current.transportRoutes||[]).filter(item=>item.id!==route.id)]}));
     setTransportRouteId(route.id);
     setShowNewTransportRoute(false);
@@ -1717,7 +1721,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       sourceMaterialEntryIds:selectedSourceMaterialIds,
       materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
       targetOperationIds:selectedTargetIds,
-      waypoints:transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
+      waypoints:[...new Map([...(selectedTransportDirectoryRoute.waypoints||[]),...transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean)].map(value=>[value.toLocaleLowerCase(),value])).values()],
       stops:parsedStops.stops.length?parsedStops.stops:undefined,
       placement: effectivePlacement,
       notes: transportLegNotes.trim(),
@@ -1949,7 +1953,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
           <label>To location *<input list="process-transport-location-options" value={newTransportTo} onChange={event=>setNewTransportTo(event.target.value)} placeholder="Search or type delivery location…"/></label>
           <datalist id="process-transport-location-options">{transportLocationOptions.map(location=><option key={location} value={location}/>)}</datalist>
           <VehicleTypePicker id="process-transport-vehicle-type" label="Vehicle type *" value={newTransportVehicle} onChange={setNewTransportVehicle} options={[...VEHICLE_TYPES,...transportRoutes.map(route=>route.vehicleType),...allTransportLegs.map(leg=>leg.vehicleType)]}/>
-          <SearchablePicker id="new-process-transport-direction" label="Route type *" value={newTransportDirection} options={[{id:"One-way",label:"One-way"},{id:"Two-way",label:"Two-way / return"}]} onChange={value=>setNewTransportDirection(value as "One-way"|"Two-way")}/>
+          <SearchablePicker id="new-process-transport-direction" label="Trip pattern *" value={newTransportDirection} options={[{id:"One-way",label:"One-way · direct"},{id:"Two-way",label:"Two-way · return"},{id:"Multi-stop",label:"Multi-stop · pickups / drops"}]} onChange={value=>setNewTransportDirection(value as TransportTripDirection)}/>
+           {newTransportDirection==="Multi-stop"&&<label className="editor-wide">Intermediate stops *<textarea rows={3} value={newTransportWaypointsText} onChange={event=>setNewTransportWaypointsText(event.target.value)} placeholder={"One stop per line, in travel order\nSupplier A\nSubcontractor B\nInspection Hub"}/></label>}
           <label>Agreed route amount (₹) *<input type="text" inputMode="decimal" value={newTransportAmount} onChange={event=>setNewTransportAmount(event.target.value)} placeholder="Enter agreed route amount"/></label>
           <label className="editor-wide">Route notes<input value={newTransportNotes} onChange={event=>setNewTransportNotes(event.target.value)} placeholder="Loading, waiting, validity or route restrictions"/></label>
           <button type="button" className="button-primary" onClick={saveNewTransportDirectoryRoute}><Check size={13}/> Save route to Transport Directory</button>
