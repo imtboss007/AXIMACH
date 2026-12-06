@@ -564,6 +564,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const edges:Edge[]=[];
     const edgeKeys=new Set<string>();
     const parallelEdgeCounts=new Map<string,number>();
+    const sourceFanoutCounts=new Map<string,number>();
+    const targetFaninCounts=new Map<string,number>();
     const edgePalette:Record<string,{color:string;dash?:string}> = Object.fromEntries(
       RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,{color:getRelationshipConnectorStyle(item.id,darkGraph).color,dash:item.dash}])
     );
@@ -576,18 +578,26 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const pairKey=source+"::"+target;
       const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
       parallelEdgeCounts.set(pairKey,parallelIndex+1);
-      const geometry=routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex);
+      const sourceLane=sourceFanoutCounts.get(source)||0;
+      const targetLane=targetFaninCounts.get(target)||0;
+      sourceFanoutCounts.set(source,sourceLane+1);
+      targetFaninCounts.set(target,targetLane+1);
+      const routingLaneIndex=Math.max(parallelIndex,sourceLane,targetLane);
+      const geometry=routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex);
       const handles={source:geometry.sourceHandle,target:geometry.targetHandle};
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
+      // On phones the connector palette/semantic symbols carry the relationship
+      // type; omitting inline captions prevents labels from colliding at low zoom.
+      const edgeLabel=portrait?undefined:label;
       edges.push({
-        id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label,animated,
-        data:{relationshipType:type,routeLayout,parallelIndex,pathOptions:geometry.pathOptions,flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"},
+        id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label:edgeLabel,animated,
+        data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:portrait,pathOptions:geometry.pathOptions,flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"},
         labelStyle:{fill:darkGraph?"#f4f8ff":"#142b43",fontSize:10,fontWeight:800},
         labelBgStyle:{fill:darkGraph?"#10243a":"#ffffff",fillOpacity:.98},
         labelBgPadding:[7,4],
         className:"route-flow-edge route-flow-edge-"+type,
         zIndex:4,
-        style:{stroke:style.color,strokeWidth:type==="transport"?3.4:3.8,...(style.dash?{strokeDasharray:style.dash}:{})},
+        style:{stroke:style.color,strokeWidth:portrait?(type==="transport"?1.8:2.2):(type==="transport"?3.4:3.8),...(style.dash?{strokeDasharray:style.dash}:{})},
         markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18},
         focusable:true,selectable:true
       });
