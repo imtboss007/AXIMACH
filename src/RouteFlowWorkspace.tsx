@@ -9,6 +9,9 @@ import { RouteFlowShowcase } from "./RouteFlowShowcase";
 import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
 import { routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { createPaperSvg, createRoutePrintHtml, getRoutePaperDimensions } from "./routeExportPaper.mjs";
+import type { RoutePaperOrientation, RoutePaperSize } from "./routeExportPaper.mjs";
+import { downloadBlob, printHtmlDocument } from "./downloadExport";
 import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import OperationInlineEditor from "./OperationInlineEditor";
@@ -251,6 +254,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const [editingOperation,setEditingOperation]=useState<OperationRecord|null>(null);
   const [showAddOperation,setShowAddOperation]=useState(false);
   const [exportFormat,setExportFormat]=useState<"svg"|"png"|"pdf"|"csv"|"json">("svg");
+  const [exportPaperSize,setExportPaperSize]=useState<RoutePaperSize>("A3");
+  const [exportOrientation,setExportOrientation]=useState<RoutePaperOrientation>("landscape");
   const [routeCanvasMode,setRouteCanvasMode]=useState<"cards"|"graph">("graph");
   const [showRelationshipEditor,setShowRelationshipEditor]=useState(false);
   const [showTransportEditor,setShowTransportEditor]=useState(false);
@@ -785,14 +790,16 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(node.kind==="operation")return [node.operation.name,node.operation.category+" · "+(node.operation.subcategory||"No sub-process"),"Qty "+node.operation.quantity+" · "+(vendors.find(v=>v.id===node.operation.vendorId)?.company||"Vendor not assigned"),money(node.operation.quantity*(node.operation.actualRatePerPart||node.operation.ratePerPart))+" process amount","Start "+dateTime(node.operation.plannedStart),"Due "+dateTime(node.operation.plannedEnd)];
       if(node.kind==="material")return [node.entry.materialName+" · "+node.entry.materialGrade,node.entry.partNumber||node.entry.partName||"Component material",node.entry.shapeType+" · Qty "+node.entry.quantity,"Weight "+Number(node.entry.totalWeightKg||0).toFixed(3)+" kg","Supplier "+(vendors.find(v=>v.id===node.entry.vendorId)?.company||"Not assigned"),money(node.entry.materialCost)+" material"];
       if(node.kind==="material-transport")return ["Inbound material transport",vendors.find(v=>v.id===node.entry.transportVendorId)?.company||"Transporter not assigned",(node.entry.transportFrom||"Pickup")+" → "+(node.entry.transportTo||"Destination"),node.entry.transportVehicleType||"Vehicle not set","Pickup "+dateTime(node.entry.transportPickupAt),"Delivery "+dateTime(node.entry.transportDeliveryAt)];
-      if(node.kind==="transport")return ["Transport · "+node.leg.tripDirection,vendors.find(v=>v.id===node.leg.vendorId)?.company||"Transporter not assigned",node.leg.fromLocation+" → "+node.leg.toLocation,node.leg.vehicleType+" · "+node.leg.tripCount+" trip(s)",money(node.leg.fixedAmount*node.leg.tripCount),"Pickup "+dateTime(node.leg.pickupAt)+" · Due "+dateTime(node.leg.deliveryAt)];
+      if(node.kind==="transport")return ["Transport · "+node.leg.tripDirection,vendors.find(v=>v.id===node.leg.vendorId)?.company||"Transporter not assigned",[node.leg.fromLocation,...(node.leg.waypoints||[]),node.leg.toLocation].filter(Boolean).join(" → "),node.leg.vehicleType+" · "+node.leg.tripCount+" trip(s)",money(node.leg.fixedAmount*node.leg.tripCount),"Pickup "+dateTime(node.leg.pickupAt)+" · Due "+dateTime(node.leg.deliveryAt)];
       return ["Material allocation missing","Create a material / grade allocation before production."];
     };
     const nodeMarkup=routeNodes.map((node,index)=>{
       const x=startX+index*(nodeW+gap),lines=nodeDetails(node),kind=node.kind==="operation"?"PROCESS":node.kind.toUpperCase().replace("-"," ");
       const title=lines[0]||kind;
       const body=lines.slice(1);
-      return '<g><rect x="'+x+'" y="'+nodeY+'" width="'+nodeW+'" height="'+nodeH+'" rx="16" fill="#f5faff" stroke="'+(node.kind==="transport"||node.kind==="material-transport"?"#2689c8":node.kind==="material"?"#1aa6b9":"#527fb8")+'" stroke-width="2.5"/><text x="'+(x+18)+'" y="'+(nodeY+27)+'" font-family="Arial" font-size="12" font-weight="700" fill="#42719e">'+escSvg(kind)+'</text><text x="'+(x+18)+'" y="'+(nodeY+55)+'" font-family="Arial" font-size="17" font-weight="700" fill="#173954">'+escSvg(title)+'</text>'+body.map((line,i)=>'<text x="'+(x+18)+'" y="'+(nodeY+88+i*22)+'" font-family="Arial" font-size="12" fill="#36546f">'+escSvg(line)+'</text>').join("")+'</g>';
+      const stroke=node.kind==="transport"||node.kind==="material-transport"?"#2689c8":node.kind==="material"?"#1aa6b9":"#527fb8";
+      const headerFill=node.kind==="transport"||node.kind==="material-transport"?"#e6f5fc":node.kind==="material"?"#e6f8f8":"#e9f0f9";
+      return '<g><rect x="'+x+'" y="'+nodeY+'" width="'+nodeW+'" height="'+nodeH+'" rx="16" fill="#f5faff" stroke="'+stroke+'" stroke-width="2.5"/><rect x="'+x+'" y="'+nodeY+'" width="'+nodeW+'" height="9" rx="4" fill="'+stroke+'"/><text x="'+(x+18)+'" y="'+(nodeY+34)+'" font-family="Arial" font-size="12" font-weight="700" fill="#42719e">'+escSvg(kind)+'</text><text x="'+(x+18)+'" y="'+(nodeY+62)+'" font-family="Arial" font-size="17" font-weight="700" fill="#173954">'+escSvg(title)+'</text>'+body.map((line,i)=>'<text x="'+(x+18)+'" y="'+(nodeY+96+i*21)+'" font-family="Arial" font-size="12" fill="#36546f">'+escSvg(line)+'</text>').join("")+'</g>';
     }).join("");
     const connectorMarkup=routeNodes.slice(0,-1).map((node,index)=>{
       const connector=connectorFor(index),color=colors[connector.transport?"transport":connector.type]||"#2ab9d5";
@@ -802,16 +809,58 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       return '<path d="M '+x1+' '+y+' C '+(x1+gap*.45)+' '+(y-72)+' '+(x2-gap*.45)+' '+(y+72)+' '+x2+' '+y+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':"")+' marker-end="url(#routeArrow)"/><text x="'+((x1+x2)/2)+'" y="'+(y-88)+'" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="'+color+'">'+escSvg(label)+'</text>';
     }).join("");
     const title=(component?.partNumber||"Route")+" · "+(component?.name||"Manufacturing Route")+" · "+(order?.number||"No PO");
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><marker id="routeArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#2ab9d5"/></marker></defs><rect width="100%" height="100%" fill="#eef5fc"/><text x="50" y="55" font-family="Arial" font-size="26" font-weight="700" fill="#173954">'+escSvg(title)+'</text><text x="50" y="86" font-family="Arial" font-size="14" fill="#55718c">Company: '+escSvg(company?.name||"—")+' · PO line quantity: '+escSvg(line?.quantity||0)+' · Branch: '+escSvg(branch)+'</text>'+connectorMarkup+nodeMarkup+'</svg>';
-    const download=(blob:Blob,name:string)=>{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1200);};
+    const subtitle="Company: "+(company?.name||"—")+" · PO line quantity: "+(line?.quantity||0)+" · Branch: "+branch+" · "+routeNodes.length+" stages";
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><marker id="routeArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#2ab9d5"/></marker></defs><rect width="100%" height="100%" fill="#eef5fc"/><text x="50" y="55" font-family="Arial" font-size="26" font-weight="700" fill="#173954">'+escSvg(title)+'</text><text x="50" y="86" font-family="Arial" font-size="14" fill="#55718c">'+escSvg(subtitle)+'</text>'+connectorMarkup+nodeMarkup+'</svg>';
     const safeName=(title||"aximach-route").replace(/[^a-z0-9-_]+/gi,"-").replace(/-+/g,"-");
+    const paperMetadata={paperSize:exportPaperSize,orientation:exportOrientation,title,company:company?.name||"",po:order?.number||"",component:component?.partNumber||component?.name||"",branch};
+    const download=async(blob:Blob,name:string)=>{
+      const target=await downloadBlob(blob,name);
+      onNotice(target==="android-downloads"?"Saved to Downloads/AXIMACH/"+name:"Downloaded "+name+".");
+    };
     const records=routeNodes.map((node,index)=>({sequence:index+1,stage:node.kind,record:node.kind==="operation"?node.operation:node.kind==="transport"?node.leg:node.kind==="material"||node.kind==="material-transport"?node.entry:{},relationshipToNext:index<routeNodes.length-1?connectorFor(index).type:""}));
-    if(exportFormat==="json"){download(new Blob([JSON.stringify({company:company?.name,po:order?.number,component:component?.name,branch,stages:records,relationships,transportLegs:routeLegs},null,2)],{type:"application/json"}),safeName+".json");}
-    else if(exportFormat==="csv"){const rows=[["Sequence","Stage","Name","Category","Subcategory","Quantity","Vendor","Amount","Status","Start","Due","Relationship to next"],...routeNodes.map((node,index)=>node.kind==="operation"?[index+1,"Process",node.operation.name,node.operation.category,node.operation.subcategory||"",node.operation.quantity,vendors.find(v=>v.id===node.operation.vendorId)?.company||"",node.operation.quantity*(node.operation.actualRatePerPart||node.operation.ratePerPart),node.operation.status,node.operation.plannedStart,node.operation.plannedEnd,index<routeNodes.length-1?connectorFor(index).type:""]:node.kind==="transport"?[index+1,"Transport",node.leg.fromLocation+" → "+node.leg.toLocation,"",node.leg.vehicleType,node.leg.tripCount,vendors.find(v=>v.id===node.leg.vendorId)?.company||"",node.leg.fixedAmount*node.leg.tripCount,node.leg.status,node.leg.pickupAt,node.leg.deliveryAt,index<routeNodes.length-1?connectorFor(index).type:""]:[index+1,node.kind,node.kind==="material"?node.entry.materialName+" "+node.entry.materialGrade:node.kind==="material-transport"?"Inbound transport":"Material missing","","",node.kind==="material"?node.entry.quantity:"", "",node.kind==="material"?node.entry.materialCost:node.kind==="material-transport"?node.entry.transportCost||0:"","","","",index<routeNodes.length-1?connectorFor(index).type:""] )];const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),safeName+"-excel.csv");}
-    else if(exportFormat==="pdf"){const win=window.open("","_blank");if(!win){onNotice("The browser blocked the PDF print window. Allow pop-ups, or export as SVG / PNG instead.");return;}win.document.write('<!doctype html><html><head><title>'+escSvg(title)+'</title><style>body{margin:0;padding:20px;font:14px Arial}svg{max-width:100%;height:auto}@page{size:landscape;margin:10mm}</style></head><body>'+svg+'<script>window.onload=()=>window.print()<\/script></body></html>');win.document.close();}
-    else if(exportFormat==="svg"){download(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),safeName+".svg");}
-    else {const image=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));image.onload=()=>{const canvas=document.createElement("canvas");canvas.width=width*2;canvas.height=height*2;const context=canvas.getContext("2d");if(!context){URL.revokeObjectURL(url);onNotice("PNG export is unavailable in this browser.");return;}context.scale(2,2);context.drawImage(image,0,0,width,height);canvas.toBlob(blob=>{if(blob)download(blob,safeName+".png");else onNotice("PNG export failed. Try SVG or PDF.");URL.revokeObjectURL(url);},"image/png");};image.onerror=()=>{URL.revokeObjectURL(url);onNotice("PNG export failed. Try SVG or PDF.");};image.src=url;}
-    onNotice("Route export started: "+exportFormat.toUpperCase()+".");
+    try{
+      if(exportFormat==="json"){
+        await download(new Blob([JSON.stringify({company:company?.name,po:order?.number,component:component?.name,branch,stages:records,relationships,transportLegs:routeLegs},null,2)],{type:"application/json"}),safeName+".json");
+        return;
+      }
+      if(exportFormat==="csv"){
+        const rows=[["Sequence","Stage","Name","Category","Subcategory","Quantity","Vendor","Amount","Status","Start","Due","Relationship to next"],...routeNodes.map((node,index)=>node.kind==="operation"?[index+1,"Process",node.operation.name,node.operation.category,node.operation.subcategory||"",node.operation.quantity,vendors.find(v=>v.id===node.operation.vendorId)?.company||"",node.operation.quantity*(node.operation.actualRatePerPart||node.operation.ratePerPart),node.operation.status,node.operation.plannedStart,node.operation.plannedEnd,index<routeNodes.length-1?connectorFor(index).type:""]:node.kind==="transport"?[index+1,"Transport",[node.leg.fromLocation,...(node.leg.waypoints||[]),node.leg.toLocation].filter(Boolean).join(" → "),"",node.leg.vehicleType,node.leg.tripCount,vendors.find(v=>v.id===node.leg.vendorId)?.company||"",node.leg.fixedAmount*node.leg.tripCount,node.leg.status,node.leg.pickupAt,node.leg.deliveryAt,index<routeNodes.length-1?connectorFor(index).type:""]:[index+1,node.kind,node.kind==="material"?node.entry.materialName+" "+node.entry.materialGrade:node.kind==="material-transport"?"Inbound transport":"Material missing","","",node.kind==="material"?node.entry.quantity:"","",node.kind==="material"?node.entry.materialCost:node.kind==="material-transport"?node.entry.transportCost||0:"","","","",index<routeNodes.length-1?connectorFor(index).type:""] )];
+        const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+        await download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),safeName+"-excel.csv");
+        return;
+      }
+      if(exportFormat==="pdf"){
+        const document=createRoutePrintHtml(svg,{...paperMetadata});
+        const printTarget=printHtmlDocument(document,safeName,exportPaperSize,exportOrientation);
+        onNotice(printTarget==="android-print"?"Android print dialog opened. Choose Save as PDF to save this A-series route document.":"Print dialog opened. Choose Save as PDF to save this A-series route document.");
+        return;
+      }
+      const paperSvg=createPaperSvg(svg,paperMetadata);
+      if(exportFormat==="svg"){
+        await download(new Blob([paperSvg],{type:"image/svg+xml;charset=utf-8"}),safeName+"-"+exportPaperSize+"-"+exportOrientation+".svg");
+        return;
+      }
+      const spec=getRoutePaperDimensions(exportPaperSize,exportOrientation);
+      const svgBlob=new Blob([paperSvg],{type:"image/svg+xml;charset=utf-8"});
+      const svgUrl=URL.createObjectURL(svgBlob);
+      try{
+        const image=new Image();
+        await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("The A-series vector page could not be rendered for PNG."));image.src=svgUrl;});
+        const printScale=180/96;
+        const pixelScale=Math.min(printScale,Math.sqrt(28000000/(spec.widthPx*spec.heightPx)));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(spec.widthPx*pixelScale));
+        canvas.height=Math.max(1,Math.round(spec.heightPx*pixelScale));
+        const context=canvas.getContext("2d");
+        if(!context)throw new Error("PNG export is unavailable in this browser.");
+        context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        const png=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("PNG export failed.")),"image/png"));
+        await download(png,safeName+"-"+exportPaperSize+"-"+exportOrientation+".png");
+      }finally{URL.revokeObjectURL(svgUrl);}
+    }catch(error){
+      onNotice(error instanceof Error?"Export failed: "+error.message:"Export failed. Try again.");
+    }
   };
   const syncLabel=syncStatus==="synced"?"PC / server synced":syncStatus==="syncing"?"Syncing shared records":syncStatus==="error"?"Sync error":"Local data";
   const processName=(id:string)=>routeOperations.find(row=>row.id===id)?.name||"Process not found";
@@ -896,7 +945,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   return <section className="route-flow-workspace" data-workspace-theme={workspaceTheme}>
     <header className="route-flow-workspace-head">
       <div><div className="eyebrow"><span className="eyebrow-mark"/> AXIMACH · LIVE ROUTE EDITOR</div><h1>Route Flow <span>&amp; Relationships</span></h1><p>Open this as a dedicated route canvas. Material, transport, process steps and saved relationship types stay linked to their original PO component line.</p></div>
-      <div className="route-flow-head-actions"><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/><WorkspaceThemePicker value={workspaceTheme} onChange={setWorkspaceTheme}/><span className={"route-flow-sync "+(syncStatus==="synced"?"is-synced":"")}><i/>{syncLabel}</span><div className="route-flow-export-controls"><select aria-label="Route export format" value={exportFormat} onChange={e=>setExportFormat(e.target.value as typeof exportFormat)}><option value="svg">SVG vector</option><option value="png">PNG image</option><option value="pdf">PDF / print</option><option value="csv">Excel CSV</option><option value="json">JSON data</option></select><button className="button-quiet compact-button" onClick={exportRouteFile}><FileDown size={14}/> Download</button></div><button className="button-quiet" onClick={openProcessMap}><Workflow size={15}/> Open Process Plan</button></div>
+      <div className="route-flow-head-actions"><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/><WorkspaceThemePicker value={workspaceTheme} onChange={setWorkspaceTheme}/><span className={"route-flow-sync "+(syncStatus==="synced"?"is-synced":"")}><i/>{syncLabel}</span><div className="route-flow-export-controls" data-testid="route-flow-export-controls"><label>Format<select aria-label="Route export format" value={exportFormat} onChange={e=>setExportFormat(e.target.value as typeof exportFormat)}><option value="svg">SVG vector</option><option value="png">PNG image</option><option value="pdf">PDF / print</option><option value="csv">Excel CSV</option><option value="json">JSON data</option></select></label><label>Paper size<select aria-label="Export paper size" value={exportPaperSize} onChange={event=>setExportPaperSize(event.target.value as RoutePaperSize)}>{(["A0","A1","A2","A3","A4"] as const).map(size=><option key={size} value={size}>{size}</option>)}</select></label><label>Orientation<select aria-label="Export orientation" value={exportOrientation} onChange={event=>setExportOrientation(event.target.value as RoutePaperOrientation)}><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label><button className="button-quiet compact-button" onClick={()=>void exportRouteFile()}><FileDown size={14}/> Download</button></div><button className="button-quiet" onClick={openProcessMap}><Workflow size={15}/> Open Process Plan</button></div>
     </header>
     {notice&&<div className="notice-banner"><ShieldCheck size={15}/><span>{notice}</span></div>}
     {inspectedMaterialTransportEntry&&<MaterialTransportRecordInspector entry={inspectedMaterialTransportEntry} anchor={transportPopupPoint} vendor={inspectedMaterialTransportVendor} directoryRoute={inspectedMaterialTransportRoute} onClose={()=>setInspectedMaterialTransportId("")} onOpenDirectory={()=>{setInspectedMaterialTransportId("");onSelectModule("transport-master",{companyId,poId,poLineId,componentId});}}/>}
