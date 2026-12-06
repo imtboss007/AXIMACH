@@ -286,7 +286,6 @@ try {
           stroke:style.stroke,parentClass:item.parentElement?.getAttribute('class') || ''
         };
       };
-      const main = document.querySelector('main.page-content');
       const flowViewport = canvas.querySelector('.react-flow__viewport');
       const firstNode = canvas.querySelector('.react-flow__node');
       const flowRenderer = canvas.querySelector('.react-flow__renderer');
