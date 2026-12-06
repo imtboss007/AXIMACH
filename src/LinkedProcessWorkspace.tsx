@@ -774,6 +774,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const edgeKeys=new Set<string>();
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
     const nodeWidth=compactViewport?176:210;
+     const processMapTransportFocusOffset=compactViewport?nodeWidth+80:30;
     // Keep part-specific routes separate and readable on compact screens.
      const processMapLayout=(compactViewport&&routeLayout==="orthogonal"?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1];
      const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport);
@@ -982,7 +983,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         JSON.stringify(other.targetOperationIds?.length?other.targetOperationIds:(other.targetOperationId?[other.targetOperationId]:[]))===JSON.stringify(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[])));
       const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===leg.id));
       const peerOffset=(peerIndex-(peerLegs.length-1)/2)*66;
-      const x=compactViewport?(from||effectiveTarget?(from||effectiveTarget)!.x+nodeWidth+414:firstMain?operationPositions.get(firstMain.id)!.x+nodeWidth+414:24):(from&&effectiveTarget?Math.max(18,(from.x+effectiveTarget.x)/2-30):from?from.x+52:effectiveTarget?Math.max(18,effectiveTarget.x-90):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
+      const x=compactViewport?(from||effectiveTarget?(from||effectiveTarget)!.x+processMapTransportFocusOffset:firstMain?operationPositions.get(firstMain.id)!.x+processMapTransportFocusOffset:24):(from&&effectiveTarget?Math.max(18,(from.x+effectiveTarget.x)/2-30):from?from.x+52:effectiveTarget?Math.max(18,effectiveTarget.x-90):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
       const y=(from&&effectiveTarget?(compactViewport?(from.y+effectiveTarget.y)/2:Math.max(from.y,effectiveTarget.y)+290):from?(compactViewport?from.y+145:from.y+290):effectiveTarget?(compactViewport?effectiveTarget.y:effectiveTarget.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135)+peerOffset;
       const vehicle=leg.vehicleType||"truck";
       const routeStops=(leg.waypoints||[]).filter(Boolean);
@@ -1001,6 +1002,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   // Open Process Map on the leftmost connected main-route lane. The longest
   // branch can be an independent subassembly many graph-columns away, which
   // previously left the phone camera parked over empty space.
+  // Use the same leftmost route lane that the mobile card renderer presents.
+  // When that lane has a persisted process → vehicle → process transfer, frame
+  // those three nodes together so the Android first screen includes a tappable
+  // carrier icon as well as both connected process cards.
   const processMapPhoneFocusNodeIds = useMemo(()=>{
     if(!compactViewport)return [];
     const graphNodesById=new Map(processMapGraph.nodes.map(node=>[node.id,node]));
@@ -1018,8 +1023,6 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       const firstNode=graphNodesById.get("operation:"+operations[0]?.id);
       return {operations,left:firstNode?.position.x??Number.POSITIVE_INFINITY,firstSequence:operations[0]?.sequence||0};
     }).sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length||a.firstSequence-b.firstSequence);
-    // A single global "Main route" stub can be leftmost but is not a useful
-    // phone viewport. Prefer a complete three-stage lane, then a two-stage lane.
     const readableRoutes=rankedRoutes.filter(route=>route.operations.length>=3);
     const connectedRoutes=rankedRoutes.filter(route=>route.operations.length>=2);
     const primaryRoute=(readableRoutes.length?readableRoutes:connectedRoutes.length?connectedRoutes:rankedRoutes)[0]?.operations||[];
@@ -1030,6 +1033,21 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         return leftA-leftB||a.sequence-b.sequence;
       }).slice(0,3);
       return fallback.map(operation=>"operation:"+operation.id);
+    }
+    const firstOperations=primaryRoute.slice(0,2);
+    const firstOperationIds=new Set(firstOperations.map(operation=>"operation:"+operation.id));
+    const focusedTransportNodeIds=processMapGraph.nodes
+      .filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))
+      .map(node=>{
+        const incoming=processMapGraph.edges.find(edge=>edge.target===node.id&&firstOperationIds.has(edge.source));
+        const outgoing=processMapGraph.edges.find(edge=>edge.source===node.id&&firstOperationIds.has(edge.target));
+        return incoming&&outgoing?{node,sourceId:incoming.source,targetId:outgoing.target}:null;
+      })
+      .filter((item):item is {node:ProcessMapGraphNode;sourceId:string;targetId:string}=>Boolean(item))
+      .sort((a,b)=>a.node.position.x-b.node.position.x||a.node.position.y-b.node.position.y);
+    const firstConnectedTransport=focusedTransportNodeIds[0];
+    if(firstConnectedTransport){
+      return [firstConnectedTransport.sourceId,firstConnectedTransport.node.id,firstConnectedTransport.targetId];
     }
     return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
   },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
