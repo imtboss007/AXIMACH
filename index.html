@@ -27,6 +27,21 @@
     </style>
     <script>
       (() => {
+        // Android 12 WebView builds may lack the ES2022 Object.hasOwn API.
+        // React Flow uses it while rendering SVG markers, so install a standards-compatible fallback
+        // before the bundled application module is evaluated.
+        if (typeof Object.hasOwn !== "function") {
+          Object.defineProperty(Object, "hasOwn", {
+            configurable: true,
+            writable: true,
+            value: function (object, propertyKey) {
+              if (object === null || object === undefined) {
+                throw new TypeError("Object.hasOwn called on null or undefined");
+              }
+              return Object.prototype.hasOwnProperty.call(Object(object), propertyKey);
+            }
+          });
+        }
         const overlay = document.getElementById("aximach-boot-screen");
         const message = document.getElementById("aximach-boot-message");
         const title = document.getElementById("aximach-boot-title");

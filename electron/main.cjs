@@ -230,9 +230,19 @@ function createWindow(frontendUrl = "aximach://bundle/index.html") {
     if (url.startsWith("https://") || url.startsWith("http://")) shell.openExternal(url);
     return { action: "deny" };
   });
-  window.webContents.on("console-message", (_event, details) => {
-    diagnosticLog("renderer console:", details.level + ": " + details.message
-      + " (" + details.sourceId + ":" + details.lineNumber + ")");
+  window.webContents.on("console-message", (_event, levelOrDetails, message, lineNumber, sourceId) => {
+    // Electron versions have exposed both positional console arguments and a
+    // details object. Normalize both forms so packaged startup errors retain
+    // their message, source file and line in the Windows diagnostic log.
+    const details = levelOrDetails && typeof levelOrDetails === "object"
+      ? levelOrDetails
+      : { level: levelOrDetails, message, lineNumber, sourceId };
+    diagnosticLog("renderer console:", JSON.stringify({
+      level: details.level ?? details.messageLevel ?? null,
+      message: details.message ?? message ?? "",
+      sourceId: details.sourceId ?? sourceId ?? "",
+      lineNumber: details.lineNumber ?? details.line ?? lineNumber ?? 0
+    }));
   });
   window.webContents.on("render-process-gone", (_event, details) => {
     diagnosticLog("renderer process exited:", JSON.stringify(details));

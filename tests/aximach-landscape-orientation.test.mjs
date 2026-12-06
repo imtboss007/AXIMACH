@@ -34,13 +34,14 @@ test("phone Process Map defaults to the compact graph and restores 3D in landsca
   assert.ok(workspace.includes('window.matchMedia("(pointer:coarse)").matches && window.matchMedia("(orientation:portrait)").matches ? "graph" : "sphere"'));
   assert.ok(workspace.includes('window.addEventListener("orientationchange",syncResponsiveProcessView)'));
   assert.ok(workspace.includes('portrait && current === "sphere" ? "graph" : !portrait && current === "graph" ? "sphere" : current'));
-  assert.ok(workspace.includes('["graph","sphere","cube"'));
+  assert.ok(workspace.includes('["sphere","cube"')&&!workspace.includes('["graph","sphere","cube"'));
+  assert.ok(workspace.includes('visualStyle==="graph" && exportOperations.length ? <section className="process-map-graph-shell"')&&workspace.includes('className="process-map-graph-canvas" data-testid="process-map-react-canvas"'),"Portrait graph mode must render the compact 2D React Flow canvas.");
   assert.ok(workspace.includes('className={"linked-node-scroll process-visual-"+visualStyle'));
 });
 
 test("leaving a spatial workspace resets the optional landscape mode and restores portrait", () => {
   const app = read("../src/App.tsx");
-  assert.ok(app.includes('setLandscapeCanvasOpen(false);\n    setOrientationLockUnavailable(false);\n    setModuleContext(context);'));
+  assert.ok(app.includes('setLandscapeCanvasOpen(false);\n    setOrientationLockUnavailable(false);\n    setModuleContext(context ?? {});'));
   assert.ok(app.includes('needsLandscapeOrientation && landscapeCanvasOpen ? "landscape-primary" : "portrait-primary"'));
   assert.ok(app.includes('void CapacitorScreenOrientation.unlock().catch(() => undefined)'));
 });
@@ -70,7 +71,7 @@ test("portrait Route Flow uses a vertical stage list and all graph canvases fit 
   const css = read("../src/aximach-ui.css");
   assert.ok(css.includes(".route-flow-stage-track{\n    display:flex!important;flex-direction:column!important"));
   assert.ok(css.includes(".route-flow-graph-canvas,.process-map-graph-canvas,.ax-ecosystem-flow-canvas"));
-  assert.ok(css.includes("height:clamp(320px,52dvh,500px)!important"));
+  assert.ok(css.includes("height:clamp(320px,52vh,500px)!important"));
   assert.ok(css.includes(".process-map-graph-canvas .react-flow__minimap,.route-flow-graph-canvas .react-flow__minimap,.ax-ecosystem-flow-canvas .react-flow__minimap"));
 });
 

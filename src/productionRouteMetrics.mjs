@@ -43,9 +43,13 @@ export function getFinalProductionOperation(operations = [], requiredOperations)
     : (requiredOperations || getRequiredRouteOperations(liveOperations))
         .filter(operation => operation.relationType !== "subprocess" &&
           String(operation.category || "").trim().toLowerCase() !== "logistics");
-  return eligible.slice().sort((a, b) =>
+
+  // Avoid Array.prototype.at(): Android System WebView 91 does not implement it.
+  // Keep the sorted copy local and return undefined for an empty route.
+  const ordered = eligible.slice().sort((a, b) =>
     (Number(a.sequence) || 0) - (Number(b.sequence) || 0)
-  ).at(-1);
+  );
+  return ordered[ordered.length - 1];
 }
 
 /**

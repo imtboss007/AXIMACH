@@ -114,7 +114,7 @@ export function createAxMachTwoCompanyDemo():ManufacturingData{
    const d=defs.get("Grinding::Cylindrical grinding")!;
    const alternateOperationId=id("OPERATION","AST-1001-ALT-01");
    operations.push({id:alternateOperationId,poId,poLineId:lineId,componentId,processDefinitionId:d.id,sequence:3,name:"Internal grinding alternative",category:"Grinding",machine:"Internal grinder",vendorId:id("VENDOR","GRIND"),status:"Planned",plannedStart:date(9),plannedEnd:date(10),actualStart:"",actualEnd:"",quantity:p.qty,completed:0,accepted:0,rejected:0,ratePerPart:430,actualRatePerPart:0,transportVendorId:"",transportPickup:"",transportDelivery:"",transportCost:0,qualityNotes:"",inspectionResult:"Not assessed",notes:"DEMO alternate path.",paymentStatus:"Unpaid",paidAmount:0,paymentReference:"",subcategory:"OD finish grinding",processSubcategoryId:d.subcategoryIds?.[d.subcategories.indexOf("OD finish grinding")],executionType:"Outsourced",toleranceCategory:"Ultra Precision",inspectionRequired:false,transportFrom:"",transportTo:"",transportVehicleType:"",transportRouteId:"",processColor:d.displayColor,branch:"Alternate route",parentId:mainIds[1],relationType:"alternate",costIncluded:false,createdAt:stamp,updatedAt:stamp});
-   // The demo teaches all eleven saved relationship types on one removable PO line.
+   // The demo teaches all twenty-one saved operation-relationship types on one removable PO line.
    // These are explicitly synthetic workflow examples, not released process instructions.
    const examples:Array<{type:ManufacturingData["routeRelationships"][number]["relationshipType"];from:string;to:string;status:ManufacturingData["routeRelationships"][number]["status"];condition?:string;notes:string}>=[
     {type:"main",from:mainIds[0],to:mainIds[1],status:"Active",notes:"Normal production sequence from turning to heat treatment."},
@@ -127,7 +127,17 @@ export function createAxMachTwoCompanyDemo():ManufacturingData{
     {type:"follow-on",from:mainIds[2],to:mainIds[3],status:"Active",notes:"Final inspection follows the grinding operation."},
     {type:"feedback",from:mainIds[3],to:mainIds[0],status:"Conditional",condition:"Use only when the inspection finding requires a datum reset.",notes:"Inspection feedback loop for corrective review."},
     {type:"conditional",from:mainIds[1],to:mainIds[3],status:"Conditional",condition:"Continue directly to final inspection only when the approved inspection plan permits it.",notes:"Conditional process bypass example; not an approved production instruction."},
-    {type:"successor",from:alternateOperationId,to:mainIds[2],status:"Planned",notes:"Illustrative successor relationship from alternate grinding to the main route."}
+    {type:"successor",from:alternateOperationId,to:mainIds[2],status:"Planned",notes:"Illustrative successor relationship from alternate grinding to the main route."},
+    {type:"quality-inspection",from:mainIds[2],to:mainIds[3],status:"Conditional",condition:"Accept only when runout and bore measurements are within the approved drawing limits.",notes:"Quality inspection gate before final release."},
+    {type:"hold-release",from:mainIds[3],to:alternateOperationId,status:"Conditional",condition:"Release only after the quality hold is cleared by an authorised inspector.",notes:"Controlled hold and release decision."},
+    {type:"outsourced-operation",from:mainIds[0],to:alternateOperationId,status:"Planned",notes:"Subcontracted alternate grinding operation at an approved external supplier."},
+    {type:"tooling-fixture-dependency",from:mainIds[0],to:mainIds[2],status:"Active",notes:"Grinding depends on the correct fixture and workholding setup."},
+    {type:"setup-changeover",from:mainIds[1],to:mainIds[2],status:"Planned",notes:"Machine setup and changeover validation before grinding."},
+    {type:"calibration-dependency",from:mainIds[2],to:mainIds[3],status:"Conditional",condition:"CMM measurement is permitted only while calibration status is valid.",notes:"Calibration validity gate for metrology."},
+    {type:"material-substitution",from:mainIds[0],to:alternateOperationId,status:"Planned",notes:"Approved alternate material grade route; engineering approval remains mandatory."},
+    {type:"scrap-disposition",from:mainIds[3],to:mainIds[2],status:"Conditional",condition:"Scrap only after documented non-conformance review and authorised disposition.",notes:"Reject and scrap disposition decision path."},
+    {type:"queue-waiting",from:mainIds[1],to:mainIds[2],status:"Planned",notes:"Controlled queue and waiting time before the next operation."},
+    {type:"traceability-link",from:mainIds[0],to:mainIds[3],status:"Active",notes:"Preserve batch, heat number and serial genealogy through final inspection."}
    ];
    routeRelationships.push(...examples.map(example=>({
     id:id("ROUTE-RELATIONSHIP","AST-1001-"+example.type),poId,poLineId:lineId,componentId,
@@ -144,19 +154,49 @@ export function createAxMachTwoCompanyDemo():ManufacturingData{
   ...companies.map(c=>({id:id("CONTACT",c.id),linkedType:"company" as const,linkedId:c.id,name:c.contactPerson||"Demo contact",role:"Demo purchasing contact",group:"DEMO",phone:"",whatsapp:"",additionalPhones:[],email:c.email,address:c.address||"",followUpDate:date(3),history:"Synthetic DEMO contact.",processCategories:[],processTypes:[],processSubcategories:[],processDefinitionIds:[],processSubcategoryIds:[],machineCapabilities:[],materialCapabilities:[],createdAt:stamp,updatedAt:stamp})),
   ...vendors.map(v=>({id:id("CONTACT",v.id),linkedType:"vendor" as const,linkedId:v.id,name:v.contact,role:"Demo vendor contact",group:"DEMO",phone:"",whatsapp:"",additionalPhones:[],email:v.email,address:v.address,followUpDate:date(4),history:"Synthetic DEMO vendor contact; do not contact.",processCategories:[],processTypes:[],processSubcategories:[],processDefinitionIds:[],processSubcategoryIds:[],machineCapabilities:[],materialCapabilities:[],createdAt:stamp,updatedAt:stamp}))
  ];
- const followUpAssignments:ManufacturingData["followUpAssignments"]=vendors.map(v=>({id:id("FOLLOW-UP",v.id),moduleId:"vendors",recordId:v.id,recordLabel:v.company,contactId:id("CONTACT",v.id),contactName:v.contact,contactPhone:"",contactEmail:v.email,createdAt:stamp,updatedAt:stamp}));
+ const machines:ManufacturingData["machines"]=[];
+  const followUpAssignments:ManufacturingData["followUpAssignments"]=vendors.map(v=>({id:id("FOLLOW-UP",v.id),moduleId:"vendors",recordId:v.id,recordLabel:v.company,contactId:id("CONTACT",v.id),contactName:v.contact,contactPhone:"",contactEmail:v.email,createdAt:stamp,updatedAt:stamp}));
  const materialProcessLinks:ManufacturingData["materialProcessLinks"]=parts.map(p=>({id:id("MATERIAL-PROCESS-LINK",p.key),companyId:id("COMPANY",p.co),poId:id("PO",p.co),poLineId:id("LINE",p.key),componentId:id("COMPONENT",p.key),bomLineId:id("BOM",p.key),materialId:id("MATERIAL",p.key),operationId:id("OPERATION",p.key+"-01"),quantityPerPart:1.25,unit:"kg",flowType:"Material input",placement:"before",notes:"SYNTHETIC DEMO material feed; verify against the released BOM and operation.",createdAt:stamp,updatedAt:stamp}));
- return {updatedAt:stamp,companies,customers:[],prospects:[],factories,purchaseOrders,components,vendors,operations,quotations,materials,componentParts:[],materialCostEntries,bomLines,materialProcessLinks,inventoryTransactions,contactProfiles,processDefinitions,plannedCosts,transportRoutes,transportLegs,paymentTransactions,inspectionMeasurements,supplierInvoices,supplierPayments,supplierFinanceApprovals,supplierPaymentAllocations,routeRelationships,followUpAssignments};
+ return {updatedAt:stamp,companies,customers:[],prospects:[],factories,machines,toolingAssets:[],fixtureAssets:[],resourceUsageEvents:[],maintenancePlans:[],maintenanceWorkOrders:[],machineDowntime:[],purchaseOrders,components,vendors,operations,quotations,materials,componentParts:[],materialCostEntries,bomLines,materialProcessLinks,materialConsumptions:[],inventoryTransactions,contactProfiles,processDefinitions,plannedCosts,transportRoutes,transportLegs,paymentTransactions,inspectionMeasurements,supplierInvoices,supplierPayments,supplierFinanceApprovals,supplierPaymentAllocations,routeRelationships,followUpAssignments};
 }
+
+/**
+ * Import the complete synthetic factory into the shared AXIMACH data model.
+ * DEMO- is a reserved namespace: existing real records are retained, while
+ * previous demo rows are replaced from the canonical fixture on re-import.
+ */
+export function importAxMachTwoCompanyDemo(current:ManufacturingData,stamp=new Date().toISOString()):ManufacturingData{
+ const sample=createAxMachTwoCompanyDemo();
+ const next={...current,updatedAt:stamp} as ManufacturingData;
+ for(const [key,value] of Object.entries(sample)){
+  if(!Array.isArray(value))continue;
+  const existing=(current as unknown as Record<string,unknown>)[key];
+  if(!Array.isArray(existing))continue;
+  const realRows=(existing as Array<{id?:string}>).filter(row=>!row.id?.startsWith(AXIMACH_DEMO_ID_PREFIX));
+  const demoRows=(value as Array<{id?:string;deletedAt?:string}>)
+    .filter(row=>row.id?.startsWith(AXIMACH_DEMO_ID_PREFIX))
+    .map(row=>({...row,deletedAt:undefined}));
+  (next as unknown as Record<string,unknown>)[key]=[...realRows,...demoRows];
+ }
+ return next;
+}
+
 export function archiveAxMachTwoCompanyDemo(current:ManufacturingData,stamp=new Date().toISOString()):ManufacturingData{
- const archive=<T extends {id:string;updatedAt?:string;deletedAt?:string}>(rows:T[]):T[]=>rows.map(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)?{...row,deletedAt:stamp,updatedAt:stamp}:row);
- return {...current,updatedAt:stamp,companies:archive(current.companies),factories:archive(current.factories),
-  purchaseOrders:current.purchaseOrders.map(po=>({...po,...(po.id.startsWith(AXIMACH_DEMO_ID_PREFIX)?{deletedAt:stamp,updatedAt:stamp}:{}),lines:po.lines.map(line=>line.id.startsWith(AXIMACH_DEMO_ID_PREFIX)?{...line,deletedAt:stamp,updatedAt:stamp}:line)})),
-  components:archive(current.components),vendors:archive(current.vendors),operations:archive(current.operations),
-  quotations:archive(current.quotations),materials:archive(current.materials),componentParts:archive(current.componentParts),materialCostEntries:archive(current.materialCostEntries),bomLines:archive(current.bomLines),
-  inventoryTransactions:archive(current.inventoryTransactions),contactProfiles:archive(current.contactProfiles),
-  processDefinitions:archive(current.processDefinitions),plannedCosts:archive(current.plannedCosts),
-  transportRoutes:archive(current.transportRoutes),transportLegs:archive(current.transportLegs),
-  paymentTransactions:archive(current.paymentTransactions),inspectionMeasurements:archive(current.inspectionMeasurements),materialProcessLinks:archive(current.materialProcessLinks||[]),routeRelationships:archive(current.routeRelationships||[]),
-  followUpAssignments:archive(current.followUpAssignments)};
+ const next={...current,updatedAt:stamp} as ManufacturingData;
+ for(const [key,value] of Object.entries(current)){
+  if(!Array.isArray(value))continue;
+  if(key==="purchaseOrders"){
+   next.purchaseOrders=(value as ManufacturingData["purchaseOrders"]).map(po=>({
+    ...po,
+    ...(po.id.startsWith(AXIMACH_DEMO_ID_PREFIX)?{deletedAt:stamp,updatedAt:stamp}:{}),
+    lines:po.lines.map(line=>line.id.startsWith(AXIMACH_DEMO_ID_PREFIX)?{...line,deletedAt:stamp,updatedAt:stamp}:line)
+   }));
+   continue;
+  }
+  const rows=(value as Array<{id?:string;updatedAt?:string;deletedAt?:string}>).map(row=>
+   row.id?.startsWith(AXIMACH_DEMO_ID_PREFIX)?{...row,deletedAt:stamp,updatedAt:stamp}:row
+  );
+  (next as unknown as Record<string,unknown>)[key]=rows;
+ }
+ return next;
 }
