@@ -158,7 +158,8 @@ try {
       };
       const bounds = rect(canvas);
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
-      const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-explicit-arrowhead]')];
+      const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead]')];
+      const markedEdgePaths = [...canvas.querySelectorAll('.react-flow__edge-path[marker-end]')];
       const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];
       const visible = items => items.filter(item => {
         const r = rect(item);
@@ -256,6 +257,8 @@ try {
         edgeCount:edges.length,
         arrowheadCount:arrows.length,
         visibleArrowheads:visible(arrows).length,
+        nativeMarkedEdgeCount:markedEdgePaths.length,
+        visibleNativeMarkedEdges:visible(markedEdgePaths).length,
         markerCount:markers.length,
         visibleMarkers:visible(markers).length,
         distinctSymbols:new Set(markers.map(item=>(item.textContent || '').trim()).filter(Boolean)).size,
@@ -327,8 +330,8 @@ try {
   if(routeShot.data){fs.mkdirSync(routeScreenshotPath.substring(0,Math.max(0,routeScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(routeScreenshotPath,Buffer.from(routeShot.data,"base64"));}
   const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
   if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
-     routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleArrowheads<1||
-     routeMetrics.visibleMarkers<1||routeMetrics.distinctSymbols<6||
+     routeMetrics.nativeMarkedEdgeCount<routeMetrics.edgeCount||routeMetrics.visibleNativeMarkedEdges<2||
+     routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleMarkers<2||routeMetrics.distinctSymbols<6||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
