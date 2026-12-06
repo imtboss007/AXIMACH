@@ -839,6 +839,8 @@ test("Phone Process Map camera opens on the leftmost connected main route and in
     "A focused vehicle must connect two operation nodes in the selected main-route lane.");
   assert.ok(map.includes(".sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length"),
     "The initial phone camera must pick the leftmost main-route lane instead of the longest distant subassembly.");
+  assert.ok(map.includes("rankedRoutes.filter(route=>route.operations.length>=3)")&&map.includes("rankedRoutes.filter(route=>route.operations.length>=2)"),
+    "The phone focus must skip a one-operation main-route stub and choose a readable multi-stage lane.");
   assert.ok(map.includes("return primaryRoute.slice(0,3).map(operation=>\"operation:\"+operation.id)"),
     "When no carrier transfer is attached to the leftmost lane, focus the first three operations in that lane.");
   assert.ok(map.includes('data-focus-node-ids={processMapPhoneFocusNodeIds.join(\",\")}'),
