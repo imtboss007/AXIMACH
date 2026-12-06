@@ -245,6 +245,13 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
   assert.ok(map.includes('const y=compactViewport?operation.y+(link.placement==="before"?-65:135):operation.y+145'),"Phone material, inbound vehicle and BOM/process link nodes must occupy separate vertical slots.");
   assert.ok(map.includes("400+row*820"),"Each component route branch gets a dedicated material/process/transport band.");
   assert.ok(map.includes("fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}"));
+  assert.ok(map.includes("return {operations,left:firstNode?.position.x??Number.POSITIVE_INFINITY,firstSequence:operations[0]?.sequence||0}")&&map.includes(".sort((a,b)=>a.left-b.left"),
+    "Process Map phone focus must choose the leftmost main-route lane rather than the longest distant subassembly.");
+  assert.ok(map.includes('data-focus-node-ids={processMapPhoneFocusNodeIds.join(",")}'),
+    "The Android graph acceptance probe must be able to inspect the actual focused route nodes.");
+  assert.ok(map.includes("style:{width:compactViewport?90:60,height:compactViewport?90:60}"),
+    "Process Map phone vehicle nodes must use the real CSS dimensions used for graph geometry.");
+
 });
 
 test("Route Flow applies the selected layout to the live graph, preserves explicit transport endpoints and enables pinch zoom",()=>{
