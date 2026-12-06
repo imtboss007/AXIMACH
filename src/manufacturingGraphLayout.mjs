@@ -143,7 +143,8 @@ export function routeRelationshipEdgeGeometry(
   sourcePoint,
   targetPoint,
   layout = "orthogonal",
-  parallelIndex = 0
+  parallelIndex = 0,
+  routingLaneIndex = 0
 ) {
   let [sourceHandle, targetHandle] = routeRelationshipHandles(type, sourcePoint, targetPoint);
   if (type === "transport" && sourceHandle === "source-right" && targetHandle === "target-left") {
@@ -152,7 +153,8 @@ export function routeRelationshipEdgeGeometry(
   }
   const semanticIndex = Math.max(0, RELATIONSHIP_PATH_ORDER.indexOf(type));
   const extraLane = Math.max(0, Number(parallelIndex) || 0);
-  const orthogonal = layout === "orthogonal" || layout === "vertical" || layout === "swimlane";
+  const routingLane = Math.min(6, Math.max(0, Number(routingLaneIndex) || 0));
+  const orthogonal = layout === "orthogonal" || layout === "vertical" || layout === "vertical-spaced" || layout === "swimlane";
 
   if (orthogonal) {
     return {
@@ -161,8 +163,8 @@ export function routeRelationshipEdgeGeometry(
       edgeType: "manufacturing",
       pathOptions: {
         mode: "smoothstep",
-        offset: 18 + semanticIndex * 2.5 + extraLane * 11,
-        borderRadius: 12 + (semanticIndex % 3) * 4
+        offset: 16 + semanticIndex * 1.8 + routingLane * 8 + extraLane * 10,
+        borderRadius: 10 + (semanticIndex % 3) * 3
       }
     };
   }
@@ -174,7 +176,7 @@ export function routeRelationshipEdgeGeometry(
     edgeType: "manufacturing",
     pathOptions: {
       mode: "bezier",
-      curvature: Math.min(0.86, Math.max(0.16, base + extraLane * 0.095))
+      curvature: Math.min(0.86, Math.max(0.16, base + routingLane * 0.045 + extraLane * 0.095))
     }
   };
 }
