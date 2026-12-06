@@ -453,10 +453,10 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes('data-testid="manufacturing-explicit-arrowhead"'),"The shared edge renderer must draw an explicit destination arrowhead in SVG.");
-  assert.ok(edge.includes("targetPosition")&&edge.includes("targetX")&&edge.includes("targetY"),"The explicit arrowhead must follow the actual target-handle direction.");
-  assert.ok(edge.includes("markerEnd={undefined}"),"Android WebView rendering must not rely on context-stroke marker inheritance.");
+  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The shared edge renderer must pass each colour-matched native arrow marker to BaseEdge.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Relationship type symbols must render in the viewport-aware edge-label layer.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual marked edge must remain observable in browser acceptance.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its unique registered symbol.");
   assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
     "Every route relationship must carry a closed, colour-matched destination arrow marker.");
   assert.ok(map.includes('markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18}'),
