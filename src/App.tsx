@@ -566,7 +566,7 @@ function App() {
   return (
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
-        <button className="brand-lockup" onClick={() => selectModule("dashboard")} aria-label="AXIMACH home" title="AXIMACH — Manufacturing OS">
+        <button className="brand-lockup" onClick={() => selectModule("dashboard")} aria-label="AXIMACH Manufacturing OS home" title="AXIMACH — Manufacturing OS">
           <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
           <span className="brand-copy"><strong>AXIMACH</strong><small>Manufacturing OS</small></span>
         </button>
