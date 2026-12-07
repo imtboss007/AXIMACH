@@ -794,7 +794,7 @@ test("Process Map phone camera waits for measured nodes and transport buttons st
   assert.ok(map.includes("useNodesInitialized({includeHiddenNodes:true})"),"Process Map phone camera must wait for actual node dimensions.");
   assert.ok(map.includes("const position=node.position;")&&map.includes("node.measured?.width")&&map.includes("node.measured?.height"),"Process Map phone camera must calculate focus bounds from measured node geometry.");
   assert.ok(map.includes("setViewport({x,y,zoom},{duration:0})"),"Process Map phone camera must apply the measured fit immediately, without an incomplete opening animation.");
-  assert.ok(map.includes("const headerInset=")&&map.includes("availableHeight=canvas.height-headerInset-bottomInset"),"Process Map phone camera must reserve space for the overlaid graph header.");
+  assert.ok(map.includes("const headerInset=")&&map.includes("canvas.height-headerInset-bottomInset"),"Process Map phone camera must reserve space for the overlaid graph header.");
   assert.ok(!map.includes("processMapPhoneDefaultViewport"),"The unmeasured static phone camera must not override the measured camera.");
   assert.ok(visual.includes(".process-map-transport-icon-node>button{"));
   assert.ok(visual.includes("width:50px!important;min-width:50px!important;max-width:50px!important"));
