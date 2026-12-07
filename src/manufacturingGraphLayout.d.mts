@@ -13,9 +13,9 @@ export type ManufacturingGraphPort = {
 export function assignManufacturingGraphPorts<T extends {
   source:string;
   target:string;
-  sourceHandle?:string;
-  targetHandle?:string;
+  sourceHandle?:string|null;
+  targetHandle?:string|null;
 }>(edges:T[]):{
-  edges:Array<T & {sourceHandle:string;targetHandle:string}>;
+  edges:T[];
   portsByNode:Record<string,ManufacturingGraphPort[]>;
 };
