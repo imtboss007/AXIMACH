@@ -64,3 +64,19 @@ test("motion engine provides reusable drawer, toast, tab, expand and page transi
   assert.match(source, /mode === "reduced"/);
   assert.match(source, /duration: 0\.01/);
 });
+
+test("visual presets reach production surfaces across directory, relationships, operations and intelligence modules", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  for (const selector of [
+    ".process-directory-filter-panel", ".planned-cost-process-row", ".contact360-row",
+    ".vendor-network-table", ".production-plan-filter-panel", ".linked-cost-row",
+    ".integration-chart-panel", ".integration-governance-panel", ".integration-directory-card",
+    ".dashboard-cockpit-route-item", ".manufacturing-universe-live-panel"
+  ]) {
+    assert.ok(css.includes(selector), "Missing style mapping for module surface: " + selector);
+  }
+  assert.match(css, /data-visual-style="glassmorphism"/);
+  assert.match(css, /data-visual-style="high-contrast"/);
+  assert.match(css, /data-visual-style="data-dense"/);
+  assert.match(css, /data-visual-style="mobile-first"/);
+});
