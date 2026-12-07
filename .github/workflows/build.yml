@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aximach-build-${{ github.ref }}-${{ github.sha }}
+  group: aximach-build-${{ github.workflow }}-${{ github.ref }}
   # Let an active feature-branch build complete; GitHub retains the newest pending run.
   cancel-in-progress: false
 
@@ -277,6 +277,46 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
+      - name: Configure resilient Android Maven repositories
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android")
+          pattern = re.compile(r"(?m)^([ \t]*)mavenCentral\(\)")
+          changed = []
+          for path in sorted(root.rglob("*.gradle")) + sorted(root.rglob("*.gradle.kts")):
+              if any(part in {".gradle", "build"} for part in path.relative_to(root).parts):
+                  continue
+              original = path.read_text(encoding="utf-8")
+              if "AXIMACHHuaweiMavenMirror" in original:
+                  continue
+
+              def add_mirrors(match):
+                  indent = match.group(1)
+                  lines = [
+                      indent + 'maven {',
+                      indent + '    name = "AXIMACHHuaweiMavenMirror"',
+                      indent + '    url = uri("https://repo.huaweicloud.com/repository/maven/")',
+                      indent + '}',
+                      indent + 'maven {',
+                      indent + '    name = "AXIMACHAliyunCentralMirror"',
+                      indent + '    url = uri("https://maven.aliyun.com/repository/central/")',
+                      indent + '}',
+                      indent + "mavenCentral()",
+                  ]
+                  return "\n".join(lines)
+
+              updated, count = pattern.subn(add_mirrors, original)
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+                  changed.append(str(path))
+          if not changed:
+              raise SystemExit("No generated Gradle mavenCentral() repository declarations were patched.")
+          print("Added Maven Central mirrors before the rate-limited endpoint in:")
+          print("\n".join(changed))
+          PY
       - name: Install AXIMACH native Downloads and PrintManager bridge
         run: python scripts/patch-android-download-bridge.py
       - name: Build debug APK
@@ -295,8 +335,12 @@ jobs:
           wrapper.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("Using the pinned Gradle 8.11.1 distribution mirror.")
           PY
-          for attempt in 1 2 3; do
-            ./gradlew assembleDebug && exit 0
+          for attempt in 1 2 3 4 5; do
+            if [ "$attempt" -eq 1 ]; then
+              ./gradlew assembleDebug && exit 0
+            else
+              ./gradlew --refresh-dependencies assembleDebug && exit 0
+            fi
             status=$?
             if [ "$attempt" -eq 1 ]; then
               python - <<'PY'
@@ -312,9 +356,11 @@ jobs:
           print("Switching Gradle 8.11.1 download to the secondary distribution mirror.")
           PY
             fi
-            if [ "$attempt" -eq 3 ]; then exit "$status"; fi
-            echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 3)."
-            sleep $((attempt * 15))
+            if [ "$attempt" -eq 5 ]; then exit "$status"; fi
+            echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 5)."
+            delay=$((30 << (attempt - 1)))
+            echo "Waiting ${delay}s before retry."
+            sleep "$delay"
           done
       - name: Setup Python for independent APK validation
         uses: actions/setup-python@v5
