@@ -1,0 +1,29 @@
+# Performance Audit
+
+**Assessment date:** 7 December 2026  
+**Scope:** Existing visual-experience changes; not a full application profiling report.
+
+## Implemented safeguards
+
+- Existing Motion and CSS are reused; no GSAP/R3F/Three.js or other new runtime package was added.
+- Motion preferences are bounded and local to visual preferences; OS reduced-motion overrides an expressive choice.
+- Runtime suppresses VFX under reduced motion, low-power/data-saver conditions and hidden-tab state.
+- VFX registry allows only entries marked active. Heavy particle/flow/volumetric descriptors remain planned and cannot be enabled by the registry.
+- The new Experience Lab particle canvas caps pixel ratio at 1.5, observes resize, cancels its animation frame on unmount and renders a static frame under OS reduced-motion preference.
+- Canvas particle count and connection threshold are deliberately small; it is isolated to a preview in Theme Studio.
+- 25 visual-language treatments use CSS tokens and scoped selectors rather than adding parallel component frameworks.
+- Existing app module workspaces remain lazy-loaded.
+
+## Measurements not yet available
+
+No controlled before/after performance trace, memory profile, GPU frame-time benchmark, WebGL context-loss drill, low-end physical Android test or Lighthouse/Core Web Vitals report is claimed for this slice. CI build success is not a performance benchmark.
+
+## Required profiling
+
+1. Capture bundle and route chunk sizes before/after.
+2. Profile 60-second sessions on low- and mid-tier Android devices.
+3. Track canvas/3D frame time, long tasks, heap growth and WebGL context loss.
+4. Test background/foreground, resize/orientation change and unmount/reopen cycles.
+5. Compare reduced-motion, VFX Off and Showcase modes.
+6. Ensure animation does not delay form submission, saving, inspection or dispatch actions.
+7. Set measurable performance budgets before promoting planned GPU effects into active registry state.
