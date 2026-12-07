@@ -345,6 +345,7 @@ function App() {
   },[]);
   useEffect(()=>{
     document.documentElement.dataset.theme=resolvedTheme.appearance;
+    document.documentElement.dataset.visualStyle=activeThemePreference.designStyle??"industrial-engineering";
     for(const [key,value] of Object.entries(resolvedTheme.cssVariables))document.documentElement.style.setProperty(key,value);
     try{localStorage.setItem("aximach.ui.appearance",resolvedTheme.appearance);}catch{/* current-session appearance remains active */}
     window.dispatchEvent(new Event("aximach-theme-updated"));

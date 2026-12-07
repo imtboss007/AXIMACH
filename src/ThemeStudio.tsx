@@ -6,6 +6,7 @@ import {
   buildThemeTokens, resolveThemePreference, THEME_PRESETS,
   type AppearanceMode, type ThemePreference, type ThemeTokens
 } from "./aximachThemeStudio";
+import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens, type DesignStyleId } from "./visualExperience.mjs";
 
 type Props = {
   open: boolean;
@@ -67,6 +68,7 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
   if(!open)return null;
   const resolved=resolveThemePreference(preference,systemDark);
   const tokens=resolved.tokens;
+  const visualStyle=resolveDesignStyleTokens(preference.designStyle??"industrial-engineering");
   const previewStyle={
     "--ax-preview-bg":tokens.background,
     "--ax-preview-surface":tokens.surface,
@@ -77,7 +79,10 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
     "--ax-preview-muted":tokens.mutedText,
     "--ax-preview-accent":tokens.accent,
     "--ax-preview-secondary":tokens.secondaryAccent,
-    "--ax-preview-selected":tokens.selected
+    "--ax-preview-selected":tokens.selected,
+    "--ax-preview-radius":visualStyle.radiusLg,
+    "--ax-preview-shadow":visualStyle.shadow,
+    "--ax-preview-font":visualStyle.fontFamily
   } as CSSProperties;
 
   const choosePreset=(id:ThemePreference["preset"])=>{
@@ -136,6 +141,25 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
             </div>
           </section>
 
+          <section className="ax-theme-section ax-visual-style-section">
+            <div className="ax-theme-section-heading"><div><strong>Design language</strong><small>25 coherent visual systems · changes the UI treatment, not manufacturing data</small></div>
+              <span>{DESIGN_STYLE_PRESETS.find(item=>item.id===(preference.designStyle??"industrial-engineering"))?.label??"Industrial Engineering"}</span>
+            </div>
+            <div className="ax-visual-style-grid">
+              {DESIGN_STYLE_PRESETS.map(item=>{
+                const selected=(preference.designStyle??"industrial-engineering")===item.id;
+                return <button type="button" key={item.id} className={"ax-visual-style-card"+(selected?" is-selected":"")}
+                  aria-pressed={selected} onClick={()=>onChange({...preference,designStyle:item.id as DesignStyleId})}>
+                  <span className={"ax-visual-style-swatch treatment-"+item.surfaceTreatment}>
+                    <i/><i/><i/>
+                  </span>
+                  <span><strong>{item.label}</strong><small>{item.description}</small></span>
+                  {selected&&<Check size={14}/>}
+                </button>;
+              })}
+            </div>
+          </section>
+
           <section className="ax-theme-section">
             <div className="ax-theme-section-heading"><div><strong>Appearance mode</strong><small>Choose dark, light, system, or editable custom colours</small></div></div>
             <div className="ax-theme-mode-grid">
@@ -171,8 +195,8 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
         </main>
 
         <aside className="ax-theme-preview" style={previewStyle}>
-          <div className="ax-theme-preview-head"><span>LIVE PREVIEW</span><b>{resolved.label}</b></div>
-          <div className="ax-theme-preview-shell">
+          <div className="ax-theme-preview-head"><span>LIVE PREVIEW</span><b>{resolved.label} · {visualStyle.label}</b></div>
+          <div className="ax-theme-preview-shell ax-style-preview-shell">
             <div className="ax-theme-preview-nav"><span>AX</span><strong>AXIMACH</strong><i/><i/><i/></div>
             <div className="ax-theme-preview-content">
               <small>MANUFACTURING COMMAND</small>

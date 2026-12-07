@@ -1,3 +1,4 @@
+import { resolveDesignStyleTokens, isDesignStyleId } from "./visualExperience.mjs";
 export type ThemePresetId =
   | "titanium-graphite" | "obsidian" | "midnight-navy" | "carbon-emerald"
   | "industrial-slate" | "arctic-light" | "platinum-light" | "precision-orange"
@@ -25,6 +26,7 @@ export interface ThemePreference {
   preset: ThemePresetId;
   mode: AppearanceMode;
   custom: ThemeTokens;
+  designStyle?: import("./visualExperience.mjs").DesignStyleId;
 }
 
 type SurfaceSet = Omit<ThemeTokens, "chartColors" | "graphColors" | "accent" | "secondaryAccent">;
@@ -143,6 +145,7 @@ export function createDefaultThemePreference(): ThemePreference {
   return {
     preset: "titanium-graphite",
     mode: "system",
+    designStyle: "industrial-engineering",
     custom: buildThemeTokens("titanium-graphite", true)
   };
 }
@@ -175,7 +178,7 @@ export function readThemePreference(): ThemePreference {
       const preset = presetIds.has(parsed.preset as ThemePresetId) ? parsed.preset as ThemePresetId : fallback.preset;
       const modes: AppearanceMode[] = ["dark","light","system","custom"];
       const mode = modes.includes(parsed.mode as AppearanceMode) ? parsed.mode as AppearanceMode : fallback.mode;
-      return { preset, mode, custom: sanitizeTokens(parsed.custom) };
+      return { preset, mode, custom: sanitizeTokens(parsed.custom), designStyle: isDesignStyleId(parsed.designStyle) ? parsed.designStyle : fallback.designStyle };
     }
     const legacy = window.localStorage.getItem("aximach.ui.appearance");
     if (legacy === "dark") return { ...fallback, mode: "dark" };
@@ -242,6 +245,7 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     : preference.mode === "light" ? false
     : systemDark;
   const preset = definitions.find(item => item.id === preference.preset) || definitions[0];
+  const styleTokens = resolveDesignStyleTokens(preference.designStyle ?? "industrial-engineering");
   const cssVariables: Record<string,string> = {
     "--ink": tokens.text, "--muted": tokens.mutedText, "--muted2": tokens.mutedText,
     "--line": tokens.border, "--line-strong": tokens.border, "--panel": tokens.panel,
@@ -254,7 +258,15 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     "--ax-theme-accent": tokens.accent, "--ax-theme-secondary": tokens.secondaryAccent,
     "--ax-theme-button-accent": accessibleAccentForWhiteText(tokens.accent),
     "--ax-theme-selected": tokens.selected, "--ax-theme-active": tokens.active,
-    "--ax-theme-color-scheme": dark ? "dark" : "light"
+    "--ax-theme-color-scheme": dark ? "dark" : "light",
+    "--ax-style-radius-sm": styleTokens.radiusSm,
+    "--ax-style-radius-md": styleTokens.radiusMd,
+    "--ax-style-radius-lg": styleTokens.radiusLg,
+    "--ax-style-shadow": styleTokens.shadow,
+    "--ax-style-font-family": styleTokens.fontFamily,
+    "--ax-style-density": styleTokens.density,
+    "--ax-style-motion-duration": styleTokens.motionDuration,
+    "--ax-style-border-width": styleTokens.borderWidth
   };
   tokens.chartColors.forEach((color,index) => { cssVariables[`--ax-theme-chart-${index+1}`] = color; });
   tokens.graphColors.forEach((color,index) => { cssVariables[`--ax-theme-graph-${index+1}`] = color; });
