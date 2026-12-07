@@ -819,3 +819,18 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
     .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
   ){transition:none!important}
 }
+
+
+/* Customer row content has legacy fixed --text colours; route it through the active theme. */
+.app-shell[data-theme] .page-content .customer-main>strong,
+.app-shell[data-theme] .page-content .customer-commercial>strong{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .customer-main>small,
+.app-shell[data-theme] .page-content .customer-main>span,
+.app-shell[data-theme] .page-content .customer-commercial>small,
+.app-shell[data-theme] .page-content .customer-commercial>span{
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
+}
