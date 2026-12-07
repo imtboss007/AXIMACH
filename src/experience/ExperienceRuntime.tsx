@@ -112,8 +112,7 @@ export function AximachExperienceProvider({ children }: { children: ReactNode })
     preferences, capabilities, effectiveMotion, enabledVfx
   }), [preferences, capabilities, effectiveMotion, enabledVfx]);
 
-  return <MotionConfig reducedMotion={effectiveMotion === "reduced" ? "always" : "never"}
-    transition={{ type: "spring", duration: 0.22 * preferences.motionScale, bounce: effectiveMotion === "expressive" ? 0.18 : 0.06 }}>
+  return <MotionConfig reducedMotion={effectiveMotion === "reduced" ? "always" : "never"}>
     <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>
   </MotionConfig>;
 }
