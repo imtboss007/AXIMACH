@@ -730,10 +730,24 @@ function App() {
           initial={moduleOverlayMotion.initial} animate={moduleOverlayMotion.animate}
           exit={moduleOverlayMotion.exit} transition={moduleOverlayMotion.transition}
           onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
-          <motion.section className="command-palette" role="dialog" aria-modal="true" aria-label="Command search"
+          <motion.section className="command-palette" role="dialog" aria-modal="true" aria-label="Command search" aria-describedby="command-palette-help"
             initial={commandPaletteMotion.initial} animate={commandPaletteMotion.animate}
-            exit={commandPaletteMotion.exit} transition={commandPaletteMotion.transition}>
-            <div className="palette-search"><Command size={19} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules, vendors, contacts, jobs, references…" /><button className="close-round compact" onClick={() => setCommandOpen(false)} aria-label="Close search"><X size={17} /></button></div>
+            exit={commandPaletteMotion.exit} transition={commandPaletteMotion.transition}
+            onKeyDown={(event) => {
+              const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".palette-results button:not(:disabled)"));
+              if (!options.length) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                const activeIndex = options.indexOf(document.activeElement as HTMLButtonElement);
+                const delta = event.key === "ArrowDown" ? 1 : -1;
+                const nextIndex = activeIndex < 0 ? (delta > 0 ? 0 : options.length - 1) : (activeIndex + delta + options.length) % options.length;
+                event.preventDefault();
+                options[nextIndex].focus();
+              } else if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+                event.preventDefault();
+                options[0].click();
+              }
+            }}>
+            <div className="palette-search"><Command size={19} /><input autoFocus aria-label="Search AXIMACH modules and records" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules, vendors, contacts, jobs, references…" /><button className="close-round compact" onClick={() => setCommandOpen(false)} aria-label="Close search"><X size={17} /></button></div>
             {normalizedGlobalQuery && <>
               <div className="palette-label">MANUFACTURING RECORDS · LIVE MASTER DATA</div>
               <div className="palette-results">{globalManufacturingResults.map((record) => { const Icon = record.icon; return <button key={record.moduleId+":"+record.id} onClick={() => selectModule(record.moduleId,record.context)}><span className="palette-icon"><Icon size={17}/></span><span><strong>{record.title}</strong><small>{record.subtitle}</small></span><ArrowUpRight size={15}/></button>; })}{globalManufacturingResults.length===0&&<div className="palette-empty">No manufacturing master or operational record matches.</div>}</div>
@@ -748,7 +762,7 @@ function App() {
               })}
               {modules.filter((item) => (item.title + " " + item.group + " " + item.description).toLowerCase().includes(query.toLowerCase().trim())).length === 0 && <div className="palette-empty">No matching module. Try “quality”, “cost” or “process”.</div>}
             </div>
-            <div className="palette-footer"><span><kbd>↵</kbd> Open module</span><span><kbd>Esc</kbd> Close</span></div>
+            <div className="palette-footer" id="command-palette-help"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
           </motion.section>
         </motion.div>
       )}
