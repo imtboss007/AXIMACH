@@ -18,7 +18,7 @@ const densityLabels = {
  * Cross-module presentation controls. One preference set is shared by all
  * manufacturing workspaces and is deliberately stored separately from records.
  */
-export default function ModuleExperienceToolbar({ moduleTitle }: { moduleTitle: string }) {
+export default function ModuleExperienceToolbar() {
   const [preferences, setPreferences] = useState<AxModuleExperiencePreferences>(readModuleExperiencePreferences);
   const [open, setOpen] = useState(false);
 
@@ -50,7 +50,7 @@ export default function ModuleExperienceToolbar({ moduleTitle }: { moduleTitle: 
     && preferences.controls === DEFAULT_MODULE_EXPERIENCE_PREFERENCES.controls;
 
   return <details className="ax-module-experience-toolbar" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary aria-label={"Workspace view settings for " + moduleTitle}>
+    <summary>
       <SlidersHorizontal size={14} />
       <span>Workspace view</span>
       <b>{densityLabels[preferences.density]}</b>
