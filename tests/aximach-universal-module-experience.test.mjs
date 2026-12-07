@@ -32,7 +32,8 @@ test("every AXIMACH workspace mounts the shared presentation controls", async ()
   assert.match(toolbar, /Reset view/);
   assert.match(toolbar, /aria-live="polite"/);
   assert.match(toolbar, /Applies across all modules/);
-  assert.match(toolbar, /Workspace view settings for/);
+  assert.match(toolbar, /<summary>/);
+  assert.doesNotMatch(toolbar, /summary aria-label=/);
   assert.match(main, /experience\/moduleExperience\.css/);
 });
 
