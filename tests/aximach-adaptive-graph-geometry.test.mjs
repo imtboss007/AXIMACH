@@ -142,6 +142,41 @@ test("ordinary active and planned relationships do not require conditional crite
 
 
 
+
+test("A-series route exports keep topological stage order and left-to-right rows", async () => {
+  const { orderRouteExportNodes, buildRouteExportPositions } = await import("../src/routeExportLayout.mjs");
+  const nodes = [{id:"transport-1"},{id:"transport-2"},{id:"transport-3"},{id:"operation-1"}];
+  const ordered = orderRouteExportNodes(nodes,[ 
+    {source:"transport-1",target:"transport-2"},
+    {source:"transport-2",target:"transport-3"},
+    {source:"transport-3",target:"operation-1"}
+  ]);
+  assert.deepEqual(ordered.map(node=>node.id),["transport-1","transport-2","transport-3","operation-1"]);
+  const positions = buildRouteExportPositions(4,3,{nodeW:240,nodeH:206,gapX:72,gapY:76,startX:54,startY:154});
+  assert.deepEqual(positions.map(({x,y,row,column})=>({x,y,row,column})),[
+    {x:54,y:154,row:0,column:0},
+    {x:366,y:154,row:0,column:1},
+    {x:678,y:154,row:0,column:2},
+    {x:54,y:436,row:1,column:0}
+  ]);
+});
+
+test("A-series export connector labels stay clear of vertical and row-transition arrows", async () => {
+  const { buildRouteExportConnectorGeometry } = await import("../src/routeExportLayout.mjs");
+  const vertical = buildRouteExportConnectorGeometry(
+    {x:54,y:154,row:0,column:0},{x:54,y:436,row:1,column:0},
+    {nodeW:240,nodeH:206,lane:0,index:0}
+  );
+  assert.ok(vertical.labelX > vertical.source.x, "vertical labels must sit beside the arrow shaft");
+  assert.notEqual(vertical.labelY,(vertical.source.y+vertical.target.y)/2+0, "vertical label must not sit on the arrow centreline");
+  const wrap = buildRouteExportConnectorGeometry(
+    {x:678,y:154,row:0,column:2},{x:54,y:436,row:1,column:0},
+    {nodeW:240,nodeH:206,lane:0,index:1}
+  );
+  assert.ok(wrap.labelY < (wrap.source.y+wrap.target.y)/2, "row-transition label must be lifted off the connector");
+  assert.match(wrap.path,/C/);
+});
+
 test("source, target and transport handles share one physical-side port allocation", async () => {
   const { assignManufacturingGraphPorts } = await import("../src/manufacturingGraphLayout.mjs");
   const result = assignManufacturingGraphPorts([
