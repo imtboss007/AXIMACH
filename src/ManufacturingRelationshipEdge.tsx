@@ -75,7 +75,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
           background:pulseColour,clipPath:"polygon(0 0,100% 50%,0 100%)",
           pointerEvents:"none"
         }}/>
-      <div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
+      {!denseMarkers&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
           position:"absolute",left:0,top:0,width:markerSize,height:markerSize,
@@ -83,7 +83,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
           borderColor:pulseColour,color:pulseColour,fontSize:markerFontSize,pointerEvents:"none"
         }}>
         <span data-testid="manufacturing-edge-marker-symbol">{connector.symbol}</span>
-      </div>
+      </div>}
     </EdgeLabelRenderer>
     {props.data?.flowMotion&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>
       <animateMotion dur="2.2s" repeatCount="indefinite" path={path}/>

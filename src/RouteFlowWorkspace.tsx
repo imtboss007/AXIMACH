@@ -8,12 +8,13 @@ import { RouteLayoutPicker, useRouteLayout, type RouteLayoutMode } from "./Route
 import { RouteFlowShowcase } from "./RouteFlowShowcase";
 import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
-import { routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { createPaperSvg, createRoutePrintHtml, getRoutePaperDimensions } from "./routeExportPaper.mjs";
 import type { RoutePaperOrientation, RoutePaperSize } from "./routeExportPaper.mjs";
 import { downloadBlob, printHtmlDocument } from "./downloadExport";
 import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
+import { ManufacturingGraphPorts } from "./ManufacturingGraphPorts";
 import OperationInlineEditor from "./OperationInlineEditor";
 import OperationQuickCreate from "./OperationQuickCreate";
 import TransportRecordInspector from "./TransportRecordInspector";
@@ -55,7 +56,7 @@ type FlowNode =
  | {kind:"transport";id:string;leg:ComponentTransportLegRecord}
  | {kind:"operation";id:string;operation:OperationRecord}
  | {kind:"missing-material";id:string};
-type RouteFlowNodeData = {title:string;detail:string;kind:string;accent:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:(element:HTMLElement)=>void};
+type RouteFlowNodeData = {title:string;detail:string;kind:string;accent:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:(element:HTMLElement)=>void;ports?:Array<{id:string;type:"source"|"target";position:"left"|"right"|"top"|"bottom";offset:number}>};
 type RouteFlowGraphNode = Node<RouteFlowNodeData,"routeStage">;
 function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
   const transport = data.kind.includes("TRANSPORT");
@@ -66,16 +67,7 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
     const description=[data.title,data.detail].filter(Boolean).join(" · ");
     return <div className={"route-flow-transport-icon-node vehicle-"+visual.className}
       data-vehicle={vehicleType} style={{"--vehicle-color":visual.color} as CSSProperties}>
-      <Handle id="target-left" type="target" position={Position.Left}/>
-      <Handle id="target-right" type="target" position={Position.Right}/>
-      <Handle id="target-top" type="target" position={Position.Top}/>
-      <Handle id="target-bottom" type="target" position={Position.Bottom}/>
-      <Handle id="source-left" type="source" position={Position.Left}/>
-      <Handle id="source-right" type="source" position={Position.Right}/>
-      <Handle id="source-top" type="source" position={Position.Top}/>
-      <Handle id="source-bottom" type="source" position={Position.Bottom}/>
-      <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
-      <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
+      <ManufacturingGraphPorts ports={data.ports} transport/>
       <button type="button" className="nodrag" title={description||vehicleType}
         aria-label={"Open "+vehicleType+" transport details: "+description}
         onPointerDown={event=>event.stopPropagation()}
@@ -87,14 +79,7 @@ function RouteFlowGraphStage({data}:NodeProps<RouteFlowGraphNode>) {
     </div>;
   }
   return <article className={"route-flow-graph-node"+(material?" is-material":"")} style={{"--route-accent":data.accent} as CSSProperties}>
-    <Handle id="target-left" type="target" position={Position.Left} style={{top:"35%"}}/>
-    <Handle id="target-right" type="target" position={Position.Right} style={{top:"65%"}}/>
-    <Handle id="target-top" type="target" position={Position.Top} style={{left:"35%"}}/>
-    <Handle id="target-bottom" type="target" position={Position.Bottom} style={{left:"35%"}}/>
-    <Handle id="source-right" type="source" position={Position.Right} style={{top:"35%"}}/>
-    <Handle id="source-left" type="source" position={Position.Left} style={{top:"65%"}}/>
-    <Handle id="source-top" type="source" position={Position.Top} style={{left:"65%"}}/>
-    <Handle id="source-bottom" type="source" position={Position.Bottom} style={{left:"65%"}}/>
+    <ManufacturingGraphPorts ports={data.ports}/>
     <div className="route-flow-node-heading"><span>{material?<Package size={14}/>:<Workflow size={14}/>}</span><span>{data.kind}</span></div><strong title={data.title}>{data.title}</strong><small title={data.detail}>{data.detail}</small>
     {data.actionLabel&&data.onAction&&<button type="button" className="nodrag" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();data.onAction?.(event.currentTarget);}}>{data.actionLabel}</button>}
   </article>;
@@ -685,7 +670,9 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     });
     const focusNodeIds=selectRouteFlowPhoneFocusNodeIds(lineOperations,operationNodePositions,routeLegs,nodeIds)
       .filter(id=>nodeIds.has(id));
-    return {nodes,edges,focusNodeIds};
+    const routed=assignManufacturingGraphPorts(edges);
+    const nodesWithPorts=nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
+    return {nodes:nodesWithPorts,edges:routed.edges,focusNodeIds};
   },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
 
   const saveRelationship=()=>{

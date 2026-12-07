@@ -139,3 +139,19 @@ test("ordinary active and planned relationships do not require conditional crite
  assert.deepEqual(validateRouteRelationshipCriteria({relationshipType:"main",status:"Active",condition:""}),{ok:true,reason:""});
  assert.deepEqual(validateRouteRelationshipCriteria({relationshipType:"alternate",status:"Planned",condition:""}),{ok:true,reason:""});
 });
+
+
+test("high-fan-in and high-fan-out relationships receive distinct edge ports", async () => {
+  const { assignManufacturingGraphPorts } = await import("../src/manufacturingGraphLayout.mjs");
+  const input = [
+    {id:"e1",source:"a",target:"b",sourceHandle:"source-right",targetHandle:"target-left"},
+    {id:"e2",source:"a",target:"c",sourceHandle:"source-right",targetHandle:"target-left"},
+    {id:"e3",source:"a",target:"d",sourceHandle:"source-right",targetHandle:"target-left"},
+    {id:"e4",source:"e",target:"b",sourceHandle:"source-right",targetHandle:"target-left"}
+  ];
+  const result = assignManufacturingGraphPorts(input);
+  assert.deepEqual(result.edges.map(edge=>edge.sourceHandle),["source-right-0","source-right-1","source-right-2","source-right-0"]);
+  assert.deepEqual(result.edges.slice(0,3).map(edge=>result.portsByNode.a.find(port=>port.id===edge.sourceHandle).offset),[12,50,88]);
+  assert.deepEqual(result.edges.filter(edge=>edge.target==="b").map(edge=>edge.targetHandle),["target-left-0","target-left-1"]);
+  assert.equal(result.portsByNode.b.length,2);
+});

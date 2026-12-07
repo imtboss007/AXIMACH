@@ -18,7 +18,8 @@ import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
-import { manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { ManufacturingGraphPorts } from "./ManufacturingGraphPorts";
+import { assignManufacturingGraphPorts, manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import TransportRoutingDemo from "./TransportRoutingDemo";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
@@ -36,7 +37,7 @@ function RouteConnectorLegend({compact=false}:{compact?:boolean}) {
   return compact ? <RouteLayoutConnectorLegend compact/> : <MaterialRouteConnectorLegend/>;
 }
 
-type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:()=>void};
+type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:()=>void;ports?:Array<{id:string;type:"source"|"target";position:"left"|"right"|"top"|"bottom";offset:number}>};
 type ProcessMapGraphNode = Node<ProcessMapGraphNodeData,"processMapEntity">;
 function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
   const isTransport=data.kind.includes("TRANSPORT");
@@ -46,16 +47,7 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
     const description=[data.title,data.detail,data.status].filter(Boolean).join(" · ");
     return <div className={"process-map-transport-icon-node vehicle-"+visual.className}
       data-vehicle={vehicleType} style={{"--vehicle-color":visual.color} as CSSProperties}>
-      <Handle id="target-left" type="target" position={Position.Left}/>
-      <Handle id="target-right" type="target" position={Position.Right}/>
-      <Handle id="target-top" type="target" position={Position.Top}/>
-      <Handle id="target-bottom" type="target" position={Position.Bottom}/>
-      <Handle id="source-left" type="source" position={Position.Left}/>
-      <Handle id="source-right" type="source" position={Position.Right}/>
-      <Handle id="source-top" type="source" position={Position.Top}/>
-      <Handle id="source-bottom" type="source" position={Position.Bottom}/>
-      <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
-      <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
+      <ManufacturingGraphPorts ports={data.ports} transport/>
       <button type="button" className="nodrag" title={description||vehicleType}
         aria-label={"Open "+vehicleType+" transport details: "+description}
         onPointerDown={event=>event.stopPropagation()}
@@ -67,18 +59,12 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
     </div>;
   }
   return <article className="process-map-graph-card" style={{"--process-map-accent":data.accent} as CSSProperties}>
-    <Handle id="target-left" type="target" position={Position.Left}/>
-    <Handle id="target-right" type="target" position={Position.Right}/>
-    <Handle id="target-top" type="target" position={Position.Top}/>
-    <Handle id="target-bottom" type="target" position={Position.Bottom}/>
+    <ManufacturingGraphPorts ports={data.ports}/>
     <div className="process-map-graph-card-heading"><span>{data.kind.includes("MATERIAL")?<Package size={15}/>:<Workflow size={15}/>}</span><span>{data.kind}</span></div>
     <strong title={data.title}>{data.title}</strong><small title={data.detail}>{data.detail}</small>
     {data.status&&<em>{data.status}</em>}
     {data.actionLabel&&data.onAction&&<button type="button" className="nodrag" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();data.onAction?.();}}>{data.actionLabel}</button>}
-    <Handle id="source-left" type="source" position={Position.Left}/>
-    <Handle id="source-right" type="source" position={Position.Right}/>
-    <Handle id="source-top" type="source" position={Position.Top}/>
-    <Handle id="source-bottom" type="source" position={Position.Bottom}/>
+
   </article>;
 }
 const PROCESS_MAP_NODE_TYPES = {processMapEntity:ProcessMapGraphCard} satisfies NodeTypes;
@@ -996,7 +982,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       linkedBomTargets.forEach(link=>addEdge(id,"bom-link:"+link.id,"transport","transport-to-bom-link:"+leg.id+":"+link.id,"CARRIER TO BOM"));
       directLegTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId,"DELIVER TO"));
     });
-    return {nodes,edges};
+    const routed=assignManufacturingGraphPorts(edges);
+    const nodesWithPorts=nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
+    return {nodes:nodesWithPorts,edges:routed.edges};
   },[exportGraphBranches,exportOperations,graphOperations,graphMaterialEntries,graphMaterialProcessLinks,graphTransportLegs,graphPartFilterId,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
 
   // Select a small, connected segment of the longest saved main-route lane.

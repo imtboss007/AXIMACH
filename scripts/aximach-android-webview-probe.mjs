@@ -318,7 +318,8 @@ try {
         visibleArrowheads:visible(arrows).length,
         markerCount:markers.length,
         visibleMarkers:visible(markers).length,
-        distinctSymbols:new Set(markers.map(item=>(item.textContent || '').trim()).filter(Boolean)).size,
+        distinctRelationshipTypes:new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.includes("-edge-")&&name!=="route-flow-edge"&&name!=="process-map-edge"))).size,
+        arrowheadOverlapPairs:arrows.reduce((count,item,index)=>count+arrows.slice(index+1).filter(other=>{const a=rect(item),b=rect(other);return a.width>0&&a.height>0&&b.width>0&&b.height>0&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;}).length,0),
         transportNodeCount:transportNodes.length,
         transportButtonCount:transportButtons.length,
         visibleTransportButtons,
@@ -392,7 +393,7 @@ try {
   if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
      routeMetrics.visibleArrowheads<2||
      routeMetrics.nonAbsoluteHandleCount>0||routeMetrics.displacedCardHeadingCount>0||
-     routeMetrics.markerCount<routeMetrics.edgeCount||routeMetrics.visibleMarkers<2||routeMetrics.distinctSymbols<6||
+     routeMetrics.markerCount!==0||routeMetrics.distinctRelationshipTypes<4||routeMetrics.arrowheadOverlapPairs>0||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
@@ -458,8 +459,7 @@ try {
   if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
      processMetrics.visibleArrowheads<2||
      processMetrics.nonAbsoluteHandleCount>0||processMetrics.displacedCardHeadingCount>0||
-     processMetrics.markerCount<processMetrics.edgeCount||processMetrics.visibleArrowheads<2||
-     processMetrics.visibleMarkers<2||processMetrics.distinctSymbols<2||
+     processMetrics.markerCount!==0||processMetrics.distinctRelationshipTypes<2||processMetrics.arrowheadOverlapPairs>0||
      processMetrics.visibleProcessCards<2||
      processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
      processMetrics.viewportVisibleFocusNodes<2||processMetrics.viewportVisibleProcessCards<2||

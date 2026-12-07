@@ -180,3 +180,48 @@ export function routeRelationshipEdgeGeometry(
     }
   };
 }
+
+
+/**
+ * Allocate a distinct physical handle to every edge endpoint on a node side.
+ * Shared handles cause all arrows to converge at one pixel; per-edge ports
+ * distribute the connectors along the card boundary while retaining direction.
+ */
+export function assignManufacturingGraphPorts(edges = []) {
+  const countByKey = new Map();
+  const sideOf = handle => String(handle || "").replace(/^(source|target)-/, "").replace(/-transport$/, "");
+  const keyOf = (nodeId, handle) => String(nodeId) + "::" + String(handle || "");
+  for (const edge of edges || []) {
+    if (!edge?.source || !edge?.target) continue;
+    const sourceHandle = edge.sourceHandle || "source-right";
+    const targetHandle = edge.targetHandle || "target-left";
+    const sourceKey = keyOf(edge.source, sourceHandle);
+    const targetKey = keyOf(edge.target, targetHandle);
+    countByKey.set(sourceKey, (countByKey.get(sourceKey) || 0) + 1);
+    countByKey.set(targetKey, (countByKey.get(targetKey) || 0) + 1);
+  }
+  const nextIndex = new Map();
+  const portsByNode = {};
+  const allocate = (nodeId, handle, kind) => {
+    const key = keyOf(nodeId, handle);
+    const count = countByKey.get(key) || 1;
+    const index = nextIndex.get(key) || 0;
+    nextIndex.set(key, index + 1);
+    const offset = count <= 1 ? 50 : 12 + 76 * index / (count - 1);
+    const side = sideOf(handle);
+    const port = {
+      id: String(handle) + "-" + index,
+      type: kind,
+      position: side,
+      offset: Math.round(offset * 100) / 100
+    };
+    (portsByNode[nodeId] ||= []).push(port);
+    return port.id;
+  };
+  const routedEdges = (edges || []).map(edge => ({
+    ...edge,
+    sourceHandle: allocate(edge.source, edge.sourceHandle || "source-right", "source"),
+    targetHandle: allocate(edge.target, edge.targetHandle || "target-left", "target")
+  }));
+  return { edges: routedEdges, portsByNode };
+}

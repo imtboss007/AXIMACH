@@ -2954,3 +2954,27 @@ body{background:#f1f5fa!important;color:#12263f!important}
   bottom:0!important;top:auto!important;left:50%;right:auto!important;
   transform:translate(-50%,50%)!important;
 }
+
+
+/* Fan-out/fan-in ports: each relationship receives its own point on the
+   node boundary so arrows no longer stack on one handle. */
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-left,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-left {
+  left:0!important;right:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-right,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-right {
+  right:0!important;left:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-top,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-top {
+  top:0!important;bottom:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-bottom,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-bottom {
+  bottom:0!important;top:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,50%)!important;
+}
