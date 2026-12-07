@@ -10,6 +10,7 @@ import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } fr
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
 import { assignManufacturingGraphPorts, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { createPaperSvg, createRoutePrintHtml, getRoutePaperDimensions } from "./routeExportPaper.mjs";
+import { buildRouteExportConnectorGeometry, buildRouteExportPositions, orderRouteExportNodes } from "./routeExportLayout.mjs";
 import type { RoutePaperOrientation, RoutePaperSize } from "./routeExportPaper.mjs";
 import { downloadBlob, printHtmlDocument } from "./downloadExport";
 import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
@@ -782,13 +783,16 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     if(routeFlowGraph.nodes.some(node=>node.id==="missing-material"))
       exportNodeById.set("missing-material",{kind:"missing-material",id:"missing-material"});
     const graphNodeById=new Map(routeFlowGraph.nodes.map(node=>[node.id,node]));
-    const exportRouteNodes=routeFlowGraph.nodes.map(node=>exportNodeById.get(node.id))
-      .filter((node):node is FlowNode=>Boolean(node))
-      .sort((a,b)=>{
-        const pa=graphNodeById.get(a.id)?.position||{x:0,y:0};
-        const pb=graphNodeById.get(b.id)?.position||{x:0,y:0};
-        return pa.y-pb.y||pa.x-pb.x||a.id.localeCompare(b.id);
-      });
+    const exportRouteNodes=orderRouteExportNodes(
+      routeFlowGraph.nodes.map(node=>exportNodeById.get(node.id))
+        .filter((node):node is FlowNode=>Boolean(node))
+        .sort((a,b)=>{
+          const pa=graphNodeById.get(a.id)?.position||{x:0,y:0};
+          const pb=graphNodeById.get(b.id)?.position||{x:0,y:0};
+          return pa.y-pb.y||pa.x-pb.x||a.id.localeCompare(b.id);
+        }),
+      routeFlowGraph.edges
+    );
     const exportNodeIds=new Set(exportRouteNodes.map(node=>node.id));
     const exportEdges=routeFlowGraph.edges.filter(edge=>exportNodeIds.has(edge.source)&&exportNodeIds.has(edge.target));
     if(!exportRouteNodes.length){onNotice("No saved route stages or linked transport records are available to export.");return;}
@@ -799,10 +803,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const rows=Math.max(1,Math.ceil(exportRouteNodes.length/columns));
     const width=startX*2+columns*nodeW+(columns-1)*gapX;
     const height=startY+rows*nodeH+(rows-1)*gapY+64;
-    const positions=exportRouteNodes.map((node,index)=>{
-      const row=Math.floor(index/columns),slot=index%columns,column=row%2===0?slot:columns-1-slot;
-      return {x:startX+column*(nodeW+gapX),y:startY+row*(nodeH+gapY),row,column};
-    });
+    // Export in reading order: every row runs left-to-right. The old
+    // alternating snake placed a single next-stage card at the far right of
+    // row two, creating a large blank area and a misleading return route.
+    const positions=buildRouteExportPositions(exportRouteNodes.length,columns,{nodeW,nodeH,gapX,gapY,startX,startY});
     const wrapSvgText=(value:unknown,maxChars:number,maxLines:number)=>{
       const words=String(value??"").split(/\s+/).filter(Boolean),lines:string[]=[];
       let current="";
@@ -841,23 +845,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const type=String(edge.data?.relationshipType||"main");
       const color=colors[type]||"#2ab9d5";
       const lane=Math.min(5,Math.max(0,Number(edge.data?.routingLaneIndex)||0));
-      const bend=(index%2===0?-1:1)*(16+lane*7);
-      let sx=0,sy=0,tx=0,ty=0,d="";
-      if(Math.abs((b.x+nodeW/2)-(a.x+nodeW/2))>=Math.abs((b.y+nodeH/2)-(a.y+nodeH/2))){
-        const forward=b.x>=a.x;
-        sx=a.x+(forward?nodeW:0);sy=a.y+nodeH/2;
-        tx=b.x+(forward?0:nodeW);ty=b.y+nodeH/2;
-        d="M "+sx+" "+sy+" C "+(sx+(tx-sx)*.38)+" "+(sy+bend)+" "+(tx-(tx-sx)*.38)+" "+(ty-bend)+" "+tx+" "+ty;
-      }else{
-        const forward=b.y>=a.y;
-        sx=a.x+nodeW/2;sy=a.y+(forward?nodeH:0);
-        tx=b.x+nodeW/2;ty=b.y+(forward?0:nodeH);
-        d="M "+sx+" "+sy+" C "+(sx+bend)+" "+(sy+(ty-sy)*.38)+" "+(tx-bend)+" "+(ty-(ty-sy)*.38)+" "+tx+" "+ty;
-      }
+      const geometry=buildRouteExportConnectorGeometry(a,b,{nodeW,nodeH,lane,index});
       const dash=type==="rework"?"8 7":type==="dependency"?"3 6":type==="feedback"?"7 5":type==="alternate"?"5 5":"";
       const label=exportEdges.length<=18?(String(edge.label||type).slice(0,24)):"";
-      const lx=(sx+tx)/2,ly=(sy+ty)/2+bend;
-      return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+(type==="transport"?3:2.2)+'" stroke-opacity=".82" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':"")+' marker-end="url(#routeArrow)"/>'+(label?'<text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="'+color+'">'+escSvg(label)+'</text>':"");
+      const labelMarkup=label
+        ?'<text x="'+geometry.labelX+'" y="'+geometry.labelY+'" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="9" font-weight="700" fill="'+color+'" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'+escSvg(label)+'</text>'
+        :"";
+      return '<path d="'+geometry.path+'" fill="none" stroke="'+color+'" stroke-width="'+(type==="transport"?2.6:2)+'" stroke-opacity=".86" stroke-linecap="round" '+(dash?'stroke-dasharray="'+dash+'"':"")+' marker-end="url(#routeArrow)"/>'+labelMarkup;
     }).join("");
     const title=(component?.partNumber||"Route")+" · "+(component?.name||"Manufacturing Route")+" · "+(order?.number||"No PO");
     const processCount=exportRouteNodes.filter(node=>node.kind==="operation").length;
