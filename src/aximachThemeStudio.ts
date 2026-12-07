@@ -47,7 +47,7 @@ const definitions: PresetDefinition[] = [
     id: "titanium-graphite", label: "Titanium Graphite", description: "Graphite surfaces, titanium text and electric blue",
     accent: "#54a8f4", secondaryAccent: "#62c9df",
     dark: {background:"#111820",surface:"#1b2630",panel:"#202c36",navigation:"#0d141b",sidebar:"#101a23",border:"#344451",text:"#edf4f8",mutedText:"#a9bac5",selected:"#243e52",active:"#65b8ff"},
-    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#176db5"},
+    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#1669ad"},
     chartColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"],
     graphColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"]
   },
@@ -119,7 +119,7 @@ const definitions: PresetDefinition[] = [
     id: "custom", label: "Custom Theme", description: "Your own coordinated industrial colour system",
     accent: "#54a8f4", secondaryAccent: "#62c9df",
     dark: {background:"#111820",surface:"#1b2630",panel:"#202c36",navigation:"#0d141b",sidebar:"#101a23",border:"#344451",text:"#edf4f8",mutedText:"#a9bac5",selected:"#243e52",active:"#65b8ff"},
-    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#176db5"},
+    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#1669ad"},
     chartColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"],
     graphColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"]
   }
