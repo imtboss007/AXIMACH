@@ -469,6 +469,10 @@ try {
   const originalLayoutOption=layoutState.options.find(option=>option.value===layoutState.value);
   const restoredLayout=await selectNativeDropdown(layoutSelector,originalLayoutOption.label);
   await waitFor("document.querySelector("+JSON.stringify(layoutSelector)+")?.value==="+JSON.stringify(layoutState.value),"restored original Process Map layout",12000);
+  // Native Android select dialogs may restore the old page position on close.
+  // Re-anchor the graph after all dropdown interactions before checking viewport visibility.
+  await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})");
+  await pause(500);
   const dataAfterPartFilter=await evaluate("localStorage.getItem('aximach.manufacturingData.v1')");
   if(dataBeforePartFilter!==dataAfterPartFilter){
     throw new Error("Changing the Process Map part dropdown must not mutate saved manufacturing records.");
