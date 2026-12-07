@@ -1028,12 +1028,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const firstOperationIds=new Set(firstOperations.map(operation=>"operation:"+operation.id));
     const focusedTransportNodeIds=processMapGraph.nodes
       .filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))
-      .map(node=>{
+      .flatMap(node=>{
         const incoming=processMapGraph.edges.find(edge=>edge.target===node.id&&firstOperationIds.has(edge.source));
         const outgoing=processMapGraph.edges.find(edge=>edge.source===node.id&&firstOperationIds.has(edge.target));
-        return incoming&&outgoing?{node,sourceId:incoming.source,targetId:outgoing.target}:null;
+        return incoming&&outgoing?[{node,sourceId:incoming.source,targetId:outgoing.target}]:[];
       })
-      .filter((item):item is {node:ProcessMapGraphNode;sourceId:string;targetId:string}=>Boolean(item))
       .sort((a,b)=>a.node.position.x-b.node.position.x||a.node.position.y-b.node.position.y);
     const firstConnectedTransport=focusedTransportNodeIds[0];
     if(firstConnectedTransport){
