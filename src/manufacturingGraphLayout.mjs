@@ -193,7 +193,7 @@ export function assignManufacturingGraphPorts(edges = []) {
   // Source/target and transport/non-transport IDs on the same node side must
   // therefore share one allocator bucket or their offsets can collide.
   const sideOf = handle => String(handle || "")
-    .replace(/-\\d+$/, "")
+    .replace(/-\d+$/, "")
     .replace(/^(source|target)-/, "")
     .replace(/-transport$/, "");
   const keyOf = (nodeId, handle) => String(nodeId) + "::" + sideOf(handle);
