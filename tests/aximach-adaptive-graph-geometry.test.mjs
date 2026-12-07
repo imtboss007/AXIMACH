@@ -168,7 +168,7 @@ test("A-series export connector labels stay clear of vertical and row-transition
     {nodeW:240,nodeH:206,lane:0,index:0}
   );
   assert.ok(vertical.labelX > vertical.source.x, "vertical labels must sit beside the arrow shaft");
-  assert.notEqual(vertical.labelY,(vertical.source.y+vertical.target.y)/2+0, "vertical label must not sit on the arrow centreline");
+  assert.ok(Math.abs(vertical.labelX-(vertical.source.x))>=18, "vertical label must sit outside the arrow shaft");
   const wrap = buildRouteExportConnectorGeometry(
     {x:678,y:154,row:0,column:2},{x:54,y:436,row:1,column:0},
     {nodeW:240,nodeH:206,lane:0,index:1}
