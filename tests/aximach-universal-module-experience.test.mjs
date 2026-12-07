@@ -80,3 +80,15 @@ test("visual presets reach production surfaces across directory, relationships, 
   assert.match(css, /data-visual-style="data-dense"/);
   assert.match(css, /data-visual-style="mobile-first"/);
 });
+
+test("global module explorer and command palette use shared reduced-motion-aware presets", async () => {
+  const app = await read("../src/App.tsx");
+  assert.match(app, /import \{ AnimatePresence, motion \} from "motion\/react"/);
+  assert.match(app, /useAximachExperience\(\)/);
+  assert.match(app, /resolveAxMotionPreset\("overlay"/);
+  assert.match(app, /resolveAxMotionPreset\("dialog"/);
+  assert.match(app, /resolveAxMotionPreset\("popover"/);
+  assert.match(app, /<AnimatePresence initial=\{false\}>[\s\S]*?moduleExplorerOpen/);
+  assert.match(app, /<AnimatePresence initial=\{false\}>[\s\S]*?commandOpen/);
+  assert.equal((app.match(/<motion\.section/g) || []).length, 2);
+});
