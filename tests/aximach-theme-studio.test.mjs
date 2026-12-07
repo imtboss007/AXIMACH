@@ -56,3 +56,32 @@ test("ECharts and Manufacturing Universe use theme-aware saved visual palettes",
   assert.ok(read("src/ProcessScene3D.tsx").includes('window.addEventListener("aximach-theme-updated",refreshTheme)'));
   assert.ok(read("src/ProcessScene3D.tsx").includes("themePrimary"));
 });
+
+import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "../src/visualExperience.mjs";
+
+test("Visual Experience Engine exposes 25 distinct design languages with complete adaptive tokens", () => {
+  const expected = [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
+    "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
+    "cinematic-dark","luxury-metallic","holographic","organic-liquid","retro-futurism",
+    "y2k","terminal-developer","data-dense","scientific-technical","spatial-3d",
+    "generative-art","editorial-storytelling","high-contrast","industrial-engineering","mobile-first"
+  ];
+  assert.deepEqual(DESIGN_STYLE_PRESETS.map(item => item.id), expected);
+  assert.equal(new Set(DESIGN_STYLE_PRESETS.map(item => item.id)).size, 25);
+  for (const preset of DESIGN_STYLE_PRESETS) {
+    const tokens = resolveDesignStyleTokens(preset.id);
+    for (const key of ["radiusSm","radiusMd","radiusLg","shadow","fontFamily","density","motionDuration","borderWidth"]) {
+      assert.ok(tokens[key] !== undefined && tokens[key] !== "", preset.id + " missing " + key);
+    }
+  }
+});
+
+test("Visual Experience Engine safely falls back for unknown style IDs and respects reduced motion", () => {
+  const fallback = resolveDesignStyleTokens("unknown-style");
+  const industrial = resolveDesignStyleTokens("industrial-engineering");
+  assert.deepEqual(fallback, industrial);
+  const reduced = resolveDesignStyleTokens("cyberpunk", { reducedMotion: true });
+  assert.equal(reduced.motionDuration, "0ms");
+  assert.equal(reduced.motionEnabled, false);
+});
