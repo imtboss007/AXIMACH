@@ -944,7 +944,7 @@ try {
       const page = document.querySelector("main.page-content");
       const experienceToolbar = document.querySelector(".ax-module-experience-toolbar");
       const firstContent = page?.firstElementChild || null;
-      const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".ax-orientation-toggle",".deck-icon.alert-trigger"];
+      const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".theme-studio-trigger",".ax-orientation-toggle",".deck-icon.alert-trigger"];
       const controls = controlSelectors.flatMap(selector => [...document.querySelectorAll(selector)].filter(isVisible).map(element => ({selector,...rect(element)})));
       const dock = document.querySelector(".ax-followup-assignment-trigger");
       const pageRect=rect(page),firstContentRect=rect(firstContent);
@@ -960,6 +960,10 @@ try {
         firstContent:firstContentRect,
         firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
+        brandLabel:document.querySelector(".brand-copy strong")?.textContent?.trim()||"",
+        themeStudioButton:rect(document.querySelector(".theme-studio-trigger")),
+        themeStudioLabelDisplay:document.querySelector(".theme-studio-trigger span")?getComputedStyle(document.querySelector(".theme-studio-trigger span")).display:"missing",
+        themeStudioAccessibleName:document.querySelector(".theme-studio-trigger")?.getAttribute("aria-label")||"",
         dock: isVisible(dock) ? rect(dock) : null
       };
     });
@@ -972,6 +976,13 @@ try {
         !phoneLayout.experienceToolbar || phoneLayout.experienceToolbar.height < 30 ||
         phoneLayout.experienceDensity!=="balanced" || phoneLayout.experienceWidth!=="standard" ||
         phoneLayout.experienceControls!=="standard" ||
+        phoneLayout.brandLabel!=="AXIMACH" ||
+        !phoneLayout.themeStudioButton ||
+        Math.abs(phoneLayout.themeStudioButton.width-38)>2 ||
+        phoneLayout.themeStudioButton.left<0 ||
+        phoneLayout.themeStudioButton.right>phoneLayout.viewportWidth+1 ||
+        phoneLayout.themeStudioLabelDisplay!=="none" ||
+        phoneLayout.themeStudioAccessibleName!=="Open Theme Studio" ||
         phoneLayout.firstContentGap > 52) {
       throw new Error("Phone workspace shell/content has overflow, a header collision or an excessive top gap in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
