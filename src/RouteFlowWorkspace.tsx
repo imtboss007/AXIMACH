@@ -10,7 +10,7 @@ import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } fr
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
 import { assignManufacturingGraphPorts, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { createPaperSvg, createRoutePrintHtml, getRoutePaperDimensions } from "./routeExportPaper.mjs";
-import { buildRouteExportConnectorGeometry, buildRouteExportPositions, orderRouteExportNodes } from "./routeExportLayout.mjs";
+import { buildRouteExportConnectorGeometry, buildRouteExportGraphLayout } from "./routeExportLayout.mjs";
 import type { RoutePaperOrientation, RoutePaperSize } from "./routeExportPaper.mjs";
 import { downloadBlob, printHtmlDocument } from "./downloadExport";
 import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
@@ -783,30 +783,44 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     if(routeFlowGraph.nodes.some(node=>node.id==="missing-material"))
       exportNodeById.set("missing-material",{kind:"missing-material",id:"missing-material"});
     const graphNodeById=new Map(routeFlowGraph.nodes.map(node=>[node.id,node]));
-    const exportRouteNodes=orderRouteExportNodes(
-      routeFlowGraph.nodes.map(node=>exportNodeById.get(node.id))
-        .filter((node):node is FlowNode=>Boolean(node))
-        .sort((a,b)=>{
-          const pa=graphNodeById.get(a.id)?.position||{x:0,y:0};
-          const pb=graphNodeById.get(b.id)?.position||{x:0,y:0};
-          return pa.y-pb.y||pa.x-pb.x||a.id.localeCompare(b.id);
-        }),
-      routeFlowGraph.edges
-    );
+    const exportCandidates=routeFlowGraph.nodes.map(node=>exportNodeById.get(node.id))
+      .filter((node):node is FlowNode=>Boolean(node))
+      .sort((a,b)=>{
+        const pa=graphNodeById.get(a.id)?.position||{x:0,y:0};
+        const pb=graphNodeById.get(b.id)?.position||{x:0,y:0};
+        return pa.y-pb.y||pa.x-pb.x||a.id.localeCompare(b.id);
+      });
+    const exportCandidateIds=new Set(exportCandidates.map(node=>node.id));
+    const exportEdges=routeFlowGraph.edges.filter(edge=>exportCandidateIds.has(edge.source)&&exportCandidateIds.has(edge.target));
+    if(!exportCandidates.length){onNotice("No saved route stages or linked transport records are available to export.");return;}
+    const nodeW=240,nodeH=206,gapX=72,gapY=52,startX=54,startY=154;
+    const graphLayout=buildRouteExportGraphLayout(exportCandidates,exportEdges,{nodeW,nodeH,gapX,gapY,startX,startY,bottomLaneGap:12,bottomPadding:48,sweeps:8});
+    const exportRouteNodes=graphLayout.nodes;
+    const positions=graphLayout.positions;
+    const columns=graphLayout.columns;
+    const rows=graphLayout.rows;
+    const width=graphLayout.width;
+    const height=graphLayout.height;
     const exportNodeIds=new Set(exportRouteNodes.map(node=>node.id));
-    const exportEdges=routeFlowGraph.edges.filter(edge=>exportNodeIds.has(edge.source)&&exportNodeIds.has(edge.target));
-    if(!exportRouteNodes.length){onNotice("No saved route stages or linked transport records are available to export.");return;}
-    const columnsByPaperSize:Record<RoutePaperSize,number>={A0:6,A1:5,A2:4,A3:3,A4:2};
-    const baseColumns=columnsByPaperSize[exportPaperSize]||3;
-    const columns=Math.max(1,exportOrientation==="portrait"?baseColumns-1:baseColumns);
-    const nodeW=240,nodeH=206,gapX=72,gapY=76,startX=54,startY=154;
-    const rows=Math.max(1,Math.ceil(exportRouteNodes.length/columns));
-    const width=startX*2+columns*nodeW+(columns-1)*gapX;
-    const height=startY+rows*nodeH+(rows-1)*gapY+64;
-    // Export in reading order: every row runs left-to-right. The old
-    // alternating snake placed a single next-stage card at the far right of
-    // row two, creating a large blank area and a misleading return route.
-    const positions=buildRouteExportPositions(exportRouteNodes.length,columns,{nodeW,nodeH,gapX,gapY,startX,startY});
+    const exportEdgeGroups=(key:"source"|"target")=>{
+      const groups=new Map<string,Edge[]>();
+      exportEdges.forEach(edge=>{
+        const id=edge[key],group=groups.get(id)||[];
+        group.push(edge);groups.set(id,group);
+      });
+      return groups;
+    };
+    const sourceEdgeGroups=exportEdgeGroups("source"),targetEdgeGroups=exportEdgeGroups("target");
+    const edgePortOffset=(groups:Map<string,Edge[]>,nodeId:string,edgeId:string)=>{
+      const group=groups.get(nodeId)||[],index=group.findIndex(edge=>edge.id===edgeId);
+      return group.length<=1?50:12+Math.max(0,index)/(group.length-1)*76;
+    };
+    const edgePositionById=new Map(exportRouteNodes.map((node,index)=>[node.id,positions[index]]));
+    const returnEdges=exportEdges.filter(edge=>{
+      const a=edgePositionById.get(edge.source),b=edgePositionById.get(edge.target);
+      return !a||!b||Math.abs((b.rank??b.column??0)-(a.rank??a.column??0))!==1||(b.rank??b.column??0)<=(a.rank??a.column??0);
+    });
+    const returnLaneByEdge=new Map(returnEdges.map((edge,index)=>[edge.id,index]));
     const wrapSvgText=(value:unknown,maxChars:number,maxLines:number)=>{
       const words=String(value??"").split(/\s+/).filter(Boolean),lines:string[]=[];
       let current="";
@@ -845,7 +859,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const type=String(edge.data?.relationshipType||"main");
       const color=colors[type]||"#2ab9d5";
       const lane=Math.min(5,Math.max(0,Number(edge.data?.routingLaneIndex)||0));
-      const geometry=buildRouteExportConnectorGeometry(a,b,{nodeW,nodeH,lane,index});
+      const returnLane=returnLaneByEdge.get(edge.id);
+      const geometry=buildRouteExportConnectorGeometry(a,b,{
+        nodeW,nodeH,lane,index,
+        sourcePortOffset:edgePortOffset(sourceEdgeGroups,edge.source,edge.id),
+        targetPortOffset:edgePortOffset(targetEdgeGroups,edge.target,edge.id),
+        railY:returnLane===undefined?null:graphLayout.bottomRailStart+returnLane*graphLayout.bottomLaneGap
+      });
       const dash=type==="rework"?"8 7":type==="dependency"?"3 6":type==="feedback"?"7 5":type==="alternate"?"5 5":"";
       const label=exportEdges.length<=18?(String(edge.label||type).slice(0,24)):"";
       const labelMarkup=label
@@ -856,7 +876,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const title=(component?.partNumber||"Route")+" · "+(component?.name||"Manufacturing Route")+" · "+(order?.number||"No PO");
     const processCount=exportRouteNodes.filter(node=>node.kind==="operation").length;
     const transportCount=exportRouteNodes.filter(node=>node.kind==="transport"||node.kind==="material-transport").length;
-    const subtitle="Company: "+(company?.name||"—")+" · PO line quantity: "+(line?.quantity||0)+" · All branches · "+processCount+" process stages · "+transportCount+" transport legs · "+exportEdges.length+" relationships · "+rows+" visual row(s)";
+    const subtitle="Company: "+(company?.name||"—")+" · PO line quantity: "+(line?.quantity||0)+" · All branches · "+processCount+" process stages · "+transportCount+" transport legs · "+exportEdges.length+" relationships · "+columns+" stage column(s) · "+rows+" parallel lane(s)";
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><defs><marker id="routeArrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#2689c8"/></marker><linearGradient id="routeSheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6faff"/><stop offset="1" stop-color="#eaf2f9"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#routeSheet)"/><text x="54" y="58" font-family="Arial" font-size="25" font-weight="700" fill="#173954">'+escSvg(title)+'</text><text x="54" y="88" font-family="Arial" font-size="13" fill="#55718c">'+escSvg(subtitle)+'</text><path d="M54 112 H'+(width-54)+'" stroke="#c9d9e7" stroke-width="1.5"/>'+connectorMarkup+nodeMarkup+'</svg>';
     const safeName=(title||"aximach-route").replace(/[^a-z0-9-_]+/gi,"-").replace(/-+/g,"-");
     const paperMetadata={paperSize:exportPaperSize,orientation:exportOrientation,title,company:company?.name||"",po:order?.number||"",component:component?.partNumber||component?.name||"",branch:"All branches"};
