@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Activity, ArrowRight, Check, Command, Eye, Layers3, MousePointer2,
@@ -135,7 +135,7 @@ export default function ExperienceShowcase({
   );
   const stageWidth = viewport === "phone" ? "390px" : viewport === "tablet" ? "760px" : "100%";
 
-  const handleLabKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+  const handleLabKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       setCommandOpen(true);
