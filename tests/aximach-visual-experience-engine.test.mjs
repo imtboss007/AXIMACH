@@ -46,6 +46,27 @@ test("existing Theme Studio exposes user controls and the app root mounts the ru
   assert.match(main, /experience\/experience\.css/);
 });
 
+test("motion presets include named spring patterns and spatially stationary reduced mode", async () => {
+  const presets = await read("../src/experience/motionPresets.ts");
+  assert.match(presets, /AXIMACH_SPRINGS/);
+  assert.match(presets, /case "dialog"/);
+  assert.match(presets, /case "popover"/);
+  assert.match(presets, /case "sheet"/);
+  assert.match(presets, /case "list-item"/);
+  assert.match(presets, /mode === "reduced"/);
+  assert.match(presets, /scale: 1/);
+});
+
+test("Theme Studio dialog uses shared motion presets and restores keyboard focus", async () => {
+  const theme = await read("../src/ThemeStudio.tsx");
+  assert.match(theme, /AnimatePresence/);
+  assert.match(theme, /resolveAxMotionPreset\("dialog"/);
+  assert.match(theme, /role="dialog" aria-modal="true"/);
+  assert.match(theme, /event.key === "Escape"/);
+  assert.match(theme, /event.shiftKey/);
+  assert.match(theme, /restoreFocusRef.current\?\.focus\(\)/);
+});
+
 test("CSS keeps effects capability-gated and reduced-motion safe", async () => {
   const css = await read("../src/experience/experience.css");
   assert.match(css, /data-ax-vfx-effects~="route-flow-emphasis"/);

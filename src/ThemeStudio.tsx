@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Check, Monitor, Moon, Palette, RotateCcw, Sun, X
 } from "lucide-react";
@@ -8,6 +9,8 @@ import {
 } from "./aximachThemeStudio";
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens, type DesignStyleId } from "./visualExperience.mjs";
 import ExperienceControls from "./experience/ExperienceControls";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
+import { resolveAxMotionPreset } from "./experience/motionPresets";
 
 type Props = {
   open: boolean;
@@ -66,7 +69,51 @@ function ColourControl({label,value,onChange}:{label:string;value:string;onChang
 }
 
 export default function ThemeStudio({open,preference,systemDark,onChange,onApply,onCancel,onReset}:Props) {
-  if(!open)return null;
+  const { effectiveMotion, preferences: experiencePreferences } = useAximachExperience();
+  const dialogRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const overlayMotion = resolveAxMotionPreset("overlay", effectiveMotion, experiencePreferences.motionScale);
+  const dialogMotion = resolveAxMotionPreset("dialog", effectiveMotion, experiencePreferences.motionScale);
+
+  useEffect(() => {
+    if (!open) {
+      restoreFocusRef.current?.focus();
+      restoreFocusRef.current = null;
+      return;
+    }
+    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]')?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+
+  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onCancel();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const root = dialogRef.current;
+    if (!root) return;
+    const focusable = [...root.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+      .filter(element => element.getAttribute("aria-hidden") !== "true" && element.getAttribute("type") !== "hidden");
+    if (!focusable.length) {
+      event.preventDefault();
+      root.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
   const resolved=resolveThemePreference(preference,systemDark);
   const tokens=resolved.tokens;
   const visualStyle=resolveDesignStyleTokens(preference.designStyle??"industrial-engineering");
@@ -101,9 +148,13 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
     });
   };
 
-  return <div className="overlay-shell ax-theme-studio-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)onCancel();}}
-    onKeyDown={event=>{if(event.key==="Escape")onCancel();}}>
-    <section className="ax-theme-studio" role="dialog" aria-modal="true" aria-labelledby="ax-theme-studio-title">
+  return <AnimatePresence initial={false}>
+    {open && <motion.div className="overlay-shell ax-theme-studio-overlay"
+      initial={overlayMotion.initial} animate={overlayMotion.animate} exit={overlayMotion.exit} transition={overlayMotion.transition}
+      onMouseDown={event=>{if(event.target===event.currentTarget)onCancel();}}
+      onKeyDown={handleDialogKeyDown}>
+    <motion.section ref={dialogRef} tabIndex={-1} className="ax-theme-studio" role="dialog" aria-modal="true" aria-labelledby="ax-theme-studio-title"
+      initial={dialogMotion.initial} animate={dialogMotion.animate} exit={dialogMotion.exit} transition={dialogMotion.transition}>
       <header className="ax-theme-studio-header">
         <div className="ax-theme-studio-mark"><Palette size={20}/></div>
         <div className="ax-theme-studio-heading">
@@ -224,6 +275,7 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
         <div><button type="button" className="button-quiet" onClick={onCancel}>Cancel preview</button>
           <button type="button" className="button-primary" onClick={onApply}><Check size={14}/> Apply theme</button></div>
       </footer>
-    </section>
-  </div>;
+    </motion.section>
+    </motion.div>}
+  </AnimatePresence>;
 }
