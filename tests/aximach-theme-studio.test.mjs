@@ -85,3 +85,16 @@ test("Visual Experience Engine safely falls back for unknown style IDs and respe
   assert.equal(reduced.motionDuration, "0ms");
   assert.equal(reduced.motionEnabled, false);
 });
+
+
+test("Light appearance preserves high-contrast text on the fixed dark Manufacturing Universe masthead", () => {
+  for (const selector of [
+    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1",
+    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em",
+    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p"
+  ]) assert.ok(css.includes(selector), "Missing fixed-dark surface contrast override: " + selector);
+  assert.ok(css.includes("color:#f2f8ff!important"));
+  assert.ok(css.includes("-webkit-text-fill-color:#f2f8ff!important"));
+  assert.ok(css.includes("color:#63c4e7!important"));
+  assert.ok(css.includes("color:#b4c9dc!important"));
+});

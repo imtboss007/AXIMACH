@@ -92,12 +92,16 @@ try {
     'const root=document.getElementById("root"); const shell=root&&root.querySelector(".app-shell");' +
     'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
     'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
+    'const styleOf=e=>{if(!e)return null;const s=getComputedStyle(e);return {color:s.color,textFill:s.webkitTextFillColor,fontFamily:s.fontFamily};};' +
+    'const dashboardTitle=root&&root.querySelector(".dashboard-cockpit-title h1"); const dashboardAccent=dashboardTitle&&dashboardTitle.querySelector("em"); const dashboardSubtitle=root&&root.querySelector(".dashboard-cockpit-title p");' +
+    'const stylesheets=[...document.styleSheets].map(sheet=>{let ruleCount=-1;try{ruleCount=sheet.cssRules?sheet.cssRules.length:0;}catch(_){}return {href:sheet.href||"",rel:sheet.ownerNode&&sheet.ownerNode.rel||"",ruleCount};});' +
     'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||\'\').replace(/\\s+/g," ").slice(0,1800),' +
     'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
     'appShellPresent:!!shell,appShell:rect(shell),headerPresent:!!header,header:rect(header),headerText:header?(header.innerText||\'\').slice(0,500):"",'+
     'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||\'\').replace(/\\s+/g," ").slice(0,1200):"",'+
     'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
     'boot:rect(boot),bootText:boot?boot.innerText:"",'+
+    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent),subtitle:styleOf(dashboardSubtitle)},styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
     'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
     'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
     '})()';
@@ -565,6 +569,26 @@ else {
   }
   if (!snapshot.mainPresent || !snapshot.main || snapshot.main.width < 100 || snapshot.main.height < 100) {
     failures.push("AXIMACH workspace viewport is missing or has zero size.");
+  }
+  const localStyleSheets=(snapshot.stylesheets||[]).filter(sheet=>{
+    if(!sheet.href||sheet.rel!=="stylesheet")return false;
+    try{return new URL(sheet.href,snapshot.href).origin===new URL(snapshot.href).origin;}catch{return false;}
+  });
+  if(!localStyleSheets.length||!localStyleSheets.some(sheet=>sheet.ruleCount>0)){
+    failures.push("The local AXIMACH stylesheet did not expose usable CSS rules in Android WebView: "+JSON.stringify(localStyleSheets));
+  }
+  const parseRgb=value=>{const match=String(value||"").match(/rgba?\\(([^)]+)\\)/);return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;};
+  const linearLuminance=rgb=>rgb.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);}).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
+  const contrastRatio=(first,second)=>{const a=linearLuminance(first),b=linearLuminance(second);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
+  const cockpitBackgrounds=["#061426","#081b31","#071326"].map(hex=>[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
+  const mastheadContrast=Object.fromEntries(["title","accent","subtitle"].map(key=>{
+    const style=snapshot.dashboardTitleStyles&&snapshot.dashboardTitleStyles[key];
+    const foreground=parseRgb(style&&(style.textFill||style.color));
+    const minimum=foreground?Math.min(...cockpitBackgrounds.map(background=>contrastRatio(foreground,background))):0;
+    return [key,{style,minimumContrast:minimum}];
+  }));
+  if(Object.values(mastheadContrast).some(item=>item.minimumContrast<4.5)){
+    failures.push("Android dashboard masthead text fails WCAG AA against its fixed dark gradient: "+JSON.stringify(mastheadContrast));
   }
   if (snapshot.loadingVisible) failures.push("AXIMACH remained on its workspace loading fallback.");
   if ((snapshot.mainText || "").trim().length < 20) failures.push("AXIMACH workspace rendered no readable module content.");

@@ -451,3 +451,22 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(max-width:900px){.ax-visual-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.ax-visual-style-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.ax-visual-style-card{transition:none!important;transform:none!important}}
+
+
+/* Fixed dark Manufacturing Universe masthead: global Light-theme heading tokens
+   must not turn its light typography dark against the cockpit's navy gradient. */
+.app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1{
+  color:#f2f8ff!important;
+  -webkit-text-fill-color:#f2f8ff!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em{
+  color:#63c4e7!important;
+  -webkit-text-fill-color:#63c4e7!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p{
+  color:#b4c9dc!important;
+  -webkit-text-fill-color:#b4c9dc!important;
+  opacity:1!important;
+}

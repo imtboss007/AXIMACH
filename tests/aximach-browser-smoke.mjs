@@ -235,6 +235,39 @@ try {
   }
   await visualThemeDialog.getByRole("button", { name: /Minimalist Premium/ }).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
+  await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "Light" }).click();
+  await page.waitForFunction(() => document.querySelector(".app-shell")?.getAttribute("data-theme") === "light");
+  const mastheadContrast = await page.evaluate(() => {
+    const parse = value => {
+      const match = String(value).match(/rgba?\\(([^)]+)\\)/);
+      return match ? match[1].split(",").slice(0,3).map(channel => Number.parseFloat(channel.trim())) : null;
+    };
+    const luminance = rgb => rgb.map(value => {
+      const channel=value/255;
+      return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
+    }).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
+    const ratio = (first,second) => {
+      const a=luminance(first),b=luminance(second);
+      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    };
+    const title=document.querySelector(".dashboard-cockpit-title h1");
+    const accent=title?.querySelector("em");
+    const subtitle=document.querySelector(".dashboard-cockpit-title p");
+    const read = element => {
+      if(!element)return null;
+      const style=getComputedStyle(element);
+      const fill=parse(style.webkitTextFillColor);
+      return {color:style.color,fill:style.webkitTextFillColor,contrast:Math.min(...["#061426","#081b31","#071326"].map(hex=>{
+        const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
+        return ratio(fill||parse(style.color),channels);
+      }))};
+    };
+    return {title:read(title),accent:read(accent),subtitle:read(subtitle)};
+  });
+  if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
+    throw new Error("Light-theme dashboard masthead failed WCAG AA contrast on its fixed dark background: " + JSON.stringify(mastheadContrast));
+  }
+  await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "System" }).click();
   await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
