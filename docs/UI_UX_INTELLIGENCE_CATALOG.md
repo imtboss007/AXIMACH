@@ -76,3 +76,10 @@ The preview inventory is not a claim that all 20 component types, all 18 text an
 ## Additional interaction-pattern coverage
 
 The Theme Studio now also exposes an Advanced Design Lab and a 20-item component gallery. Named examples include all 15 supplied background treatments, 18 text animation names, 10 navigation patterns, a filterable manufacturing-operation combobox, contextual segmented views, carousel, progressive disclosure, empty-state feedback, adjustable density and 19 UX principles. The gallery implements local, reversible previews for every listed component family and explicitly avoids mutating production records.
+
+
+## Cross-module migration — feature branch implementation
+
+A shared Workspace View toolbar is now mounted in the single application shell before lazy workspace content. It provides global comfortable/balanced/compact density, standard/expanded width and standard/44px touch-control modes. The toolbar explains that settings affect presentation only and provides a reset. Preferences use a separate local-storage key and custom event; they are not mixed with AXIMACH manufacturing records.
+
+This is an actual cross-module integration, unlike the Theme Studio local previews. It does not claim that every advanced effect, text animation or navigation preview has been migrated into every production module. CI and phone/desktop visual acceptance remain pending for the feature branch.
