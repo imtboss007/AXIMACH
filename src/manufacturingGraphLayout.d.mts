@@ -3,6 +3,7 @@ type GraphPoint = {x:number;y:number};
 export function routeRelationshipHandles(type:string, sourcePoint?:GraphPoint, targetPoint?:GraphPoint):[string,string];
 export function routeRelationshipEdgeGeometry(type:string, sourcePoint:GraphPoint, targetPoint:GraphPoint, layout?:string, parallelIndex?:number,routingLaneIndex?:number):{sourceHandle:string;targetHandle:string;edgeType:"manufacturing";pathOptions:{mode:"bezier";curvature:number}|{mode:"smoothstep";offset:number;borderRadius:number}};
 export function manufacturingGraphEdgeKey(source:string,target:string,type:string):string;
+export function filterManufacturingGraphEdgesToFocus<T extends {source:string;target:string}>(edges:T[],focusNodeIds:string[]):T[];
 
 export type ManufacturingGraphPort = {
   id:string;
