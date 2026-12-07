@@ -954,7 +954,7 @@ test("phone graph and route export contract uses measured cards and paper-aware 
   assert.ok(canvas.includes("proOptions={{hideAttribution:true}}"),"Production graph canvases hide React Flow attribution.");
   assert.ok(flow.includes("...(portrait?{height:168}:{})"),"Route Flow mobile node height is explicit and matches its card.");
   assert.ok(processMap.includes("const nodeHeight=compactViewport?210:168")&&processMap.includes("height:nodeHeight"),"Process Map geometry uses the measured mobile card height.");
-  assert.ok(flow.includes("columnsByPaperSize")&&flow.includes("buildRouteExportPositions")&&!flow.includes("row%2===0?slot:columns-1-slot"),"A-series exports use consistent left-to-right multi-row packing instead of a serpentine return row.");
+  assert.ok(flow.includes("buildRouteExportGraphLayout")&&flow.includes("graphLayout.bottomRailStart")&&flow.includes("sourcePortGroups"),"A-series exports use topological stages, allocated connector ports and dedicated return lanes.");
   assert.ok(visual.includes(".vehicle-type-picker-overlay")&&visual.includes("align-items:flex-end"),"Vehicle selector is a viewport-safe phone bottom sheet.");
   assert.ok(visual.includes(".route-flow-editor-grid>label")&&visual.includes("grid-template-columns:minmax(0,1fr)!important"),"Phone transport forms stack fields vertically.");
 });
