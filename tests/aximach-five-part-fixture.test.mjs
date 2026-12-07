@@ -1184,6 +1184,7 @@ test("Android packaging rewrites the generated Gradle wrapper to verified distri
   assert.ok(android.includes("mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"));
   assert.ok(android.includes("for attempt in 1 2 3; do"));
   assert.ok(android.includes("Expected exactly one Gradle 8.11.1 distributionUrl"));
+  assert.ok(workflow.includes("group: aximach-build-${{ github.workflow }}-${{ github.ref }}"));
 });
 
 test("Windows packaging retries Electron downloads through a configured mirror", () => {

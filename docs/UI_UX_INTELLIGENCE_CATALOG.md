@@ -71,3 +71,8 @@ Scroll snap; Jakob's law; object constancy; labor illusion; poka-yoke/error prev
 
 ### Not yet production-migrated
 The preview inventory is not a claim that all 20 component types, all 18 text animations or all 10 navigation styles are installed in every manufacturing module. Production migration must preserve each module's actual workflows, keyboard semantics, touch behavior, data validation and permission boundaries.
+
+
+## Additional interaction-pattern coverage
+
+The Theme Studio now also exposes an Advanced Design Lab and a 20-item component gallery. Named examples include all 15 supplied background treatments, 18 text animation names, 10 navigation patterns, a filterable manufacturing-operation combobox, contextual segmented views, carousel, progressive disclosure, empty-state feedback, adjustable density and 19 UX principles. The gallery implements local, reversible previews for every listed component family and explicitly avoids mutating production records.

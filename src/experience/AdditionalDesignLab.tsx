@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Menu, RotateCcw, Search, Sparkles } from "lucide-react";
 
 const backgroundOptions = [
@@ -10,7 +10,27 @@ const backgroundOptions = [
 ] as const;
 const textOptions = ["Split-flap", "Typewriter", "Scramble decode", "Mask rise", "Gradient flow", "Word stagger", "Variable weight", "Marker highlight", "Number count-up", "Rotating word", "Scroll reveal", "Outline to fill", "RGB glitch", "Text on a path", "Squiggle underline", "3D extrude", "Text mask", "Strike and replace"];
 const navOptions = ["Morphing navigation", "Top morph", "Layered drawer", "Right drawer", "Bottom morph", "Serif side drawer", "Diagonal full screen", "Minimal top morph", "Page drop", "Push-down drawer"];
-const componentNames = ["Bottom sheet", "Drawer", "Modal dialog", "Toast notification", "Mega menu", "Popover", "Tooltip", "Hamburger menu", "Accordion", "Stepper", "Segmented control", "Toggle switch", "Carousel", "Range slider", "Chips", "Breadcrumbs", "Skeleton screen", "Pagination", "Badges", "Empty state"];
+const principleOptions = [
+  ["Scroll snap", "Keep related content aligned to deliberate scroll positions."],
+  ["Jakob's law", "Reuse familiar navigation and interaction patterns."],
+  ["Object constancy", "Keep an item visually identifiable while it moves or changes."],
+  ["Labor illusion", "Show meaningful progress without fabricating work."],
+  ["Poka-yoke", "Prevent invalid actions before they create bad records."],
+  ["Hover delay", "Avoid menus appearing from accidental pointer passes."],
+  ["Goal gradient", "Make progress toward a clear completion goal visible."],
+  ["Spatial model", "Keep navigation and content in a predictable relationship."],
+  ["Tesler's law", "Place complexity where it can be managed, not hidden."],
+  ["Sticky headers", "Keep essential context visible in long workspaces."],
+  ["Feedforward", "Explain the likely outcome before an action is taken."],
+  ["Fling", "Support natural momentum without losing control."],
+  ["Spinner delay", "Avoid showing a spinner for work that completes instantly."],
+  ["Common region", "Group controls that belong together."],
+  ["Recognition", "Show choices rather than making users remember codes."],
+  ["Signifiers", "Make interactive elements look and behave interactively."],
+  ["Proximity", "Place labels and controls close to the information they affect."],
+  ["Postel's law", "Validate strictly while providing clear, helpful input guidance."],
+  ["Aesthetic-usability", "Make complex work feel calm, polished and approachable."]
+];
 
 export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: string) => void }) {
   const [background, setBackground] = useState("op-art");
@@ -19,13 +39,16 @@ export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("VMC machining");
+  const [activePrinciple, setActivePrinciple] = useState("Poka-yoke");
+  const [notice, setNotice] = useState("");
+  const announce = (message: string) => setNotice(message);
   const [segment, setSegment] = useState("Overview");
   const [slide, setSlide] = useState(0);
   const [expanded, setExpanded] = useState("principles");
   const [density, setDensity] = useState(50);
   const [toast, setToast] = useState(false);
   const filtered = useMemo(() => ["VMC machining", "CNC turning", "Wire EDM", "Grinding", "Inspection", "Assembly"].filter(x => x.toLowerCase().includes(query.toLowerCase())), [query]);
-  return <div className="axlab-additional">
+  return <div className="axlab-additional" style={{ "--axlab-accent": accent } as CSSProperties}>
     <div className="axlab-additional-intro"><b>Advanced UX & creative patterns</b><span>Live, local previews inspired by your additional references · sample content only</span></div>
     <div className="axlab-additional-grid">
       <article className="axlab-demo-card axlab-demo-wide">
@@ -37,22 +60,22 @@ export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: 
         <div className="axlab-card-heading"><b>18 text animation styles</b><small>CHOOSE A TREATMENT</small></div>
         <label className="axlab-field-label">Text effect<select value={textEffect} onChange={e=>setTextEffect(e.target.value)}>{textOptions.map(x=><option key={x}>{x}</option>)}</select></label>
         <div className={"axlab-type-preview axtext-"+textOptions.indexOf(textEffect)} key={textEffect}><span>PRECISION</span><strong>Premium manufacturing intelligence</strong><small>{textEffect} · preview</small></div>
-        <button type="button" className="button-quiet compact-button" onClick={()=>onNotice(textEffect+" preview replayed.")}>Replay text effect</button>
+        <button type="button" className="button-quiet compact-button" onClick={()=>announce(textEffect+" preview replayed.")}>Replay text effect</button>
       </article>
       <article className="axlab-demo-card">
         <div className="axlab-card-heading"><b>10 navigation patterns</b><small>SELECT A NAV MODEL</small></div>
         <label className="axlab-field-label">Navigation style<select value={navigation} onChange={e=>{setNavigation(Number(e.target.value));setDrawerOpen(false)}}>{navOptions.map((x,i)=><option value={i} key={x}>{x}</option>)}</select></label>
         <div className={"axlab-nav-preview axnav-"+navigation}>
           <button type="button" aria-expanded={drawerOpen} onClick={()=>setDrawerOpen(x=>!x)}><Menu size={15}/><span>Workspace menu</span><ChevronDown size={13}/></button>
-          {drawerOpen&&<div className="axlab-nav-drawer">{["Dashboard","Production","Process Map","Quality","Inventory"].map(x=><button type="button" key={x} onClick={()=>{setDrawerOpen(false);onNotice(x+" navigation preview selected.")}}>{x}<ArrowRight size={12}/></button>)}</div>}
+          {drawerOpen&&<div className="axlab-nav-drawer">{["Dashboard","Production","Process Map","Quality","Inventory"].map(x=><button type="button" key={x} onClick={()=>{setDrawerOpen(false);announce(x+" navigation preview selected.")}}>{x}<ArrowRight size={12}/></button>)}</div>}
         </div>
         <small className="axlab-muted">Drawer is a functional preview; production navigation remains unchanged.</small>
       </article>
       <article className="axlab-demo-card">
         <div className="axlab-card-heading"><b>Searchable combobox</b><small>RECOGNITION OVER RECALL</small></div>
-        <label className="axlab-field-label">Operation<select value={selected} onChange={e=>setSelected(e.target.value)}><option>{selected}</option></select></label>
-        <div className="axlab-combo"><Search size={14}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filter operations…" aria-label="Filter sample operations"/></div>
-        <div className="axlab-combo-results">{filtered.map(x=><button type="button" key={x} onClick={()=>{setSelected(x);setQuery("")}}>{x}{selected===x&&<Check size={13}/>}</button>)}{!filtered.length&&<span>No matching operation</span>}</div>
+        <label className="axlab-field-label" htmlFor="axlab-operation-combobox">Operation</label>
+        <div className="axlab-combo" role="combobox" aria-expanded={filtered.length>0} aria-haspopup="listbox" aria-controls="axlab-operation-options"><Search size={14}/><input id="axlab-operation-combobox" value={query} onChange={e=>setQuery(e.target.value)} placeholder={selected+" · type to filter"} aria-label="Search manufacturing operations" aria-autocomplete="list"/></div>
+        <div className="axlab-combo-results" id="axlab-operation-options" role="listbox" aria-label="Matching operations">{filtered.map(x=><button type="button" role="option" aria-selected={selected===x} key={x} onClick={()=>{setSelected(x);setQuery("")}}>{x}{selected===x&&<Check size={13}/>}</button>)}{!filtered.length&&<span role="status">No matching operation</span>}</div>
         <small className="axlab-muted">Selected: {selected}</small>
       </article>
       <article className="axlab-demo-card">
@@ -67,8 +90,13 @@ export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: 
       </article>
       <article className="axlab-demo-card">
         <div className="axlab-card-heading"><b>Useful feedback & empty states</b><small>FEEDFORWARD · POKA-YOKE</small></div>
-        <div className="axlab-empty-preview"><Sparkles size={20}/><b>No saved process templates</b><span>Create a reusable route after validating its operations.</span><button type="button" className="button-primary" onClick={()=>{setToast(true);onNotice("Create-template action previewed; no record was created.")}}>Create template</button></div>
+        <div className="axlab-empty-preview"><Sparkles size={20}/><b>No saved process templates</b><span>Create a reusable route after validating its operations.</span><button type="button" className="button-primary" onClick={()=>{setToast(true);announce("Create-template action previewed; no record was created.")}}>Create template</button></div>
         {toast&&<div className="axlab-inline-toast" role="status">Preview action confirmed <button type="button" onClick={()=>setToast(false)}>Dismiss</button></div>}
+      </article>
+      <article className="axlab-demo-card axlab-demo-wide">
+        <div className="axlab-card-heading"><b>19 UX & animation principles</b><small>SELECT TO LEARN</small></div>
+        <div className="axlab-principle-list">{principleOptions.map(([name])=><button type="button" key={name} className={activePrinciple===name?"is-active":""} aria-pressed={activePrinciple===name} onClick={()=>setActivePrinciple(name)}>{name}</button>)}</div>
+        <div className="axlab-principle-detail"><b>{activePrinciple}</b><span>{principleOptions.find(([name])=>name===activePrinciple)?.[1]}</span></div>
       </article>
       <article className="axlab-demo-card">
         <div className="axlab-card-heading"><b>Adaptive density & sticky context</b><small>JAKOB'S LAW · TESLER'S LAW</small></div>
@@ -76,6 +104,7 @@ export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: 
         <div className="axlab-density-preview" style={{gap:(density/10)+"px"}}><b>Operation register</b><div><span>OP-027</span><strong>VMC finish milling</strong><em>Ready</em></div><div><span>OP-028</span><strong>Dimensional inspection</strong><em>Queued</em></div><div><span>OP-029</span><strong>Deburr & clean</strong><em>Planned</em></div></div>
       </article>
     </div>
-    <div className="axlab-additional-footer"><b>Component inventory covered</b><span>{componentNames.join(" · ")}</span><small>Implemented in this lab: searchable combobox, segmented controls, carousel, accordion, drawer, toast, empty state and range control. Remaining component variants are mapped for module-by-module migration.</small></div>
+    <div className="axlab-additional-footer"><b>Design and interaction patterns</b><span>15 background treatments · 18 text treatments · 10 navigation patterns · 19 UX principles</span><small>The dedicated component gallery below demonstrates all 20 component families with working local interactions. These previews do not alter production data.</small></div>
+    {notice && <div className="axlab-inline-toast" role="status" aria-live="polite">{notice}<button type="button" onClick={()=>setNotice("")}>Dismiss</button></div>}
   </div>;
 }

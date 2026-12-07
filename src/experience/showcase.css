@@ -183,3 +183,11 @@
 .axlab-additional-footer{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-background)}.axlab-additional-footer b{font-size:10px}.axlab-additional-footer span,.axlab-additional-footer small{font-size:8px;line-height:1.5;color:var(--ax-theme-muted)}
 @media(max-width:720px){.axlab-additional-grid{grid-template-columns:minmax(0,1fr)}.axlab-additional-grid .axlab-demo-wide{grid-column:auto}.axlab-background-preview{min-height:130px}}
 @media(prefers-reduced-motion:reduce){.axlab-additional *,.axlab-additional *::before,.axlab-additional *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.axlab-principle-list{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.axlab-principle-list button{min-height:32px;padding:6px 9px;border:1px solid var(--ax-theme-border);border-radius:99px;background:var(--ax-theme-background);color:var(--ax-theme-muted);font-size:8px;cursor:pointer}
+.axlab-principle-list button.is-active{border-color:var(--axlab-accent);background:var(--ax-theme-selected);color:var(--ax-theme-text)}
+.axlab-principle-detail{display:flex;flex-direction:column;gap:5px;padding:10px;border-left:3px solid var(--axlab-accent);border-radius:0 7px 7px 0;background:var(--ax-theme-background)}
+.axlab-principle-detail b{font-size:10px}.axlab-principle-detail span{font-size:8px;line-height:1.5;color:var(--ax-theme-muted)}
+.axlab-additional-notice{font-size:8px;color:var(--ax-theme-muted)}
+@media(prefers-reduced-motion:reduce){.axlab-additional .axtext-4 strong{animation:none!important;background-position:0 0}}

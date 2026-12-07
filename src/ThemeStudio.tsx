@@ -10,6 +10,8 @@ import {
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens, type DesignStyleId } from "./visualExperience.mjs";
 import ExperienceControls from "./experience/ExperienceControls";
 import ExperienceShowcase from "./experience/ExperienceShowcase";
+import AdditionalDesignLab from "./experience/AdditionalDesignLab";
+import ComponentGallery from "./experience/ComponentGallery";
 import { useAximachExperience } from "./experience/ExperienceRuntime";
 import { resolveAxMotionPreset } from "./experience/motionPresets";
 
@@ -228,6 +230,10 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
           <ExperienceControls />
 
           <ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={tokens.accent} />
+
+          <AdditionalDesignLab accent={tokens.accent} />
+
+          <ComponentGallery accent={tokens.accent} />
 
           {preference.mode==="custom"&&<section className="ax-theme-section ax-theme-custom">
             <div className="ax-theme-section-heading"><div><strong>Custom colour controls</strong><small>HEX entry and native colour picker for each token</small></div>

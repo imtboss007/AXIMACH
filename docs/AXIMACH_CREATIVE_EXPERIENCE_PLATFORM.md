@@ -32,3 +32,16 @@ Theme Studio now contains a live Experience Lab with six switchable preview grou
 The lab's sample data is labelled illustrative and is never read from or written to manufacturing records. All effects are scoped to the lab; no new runtime package was added. The canvas is capped at 1.5× device pixel ratio, stops on teardown, observes resize, and renders a static frame under OS reduced motion. Production particle, shader, WebXR, audio-reactive and advanced cinematic effects remain gated until separate device/performance validation is complete.
 
 This is the first implemented showcase slice. It does not mean every listed UI/VFX pattern has been migrated into every AXIMACH business workspace. The next engineering stages are shared component adoption and per-module interaction/accessibility audits.
+
+
+## Expanded UI/UX reference implementation
+
+The additional reference collection is now mounted in Theme Studio through `AdditionalDesignLab` and `ComponentGallery`:
+- 15 selectable background treatments;
+- 18 named text treatments, with a CSS treatment for each index;
+- 10 navigation treatments with a live drawer preview;
+- 19 selectable UX/animation principles with explanations;
+- searchable manufacturing-operation combobox;
+- 20 component demonstrations: bottom sheet, drawer, modal, toast, mega menu, popover, tooltip, hamburger navigation, accordion, stepper, segmented control, toggle, carousel, slider, chips, breadcrumbs, skeleton, pagination, badges and empty state.
+
+The 20 component previews run on local React state, expose keyboard/touch-operable controls and do not write to manufacturing records. These previews establish tested reference components; they are not a claim that every legacy module has already been migrated to every component variant. Shared production migrations remain gated on each module's actual data and workflow semantics.

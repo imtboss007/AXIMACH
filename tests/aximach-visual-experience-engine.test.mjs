@@ -131,3 +131,29 @@ test("additional supplied references have a dedicated interactive UX pattern lab
   assert.match(css, /axbg-op-art/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test("Advanced design lab and all 20 component previews are mounted in Theme Studio", async () => {
+  const [theme, lab, gallery, css] = await Promise.all([
+    read("../src/ThemeStudio.tsx"),
+    read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/ComponentGallery.tsx"),
+    read("../src/experience/showcase.css")
+  ]);
+  assert.ok(theme.includes('import AdditionalDesignLab from "./experience/AdditionalDesignLab"'));
+  assert.ok(theme.includes('import ComponentGallery from "./experience/ComponentGallery"'));
+  assert.ok(theme.includes("<AdditionalDesignLab accent={tokens.accent} />"));
+  assert.ok(theme.includes("<ComponentGallery accent={tokens.accent} />"));
+  for (const label of ["Bottom sheet","Drawer","Modal dialog","Toast notification","Mega menu","Popover","Tooltip","Hamburger menu","Accordion","Stepper","Segmented control","Toggle switch","Carousel","Range slider","Chips","Breadcrumbs","Skeleton screen","Pagination","Badges","Empty state"]) {
+    assert.ok(gallery.includes(label), "Missing component preview: " + label);
+  }
+  for (const principle of ["Scroll snap","Jakob's law","Object constancy","Labor illusion","Poka-yoke","Hover delay","Goal gradient","Spatial model","Tesler's law","Sticky headers","Feedforward","Fling","Spinner delay","Common region","Recognition","Signifiers","Proximity","Postel's law","Aesthetic-usability"]) {
+    assert.ok(lab.includes(principle), "Missing UX principle: " + principle);
+  }
+  assert.ok(gallery.includes('role="status" aria-live="polite"'));
+  assert.ok(gallery.includes('role="switch"'));
+  assert.ok(gallery.includes('aria-expanded'));
+  assert.ok(css.includes(".axcg-grid"));
+  assert.ok(css.includes("@media(max-width:720px){.axcg-grid"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce){.axcg"));
+});
