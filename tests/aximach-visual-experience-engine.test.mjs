@@ -52,4 +52,6 @@ test("CSS keeps effects capability-gated and reduced-motion safe", async () => {
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /data-ax-motion="expressive"/);
   assert.match(css, /@media \(pointer: coarse\)/);
+  assert.match(css, /\.app-shell :where\(\.button-primary, \.button-quiet/);
+  assert.doesNotMatch(css, /\.app-shell :where\(button, \.button-primary/);
 });

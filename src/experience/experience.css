@@ -13,7 +13,7 @@
   outline-offset: 3px;
 }
 
-.app-shell :where(button, .button-primary, .button-quiet, .deck-icon, .profile-trigger, .deck-action, .rail-theme-studio-trigger, .ax-theme-preset, .ax-visual-style-card) {
+.app-shell :where(.button-primary, .button-quiet, .deck-icon, .profile-trigger, .deck-action, .rail-theme-studio-trigger, .ax-theme-preset, .ax-visual-style-card) {
   -webkit-tap-highlight-color: transparent;
   transition-duration: var(--ax-motion-standard);
   transition-timing-function: var(--ax-motion-ease);
