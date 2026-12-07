@@ -1736,7 +1736,8 @@ try {
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim().toLowerCase() === "#f08a43");
   await themeDialog.getByRole("button", { name: "Cancel preview" }).click();
   await page.waitForFunction(expected => getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim() === expected, originalAccent);
-  if (await page.locator(".ax-theme-studio").count() !== 0) throw new Error("Cancel preview did not close Theme Studio.");
+  await themeDialog.waitFor({ state: "detached", timeout: 3000 });
+  if (await page.locator(".ax-theme-studio").count() !== 0) throw new Error("Cancel preview did not close Theme Studio after its exit transition.");
   console.log("PASS mobile Theme Studio exposes ten presets and restores the prior theme on cancel");
 
   themeDialog = await openMobileThemeStudio();
