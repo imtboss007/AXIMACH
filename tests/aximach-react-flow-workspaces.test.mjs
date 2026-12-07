@@ -479,10 +479,11 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow transport legs must render compact vehicle icons rather than information cards.");
   assert.ok(map.includes("process-map-transport-icon-node") && map.includes('<VehicleTypeIcon vehicleType={vehicleType} size={31}/>'),
     "Process Map transport legs must use the same icon-only vehicle language.");
-  assert.ok(route.includes('id="target-left-transport"')&&route.includes('id="source-right-transport"'),
-    "Route Flow vehicle markers must retain the dedicated transport connection ports.");
-  assert.ok(map.includes('id="target-left-transport"')&&map.includes('id="source-right-transport"'),
-    "Process Map vehicle markers must retain the dedicated transport connection ports.");
+  const ports=source("src/ManufacturingGraphPorts.tsx");
+  assert.ok(route.includes("<ManufacturingGraphPorts ports={data.ports} transport/>")&&ports.includes('"target-left-transport"')&&ports.includes('"source-right-transport"'),
+    "Route Flow vehicle markers must retain dedicated, separately positioned transport connection ports.");
+  assert.ok(map.includes("<ManufacturingGraphPorts ports={data.ports} transport/>")&&ports.includes('"target-left-transport"')&&ports.includes('"source-right-transport"'),
+    "Process Map vehicle markers must retain dedicated, separately positioned transport connection ports.");
   assert.ok(route.includes("route-flow-transport-trip-count")&&map.includes("process-map-transport-trip-count"),
     "Multiple trips must be indicated on the vehicle symbol, not converted into a card.");
   assert.ok(route.includes("operationPartId(node.operation.id)")&&route.includes('const key=(operation.partId||"__component__")+"::"+(operation.branch||"Main route")'),

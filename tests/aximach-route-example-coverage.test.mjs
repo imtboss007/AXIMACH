@@ -41,11 +41,14 @@ test("Route Flow graph contains all PO-line operations and renders saved relatio
   assert.ok(route.includes('const existing=rows.findIndex(row=>row.fromId===fromId&&row.toId===toId&&row.type===type)'));
   assert.ok(route.includes('useState<"cards"|"graph">("graph")'));
   assert.ok(route.includes('sourceHandle:handles.source,targetHandle:handles.target'));
+  const portComponent=read("../src/ManufacturingGraphPorts.tsx");
   for (const handle of ["source-right","source-left","source-top","source-bottom","target-right","target-left","target-top","target-bottom"]) {
-    assert.ok(route.includes('id="' + handle + '"'), "missing distinct graph handle " + handle);
+    assert.ok(portComponent.includes('"'+handle.split("-")[0]+'-"+position'), "missing reusable graph handle side " + handle);
   }
   const sharedPorts=read("../src/manufacturingGraphLayout.mjs");
-  assert.ok(route.includes('import { routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs"'));
+  assert.ok(route.includes("assignManufacturingGraphPorts(edges)"),"Route Flow must assign an individual handle to each edge endpoint.");
+  assert.ok(route.includes('import { assignManufacturingGraphPorts, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs"'));
+  assert.ok(sharedPorts.includes("export function assignManufacturingGraphPorts"));
   assert.ok(sharedPorts.includes("export function routeRelationshipEdgeGeometry"));
   assert.ok(sharedPorts.includes("return dx >= 0"));
   assert.ok(sharedPorts.includes("return dy >= 0"));
