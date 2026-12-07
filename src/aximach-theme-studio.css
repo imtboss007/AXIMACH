@@ -667,3 +667,28 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){
   .app-shell[data-theme] .page-content .module-empty-state{transition:none!important}
 }
+
+
+/* Consistent keyboard focus for workspaces, dialogs and command navigation. */
+.app-shell[data-theme] .page-content :is(button,a,[role="button"],input,select,textarea):focus-visible,
+.app-shell[data-theme] :is(.command-palette,.module-universe,.ax-theme-studio) :is(button,input,select,textarea):focus-visible{
+  outline:2px solid var(--ax-theme-text)!important;
+  outline-offset:2px;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--ax-theme-accent) 48%,transparent)!important;
+}
+.app-shell[data-theme] .command-palette .palette-results button:focus-visible{
+  border-color:var(--ax-theme-accent)!important;
+  background:var(--ax-theme-selected)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .command-palette .palette-results button:focus-visible strong,
+.app-shell[data-theme] .command-palette .palette-results button:focus-visible small{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .command-palette .palette-results button{
+  scroll-margin-block:6px;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell[data-theme] .command-palette .palette-results button{scroll-behavior:auto!important}
+}
