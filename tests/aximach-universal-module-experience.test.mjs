@@ -25,7 +25,7 @@ test("every AXIMACH workspace mounts the shared presentation controls", async ()
     read("../src/main.tsx")
   ]);
   assert.match(app, /<main className="page-content" data-active-module=\{activeModuleId\}/);
-  assert.match(app, /<ModuleExperienceToolbar moduleTitle=\{activeModule\.title\} \/>/);
+  assert.match(app, /<ModuleExperienceToolbar \/>/);
   assert.match(toolbar, /Information density/);
   assert.match(toolbar, /Workspace width/);
   assert.match(toolbar, /Control size/);
