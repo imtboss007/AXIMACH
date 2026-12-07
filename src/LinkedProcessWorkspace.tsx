@@ -87,7 +87,7 @@ function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:b
         const focusedNodes=focusNodeIds.map(id=>nodesById.get(id)).filter((node):node is ProcessMapGraphNode=>Boolean(node));
         if(focusedNodes.length!==focusNodeIds.length)return;
         const bounds=focusedNodes.map(node=>{
-          const position=node.positionAbsolute||node.position;
+          const position=node.position;
           const width=Number(node.measured?.width??node.width??node.style?.width??196);
           const height=Number(node.measured?.height??node.height??node.style?.height??210);
           return {left:position.x,top:position.y,right:position.x+width,bottom:position.y+height};
