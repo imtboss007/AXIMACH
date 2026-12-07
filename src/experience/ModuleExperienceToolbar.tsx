@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Palette, RotateCcw, SlidersHorizontal } from "lucide-react";
 import {
   DEFAULT_MODULE_EXPERIENCE_PREFERENCES,
   MODULE_EXPERIENCE_CHANGE_EVENT,
@@ -18,7 +18,7 @@ const densityLabels = {
  * Cross-module presentation controls. One preference set is shared by all
  * manufacturing workspaces and is deliberately stored separately from records.
  */
-export default function ModuleExperienceToolbar() {
+export default function ModuleExperienceToolbar({ onOpenThemeStudio }: { onOpenThemeStudio: () => void }) {
   const [preferences, setPreferences] = useState<AxModuleExperiencePreferences>(readModuleExperiencePreferences);
   const [open, setOpen] = useState(false);
 
@@ -80,6 +80,9 @@ export default function ModuleExperienceToolbar() {
           <option value="touch">Large touch targets</option>
         </select>
       </label>
+      <button type="button" className="button-quiet compact-button" onClick={onOpenThemeStudio}>
+        <Palette size={13} /> Themes, motion &amp; VFX
+      </button>
       <button type="button" className="button-quiet compact-button" disabled={isDefault}
         onClick={() => update(DEFAULT_MODULE_EXPERIENCE_PREFERENCES)}>
         <RotateCcw size={13} /> Reset view
