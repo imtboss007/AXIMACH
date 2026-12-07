@@ -217,6 +217,37 @@ try {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
 
+  // Exercise the new Visual Experience Engine through the real Theme Studio UI.
+  await page.getByRole("button", { name: "Open Theme Studio" }).click();
+  const themeDialog = page.getByRole("dialog", { name: "Theme Studio" });
+  await themeDialog.waitFor({ state: "visible", timeout: 10000 });
+  const visualStyleCards = themeDialog.locator(".ax-visual-style-card");
+  if (await visualStyleCards.count() !== 25) {
+    throw new Error("Theme Studio must expose all 25 visual design-language presets.");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileStyleGrid = await visualStyleCards.evaluateAll(cards => cards.map(card => {
+    const rect = card.getBoundingClientRect();
+    return {left:rect.left,right:rect.right,width:rect.width};
+  }));
+  if (mobileStyleGrid.some(rect => rect.left < 0 || rect.right > window.innerWidth + 1 || rect.width < 220)) {
+    throw new Error("Theme Studio visual-style selector is clipped or unusable on mobile: " + JSON.stringify(mobileStyleGrid));
+  }
+  await themeDialog.getByRole("button", { name: /Minimalist Premium/ }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
+  await themeDialog.getByRole("button", { name: "Apply theme" }).click();
+  const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
+  if (savedVisualStyle !== "minimalist-premium") {
+    throw new Error("Selected visual style was not persisted: " + String(savedVisualStyle));
+  }
+  await page.getByRole("button", { name: "Open Theme Studio" }).click();
+  const restoreThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
+  await restoreThemeDialog.getByRole("button", { name: /Industrial Engineering/ }).click();
+  await restoreThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  console.log("PASS Visual Experience Engine: 25 presets, mobile viewport bounds, live apply and saved preference persistence");
+
   const modules = [
     ["Company Directory", "companies"],
     ["Customer Directory", "customers"],
