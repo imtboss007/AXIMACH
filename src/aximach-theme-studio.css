@@ -504,3 +504,29 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){
   :root[data-visual-style] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card):hover{transform:none!important}
 }
+
+
+/* Extend the visual-language tokens to real module-specific surfaces. The
+   module inventory was inspected before adding these selectors. */
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,
+  .module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,
+  .route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,
+  .process-map-graph-card,.process-route-flow-card,.process-route-flow-material-card,
+  .linked-cost-card,.linked-timeline-card,.integration-chart-panel,.integration-governance-panel,
+  .production-route-launcher,.production-job-register,.module-record-form-panel,.module-records-panel,
+  .module-connection-panel,.module-workflow-strip,.bom-production-issue-panel,.material-consumption-panel
+){
+  border-radius:var(--ax-style-radius-lg,12px);
+  box-shadow:var(--ax-style-shadow,none);
+  border-color:var(--ax-theme-border);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.integration-chart-panel,.integration-governance-panel,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card){
+  font-family:var(--ax-style-font-family,inherit);
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.linked-cost-card,.linked-timeline-card){
+  border-width:2px!important;box-shadow:none!important
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.linked-cost-card,.linked-timeline-card){
+  border-radius:4px!important
+}

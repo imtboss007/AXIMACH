@@ -26,3 +26,8 @@ The registry is a fixed allowlist; no user/model-provided CSS or executable code
 ## Current limitation
 
 Profiles currently drive global style tokens and selected shared surface treatments. They are not yet bespoke variants for every legacy workspace component. Each profile still needs visual review across dashboard, registers, Route Flow, Process Map, Manufacturing Universe and mobile breakpoints.
+
+
+## Module-surface coverage extension
+
+The shared style-token layer also reaches verified classes in the current workspaces: dashboard cockpit panels and metrics, production chart panels, module record cards, mechanical-icon cards, API/integration directory cards, Route Flow stages and panels, Process Map graph/route cards, linked costing/timeline cards, inventory forms/registers and production panels. This is a presentation layer only; it does not alter manufacturing calculations, records or route relationships. Profile-by-profile visual acceptance on each screen remains required.

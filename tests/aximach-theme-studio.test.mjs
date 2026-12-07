@@ -122,3 +122,12 @@ test("Every design language has an application-wide visual treatment beyond its 
   assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
   assert.ok(css.includes("font-variant-numeric:tabular-nums"));
 });
+
+
+test("Visual style tokens reach module-specific dashboard, record, graph and directory surfaces", () => {
+  for (const selector of [
+    ".dashboard-cockpit-panel",".module-record-card",".route-flow-stage-card",
+    ".process-map-graph-card",".process-route-flow-card",".integration-directory-card",
+    ".mechanical-icon-card",".linked-cost-card",".linked-timeline-card"
+  ]) assert.ok(css.includes(selector), "Missing module surface style: " + selector);
+});
