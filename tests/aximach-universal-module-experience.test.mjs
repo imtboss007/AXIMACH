@@ -44,6 +44,7 @@ test("workspace preferences have responsive density, width and touch-target beha
   assert.match(css, /data-ax-density="compact"/);
   assert.match(css, /data-ax-density="comfortable"/);
   assert.match(css, /data-ax-workspace-width="wide"/);
+  assert.match(css, /\.app-shell > main\.page-content/);
   assert.match(css, /data-ax-control-size="touch"/);
   assert.match(css, /min-height: 44px/);
   assert.match(css, /@media \(max-width: 760px\)/);
