@@ -23,3 +23,12 @@ This foundation does not claim to deliver a complete gesture/drag engine, FLIP/s
 ## Verification
 
 The Node test suite in tests/aximach-visual-experience-engine.test.mjs protects the preference schema, runtime gates, registry status, Theme Studio integration and reduced-motion CSS. The project functional test script includes this suite.
+
+
+## Interactive Experience Lab — implemented in the feature branch
+
+Theme Studio now contains a live Experience Lab with six switchable preview groups: UI details, motion, VFX, 3D/depth, data views and accessibility. The lab includes working local-state save/undo, skeleton toggle, searchable command menu, contextual tabs, interruptible motion replay, a reduced-motion preview switch, scoped glass/holographic/CRT treatments, an animated canvas particle field with intensity control and cleanup, a pointer-responsive CSS 3D card, selectable sample metrics, a separated process-flow preview, contrast preview and large touch targets. Desktop/tablet/phone preview widths are selectable.
+
+The lab's sample data is labelled illustrative and is never read from or written to manufacturing records. All effects are scoped to the lab; no new runtime package was added. The canvas is capped at 1.5× device pixel ratio, stops on teardown, observes resize, and renders a static frame under OS reduced motion. Production particle, shader, WebXR, audio-reactive and advanced cinematic effects remain gated until separate device/performance validation is complete.
+
+This is the first implemented showcase slice. It does not mean every listed UI/VFX pattern has been migrated into every AXIMACH business workspace. The next engineering stages are shared component adoption and per-module interaction/accessibility audits.

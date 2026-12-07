@@ -9,6 +9,7 @@ import "./aximach-ui.css";
 import "./aximach-visual-fixes.css";
 import "./aximach-theme-studio.css";
 import "./experience/experience.css";
+import "./experience/showcase.css";
 
 type StartupBoundaryState = { error: Error | null };
 

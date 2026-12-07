@@ -76,3 +76,32 @@ test("CSS keeps effects capability-gated and reduced-motion safe", async () => {
   assert.match(css, /\.app-shell :where\(\.button-primary, \.button-quiet/);
   assert.doesNotMatch(css, /\.app-shell :where\(button, \.button-primary[^{}]*\{[^}]*transition-duration/);
 });
+
+
+test("Interactive Experience Lab is mounted in Theme Studio and exposes working local previews", async () => {
+  const [showcase, css, theme, main] = await Promise.all([
+    read("../src/experience/ExperienceShowcase.tsx"),
+    read("../src/experience/showcase.css"),
+    read("../src/ThemeStudio.tsx"),
+    read("../src/main.tsx")
+  ]);
+  for (const feature of ["Optimistic save + undo", "Skeleton / loading state", "Command menu", "Interruptible transition", "Interactive particle field", "Pointer-responsive 3D card", "Interactive data preview", "Contrast preview"]) {
+    assert.ok(showcase.includes(feature), "Missing live showcase feature: " + feature);
+  }
+  for (const tab of ['"interactions"', '"motion"', '"effects"', '"spatial"', '"data"', '"accessibility"']) {
+    assert.ok(showcase.includes(tab), "Missing Experience Lab tab: " + tab);
+  }
+  assert.ok(showcase.includes("requestAnimationFrame(draw)"));
+  assert.ok(showcase.includes("cancelAnimationFrame(frame)"));
+  assert.ok(showcase.includes("ResizeObserver"));
+  assert.ok(showcase.includes('window.matchMedia?.("(prefers-reduced-motion: reduce)")'));
+  assert.ok(showcase.includes("setSaved(false)"), "Undo/reset must reverse local preview state");
+  assert.ok(showcase.includes("aria-live"));
+  assert.ok(theme.includes('import ExperienceShowcase from "./experience/ExperienceShowcase"'));
+  assert.ok(theme.includes("<ExperienceShowcase"));
+  assert.ok(main.includes('import "./experience/showcase.css"'));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+  assert.ok(css.includes("@media(max-width:720px)"));
+  assert.ok(css.includes(".axlab-command-menu"));
+  assert.ok(css.includes(".axlab-tilt-card"));
+});

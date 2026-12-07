@@ -1,0 +1,137 @@
+/* Interactive Experience Lab: all effects are scoped to the Theme Studio preview. */
+.axlab{min-width:0;overflow:hidden}
+.axlab-heading{align-items:center}
+.axlab-state{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--ax-theme-muted)}
+.axlab-state i,.axlab-status>span i{width:7px;height:7px;border-radius:50%;background:#25b985;box-shadow:0 0 0 3px color-mix(in srgb,#25b985 16%,transparent)}
+.axlab-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--ax-theme-border);border-radius:10px;background:var(--ax-theme-background)}
+.axlab-intro>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.axlab-intro b{font-size:11px;color:var(--ax-theme-text)}
+.axlab-intro span{font-size:9px;color:var(--ax-theme-muted)}
+.axlab-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
+.axlab-tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 10px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-surface);color:var(--ax-theme-muted);font:600 10px/1.2 inherit;cursor:pointer}
+.axlab-tabs button.is-active{background:var(--ax-theme-selected);border-color:var(--axlab-accent);color:var(--ax-theme-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--axlab-accent) 35%,transparent)}
+.axlab-stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.axlab-stage-toolbar>span,.axlab-stage-caption small{font-size:8px;font-weight:800;letter-spacing:.13em;color:var(--ax-theme-muted)}
+.axlab-stage-toolbar>div{display:flex;gap:3px;padding:3px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-background)}
+.axlab-stage-toolbar button{border:0;border-radius:5px;background:transparent;color:var(--ax-theme-muted);padding:5px 8px;font-size:9px;text-transform:capitalize;cursor:pointer}
+.axlab-stage-toolbar button.is-active{background:var(--ax-theme-selected);color:var(--ax-theme-text)}
+.axlab-stage{width:100%;margin:0 auto;padding:12px;border:1px solid var(--ax-theme-border);border-radius:12px;background:var(--ax-theme-background);transition:max-width .2s ease}
+.axlab-stage[data-viewport="phone"]{padding:9px}
+.axlab-stage-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.axlab-stage-caption span{font-size:9px;color:var(--ax-theme-muted);line-height:1.4}
+.axlab-panel{min-width:0}
+.axlab-interaction-grid,.axlab-motion-grid,.axlab-effects-grid,.axlab-spatial-grid,.axlab-data-grid,.axlab-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.axlab-demo-card{position:relative;min-width:0;padding:12px;border:1px solid var(--ax-theme-border);border-radius:10px;background:var(--ax-theme-surface);color:var(--ax-theme-text);overflow:hidden}
+.axlab-demo-card p{margin:8px 0 10px;color:var(--ax-theme-muted);font-size:9px;line-height:1.55}
+.axlab-card-heading{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.axlab-card-heading b{font-size:10px;line-height:1.35}
+.axlab-card-heading small{font-size:7px;font-weight:800;letter-spacing:.1em;color:var(--ax-theme-muted);white-space:nowrap}
+.axlab-action-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.axlab-action-row button,.axlab-demo-card>.button-quiet{font-size:9px}
+.axlab-action-row button:disabled{opacity:.42;cursor:not-allowed}
+.axlab-inline-state{display:block;margin-top:9px;color:var(--ax-theme-muted);font-size:8px}
+.axlab-inline-state.is-success{color:#27a879}
+.axlab-skeleton-area{display:flex;flex-direction:column;gap:6px;min-height:52px;margin-top:10px;padding:9px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-background)}
+.axlab-skeleton-area strong{font-size:9px}
+.axlab-skeleton-area span{font-size:8px;color:var(--ax-theme-muted)}
+.axlab-skeleton-area i{display:block;height:7px;border-radius:20px;background:linear-gradient(90deg,var(--ax-theme-border),var(--ax-theme-panel),var(--ax-theme-border));background-size:220% 100%;animation:axlab-shimmer 1.45s linear infinite}
+.axlab-skeleton-area i:nth-child(1){width:72%}.axlab-skeleton-area i:nth-child(2){width:90%}.axlab-skeleton-area i:nth-child(3){width:48%}
+@keyframes axlab-shimmer{to{background-position:-220% 0}}
+.axlab-command-trigger{width:100%;justify-content:flex-start!important;gap:8px}
+.axlab-command-trigger kbd{margin-left:auto;padding:2px 5px;border:1px solid var(--ax-theme-border);border-radius:4px;font-size:8px}
+.axlab-command-menu{position:relative;z-index:2;display:flex;flex-direction:column;gap:3px;margin-top:7px;padding:7px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-panel);box-shadow:0 10px 24px rgba(0,0,0,.17)}
+.axlab-command-menu input{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--ax-theme-border);border-radius:6px;background:var(--ax-theme-background);color:var(--ax-theme-text);font-size:9px}
+.axlab-command-menu button{display:flex;flex-direction:column;gap:2px;padding:7px;border:0;border-radius:5px;background:transparent;color:var(--ax-theme-text);text-align:left;cursor:pointer}
+.axlab-command-menu button:hover{background:var(--ax-theme-selected)}
+.axlab-command-menu button span{font-size:9px}.axlab-command-menu button small{font-size:8px;color:var(--ax-theme-muted)}
+.axlab-command-menu>p{margin:6px;font-size:9px}
+.axlab-mini-tabs{display:flex;gap:3px;border-bottom:1px solid var(--ax-theme-border)}
+.axlab-mini-tabs button{padding:6px 8px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ax-theme-muted);font-size:8px;text-transform:capitalize;cursor:pointer}
+.axlab-mini-tabs button[aria-selected="true"]{border-bottom-color:var(--axlab-accent);color:var(--ax-theme-text)}
+.axlab-tab-content{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:9px 2px 0}
+.axlab-tab-content b{font-size:9px}.axlab-tab-content span{font-size:8px;color:var(--ax-theme-muted)}
+.axlab-motion-track{display:flex;align-items:center;height:48px;margin:8px 0;border-radius:8px;background:var(--ax-theme-background);overflow:hidden}
+.axlab-motion-object{width:42px;height:27px;margin-left:calc(100% - 55px);border-radius:7px;background:linear-gradient(135deg,var(--axlab-accent),var(--ax-theme-secondary));box-shadow:0 5px 15px color-mix(in srgb,var(--axlab-accent) 24%,transparent)}
+.axlab-spring-button{display:inline-flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid var(--axlab-accent);border-radius:9px;background:var(--ax-theme-selected);color:var(--ax-theme-text);font-size:10px;font-weight:700;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
+.axlab-spring-button:hover{transform:translateY(-2px);box-shadow:0 7px 18px color-mix(in srgb,var(--axlab-accent) 18%,transparent)}
+.axlab-spring-button:active{transform:scale(.97)}
+.axlab-direction-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.axlab-direction-row span,.axlab-direction-row strong{font-size:9px}
+.axlab-direction-row i{flex:1;height:1px;background:var(--axlab-accent)}
+.axlab-motion-toggle{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--ax-theme-border);border-radius:9px;background:var(--ax-theme-background)}
+.axlab-motion-toggle input,.axlab-check-row input{accent-color:var(--axlab-accent)}
+.axlab-motion-toggle span{display:flex;flex-direction:column;gap:3px}
+.axlab-motion-toggle b{font-size:9px}.axlab-motion-toggle small{font-size:8px;color:var(--ax-theme-muted)}
+.axlab-demo-wide{grid-column:1/-1}
+.axlab-effect-tile{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:140px}
+.axlab-effect-tile b{font-size:13px}.axlab-effect-tile small{max-width:230px;color:var(--ax-theme-muted);font-size:8px;line-height:1.45}
+.axlab-effect-label{font-size:7px;font-weight:900;letter-spacing:.16em;color:var(--ax-theme-muted)}
+.axlab-effect-glass{background:linear-gradient(135deg,rgba(100,180,220,.22),rgba(130,125,220,.11)),var(--ax-theme-surface);backdrop-filter:blur(12px)}
+.axlab-effect-glass::before{content:"";position:absolute;inset:0 0 auto;height:50%;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent);pointer-events:none}
+.axlab-effect-holo{background:linear-gradient(120deg,#172c47,#3c4169 35%,#28636a 68%,#172c47);background-size:200% 100%;color:#f6fbff;transition:background-position .45s ease}
+.axlab-effect-holo:hover{background-position:100% 0}
+.axlab-effect-holo small,.axlab-effect-holo .axlab-effect-label{color:#d8e8f2}
+.axlab-effect-crt{background:repeating-linear-gradient(0deg,rgba(100,220,180,.06) 0 1px,transparent 1px 4px),#091713;color:#a3f4c7;font-family:ui-monospace,monospace}
+.axlab-effect-crt small,.axlab-effect-crt .axlab-effect-label{color:#91c6a9}
+.axlab-particle-card{grid-column:1/-1}
+.axlab-particle-canvas{display:block;width:100%;height:115px;margin:9px 0;border-radius:8px;background:radial-gradient(ellipse at center,rgba(35,96,122,.3),#07121d)}
+.axlab-range-label{display:flex;align-items:center;gap:10px;font-size:8px;color:var(--ax-theme-muted)}
+.axlab-range-label b{color:var(--ax-theme-text)}
+.axlab-range-label input{flex:1;min-width:75px;accent-color:var(--axlab-accent)}
+.axlab-spatial-demo{grid-column:1/-1}
+.axlab-tilt-stage{display:grid;place-items:center;min-height:180px;margin-top:8px;perspective:900px;border-radius:9px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--axlab-accent) 18%,transparent),transparent 68%),var(--ax-theme-background);touch-action:pan-y}
+.axlab-tilt-card{position:relative;display:flex;flex-direction:column;gap:8px;width:min(76%,320px);min-height:128px;padding:18px;border:1px solid color-mix(in srgb,var(--axlab-accent) 55%,var(--ax-theme-border));border-radius:12px;background:linear-gradient(145deg,var(--ax-theme-panel),var(--ax-theme-surface));box-shadow:0 18px 30px rgba(0,0,0,.2);transform-style:preserve-3d;transition:transform .12s ease}
+.axlab-tilt-card span{font-size:7px;letter-spacing:.1em;color:var(--ax-theme-muted)}
+.axlab-tilt-card b{font-size:16px;transform:translateZ(12px)}
+.axlab-tilt-card small{font-size:9px;color:var(--ax-theme-muted)}
+.axlab-tilt-card i{position:absolute;right:18px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--axlab-accent);box-shadow:0 0 14px var(--axlab-accent)}
+.axlab-tilt-card i:nth-of-type(2){top:34px;right:35px;opacity:.6}.axlab-tilt-card i:nth-of-type(3){top:51px;right:18px;opacity:.35}
+.axlab-spatial-note{display:flex;flex-direction:column}
+.axlab-depth-stack{position:relative;height:112px;margin-top:10px;perspective:500px}
+.axlab-depth-stack i{position:absolute;left:13%;width:74%;height:58px;border:1px solid var(--ax-theme-border);border-radius:9px;background:var(--ax-theme-background);box-shadow:0 7px 12px rgba(0,0,0,.13);transform:rotateX(48deg) rotateZ(-5deg)}
+.axlab-depth-stack i:nth-child(1){top:4px;transform:translateY(0) rotateX(48deg) rotateZ(-5deg)}
+.axlab-depth-stack i:nth-child(2){top:20px;transform:translateY(0) rotateX(48deg) rotateZ(-5deg);background:var(--ax-theme-panel)}
+.axlab-depth-stack i:nth-child(3){top:36px;transform:translateY(0) rotateX(48deg) rotateZ(-5deg);background:var(--ax-theme-selected)}
+.axlab-depth-stack b{position:absolute;z-index:2;left:23%;top:54px;font-size:9px}
+.axlab-metric-switch{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.axlab-metric-switch button{padding:6px 8px;border:1px solid var(--ax-theme-border);border-radius:6px;background:transparent;color:var(--ax-theme-muted);font-size:8px;cursor:pointer}
+.axlab-metric-switch button.is-active{border-color:var(--axlab-accent);background:var(--ax-theme-selected);color:var(--ax-theme-text)}
+.axlab-chart-summary{display:flex;align-items:baseline;gap:5px}
+.axlab-chart-summary b{font-size:22px;font-variant-numeric:tabular-nums}
+.axlab-chart-summary span{font-size:9px;color:var(--ax-theme-muted)}
+.axlab-bar-chart{display:flex;align-items:flex-end;gap:7px;height:112px;margin:8px 0;padding:10px 10px 0;border-bottom:1px solid var(--ax-theme-border);background:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,var(--ax-theme-border) 27px)}
+.axlab-bar-chart i{flex:1;min-width:5px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--axlab-accent),var(--ax-theme-secondary));transition:height .2s ease}
+.axlab-chart-footnote{font-size:8px!important}
+.axlab-flow-row{display:flex;align-items:center;gap:5px;margin:22px 0 16px}
+.axlab-flow-row span{display:grid;place-items:center;flex:1;min-width:0;min-height:42px;padding:4px;border:1px solid var(--ax-theme-border);border-radius:7px;background:var(--ax-theme-background);font-size:8px;font-weight:700}
+.axlab-flow-row i{flex:0 0 18px;height:1px;background:var(--axlab-accent);position:relative}
+.axlab-flow-row i::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid var(--axlab-accent);border-right:1px solid var(--axlab-accent);transform:rotate(45deg)}
+.axlab-contrast-sample{display:flex;flex-direction:column;gap:6px;margin-top:11px;padding:12px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-background);color:var(--ax-theme-text)}
+.axlab-contrast-sample b{font-size:11px}.axlab-contrast-sample span{font-size:8px;color:var(--axlab-accent);font-weight:800}.axlab-contrast-sample small{font-size:8px;color:var(--ax-theme-muted)}
+.axlab-check-row{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:8px;color:var(--ax-theme-muted)}
+.axlab-touch-targets{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.axlab-touch-targets button{min-height:44px;padding:0 16px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-background);color:var(--ax-theme-text);font-size:9px;cursor:pointer}
+.axlab-stage.is-high-contrast{--ax-theme-muted:var(--ax-theme-text);--ax-theme-border:var(--ax-theme-text)}
+.axlab-stage.is-high-contrast .axlab-demo-card{border-width:2px}
+.axlab-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:8px 10px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-background)}
+.axlab-status>span{display:flex;align-items:center;gap:8px;min-width:0;font-size:8px;color:var(--ax-theme-muted)}
+.axlab-status button{border:0;background:transparent;color:var(--axlab-accent);font-size:8px;cursor:pointer}
+.axlab-footnote{margin:9px 0 0;color:var(--ax-theme-muted);font-size:8px;line-height:1.5}
+.axlab :where(button,input){font-family:inherit}
+@media(max-width:720px){
+ .axlab-interaction-grid,.axlab-motion-grid,.axlab-effects-grid,.axlab-spatial-grid,.axlab-data-grid,.axlab-access-grid{grid-template-columns:minmax(0,1fr)}
+ .axlab-demo-wide,.axlab-spatial-demo,.axlab-particle-card{grid-column:auto}
+ .axlab-stage-toolbar{align-items:flex-start}
+ .axlab-intro{align-items:flex-start}
+ .axlab-intro .button-quiet{white-space:nowrap}
+}
+@media(max-width:420px){
+ .axlab-stage{padding:8px}
+ .axlab-demo-card{padding:10px}
+ .axlab-stage-toolbar button{padding:5px 6px}
+ .axlab-flow-row{gap:3px}
+ .axlab-flow-row i{flex-basis:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .axlab *,.axlab *::before,.axlab *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
