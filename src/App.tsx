@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/screen-orientation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
   Box, Boxes, CalendarClock, Check, ChevronDown, CircleDollarSign, CircleHelp,
@@ -20,6 +21,8 @@ import SearchableMultiSelect from "./SearchableMultiSelect";
 import SearchablePicker from "./SearchablePicker";
 import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
 import ModuleExperienceToolbar from "./experience/ModuleExperienceToolbar";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
+import { resolveAxMotionPreset } from "./experience/motionPresets";
 
 // Lazy module workspaces keep the initial dashboard bundle small on mobile.
 const AXIMACHOrb = lazy(() => import("./AXIMACHOrb"));
@@ -235,6 +238,10 @@ type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: s
 const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPLE_IDS.company, poId: ASTER_EXAMPLE_IDS.purchaseOrder, poLineId: ASTER_EXAMPLE_IDS.poLine, componentId: ASTER_EXAMPLE_IDS.component };
 
 function App() {
+  const { effectiveMotion, preferences: experiencePreferences } = useAximachExperience();
+  const moduleOverlayMotion = resolveAxMotionPreset("overlay", effectiveMotion, experiencePreferences.motionScale);
+  const moduleDialogMotion = resolveAxMotionPreset("dialog", effectiveMotion, experiencePreferences.motionScale);
+  const commandPaletteMotion = resolveAxMotionPreset("popover", effectiveMotion, experiencePreferences.motionScale);
   useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   // Run after each workspace commit: React reuses the fixed-height main scroll
@@ -674,9 +681,15 @@ function App() {
         <button className="rail-all" onClick={openModuleExplorer}><LayoutGrid size={16} /><span>Module explorer</span></button>
       </nav>
 
+      <AnimatePresence initial={false}>
       {moduleExplorerOpen && (
-        <div className="overlay-shell" onMouseDown={(event) => { if (event.target === event.currentTarget) setModuleExplorerOpen(false); }}>
-          <section className="module-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title">
+        <motion.div className="overlay-shell"
+          initial={moduleOverlayMotion.initial} animate={moduleOverlayMotion.animate}
+          exit={moduleOverlayMotion.exit} transition={moduleOverlayMotion.transition}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setModuleExplorerOpen(false); }}>
+          <motion.section className="module-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title"
+            initial={moduleDialogMotion.initial} animate={moduleDialogMotion.animate}
+            exit={moduleDialogMotion.exit} transition={moduleDialogMotion.transition}>
             <div className="universe-header">
               <div>
                 <div className="eyebrow"><span className="eyebrow-mark" /> AXIMACH NAVIGATION SYSTEM</div>
@@ -706,13 +719,20 @@ function App() {
               {filteredModules.length === 0 && <div className="no-modules"><Search size={24} /><strong>No modules found</strong><span>Try another search or choose a different domain.</span><button onClick={() => { setQuery(""); setDomain("All domains"); }}>Clear filters</button></div>}
             </div>
             <div className="universe-footer"><span><LayoutGrid size={14} /> {filteredModules.length} of {modules.length} modules</span><span>Tip: press <kbd>Ctrl/⌘ K</kbd> to search from anywhere</span></div>
-          </section>
-        </div>
+          </motion.section>
+        </motion.div>
       )}
+      </AnimatePresence>
 
+      <AnimatePresence initial={false}>
       {commandOpen && (
-        <div className="overlay-shell command-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
-          <section className="command-palette" role="dialog" aria-modal="true" aria-label="Command search">
+        <motion.div className="overlay-shell command-overlay"
+          initial={moduleOverlayMotion.initial} animate={moduleOverlayMotion.animate}
+          exit={moduleOverlayMotion.exit} transition={moduleOverlayMotion.transition}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
+          <motion.section className="command-palette" role="dialog" aria-modal="true" aria-label="Command search"
+            initial={commandPaletteMotion.initial} animate={commandPaletteMotion.animate}
+            exit={commandPaletteMotion.exit} transition={commandPaletteMotion.transition}>
             <div className="palette-search"><Command size={19} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules, vendors, contacts, jobs, references…" /><button className="close-round compact" onClick={() => setCommandOpen(false)} aria-label="Close search"><X size={17} /></button></div>
             {normalizedGlobalQuery && <>
               <div className="palette-label">MANUFACTURING RECORDS · LIVE MASTER DATA</div>
@@ -729,9 +749,10 @@ function App() {
               {modules.filter((item) => (item.title + " " + item.group + " " + item.description).toLowerCase().includes(query.toLowerCase().trim())).length === 0 && <div className="palette-empty">No matching module. Try “quality”, “cost” or “process”.</div>}
             </div>
             <div className="palette-footer"><span><kbd>↵</kbd> Open module</span><span><kbd>Esc</kbd> Close</span></div>
-          </section>
-        </div>
+          </motion.section>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <ThemeStudio open={themeStudioOpen} preference={themeDraft??themePreference} systemDark={systemDark} onChange={setThemeDraft} onApply={applyTheme} onCancel={cancelThemePreview} onReset={resetThemeColours} />
 
