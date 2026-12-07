@@ -7,8 +7,8 @@ export type RouteExportPositionOptions = {
 export type RouteExportGraphLayoutOptions = RouteExportPositionOptions & {
   bottomLaneGap?:number; bottomPadding?:number; sweeps?:number;
 };
-export type RouteExportGraphLayout = {
-  nodes:RouteExportNode[];
+export type RouteExportGraphLayout<T extends {id:string}=RouteExportNode> = {
+  nodes:T[];
   positions:RouteExportPosition[];
   positionsById:Record<string,RouteExportPosition>;
   ranks:Record<string,number>;
@@ -28,7 +28,7 @@ export type RouteExportConnectorGeometry = {
 };
 export function orderRouteExportNodes<T extends {id:string}>(nodes:T[],edges:RouteExportEdge[]):T[];
 export function buildRouteExportPositions(count:number,columns:number,options?:RouteExportPositionOptions):RouteExportPosition[];
-export function buildRouteExportGraphLayout<T extends RouteExportNode>(nodes:T[],edges:RouteExportEdge[],options?:RouteExportGraphLayoutOptions):RouteExportGraphLayout & {nodes:T[]};
+export function buildRouteExportGraphLayout<T extends {id:string}>(nodes:T[],edges:RouteExportEdge[],options?:RouteExportGraphLayoutOptions):RouteExportGraphLayout<T>;
 export function buildRouteExportConnectorGeometry(
   source:RouteExportPosition,
   target:RouteExportPosition,
