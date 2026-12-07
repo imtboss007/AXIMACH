@@ -8,7 +8,7 @@ import { RouteLayoutPicker, useRouteLayout, type RouteLayoutMode } from "./Route
 import { RouteFlowShowcase } from "./RouteFlowShowcase";
 import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js";
 import { loadRouteFlowGraphLayout, saveRouteFlowGraphPosition } from "./routeFlowGraphLayout.mjs";
-import { assignManufacturingGraphPorts, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { createPaperSvg, createRoutePrintHtml, getRoutePaperDimensions } from "./routeExportPaper.mjs";
 import { buildRouteExportConnectorGeometry, buildRouteExportGraphLayout } from "./routeExportLayout.mjs";
 import type { RoutePaperOrientation, RoutePaperSize } from "./routeExportPaper.mjs";
@@ -243,6 +243,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const [exportPaperSize,setExportPaperSize]=useState<RoutePaperSize>("A3");
   const [exportOrientation,setExportOrientation]=useState<RoutePaperOrientation>("landscape");
   const [routeCanvasMode,setRouteCanvasMode]=useState<"cards"|"graph">("graph");
+  const [showAllMobileConnections,setShowAllMobileConnections]=useState(false);
   const [showRelationshipEditor,setShowRelationshipEditor]=useState(false);
   const [showTransportEditor,setShowTransportEditor]=useState(false);
   const routeViewportRef=useRef<HTMLDivElement|null>(null);
@@ -259,6 +260,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   const lineOptions=(order?.lines||[]).filter(line=>!line.deletedAt);
   const line=lineOptions.find(row=>row.id===linePick);
   const poLineId=line?.id||"";
+  useEffect(()=>setShowAllMobileConnections(false),[poLineId]);
   const component=data.components.find(row=>row.id===line?.componentId);
   const componentId=component?.id||"";
   const routeGraphLayoutStorageKey=companyId&&poId&&poLineId
@@ -676,6 +678,17 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     return {nodes:nodesWithPorts,edges:routed.edges,focusNodeIds};
   },[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions]);
 
+  // On compact screens, frame one connected route and hide links whose other
+  // endpoint is far outside that frame. The full graph remains one tap away.
+  const routeFlowFocusMode=compactGraphViewport&&!showAllMobileConnections&&routeFlowGraph.focusNodeIds.length>0;
+  const routeFlowDisplayedEdges=useMemo(()=>routeFlowFocusMode
+    ?filterManufacturingGraphEdgesToFocus(routeFlowGraph.edges,routeFlowGraph.focusNodeIds)
+    :routeFlowGraph.edges,[routeFlowFocusMode,routeFlowGraph.edges,routeFlowGraph.focusNodeIds]);
+  const routeFlowDisplayedNodes=useMemo(()=>{
+    const routed=assignManufacturingGraphPorts(routeFlowDisplayedEdges);
+    return routeFlowGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
+  },[routeFlowGraph.nodes,routeFlowDisplayedEdges]);
+
   const saveRelationship=()=>{
     if(!poId||!poLineId){onNotice("Select a company, PO and component line before adding a route relationship.");return;}
     if(!fromOperationId||!toOperationId||fromOperationId===toOperationId){onNotice("Choose two different saved process operations.");return;}
@@ -1040,13 +1053,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
           <button type="button" className="ax-map-zoom-fit" onClick={()=>setRouteZoom(.82)} title="Fit route">Fit</button>
         </div>}
       {routeNodes.length===0?<div className="route-flow-empty"><Package size={28}/><strong>Select a PO line with saved route data</strong><span>Material allocations and production operations will appear here.</span></div>:routeCanvasMode==="graph"?
-      <div className="route-flow-graph-canvas" data-testid="route-flow-react-canvas" data-edge-count={routeFlowGraph.edges.length} data-focus-node-ids={routeFlowGraph.focusNodeIds.join(",")} aria-label={"Route Flow graph: "+routeFlowGraph.nodes.length+" nodes and "+routeFlowGraph.edges.length+" connections"}>
-        <div className="route-flow-graph-toolbar"><span>MAIN · ALTERNATE · REWORK · TRANSPORT</span><span className="route-flow-edge-count" data-testid="route-flow-edge-count">{routeFlowGraph.edges.length} connections</span><small>Drag nodes to arrange · drag from a node handle to another to save a connection · pinch / wheel to zoom</small><button type="button" className="button-quiet compact-button" onClick={resetRouteGraphLayout} disabled={!routeGraphLayoutStorageKey}>Reset node layout</button></div>
+      <div className="route-flow-graph-canvas" data-testid="route-flow-react-canvas" data-edge-count={routeFlowDisplayedEdges.length} data-total-edge-count={routeFlowGraph.edges.length} data-focus-only={routeFlowFocusMode?"true":"false"} data-focus-node-ids={routeFlowGraph.focusNodeIds.join(",")} aria-label={"Route Flow graph: "+routeFlowGraph.nodes.length+" nodes, "+routeFlowDisplayedEdges.length+" of "+routeFlowGraph.edges.length+" connections shown"}>
+        <div className="route-flow-graph-toolbar"><span>MAIN · ALTERNATE · REWORK · TRANSPORT</span><span className="route-flow-edge-count" data-testid="route-flow-edge-count">{routeFlowFocusMode?routeFlowDisplayedEdges.length+" focused / "+routeFlowGraph.edges.length+" total connections":routeFlowGraph.edges.length+" connections"}</span><small>Drag nodes to arrange · drag from a node handle to another to save a connection · pinch / wheel to zoom</small>{compactGraphViewport&&routeFlowGraph.focusNodeIds.length>0&&<button type="button" className="button-quiet compact-button" aria-label={showAllMobileConnections?"Focus selected route":"Show all connections"} onClick={()=>setShowAllMobileConnections(value=>!value)}>{showAllMobileConnections?"Focus selected route":"Show all connections"}</button>}<button type="button" className="button-quiet compact-button" onClick={resetRouteGraphLayout} disabled={!routeGraphLayoutStorageKey}>Reset node layout</button></div>
         <RouteConnectorLegend/>
         <ManufacturingGraphCanvas
           key={routeGraphResetRevision}
-          nodes={routeFlowGraph.nodes}
-          edges={routeFlowGraph.edges}
+          nodes={routeFlowDisplayedNodes}
+          edges={routeFlowDisplayedEdges}
           nodeTypes={ROUTE_FLOW_NODE_TYPES}
            fitView={!compactGraphViewport}
            fitViewOptions={{padding:.14,minZoom:.12,maxZoom:1.35}}
