@@ -14,6 +14,7 @@ type ManufacturingRelationshipData = {
   pathOptions?:RelationshipPathOptions;
   flowMotion?:boolean;
   denseMarkers?:boolean;
+  routingLaneIndex?:number;
 };
 
 type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"manufacturing">;
@@ -57,8 +58,14 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
     bottom:{x:0,y:-1,rotation:270}
   };
   const targetDirection=targetDirections[String(props.targetPosition)]||targetDirections.left;
-  const arrowCenterX=props.targetX-targetDirection.x*(arrowWidth/2+2*screenScale);
-  const arrowCenterY=props.targetY-targetDirection.y*(arrowHeight/2+2*screenScale);
+  // Keep dense mobile arrowheads distinct at high fan-in/fan-out junctions.
+  // The same per-edge lane used to allocate physical node ports adds a small
+  // perpendicular separation, preserving the destination direction while
+  // preventing neighbouring HTML arrowheads from occupying the same pixels.
+  const markerLane=Math.max(0,Number(props.data?.routingLaneIndex??props.data?.parallelIndex)||0);
+  const markerLaneOffset=denseMarkers?((markerLane%5)-2)*3*screenScale:0;
+  const arrowCenterX=props.targetX-targetDirection.x*(arrowWidth/2+2*screenScale)+(targetDirection.x===0?markerLaneOffset:0);
+  const arrowCenterY=props.targetY-targetDirection.y*(arrowHeight/2+2*screenScale)+(targetDirection.y===0?markerLaneOffset:0);
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
     <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={undefined}
