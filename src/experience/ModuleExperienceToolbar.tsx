@@ -50,7 +50,7 @@ export default function ModuleExperienceToolbar({ moduleTitle }: { moduleTitle: 
     && preferences.controls === DEFAULT_MODULE_EXPERIENCE_PREFERENCES.controls;
 
   return <details className="ax-module-experience-toolbar" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary aria-label={moduleTitle + " display settings"}>
+    <summary aria-label={"Workspace view settings for " + moduleTitle}>
       <SlidersHorizontal size={14} />
       <span>Workspace view</span>
       <b>{densityLabels[preferences.density]}</b>
