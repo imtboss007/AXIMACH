@@ -227,6 +227,13 @@ try {
   }
   console.log("PASS universal Workspace View controls: density, width, touch size, persistence and reset");
 
+  await experienceToolbar.getByRole("button",{name:"Themes, motion & VFX"}).click();
+  const quickAccessThemeStudio=page.getByRole("dialog",{name:"Theme Studio"});
+  await quickAccessThemeStudio.waitFor({state:"visible",timeout:10000});
+  await quickAccessThemeStudio.getByRole("button",{name:"Cancel preview"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  console.log("PASS Theme Studio is directly accessible from the module Workspace View controls");
+
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
   const cockpitSummaryRows = page.locator("[data-testid='dashboard-cockpit-summary'] .dashboard-cockpit-summary-line");
