@@ -6,9 +6,12 @@ const read = relative => readFile(new URL(relative, import.meta.url), "utf8");
 
 test("workspace presentation preferences are bounded, persistent and separate from manufacturing data", async () => {
   const source = await read("../src/experience/moduleExperiencePreferences.ts");
-  assert.match(source, /comfortable \| balanced \| compact/);
-  assert.match(source, /standard \| wide/);
-  assert.match(source, /standard \| touch/);
+  assert.match(source, /type AxWorkspaceDensity/);
+  assert.match(source, /type AxWorkspaceWidth/);
+  assert.match(source, /type AxWorkspaceControls/);
+  for (const value of ["comfortable","balanced","compact","standard","wide","touch"]) {
+    assert.ok(source.includes('"'+value+'"'), "Missing workspace preference value: " + value);
+  }
   assert.match(source, /aximach\.module\.experience\.v1/);
   assert.match(source, /normalizeModuleExperiencePreferences/);
   assert.match(source, /localStorage\.setItem\(MODULE_EXPERIENCE_STORAGE_KEY/);
