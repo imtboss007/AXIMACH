@@ -124,3 +124,23 @@ test("global command palette supports keyboard movement, Enter activation and an
   assert.match(css, /\.command-palette \.palette-results button:focus-visible/);
   assert.match(css, /outline:2px solid var\(--ax-theme-text\)!important/);
 });
+
+test("visual language reaches customer, maintenance, production and transport workspaces", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  for (const selector of [
+    ".customer-form", ".customer-list", ".customer-toolbar", ".customer-tabs", ".customer-row",
+    ".machine-maintenance-metrics article", ".machine-maintenance-tabs", ".machine-maintenance-selector",
+    ".machine-maintenance-overdue", ".transport-filter-panel", ".transport-filter-groups",
+    ".transport-filter-result", ".production-plan-bulkbar", ".po-bulk-actions",
+    ".transport-trip-progress", ".component-record-identity", ".vendor-network-actions",
+    ".relationship-actions"
+  ]) {
+    assert.ok(css.includes(selector), "Missing theme treatment for real workspace surface: " + selector);
+  }
+  assert.match(css, /data-visual-style="glassmorphism"[\s\S]*?customer-form/);
+  assert.match(css, /data-visual-style="high-contrast"[\s\S]*?machine-maintenance-metrics/);
+  assert.match(css, /data-visual-style="data-dense"[\s\S]*?customer-row/);
+  assert.match(css, /data-visual-style="mobile-first"[\s\S]*?customer-actions button/);
+  assert.match(css, /machine-maintenance-overdue[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?customer-row[\s\S]*?transition:none!important/);
+});
