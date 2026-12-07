@@ -681,13 +681,18 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   // On compact screens, frame one connected route and hide links whose other
   // endpoint is far outside that frame. The full graph remains one tap away.
   const routeFlowFocusMode=compactGraphViewport&&!showAllMobileConnections&&routeFlowGraph.focusNodeIds.length>0;
-  const routeFlowDisplayedEdges=useMemo(()=>routeFlowFocusMode
-    ?filterManufacturingGraphEdgesToFocus(routeFlowGraph.edges,routeFlowGraph.focusNodeIds)
-    :routeFlowGraph.edges,[routeFlowFocusMode,routeFlowGraph.edges,routeFlowGraph.focusNodeIds]);
-  const routeFlowDisplayedNodes=useMemo(()=>{
-    const routed=assignManufacturingGraphPorts(routeFlowDisplayedEdges);
-    return routeFlowGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
-  },[routeFlowGraph.nodes,routeFlowDisplayedEdges]);
+  const routeFlowDisplayGraph=useMemo(()=>{
+    const edges=routeFlowFocusMode
+      ?filterManufacturingGraphEdgesToFocus(routeFlowGraph.edges,routeFlowGraph.focusNodeIds)
+      :routeFlowGraph.edges;
+    const routed=assignManufacturingGraphPorts(edges);
+    return {
+      edges:routed.edges,
+      nodes:routeFlowGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}))
+    };
+  },[routeFlowFocusMode,routeFlowGraph.edges,routeFlowGraph.focusNodeIds,routeFlowGraph.nodes]);
+  const routeFlowDisplayedEdges=routeFlowDisplayGraph.edges;
+  const routeFlowDisplayedNodes=routeFlowDisplayGraph.nodes;
 
   const saveRelationship=()=>{
     if(!poId||!poLineId){onNotice("Select a company, PO and component line before adding a route relationship.");return;}
