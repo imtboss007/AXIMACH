@@ -28,3 +28,11 @@ Branch: feat/universal-module-experience-engine
 - No new runtime library; no manufacturing data schema, IDs, calculations, permissions or API changes.
 
 Verification: CI run #6275 was pending when this entry was written. Do not treat the feature as CI-verified until the final workflow and visual artefacts are inspected.
+
+
+### Follow-up interaction and accessibility validation
+
+- Applied the shared Motion presets to the app-wide Module Explorer (overlay + dialog) and global command palette (overlay + popover); both use the runtime's resolved reduced/balanced/expressive mode.
+- Added browser smoke coverage for presentation preference selection, persistence, reset, touch-target size and no manufacturing-record mutation; extended the existing 22-module phone shell tour to assert the toolbar remains visible and in-bounds.
+- Corrected the Workspace View disclosure to use its visible native summary text as its accessible name after the WCAG audit identified a visible-text/name mismatch.
+- The first intermediate CI run exposed one incorrect source-regex in the new regression test and the accessible-name mismatch. Both are corrected in later feature-branch commits; final verification is pending.
