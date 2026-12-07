@@ -35,7 +35,7 @@
 .ax-module-experience-toolbar[open] .ax-module-experience-chevron { transform: rotate(180deg); }
 .ax-module-experience-panel {
   display: grid;
-  grid-template-columns: repeat(3, minmax(150px, 1fr)) auto;
+  grid-template-columns: repeat(3, minmax(150px, 1fr)) auto auto;
   align-items: end;
   gap: 9px;
   padding: 10px 11px 11px;
