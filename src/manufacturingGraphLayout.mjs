@@ -209,16 +209,17 @@ export function assignManufacturingGraphPorts(edges = []) {
   const nextIndex = new Map();
   const portsByNode = {};
   const allocate = (nodeId, handle, kind) => {
-    const key = keyOf(nodeId, handle);
+    const canonicalHandle = String(handle || "").replace(/-\\d+$/, "");
+    const key = keyOf(nodeId, canonicalHandle);
     const count = countByKey.get(key) || 1;
     const index = nextIndex.get(key) || 0;
     nextIndex.set(key, index + 1);
     const offset = count <= 1 ? 50 : 12 + 76 * index / (count - 1);
-    const side = sideOf(handle);
+    const side = sideOf(canonicalHandle);
     const port = {
       // Keep the original semantic handle family in the ID for React Flow,
       // while sharing the physical-side offset sequence across all families.
-      id: String(handle) + "-" + index,
+      id: canonicalHandle + "-" + index,
       type: kind,
       position: side,
       offset: Math.round(offset * 100) / 100
