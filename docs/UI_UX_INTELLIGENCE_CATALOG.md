@@ -52,3 +52,22 @@ The preview examples include CSS glass, holographic and CRT surfaces, a canvas p
 4. Dense tables and graphs retain readable labels and non-overlapping relationships.
 5. Previews must be labelled as synthetic/illustrative and must not mutate manufacturing records.
 6. Measure before adding a large library or global animation.
+
+
+## Additional supplied reference set — 7 December 2026
+
+The second image set expands the pattern inventory and is now represented in the Experience Lab's **UX patterns** tab.
+
+### UX principles to apply during production migration
+Scroll snap; Jakob's law; object constancy; labor illusion; poka-yoke/error prevention; hover delay; goal-gradient feedback; spatial models; Tesler's law; sticky headers; feedforward; fling/gesture behavior; spinner delay; common region; recognition over recall; signifiers; proximity; Postel's law; aesthetic-usability. Apply only where the user workflow benefits; do not add decorative motion that obscures status or delays work.
+
+### Additional working previews
+- 15 background treatments: op-art rings, silk ribbon, crumpled paper, black smoke, dappled sunlight, halftone dots, blurred grain, cutting mat, grainy gradient, rainy neon, ink sketch, night vision, plaster relief, airplane window and Renaissance-inspired palette.
+- 18 text-animation names are selectable in the lab. Current renderer provides CSS previews for selected treatments; not every technique is yet a production text component.
+- 10 navigation patterns are selectable, with a working local drawer preview.
+- UI component inventory: bottom sheet, drawer, modal, toast, mega menu, popover, tooltip, hamburger menu, accordion, stepper, segmented control, toggle, carousel, range slider, chips, breadcrumbs, skeleton, pagination, badges and empty state.
+- Working component previews include searchable combobox, segmented control, carousel, accordion, navigation drawer, local toast, empty state and adaptive-density slider.
+- UX examples cover recognition, progressive disclosure, feedforward, common region, proximity, sticky context and prevention guidance.
+
+### Not yet production-migrated
+The preview inventory is not a claim that all 20 component types, all 18 text animations or all 10 navigation styles are installed in every manufacturing module. Production migration must preserve each module's actual workflows, keyboard semantics, touch behavior, data validation and permission boundaries.

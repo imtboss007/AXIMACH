@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { AnimatePresence, motion } from "motion/react";
 import {
   Activity, ArrowRight, Check, Command, Eye, Layers3, MousePointer2,
-  Play, RotateCcw, Sparkles, Undo2, Zap
+  Play, RotateCcw, Sparkles, Undo2, Zap, LayoutGrid
 } from "lucide-react";
+import AdditionalDesignLab from "./AdditionalDesignLab";
 
-type LabTab = "interactions" | "motion" | "effects" | "spatial" | "data" | "accessibility";
+type LabTab = "interactions" | "motion" | "effects" | "spatial" | "data" | "accessibility" | "patterns";
 type ViewportMode = "desktop" | "tablet" | "phone";
 
 const tabs: Array<{ id: LabTab; label: string; description: string; icon: typeof Sparkles }> = [
@@ -14,7 +15,8 @@ const tabs: Array<{ id: LabTab; label: string; description: string; icon: typeof
   { id: "effects", label: "VFX", description: "Optional CSS and canvas effects, isolated from factory data.", icon: Sparkles },
   { id: "spatial", label: "3D & depth", description: "Touch-friendly depth and perspective previews.", icon: Layers3 },
   { id: "data", label: "Data views", description: "Readable charts, relationships and dense information.", icon: Zap },
-  { id: "accessibility", label: "Accessibility", description: "Contrast, reduced motion and usable controls.", icon: Eye }
+  { id: "accessibility", label: "Accessibility", description: "Contrast, reduced motion and usable controls.", icon: Eye },
+  { id: "patterns", label: "UX patterns", description: "Navigation, typography, backgrounds and reusable components.", icon: LayoutGrid }
 ];
 
 const commandItems = [
@@ -375,6 +377,8 @@ export default function ExperienceShowcase({
               <span className="axlab-inline-state is-success">3 steps · 2 directed links · no crossing arrows</span>
             </article>
           </div>}
+
+          {tab === "patterns" && <AdditionalDesignLab onNotice={announce} />}
 
           {tab === "accessibility" && <div className="axlab-access-grid">
             <article className="axlab-demo-card">
