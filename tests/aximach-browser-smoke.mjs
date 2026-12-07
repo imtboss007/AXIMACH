@@ -208,7 +208,7 @@ try {
   if(experienceState.manufacturing!==manufacturingBeforeExperience){
     throw new Error("Presentation settings changed manufacturing records.");
   }
-  const touchTarget=await page.locator("main.page-content .button-primary").first().evaluate(element=>({
+  const touchTarget=await page.locator("main.page-content .dashboard-cockpit-command").first().evaluate(element=>({
     minHeight:getComputedStyle(element).minHeight,
     height:element.getBoundingClientRect().height
   }));
