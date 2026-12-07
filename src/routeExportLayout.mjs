@@ -110,7 +110,7 @@ export function buildRouteExportConnectorGeometry(a,b,{
 }={}) {
   const sx=a.x+nodeW,sy=a.y+nodeH*sourcePortOffset/100;
   const tx=b.x,ty=b.y+nodeH*targetPortOffset/100;
-  if(a.rank===undefined&&a.column===undefined&&b.rank===undefined&&b.column===undefined){
+  if(a.rank===undefined&&b.rank===undefined){
     const sameRow=a.row===b.row,forward=sameRow?b.x>=a.x:b.y>=a.y;
     const oldSx=sameRow?a.x+(forward?nodeW:0):a.x+nodeW/2;
     const oldSy=sameRow?a.y+nodeH/2:a.y+(forward?nodeH:0);
