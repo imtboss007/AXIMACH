@@ -219,9 +219,9 @@ try {
 
   // Exercise the new Visual Experience Engine through the real Theme Studio UI.
   await page.getByRole("button", { name: "Open Theme Studio" }).click();
-  const themeDialog = page.getByRole("dialog", { name: "Theme Studio" });
-  await themeDialog.waitFor({ state: "visible", timeout: 10000 });
-  const visualStyleCards = themeDialog.locator(".ax-visual-style-card");
+  const visualThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
+  await visualThemeDialog.waitFor({ state: "visible", timeout: 10000 });
+  const visualStyleCards = visualThemeDialog.locator(".ax-visual-style-card");
   if (await visualStyleCards.count() !== 25) {
     throw new Error("Theme Studio must expose all 25 visual design-language presets.");
   }
@@ -230,12 +230,12 @@ try {
     const rect = card.getBoundingClientRect();
     return {left:rect.left,right:rect.right,width:rect.width};
   }));
-  if (mobileStyleGrid.some(rect => rect.left < 0 || rect.right > window.innerWidth + 1 || rect.width < 220)) {
+  if (mobileStyleGrid.some(rect => rect.left < 0 || rect.right > 391 || rect.width < 220)) {
     throw new Error("Theme Studio visual-style selector is clipped or unusable on mobile: " + JSON.stringify(mobileStyleGrid));
   }
-  await themeDialog.getByRole("button", { name: /Minimalist Premium/ }).click();
+  await visualThemeDialog.getByRole("button", { name: /Minimalist Premium/ }).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
-  await themeDialog.getByRole("button", { name: "Apply theme" }).click();
+  await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
     throw new Error("Selected visual style was not persisted: " + String(savedVisualStyle));
