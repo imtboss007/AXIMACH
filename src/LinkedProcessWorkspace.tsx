@@ -1044,13 +1044,18 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
 
   useEffect(()=>setShowAllMobileConnections(false),[selectedLine?.id,selectedPart?.id,graphPartFilterId]);
   const processMapFocusMode=compactViewport&&!showAllMobileConnections&&processMapPhoneFocusNodeIds.length>0;
-  const processMapDisplayedEdges=useMemo(()=>processMapFocusMode
-    ?filterManufacturingGraphEdgesToFocus(processMapGraph.edges,processMapPhoneFocusNodeIds)
-    :processMapGraph.edges,[processMapFocusMode,processMapGraph.edges,processMapPhoneFocusNodeIds]);
-  const processMapDisplayedNodes=useMemo(()=>{
-    const routed=assignManufacturingGraphPorts(processMapDisplayedEdges);
-    return processMapGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
-  },[processMapGraph.nodes,processMapDisplayedEdges]);
+  const processMapDisplayGraph=useMemo(()=>{
+    const edges=processMapFocusMode
+      ?filterManufacturingGraphEdgesToFocus(processMapGraph.edges,processMapPhoneFocusNodeIds)
+      :processMapGraph.edges;
+    const routed=assignManufacturingGraphPorts(edges);
+    return {
+      edges:routed.edges,
+      nodes:processMapGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}))
+    };
+  },[processMapFocusMode,processMapGraph.edges,processMapPhoneFocusNodeIds,processMapGraph.nodes]);
+  const processMapDisplayedEdges=processMapDisplayGraph.edges;
+  const processMapDisplayedNodes=processMapDisplayGraph.nodes;
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
