@@ -7,6 +7,7 @@ const model = read("src/aximachThemeStudio.ts");
 const studio = read("src/ThemeStudio.tsx");
 const app = read("src/App.tsx");
 const css = read("src/aximach-theme-studio.css");
+const indexHtml = read("index.html");
 const chart = read("src/ProductionStatusChart.tsx");
 const graph = read("src/ManufacturingEcosystemGraph.tsx");
 
@@ -55,4 +56,78 @@ test("ECharts and Manufacturing Universe use theme-aware saved visual palettes",
   assert.ok(graph.includes("var(--ax-theme-graph-7"));
   assert.ok(read("src/ProcessScene3D.tsx").includes('window.addEventListener("aximach-theme-updated",refreshTheme)'));
   assert.ok(read("src/ProcessScene3D.tsx").includes("themePrimary"));
+});
+
+import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "../src/visualExperience.mjs";
+
+test("Visual Experience Engine exposes 25 distinct design languages with complete adaptive tokens", () => {
+  const expected = [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
+    "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
+    "cinematic-dark","luxury-metallic","holographic","organic-liquid","retro-futurism",
+    "y2k","terminal-developer","data-dense","scientific-technical","spatial-3d",
+    "generative-art","editorial-storytelling","high-contrast","industrial-engineering","mobile-first"
+  ];
+  assert.deepEqual(DESIGN_STYLE_PRESETS.map(item => item.id), expected);
+  assert.equal(new Set(DESIGN_STYLE_PRESETS.map(item => item.id)).size, 25);
+  for (const preset of DESIGN_STYLE_PRESETS) {
+    const tokens = resolveDesignStyleTokens(preset.id);
+    for (const key of ["radiusSm","radiusMd","radiusLg","shadow","fontFamily","density","motionDuration","borderWidth"]) {
+      assert.ok(tokens[key] !== undefined && tokens[key] !== "", preset.id + " missing " + key);
+    }
+  }
+});
+
+test("Visual Experience Engine safely falls back for unknown style IDs and respects reduced motion", () => {
+  const fallback = resolveDesignStyleTokens("unknown-style");
+  const industrial = resolveDesignStyleTokens("industrial-engineering");
+  assert.deepEqual(fallback, industrial);
+  const reduced = resolveDesignStyleTokens("cyberpunk", { reducedMotion: true });
+  assert.equal(reduced.motionDuration, "0ms");
+  assert.equal(reduced.motionEnabled, false);
+});
+
+
+test("Light appearance preserves high-contrast text on the fixed dark Manufacturing Universe masthead", () => {
+  for (const selector of [
+    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1",
+    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em",
+    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p"
+  ]) assert.ok(css.includes(selector), "Missing fixed-dark surface contrast override: " + selector);
+  assert.ok(css.includes("color:#f2f8ff!important"));
+  assert.ok(css.includes("-webkit-text-fill-color:#f2f8ff!important"));
+  assert.ok(css.includes("color:#63c4e7!important"));
+  assert.ok(css.includes("color:#b4c9dc!important"));
+});
+
+
+test("Startup monitor ignores offline fonts and optional icons but detects an unusable local stylesheet", () => {
+  assert.ok(indexHtml.includes("isNonCriticalResourceError"));
+  assert.ok(indexHtml.includes('rel.includes("icon")'));
+  assert.ok(indexHtml.includes("target.sheet.cssRules"));
+  assert.ok(indexHtml.includes('rel === "stylesheet"'));
+});
+
+
+test("Every design language has an application-wide visual treatment beyond its preview swatch", () => {
+  const ids = [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
+    "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
+    "cinematic-dark","luxury-metallic","holographic","organic-liquid","retro-futurism",
+    "y2k","terminal-developer","data-dense","scientific-technical","spatial-3d",
+    "generative-art","editorial-storytelling","high-contrast","industrial-engineering","mobile-first"
+  ];
+  for (const id of ids) assert.ok(css.includes('data-visual-style="' + id + '"'), "No live application treatment for " + id);
+  assert.ok(css.includes("@media (hover:hover) and (pointer:fine)"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+  assert.ok(css.includes("font-variant-numeric:tabular-nums"));
+});
+
+
+test("Visual style tokens reach module-specific dashboard, record, graph and directory surfaces", () => {
+  for (const selector of [
+    ".dashboard-cockpit-panel",".module-record-card",".route-flow-stage-card",
+    ".process-map-graph-card",".process-route-flow-card",".integration-directory-card",
+    ".mechanical-icon-card",".linked-cost-card",".linked-timeline-card"
+  ]) assert.ok(css.includes(selector), "Missing module surface style: " + selector);
 });

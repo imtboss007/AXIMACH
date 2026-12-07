@@ -1,0 +1,85 @@
+/* AXIMACH Creative Experience runtime: shared interaction tokens and capability-gated effects. */
+:root {
+  --ax-motion-scale: 1;
+  --ax-motion-fast: 120ms;
+  --ax-motion-standard: 180ms;
+  --ax-motion-slow: 260ms;
+  --ax-motion-ease: cubic-bezier(.2,.72,.24,1);
+  --ax-focus-ring: color-mix(in srgb, var(--ax-theme-accent, #3478d4) 45%, transparent);
+}
+
+.app-shell :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--ax-focus-ring);
+  outline-offset: 3px;
+}
+
+.app-shell :where(.button-primary, .button-quiet, .deck-icon, .profile-trigger, .deck-action, .rail-theme-studio-trigger, .ax-theme-preset, .ax-visual-style-card) {
+  -webkit-tap-highlight-color: transparent;
+  transition-duration: var(--ax-motion-standard);
+  transition-timing-function: var(--ax-motion-ease);
+}
+
+.app-shell :where(.button-primary, .button-quiet, .deck-icon, .profile-trigger, .deck-action, .rail-theme-studio-trigger):not(:disabled):active {
+  transform: scale(.985);
+}
+
+:root[data-ax-motion="expressive"] .app-shell :where(.button-primary, .button-quiet, .deck-icon, .profile-trigger, .deck-action, .rail-theme-studio-trigger):not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+:root[data-ax-motion="reduced"] .app-shell *,
+:root[data-ax-reduced-motion="true"] .app-shell * {
+  scroll-behavior: auto !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  transition-delay: 0ms !important;
+}
+
+:root[data-ax-vfx-effects~="focus-halo"] .app-shell :where(button[aria-pressed="true"], .rail-active, .ax-theme-preset.is-selected, .ax-visual-style-card.is-selected) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ax-theme-accent, #3478d4) 22%, transparent);
+}
+
+:root[data-ax-vfx-effects~="route-flow-emphasis"] .app-shell :where(.react-flow__edge.selected .react-flow__edge-path, .react-flow__edge:focus .react-flow__edge-path) {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ax-theme-accent, #3478d4) 65%, transparent));
+}
+
+:root[data-ax-vfx-effects~="hero-light-sweep"] .app-shell .ax-orb-core::after {
+  content: "";
+  position: absolute;
+  inset: -35% auto -35% -55%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  transform: rotate(22deg);
+  animation: ax-hero-light-sweep 5.5s ease-in-out infinite;
+}
+
+@keyframes ax-hero-light-sweep {
+  0%, 60% { transform: translateX(0) rotate(22deg); opacity: 0; }
+  68% { opacity: .55; }
+  100% { transform: translateX(520%) rotate(22deg); opacity: 0; }
+}
+
+@media (pointer: coarse) {
+  .app-shell :where(button, .button-primary, .button-quiet, .deck-icon, .profile-trigger, .deck-action, .rail-theme-studio-trigger):hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .ax-experience-control-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .ax-experience-registry { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto !important; }
+  .app-shell *, .app-shell *::before, .app-shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .app-shell .ax-orb-core::after { display: none !important; }
+}

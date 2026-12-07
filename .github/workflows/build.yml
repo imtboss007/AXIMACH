@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: aximach-build-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: aximach-build-${{ github.workflow }}-${{ github.ref }}
+  # Let an active feature-branch build complete; GitHub retains the newest pending run.
+  cancel-in-progress: false
 
 jobs:
   functional-tests:
@@ -34,7 +35,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-22-npm-
       - name: Install dependencies
-        run: npm install --prefer-offline --no-audit --no-fund
+        run: npm ci --prefer-offline --no-audit --no-fund
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Check server syntax
@@ -44,6 +45,8 @@ jobs:
           node --check server/whatsapp-web.mjs
       - name: Test manufacturing data and module workflows
         run: npm run test:functional
+      - name: Test server endpoints, tenant isolation and integrations
+        run: npm run test:server
 
   frontend:
     name: Type-check and build web app
@@ -64,9 +67,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-22-npm-
       - name: Install dependencies
-        run: npm install --prefer-offline --no-audit --no-fund
+        run: npm ci --prefer-offline --no-audit --no-fund
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Install axe-core accessibility audit engine
+        run: npm install --no-save --no-audit --no-fund axe-core
       - name: Build application
         run: npm run build
       - name: Verify packaged frontend entrypoint
@@ -122,7 +127,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           for ($attempt = 1; $attempt -le 3; $attempt++) {
-            npm install --prefer-offline --no-audit --no-fund
+            npm ci --prefer-offline --no-audit --no-fund
             if ($LASTEXITCODE -eq 0) { exit 0 }
             if ($attempt -eq 3) { exit $LASTEXITCODE }
             Start-Sleep -Seconds (15 * $attempt)
@@ -157,7 +162,20 @@ jobs:
           if (Test-Path $env:AXIMACH_SMOKE_LOG) { Get-Content $env:AXIMACH_SMOKE_LOG }
           if ($app.ExitCode -ne 0) { throw "AXIMACH renderer or shared-data server smoke test failed with exit code $($app.ExitCode)." }
           if (-not (Select-String -Path $env:AXIMACH_SMOKE_LOG -SimpleMatch "shared-data server smoke check:" -Quiet)) { throw "Packaged AXIMACH did not verify its local shared-data server and authenticated read/write path." }
+          "AXIMACH_INSTALLED_EXE=$appExe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "PASS: installed AXIMACH app, React workspace and local shared-data server launched; authenticated save/read succeeded."
+      - name: Setup .NET for independent FlaUI desktop verification
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Independently inspect installed Windows app with FlaUI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not $env:AXIMACH_INSTALLED_EXE -or -not (Test-Path $env:AXIMACH_INSTALLED_EXE)) {
+            throw "Installed AXIMACH executable path was not preserved from the installer test."
+          }
+          dotnet run --project tests/windows-flaui-smoke/Aximach.WindowsSmoke.csproj --configuration Release -- "$env:AXIMACH_INSTALLED_EXE"
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
@@ -189,18 +207,61 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Cache Gradle dependencies and wrapper
+        uses: gradle/actions/setup-gradle@v4
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - name: Restore stable CI-only Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: aximach-android-debug-keystore-v1
       - name: Install dependencies
-        run: npm install --prefer-offline --no-audit --no-fund
+        run: npm ci --prefer-offline --no-audit --no-fund
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Build web assets
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Enable WebView DOM inspection for debug APK acceptance
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected exactly one generated MainActivity.java, found {len(candidates)}.")
+          path = candidates[0]
+          original = path.read_text(encoding="utf-8")
+          package = re.search(r"^package\s+[\w.]+\s*;", original, re.M)
+          if not package:
+              raise SystemExit("Generated MainActivity.java has no package declaration; refusing an unsafe rewrite.")
+          if "WebView.setWebContentsDebuggingEnabled(true)" in original:
+              print("WebView DOM inspection is already enabled in this generated debug activity.")
+          else:
+              replacement = package.group(0) + """
+
+          import android.content.pm.ApplicationInfo;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                      WebView.setWebContentsDebuggingEnabled(true);
+                  }
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          """
+              path.write_text(replacement, encoding="utf-8")
+          PY
       - name: Permit private-LAN HTTP connection to the user's PC server
         run: |
           python - <<'PY'
@@ -216,6 +277,48 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
+      - name: Configure resilient Android Maven repositories
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android")
+          pattern = re.compile(r"(?m)^([ \t]*)mavenCentral\(\)")
+          changed = []
+          for path in sorted(root.rglob("*.gradle")) + sorted(root.rglob("*.gradle.kts")):
+              if any(part in {".gradle", "build"} for part in path.relative_to(root).parts):
+                  continue
+              original = path.read_text(encoding="utf-8")
+              if "AXIMACHHuaweiMavenMirror" in original:
+                  continue
+
+              def add_mirrors(match):
+                  indent = match.group(1)
+                  lines = [
+                      indent + 'maven {',
+                      indent + '    name = "AXIMACHHuaweiMavenMirror"',
+                      indent + '    url = uri("https://repo.huaweicloud.com/repository/maven/")',
+                      indent + '}',
+                      indent + 'maven {',
+                      indent + '    name = "AXIMACHAliyunCentralMirror"',
+                      indent + '    url = uri("https://maven.aliyun.com/repository/central/")',
+                      indent + '}',
+                      indent + "mavenCentral()",
+                  ]
+                  return "\n".join(lines)
+
+              updated, count = pattern.subn(add_mirrors, original)
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+                  changed.append(str(path))
+          if not changed:
+              raise SystemExit("No generated Gradle mavenCentral() repository declarations were patched.")
+          print("Added Maven Central mirrors before the rate-limited endpoint in:")
+          print("\n".join(changed))
+          PY
+      - name: Install AXIMACH native Downloads and PrintManager bridge
+        run: python scripts/patch-android-download-bridge.py
       - name: Build debug APK
         run: |
           cd android
@@ -224,37 +327,104 @@ jobs:
           from pathlib import Path
           wrapper = Path("gradle/wrapper/gradle-wrapper.properties")
           config = wrapper.read_text(encoding="utf-8")
-          original = r"https\://services.gradle.org/distributions/gradle-8.11.1-all.zip"
-          mirror = r"https\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
-          if original not in config:
-              raise SystemExit("Expected Gradle 8.11.1 wrapper URL was not found; refusing an unverified rewrite.")
-          wrapper.write_text(config.replace(original, mirror), encoding="utf-8")
+          lines = config.splitlines()
+          matches = [i for i, line in enumerate(lines) if line.startswith("distributionUrl=") and "gradle-8.11.1-all.zip" in line]
+          if len(matches) != 1:
+              raise SystemExit("Expected exactly one Gradle 8.11.1 distributionUrl; refusing an unverified rewrite.")
+          lines[matches[0]] = "distributionUrl=https\\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
+          wrapper.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("Using the pinned Gradle 8.11.1 distribution mirror.")
           PY
-          for attempt in 1 2 3; do
-            ./gradlew assembleDebug && exit 0
+          for attempt in 1 2 3 4 5; do
+            if [ "$attempt" -eq 1 ]; then
+              ./gradlew assembleDebug && exit 0
+            else
+              ./gradlew --refresh-dependencies assembleDebug && exit 0
+            fi
             status=$?
             if [ "$attempt" -eq 1 ]; then
               python - <<'PY'
           from pathlib import Path
           wrapper = Path("gradle/wrapper/gradle-wrapper.properties")
           config = wrapper.read_text(encoding="utf-8")
-          primary = r"https\://mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"
-          fallback = r"https\://mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"
-          if primary not in config:
-              raise SystemExit("Primary Gradle mirror URL changed unexpectedly; refusing an unverified fallback rewrite.")
-          wrapper.write_text(config.replace(primary, fallback), encoding="utf-8")
+          lines = config.splitlines()
+          matches = [i for i, line in enumerate(lines) if line.startswith("distributionUrl=") and "gradle-8.11.1-all.zip" in line]
+          if len(matches) != 1:
+              raise SystemExit("Expected exactly one Gradle 8.11.1 distributionUrl for fallback; refusing an unverified rewrite.")
+          lines[matches[0]] = "distributionUrl=https\\://mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"
+          wrapper.write_text("\n".join(lines) + "\n", encoding="utf-8")
           print("Switching Gradle 8.11.1 download to the secondary distribution mirror.")
           PY
             fi
-            if [ "$attempt" -eq 3 ]; then exit "$status"; fi
-            echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 3)."
-            sleep $((attempt * 15))
+            if [ "$attempt" -eq 5 ]; then exit "$status"; fi
+            echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 5)."
+            delay=$((30 << (attempt - 1)))
+            echo "Waiting ${delay}s before retry."
+            sleep "$delay"
           done
+      - name: Setup Python for independent APK validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate APK with Androguard 4.1.4
+        run: |
+          python -m pip install --disable-pip-version-check "androguard==4.1.4"
+          mkdir -p artifacts/android-apk
+          python scripts/validate-android-apk.py android/app/build/outputs/apk/debug/app-debug.apk --metadata-output artifacts/android-apk/android-apk-metadata.json
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/android-apk/app-debug.apk
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: aximach-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: artifacts/android-apk/
           if-no-files-found: error
+          retention-days: 14
+
+  android-emulator-acceptance:
+    name: Android 12 API 31 emulator acceptance (Google APIs + ADB)
+    needs: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout AXIMACH
+        uses: actions/checkout@v4
+      - name: Setup Node.js for Android WebView DevTools probe
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: aximach-android-debug-apk
+          path: artifacts/android
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
+      - name: Install and test AXIMACH on Android 12 API 31
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-port: 5554
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb devices
+            bash scripts/aximach-android-adb-acceptance.sh artifacts/android/app-debug.apk artifacts/android/android-apk-metadata.json
+      - name: Upload Android emulator diagnostics and screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-android-12-emulator-report
+          path: artifacts/package-verification/
+          if-no-files-found: ignore
           retention-days: 14

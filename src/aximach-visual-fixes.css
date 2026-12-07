@@ -121,7 +121,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
 }
 /* React Flow route view: node widths are supplied by the graph model so phone sizing stays compact. */
 .route-flow-graph-canvas{
-  position:relative!important;height:clamp(460px,62dvh,700px)!important;min-height:400px!important;
+  position:relative!important;height:clamp(460px,62vh,700px)!important;min-height:400px!important;
   overflow:hidden!important;border:1px solid var(--ax-ws-border,#c8d7e5)!important;border-radius:13px!important;
   touch-action:none!important;overscroll-behavior:contain!important;
 }
@@ -143,9 +143,8 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .route-flow-graph-node>small{color:var(--ax-ws-muted,#50687f)!important;font-size:9px!important;line-height:1.38!important;opacity:1!important;overflow-wrap:anywhere}
 .route-flow-graph-node>button{align-self:flex-start!important;min-height:27px!important;padding:4px 7px!important;border:1px solid var(--ax-ws-border,#c8d7e5)!important;border-radius:6px!important;background:var(--ax-ws-panel,#fff)!important;color:var(--ax-ws-text,#17334d)!important;font-size:9px!important;font-weight:750!important}
 .route-flow-graph-node>button:hover{border-color:var(--route-accent)!important;background:var(--ax-ws-bg,#f4f7fb)!important}
-.route-flow-graph-canvas .react-flow__handle{width:7px!important;height:7px!important;min-width:7px!important;min-height:7px!important;border:1px solid var(--ax-ws-panel,#fff)!important;background:var(--route-accent,#277fb4)!important;opacity:1!important}
+.route-flow-graph-canvas .react-flow__handle,.process-map-graph-canvas .react-flow__handle{width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;border:0!important;background:transparent!important;box-shadow:none!important;opacity:0!important}
 .route-flow-graph-canvas .react-flow__edge-path{stroke-width:3.8px!important;stroke-linecap:round!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
-.route-flow-graph-canvas .react-flow__arrowhead path{fill:currentColor!important;stroke:currentColor!important}
 .route-flow-graph-canvas .react-flow__edge-text{font-size:9px!important;font-weight:850!important}
 .route-flow-graph-canvas .react-flow__edge-textbg{fill:var(--ax-ws-panel,#fff)!important;fill-opacity:.98!important;stroke:var(--ax-ws-border,#c8d7e5)!important;stroke-width:1.1px!important}
 .route-flow-graph-canvas .react-flow__controls,.route-flow-graph-canvas .react-flow__minimap{
@@ -166,7 +165,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .route-flow-matrix-row small{color:var(--ax-ws-muted,var(--muted))!important}
 @media(max-width:850px){.route-flow-canvas-layout{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:760px){
-  .route-flow-graph-canvas{height:clamp(420px,60dvh,580px)!important;min-height:380px!important}
+  .route-flow-graph-canvas{height:clamp(420px,60vh,580px)!important;min-height:380px!important}
   .route-flow-graph-node{min-height:88px!important;padding:8px!important;gap:4px!important}
   .route-flow-graph-node>strong{font-size:10.5px!important}
   .route-flow-graph-node>small{font-size:8.5px!important}
@@ -418,7 +417,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
 /* Route Flow / Process Map graph canvases use the viewport, not a giant fixed scene. */
 .route-flow-graph-canvas{
-  position:relative!important;height:clamp(460px,62dvh,680px)!important;min-height:400px!important;
+  position:relative!important;height:clamp(460px,62vh,680px)!important;min-height:400px!important;
 }
 .route-flow-graph-canvas .react-flow{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 .route-flow-graph-toolbar{
@@ -440,7 +439,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
 }
 .route-flow-graph-canvas>.route-connector-legend>span{font-size:8px!important;color:var(--ax-theme-muted,#4e627a)!important}
 .process-map-graph-canvas{
-  position:relative!important;height:clamp(460px,62dvh,680px)!important;min-height:400px!important;
+  position:relative!important;height:clamp(460px,62vh,680px)!important;min-height:400px!important;
 }
 .process-map-graph-canvas .react-flow{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 .process-map-graph-card{min-height:0!important;padding:9px!important;gap:5px!important}
@@ -496,7 +495,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-material-route-node span{color:var(--ax-theme-muted,var(--muted))!important;font-size:9px!important;line-height:1.4!important;overflow-wrap:anywhere}
 .process-material-route-arrow{color:var(--ax-theme-accent,var(--blue))!important}
 @media(max-width:760px){
-  .route-flow-graph-canvas{height:clamp(430px,58dvh,540px)!important;min-height:380px!important}
+  .route-flow-graph-canvas{height:clamp(430px,58vh,540px)!important;min-height:380px!important}
   .route-flow-graph-toolbar{left:7px!important;right:7px!important;top:6px!important;gap:4px!important}
   .route-flow-graph-toolbar span,.route-flow-graph-toolbar small{font-size:7px!important;padding:4px 5px!important}
   .route-flow-graph-canvas>.route-connector-legend{top:34px!important;left:6px!important;right:6px!important;gap:4px!important;padding:4px 6px!important}
@@ -508,11 +507,11 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .route-flow-graph-canvas .react-flow__minimap,
   .process-map-graph-canvas .react-flow__minimap,
   .ax-ecosystem-flow-canvas .react-flow__minimap{display:none!important}
-  .process-map-graph-canvas{height:clamp(430px,60dvh,560px)!important;min-height:380px!important}
+  .process-map-graph-canvas{height:clamp(430px,60vh,560px)!important;min-height:380px!important}
   .process-map-graph-header{top:5px!important;left:6px!important;right:6px!important;gap:4px!important}
   .process-map-graph-header strong,.process-map-graph-header span{font-size:8px!important;padding:4px 6px!important}
   .process-map-graph-canvas .react-flow__controls{bottom:7px!important;left:7px!important}
-  .ax-ecosystem-flow-canvas{height:clamp(480px,68dvh,620px)!important;min-height:420px!important}
+  .ax-ecosystem-flow-canvas{height:clamp(480px,68vh,620px)!important;min-height:420px!important}
   .ax-ecosystem-flow-node{width:166px!important;min-height:72px!important;padding:9px!important}
   .ax-ecosystem-flow-node strong{font-size:11px!important}
   .ax-ecosystem-flow-node small{font-size:9px!important;color:var(--ax-theme-muted,#40566c)!important}
@@ -531,7 +530,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .process-universe-collapsible>.process-visual-stage{min-height:0!important;padding:6px!important}
 }
 @media(max-width:760px) and (orientation:landscape){
-  .route-flow-graph-canvas,.process-map-graph-canvas{height:calc(100dvh - 110px)!important;min-height:250px!important;max-height:none!important}
+  .route-flow-graph-canvas,.process-map-graph-canvas{height:calc(100vh - 110px)!important;min-height:250px!important;max-height:none!important}
 }
 @media(max-width:820px){
   .ax-map-fullscreen-shell:fullscreen{
@@ -540,7 +539,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
   .ax-map-fullscreen-shell:fullscreen .route-flow-graph-canvas,
   .ax-process-map-fullscreen:fullscreen .process-map-graph-canvas,
   .linked-route-canvas:fullscreen .process-map-graph-canvas{
-    height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px)!important;
+    height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px)!important;
     min-height:0!important;max-height:none!important;flex:1 1 auto!important;
   }
   .ax-map-fullscreen-shell:fullscreen .route-flow-graph-canvas .react-flow,
@@ -824,11 +823,11 @@ body{background:#f1f5fa!important;color:#12263f!important}
 
 /* Full-screen graph keeps the canvas and controls inside the phone safe area. */
 .route-flow-map-main:fullscreen .route-flow-graph-canvas,
-.route-flow-map-main:fullscreen .route-flow-stage-scroll{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px)!important;min-height:0!important;max-height:none!important}
+.route-flow-map-main:fullscreen .route-flow-stage-scroll{height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 22px)!important;min-height:0!important;max-height:none!important}
 .route-flow-map-main:fullscreen .route-flow-graph-canvas .react-flow{position:absolute!important;inset:0!important}
 .route-flow-map-main:fullscreen .route-flow-graph-canvas .react-flow__controls{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;bottom:max(8px,env(safe-area-inset-bottom))!important;top:auto!important}
 @media(max-width:760px){
-  .route-flow-graph-canvas{height:clamp(420px,60dvh,570px)!important;min-height:370px!important}
+  .route-flow-graph-canvas{height:clamp(420px,60vh,570px)!important;min-height:370px!important}
   .route-flow-graph-node{min-height:84px!important;padding:7px!important;gap:4px!important}
   .route-flow-node-heading>span:last-child{font-size:7px!important}
   .route-flow-graph-node>strong{font-size:10px!important;line-height:1.3!important}
@@ -875,3 +874,2107 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .manufacturing-universe-workspace[data-workspace-theme="dark"] .process-universe-3d .process-orbit-meta span,
 .manufacturing-universe-workspace[data-workspace-theme="dark"] .process-universe-3d .process-orbit-help,
 .manufacturing-universe-workspace[data-workspace-theme="dark"] .process-universe-3d .process-universe-count>span{color:#b8ccda!important}
+
+
+/* AXIMACH process identity system: stable colour per process, retained across modules. */
+.specialized-directory .specialized-record{
+  border-left:4px solid var(--process-accent,#2789a8)!important;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--process-accent,#2789a8) 9%,var(--panel,#fff)) 0%,var(--panel,#fff) 42%)!important;
+}
+.specialized-directory .specialized-record-icon{
+  color:var(--process-accent,#2789a8)!important;
+  border-color:color-mix(in srgb,var(--process-accent,#2789a8) 55%,transparent)!important;
+  background:color-mix(in srgb,var(--process-accent,#2789a8) 16%,var(--panel,#fff))!important;
+  box-shadow:0 3px 12px color-mix(in srgb,var(--process-accent,#2789a8) 18%,transparent)!important;
+}
+.specialized-directory .specialized-record-copy>strong,
+.specialized-directory .process-subcategory-logo-chip{
+  color:var(--process-accent,#2789a8)!important;
+}
+.specialized-directory .specialized-record-copy>span{
+  color:var(--ax-theme-muted,#526a80)!important;
+}
+.route-flow-graph-node{
+  border-color:var(--route-accent,#2789a8)!important;
+  box-shadow:0 7px 22px color-mix(in srgb,var(--route-accent,#2789a8) 20%,transparent)!important;
+}
+.route-flow-graph-node .route-flow-node-heading{
+  color:var(--route-accent,#2789a8)!important;
+}
+.route-flow-graph-canvas .react-flow__edge-path,
+.ax-ecosystem-flow-canvas .react-flow__edge-path{
+  stroke-width:3.2px!important;
+  stroke-linecap:round!important;
+  filter:drop-shadow(0 0 2px rgba(18,39,61,.25));
+}
+
+/* Explicit high-contrast workspace surfaces in both theme modes. */
+[data-workspace-theme="light"] .specialized-record,
+[data-workspace-theme="light"] .route-flow-canvas-layout,
+[data-workspace-theme="light"] .manufacturing-universe-live-panel,
+[data-workspace-theme="light"] .ax-ecosystem-graph{
+  color:#152b40!important;
+}
+[data-workspace-theme="light"] .specialized-record small,
+[data-workspace-theme="light"] .specialized-record-copy p,
+[data-workspace-theme="light"] .ax-ecosystem-graph-head p,
+[data-workspace-theme="light"] .manufacturing-universe-live-heading p{
+  color:#4a6279!important;
+  opacity:1!important;
+}
+[data-workspace-theme="light"] .specialized-record,
+[data-workspace-theme="light"] .manufacturing-universe-live-panel{
+  border-color:#c6d3e1!important;
+}
+[data-workspace-theme="dark"] .specialized-record small,
+[data-workspace-theme="dark"] .specialized-record-copy p,
+[data-workspace-theme="dark"] .ax-ecosystem-graph-head p,
+[data-workspace-theme="dark"] .manufacturing-universe-live-heading p{
+  color:#b7c9d9!important;
+  opacity:1!important;
+}
+
+
+.single-component-route-tools{
+  display:grid!important;
+  grid-template-columns:minmax(170px,250px) minmax(0,1fr)!important;
+  gap:12px!important;align-items:center!important;
+  padding:12px 14px!important;
+  border:1px solid var(--ax-ws-border,#c8d7e5)!important;
+  border-radius:12px!important;
+  background:var(--ax-ws-panel,#fff)!important;
+  color:var(--ax-ws-text,#17334d)!important;
+}
+.single-component-route-tools label{display:grid!important;gap:6px!important;font-size:11px!important;font-weight:800!important}
+.single-component-route-tools select{
+  width:100%!important;min-height:40px!important;
+  border:1px solid var(--ax-ws-border,#c8d7e5)!important;
+  border-radius:9px!important;padding:7px 10px!important;
+  background:var(--ax-ws-field,#f7faff)!important;color:var(--ax-ws-text,#17334d)!important;
+}
+.single-component-route-tools small{color:var(--ax-ws-muted,#50687f)!important;line-height:1.45!important}
+.single-component-route-demo-canvas .react-flow__handle{
+  width:10px!important;height:10px!important;
+  border:2px solid #fff!important;background:var(--route-accent,#2875bd)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--route-accent,#2875bd) 35%,transparent)!important;
+}
+.single-component-route-demo-canvas .react-flow__edge-path{
+  stroke-width:3.4px!important;stroke-linecap:round!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.22));
+}
+@media(max-width:760px){
+  .single-component-route-tools{grid-template-columns:minmax(0,1fr)!important}
+}
+
+
+/* Consistent high-contrast manufacturing scene: avoid the white WebGL void. */
+.process-scene-zoom-viewport,
+.process-scene-zoom-viewport .process-scene-zoom-layer,
+.process-scene-zoom-viewport .ax-full3d-scene{
+  background:
+    radial-gradient(ellipse at 50% 34%,rgba(30,111,151,.26),transparent 58%),
+    linear-gradient(145deg,#071624 0%,#0b2033 54%,#102b42 100%)!important;
+}
+.process-scene-zoom-viewport .ax-full3d-scene{
+  border:1px solid rgba(78,150,187,.24)!important;
+  border-radius:14px!important;
+  overflow:hidden!important;
+}
+.process-scene-zoom-viewport .ax-full3d-scene canvas{
+  background:transparent!important;
+}
+.process-scene-zoom-viewport .ax-full3d-label:not(.ax-full3d-material-label):not(.ax-full3d-catalogue-label){
+  border:1px solid color-mix(in srgb,var(--process-accent,#2789a8) 72%,#d5e5f2)!important;
+  border-left:4px solid var(--process-accent,#2789a8)!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--process-accent,#2789a8) 13%,#ffffff),
+    #f2f7fb 80%)!important;
+  box-shadow:0 7px 20px color-mix(in srgb,var(--process-accent,#2789a8) 18%,transparent)!important;
+}
+.process-scene-zoom-viewport .ax-full3d-label:not(.ax-full3d-material-label):not(.ax-full3d-catalogue-label) strong{
+  color:color-mix(in srgb,var(--process-accent,#2789a8) 70%,#102b45)!important;
+}
+.process-scene-zoom-viewport .ax-full3d-label.selected{
+  outline:2px solid #25c8e6!important;
+  outline-offset:2px!important;
+}
+.process-universe-3d .process-universe-node{
+  border-color:var(--process-accent,#6fa9e5)!important;
+  border-left:4px solid var(--process-accent,#6fa9e5)!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--process-accent,#6fa9e5) 15%,var(--ax-theme-panel,#fff)),
+    var(--ax-theme-panel,#fff) 78%)!important;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--process-accent,#6fa9e5) 18%,transparent)!important;
+}
+.process-universe-3d .process-universe-node strong,
+.process-universe-3d .process-universe-node-icon{color:var(--process-accent,#3979bd)!important}
+.ax-ecosystem-flow-canvas{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(25,105,145,.22),transparent 58%),
+    linear-gradient(145deg,#071624,#0c2032 55%,#102b42)!important;
+  border:1px solid #284a63!important;
+  border-radius:14px!important;
+  overflow:hidden!important;
+}
+.ax-ecosystem-flow-canvas .react-flow__background pattern circle{fill:#36546b!important;opacity:.46}
+.ax-ecosystem-flow-canvas .react-flow__edge-path{stroke-width:3.4px!important;filter:drop-shadow(0 0 3px rgba(35,180,218,.2))}
+.ax-ecosystem-flow-canvas .react-flow__arrowhead path{stroke-width:.7px!important}
+.ax-ecosystem-flow-node{
+  border:1px solid color-mix(in srgb,var(--node-accent,#2875bd) 78%,#dce8f2)!important;
+  border-left:4px solid var(--node-accent,#2875bd)!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--node-accent,#2875bd) 18%,#183247),
+    #10263a 82%)!important;
+  color:#edf6fc!important;
+}
+.ax-ecosystem-flow-node strong{color:#f2f8fc!important}
+.ax-ecosystem-flow-node small{color:#bfd3e1!important;opacity:1!important}
+@media(prefers-reduced-motion:reduce){
+  .process-scene-zoom-viewport .ax-full3d-label,
+  .process-universe-3d .process-universe-node{transition:none!important;animation:none!important}
+}
+
+
+/* Moving direction pulse sits on top of the real connector path and does not
+   replace its relationship-specific colour, dash pattern or arrowhead. */
+.ax-manufacturing-edge-pulse{
+  pointer-events:none;
+  filter:drop-shadow(0 0 4px currentColor);
+  opacity:.98;
+}
+@media(prefers-reduced-motion:reduce){
+  .ax-manufacturing-edge-pulse{display:none!important}
+}
+
+
+/* Phase 2 Machine Reliability workspace */
+.machine-maintenance-workspace{display:grid;gap:16px;margin-top:18px}
+.machine-maintenance-selector{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.machine-maintenance-selector label{display:grid;gap:6px;font-size:12px;color:var(--ax-theme-muted,#64748b)}
+.machine-maintenance-selector select{width:100%;min-width:0;min-height:42px;border:1px solid var(--ax-theme-border,#cbd5e1);border-radius:10px;padding:9px 12px;background:var(--ax-theme-panel,#fff);color:var(--ax-theme-text,#14263a)}
+.machine-availability-chip{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--ax-theme-border,#cbd5e1);border-radius:12px;background:var(--ax-theme-panel,#fff);color:var(--ax-theme-text,#14263a)}
+.machine-availability-chip span{display:grid;gap:2px}
+.machine-availability-chip small{font-size:9px;letter-spacing:.1em;opacity:.68}
+.machine-availability-chip strong{font-size:12px}
+.machine-availability-chip.status-breakdown{border-color:#d56b64;background:color-mix(in srgb,#d56b64 10%,var(--ax-theme-panel,#fff));color:#9b332d}
+.machine-availability-chip.status-under-maintenance,.machine-availability-chip.status-planned-maintenance{border-color:#d3a24d;background:color-mix(in srgb,#d3a24d 12%,var(--ax-theme-panel,#fff));color:#875810}
+.machine-maintenance-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.machine-maintenance-metrics article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--ax-theme-border,#d5e0e8);border-radius:12px;background:var(--ax-theme-panel,#fff)}
+.machine-maintenance-metrics small{font-size:9px;letter-spacing:.08em;color:var(--ax-theme-muted,#64748b)}
+.machine-maintenance-metrics strong{font-size:22px;color:var(--ax-theme-text,#132b43);font-variant-numeric:tabular-nums}
+.machine-maintenance-metrics .is-warning{border-color:#d3a24d;background:color-mix(in srgb,#d3a24d 8%,var(--ax-theme-panel,#fff))}
+.machine-maintenance-alert{border-color:#d3a24d!important;background:color-mix(in srgb,#d3a24d 8%,var(--ax-theme-panel,#fff))!important;color:var(--ax-theme-text,#14263a)!important}
+.machine-maintenance-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:6px;border:1px solid var(--ax-theme-border,#d5e0e8);border-radius:12px;background:var(--ax-theme-subtle,#f2f6fa)}
+.machine-maintenance-tabs button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ax-theme-muted,#64748b);font-weight:650}
+.machine-maintenance-tabs button.is-active{border-color:var(--ax-theme-border,#b9cad8);background:var(--ax-theme-panel,#fff);color:var(--ax-theme-text,#14263a);box-shadow:0 2px 8px rgba(15,35,55,.07)}
+.machine-maintenance-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}
+.machine-maintenance-section-heading h4{margin:0;color:var(--ax-theme-text,#14263a);font-size:15px}
+.machine-maintenance-section-heading p{margin:4px 0 0;color:var(--ax-theme-muted,#64748b);font-size:11px}
+.machine-maintenance-form{border:1px solid var(--ax-theme-border,#d5e0e8);border-radius:12px;padding:14px;background:var(--ax-theme-subtle,#f6f9fc)}
+.machine-maintenance-overdue{display:inline-block;margin-top:6px;color:#a54632;font-size:10px;font-weight:700}
+.machine-maintenance-footnote{display:flex;align-items:flex-start;gap:8px;padding-top:10px;border-top:1px solid var(--ax-theme-border,#d5e0e8);color:var(--ax-theme-muted,#64748b);font-size:11px}
+@media(max-width:680px){
+ .machine-maintenance-selector{grid-template-columns:1fr}
+ .machine-maintenance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .machine-maintenance-section-heading{align-items:flex-start;flex-direction:column}
+ .machine-maintenance-tabs button{flex:1;justify-content:center;font-size:11px}
+}
+
+
+/* Shared test-data status ribbon.
+   Override the higher-specificity immersive-workspace strip as well as the
+   legacy generic rules: 26px + nowrap clipped the CTA on phone viewports. */
+.app-shell .status-ribbon.status-ribbon{
+  box-sizing:border-box!important;
+  z-index:120!important;
+}
+@media(max-width:650px){
+  .app-shell .status-ribbon.status-ribbon{
+    box-sizing:border-box!important;
+    position:absolute!important;top:58px!important;left:50px!important;right:0!important;
+    display:flex!important;align-items:center!important;justify-content:flex-start!important;
+    flex-wrap:nowrap!important;gap:5px!important;
+    width:auto!important;height:26px!important;min-height:26px!important;max-height:26px!important;
+    margin:0!important;padding:0 7px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
+    white-space:nowrap!important;font-size:8px!important;line-height:1.2!important;
+    scrollbar-width:none!important;
+  }
+  .app-shell .status-ribbon.status-ribbon::-webkit-scrollbar{display:none!important}
+  .app-shell .status-ribbon .ribbon-dot{flex:0 0 6px!important}
+  .app-shell .status-ribbon .ribbon-label{
+    flex:0 0 auto!important;min-width:0!important;max-width:46vw!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  }
+  .app-shell .status-ribbon .ribbon-status{
+    display:inline-block!important;flex:0 0 auto!important;min-width:0!important;max-width:52vw!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;line-height:1.2!important;
+  }
+  .app-shell .status-ribbon .ribbon-separator{display:inline!important;flex:0 0 auto!important}
+  .app-shell .status-ribbon .ribbon-right{display:none!important}
+  .app-shell .status-ribbon>button{
+    display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+    width:max-content!important;min-width:0!important;max-width:none!important;
+    min-height:20px!important;margin:0!important;padding:2px 6px!important;
+    position:relative!important;z-index:121!important;
+    white-space:nowrap!important;overflow:visible!important;font-size:8px!important;line-height:1.2!important;
+    touch-action:manipulation;
+  }
+  .app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}
+}
+
+/* Transport route entities are vehicle symbols, never large information cards. */
+.route-flow-transport-icon-node,
+.process-map-transport-icon-node{
+  width:58px!important;height:58px!important;min-width:58px;min-height:58px;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:2px solid var(--vehicle-color,#397ea4);border-radius:50%;
+  background:var(--ax-surface,#fff);box-shadow:0 3px 12px rgba(18,38,63,.18);
+  color:var(--vehicle-color,#397ea4);box-sizing:border-box;overflow:visible;
+}
+.route-flow-transport-icon-node>button,
+.process-map-transport-icon-node>button{
+  width:50px;height:50px;min-width:50px;min-height:50px;padding:0;margin:0;
+  display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;
+  background:transparent;color:var(--vehicle-color,#397ea4);cursor:pointer;
+  touch-action:manipulation;box-shadow:none;
+}
+.route-flow-transport-icon-node>button:hover,
+.process-map-transport-icon-node>button:hover{background:color-mix(in srgb,var(--vehicle-color,#397ea4) 12%,transparent);}
+.route-flow-transport-icon-node>button:focus-visible,
+.process-map-transport-icon-node>button:focus-visible{outline:3px solid var(--vehicle-color,#397ea4);outline-offset:2px;}
+.route-flow-transport-icon-node .react-flow__handle,
+.process-map-transport-icon-node .react-flow__handle{width:7px;height:7px;min-width:7px;min-height:7px;background:var(--vehicle-color,#397ea4);border:1px solid #fff;opacity:.88;}
+.route-flow-transport-icon-node .vehicle-custom-glyph svg,
+.process-map-transport-icon-node .vehicle-custom-glyph svg{display:block;overflow:visible;}
+
+.route-flow-transport-icon-node>button,
+.process-map-transport-icon-node>button{position:relative;overflow:visible}
+.route-flow-transport-trip-count,
+.process-map-transport-trip-count{
+  position:absolute;right:-8px;bottom:-5px;min-width:19px;height:17px;padding:0 4px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:10px;
+  border:1px solid var(--vehicle-color,#397ea4);background:var(--ax-theme-surface,#fff);
+  color:var(--vehicle-color,#397ea4);font-size:9px;font-weight:900;line-height:1;
+  box-shadow:0 1px 4px rgba(18,38,63,.18);pointer-events:none;
+}
+
+/* Compact direction symbols in the route-type legend match the graph markers. */
+.route-connector-legend-item{position:relative;display:inline-flex;align-items:center;gap:6px}
+.route-legend-arrow-marker{display:inline-flex;align-items:center;justify-content:center;position:relative;width:14px;height:14px;flex:0 0 14px;color:currentColor;font-size:14px;font-weight:900;line-height:1}
+.route-legend-arrow-main:after{content:"";width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.route-legend-arrow-alternate:after{content:"»";letter-spacing:-4px;padding-right:3px}
+.route-legend-arrow-rework:after{content:"↶"}
+.route-legend-arrow-dependency:after{content:"○›";font-size:12px}
+.route-legend-arrow-parallel:after{content:"⇉"}
+.route-legend-arrow-merge:after{content:"⋙"}
+.route-legend-arrow-split:after{content:"⋘"}
+.route-legend-arrow-follow-on:after{content:"»"}
+.route-legend-arrow-feedback:after{content:"↺"}
+.route-legend-arrow-conditional:after{content:"◇›";font-size:12px}
+.route-legend-arrow-successor:after{content:"▸"}
+.route-legend-arrow-transport:after{content:"➤"}
+.ax-ecosystem-transport-icon{
+  width:58px!important;height:58px!important;min-width:58px;min-height:58px;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:2px solid var(--vehicle-color,#397ea4);border-radius:50%;
+  background:var(--ax-surface,#fff);color:var(--vehicle-color,#397ea4);
+  box-shadow:0 3px 12px rgba(18,38,63,.18);box-sizing:border-box;overflow:visible;
+}
+.ax-ecosystem-transport-icon>button{
+  width:50px;height:50px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;
+  position:relative;border:0;border-radius:50%;background:transparent;color:var(--vehicle-color,#397ea4);
+  cursor:pointer;touch-action:manipulation;box-shadow:none;overflow:visible;
+}
+.ax-ecosystem-transport-icon .react-flow__handle{width:7px;height:7px;background:var(--vehicle-color,#397ea4);border:1px solid #fff;opacity:.88}
+.ax-ecosystem-transport-icon .vehicle-custom-glyph svg{display:block;overflow:visible}
+.ax-ecosystem-transport-trip-count{
+  position:absolute;right:-8px;bottom:-5px;min-width:19px;height:17px;padding:0 4px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:10px;
+  border:1px solid var(--vehicle-color,#397ea4);background:var(--ax-theme-surface,#fff);
+  color:var(--vehicle-color,#397ea4);font-size:9px;font-weight:900;line-height:1;
+  box-shadow:0 1px 4px rgba(18,38,63,.18);pointer-events:none;
+}
+
+
+/* Canonical visual signatures for the ten advanced saved relationship types. */
+.route-flow-curve-quality-inspection{color:#B95665!important}
+.route-flow-curve-quality-inspection .route-flow-curve-path{stroke-dasharray:1 3 8 3!important}
+.route-flow-legend-item.route-flow-curve-quality-inspection i{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important}
+.route-flow-relationship-type.route-flow-curve-quality-inspection .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B95665 0 7px,transparent 7px 11px)!important;color:#B95665!important}
+.route-flow-link-symbol.route-flow-curve-quality-inspection{background:#F9E9EC!important;color:#B95665!important}
+.route-legend-arrow-quality-inspection:after{content:"⌖"!important}
+.route-flow-curve-hold-release{color:#6E5AA6!important}
+.route-flow-curve-hold-release .route-flow-curve-path{stroke-dasharray:6 3 2 3!important}
+.route-flow-legend-item.route-flow-curve-hold-release i{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important}
+.route-flow-relationship-type.route-flow-curve-hold-release .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#6E5AA6 0 7px,transparent 7px 11px)!important;color:#6E5AA6!important}
+.route-flow-link-symbol.route-flow-curve-hold-release{background:#F0EBF8!important;color:#6E5AA6!important}
+.route-legend-arrow-hold-release:after{content:"⏸"!important}
+.route-flow-curve-outsourced-operation{color:#168C86!important}
+.route-flow-curve-outsourced-operation .route-flow-curve-path{stroke-dasharray:12 4!important}
+.route-flow-legend-item.route-flow-curve-outsourced-operation i{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important}
+.route-flow-relationship-type.route-flow-curve-outsourced-operation .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#168C86 0 7px,transparent 7px 11px)!important;color:#168C86!important}
+.route-flow-link-symbol.route-flow-curve-outsourced-operation{background:#E7F6F4!important;color:#168C86!important}
+.route-legend-arrow-outsourced-operation:after{content:"↗"!important}
+.route-flow-curve-tooling-fixture-dependency{color:#A45EBB!important}
+.route-flow-curve-tooling-fixture-dependency .route-flow-curve-path{stroke-dasharray:2 4!important}
+.route-flow-legend-item.route-flow-curve-tooling-fixture-dependency i{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important}
+.route-flow-relationship-type.route-flow-curve-tooling-fixture-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#A45EBB 0 7px,transparent 7px 11px)!important;color:#A45EBB!important}
+.route-flow-link-symbol.route-flow-curve-tooling-fixture-dependency{background:#F5EBF8!important;color:#A45EBB!important}
+.route-legend-arrow-tooling-fixture-dependency:after{content:"⚙"!important}
+.route-flow-curve-setup-changeover{color:#B85F08!important}
+.route-flow-curve-setup-changeover .route-flow-curve-path{stroke-dasharray:8 2 2 2!important}
+.route-flow-legend-item.route-flow-curve-setup-changeover i{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important}
+.route-flow-relationship-type.route-flow-curve-setup-changeover .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B85F08 0 7px,transparent 7px 11px)!important;color:#B85F08!important}
+.route-flow-link-symbol.route-flow-curve-setup-changeover{background:#FDF1E5!important;color:#B85F08!important}
+.route-legend-arrow-setup-changeover:after{content:"↻"!important}
+.route-flow-curve-calibration-dependency{color:#526779!important}
+.route-flow-curve-calibration-dependency .route-flow-curve-path{stroke-dasharray:1 5!important}
+.route-flow-legend-item.route-flow-curve-calibration-dependency i{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important}
+.route-flow-relationship-type.route-flow-curve-calibration-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#526779 0 7px,transparent 7px 11px)!important;color:#526779!important}
+.route-flow-link-symbol.route-flow-curve-calibration-dependency{background:#EAF0F4!important;color:#526779!important}
+.route-legend-arrow-calibration-dependency:after{content:"⊕"!important}
+.route-flow-curve-material-substitution{color:#99612F!important}
+.route-flow-curve-material-substitution .route-flow-curve-path{stroke-dasharray:10 3!important}
+.route-flow-legend-item.route-flow-curve-material-substitution i{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important}
+.route-flow-relationship-type.route-flow-curve-material-substitution .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#99612F 0 7px,transparent 7px 11px)!important;color:#99612F!important}
+.route-flow-link-symbol.route-flow-curve-material-substitution{background:#F7EFE5!important;color:#99612F!important}
+.route-legend-arrow-material-substitution:after{content:"⇄"!important}
+.route-flow-curve-scrap-disposition{color:#C62828!important}
+.route-flow-curve-scrap-disposition .route-flow-curve-path{stroke-dasharray:4 3 1 3!important}
+.route-flow-legend-item.route-flow-curve-scrap-disposition i{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important}
+.route-flow-relationship-type.route-flow-curve-scrap-disposition .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#C62828 0 7px,transparent 7px 11px)!important;color:#C62828!important}
+.route-flow-link-symbol.route-flow-curve-scrap-disposition{background:#FBEAEA!important;color:#C62828!important}
+.route-legend-arrow-scrap-disposition:after{content:"✕"!important}
+.route-flow-curve-queue-waiting{color:#087DAF!important}
+.route-flow-curve-queue-waiting .route-flow-curve-path{stroke-dasharray:12 5!important}
+.route-flow-legend-item.route-flow-curve-queue-waiting i{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important}
+.route-flow-relationship-type.route-flow-curve-queue-waiting .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#087DAF 0 7px,transparent 7px 11px)!important;color:#087DAF!important}
+.route-flow-link-symbol.route-flow-curve-queue-waiting{background:#E8F5FB!important;color:#087DAF!important}
+.route-legend-arrow-queue-waiting:after{content:"⋯"!important}
+.route-flow-curve-traceability-link{color:#8543C6!important}
+.route-flow-curve-traceability-link .route-flow-curve-path{stroke-dasharray:2 2!important}
+.route-flow-legend-item.route-flow-curve-traceability-link i{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important}
+.route-flow-relationship-type.route-flow-curve-traceability-link .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#8543C6 0 7px,transparent 7px 11px)!important;color:#8543C6!important}
+.route-flow-link-symbol.route-flow-curve-traceability-link{background:#F1EAF9!important;color:#8543C6!important}
+.route-legend-arrow-traceability-link:after{content:"⛓"!important}
+.route-flow-relationship-type.route-flow-curve-merge .route-flow-type-swatch{background:#159D83!important;color:#159D83!important}
+.route-flow-relationship-type.route-flow-curve-split .route-flow-type-swatch{background:#D97732!important;color:#D97732!important}
+
+
+
+/* Single colour and dash standard shared by Route Flow, Process Map and Route Graph. */
+.route-flow-curve-main{color:#087F8C!important}
+.route-flow-legend-item.route-flow-curve-main i{background:#087F8C!important}
+.route-connector-legend-item.route-flow-curve-main .route-legend-line{background:#087F8C!important}
+.route-connector-legend-item.route-flow-curve-main .route-legend-arrow-marker{color:#087F8C!important}
+.route-flow-relationship-type.route-flow-curve-main .route-flow-type-swatch{background:#087F8C!important;color:#087F8C!important}
+.route-flow-link-symbol.route-flow-curve-main{color:#087F8C!important;border-color:#087F8C55!important}
+.route-flow-curve-alternate{color:#A86708!important}
+.route-flow-legend-item.route-flow-curve-alternate i{background:repeating-linear-gradient(90deg,#A86708 0 9px,transparent 9px 14px)!important}
+.route-connector-legend-item.route-flow-curve-alternate .route-legend-line{background:repeating-linear-gradient(90deg,#A86708 0 9px,transparent 9px 14px)!important}
+.route-connector-legend-item.route-flow-curve-alternate .route-legend-arrow-marker{color:#A86708!important}
+.route-flow-relationship-type.route-flow-curve-alternate .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#A86708 0 9px,transparent 9px 14px)!important;color:#A86708!important}
+.route-flow-link-symbol.route-flow-curve-alternate{color:#A86708!important;border-color:#A8670855!important}
+.route-flow-curve-rework{color:#B83245!important}
+.route-flow-legend-item.route-flow-curve-rework i{background:repeating-linear-gradient(90deg,#B83245 0 7px,transparent 7px 12px)!important}
+.route-connector-legend-item.route-flow-curve-rework .route-legend-line{background:repeating-linear-gradient(90deg,#B83245 0 7px,transparent 7px 12px)!important}
+.route-connector-legend-item.route-flow-curve-rework .route-legend-arrow-marker{color:#B83245!important}
+.route-flow-relationship-type.route-flow-curve-rework .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B83245 0 7px,transparent 7px 12px)!important;color:#B83245!important}
+.route-flow-link-symbol.route-flow-curve-rework{color:#B83245!important;border-color:#B8324555!important}
+.route-flow-curve-dependency{color:#245FBA!important}
+.route-flow-legend-item.route-flow-curve-dependency i{background:repeating-linear-gradient(90deg,#245FBA 0 2px,transparent 2px 7px)!important}
+.route-connector-legend-item.route-flow-curve-dependency .route-legend-line{background:repeating-linear-gradient(90deg,#245FBA 0 2px,transparent 2px 7px)!important}
+.route-connector-legend-item.route-flow-curve-dependency .route-legend-arrow-marker{color:#245FBA!important}
+.route-flow-relationship-type.route-flow-curve-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#245FBA 0 2px,transparent 2px 7px)!important;color:#245FBA!important}
+.route-flow-link-symbol.route-flow-curve-dependency{color:#245FBA!important;border-color:#245FBA55!important}
+.route-flow-curve-parallel{color:#7836A7!important}
+.route-flow-legend-item.route-flow-curve-parallel i{background:repeating-linear-gradient(90deg,#7836A7 0 8px,transparent 8px 11px)!important}
+.route-connector-legend-item.route-flow-curve-parallel .route-legend-line{background:repeating-linear-gradient(90deg,#7836A7 0 8px,transparent 8px 11px)!important}
+.route-connector-legend-item.route-flow-curve-parallel .route-legend-arrow-marker{color:#7836A7!important}
+.route-flow-relationship-type.route-flow-curve-parallel .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#7836A7 0 8px,transparent 8px 11px)!important;color:#7836A7!important}
+.route-flow-link-symbol.route-flow-curve-parallel{color:#7836A7!important;border-color:#7836A755!important}
+.route-flow-curve-merge{color:#159D83!important}
+.route-flow-legend-item.route-flow-curve-merge i{background:#159D83!important}
+.route-connector-legend-item.route-flow-curve-merge .route-legend-line{background:#159D83!important}
+.route-connector-legend-item.route-flow-curve-merge .route-legend-arrow-marker{color:#159D83!important}
+.route-flow-relationship-type.route-flow-curve-merge .route-flow-type-swatch{background:#159D83!important;color:#159D83!important}
+.route-flow-link-symbol.route-flow-curve-merge{color:#159D83!important;border-color:#159D8355!important}
+.route-flow-curve-split{color:#D97732!important}
+.route-flow-legend-item.route-flow-curve-split i{background:repeating-linear-gradient(90deg,#D97732 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-split .route-legend-line{background:repeating-linear-gradient(90deg,#D97732 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-split .route-legend-arrow-marker{color:#D97732!important}
+.route-flow-relationship-type.route-flow-curve-split .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#D97732 0 5px,transparent 5px 8px)!important;color:#D97732!important}
+.route-flow-link-symbol.route-flow-curve-split{color:#D97732!important;border-color:#D9773255!important}
+.route-flow-curve-follow-on{color:#315675!important}
+.route-flow-legend-item.route-flow-curve-follow-on i{background:#315675!important}
+.route-connector-legend-item.route-flow-curve-follow-on .route-legend-line{background:#315675!important}
+.route-connector-legend-item.route-flow-curve-follow-on .route-legend-arrow-marker{color:#315675!important}
+.route-flow-relationship-type.route-flow-curve-follow-on .route-flow-type-swatch{background:#315675!important;color:#315675!important}
+.route-flow-link-symbol.route-flow-curve-follow-on{color:#315675!important;border-color:#31567555!important}
+.route-flow-curve-feedback{color:#455BD6!important}
+.route-flow-legend-item.route-flow-curve-feedback i{background:repeating-linear-gradient(90deg,#455BD6 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-feedback .route-legend-line{background:repeating-linear-gradient(90deg,#455BD6 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-feedback .route-legend-arrow-marker{color:#455BD6!important}
+.route-flow-relationship-type.route-flow-curve-feedback .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#455BD6 0 2px,transparent 2px 6px)!important;color:#455BD6!important}
+.route-flow-link-symbol.route-flow-curve-feedback{color:#455BD6!important;border-color:#455BD655!important}
+.route-flow-curve-conditional{color:#9954CE!important}
+.route-flow-legend-item.route-flow-curve-conditional i{background:repeating-linear-gradient(90deg,#9954CE 0 10px,transparent 10px 14px)!important}
+.route-connector-legend-item.route-flow-curve-conditional .route-legend-line{background:repeating-linear-gradient(90deg,#9954CE 0 10px,transparent 10px 14px)!important}
+.route-connector-legend-item.route-flow-curve-conditional .route-legend-arrow-marker{color:#9954CE!important}
+.route-flow-relationship-type.route-flow-curve-conditional .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#9954CE 0 10px,transparent 10px 14px)!important;color:#9954CE!important}
+.route-flow-link-symbol.route-flow-curve-conditional{color:#9954CE!important;border-color:#9954CE55!important}
+.route-flow-curve-successor{color:#23845D!important}
+.route-flow-legend-item.route-flow-curve-successor i{background:repeating-linear-gradient(90deg,#23845D 0 4px,transparent 4px 6px)!important}
+.route-connector-legend-item.route-flow-curve-successor .route-legend-line{background:repeating-linear-gradient(90deg,#23845D 0 4px,transparent 4px 6px)!important}
+.route-connector-legend-item.route-flow-curve-successor .route-legend-arrow-marker{color:#23845D!important}
+.route-flow-relationship-type.route-flow-curve-successor .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#23845D 0 4px,transparent 4px 6px)!important;color:#23845D!important}
+.route-flow-link-symbol.route-flow-curve-successor{color:#23845D!important;border-color:#23845D55!important}
+.route-flow-curve-quality-inspection{color:#B95665!important}
+.route-flow-legend-item.route-flow-curve-quality-inspection i{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important}
+.route-connector-legend-item.route-flow-curve-quality-inspection .route-legend-line{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important}
+.route-connector-legend-item.route-flow-curve-quality-inspection .route-legend-arrow-marker{color:#B95665!important}
+.route-flow-relationship-type.route-flow-curve-quality-inspection .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B95665 0 1px,transparent 1px 4px)!important;color:#B95665!important}
+.route-flow-link-symbol.route-flow-curve-quality-inspection{color:#B95665!important;border-color:#B9566555!important}
+.route-flow-curve-hold-release{color:#6E5AA6!important}
+.route-flow-legend-item.route-flow-curve-hold-release i{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important}
+.route-connector-legend-item.route-flow-curve-hold-release .route-legend-line{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important}
+.route-connector-legend-item.route-flow-curve-hold-release .route-legend-arrow-marker{color:#6E5AA6!important}
+.route-flow-relationship-type.route-flow-curve-hold-release .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#6E5AA6 0 6px,transparent 6px 9px)!important;color:#6E5AA6!important}
+.route-flow-link-symbol.route-flow-curve-hold-release{color:#6E5AA6!important;border-color:#6E5AA655!important}
+.route-flow-curve-outsourced-operation{color:#168C86!important}
+.route-flow-legend-item.route-flow-curve-outsourced-operation i{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important}
+.route-connector-legend-item.route-flow-curve-outsourced-operation .route-legend-line{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important}
+.route-connector-legend-item.route-flow-curve-outsourced-operation .route-legend-arrow-marker{color:#168C86!important}
+.route-flow-relationship-type.route-flow-curve-outsourced-operation .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#168C86 0 12px,transparent 12px 16px)!important;color:#168C86!important}
+.route-flow-link-symbol.route-flow-curve-outsourced-operation{color:#168C86!important;border-color:#168C8655!important}
+.route-flow-curve-tooling-fixture-dependency{color:#A45EBB!important}
+.route-flow-legend-item.route-flow-curve-tooling-fixture-dependency i{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-tooling-fixture-dependency .route-legend-line{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important}
+.route-connector-legend-item.route-flow-curve-tooling-fixture-dependency .route-legend-arrow-marker{color:#A45EBB!important}
+.route-flow-relationship-type.route-flow-curve-tooling-fixture-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#A45EBB 0 2px,transparent 2px 6px)!important;color:#A45EBB!important}
+.route-flow-link-symbol.route-flow-curve-tooling-fixture-dependency{color:#A45EBB!important;border-color:#A45EBB55!important}
+.route-flow-curve-setup-changeover{color:#B85F08!important}
+.route-flow-legend-item.route-flow-curve-setup-changeover i{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important}
+.route-connector-legend-item.route-flow-curve-setup-changeover .route-legend-line{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important}
+.route-connector-legend-item.route-flow-curve-setup-changeover .route-legend-arrow-marker{color:#B85F08!important}
+.route-flow-relationship-type.route-flow-curve-setup-changeover .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#B85F08 0 8px,transparent 8px 10px)!important;color:#B85F08!important}
+.route-flow-link-symbol.route-flow-curve-setup-changeover{color:#B85F08!important;border-color:#B85F0855!important}
+.route-flow-curve-calibration-dependency{color:#526779!important}
+.route-flow-legend-item.route-flow-curve-calibration-dependency i{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important}
+.route-connector-legend-item.route-flow-curve-calibration-dependency .route-legend-line{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important}
+.route-connector-legend-item.route-flow-curve-calibration-dependency .route-legend-arrow-marker{color:#526779!important}
+.route-flow-relationship-type.route-flow-curve-calibration-dependency .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#526779 0 1px,transparent 1px 6px)!important;color:#526779!important}
+.route-flow-link-symbol.route-flow-curve-calibration-dependency{color:#526779!important;border-color:#52677955!important}
+.route-flow-curve-material-substitution{color:#99612F!important}
+.route-flow-legend-item.route-flow-curve-material-substitution i{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important}
+.route-connector-legend-item.route-flow-curve-material-substitution .route-legend-line{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important}
+.route-connector-legend-item.route-flow-curve-material-substitution .route-legend-arrow-marker{color:#99612F!important}
+.route-flow-relationship-type.route-flow-curve-material-substitution .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#99612F 0 10px,transparent 10px 13px)!important;color:#99612F!important}
+.route-flow-link-symbol.route-flow-curve-material-substitution{color:#99612F!important;border-color:#99612F55!important}
+.route-flow-curve-scrap-disposition{color:#C62828!important}
+.route-flow-legend-item.route-flow-curve-scrap-disposition i{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-scrap-disposition .route-legend-line{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-scrap-disposition .route-legend-arrow-marker{color:#C62828!important}
+.route-flow-relationship-type.route-flow-curve-scrap-disposition .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#C62828 0 4px,transparent 4px 7px)!important;color:#C62828!important}
+.route-flow-link-symbol.route-flow-curve-scrap-disposition{color:#C62828!important;border-color:#C6282855!important}
+.route-flow-curve-queue-waiting{color:#087DAF!important}
+.route-flow-legend-item.route-flow-curve-queue-waiting i{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important}
+.route-connector-legend-item.route-flow-curve-queue-waiting .route-legend-line{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important}
+.route-connector-legend-item.route-flow-curve-queue-waiting .route-legend-arrow-marker{color:#087DAF!important}
+.route-flow-relationship-type.route-flow-curve-queue-waiting .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#087DAF 0 12px,transparent 12px 17px)!important;color:#087DAF!important}
+.route-flow-link-symbol.route-flow-curve-queue-waiting{color:#087DAF!important;border-color:#087DAF55!important}
+.route-flow-curve-traceability-link{color:#8543C6!important}
+.route-flow-legend-item.route-flow-curve-traceability-link i{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important}
+.route-connector-legend-item.route-flow-curve-traceability-link .route-legend-line{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important}
+.route-connector-legend-item.route-flow-curve-traceability-link .route-legend-arrow-marker{color:#8543C6!important}
+.route-flow-relationship-type.route-flow-curve-traceability-link .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#8543C6 0 2px,transparent 2px 4px)!important;color:#8543C6!important}
+.route-flow-link-symbol.route-flow-curve-traceability-link{color:#8543C6!important;border-color:#8543C655!important}
+.route-flow-curve-material{color:#0D9F98!important}
+.route-flow-legend-item.route-flow-curve-material i{background:repeating-linear-gradient(90deg,#0D9F98 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-material .route-legend-line{background:repeating-linear-gradient(90deg,#0D9F98 0 4px,transparent 4px 7px)!important}
+.route-connector-legend-item.route-flow-curve-material .route-legend-arrow-marker{color:#0D9F98!important}
+.route-flow-relationship-type.route-flow-curve-material .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#0D9F98 0 4px,transparent 4px 7px)!important;color:#0D9F98!important}
+.route-flow-link-symbol.route-flow-curve-material{color:#0D9F98!important;border-color:#0D9F9855!important}
+.route-flow-curve-transport{color:#2987C4!important}
+.route-flow-legend-item.route-flow-curve-transport i{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-transport .route-legend-line{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important}
+.route-connector-legend-item.route-flow-curve-transport .route-legend-arrow-marker{color:#2987C4!important}
+.route-flow-relationship-type.route-flow-curve-transport .route-flow-type-swatch{background:repeating-linear-gradient(90deg,#2987C4 0 5px,transparent 5px 8px)!important;color:#2987C4!important}
+.route-flow-link-symbol.route-flow-curve-transport{color:#2987C4!important;border-color:#2987C455!important}
+
+/* AXE contrast corrections for compact graph and showcase metadata. */
+.route-flow-showcase-counts small,
+.route-flow-showcase-footer,
+.route-flow-showcase-footer span{color:#40546b!important}
+.ax-route-layout-picker>span{color:#eaf2fa!important}
+.manufacturing-universe-sync{color:#40546b!important}
+
+/* Full-contrast shared application footer in light and dark appearance modes. */
+.global-footer{color:#40546b!important}
+.global-footer>span:first-child{color:#40546b!important}
+.global-footer>span:first-child>b{color:#33475e!important}
+.global-footer>span:nth-child(2){color:#40546b!important}
+:root[data-theme="dark"] .global-footer,
+:root[data-theme="midnight"] .global-footer,
+:root[data-theme="ocean"] .global-footer,
+.app-shell[data-theme="dark"] .global-footer,
+.app-shell[data-theme="midnight"] .global-footer,
+.app-shell[data-theme="ocean"] .global-footer{color:#c4d2e5!important}
+:root[data-theme="dark"] .global-footer>span:first-child,
+:root[data-theme="midnight"] .global-footer>span:first-child,
+:root[data-theme="ocean"] .global-footer>span:first-child,
+.app-shell[data-theme="dark"] .global-footer>span:first-child,
+.app-shell[data-theme="midnight"] .global-footer>span:first-child,
+.app-shell[data-theme="ocean"] .global-footer>span:first-child{color:#d6e2f1!important}
+:root[data-theme="dark"] .global-footer>span:first-child>b,
+:root[data-theme="midnight"] .global-footer>span:first-child>b,
+:root[data-theme="ocean"] .global-footer>span:first-child>b,
+.app-shell[data-theme="dark"] .global-footer>span:first-child>b,
+.app-shell[data-theme="midnight"] .global-footer>span:first-child>b,
+.app-shell[data-theme="ocean"] .global-footer>span:first-child>b{color:#e6eef8!important}
+:root[data-theme="dark"] .global-footer>span:nth-child(2),
+:root[data-theme="midnight"] .global-footer>span:nth-child(2),
+:root[data-theme="ocean"] .global-footer>span:nth-child(2),
+.app-shell[data-theme="dark"] .global-footer>span:nth-child(2),
+.app-shell[data-theme="midnight"] .global-footer>span:nth-child(2),
+.app-shell[data-theme="ocean"] .global-footer>span:nth-child(2){color:#c4d2e5!important}
+.route-flow-connector-count-note{display:block;margin-top:4px;color:var(--ax-theme-muted,#52677f);font-size:9px;line-height:1.4}
+
+
+/* Route Flow mobile acceptance fixes — keep the toolbar clickable and away from fullscreen. */
+.route-flow-graph-toolbar{
+  right:64px!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+}
+.route-flow-graph-toolbar>button{
+  pointer-events:auto!important;
+  position:relative!important;
+  z-index:2!important;
+  flex:0 0 auto!important;
+  min-width:max-content!important;
+  white-space:nowrap!important;
+  touch-action:manipulation!important;
+}
+.route-flow-edge-count{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:22px!important;
+  padding:4px 7px!important;
+  border:1px solid var(--ax-ws-border,#cad9e6)!important;
+  border-radius:7px!important;
+  background:var(--ax-ws-panel,#fff)!important;
+  color:var(--ax-ws-text,#183650)!important;
+  font-size:8px!important;
+  font-weight:850!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-panel .eyebrow,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-panel h3,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-panel .route-flow-connector-count-note,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-type strong,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-type small,
+.route-flow-workspace[data-workspace-theme] .route-flow-matrix-row strong,
+.route-flow-workspace[data-workspace-theme] .route-flow-matrix-row em{
+  opacity:1!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-panel .eyebrow,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-panel h3,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-type strong,
+.route-flow-workspace[data-workspace-theme] .route-flow-matrix-row strong{
+  color:var(--ax-ws-text)!important;
+}
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-panel .route-flow-connector-count-note,
+.route-flow-workspace[data-workspace-theme] .route-flow-relationship-type small,
+.route-flow-workspace[data-workspace-theme] .route-flow-matrix-row em{
+  color:var(--ax-ws-muted)!important;
+}
+@media(max-width:760px){
+  .route-flow-graph-toolbar{
+    left:7px!important;
+    right:64px!important;
+    top:6px!important;
+    gap:4px!important;
+  }
+  .route-flow-graph-toolbar>span:first-child{
+    max-width:124px!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    font-size:7px!important;
+    padding:4px 5px!important;
+  }
+  .route-flow-graph-toolbar .route-flow-edge-count{
+    font-size:7px!important;
+    min-height:21px!important;
+    padding:4px 5px!important;
+  }
+  .route-flow-graph-toolbar small{display:none!important}
+  .route-flow-graph-toolbar>button{
+    min-height:30px!important;
+    margin-left:auto!important;
+    padding:5px 7px!important;
+    font-size:8px!important;
+  }
+}
+@media(max-width:520px){
+  .route-flow-canvas-heading{
+    align-items:flex-start!important;
+    flex-direction:column!important;
+    gap:9px!important;
+    padding:11px!important;
+  }
+  .route-flow-canvas-tools{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%!important;
+    gap:6px!important;
+  }
+  .route-flow-canvas-tools>button{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:36px!important;
+    padding:6px 5px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    font-size:9px!important;
+  }
+  .route-flow-relationship-panel{
+    min-width:0!important;
+    padding:11px!important;
+  }
+}
+
+
+/* Shared mobile shell: one header offset, no stacked blank band, and a real drawer backdrop. */
+@media(max-width:760px){
+  /* This late-loaded stylesheet must preserve the drawer-over-backdrop order.
+     A smaller local layer value is more reliable than leaving the two layers
+     to be compared against older, very large mobile-shell z-index values. */
+  .app-shell{isolation:isolate!important}
+  .app-shell .mobile-nav-backdrop{
+    z-index:100!important;pointer-events:auto!important;
+  }
+  .app-shell .command-rail.mobile-nav-open{
+    z-index:200!important;overscroll-behavior:contain!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .page-content{
+    scroll-padding-top:8px;
+  }
+}
+
+/* Transport records are compact disclosure rows, not a wall of full-width text. */
+.component-transport-map-strip .component-transport-node-track{
+  display:grid;gap:8px;align-items:start;
+}
+.component-transport-map-strip .component-transport-leg-item{
+  min-width:0;border:1px solid var(--ax-theme-border,var(--line,#31475b));
+  border-radius:10px;background:var(--ax-theme-panel,var(--panel,#15283a));
+  overflow:hidden;
+}
+.component-transport-map-strip .component-transport-leg-item>summary{
+  display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;
+  cursor:pointer;list-style:none;color:var(--ax-theme-text,var(--ink,#e7f0f8));
+}
+.component-transport-map-strip .component-transport-leg-item>summary::-webkit-details-marker{display:none}
+.component-transport-map-strip .component-transport-leg-item>summary::after{
+  content:"＋";margin-left:auto;flex:0 0 auto;color:var(--ax-theme-accent,var(--blue,#52b9e8));
+  font-size:17px;font-weight:700;
+}
+.component-transport-map-strip .component-transport-leg-item[open]>summary::after{content:"−"}
+.component-transport-map-strip .component-transport-leg-item>summary>svg{flex:0 0 auto;color:var(--ax-theme-accent,var(--blue,#52b9e8))}
+.component-transport-map-strip .component-transport-leg-item>summary>span{display:grid;gap:3px;min-width:0}
+.component-transport-map-strip .component-transport-leg-item>summary strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.component-transport-map-strip .component-transport-leg-item>summary small{font-size:9px;line-height:1.35;color:var(--ax-theme-muted,var(--muted,#93a7ba));overflow-wrap:anywhere}
+.component-transport-map-strip .component-transport-leg-details{
+  display:grid;gap:7px;padding:9px 12px 11px;border-top:1px solid var(--ax-theme-border,var(--line,#31475b));
+  font-size:10px;color:var(--ax-theme-muted,var(--muted,#93a7ba));
+}
+.component-transport-map-strip .component-transport-leg-details>span{overflow-wrap:anywhere}
+.component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+  display:flex;gap:7px;flex-wrap:wrap;
+}
+.component-transport-map-strip .component-transport-node-actions button{min-height:34px;padding:6px 12px}
+.component-transport-map-strip .component-transport-add{width:100%;min-height:46px}
+
+
+/* Process Map cards must match the exact React Flow node box used for edge routing. */
+.process-map-graph-card{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+}
+.process-map-graph-card-heading{
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.process-map-graph-card-heading>span{
+  min-width:0!important;
+}
+.process-map-graph-card-heading>span:last-child{
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.25!important;
+}
+.process-map-graph-card>strong,
+.process-map-graph-card>small{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.process-map-graph-card>strong{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2;
+  overflow:hidden!important;
+}
+.process-map-graph-card>small{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:3;
+  overflow:hidden!important;
+}
+.process-map-graph-card>em{
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.process-map-graph-card>button{
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+
+
+/* -------------------------------------------------------------------------
+   Phone acceptance corrections — one shell offset, modal drawer layering,
+   measured Process Map labels, and individually expandable transport legs.
+   ------------------------------------------------------------------------- */
+@media(max-width:760px){
+  .app-shell{isolation:isolate!important}
+  .app-shell .page-content{
+    top:calc(58px + env(safe-area-inset-top))!important;
+    left:0!important;z-index:0!important;
+  }
+  .app-shell .command-deck{z-index:2147483502!important}
+  .app-shell .mobile-nav-backdrop{
+    display:block!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:2147483500!important;width:100vw!important;height:auto!important;
+    margin:0!important;padding:0!important;border:0!important;
+    background:rgba(1,9,18,.82)!important;backdrop-filter:blur(3px)!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    position:fixed!important;top:calc(58px + env(safe-area-inset-top))!important;
+    bottom:0!important;left:0!important;right:auto!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;
+    height:auto!important;max-height:none!important;z-index:2147483501!important;
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    box-shadow:18px 0 44px rgba(0,0,0,.48)!important;
+  }
+
+  /* Keep the rendered card footprint equal to processSceneLabelBounds(). */
+  .ax-full3d-scene .ax-full3d-label-layer{
+    overflow-x:hidden!important;overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+    touch-action:pan-y!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label{
+    box-sizing:border-box!important;display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:min-content!important;
+    align-content:start!important;justify-items:stretch!important;
+    width:142px!important;height:100px!important;min-width:142px!important;max-width:142px!important;
+    min-height:100px!important;max-height:100px!important;
+    gap:4px!important;padding:7px 8px!important;overflow:hidden!important;white-space:normal!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label>small,
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label>strong,
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label>em{
+    position:static!important;display:block!important;float:none!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    line-height:1.2!important;box-sizing:border-box!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label>small{
+    font-size:7px!important;overflow:hidden!important;
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label>strong{
+    font-size:9px!important;overflow:hidden!important;
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+  }
+  .ax-full3d-scene .ax-full3d-label-content>.ax-full3d-label>em{
+    font-size:7px!important;overflow:hidden!important;
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;
+  }
+
+  /* Transport legs are a clean, one-column accordion; only one leg stays open. */
+  .component-transport-map-strip{min-width:0!important;overflow:hidden!important}
+  .component-transport-map-strip>.component-transport-node-track{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+    width:100%!important;min-width:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item{
+    display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;border-radius:12px!important;
+    background:var(--ax-theme-panel,var(--panel,#15283a))!important;overflow:hidden!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;min-height:62px!important;padding:11px 12px!important;
+    box-sizing:border-box!important;list-style:none!important;cursor:pointer!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary::-webkit-details-marker{display:none!important}
+  .component-transport-map-strip .component-transport-leg-item>summary>span{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:4px!important;flex:1 1 auto!important;min-width:0!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary strong,
+  .component-transport-map-strip .component-transport-leg-item>summary small{
+    display:block!important;width:100%!important;min-width:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:8px!important;padding:10px 12px 12px!important;
+    border-top:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    line-height:1.4!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span{
+    display:block!important;min-width:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+    display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button{
+    flex:1 1 90px!important;min-height:36px!important;
+  }
+}
+
+
+/* Final phone shell contract. The fixed command deck is the only top offset:
+   every module uses the same full-width scroll region below it. */
+@media(max-width:760px){
+  .app-shell{
+    position:relative!important;width:100%!important;max-width:100%!important;
+    height:100vh!important;min-height:100vh!important;
+    padding:0!important;overflow:hidden!important;isolation:isolate!important;
+  }
+  .app-shell .command-deck{
+    position:fixed!important;inset:0 0 auto 0!important;
+    width:100%!important;height:calc(58px + env(safe-area-inset-top))!important;
+    min-height:calc(58px + env(safe-area-inset-top))!important;
+    z-index:2147483502!important;
+  }
+  .app-shell .command-deck,
+  .app-shell:has(.route-flow-workspace) .command-deck,
+  .app-shell:has(.manufacturing-universe-workspace) .command-deck,
+  .app-shell:has(.linked-process-page) .command-deck{
+    z-index:2147483502!important;
+  }
+  .app-shell .page-content,
+  .app-shell:has(.route-flow-workspace) .page-content,
+  .app-shell:has(.manufacturing-universe-workspace) .page-content,
+  .app-shell:has(.linked-process-page) .page-content{
+    position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    display:block!important;width:100%!important;height:auto!important;
+    min-width:0!important;max-width:none!important;
+    margin:0!important;padding:11px 10px calc(18px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;box-sizing:border-box!important;
+  }
+  .app-shell .page-content>:first-child{margin-block-start:0!important}
+  .app-shell .status-ribbon{display:none!important}
+}
+
+
+/* Final phone acceptance: one top offset, a true modal drawer, leg-by-leg transport
+   disclosure, and high-contrast directional connectors in both graph workspaces. */
+@media(max-width:760px){
+  .app-shell,
+  .app-shell:has(.route-flow-workspace),
+  .app-shell:has(.manufacturing-universe-workspace),
+  .app-shell:has(.linked-process-page){
+    position:relative!important;height:100vh!important;min-height:100vh!important;
+    padding:0!important;overflow:hidden!important;isolation:isolate!important;
+  }
+  .app-shell .page-content,
+  .app-shell:has(.route-flow-workspace) .page-content,
+  .app-shell:has(.manufacturing-universe-workspace) .page-content,
+  .app-shell:has(.linked-process-page) .page-content{
+    position:fixed!important;inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:0!important;width:100%!important;max-width:none!important;min-width:0!important;
+    margin:0!important;padding:8px 10px calc(18px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;
+    overscroll-behavior:contain!important;
+  }
+  .app-shell .page-content>:first-child{margin-block-start:0!important}
+  .app-shell :is(.route-flow-workspace,.manufacturing-universe-workspace,.linked-process-page){
+    margin-block-start:0!important;padding-block-start:0!important;transform:none!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    display:block!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:2147483500!important;width:100vw!important;height:auto!important;
+    margin:0!important;padding:0!important;border:0!important;
+    background:rgba(1,9,18,.84)!important;opacity:1!important;
+    backdrop-filter:blur(3px)!important;pointer-events:auto!important;
+    touch-action:manipulation!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    position:fixed!important;inset:calc(58px + env(safe-area-inset-top)) auto 0 0!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;height:auto!important;max-height:none!important;
+    z-index:2147483501!important;visibility:visible!important;
+    transform:translateX(0)!important;pointer-events:auto!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+
+  /* Keep process cards and route connectors legible at touch zoom. */
+  .process-map-graph-canvas{
+    width:100%!important;min-width:0!important;height:clamp(700px,82vh,780px)!important;
+    min-height:700px!important;overflow:hidden!important;border-radius:13px!important;
+  }
+  .process-map-graph-header{
+    top:8px!important;left:8px!important;right:8px!important;
+    align-items:flex-start!important;gap:5px!important;
+  }
+  .process-map-graph-header strong,.process-map-graph-header span{
+    max-width:100%!important;white-space:normal!important;line-height:1.35!important;
+  }
+  .process-map-graph-card{
+    box-sizing:border-box!important;width:176px!important;min-width:176px!important;
+    max-width:176px!important;min-height:104px!important;padding:9px!important;gap:6px!important;
+    border-radius:11px!important;box-shadow:0 8px 20px rgba(10,35,58,.16)!important;
+  }
+  .process-map-graph-canvas .react-flow__edge-path{
+    stroke-width:3.6px!important;stroke-opacity:1!important;opacity:1!important;
+  }
+  .process-map-graph-canvas [data-testid="manufacturing-explicit-arrowhead"]{
+    opacity:1!important;visibility:visible!important;stroke-width:1.5px!important;
+    filter:drop-shadow(0 1px 2px rgba(8,28,46,.4));
+  }
+
+  /* Each transport leg remains a separate, single-open disclosure card. */
+  .component-transport-map-strip{min-width:0!important;overflow:hidden!important}
+  .component-transport-map-strip>.component-transport-node-track{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    width:100%!important;min-width:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item{
+    display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    border-radius:12px!important;background:var(--ax-theme-panel,var(--panel,#15283a))!important;overflow:hidden!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;min-height:66px!important;padding:12px!important;
+    box-sizing:border-box!important;list-style:none!important;cursor:pointer!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary::-webkit-details-marker{display:none!important}
+  .component-transport-map-strip .component-transport-leg-item>summary>span{
+    display:grid!important;gap:5px!important;flex:1 1 auto!important;min-width:0!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary strong{
+    color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+    font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary small{
+    color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+    font-size:9px!important;line-height:1.4!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item>summary::after{
+    content:"⌄";display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b));border-radius:8px;
+    color:var(--ax-theme-accent,var(--blue,#52b9e8));font-size:17px;font-weight:700;line-height:1;
+  }
+  .component-transport-map-strip .component-transport-leg-item[open]>summary::after{
+    content:"⌃";background:rgba(64,173,218,.1);
+  }
+  .component-transport-map-strip .component-transport-leg-details{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    padding:11px 12px 12px!important;border-top:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    line-height:1.45!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span{
+    display:block!important;min-width:0!important;overflow-wrap:anywhere!important;
+    color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span strong{
+    color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+    display:flex!important;gap:8px!important;flex-wrap:wrap!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button{
+    flex:1 1 90px!important;min-height:38px!important;
+  }
+}
+
+
+/* Portrait Process Map route cards: keep the relationship between stacked stages
+   visible. The former compact-phone rule hid these arrows entirely. */
+@media (orientation:portrait) and (max-width:900px){
+  .linked-process-page .process-route-flow-track{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button{
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card{
+    align-self:stretch!important;width:100%!important;max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow{
+    display:flex!important;position:relative!important;align-self:center!important;
+    flex:0 0 28px!important;width:28px!important;height:28px!important;
+    margin:0 auto!important;transform:rotate(90deg)!important;
+    opacity:1!important;visibility:visible!important;color:currentColor!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow::before{
+    display:block!important;border-top:2.5px solid currentColor!important;opacity:1!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow svg{
+    display:block!important;position:relative!important;z-index:1!important;
+    width:17px!important;height:17px!important;background:#071a2b!important;
+  }
+  .linked-process-page .linked-route-lane .linked-node-arrow{
+    display:flex!important;align-self:center!important;justify-content:center!important;
+    flex:0 0 26px!important;width:26px!important;height:26px!important;
+    margin:3px auto!important;transform:rotate(90deg)!important;
+    opacity:1!important;visibility:visible!important;
+  }
+  .linked-process-page .linked-route-lane .linked-node-arrow::before{
+    display:block!important;border-top:2.5px solid currentColor!important;opacity:1!important;
+  }
+  .linked-process-page .linked-route-lane .linked-node-arrow svg{
+    display:block!important;width:17px!important;height:17px!important;
+    background:#071a2b!important;z-index:1!important;
+  }
+}
+
+
+
+/* Final Android/mobile shell override.
+   The older 52px icon-rail rules were still winning for closed drawers and
+   offsetting every module. Keep the page full width and make navigation modal. */
+@media(max-width:760px){
+  .app-shell,
+  .app-shell:has(.route-flow-workspace),
+  .app-shell:has(.manufacturing-universe-workspace),
+  .app-shell:has(.linked-process-page){
+    position:relative!important;width:100%!important;max-width:100%!important;
+    height:100vh!important;min-height:100vh!important;padding:0!important;
+    overflow:hidden!important;isolation:isolate!important;
+  }
+  .app-shell .command-deck,
+  .app-shell:has(.route-flow-workspace) .command-deck,
+  .app-shell:has(.manufacturing-universe-workspace) .command-deck,
+  .app-shell:has(.linked-process-page) .command-deck{
+    position:fixed!important;inset:0 0 auto 0!important;
+    width:100%!important;height:calc(58px + env(safe-area-inset-top))!important;
+    min-height:calc(58px + env(safe-area-inset-top))!important;
+    padding:env(safe-area-inset-top) 8px 0!important;z-index:2147483502!important;
+  }
+  .app-shell .status-ribbon{display:none!important}
+  .app-shell .page-content,
+  .app-shell:has(.route-flow-workspace) .page-content,
+  .app-shell:has(.manufacturing-universe-workspace) .page-content,
+  .app-shell:has(.linked-process-page) .page-content{
+    position:fixed!important;inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    left:0!important;right:0!important;top:calc(58px + env(safe-area-inset-top))!important;
+    width:100%!important;height:auto!important;max-width:none!important;min-width:0!important;
+    margin:0!important;padding:5px 10px calc(18px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    box-sizing:border-box!important;z-index:0!important;
+  }
+  .app-shell .page-content>:first-child,
+  .app-shell .page-content>:first-child.workspace-page,
+  .app-shell .page-content>:first-child.module-functional-page,
+  .app-shell .page-content>:first-child.linked-process-page,
+  .app-shell .page-content>:first-child.manufacturing-universe-workspace,
+  .app-shell .page-content>:first-child.route-flow-workspace{
+    margin-block-start:0!important;
+  }
+  .app-shell .command-rail,
+  .app-shell:has(.route-flow-workspace) .command-rail,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail,
+  .app-shell:has(.linked-process-page) .command-rail{
+    display:flex!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) auto 0 0!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;
+    height:auto!important;max-height:none!important;min-height:0!important;
+    margin:0!important;padding:12px 12px calc(16px + env(safe-area-inset-bottom))!important;
+    flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:5px!important;overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    border:0!important;border-right:1px solid rgba(118,164,202,.25)!important;
+    border-radius:0 18px 18px 0!important;background:#071625!important;
+    box-shadow:18px 0 44px rgba(0,0,0,.38)!important;
+    transform:translateX(-110%)!important;visibility:hidden!important;
+    pointer-events:none!important;z-index:2147483501!important;
+    transition:transform .22s ease,visibility .22s ease!important;
+  }
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    inset:calc(58px + env(safe-area-inset-top)) auto 0 0!important;
+    width:min(336px,88vw)!important;max-width:88vw!important;
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+    z-index:2147483501!important;
+  }
+  .app-shell .command-rail .rail-section-label{display:block!important;width:100%!important}
+  .app-shell .command-rail>button{
+    display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+    align-items:center!important;justify-content:flex-start!important;gap:12px!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    min-height:45px!important;height:auto!important;padding:10px 12px!important;
+    border-radius:10px!important;text-align:left!important;
+  }
+  .app-shell .command-rail>button span{
+    display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+    overflow:visible!important;white-space:normal!important;overflow-wrap:normal!important;
+    word-break:normal!important;text-align:left!important;line-height:1.25!important;font-size:12px!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    display:block!important;position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    width:100vw!important;height:auto!important;margin:0!important;padding:0!important;
+    border:0!important;background:rgba(1,9,18,.84)!important;
+    backdrop-filter:blur(3px)!important;opacity:1!important;pointer-events:auto!important;
+    z-index:2147483500!important;touch-action:manipulation!important;
+  }
+  .app-shell .page-content .workspace-page,
+  .app-shell .page-content .module-functional-page,
+  .app-shell .page-content .linked-process-page,
+  .app-shell .page-content .route-flow-workspace,
+  .app-shell .page-content .manufacturing-universe-workspace,
+  .app-shell .page-content .dashboard-cockpit{
+    margin-block-start:0!important;
+  }
+
+  /* One clean, one-open transport accordion per route leg. */
+  .component-transport-map-strip{min-width:0!important;overflow:hidden!important}
+  .component-transport-map-strip .component-transport-node-track{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;gap:9px!important;width:100%!important;
+    min-width:0!important;padding:0 10px 12px!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-item{
+    display:block!important;width:100%!important;min-width:0!important;margin:0!important;
+    border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    border-radius:12px!important;background:var(--ax-theme-panel,var(--panel,#15283a))!important;
+    overflow:hidden!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    width:100%!important;min-height:66px!important;padding:12px!important;
+    box-sizing:border-box!important;border:0!important;border-radius:0!important;
+    background:transparent!important;color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+    text-align:left!important;cursor:pointer!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger>svg{flex:0 0 auto!important;color:var(--ax-theme-accent,var(--blue,#52b9e8))!important}
+  .component-transport-map-strip .component-transport-leg-trigger>span{
+    display:grid!important;gap:5px!important;flex:1 1 auto!important;min-width:0!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger strong{
+    display:block!important;color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+    font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger small{
+    display:block!important;color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+    font-size:9px!important;line-height:1.4!important;overflow-wrap:anywhere!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger::after{
+    content:"⌄";display:grid!important;place-items:center!important;flex:0 0 26px!important;
+    width:26px!important;height:26px!important;border:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    border-radius:8px!important;color:var(--ax-theme-accent,var(--blue,#52b9e8))!important;
+    font-size:17px!important;font-weight:700!important;line-height:1!important;
+  }
+  .component-transport-map-strip .component-transport-leg-trigger[aria-expanded="true"]::after{
+    content:"⌃";background:rgba(64,173,218,.1)!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;
+    padding:11px 12px 12px!important;border-top:1px solid var(--ax-theme-border,var(--line,#31475b))!important;
+    line-height:1.45!important;box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span{
+    display:block!important;min-width:0!important;overflow-wrap:anywhere!important;
+    color:var(--ax-theme-muted,var(--muted,#93a7ba))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span strong{
+    color:var(--ax-theme-text,var(--ink,#e7f0f8))!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions{
+    display:flex!important;gap:8px!important;flex-wrap:wrap!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button{
+    flex:1 1 90px!important;min-height:38px!important;
+  }
+}
+
+
+/* Shared transport-leg trigger styling on desktop and mobile. */
+.component-transport-map-strip .component-transport-leg-trigger{
+  display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:58px;
+  padding:11px 13px;border:0;border-radius:0;background:transparent;
+  color:var(--ax-theme-text,var(--ink,#e7f0f8));text-align:left;cursor:pointer;
+  font:inherit;box-sizing:border-box;
+}
+.component-transport-map-strip .component-transport-leg-trigger>svg{
+  flex:0 0 auto;color:var(--ax-theme-accent,var(--blue,#52b9e8));
+}
+.component-transport-map-strip .component-transport-leg-trigger>span{
+  display:grid;gap:4px;flex:1 1 auto;min-width:0;
+}
+.component-transport-map-strip .component-transport-leg-trigger strong{
+  display:block;font-size:11px;line-height:1.4;font-weight:700;
+  color:var(--ax-theme-text,var(--ink,#e7f0f8));overflow-wrap:anywhere;
+}
+.component-transport-map-strip .component-transport-leg-trigger small{
+  display:block;font-size:9px;line-height:1.4;
+  color:var(--ax-theme-muted,var(--muted,#93a7ba));overflow-wrap:anywhere;
+}
+.component-transport-map-strip .component-transport-leg-trigger::after{
+  content:"⌄";display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;
+  border:1px solid var(--ax-theme-border,var(--line,#31475b));border-radius:8px;
+  color:var(--ax-theme-accent,var(--blue,#52b9e8));font-size:17px;font-weight:700;line-height:1;
+}
+.component-transport-map-strip .component-transport-leg-trigger[aria-expanded="true"]::after{
+  content:"⌃";background:rgba(64,173,218,.1);
+}
+.component-transport-map-strip .component-transport-leg-item:has(.component-transport-leg-trigger[aria-expanded="true"]){
+  border-color:var(--ax-theme-accent,var(--blue,#52b9e8));
+}
+.component-transport-map-strip .component-transport-leg-trigger:focus-visible{
+  outline:2px solid var(--ax-theme-accent,var(--blue,#52b9e8));outline-offset:-3px;
+}
+
+/* AXIMACH mobile acceptance repairs: keep transport nodes square and route
+   summaries readable on narrow Android screens without dropping route data. */
+@media (max-width:760px) {
+  .route-flow-workspace .route-flow-stage-card.route-flow-stage-transport,
+  .route-flow-workspace .route-flow-stage-card.route-flow-stage-material-transport {
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex:0 0 56px!important;
+    width:56px!important;
+    min-width:56px!important;
+    max-width:56px!important;
+    height:56px!important;
+    min-height:56px!important;
+    max-height:56px!important;
+    padding:0!important;
+    margin-inline:auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    overflow:visible!important;
+  }
+  .route-flow-workspace .route-flow-stage-transport .ax-transport-icon-trigger,
+  .route-flow-workspace .route-flow-stage-material-transport .ax-transport-icon-trigger {
+    box-sizing:border-box!important;
+    flex:0 0 42px!important;
+    width:42px!important;
+    min-width:42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    padding:0!important;
+    aspect-ratio:1 / 1!important;
+    border-radius:12px!important;
+  }
+
+  /* The old five-column supplier → carrier → delivery row left only tiny
+     text columns on a phone. Stack each real stage vertically instead. */
+  .manufacturing-universe-workspace .process-orbit-material-route {
+    min-width:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-ident,
+  .manufacturing-universe-workspace .process-orbit-material-flow,
+  .manufacturing-universe-workspace .process-orbit-material-dates {
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    justify-items:stretch!important;
+    gap:5px!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow>span {
+    display:grid!important;
+    grid-column:1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow>b {
+    display:block!important;
+    justify-self:center!important;
+    grid-column:1!important;
+    width:18px!important;
+    height:16px!important;
+    line-height:16px!important;
+    transform:rotate(90deg)!important;
+    text-align:center!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow>.process-orbit-material-transport-slot {
+    display:flex!important;
+    grid-column:1!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-flow :is(strong,em,small) {
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+    white-space:normal!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-dates {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:start!important;
+    gap:7px 9px!important;
+  }
+  .manufacturing-universe-workspace .process-orbit-material-dates>* {
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+    white-space:normal!important;
+  }
+
+  /* Transport leg details are a separate block; Edit and Archive must never
+     remain inline with route narration or collide with long factory names. */
+  .component-transport-map-strip .component-transport-leg-details {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:start!important;
+    justify-items:stretch!important;
+    gap:9px!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details>span {
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.45!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions {
+    display:flex!important;
+    flex:0 0 auto!important;
+    flex-wrap:wrap!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding-top:5px!important;
+  }
+  .component-transport-map-strip .component-transport-leg-details .component-transport-node-actions button {
+    display:inline-flex!important;
+    flex:1 1 96px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:auto!important;
+    min-width:96px!important;
+    min-height:38px!important;
+    box-sizing:border-box!important;
+  }
+}
+
+/* Keep each procurement route stage readable on narrow phones. Every field
+   gets its own line so long supplier, grade and destination names cannot
+   collide with the inbound-carrier marker or adjacent route stages. */
+@media(max-width:760px) {
+  .linked-process-page .process-material-route-row {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .linked-process-page .process-material-route-node {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:start!important;
+    gap:5px!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    padding:9px!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  .linked-process-page .process-material-route-node>small,
+  .linked-process-page .process-material-route-node>strong,
+  .linked-process-page .process-material-route-node>span {
+    display:block!important;
+    grid-column:1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.4!important;
+    box-sizing:border-box!important;
+  }
+  .linked-process-page .process-material-route-node>button.ax-transport-icon-trigger {
+    display:grid!important;
+    grid-column:1!important;
+    place-items:center!important;
+    align-self:start!important;
+    width:34px!important;
+    min-width:34px!important;
+    max-width:34px!important;
+    height:34px!important;
+    min-height:34px!important;
+    max-height:34px!important;
+    aspect-ratio:1 / 1!important;
+    padding:0!important;
+  }
+  .linked-process-page .process-material-route-arrow {
+    display:flex!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    min-height:18px!important;
+    transform:rotate(90deg)!important;
+  }
+}
+
+/* React Flow vehicle nodes must remain circular touch targets even when the
+   app-wide button rules apply larger padding, width or minimum height. */
+.process-map-transport-icon-node{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:58px!important;min-width:58px!important;max-width:58px!important;
+  height:58px!important;min-height:58px!important;max-height:58px!important;
+  padding:0!important;border-radius:50%!important;
+  align-items:center!important;justify-content:center!important;
+  overflow:visible!important;
+}
+.process-map-transport-icon-node>button{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex:0 0 50px!important;
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+  aspect-ratio:1 / 1!important;
+  padding:0!important;margin:0!important;
+  border:0!important;border-radius:50%!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:normal!important;overflow:visible!important;
+}
+.process-map-transport-icon-node>button>svg,
+.process-map-transport-icon-node>button .vehicle-custom-glyph svg{
+  flex:0 0 auto!important;width:31px!important;height:31px!important;
+}
+
+/* React Flow 13 base-layout compatibility for the legacy React DOM class
+   names emitted by the shipped canvas runtime. Without these rules, nodes
+   enter normal document flow while SVG edges remain in graph coordinates. */
+.route-flow-shared-graph-layer .react-flow__container,
+.process-map-graph-canvas .react-flow__container,
+.ax-ecosystem-flow-canvas .react-flow__container,
+.single-component-route-demo-canvas .react-flow__container {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+.route-flow-shared-graph-layer .react-flow__nodes,
+.process-map-graph-canvas .react-flow__nodes,
+.ax-ecosystem-flow-canvas .react-flow__nodes,
+.single-component-route-demo-canvas .react-flow__nodes,
+.route-flow-shared-graph-layer .react-flow__edges,
+.process-map-graph-canvas .react-flow__edges,
+.ax-ecosystem-flow-canvas .react-flow__edges,
+.single-component-route-demo-canvas .react-flow__edges {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  transform-origin:0 0!important;
+}
+.route-flow-shared-graph-layer .react-flow__node,
+.process-map-graph-canvas .react-flow__node,
+.ax-ecosystem-flow-canvas .react-flow__node,
+.single-component-route-demo-canvas .react-flow__node {
+  position:absolute!important;top:0!important;left:0!important;margin:0!important;
+  box-sizing:border-box!important;transform-origin:0 0!important;
+}
+
+/* At the phone's initial fit zoom, keep vehicle buttons at a real touch size. */
+@media(max-width:760px) {
+  .route-flow-transport-icon-node,
+  .process-map-transport-icon-node {
+    width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;
+  }
+  .route-flow-transport-icon-node>button,
+  .process-map-transport-icon-node>button {
+    width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;
+    flex:0 0 68px!important;
+  }
+}
+
+/* Compact phone graph cards so their measured height leaves a real connector gap. */
+@media(max-width:760px) {
+  .route-flow-graph-node {
+    box-sizing:border-box!important;
+    height:168px!important;min-height:168px!important;max-height:168px!important;
+    padding:8px!important;gap:4px!important;overflow:hidden!important;
+  }
+  .route-flow-graph-node>strong {
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+    overflow:hidden!important;line-height:1.25!important;
+  }
+  .route-flow-graph-node>small {
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+    overflow:hidden!important;line-height:1.3!important;
+  }
+  .route-flow-graph-node>button {min-height:24px!important;padding:3px 6px!important}
+}
+.manufacturing-edge-marker-html {
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  border:1.7px solid;border-radius:50%;background:var(--ax-ws-card,#fff)!important;
+  box-shadow:0 2px 7px rgba(12,35,56,.22)!important;font-weight:900!important;
+  line-height:1!important;white-space:nowrap!important;z-index:4!important;
+  -webkit-text-size-adjust:none!important;
+}
+.manufacturing-edge-marker-html>span {display:block!important;line-height:1!important}
+
+/* Explicit HTML arrow tips remain visible in Android WebView; these are
+   anchored to React Flow's transformed edge-label layer, not SVG markers. */
+.manufacturing-edge-arrowhead-html {
+  display:block!important;min-width:0!important;min-height:0!important;
+  border:0!important;border-radius:1px!important;opacity:1!important;
+  visibility:visible!important;filter:drop-shadow(0 1px 1px rgba(8,28,46,.45));
+  transform-origin:center center!important;z-index:7!important;
+  -webkit-transform-style:preserve-3d!important;
+}
+
+
+/* Process Map controls: real selectable part scope + layout dropdowns. */
+.process-map-graph-shell{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
+.process-map-graph-toolbar{
+  display:grid;grid-template-columns:minmax(220px,.9fr) minmax(260px,1.1fr);
+  align-items:stretch;gap:9px;min-width:0;margin:8px 0;
+}
+.process-map-part-picker,
+.process-map-graph-toolbar .ax-route-layout-picker{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:center!important;gap:10px!important;min-width:0!important;width:100%!important;
+  margin:0!important;padding:9px 11px!important;border:1px solid var(--ax-theme-border,var(--line))!important;
+  border-radius:11px!important;background:var(--ax-theme-surface,var(--panel))!important;
+}
+.process-map-part-picker>span,
+.process-map-graph-toolbar .ax-route-layout-picker>span{
+  color:var(--ax-theme-muted,var(--muted))!important;font-size:9px!important;
+  font-weight:850!important;letter-spacing:.09em!important;white-space:nowrap!important;
+}
+.process-map-part-picker>select,
+.process-map-graph-toolbar .ax-route-layout-picker>select{
+  display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;
+  min-height:44px!important;padding:8px 32px 8px 11px!important;
+  border:1px solid var(--ax-theme-border,var(--line))!important;border-radius:9px!important;
+  background:var(--ax-theme-card,var(--panel))!important;color:var(--ax-theme-text,var(--ink))!important;
+  font-size:13px!important;font-weight:750!important;line-height:1.25!important;
+  white-space:normal!important;text-overflow:ellipsis!important;cursor:pointer!important;
+}
+.process-map-graph-header{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;max-width:100%!important;
+}
+.process-map-graph-header strong,.process-map-graph-header span{
+  max-width:100%!important;overflow-wrap:anywhere!important;
+}
+.process-map-graph-canvas .react-flow__edge-path{
+  stroke-width:1.9px!important;stroke-linecap:round!important;
+}
+.process-map-graph-canvas .manufacturing-edge-marker-html{
+  box-sizing:border-box!important;opacity:.86!important;box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+}
+.process-map-graph-canvas .manufacturing-edge-arrowhead-html{
+  opacity:.94!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.24))!important;
+}
+@media(max-width:760px){
+  .process-map-graph-toolbar{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;margin:7px 0!important}
+  .process-map-part-picker,
+  .process-map-graph-toolbar .ax-route-layout-picker{
+    grid-template-columns:76px minmax(0,1fr)!important;gap:8px!important;padding:8px!important;
+  }
+  .process-map-part-picker>select,
+  .process-map-graph-toolbar .ax-route-layout-picker>select{
+    min-height:46px!important;font-size:13px!important;padding-left:10px!important;
+  }
+  .process-map-graph-canvas{height:clamp(500px,68vh,680px)!important;min-height:460px!important}
+  .process-map-graph-canvas .react-flow__edge-path{stroke-width:1.55px!important}
+  .process-map-graph-canvas .manufacturing-edge-marker-html{opacity:.78!important}
+}
+
+
+/* Phone Route Flow strip: readable cards, clear vertical arrows and an openable layout selector. */
+.process-route-layout-toolbar{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:10px 0!important;
+}
+.process-route-layout-toolbar .ax-route-layout-picker{
+  display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;
+  align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important;
+  margin:0!important;padding:9px 11px!important;border:1px solid var(--ax-theme-border,var(--line))!important;
+  border-radius:11px!important;background:var(--ax-theme-surface,var(--panel))!important;
+}
+.process-route-layout-toolbar .ax-route-layout-picker>span{
+  color:var(--ax-theme-muted,var(--muted))!important;font-size:9px!important;
+  font-weight:850!important;letter-spacing:.08em!important;white-space:nowrap!important;
+}
+.process-route-layout-toolbar .ax-route-layout-picker>select{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  min-height:46px!important;padding:8px 32px 8px 10px!important;
+  border:1px solid var(--ax-theme-border,var(--line))!important;border-radius:9px!important;
+  background:var(--ax-theme-card,var(--panel))!important;color:var(--ax-theme-text,var(--ink))!important;
+  font-size:13px!important;font-weight:750!important;line-height:1.25!important;
+  white-space:normal!important;text-overflow:ellipsis!important;cursor:pointer!important;
+}
+.process-route-layout-toolbar .ax-route-connector-legend{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;gap:7px!important;width:100%!important;min-width:0!important;
+  padding:10px!important;border:1px solid var(--ax-theme-border,var(--line))!important;
+  border-radius:11px!important;background:var(--ax-theme-surface,var(--panel))!important;
+}
+.process-route-layout-toolbar .ax-route-connector-legend>strong{
+  grid-column:1/-1!important;color:var(--ax-theme-muted,var(--muted))!important;
+  font-size:9px!important;letter-spacing:.09em!important;
+}
+.process-route-layout-toolbar .ax-route-connector-legend-item{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;
+  min-width:0!important;overflow-wrap:anywhere!important;font-size:9px!important;line-height:1.3!important;
+}
+.process-route-layout-toolbar .ax-route-connector-legend-item b{
+  color:var(--ax-theme-text,var(--ink))!important;font-size:9px!important;
+}
+.process-route-layout-toolbar .ax-route-connector-legend-item small{
+  color:var(--ax-theme-muted,var(--muted))!important;font-size:8px!important;
+}
+@media(max-width:760px){
+  .linked-process-page .process-route-flow-track{
+    gap:0!important;padding:5px 0 10px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step{
+    align-items:stretch!important;justify-content:flex-start!important;
+    gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button:not(.ax-transport-icon-trigger){
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:7px!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    min-height:0!important;height:auto!important;padding:12px!important;
+    box-sizing:border-box!important;text-align:left!important;overflow:hidden!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button:not(.ax-transport-icon-trigger)>svg{
+    align-self:flex-start!important;flex:0 0 auto!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button strong{
+    display:block!important;width:100%!important;max-width:100%!important;
+    color:var(--ax-theme-text,#f1f7ff)!important;text-align:left!important;
+    white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
+    font-size:13px!important;line-height:1.35!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button small{
+    display:block!important;width:100%!important;max-width:100%!important;
+    color:var(--ax-theme-muted,#91adbf)!important;text-align:left!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;
+    font-size:10px!important;line-height:1.4!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button em{
+    align-self:flex-start!important;max-width:100%!important;white-space:normal!important;
+    overflow-wrap:anywhere!important;font-size:9px!important;padding:4px 7px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-step>button.ax-transport-icon-trigger{
+    align-self:center!important;justify-self:center!important;flex:0 0 44px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow{
+    flex:0 0 36px!important;width:36px!important;height:36px!important;
+    align-self:center!important;justify-content:center!important;margin:0 auto!important;
+  }
+  .process-route-layout-toolbar .ax-route-layout-picker{
+    grid-template-columns:76px minmax(0,1fr)!important;gap:8px!important;padding:8px!important;
+  }
+  .process-route-layout-toolbar .ax-route-layout-picker>select{
+    min-height:48px!important;font-size:13px!important;padding-left:9px!important;
+  }
+  .process-route-layout-toolbar .ax-route-connector-legend{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 6px!important;
+  }
+}
+
+
+/* Process Map's zoomed phone canvas: keep vehicle targets at 44px+ after React Flow scaling. */
+@media(max-width:760px){
+  .process-map-transport-icon-node{
+    box-sizing:border-box!important;
+    width:90px!important;min-width:90px!important;max-width:90px!important;
+    height:90px!important;min-height:90px!important;max-height:90px!important;
+    padding:0!important;border-radius:50%!important;overflow:visible!important;
+  }
+  .process-map-transport-icon-node>button{
+    box-sizing:border-box!important;flex:0 0 82px!important;
+    width:82px!important;min-width:82px!important;max-width:82px!important;
+    height:82px!important;min-height:82px!important;max-height:82px!important;
+    aspect-ratio:1/1!important;padding:0!important;margin:0!important;
+    border-radius:50%!important;touch-action:manipulation!important;
+  }
+}
+
+
+/* Process Map phone route cards: one readable operation per card, with no absolute-positioned text collisions. */
+@media(max-width:760px){
+  .linked-process-page .process-route-flow-track{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:0!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    padding:4px 0 14px!important;overflow:visible!important;
+  }
+  .linked-process-page .process-route-flow-track .route-flow-mobile-step{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    margin:0!important;padding:0!important;box-sizing:border-box!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card{
+    position:relative!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;
+    margin:0!important;padding:14px 15px!important;box-sizing:border-box!important;
+    border:1px solid rgba(94,161,205,.55)!important;border-left:4px solid var(--ax-theme-accent,#56c4ee)!important;
+    border-radius:15px!important;background:linear-gradient(145deg,rgba(18,54,79,.98),rgba(8,30,48,.98))!important;
+    box-shadow:0 5px 16px rgba(0,0,0,.18)!important;text-align:left!important;overflow:hidden!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>*{
+    position:static!important;inset:auto!important;float:none!important;transform:none!important;
+    display:block!important;flex:0 0 auto!important;min-width:0!important;max-width:100%!important;
+    margin:0!important;text-align:left!important;white-space:normal!important;overflow:visible!important;
+    overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>svg:first-child,
+  .linked-process-page .process-route-flow-track .process-route-flow-card>.lucide{
+    align-self:flex-start!important;width:25px!important;height:25px!important;flex:0 0 25px!important;
+    color:#8fd9f0!important;margin-bottom:1px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>strong{
+    display:block!important;width:100%!important;font-size:15px!important;font-weight:850!important;
+    line-height:1.35!important;color:#f0f7ff!important;letter-spacing:.005em!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>small{
+    display:block!important;width:100%!important;font-size:11px!important;font-weight:550!important;
+    line-height:1.42!important;color:#a9c3d6!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card>em{
+    display:inline-flex!important;align-self:flex-start!important;width:auto!important;max-width:100%!important;
+    padding:5px 9px!important;border-radius:999px!important;font-size:10px!important;line-height:1.2!important;
+    font-style:normal!important;font-weight:800!important;color:#fff!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-card.is-selected{
+    outline:2px solid rgba(88,201,244,.9)!important;outline-offset:2px!important;
+    box-shadow:0 0 0 5px rgba(69,177,228,.13)!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow{
+    position:relative!important;display:flex!important;flex:0 0 40px!important;
+    align-items:center!important;justify-content:center!important;align-self:center!important;
+    width:40px!important;height:40px!important;margin:2px auto!important;padding:0!important;
+    border:1px solid rgba(75,168,213,.34)!important;border-radius:12px!important;
+    background:rgba(7,29,47,.92)!important;color:#55bde9!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-arrow svg{
+    display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card{
+    gap:8px!important;padding:15px!important;
+    border-color:rgba(47,188,194,.55)!important;border-left-color:#47d0d5!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card>small{
+    color:#9dc9d8!important;font-size:10px!important;letter-spacing:.04em!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-material-card>strong{
+    color:#edfdff!important;font-size:14px!important;line-height:1.4!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-transport{
+    align-items:center!important;padding:0 0 2px!important;
+  }
+  .linked-process-page .process-route-flow-track .process-route-flow-transport .ax-transport-icon-trigger{
+    display:grid!important;place-items:center!important;position:static!important;
+    width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;
+    margin:4px auto!important;border-radius:50%!important;touch-action:manipulation!important;
+  }
+  .process-route-layout-toolbar{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;min-width:0!important;gap:8px!important;margin:10px 0!important;
+  }
+  .process-route-layout-toolbar .ax-route-layout-picker{
+    grid-template-columns:78px minmax(0,1fr)!important;width:100%!important;min-width:0!important;
+  }
+  .process-route-layout-toolbar .ax-route-connector-legend{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;min-width:0!important;
+  }
+}
+
+
+/* Route Flow export panel: phone-safe A-series layout controls and reliable download affordance. */
+.route-flow-export-controls{
+  display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;min-width:0;
+}
+.route-flow-export-controls>label{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;
+  min-width:110px!important;flex:1 1 115px!important;font-size:10px!important;font-weight:800!important;
+  letter-spacing:.04em!important;color:var(--ax-theme-muted,var(--muted))!important;
+}
+.route-flow-export-controls>label>select{
+  width:100%!important;min-width:0!important;max-width:100%!important;min-height:42px!important;
+  padding:8px 28px 8px 10px!important;border:1px solid var(--ax-theme-border,var(--line))!important;
+  border-radius:9px!important;background:var(--ax-theme-card,var(--panel))!important;
+  color:var(--ax-theme-text,var(--ink))!important;font-size:12px!important;font-weight:750!important;
+}
+.route-flow-export-controls>button{min-height:42px!important;white-space:nowrap!important}
+@media(max-width:760px){
+  .route-flow-workspace-head{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    width:100%!important;min-width:0!important;gap:12px!important;
+  }
+  .route-flow-head-actions{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;gap:8px!important;width:100%!important;min-width:0!important;
+  }
+  .route-flow-head-actions>.route-flow-sync{
+    grid-column:1/-1!important;justify-self:start!important;
+  }
+  .route-flow-head-actions>.route-layout-picker,
+  .route-flow-head-actions>.ax-route-layout-picker,
+  .route-flow-head-actions>.workspace-theme-picker{
+    min-width:0!important;width:100%!important;
+  }
+  .route-flow-export-controls{
+    grid-column:1/-1!important;display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+    width:100%!important;min-width:0!important;padding:10px!important;
+    border:1px solid var(--ax-theme-border,var(--line))!important;border-radius:13px!important;
+    background:var(--ax-theme-surface,var(--panel))!important;
+  }
+  .route-flow-export-controls>label{min-width:0!important;width:100%!important;flex:none!important}
+  .route-flow-export-controls>label:first-child{grid-column:1/-1!important}
+  .route-flow-export-controls>label>select{min-height:46px!important;font-size:13px!important}
+  .route-flow-export-controls>button{
+    grid-column:1/-1!important;width:100%!important;min-height:48px!important;
+    justify-content:center!important;font-size:14px!important;
+  }
+  .route-flow-workspace-head h1{font-size:clamp(22px,6vw,30px)!important;line-height:1.15!important}
+  .route-flow-workspace-head p{max-width:100%!important;font-size:12px!important;line-height:1.45!important}
+}
+
+/* Final mobile navigation drawer: full-width opaque surface with a dismissible empty-area hit target. */
+@media(max-width:760px){
+  .app-shell .command-rail.mobile-nav-open,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    left:0!important;right:0!important;
+    width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;border-radius:0!important;
+    pointer-events:none!important;
+  }
+  .app-shell .command-rail.mobile-nav-open>button,
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open>button,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open>button,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open>button{
+    pointer-events:auto!important;
+  }
+}
+
+/* Android drawer acceptance: apply the same full-viewport hit-testing contract
+   on the dashboard and every module, not only pages matched by :has(). */
+@media(max-width:760px){
+  .app-shell .command-rail.mobile-nav-open{
+    position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    width:100vw!important;min-width:100vw!important;max-width:100vw!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    box-sizing:border-box!important;margin:0!important;
+    z-index:2147483501!important;
+    transform:translateX(0)!important;visibility:visible!important;
+    pointer-events:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+  }
+  .app-shell .command-rail.mobile-nav-open>button{
+    pointer-events:auto!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    position:fixed!important;
+    inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;
+    z-index:2147483500!important;
+    width:100vw!important;height:auto!important;
+    pointer-events:auto!important;
+  }
+}
+
+
+/* AXIMACH phone acceptance: measured graph cards, readable controls and form stacking. */
+.vehicle-type-picker-overlay{display:contents}
+.vehicle-type-picker-menu{
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  border:1px solid #cbd9e6;border-radius:13px;background:#fff;color:#17334d;
+  box-shadow:0 18px 48px rgba(4,20,38,.26);
+}
+.vehicle-type-picker-sheet-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 14px;border-bottom:1px solid #e0e8ef;background:#f7fafc;
+}
+.vehicle-type-picker-sheet-heading>span{display:grid;gap:3px;min-width:0}
+.vehicle-type-picker-sheet-heading strong{font-size:14px;line-height:1.3;color:#17334d}
+.vehicle-type-picker-sheet-heading small{font-size:10px;line-height:1.4;color:#61788d}
+.vehicle-type-picker-close{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid #d6e1ea;border-radius:10px;background:#fff;color:#31536d}
+.vehicle-type-picker-count{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 14px;border-bottom:1px solid #e4ebf1;background:#fff;color:#60778c;font:700 10px/1.3 'DM Mono',monospace}
+.vehicle-type-picker-options{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vehicle-type-picker-options>button{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:58px;padding:10px 14px;border:0;border-bottom:1px solid #edf1f5;background:#fff;color:#233e55;text-align:left;font-size:13px;touch-action:manipulation}
+.vehicle-type-picker-options>button[aria-selected="true"]{background:#edf6ff}
+.vehicle-type-picker-option-label{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .vehicle-type-picker-overlay{position:fixed!important;inset:0!important;z-index:2147483603!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;background:rgba(3,12,23,.72)!important;-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important;pointer-events:auto!important}
+  .vehicle-type-picker-menu{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:100%!important;max-width:680px!important;max-height:min(72vh,560px)!important;min-height:180px!important;border-radius:18px!important;box-shadow:0 18px 60px rgba(0,0,0,.38)!important}
+  .vehicle-type-picker-sheet-heading{min-height:62px!important;padding:12px 14px!important}
+  .vehicle-type-picker-options{flex:1 1 auto!important;max-height:none!important}
+  .vehicle-type-picker-options>button{min-height:60px!important;padding:11px 15px!important;font-size:14px!important}
+  .module-form-grid,.route-flow-editor-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:13px!important;width:100%!important;min-width:0!important}
+  .module-form-grid>label,.route-flow-editor-grid>label,.module-form-grid>.vehicle-type-picker,.route-flow-editor-grid>.vehicle-type-picker{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;gap:7px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;font-size:12px!important;line-height:1.35!important}
+  .module-form-grid input,.module-form-grid select,.module-form-grid textarea,.route-flow-editor-grid input,.route-flow-editor-grid select,.route-flow-editor-grid textarea,.route-flow-editor-grid .searchable-picker,.route-flow-editor-grid .searchable-multiselect,.module-form-grid .searchable-picker,.module-form-grid .searchable-multiselect{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;min-height:46px!important;padding:10px 12px!important;font-size:14px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  .module-form-grid textarea,.route-flow-editor-grid textarea{min-height:100px!important;resize:vertical!important}
+  .module-form-grid .module-form-wide,.route-flow-editor-grid .route-flow-wide{grid-column:1/-1!important}
+  .route-flow-editor-title{align-items:flex-start!important;gap:10px!important}
+  .route-flow-editor-title h3{font-size:17px!important;line-height:1.3!important}
+  .route-flow-editor-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  .route-flow-editor-actions>button{width:100%!important;min-height:46px!important}
+  .route-flow-graph-canvas{height:clamp(520px,72vh,660px)!important;min-height:500px!important}
+  .route-flow-graph-node{box-sizing:border-box!important;width:100%!important;height:168px!important;min-height:168px!important;max-height:168px!important;padding:10px!important;gap:6px!important;overflow:hidden!important;justify-content:flex-start!important}
+  .route-flow-graph-node>strong{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important;font-size:12px!important;line-height:1.3!important}
+  .route-flow-graph-node>small{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;overflow:hidden!important;font-size:10px!important;line-height:1.35!important}
+  .route-flow-graph-node>button{flex:0 0 auto!important;min-height:28px!important;font-size:10px!important}
+  .route-flow-graph-canvas .react-flow__attribution,.process-map-graph-canvas .react-flow__attribution{display:none!important}
+  .process-map-graph-canvas{height:clamp(580px,76vh,720px)!important;min-height:560px!important;position:relative!important;overflow:hidden!important}
+  .process-map-graph-header{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:30!important;display:flex!important;align-items:center!important;min-height:58px!important;padding:8px 11px!important;gap:6px!important;background:rgba(247,250,253,.97)!important;border-bottom:1px solid #d6e2ec!important;box-shadow:0 3px 12px rgba(18,38,63,.08)!important}
+  .process-map-graph-header strong{font-size:10px!important;line-height:1.3!important}
+  .process-map-graph-header span{font-size:9px!important;line-height:1.3!important}
+  .process-map-graph-canvas .process-map-graph-shared-layer{position:absolute!important;inset:58px 0 0!important;width:100%!important;height:auto!important}
+  .process-map-graph-canvas .react-flow__controls{position:absolute!important;left:auto!important;right:8px!important;top:auto!important;bottom:8px!important;z-index:24!important}
+  .process-map-graph-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;padding:10px!important;gap:6px!important;overflow:hidden!important;border-radius:12px!important;box-shadow:0 5px 15px rgba(10,35,58,.13)!important}
+  .process-map-graph-card-heading{flex:0 0 auto!important;min-width:0!important;gap:6px!important}
+  .process-map-graph-card-heading>span:last-child{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:1!important;overflow:hidden!important;font-size:8px!important;line-height:1.2!important}
+  .process-map-graph-card>strong{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;flex:0 0 auto!important;min-width:0!important;overflow:hidden!important;font-size:12px!important;line-height:1.28!important;overflow-wrap:anywhere!important}
+  .process-map-graph-card>small{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;font-size:9.5px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+  .process-map-graph-card>em{flex:0 0 auto!important;font-size:9px!important;line-height:1.2!important}
+  .process-map-graph-card>button{flex:0 0 auto!important;align-self:flex-start!important;min-height:28px!important;padding:5px 8px!important;font-size:9px!important}
+}
+
+
+/* React Flow v13 phone card fix: Handles must remain anchored to the node
+   perimeter, never participate in the card's flex layout. */
+.route-flow-graph-canvas .react-flow__node .route-flow-graph-node,
+.process-map-graph-canvas .react-flow__node .process-map-graph-card {
+  position:relative!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle,
+.process-map-graph-canvas .react-flow__node .react-flow__handle {
+  position:absolute!important;
+  z-index:8!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  pointer-events:all!important;
+  touch-action:none!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-left,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-left {
+  left:0!important;right:auto!important;top:50%;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-right,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-right {
+  right:0!important;left:auto!important;top:50%;bottom:auto!important;
+  transform:translate(50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-top,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-top {
+  top:0!important;bottom:auto!important;left:50%;right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-bottom,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-bottom {
+  bottom:0!important;top:auto!important;left:50%;right:auto!important;
+  transform:translate(-50%,50%)!important;
+}
+
+
+/* Fan-out/fan-in ports: each relationship receives its own point on the
+   node boundary so arrows no longer stack on one handle. */
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-left,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-left {
+  left:0!important;right:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-right,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-right {
+  right:0!important;left:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-top,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-top {
+  top:0!important;bottom:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.route-flow-graph-canvas .react-flow__node .react-flow__handle-bottom,
+.process-map-graph-canvas .react-flow__node .react-flow__handle-bottom {
+  bottom:0!important;top:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,50%)!important;
+}

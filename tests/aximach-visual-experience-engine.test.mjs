@@ -1,0 +1,172 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = relative => readFile(new URL(relative, import.meta.url), "utf8");
+
+test("experience preferences are validated, bounded and isolated from manufacturing data", async () => {
+  const source = await read("../src/experience/experiencePreferences.ts");
+  assert.match(source, /DEFAULT_EXPERIENCE_PREFERENCES/);
+  assert.match(source, /Math\.min\(1\.25, Math\.max\(0\.8, rawScale\)\)/);
+  assert.match(source, /aximach\.experience\.preferences\.v1/);
+  assert.match(source, /manufacturing records are never touched/);
+  assert.match(source, /EXPERIENCE_CHANGE_EVENT/);
+});
+
+test("runtime respects OS motion, low-power, data-saver and hidden-tab gates", async () => {
+  const source = await read("../src/experience/ExperienceRuntime.tsx");
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /connection\?\.saveData === true/);
+  assert.match(source, /deviceMemory <= 4/);
+  assert.match(source, /hardwareConcurrency <= 4/);
+  assert.match(source, /document\.visibilityState !== "hidden"/);
+  assert.match(source, /resolveEnabledVfx/);
+  assert.match(source, /capabilities\.visible && effectiveMotion !== "reduced"/);
+  assert.match(source, /MotionConfig/);
+  assert.match(source, /root\.style\.setProperty\("--ax-motion-standard"/);
+  assert.match(source, /root\.dataset\.axMotion = effectiveMotion/);
+});
+
+test("only active VFX registry entries can be enabled", async () => {
+  const source = await read("../src/experience/vfxRegistry.ts");
+  assert.match(source, /status === "active"/);
+  assert.match(source, /capabilities\.reducedMotion \|\| capabilities\.lowPower/);
+  assert.match(source, /requiresWebGL \|\| capabilities\.webgl2/);
+  assert.match(source, /particle-field[\s\S]*status: "planned"/);
+  assert.match(source, /volumetric-lighting[\s\S]*status: "planned"/);
+});
+
+test("existing Theme Studio exposes user controls and the app root mounts the runtime", async () => {
+  const [theme, main] = await Promise.all([
+    read("../src/ThemeStudio.tsx"),
+    read("../src/main.tsx")
+  ]);
+  assert.match(theme, /ExperienceControls/);
+  assert.match(main, /AximachExperienceProvider/);
+  assert.match(main, /experience\/experience\.css/);
+});
+
+test("motion presets include named spring patterns and spatially stationary reduced mode", async () => {
+  const presets = await read("../src/experience/motionPresets.ts");
+  assert.match(presets, /AXIMACH_SPRINGS/);
+  assert.match(presets, /case "dialog"/);
+  assert.match(presets, /case "popover"/);
+  assert.match(presets, /case "sheet"/);
+  assert.match(presets, /case "list-item"/);
+  assert.match(presets, /mode === "reduced"/);
+  assert.match(presets, /scale: 1/);
+});
+
+test("Theme Studio dialog uses shared motion presets and restores keyboard focus", async () => {
+  const theme = await read("../src/ThemeStudio.tsx");
+  assert.match(theme, /AnimatePresence/);
+  assert.match(theme, /resolveAxMotionPreset\("dialog"/);
+  assert.match(theme, /role="dialog" aria-modal="true"/);
+  assert.match(theme, /event.key === "Escape"/);
+  assert.match(theme, /event.shiftKey/);
+  assert.match(theme, /restoreFocusRef.current\?\.focus\(\)/);
+});
+
+test("CSS keeps effects capability-gated and reduced-motion safe", async () => {
+  const css = await read("../src/experience/experience.css");
+  assert.match(css, /data-ax-vfx-effects~="route-flow-emphasis"/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /data-ax-motion="expressive"/);
+  assert.match(css, /@media \(pointer: coarse\)/);
+  assert.match(css, /\.app-shell :where\(\.button-primary, \.button-quiet/);
+  assert.doesNotMatch(css, /\.app-shell :where\(button, \.button-primary[^{}]*\{[^}]*transition-duration/);
+});
+
+
+test("Interactive Experience Lab is mounted in Theme Studio and exposes working local previews", async () => {
+  const [showcase, css, theme, main] = await Promise.all([
+    read("../src/experience/ExperienceShowcase.tsx"),
+    read("../src/experience/showcase.css"),
+    read("../src/ThemeStudio.tsx"),
+    read("../src/main.tsx")
+  ]);
+  for (const feature of ["Optimistic save + undo", "Skeleton / loading state", "Command menu", "Interruptible transition", "Interactive particle field", "Pointer-responsive 3D card", "Interactive data preview", "Contrast preview"]) {
+    assert.ok(showcase.includes(feature), "Missing live showcase feature: " + feature);
+  }
+  for (const tab of ['"interactions"', '"motion"', '"effects"', '"spatial"', '"data"', '"accessibility"']) {
+    assert.ok(showcase.includes(tab), "Missing Experience Lab tab: " + tab);
+  }
+  assert.ok(showcase.includes("requestAnimationFrame(draw)"));
+  assert.ok(showcase.includes("cancelAnimationFrame(frame)"));
+  assert.ok(showcase.includes("ResizeObserver"));
+  assert.ok(showcase.includes('window.matchMedia?.("(prefers-reduced-motion: reduce)")'));
+  assert.ok(showcase.includes("setSaved(false)"), "Undo/reset must reverse local preview state");
+  assert.ok(showcase.includes("aria-live"));
+  assert.ok(theme.includes('import ExperienceShowcase from "./experience/ExperienceShowcase"'));
+  assert.ok(theme.includes("<ExperienceShowcase"));
+  assert.ok(main.includes('import "./experience/showcase.css"'));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+  assert.ok(css.includes("@media(max-width:720px)"));
+  assert.ok(css.includes(".axlab-command-menu"));
+  assert.ok(css.includes(".axlab-tilt-card"));
+});
+
+
+test("Experience Lab command menu supports Ctrl/Cmd+K and Escape from focused descendants", async () => {
+  const showcase = await read("../src/experience/ExperienceShowcase.tsx");
+  assert.match(showcase, /event\.ctrlKey \|\| event\.metaKey/);
+  assert.match(showcase, /event\.key\.toLowerCase\(\) === "k"/);
+  assert.match(showcase, /event\.key === "Escape" && commandOpen/);
+  assert.match(showcase, /onKeyDown=\{handleLabKeyDown\}/);
+  assert.doesNotMatch(showcase, /const \[loading, setLoading\]/);
+  assert.doesNotMatch(showcase, /const \[expanded, setExpanded\]/);
+});
+
+
+test("additional supplied references have dedicated interactive labs in Theme Studio", async () => {
+  const [theme, lab, gallery, css] = await Promise.all([
+    read("../src/ThemeStudio.tsx"),
+    read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/ComponentGallery.tsx"),
+    read("../src/experience/showcase.css")
+  ]);
+  assert.ok(theme.includes("<AdditionalDesignLab accent={tokens.accent} />"));
+  assert.ok(theme.includes("<ComponentGallery accent={tokens.accent} />"));
+  for (const family of ["15 background treatments","18 text animation styles","10 navigation patterns","Searchable combobox","Segmented control & carousel","Progressive disclosure","Useful feedback & empty states","Adaptive density & sticky context","19 UX & animation principles"]) {
+    assert.ok(lab.includes(family), "Missing reference family: " + family);
+  }
+  for (const name of ["Bottom sheet","Drawer","Modal dialog","Toast notification","Mega menu","Popover","Tooltip","Hamburger menu","Accordion","Stepper","Segmented control","Toggle switch","Carousel","Range slider","Chips","Breadcrumbs","Skeleton screen","Pagination","Badges","Empty state"]) {
+    assert.ok(gallery.includes(name), "Missing interactive component: " + name);
+  }
+  assert.ok(lab.includes('role="combobox" value={query}'));
+  assert.ok(lab.includes('aria-selected={selected===x}'));
+  assert.match(css, /axbg-op-art/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test("Advanced design lab and all 20 component previews are mounted in Theme Studio", async () => {
+  const [theme, lab, gallery, css] = await Promise.all([
+    read("../src/ThemeStudio.tsx"),
+    read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/ComponentGallery.tsx"),
+    read("../src/experience/showcase.css")
+  ]);
+  assert.ok(theme.includes('import AdditionalDesignLab from "./experience/AdditionalDesignLab"'));
+  assert.ok(theme.includes('import ComponentGallery from "./experience/ComponentGallery"'));
+  assert.ok(theme.includes("<AdditionalDesignLab accent={tokens.accent} />"));
+  assert.ok(theme.includes("<ComponentGallery accent={tokens.accent} />"));
+  for (const label of ["Bottom sheet","Drawer","Modal dialog","Toast notification","Mega menu","Popover","Tooltip","Hamburger menu","Accordion","Stepper","Segmented control","Toggle switch","Carousel","Range slider","Chips","Breadcrumbs","Skeleton screen","Pagination","Badges","Empty state"]) {
+    assert.ok(gallery.includes(label), "Missing component preview: " + label);
+  }
+  for (const principle of ["Scroll snap","Jakob's law","Object constancy","Labor illusion","Poka-yoke","Hover delay","Goal gradient","Spatial model","Tesler's law","Sticky headers","Feedforward","Fling","Spinner delay","Common region","Recognition","Signifiers","Proximity","Postel's law","Aesthetic-usability"]) {
+    assert.ok(lab.includes(principle), "Missing UX principle: " + principle);
+  }
+  assert.ok(gallery.includes('role="status" aria-live="polite"'));
+  assert.ok(gallery.includes('role="switch"'));
+  assert.ok(gallery.includes('aria-expanded'));
+  assert.ok(css.includes(".axcg-grid"));
+  assert.ok(css.includes("@media(max-width:720px){.axcg-grid"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce){.axcg"));
+});
+
+
+test("ExperienceShowcase does not mount a second copy of the additional UX lab", async () => {
+  const source = await read("../src/experience/ExperienceShowcase.tsx");
+  assert.doesNotMatch(source, /AdditionalDesignLab/);
+  assert.doesNotMatch(source, /id: "patterns"/);
+});

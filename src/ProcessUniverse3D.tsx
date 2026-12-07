@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type TouchEvent as ReactTouchEvent, type CSSProperties } from "react";
 import { motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Activity, ArrowRight, Boxes, ClipboardCheck, Cog, Cpu, Disc3, GitBranch, Scissors, Zap, Truck, Workflow, Wrench } from "lucide-react";
-import type { MaterialProcessLinkRecord, MaterialRecord, OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
+import type { MaterialProcessLinkRecord, MaterialRecord, OperationRecord, RouteRelationshipRecord, TransportTripDirection } from "./manufacturingData";
 import { ProcessIcon } from "./IconStudio";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
-import { VehicleIcon as VehicleTypeIcon } from "./TransportVehicle";
+import { VehicleIcon as VehicleTypeIcon, getVehicleVisual } from "./TransportVehicle";
+import { resolveProcessColor } from "./processPalette";
+import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import ProcessUniverseWebGLCore from "./ProcessUniverseWebGLCore";
 import ProcessScene3D from "./ProcessScene3D";
@@ -16,18 +18,20 @@ type MaterialRouteNode = {
   id:string; poLineId?:string; partLabel:string; partNumber?:string; partName?:string; materialLabel:string; dimensionsLabel?:string; companyLabel?:string; poLabel?:string; componentLabel?:string; densityKgM3?:number; anchorOperationId?:string; anchorOperationName?:string; quantity:number; weightKg:number;
   supplier:string; transporter:string; from:string; to:string; vehicle:string;
   materialGivenAt:string; materialDueAt:string; materialReceivedAt:string;
-  pickupAt:string; deliveryAt:string; status:string; materialRate:number; priceUnit:"kg"|"lb";
+  pickupAt:string; deliveryAt:string; status:string; materialRate:number; priceUnit:"kg"|"lb"|"piece";
   materialCost:number; cuttingType:string; cuttingBasis:string; cuttingRate:number; cuttingCost:number; transportCost:number;
 };
-type TransportLegRouteNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:"One-way"|"Two-way"; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
+type TransportLegRouteNode = { id:string; poLineId:string; anchorOperationId:string; targetOperationId?:string; sourceOperationIds?:string[]; targetOperationIds?:string[]; sourceMaterialEntryIds?:string[]; waypoints?:string[]; materialEntryId?:string; placement:"start"|"before"|"after"; fromLocation:string; toLocation:string; vehicleType:string; vendorName:string; vendorContact?:string; vendorRole?:string; vendorPhone?:string; vendorWhatsapp?:string; vendorEmail?:string; vendorAddress?:string; vendorStatus?:string; vendorNotes?:string; directoryRouteNotes?:string; directoryRouteActive?:boolean; tripDirection:TransportTripDirection; tripCount:number; amount:number; pickupAt:string; deliveryAt:string; status:string; relation:"main"|"alternate"|"rework" };
 type Props = { materialLinks?:MaterialProcessLinkRecord[]; materialPartLabels?:Record<string,string>; materials?:MaterialRecord[]; componentQuantity?:number; selectedMaterialLinkId?:string; onSelectMaterialLink?:(id:string)=>void; operations: OperationRecord[]; allOperations?: OperationRecord[]; routeLabels?: Record<string,string>; materialRoutes?: MaterialRouteNode[]; transportLegs?: TransportLegRouteNode[]; routeRelationships?: RouteRelationshipRecord[]; onSelectTransportLeg?: (id:string,anchor?:{x:number;y:number})=>void; onSelectMaterialTransport?: (id:string,anchor?:{x:number;y:number})=>void; processDefinitions?: ProcessDefinitionNode[]; vendors?: Array<{ id: string; company: string }>; visibleFields?: string[]; showArrows?: boolean; quantityUnit?: string; operationTransportAmounts?: Record<string, number>; selectedOperationId: string; simulationIndex: number; zoom: number; initialLayout?: ProcessLayoutMode; ganttScale?: "day"|"week"|"month"; onGanttScaleChange?: (scale:"day"|"week"|"month")=>void; onZoomChange?: (zoom:number)=>void; onSelectOperation: (id: string) => void; onEditOperation?: (id: string) => void; onChangeProcessColor?: (id: string, color: string) => void; onAddSubprocess?: (parentId: string) => void; onAddAlternateRoute?: (parentId: string) => void; onAddReworkRoute?: (parentId: string) => void; onAddProcessDefinition?: (definitionId: string) => void; onNotice?: (message:string)=>void };
-function materialVehicleClassFor(value:string){const type=(value||"").toLowerCase();if(/bike|motorcycle|scooter|two.wheeler/.test(type))return "bike";if(/bus/.test(type))return "bus";if(/car|taxi|auto|three.wheeler/.test(type))return "car";if(/air|plane|flight/.test(type))return "air";if(/ship|boat|vessel/.test(type))return "ship";if(/train|rail/.test(type))return "rail";return "truck";}
+function materialVehicleClassFor(value:string){return getVehicleVisual(value).className;}
 function MaterialRouteTransportMarker({route,onSelect}:{route:MaterialRouteNode;onSelect?:Props["onSelectMaterialTransport"]}){
  return <button type="button" className={"ax-transport-icon-trigger process-orbit-material-transport vehicle-"+materialVehicleClassFor(route.vehicle)} aria-label={"Open "+(route.vehicle||"vehicle")+" transport record"} title={(route.vehicle||"Vehicle")+" · "+route.from+" → "+route.to} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();onSelect?.(route.id,{x:rect.left,y:rect.top});}}><VehicleTypeIcon vehicleType={route.vehicle} size={19}/></button>;
 }
 
 function TransportLegNodeMarker({leg,onSelect}:{leg:TransportLegRouteNode;onSelect?:Props["onSelectTransportLeg"]}){
- return <button type="button" className={"ax-transport-icon-trigger process-universe-transport-marker vehicle-"+materialVehicleClassFor(leg.vehicleType)} aria-label={"Open "+(leg.vehicleType||"vehicle")+" transport record"} title={(leg.vehicleType||"Vehicle")+" · "+leg.fromLocation+" → "+leg.toLocation} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();onSelect?.(leg.id,{x:rect.left,y:rect.top});}}><VehicleTypeIcon vehicleType={leg.vehicleType} size={19}/></button>;
+ const pickupCount=(leg.sourceOperationIds?.length||Number(Boolean(leg.anchorOperationId)))+(leg.sourceMaterialEntryIds?.length||Number(Boolean(leg.materialEntryId)));
+ const dropCount=leg.targetOperationIds?.length||Number(Boolean(leg.targetOperationId));
+ return <button type="button" className={"ax-transport-icon-trigger process-universe-transport-marker vehicle-"+materialVehicleClassFor(leg.vehicleType)} aria-label={"Open "+(leg.vehicleType||"vehicle")+" transport record · "+pickupCount+" pickup(s) · "+dropCount+" drop(s)"} title={[leg.vehicleType||"Vehicle",leg.fromLocation,...(leg.waypoints||[]),leg.toLocation,pickupCount+" pickup(s)",dropCount+" drop(s)"].filter(Boolean).join(" → ")} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();onSelect?.(leg.id,{x:rect.left,y:rect.top});}}><VehicleTypeIcon vehicleType={leg.vehicleType} size={19}/>{(pickupCount>1||dropCount>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{pickupCount+"→"+dropCount}</small>}</button>;
 }
 
 
@@ -222,7 +226,11 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
   const branchesFor = (parentId: string) => lookupOperations.filter(operation => (operation.relationType === "alternate" || operation.relationType === "rework") && operation.parentId === parentId);
   const materialLinksAt = (operationId:string,placement:"before"|"after") => materialLinks.filter(link=>link.operationId===operationId&&link.placement===placement);
   const renderMaterialLink = (link:MaterialProcessLinkRecord) => { const material=materials.find(row=>row.id===link.materialId); return material?<MaterialFlowMarker key={link.id} link={link} material={material} componentQuantity={componentQuantity} partLabel={materialPartLabels?.[link.id]} selected={selectedMaterialLinkId===link.id} onSelect={()=>onSelectMaterialLink?.(link.id)}/>:null; };
-  const transportFor = (operationId:string,placement:"before"|"after") => (transportLegs||[]).filter(leg=>!leg.materialEntryId&&leg.anchorOperationId===operationId&&leg.placement===placement);
+  const transportDisplayAnchor = (leg:TransportLegRouteNode) => {
+    const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+    return sourceIds.find(id=>displayOperations.some(operation=>operation.id===id))||leg.anchorOperationId||"";
+  };
+  const transportFor = (operationId:string,placement:"before"|"after") => (transportLegs||[]).filter(leg=>!leg.materialEntryId&&transportDisplayAnchor(leg)===operationId&&(leg.placement|| (leg.anchorOperationId?"after":"start"))===placement);
   const renderTransportLeg = (leg:TransportLegRouteNode) => <TransportLegNodeMarker key={leg.id} leg={leg} onSelect={onSelectTransportLeg}/>;
 
   const expandedOrbitOperation = lookupOperations.find(operation => operation.id === expandedOperationId) || displayOperations.find(operation => operation.id === expandedOperationId);
@@ -357,20 +365,20 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
       const lane = lanes.find(item=>item.key===groupKey);
       const branch = ordered[0]?.branch || "Main route";
       const relation = branch==="Main route" ? "main" : lane?.branchRelation==="rework" ? "rework" : "alternate";
-      const color = relation==="rework" ? "#e38b45" : relation==="alternate" ? "#4b95eb" : undefined;
+      const color = getRelationshipConnectorStyle(relation).color;
       for (let index=0; index<ordered.length-1; index++) {
         const from=ordered[index], to=ordered[index+1];
         if (!visibleIds.has(from.id) && !visibleIds.has(to.id)) continue;
         const pairId = from.id + "->" + to.id;
-        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation,color:color||accentFor(to)});
+        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation,color:color||getRelationshipConnectorStyle("main").color});
       }
       if (branch!=="Main route" && lane?.branchRoot && lane.parent && displayOperations.some(operation=>routeGroupKey(operation)===groupKey)) {
         const from=lane.parent, to=lane.branchRoot;
         const pairId = from.id + "->" + to.id;
-        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation:relation==="rework"?"rework":"alternate",color:relation==="rework"?"#e38b45":"#4b95eb"});
+        if (!explicitRelationshipPairs.has(pairId)) edges.push({id:pairId,from,to,relation:relation==="rework"?"rework":"alternate",color:getRelationshipConnectorStyle(relation).color});
       }
     }
-    const relationshipColors:Record<string,string>={main:"#12c7df",alternate:"#f1a42b",rework:"#ef4c50",dependency:"#2f7cff",parallel:"#9b48e9",merge:"#b24be7",split:"#3c7ee8","follow-on":"#163b68",feedback:"#3866ea",conditional:"#a45be8",successor:"#132d52"};
+    const relationshipColors:Record<string,string>=Object.fromEntries(RELATIONSHIP_CONNECTOR_DEFINITIONS.map(item=>[item.id,getRelationshipConnectorStyle(item.id).color]));
     for(const link of validRouteRelationships){
       const from=operationsById.get(link.fromOperationId);
       const to=operationsById.get(link.toOperationId);
@@ -491,7 +499,7 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
               const expanded = expandedOperationId === operation.id;
               const state = operation.status.toLowerCase().replaceAll(" ","-");
               const processDefinition = processDefinitions.find(item=>item.id===operation.processDefinitionId);
-              const accent = processDefinition?.displayColor || operation.processColor || "#6fa9e5";
+              const accent = resolveProcessColor({category:processDefinition?.category||operation.category,processType:processDefinition?.processType||operation.name,displayColor:processDefinition?.displayColor,processColor:operation.processColor});
               return <div className="process-universe-node-wrap" key={operation.id}>
                 {materialLinksAt(operation.id,"before").map(renderMaterialLink)}
                 {transportFor(operation.id,"before").map(renderTransportLeg)}

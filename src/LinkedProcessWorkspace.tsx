@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Handle, MarkerType, Position } from "@xyflow/react";
+import { Handle, MarkerType, Position, useNodesInitialized, useReactFlow } from "@xyflow/react";
 import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import "@xyflow/react/style.css";
-import { Activity, ArrowDown, ArrowRight, ArrowUp, Boxes, CalendarClock, Check, CircleDollarSign, ClipboardCheck, FileText, FileDown, Maximize2, Minimize2, Printer, GitBranch, Package, Plus, Search, ShieldAlert, ShieldCheck, Truck, Bike, Bus, CarFront, Plane, Ship, TrainFront, Users, Workflow, Wrench, X, Trash2 } from "lucide-react";
-import { activeRows, makeId, nowIso, useManufacturingData, type ComponentTransportLegRecord, type LifecycleStatus, type MaterialCostEntryRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type ProcessDefinitionRecord, type PurchaseOrderLine, type TransportRouteRecord } from "./manufacturingData";
+import { Activity, ArrowDown, ArrowRight, ArrowUp, Boxes, CalendarClock, Check, CircleDollarSign, ClipboardCheck, FileText, FileDown, Maximize2, Minimize2, Printer, GitBranch, Package, Plus, Search, ShieldAlert, ShieldCheck, Truck, Users, Workflow, Wrench, X, Trash2 } from "lucide-react";
+import { activeRows, makeId, nowIso, useManufacturingData, type ComponentTransportLegRecord, type LifecycleStatus, type MaterialCostEntryRecord, type MaterialProcessLinkRecord, type MaterialRecord, type OperationRecord, type ProcessDefinitionRecord, type PurchaseOrderLine, type TransportRouteRecord, type TransportTripDirection } from "./manufacturingData";
 import { getProductionRouteMetrics, getRequiredRouteOperations, inheritsRouteInclusion } from "./productionRouteMetrics.mjs";
 import SearchablePicker from "./SearchablePicker";
 import SearchableMultiSelect from "./SearchableMultiSelect";
@@ -14,11 +14,21 @@ import TransportRecordInspector from "./TransportRecordInspector";
 import MaterialTransportRecordInspector from "./MaterialTransportRecordInspector";
 import { transportPopupAnchor, transportPopupAnchorFromPoint } from "./transportPopup";
 import { RouteLayoutPicker, RouteConnectorLegend as RouteLayoutConnectorLegend, useRouteLayout } from "./RouteLayoutPicker";
+import { buildRouteFlowOperationPositions } from "./routeFlowLayout.js";
 import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
-import { manufacturingGraphEdgeKey, routeRelationshipHandles } from "./manufacturingGraphLayout.mjs";
+import { ManufacturingGraphPorts } from "./ManufacturingGraphPorts";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import TransportRoutingDemo from "./TransportRoutingDemo";
+import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
+import { parseTransportStopManifestText, serializeTransportStopManifest } from "./transportStops.mjs";
+import VehicleTypePicker from "./VehicleTypePicker";
+import { resolveProcessColor } from "./processPalette";
+import { getEligibleMachineAssets, validateMachineAssignment } from "./machineCapabilities.mjs";
+import { getMachineAvailability, validateMachineSchedule } from "./machineMaintenance.mjs";
+import { getEligibleToolingAssets, getEligibleFixtureAssets, validateOperationResourceAssignments } from "./manufacturingResourceCompatibility.mjs";
 
 type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; operationId?: string; vendorId?: string; routeId?: string; subtab?: string };
 type Props = { initialContext?: LinkedNavigationContext; onBack: () => void; onNotice: (value: string) => void; notice: string; onSelectModule: (id: string, context?: LinkedNavigationContext) => void; onOpenIconStudio?: (processDefinitionId?: string) => void; onScheduleVendor?: (vendorId:string, operationId:string, processName:string) => void };
@@ -27,29 +37,94 @@ function RouteConnectorLegend({compact=false}:{compact?:boolean}) {
   return compact ? <RouteLayoutConnectorLegend compact/> : <MaterialRouteConnectorLegend/>;
 }
 
-type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;actionLabel?:string;onAction?:()=>void};
+type ProcessMapGraphNodeData = {title:string;detail:string;kind:string;accent:string;status?:string;vehicleType?:string;tripCount?:number;pickupCount?:number;dropCount?:number;actionLabel?:string;onAction?:()=>void;ports?:Array<{id:string;type:"source"|"target";position:"left"|"right"|"top"|"bottom";offset:number}>};
 type ProcessMapGraphNode = Node<ProcessMapGraphNodeData,"processMapEntity">;
 function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
   const isTransport=data.kind.includes("TRANSPORT");
-  const VehicleIcon=isTransport?transportVehicleIcon(data.vehicleType||"truck"):undefined;
-  return <article className={"process-map-graph-card"+(isTransport?" is-transport":"")} style={{"--process-map-accent":data.accent} as CSSProperties}>
-    <Handle id="target-left" type="target" position={Position.Left}/>
-    <Handle id="target-right" type="target" position={Position.Right}/>
-    <Handle id="target-top" type="target" position={Position.Top}/>
-    <Handle id="target-bottom" type="target" position={Position.Bottom}/>
-    <div className="process-map-graph-card-heading"><span>{VehicleIcon?<VehicleIcon size={15}/>:data.kind.includes("MATERIAL")?<Package size={15}/>:<Workflow size={15}/>}</span><span>{data.kind}</span></div>
+  const vehicleType=data.vehicleType||"truck";
+  if(isTransport){
+    const visual=getVehicleVisual(vehicleType);
+    const description=[data.title,data.detail,data.status].filter(Boolean).join(" · ");
+    return <div className={"process-map-transport-icon-node vehicle-"+visual.className}
+      data-vehicle={vehicleType} style={{"--vehicle-color":visual.color} as CSSProperties}>
+      <ManufacturingGraphPorts ports={data.ports} transport/>
+      <button type="button" className="nodrag" title={description||vehicleType}
+        aria-label={"Open "+vehicleType+" transport details: "+description}
+        onPointerDown={event=>event.stopPropagation()}
+        onClick={event=>{event.stopPropagation();data.onAction?.();}}>
+        <VehicleTypeIcon vehicleType={vehicleType} size={31}/>
+        {(data.tripCount||0)>1&&<small className="process-map-transport-trip-count">×{data.tripCount}</small>}
+        {((data.pickupCount||0)>1||(data.dropCount||0)>1)&&<small className="ax-transport-endpoint-count" aria-hidden="true">{(data.pickupCount||0)+"→"+(data.dropCount||0)}</small>}
+      </button>
+    </div>;
+  }
+  return <article className="process-map-graph-card" style={{"--process-map-accent":data.accent} as CSSProperties}>
+    <ManufacturingGraphPorts ports={data.ports}/>
+    <div className="process-map-graph-card-heading"><span>{data.kind.includes("MATERIAL")?<Package size={15}/>:<Workflow size={15}/>}</span><span>{data.kind}</span></div>
     <strong title={data.title}>{data.title}</strong><small title={data.detail}>{data.detail}</small>
     {data.status&&<em>{data.status}</em>}
     {data.actionLabel&&data.onAction&&<button type="button" className="nodrag" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();data.onAction?.();}}>{data.actionLabel}</button>}
-    <Handle id="source-left" type="source" position={Position.Left}/>
-    <Handle id="source-right" type="source" position={Position.Right}/>
-    <Handle id="source-top" type="source" position={Position.Top}/>
-    <Handle id="source-bottom" type="source" position={Position.Bottom}/>
-    <Handle id="target-left-transport" type="target" position={Position.Left} style={{top:"84%"}}/>
-    <Handle id="source-right-transport" type="source" position={Position.Right} style={{top:"84%"}}/>
+
   </article>;
 }
 const PROCESS_MAP_NODE_TYPES = {processMapEntity:ProcessMapGraphCard} satisfies NodeTypes;
+
+/** Fit the selected Process Map route into the actual phone canvas, below its header. */
+function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:boolean;focusNodeIds:string[];revision:string}) {
+  const {getNodes,setViewport}=useReactFlow<ProcessMapGraphNode,Edge>();
+  const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
+  const focusKey=focusNodeIds.join("|");
+  useEffect(()=>{
+    if(!compact||!nodesInitialized||!focusNodeIds.length)return;
+    let firstFrame=0,secondFrame=0,cancelled=false;
+    firstFrame=window.requestAnimationFrame(()=>{
+      secondFrame=window.requestAnimationFrame(()=>{
+        if(cancelled)return;
+        const flow=document.querySelector('[data-testid="process-map-react-flow"] .react-flow') as HTMLElement|null;
+        const canvas=flow?.getBoundingClientRect();
+        if(!canvas||canvas.width<120||canvas.height<160)return;
+        const nodesById=new Map(getNodes().map(node=>[node.id,node]));
+        const focusedNodes=focusNodeIds.map(id=>nodesById.get(id)).filter((node):node is ProcessMapGraphNode=>Boolean(node));
+        if(focusedNodes.length!==focusNodeIds.length)return;
+        const bounds=focusedNodes.map(node=>{
+          const position=node.position;
+          const width=Number(node.measured?.width??node.width??node.style?.width??196);
+          const height=Number(node.measured?.height??node.height??node.style?.height??210);
+          return {left:position.x,top:position.y,right:position.x+width,bottom:position.y+height};
+        });
+        const left=Math.min(...bounds.map(box=>box.left));
+        const top=Math.min(...bounds.map(box=>box.top));
+        const right=Math.max(...bounds.map(box=>box.right));
+        const bottom=Math.max(...bounds.map(box=>box.bottom));
+        // The graph header overlays the top of the shared React Flow layer.
+        // Reserve that strip so the first card is never hidden behind controls.
+        const sideInset=22;
+        const headerInset=Math.min(108,Math.max(72,canvas.height*.16));
+        const bottomInset=26;
+        const availableWidth=Math.max(120,canvas.width-sideInset*2);
+        const availableHeight=Math.max(120,canvas.height-headerInset-bottomInset);
+        const contentWidth=Math.max(1,right-left)+40;
+        const contentHeight=Math.max(1,bottom-top)+40;
+        const zoom=Math.max(.12,Math.min(.82,availableWidth/contentWidth,availableHeight/contentHeight));
+        const centerX=(left+right)/2;
+        const centerY=(top+bottom)/2;
+        const x=canvas.width/2-centerX*zoom;
+        const targetY=headerInset+(canvas.height-headerInset-bottomInset)/2;
+        const y=targetY-centerY*zoom;
+        // No long animation: the phone route is already selected, so its
+        // first useful frame must be correctly positioned before interaction.
+        void setViewport({x,y,zoom},{duration:0});
+      });
+    });
+    return ()=>{
+      cancelled=true;
+      if(firstFrame)window.cancelAnimationFrame(firstFrame);
+      if(secondFrame)window.cancelAnimationFrame(secondFrame);
+    };
+  },[compact,getNodes,setViewport,focusKey,nodesInitialized,revision]);
+  return null;
+}
+
 type ProcessCardField = "category"|"subcategory"|"execution"|"machine"|"vendor"|"plannedStart"|"plannedEnd"|"actualStart"|"actualEnd"|"quantity"|"completed"|"accepted"|"rejected"|"price"|"amount"|"status"|"transportVendor"|"transportRoute"|"vehicle"|"transportPickup"|"transportDelivery"|"transportLegCost"|"combinedAmount"|"company"|"po"|"component"|"materialShape"|"materialDensity"|"materialQuantity"|"materialWeight"|"materialVendor"|"materialGiven"|"materialDelivery"|"materialReceived"|"materialCost"|"materialCuttingCost"|"materialTransportCost";
 const DEFAULT_PROCESS_COLOR = "#6fa9e5";
 const ALTERNATE_ROUTE_COLOR = "#4b95eb";
@@ -79,7 +154,7 @@ const PROCESS_CARD_FIELDS: Array<{key:ProcessCardField;label:string}> = [
 ];
 const REQUIRED_PROCESS_CARD_FIELDS: ProcessCardField[] = ["category","subcategory","quantity","plannedStart","plannedEnd","vendor","amount"];
 type TransportRouteOption = TransportRouteRecord & { legacy?: boolean; sourceRouteId?: string };
-type DraftOperation = Pick<OperationRecord, "name" | "category" | "machine" | "vendorId" | "status" | "plannedStart" | "plannedEnd" | "actualStart" | "actualEnd" | "transportVendorId" | "transportFrom" | "transportTo" | "transportVehicleType" | "transportRouteId" | "transportTripDirection" | "quantity" | "completed" | "accepted" | "rejected" | "ratePerPart" | "actualRatePerPart" | "inspectionResult" | "transportCost" | "transportPickup" | "transportDelivery" | "qualityNotes" | "notes" | "branch"> & { paymentStatus:"Paid"|"Unpaid"; paidAmount:number; paymentReference:string; subcategory:string; executionType:"Internal"|"Outsourced"; toleranceCategory:"Standard"|"Precision"|"Close"|"Ultra Precision"; inspectionRequired:boolean; processCostTotal:number; parentId?:string; relationType?:"subprocess"|"alternate"|"rework"; costIncluded:boolean; processDefinitionId?: string; processSubcategoryId:string; processColor?: string };
+type DraftOperation = Pick<OperationRecord, "name" | "category" | "machine" | "machineId" | "toolingAssetIds" | "fixtureAssetIds" | "vendorId" | "status" | "plannedStart" | "plannedEnd" | "actualStart" | "actualEnd" | "transportVendorId" | "transportFrom" | "transportTo" | "transportVehicleType" | "transportRouteId" | "transportTripDirection" | "quantity" | "completed" | "accepted" | "rejected" | "ratePerPart" | "actualRatePerPart" | "inspectionResult" | "transportCost" | "transportPickup" | "transportDelivery" | "qualityNotes" | "notes" | "branch"> & { paymentStatus:"Paid"|"Unpaid"; paidAmount:number; paymentReference:string; subcategory:string; executionType:"Internal"|"Outsourced"; toleranceCategory:"Standard"|"Precision"|"Close"|"Ultra Precision"; inspectionRequired:boolean; processCostTotal:number; parentId?:string; relationType?:"subprocess"|"alternate"|"rework"; costIncluded:boolean; processDefinitionId?: string; processSubcategoryId:string; processColor?: string };
 const processSubcategoryIdFor = (definition: ProcessDefinitionRecord | undefined, subcategory: string) => {
   const index = definition?.subcategories.indexOf(subcategory) ?? -1;
   if (!definition || index < 0) return "";
@@ -98,13 +173,12 @@ const resolveProcessDefinition = (
   return matches.length === 1 ? matches[0] : undefined;
 };
 const blankOperation = (line?: PurchaseOrderLine): DraftOperation => ({
-  processDefinitionId: "", name: "", category: "", machine: "", vendorId: "", status: "Planned", executionType:"Outsourced", toleranceCategory:"Standard", inspectionRequired:false, plannedStart: "", plannedEnd: line?.targetDelivery ? (line.targetDelivery.includes("T")?line.targetDelivery:line.targetDelivery+"T08:00") : "", actualStart: "", actualEnd: "",
+  processDefinitionId: "", name: "", category: "", machine: "", machineId: "", toolingAssetIds: [], fixtureAssetIds: [], vendorId: "", status: "Planned", executionType:"Outsourced", toleranceCategory:"Standard", inspectionRequired:false, plannedStart: "", plannedEnd: line?.targetDelivery ? (line.targetDelivery.includes("T")?line.targetDelivery:line.targetDelivery+"T08:00") : "", actualStart: "", actualEnd: "",
   quantity: line?.quantity || 0, completed: 0, accepted: 0, rejected: 0, ratePerPart: 0, actualRatePerPart: 0, processCostTotal: 0, paymentStatus:"Unpaid", paidAmount:0, paymentReference:"", subcategory:"", processSubcategoryId:"",
   transportVendorId: "", transportFrom:"", transportTo:"", transportVehicleType:"", transportRouteId:"", transportTripDirection:"One-way", transportCost: 0, transportPickup: "", transportDelivery: "", qualityNotes: "", inspectionResult: "", notes: "", branch: "Main route", costIncluded: true, processColor: DEFAULT_PROCESS_COLOR
 });
 const money = (value: number) => "₹" + (Number(value) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-const transportVehicleTone=(value:string)=>{const type=(value||"").toLowerCase();if(/bike|motorcycle|scooter|two.wheeler/.test(type))return "bike";if(/bus/.test(type))return "bus";if(/car|taxi|auto|three.wheeler/.test(type))return "car";if(/air|plane|flight/.test(type))return "air";if(/ship|boat|vessel/.test(type))return "ship";if(/train|rail/.test(type))return "rail";return "truck";};
-const transportVehicleIcon=(value:string)=>{const tone=transportVehicleTone(value);return tone==="bike"?Bike:tone==="bus"?Bus:tone==="car"?CarFront:tone==="air"?Plane:tone==="ship"?Ship:tone==="rail"?TrainFront:Truck;};
+const transportVehicleTone=(value:string)=>getVehicleVisual(value).className;
 const dateValue = (value: string) => new Date(value.includes("T") ? value : value + "T12:00:00");
 const dateTimeInput = (value?: string) => {
   if (!value) return "";
@@ -128,6 +202,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const vendors = activeRows(data.vendors);
   const operations = activeRows(data.operations);
   const processDefinitions = activeRows(data.processDefinitions);
+  const machines = activeRows(data.machines || []);
+  const maintenanceWorkOrders = activeRows(data.maintenanceWorkOrders || []);
+  const machineDowntime = activeRows(data.machineDowntime || []);
   const transportRoutes = activeRows(data.transportRoutes || []);
   const allTransportLegs = activeRows(data.transportLegs || []);
   const allMaterialCostEntries = activeRows(data.materialCostEntries || []);
@@ -142,6 +219,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [inspectedTransportId,setInspectedTransportId]=useState("");
   const [inspectedMaterialTransportId,setInspectedMaterialTransportId]=useState("");
   const [transportPopupPoint,setTransportPopupPoint]=useState<{x:number;y:number}>({x:8,y:8});
+  const [expandedTransportLegId,setExpandedTransportLegId]=useState("");
   const selectedOperationPanelRef = useRef<HTMLDetailsElement>(null);
   const operationEditorRef = useRef<HTMLElement | null>(null);
   const [search, setSearch] = useState("");
@@ -152,6 +230,13 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [simulationIndex, setSimulationIndex] = useState(-1);
   const [routeFullscreen,setRouteFullscreen]=useState(false);
   const [showTransportDemo,setShowTransportDemo]=useState(false);
+  const [compactViewport,setCompactViewport]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(max-width:760px)").matches);
+  useEffect(()=>{
+    const syncViewport=()=>setCompactViewport(window.matchMedia("(max-width:760px)").matches);
+    window.addEventListener("resize",syncViewport);
+    window.addEventListener("orientationchange",syncViewport);
+    return ()=>{window.removeEventListener("resize",syncViewport);window.removeEventListener("orientationchange",syncViewport);};
+  },[]);
   const [showEditor, setShowEditor] = useState(false);
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [addMenuDefinitionId, setAddMenuDefinitionId] = useState("");
@@ -160,20 +245,31 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [editingTransportLegId, setEditingTransportLegId] = useState("");
   const [transportRouteId, setTransportRouteId] = useState("");
   const [transportTripCount, setTransportTripCount] = useState("1");
-  const [transportAnchorOperationId, setTransportAnchorOperationId] = useState("");
-  const [transportTargetOperationId, setTransportTargetOperationId] = useState("");
+  const [transportSourceOperationIds, setTransportSourceOperationIds] = useState<string[]>([]);
+  const [transportSourceMaterialEntryIds, setTransportSourceMaterialEntryIds] = useState<string[]>([]);
+  const [transportTargetOperationIds, setTransportTargetOperationIds] = useState<string[]>([]);
+  const [transportWaypointsText, setTransportWaypointsText] = useState("");
+  const [transportStopsText, setTransportStopsText] = useState("");
   const [transportPlacement, setTransportPlacement] = useState<"start"|"before"|"after">("after");
   const [transportLegNotes, setTransportLegNotes] = useState("");
   const [showNewTransportRoute, setShowNewTransportRoute] = useState(false);
   const [newTransportVendorId, setNewTransportVendorId] = useState("");
   const [newTransportFrom, setNewTransportFrom] = useState("");
   const [newTransportTo, setNewTransportTo] = useState("");
-  const [newTransportVehicle, setNewTransportVehicle] = useState("4-wheeler");
-  const [newTransportDirection, setNewTransportDirection] = useState<"One-way"|"Two-way">("One-way");
+  const [newTransportVehicle, setNewTransportVehicle] = useState("4-wheeler / Car");
+  const [newTransportDirection, setNewTransportDirection] = useState<TransportTripDirection>("One-way");
+  const [newTransportWaypointsText,setNewTransportWaypointsText]=useState("");
   const [newTransportAmount, setNewTransportAmount] = useState("");
   const [newTransportNotes, setNewTransportNotes] = useState("");
   const [editingId, setEditingId] = useState("");
   const [draft, setDraft] = useState<DraftOperation>(() => blankOperation());
+  const [draftMoneyInputs,setDraftMoneyInputs]=useState<Record<string,string>>({});
+  const moneyDraftValue=(key:string,value:number)=>draftMoneyInputs[key]??(value||"");
+  const updateMoneyDraft=(key:string,value:string,patch:Partial<DraftOperation>)=>{
+    setDraftMoneyInputs(current=>({...current,[key]:value}));
+    setDraft(current=>({...current,...patch}));
+  };
+  useEffect(()=>{if(!showEditor)setDraftMoneyInputs({});},[showEditor]);
   useEffect(() => {
     const updateFullscreen = () => setRouteFullscreen(document.fullscreenElement === document.querySelector(".linked-process-page .linked-route-canvas"));
     document.addEventListener("fullscreenchange", updateFullscreen);
@@ -190,6 +286,14 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [exportScope,setExportScope] = useState<string>("all");
   const [exportArrows] = useState(true);
   const [routeLayout,setRouteLayout]=useRouteLayout();
+  const [graphPartFilterId,setGraphPartFilterId]=useState("all");
+  const [showAllMobileConnections,setShowAllMobileConnections]=useState(false);
+  useEffect(()=>{setGraphPartFilterId("all");},[poLineId]);
+  const scrollProcessMapGraphIntoView=()=>{
+    window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
+      document.querySelector(".process-map-graph-canvas")?.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});
+    }));
+  };
   const [visualStyle,setVisualStyle] = useState<"sphere"|"cube"|"vortex"|"helix"|"orbit"|"stacked"|"pipeline"|"network"|"grid"|"linear"|"horizontal"|"vertical"|"timeline"|"gantt"|"nodes"|"branch"|"digital-mesh"|"molecular"|"combined"|"graph">(() => typeof window !== "undefined" && window.matchMedia("(pointer:coarse)").matches && window.matchMedia("(orientation:portrait)").matches ? "graph" : "sphere");
   // Phones open on the compact PO-line flowchart. The WebGL manufacturing universe
   // remains available below as a separate collapsible 3D view.
@@ -313,6 +417,37 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     const linkedBom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
     return !selectedPart||!linkedBom?.partId||linkedBom.partId===selectedPart.id;
   });
+  // Part assignment comes from saved BOM → operation links and explicit
+  // part-material anchors. Multiple linked parts become a shared-process lane.
+  const operationPartIds=new Map<string,Set<string>>();
+  const addOperationPart=(operationId:string|undefined,partId:string|undefined)=>{
+    if(!operationId||!partId)return;
+    const ids=operationPartIds.get(operationId)||new Set<string>();
+    ids.add(partId);operationPartIds.set(operationId,ids);
+  };
+  componentMaterialProcessLinks.forEach(link=>{
+    const partId=(data.bomLines||[]).find(row=>row.id===link.bomLineId)?.partId;
+    addOperationPart(link.operationId,partId);
+  });
+  processMapMaterialEntries.forEach(entry=>addOperationPart(entry.anchorOperationId,entry.partId));
+  const operationPartId=(operationId:string)=>{
+    const ids=[...(operationPartIds.get(operationId)||[])];
+    return ids.length===1?ids[0]:ids.length>1?"__shared__":"__component__";
+  };
+  const graphPartIds=new Set<string>();
+  operationPartIds.forEach(ids=>ids.forEach(id=>graphPartIds.add(id)));
+  (data.bomLines||[]).filter(row=>row.componentId===selectedLine?.componentId&&row.partId).forEach(row=>graphPartIds.add(row.partId!));
+  processMapMaterialEntries.forEach(entry=>{if(entry.partId)graphPartIds.add(entry.partId);});
+  const graphPartOptions=componentParts.filter(part=>graphPartIds.has(part.id)).sort((a,b)=>
+    String(a.partNumber||a.name).localeCompare(String(b.partNumber||b.name))
+  );
+  const selectedGraphPart=graphPartOptions.find(part=>part.id===graphPartFilterId);
+  const partLaneLabel=(partId:string)=>{
+    if(partId==="__shared__")return "SHARED PARTS";
+    if(partId==="__component__")return "COMPONENT-WIDE";
+    const part=componentParts.find(row=>row.id===partId);
+    return part?[part.partNumber,part.name].filter(Boolean).join(" · ").toUpperCase():"PART ROUTE";
+  };
   const materialProcessPartLabels = Object.fromEntries(componentMaterialProcessLinks.map(link=>{
     const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
     const part=bom?.partId?componentParts.find(row=>row.id===bom.partId):undefined;
@@ -385,6 +520,20 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     }))
   );
   const quantityUnit = selectedComponent?.salePriceUnit === "set" ? "sets" : "pieces";
+  const eligibleMachines = getEligibleMachineAssets(machines,{companyId:selectedPO?.companyId,factoryId:selectedPO?.factoryId,processDefinitionId:selectedProcessDefinition?.id||draft.processDefinitionId,selectedMachineId:draft.machineId}).filter(machine=>!getMachineAvailability(machine,maintenanceWorkOrders,machineDowntime).blocksProduction||machine.id===draft.machineId);
+  const selectedMachine = machines.find(machine=>machine.id===draft.machineId);
+  const toolingAssets=activeRows(data.toolingAssets||[]);
+  const fixtureAssets=activeRows(data.fixtureAssets||[]);
+  const eligibleToolingAssets=getEligibleToolingAssets(toolingAssets,{
+    companyId:selectedPO?.companyId||"",factoryId:selectedPO?.factoryId||"",machineId:selectedMachine?.id,machineType:selectedMachine?.machineType,
+    processDefinitionId:selectedProcessDefinition?.id||draft.processDefinitionId,material:selectedComponent?.material,
+    selectedIds:draft.toolingAssetIds||[]
+  });
+  const eligibleFixtureAssets=getEligibleFixtureAssets(fixtureAssets,{
+    companyId:selectedPO?.companyId||"",factoryId:selectedPO?.factoryId||"",machineId:selectedMachine?.id,machineType:selectedMachine?.machineType,
+    processDefinitionId:selectedProcessDefinition?.id||draft.processDefinitionId,componentId:selectedComponent?.id,
+    selectedIds:draft.fixtureAssetIds||[]
+  });
   const processVendorOptions = selectedProcessDefinition?.vendorIds?.length ? vendors.filter(vendor => selectedProcessDefinition.vendorIds.includes(vendor.id)) : vendors;
   const selectedTransportVendor = vendors.find(vendor => vendor.id === draft.transportVendorId);
   // Current Transport Directory routes and vendor-embedded legacy routes share
@@ -600,7 +749,8 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const routeCost = totalProcessCost;
   const durationDays = activeRouteOperations.reduce((sum, op) => sum + daysBetween(op.plannedStart, op.plannedEnd), 0);
   const timelineStart = routeOperations.map(op => op.plannedStart).filter(Boolean).sort()[0] || "";
-  const timelineEnd = routeOperations.map(op => op.plannedEnd).filter(Boolean).sort().at(-1) || finalDelivery;
+  const sortedPlannedEndDates = routeOperations.map(op => op.plannedEnd).filter(Boolean).sort();
+  const timelineEnd = sortedPlannedEndDates[sortedPlannedEndDates.length - 1] || finalDelivery;
   const ganttBaseDate = timelineStart || finalDelivery || new Date().toISOString().slice(0,10);
   const ganttSpanDays = Math.max(1,daysBetween(ganttBaseDate,timelineEnd||ganttBaseDate));
   const ganttStepDays = ganttScale==="day"?1:ganttScale==="week"?7:30;
@@ -611,60 +761,107 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
 
   const exportColumns = PROCESS_EXPORT_FIELDS.filter(field=>exportFields.includes(field.key));
   const simulationOperations = exportOperations.filter(operation => operation.relationType !== "subprocess");
-  const exportBranches = [...new Set(exportOperations.map(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
-  const processAccent = (operation:OperationRecord) => processDefinitions.find(item=>item.id===operation.processDefinitionId)?.displayColor || operation.processColor || DEFAULT_PROCESS_COLOR;
+  const allGraphOperations=exportOperations.map(operation=>({...operation,partId:operationPartId(operation.id)}));
+  const graphOperations=graphPartFilterId==="all"
+    ? allGraphOperations
+    : allGraphOperations.filter(operation=>operation.partId===graphPartFilterId||operation.partId==="__shared__"||operation.partId==="__component__");
+  const graphMaterialEntries=processMapMaterialEntries.filter(entry=>graphPartFilterId==="all"||!entry.partId||entry.partId===graphPartFilterId);
+  const graphMaterialProcessLinks=componentMaterialProcessLinks.filter(link=>{
+    if(graphPartFilterId==="all")return true;
+    const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
+    return !bom?.partId||bom.partId===graphPartFilterId;
+  });
+  const graphOperationIds=new Set(graphOperations.map(operation=>operation.id));
+  const graphMaterialEntryIds=new Set(graphMaterialEntries.map(entry=>entry.id));
+  const graphTransportLegs=componentTransportLegs.filter(leg=>{
+    if(graphPartFilterId==="all")return true;
+    const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+    const targetIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);
+    const materialIds=leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]);
+    return sourceIds.some(id=>graphOperationIds.has(id))||targetIds.some(id=>graphOperationIds.has(id))||materialIds.some(id=>graphMaterialEntryIds.has(id));
+  });
+  const exportBranches=[...new Set(exportOperations.map(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
+  const exportGraphBranches=[...new Set(graphOperations.map(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")))].sort((a,b)=>a.localeCompare(b));
+  const processAccent = (operation:OperationRecord) => {const definition=processDefinitions.find(item=>item.id===operation.processDefinitionId);return resolveProcessColor({category:definition?.category||operation.category,processType:definition?.processType||operation.name,displayColor:definition?.displayColor,processColor:operation.processColor});};
   const branchAccent = (operation:OperationRecord) => operation.relationType==="rework" ? REWORK_ROUTE_COLOR : operation.relationType==="alternate" ? ALTERNATE_ROUTE_COLOR : processAccent(operation);
   const processMapGraph = useMemo(()=>{
     const nodes:ProcessMapGraphNode[]=[];
     const edges:Edge[]=[];
     const operationPositions=new Map<string,{x:number;y:number;branch:string;index:number}>();
     const relationshipRows=activeRows(data.routeRelationships||[]).filter(link=>link.poId===poId&&link.poLineId===selectedLine?.id&&link.componentId===selectedLine?.componentId&&link.status!=="Disabled");
-    const relationColors:Record<string,string>={main:"#168d9a",alternate:ALTERNATE_ROUTE_COLOR,rework:REWORK_ROUTE_COLOR,dependency:"#347de5",parallel:"#9848d6",merge:"#9e4bc9",split:"#3d79df","follow-on":"#315675",feedback:"#455bd6",conditional:"#9954ce",successor:"#23845d",transport:"#397ea4"};
-    const relationDashes:Record<string,string>={alternate:"8 5",rework:"7 5",dependency:"2 5",parallel:"8 3",split:"5 3",feedback:"2 4",conditional:"10 4 2 4",transport:"5 4"};
+    const relationStyle=(type:string)=>getRelationshipConnectorStyle(type);
     const edgeKeys=new Set<string>();
     const isRunningOperation=(id:string)=>exportOperations.some(operation=>operation.id===id&&operation.status==="Running");
-    const compactViewport=typeof window!=="undefined"&&window.matchMedia("(max-width:760px)").matches;
-    const nodeWidth=compactViewport?176:210;
-    const branchRows=exportBranches.map((key,row)=>{
-      const operationsInBranch=exportOperations.filter(op=>(op.poLineId||op.componentId)+"::"+(op.branch||"Main route")===key).slice().sort((a,b)=>a.sequence-b.sequence);
-      return {key,row,branch:operationsInBranch[0]?.branch||"Main route",operations:operationsInBranch};
+    const nodeWidth=compactViewport?196:210;
+    const nodeHeight=compactViewport?210:168;
+    const materialNodeHeight=compactViewport?178:152;
+    const processMapTransportFocusOffset=compactViewport?nodeWidth+80:30;
+    // Keep part-specific routes separate and readable on compact screens.
+     const processMapLayout=(compactViewport&&routeLayout==="orthogonal"?"vertical-spaced":routeLayout) as Parameters<typeof buildRouteFlowOperationPositions>[1];
+     const routedOperationPositions=buildRouteFlowOperationPositions(graphOperations,processMapLayout,compactViewport);
+    const graphNodeCenter=(id:string)=>{
+      const node=nodes.find(row=>row.id===id);
+      if(!node)return {x:0,y:0};
+      const width=typeof node.style?.width==="number"?node.style.width:nodeWidth;
+      const height=typeof node.style?.height==="number"?node.style.height:nodeHeight;
+      return {x:node.position.x+width/2,y:node.position.y+height/2};
+    };
+    const parallelEdgeCounts=new Map<string,number>();
+    const sourceFanoutCounts=new Map<string,number>();
+    const targetFaninCounts=new Map<string,number>();
+    const branchRows=exportGraphBranches.map((key,row)=>{
+      const operationsInBranch=graphOperations.filter(op=>(op.poLineId||op.componentId)+"::"+op.partId+"::"+(op.branch||"Main route")===key).slice().sort((a,b)=>a.sequence-b.sequence);
+      return {key,row,partId:operationsInBranch[0]?.partId||"__component__",branch:operationsInBranch[0]?.branch||"Main route",operations:operationsInBranch};
     }).filter(row=>row.operations.length);
     const addEdge=(source:string,target:string,type:string,id:string,label:string,animated=false)=>{
       if(!source||!target||source===target)return;
       const key=manufacturingGraphEdgeKey(source,target,type);
       if(edgeKeys.has(key))return;
       edgeKeys.add(key);
-      const color=relationColors[type]||relationColors.main;
-      const [sourceHandle,targetHandle]=routeRelationshipHandles(type);
-      edges.push({id,source,target,sourceHandle,targetHandle,type:"smoothstep",label,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],style:{stroke:color,strokeWidth:type==="transport"?2.8:2.4,...(relationDashes[type]?{strokeDasharray:relationDashes[type]}:{})},markerEnd:{type:MarkerType.ArrowClosed,color},animated,selectable:false,focusable:false});
+      const visual=relationStyle(type);
+      const color=visual.color;
+      const pairKey=source+"::"+target;
+      const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
+      parallelEdgeCounts.set(pairKey,parallelIndex+1);
+      const sourceLane=sourceFanoutCounts.get(source)||0;
+      const targetLane=targetFaninCounts.get(target)||0;
+      sourceFanoutCounts.set(source,sourceLane+1);
+      targetFaninCounts.set(target,targetLane+1);
+      const routingLaneIndex=Math.max(parallelIndex,sourceLane,targetLane);
+      const geometry=routeRelationshipEdgeGeometry(type,graphNodeCenter(source),graphNodeCenter(target),processMapLayout,parallelIndex,routingLaneIndex);
+      // Compact graphs use colour, dash and small semantic badges for meaning;
+      // inline labels are hidden on phones so text never stacks over connectors.
+      const edgeLabel=compactViewport?undefined:label;
+      edges.push({id,source,target,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,type:geometry.edgeType,data:{relationshipType:type,routeLayout:processMapLayout,parallelIndex,routingLaneIndex,denseMarkers:compactViewport,pathOptions:geometry.pathOptions},label:edgeLabel,labelStyle:{fontSize:9,fontWeight:750,fill:"#435d73"},labelBgStyle:{fill:"#f7fbff",fillOpacity:.96},labelBgPadding:[5,3],className:"process-map-edge process-map-edge-"+type,style:{stroke:color,strokeWidth:type==="transport"?2:1.8,...(visual.dash?{strokeDasharray:visual.dash}:{})},markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18},animated,selectable:false,focusable:false});
     };
-    branchRows.forEach(({row,branch,operations:ops})=>{
+    branchRows.forEach(({row,branch,partId,operations:ops})=>{
       ops.forEach((operation,index)=>{
         // A horizontal, lane-based flow works consistently on phones and desktops.
-        const x=compactViewport?48+index*248:96+index*278;
-        const y=compactViewport?400+row*820:400+row*820;
+        const routedPoint=routedOperationPositions[operation.id]||{x:compactViewport?62+index*420:96+index*278,y:400+row*820};
+        const x=routedPoint.x+(compactViewport?360:0);
+        const y=routedPoint.y;
         operationPositions.set(operation.id,{x,y,branch,index});
-        nodes.push({id:"operation:"+operation.id,type:"processMapEntity",position:{x,y},data:{title:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name,detail:[operation.category,operation.subcategory,vendors.find(v=>v.id===operation.vendorId)?.company||"Vendor not assigned","Qty "+operation.quantity].filter(Boolean).join(" · "),kind:"PROCESS OPERATION",accent:branchAccent(operation),status:operation.status,actionLabel:"Select operation",onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        nodes.push({id:"operation:"+operation.id,type:"processMapEntity",position:{x,y},data:{title:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name,detail:[partLaneLabel(partId),operation.category,operation.subcategory,vendors.find(v=>v.id===operation.vendorId)?.company||"Vendor not assigned","Qty "+operation.quantity].filter(Boolean).join(" · "),kind:"PROCESS OPERATION · "+partLaneLabel(partId),accent:branchAccent(operation),status:operation.status,actionLabel:"Select operation",onAction:()=>{setSelectedOperationId(operation.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth,height:nodeHeight}});
       });
       const branchType=branch.toLowerCase().includes("rework")?"rework":branch==="Main route"?"main":"alternate";
       for(let index=0;index<ops.length-1;index++){
         const from=ops[index],to=ops[index+1];
         const saved=relationshipRows.filter(link=>link.fromOperationId===from.id&&link.toOperationId===to.id);
         const primaryType=saved[0]?.relationshipType||branchType;
-        addEdge("operation:"+from.id,"operation:"+to.id,primaryType,"process-sequence:"+from.id+":"+to.id,relationColors[primaryType]?primaryType.replaceAll("-"," ").toUpperCase():"NEXT PROCESS",isRunningOperation(from.id)||isRunningOperation(to.id));
+        addEdge("operation:"+from.id,"operation:"+to.id,primaryType,"process-sequence:"+from.id+":"+to.id,relationStyle(primaryType).category==="route"?relationStyle(primaryType).label.toUpperCase():"NEXT PROCESS",isRunningOperation(from.id)||isRunningOperation(to.id));
         saved.slice(1).forEach((link,extraIndex)=>addEdge("operation:"+from.id,"operation:"+to.id,link.relationshipType,"process-sequence-extra:"+link.id,link.label||link.relationshipType.toUpperCase(),isRunningOperation(from.id)||isRunningOperation(to.id)));
       }
     });
     // Saved parent links are explicit branch relationships, not guessed from card order.
-    branchRows.filter(row=>row.branch!=="Main route").forEach(({branch,operations:ops})=>{
+    branchRows.filter(row=>row.branch!=="Main route").forEach(({branch,partId,operations:ops})=>{
       const origin=resolveBranchOrigin(branch,ops);
       if(!origin?.branchRoot||!origin.parent)return;
       const branchRootPosition=operationPositions.get(origin.branchRoot.id);
       if(!branchRootPosition)return;
       let sourceId="operation:"+origin.parent.id;
       if(!operationPositions.has(origin.parent.id)){
-        sourceId="branch-origin:"+origin.parent.id+":"+branch;
-        nodes.push({id:sourceId,type:"processMapEntity",position:{x:branchRootPosition.x+nodeWidth+40,y:branchRootPosition.y-145},data:{title:"OP-"+String(origin.parent.sequence).padStart(3,"0")+" · "+origin.parent.name,detail:"Parent process · outside the current route scope",kind:"BRANCH ORIGIN REFERENCE",accent:"#647d93",status:origin.parent.status,actionLabel:"Select parent",onAction:()=>{setSelectedOperationId(origin.parent.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth}});
+        sourceId="branch-origin:"+origin.parent.id+":"+partId+":"+branch;
+        nodes.push({id:sourceId,type:"processMapEntity",position:{x:branchRootPosition.x+nodeWidth+40,y:branchRootPosition.y-145},data:{title:"OP-"+String(origin.parent.sequence).padStart(3,"0")+" · "+origin.parent.name,detail:"Parent process · outside the current route scope · "+partLaneLabel(partId),kind:"BRANCH ORIGIN REFERENCE · "+partLaneLabel(partId),accent:"#647d93",status:origin.parent.status,actionLabel:"Select parent",onAction:()=>{setSelectedOperationId(origin.parent.id);setShowEditor(false);}},draggable:false,selectable:false,style:{width:nodeWidth,height:nodeHeight}});
       }
       const relation=origin.branchRoot.relationType==="rework"||/rework/i.test(branch)?"rework":"alternate";
       addEdge(sourceId,"operation:"+origin.branchRoot.id,relation,"branch-origin:"+origin.parent.id+":"+origin.branchRoot.id,relation==="rework"?"REWORK BRANCH":"ALTERNATE BRANCH",origin.parent.status==="Running"||origin.branchRoot.status==="Running");
@@ -676,56 +873,221 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       addEdge("operation:"+link.fromOperationId,"operation:"+link.toOperationId,link.relationshipType,"saved-relationship:"+link.id,link.label||link.relationshipType.toUpperCase(),isRunningOperation(link.fromOperationId)||isRunningOperation(link.toOperationId));
     });
     const materialNodeIds=new Map<string,string>();
-    processMapMaterialEntries.forEach((entry,index)=>{
+    const materialTransportNodeIds=new Map<string,string>();
+    graphMaterialEntries.forEach((entry,index)=>{
       const id="material:"+entry.id;materialNodeIds.set(entry.id,id);
-      const anchor=entry.anchorOperationId?operationPositions.get(entry.anchorOperationId):undefined;
-      const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
-      const routeStart=!entry.anchorOperationId&&firstMain?operationPositions.get(firstMain.id):undefined;
-      const base=anchor||routeStart;
+       const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
+         bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&
+         (!entry.partId||!bom.partId||bom.partId===entry.partId)
+       ).map(bom=>bom.id));
+       const linkedPartOperations=graphMaterialProcessLinks.filter(link=>link.materialId===entry.materialId&&matchingBomIds.has(link.bomLineId));
+       const materialLineId=entry.poLineId||selectedLine?.id||"";
+       const preferredMain=branchRows.find(row=>row.branch==="Main route"&&row.partId===(entry.partId||"__component__")&&row.key.startsWith(materialLineId+"::"))
+         ||(entry.partId?branchRows.find(row=>row.branch==="Main route"&&row.partId==="__shared__"&&row.key.startsWith(materialLineId+"::")):undefined)
+         ||branchRows.find(row=>row.branch==="Main route"&&row.partId==="__component__"&&row.key.startsWith(materialLineId+"::"));
+       const firstMain=preferredMain?.operations[0];
+       // Preserve every saved BOM → process consumer instead of choosing only one.
+       const targetOperationIds=[...new Set([
+         ...(entry.anchorOperationId?[entry.anchorOperationId]:[]),
+         ...linkedPartOperations.map(link=>link.operationId)
+       ])].filter(id=>operationPositions.has(id));
+       if(!targetOperationIds.length&&firstMain)targetOperationIds.push(firstMain.id);
+       const targetOperations=targetOperationIds.map(id=>operationPositions.get(id)!).filter(Boolean);
+       const base=targetOperations.length?{
+         x:targetOperations.reduce((sum,point)=>sum+point.x,0)/targetOperations.length,
+         y:targetOperations.reduce((sum,point)=>sum+point.y,0)/targetOperations.length
+       }:undefined;
       const hasInbound=Boolean(entry.transportVendorId||entry.transportFrom||entry.transportTo||entry.transportVehicleType||Number(entry.transportCost)>0);
-      const materialX=base?Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42)):24;
-      const materialY=base?base.y-285+index*112:110+index*112;
+      const materialX=base?(compactViewport?base.x+nodeWidth+30:Math.max(18,base.x-(hasInbound?nodeWidth*2+70:nodeWidth+42))):24;
+      const materialY=base?base.y+(compactViewport?-260+index*260:-285+index*112):110+index*112;
       const supplier=vendors.find(v=>v.id===entry.vendorId)?.company||"Supplier not assigned";
-      nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||entry.partName||"Component-level",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth}});
-      const target=entry.anchorOperationId?"operation:"+entry.anchorOperationId:firstMain?"operation:"+firstMain.id:"";
-      if(hasInbound){
-        const transportId="material-transport:"+entry.id;
-        const vehicle=entry.transportVehicleType||"truck";
-        nodes.push({id:transportId,type:"processMapEntity",position:{x:materialX+nodeWidth+30,y:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
-        addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
-        if(target)addEdge(transportId,target,"main","material-to-operation:"+entry.id,"MATERIAL READY");
-      }else if(target)addEdge(id,target,"main","material-allocation:"+entry.id,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT");
+       const partRecord=entry.partId?componentParts.find(part=>part.id===entry.partId):undefined;
+       nodes.push({id,type:"processMapEntity",position:{x:materialX,y:materialY},data:{title:[entry.materialName,entry.materialGrade].filter(Boolean).join(" · "),detail:[entry.partNumber||partRecord?.partNumber||entry.partName||partRecord?.name||"Whole component",entry.shapeType,entry.quantity+" pcs",Number(entry.totalWeightKg||0).toFixed(3)+" kg",supplier].join(" · "),kind:partRecord?"PART MATERIAL PROCUREMENT":"MATERIAL PROCUREMENT",accent:"#b18a2d",status:entry.actualDeliveryDate?"Received":"Planned"},draggable:false,selectable:false,style:{width:nodeWidth,height:materialNodeHeight}});
+       if(hasInbound){
+         const transportId="material-transport:"+entry.id;
+         materialTransportNodeIds.set(entry.id,transportId);
+         const vehicle=entry.transportVehicleType||"truck";
+         nodes.push({id:transportId,type:"processMapEntity",position:{x:compactViewport?materialX+(nodeWidth-90)/2:materialX+nodeWidth+30,y:compactViewport?materialY+125:materialY},data:{title:[entry.transportFrom||"Supplier pickup",entry.transportTo||"Factory destination"].join(" → "),detail:[vehicle,entry.transportVendorId?vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transporter not assigned":"Transporter not assigned",money(entry.transportCost||0)].join(" · "),kind:"INBOUND MATERIAL TRANSPORT",accent:"#397ea4",vehicleType:vehicle,tripCount:1,status:entry.transportStatus||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");}},draggable:false,selectable:false,style:{width:compactViewport?90:60,height:compactViewport?90:60}});
+         addEdge(id,transportId,"transport","material-inbound:"+entry.id,"INBOUND / VEHICLE");
+         if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(transportId,"operation:"+operationId,"main","material-to-operation:"+entry.id+":"+operationId,"MATERIAL READY"));
+       }else if(!linkedPartOperations.length)targetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"main","material-allocation:"+entry.id+":"+operationId,entry.anchorOperationId?"ALLOCATED AFTER PROCESS":"REQUIRED ROUTE INPUT"));
     });
-    componentMaterialProcessLinks.forEach(link=>{
+    graphMaterialProcessLinks.forEach(link=>{
       const material=materialMasterRecords.find(row=>row.id===link.materialId);
       const operation=operationPositions.get(link.operationId);
       if(!material||!operation)return;
       const id="bom-link:"+link.id;
       const label=materialProcessPartLabels[link.id]||"BOM part";
-      const x=link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25;
-      const y=operation.y+145;
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175}});
+      const x=compactViewport?operation.x+nodeWidth+230:(link.placement==="before"?Math.max(18,operation.x-205):operation.x+nodeWidth+25);
+      const y=compactViewport?operation.y+(link.placement==="before"?-65:135):operation.y+145;
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:material.name,detail:label,kind:"MATERIAL → PROCESS LINK",accent:"#3e9278",status:link.placement==="before"?"Before operation":"After operation"},draggable:false,selectable:false,style:{width:compactViewport?154:175,height:compactViewport?142:118}});
       const source=link.placement==="before"?id:"operation:"+link.operationId;
       const target=link.placement==="before"?"operation:"+link.operationId:id;
+      const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
+      if(link.flowType!=="Output"){
+        const materialEntry=graphMaterialEntries.find(entry=>
+          (bom?.sourceMaterialCostEntryId&&entry.id===bom.sourceMaterialCostEntryId)
+          ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
+            (!entry.partId||!bom?.partId||entry.partId===bom.partId))
+        );
+        const linkedEntryIds=new Set(graphMaterialEntries.filter(entry=>
+          (bom?.sourceMaterialCostEntryId&&entry.id===bom.sourceMaterialCostEntryId)
+          ||(entry.materialId===link.materialId&&entry.componentId===link.componentId&&
+            (!entry.partId||!bom?.partId||entry.partId===bom.partId))
+        ).map(entry=>entry.id));
+        // If this material is explicitly collected by a saved carrier, feed the
+        // BOM link from that carrier. Do not draw a second procurement → BOM path.
+        const carrierLegs=graphTransportLegs.filter(leg=>
+          [...(leg.sourceMaterialEntryIds||[]),...(leg.materialEntryId?[leg.materialEntryId]:[])].some(materialEntryId=>linkedEntryIds.has(materialEntryId))
+          &&(leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:graphMaterialProcessLinks.filter(candidate=>{
+            const candidateBom=(data.bomLines||[]).find(row=>row.id===candidate.bomLineId);
+            return [...(leg.sourceMaterialEntryIds||[]),...(leg.materialEntryId?[leg.materialEntryId]:[])].some(materialEntryId=>{
+              const sourceEntry=graphMaterialEntries.find(entry=>entry.id===materialEntryId);
+              return Boolean(sourceEntry&&candidate.materialId===sourceEntry.materialId&&candidate.componentId===sourceEntry.componentId&&
+                (!sourceEntry.partId||!candidateBom?.partId||sourceEntry.partId===candidateBom.partId));
+            });
+          }).map(candidate=>candidate.operationId)).includes(link.operationId)
+        );
+        const inboundNode=materialEntry?materialTransportNodeIds.get(materialEntry.id):undefined;
+        const procurementNode=materialEntry?materialNodeIds.get(materialEntry.id):undefined;
+        const feedNode=inboundNode||procurementNode;
+        if(carrierLegs.length)carrierLegs.forEach(leg=>addEdge("transport:"+leg.id,id,"transport","material-to-bom-link:"+link.id+":"+leg.id,"CARRIER TO BOM"));
+        else if(feedNode)addEdge(feedNode,id,inboundNode?"transport":"main","material-to-bom-link:"+link.id,inboundNode?"INBOUND TO BOM":"BOM MATERIAL");
+      }
       addEdge(source,target,"main","bom-link-edge:"+link.id,link.placement==="before"?"INPUT TO PROCESS":"OUTPUT FROM PROCESS");
     });
-    componentTransportLegs.forEach((leg,index)=>{
+    graphTransportLegs.forEach((leg,index)=>{
       const id="transport:"+leg.id;
-      const from=leg.anchorOperationId?operationPositions.get(leg.anchorOperationId):undefined;
-      const to=leg.targetOperationId?operationPositions.get(leg.targetOperationId):undefined;
-      const materialId=leg.materialEntryId?materialNodeIds.get(leg.materialEntryId):undefined;
-      const firstMain=branchRows.find(row=>row.branch==="Main route")?.operations[0];
-      const x=from&&to?Math.max(18,(from.x+to.x)/2-nodeWidth/2):from?from.x+52:to?Math.max(18,to.x-nodeWidth-25):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24;
-      const y=from&&to?Math.max(from.y,to.y)+290:from?from.y+290:to?to.y+290:firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135;
+      const legacySourceIds=leg.anchorOperationId?[leg.anchorOperationId]:[];
+      const legSourceOperationIds=[...new Set(leg.sourceOperationIds?.length?leg.sourceOperationIds:legacySourceIds)].filter(operationId=>operationPositions.has(operationId));
+      const sourcePoints=legSourceOperationIds.map(operationId=>operationPositions.get(operationId)).filter((point):point is {x:number;y:number;branch:string;index:number}=>Boolean(point));
+      const sourceMaterialIds=[...new Set(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))];
+      const sourceMaterialNodeIds=sourceMaterialIds.map(materialEntryId=>materialTransportNodeIds.get(materialEntryId)||materialNodeIds.get(materialEntryId)).filter((nodeId):nodeId is string=>Boolean(nodeId));
+      const sourceMaterialPoints=sourceMaterialNodeIds.map(nodeId=>{
+        const sourceNode=nodes.find(node=>node.id===nodeId);
+        if(!sourceNode)return undefined;
+        const width=typeof sourceNode.style?.width==="number"?sourceNode.style.width:nodeWidth;
+        const height=typeof sourceNode.style?.height==="number"?sourceNode.style.height:materialNodeHeight;
+        return {x:sourceNode.position.x+width/2,y:sourceNode.position.y+height/2};
+      }).filter((point):point is {x:number;y:number}=>Boolean(point));
+      const legSourcePoints=[...sourcePoints,...sourceMaterialPoints];
+      const from=legSourcePoints.length?{
+        x:legSourcePoints.reduce((sum,point)=>sum+point.x,0)/legSourcePoints.length,
+        y:legSourcePoints.reduce((sum,point)=>sum+point.y,0)/legSourcePoints.length
+      }:undefined;
+      const legLineId=leg.poLineId||selectedLine?.id||"";
+      const firstMain=branchRows.find(row=>row.branch==="Main route"&&row.key.startsWith(legLineId+"::"))?.operations[0];
+      const linkedEntries=sourceMaterialIds.map(materialEntryId=>graphMaterialEntries.find(entry=>entry.id===materialEntryId)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry));
+      const linkedLegTargets=linkedEntries.flatMap(linkedEntry=>{
+        const legBomIds=new Set((data.bomLines||[]).filter(bom=>bom.componentId===linkedEntry.componentId&&bom.materialId===linkedEntry.materialId&&(!linkedEntry.partId?!bom.partId:!bom.partId||bom.partId===linkedEntry.partId)).map(bom=>bom.id));
+        return graphMaterialProcessLinks.filter(link=>link.materialId===linkedEntry.materialId&&legBomIds.has(link.bomLineId)).map(link=>link.operationId);
+      });
+      const savedTargetIds=leg.targetOperationIds?.length?leg.targetOperationIds:leg.targetOperationId?[leg.targetOperationId]:[];
+      const hasExplicitTarget=savedTargetIds.length>0||Boolean(leg.targetOperationId);
+      const legTargetOperationIds=[...new Set(hasExplicitTarget?savedTargetIds:linkedLegTargets)].filter(operationId=>operationPositions.has(operationId));
+      const linkedBomTargets=graphMaterialProcessLinks.filter(link=>{
+        if(link.flowType==="Output"||!legTargetOperationIds.includes(link.operationId))return false;
+        const bom=(data.bomLines||[]).find(row=>row.id===link.bomLineId);
+        return linkedEntries.some(entry=>entry.materialId===link.materialId&&entry.componentId===link.componentId&&
+          (!entry.partId||!bom?.partId||entry.partId===bom.partId));
+      });
+      const bomLinkedOperationIds=new Set(linkedBomTargets.map(link=>link.operationId));
+      const directLegTargetOperationIds=legTargetOperationIds.filter(operationId=>!bomLinkedOperationIds.has(operationId));
+      const legTargetPoints=legTargetOperationIds.map(operationId=>operationPositions.get(operationId)).filter((point):point is {x:number;y:number;branch:string;index:number}=>Boolean(point));
+      const effectiveTarget=legTargetPoints.length?{
+        x:legTargetPoints.reduce((sum,point)=>sum+point.x,0)/legTargetPoints.length,
+        y:legTargetPoints.reduce((sum,point)=>sum+point.y,0)/legTargetPoints.length
+      }:undefined;
+      const peerLegs=graphTransportLegs.filter(other=>other.poLineId===leg.poLineId&&
+        JSON.stringify(other.sourceOperationIds?.length?other.sourceOperationIds:(other.anchorOperationId?[other.anchorOperationId]:[]))===JSON.stringify(leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]))&&
+        JSON.stringify(other.sourceMaterialEntryIds?.length?other.sourceMaterialEntryIds:(other.materialEntryId?[other.materialEntryId]:[]))===JSON.stringify(leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]))&&
+        JSON.stringify(other.targetOperationIds?.length?other.targetOperationIds:(other.targetOperationId?[other.targetOperationId]:[]))===JSON.stringify(leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[])));
+      const peerIndex=Math.max(0,peerLegs.findIndex(other=>other.id===leg.id));
+      const peerOffset=(peerIndex-(peerLegs.length-1)/2)*66;
+      const x=compactViewport?(from||effectiveTarget?(from||effectiveTarget)!.x+processMapTransportFocusOffset:firstMain?operationPositions.get(firstMain.id)!.x+processMapTransportFocusOffset:24):(from&&effectiveTarget?Math.max(18,(from.x+effectiveTarget.x)/2-30):from?from.x+52:effectiveTarget?Math.max(18,effectiveTarget.x-90):firstMain?Math.max(18,operationPositions.get(firstMain.id)!.x-nodeWidth-25):24);
+      const y=(from&&effectiveTarget?(compactViewport?(from.y+effectiveTarget.y)/2:Math.max(from.y,effectiveTarget.y)+290):from?(compactViewport?from.y+145:from.y+290):effectiveTarget?(compactViewport?effectiveTarget.y:effectiveTarget.y+290):firstMain?operationPositions.get(firstMain.id)!.y+290:310+index*135)+peerOffset;
       const vehicle=leg.vehicleType||"truck";
-      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+(leg.toLocation||"Destination"),detail:[vehicle,leg.tripCount+" trip(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:nodeWidth}});
-      if(materialId)addEdge(materialId,id,"transport","transport-from-material:"+leg.id,"CARRY");
-      else if(from)addEdge("operation:"+leg.anchorOperationId,id,"transport","transport-from-operation:"+leg.id,"TRANSPORT");
-      if(to)addEdge(id,"operation:"+leg.targetOperationId,"transport","transport-to-operation:"+leg.id,"DELIVER TO");
-      else if(!materialId&&firstMain&&leg.placement==="start")addEdge(id,"operation:"+firstMain.id,"transport","transport-to-route:"+leg.id,"ROUTE START");
+      const routeStops=(leg.waypoints||[]).filter(Boolean);
+      const destinationLabel=routeStops.length?[...routeStops,leg.toLocation||"Destination"].join(" → "):(leg.toLocation||"Destination");
+      nodes.push({id,type:"processMapEntity",position:{x,y},data:{title:(leg.fromLocation||"Origin")+" → "+destinationLabel,detail:[vehicle,leg.tripCount+" trip(s)",sourcePoints.length+" process pickup(s)",sourceMaterialIds.length+" material pickup(s)",legTargetOperationIds.length+" process drop(s)",vendors.find(v=>v.id===leg.vendorId)?.company||"Transporter not assigned",routeStops.length+" intermediate stop(s)"].join(" · "),kind:"TRANSPORT LEG",accent:"#397ea4",vehicleType:vehicle,tripCount:leg.tripCount,pickupCount:legSourceOperationIds.length+sourceMaterialIds.length,dropCount:legTargetOperationIds.length,status:leg.status||"Planned",actionLabel:"Open transport details",onAction:()=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");}},draggable:false,selectable:false,style:{width:compactViewport?90:60,height:compactViewport?90:60}});
+      sourceMaterialNodeIds.forEach(sourceNodeId=>addEdge(sourceNodeId,id,"transport","transport-from-material:"+leg.id+":"+sourceNodeId,"MATERIAL PICKUP"));
+      legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"));
+      linkedBomTargets.forEach(link=>addEdge(id,"bom-link:"+link.id,"transport","transport-to-bom-link:"+leg.id+":"+link.id,"CARRIER TO BOM"));
+      directLegTargetOperationIds.forEach(operationId=>addEdge(id,"operation:"+operationId,"transport","transport-to-operation:"+leg.id+":"+operationId,"DELIVER TO"));
     });
-    return {nodes,edges};
-  },[exportBranches,exportOperations,processMapMaterialEntries,componentMaterialProcessLinks,componentTransportLegs,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent]);
+    const routed=assignManufacturingGraphPorts(edges);
+    const nodesWithPorts=nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
+    return {nodes:nodesWithPorts,edges:routed.edges};
+  },[exportGraphBranches,exportOperations,graphOperations,graphMaterialEntries,graphMaterialProcessLinks,graphTransportLegs,graphPartFilterId,poId,selectedLine?.id,materialMasterRecords,materialProcessPartLabels,data.routeRelationships,vendors,branchAccent,routeLayout,componentParts,data.bomLines,compactViewport]);
+
+  // Select a small, connected segment of the longest saved main-route lane.
+  // The controller below measures these actual nodes before placing the phone camera.
+  // Open Process Map on the leftmost connected main-route lane. The longest
+  // branch can be an independent subassembly many graph-columns away, which
+  // previously left the phone camera parked over empty space.
+  // Use the same leftmost route lane that the mobile card renderer presents.
+  // When that lane has a persisted process → vehicle → process transfer, frame
+  // those three nodes together so the Android first screen includes a tappable
+  // carrier icon as well as both connected process cards.
+  const processMapPhoneFocusNodeIds = useMemo(()=>{
+    if(!compactViewport)return [];
+    const graphNodesById=new Map(processMapGraph.nodes.map(node=>[node.id,node]));
+    const routeGroups=new Map<string,typeof graphOperations>();
+    graphOperations.forEach(operation=>{
+      const branch=String(operation.branch||"Main route");
+      if(/alternate|rework/i.test(branch))return;
+      const key=[operation.poLineId||operation.componentId||"",operation.partId||"__component__",branch].join("::");
+      const group=routeGroups.get(key)||[];
+      group.push(operation);
+      routeGroups.set(key,group);
+    });
+    const rankedRoutes=[...routeGroups.values()].map(group=>{
+      const operations=group.slice().sort((a,b)=>a.sequence-b.sequence);
+      const firstNode=graphNodesById.get("operation:"+operations[0]?.id);
+      return {operations,left:firstNode?.position.x??Number.POSITIVE_INFINITY,firstSequence:operations[0]?.sequence||0};
+    }).sort((a,b)=>a.left-b.left||b.operations.length-a.operations.length||a.firstSequence-b.firstSequence);
+    const readableRoutes=rankedRoutes.filter(route=>route.operations.length>=3);
+    const connectedRoutes=rankedRoutes.filter(route=>route.operations.length>=2);
+    const primaryRoute=(readableRoutes.length?readableRoutes:connectedRoutes.length?connectedRoutes:rankedRoutes)[0]?.operations||[];
+    if(!primaryRoute.length){
+      const fallback=graphOperations.slice().sort((a,b)=>{
+        const leftA=graphNodesById.get("operation:"+a.id)?.position.x??Number.POSITIVE_INFINITY;
+        const leftB=graphNodesById.get("operation:"+b.id)?.position.x??Number.POSITIVE_INFINITY;
+        return leftA-leftB||a.sequence-b.sequence;
+      }).slice(0,3);
+      return fallback.map(operation=>"operation:"+operation.id);
+    }
+    const firstOperations=primaryRoute.slice(0,2);
+    const firstOperationIds=new Set(firstOperations.map(operation=>"operation:"+operation.id));
+    const focusedTransportNodeIds=processMapGraph.nodes
+      .filter(node=>node.id.startsWith("transport:")&&String(node.data?.kind||"").includes("TRANSPORT"))
+      .flatMap(node=>{
+        const incoming=processMapGraph.edges.find(edge=>edge.target===node.id&&firstOperationIds.has(edge.source));
+        const outgoing=processMapGraph.edges.find(edge=>edge.source===node.id&&firstOperationIds.has(edge.target));
+        return incoming&&outgoing?[{node,sourceId:incoming.source,targetId:outgoing.target}]:[];
+      })
+      .sort((a,b)=>a.node.position.x-b.node.position.x||a.node.position.y-b.node.position.y);
+    const firstConnectedTransport=focusedTransportNodeIds[0];
+    if(firstConnectedTransport){
+      return [firstConnectedTransport.sourceId,firstConnectedTransport.node.id,firstConnectedTransport.targetId];
+    }
+    return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
+  },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
+
+  useEffect(()=>setShowAllMobileConnections(false),[selectedLine?.id,selectedPart?.id,graphPartFilterId]);
+  const processMapFocusMode=compactViewport&&!showAllMobileConnections&&processMapPhoneFocusNodeIds.length>0;
+  const processMapDisplayGraph=useMemo(()=>{
+    const edges=processMapFocusMode
+      ?filterManufacturingGraphEdgesToFocus(processMapGraph.edges,processMapPhoneFocusNodeIds)
+      :processMapGraph.edges;
+    const routed=assignManufacturingGraphPorts(edges);
+    return {
+      edges:routed.edges,
+      nodes:processMapGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}))
+    };
+  },[processMapFocusMode,processMapGraph.edges,processMapPhoneFocusNodeIds,processMapGraph.nodes]);
+  const processMapDisplayedEdges=processMapDisplayGraph.edges;
+  const processMapDisplayedNodes=processMapDisplayGraph.nodes;
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
@@ -1138,7 +1500,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     setSelectedOperationId(targetOperation.id);
     const targetLegacyRoute=transportRouteOptions.find(route=>route.id===targetOperation.transportRouteId||(route.legacy&&route.sourceRouteId===targetOperation.transportRouteId));
     setDraft({
-      name: targetOperation.name, category: targetOperation.category, processDefinitionId: targetOperation.processDefinitionId || processDefinitions.find(item=>item.processType===targetOperation.name&&item.category===targetOperation.category)?.id || "", machine: targetOperation.machine, vendorId: targetOperation.vendorId, executionType:targetOperation.executionType||"Outsourced", toleranceCategory:targetOperation.toleranceCategory||"Standard", inspectionRequired:Boolean(targetOperation.inspectionRequired),
+      name: targetOperation.name, category: targetOperation.category, processDefinitionId: targetOperation.processDefinitionId || processDefinitions.find(item=>item.processType===targetOperation.name&&item.category===targetOperation.category)?.id || "", machine: targetOperation.machine, machineId: targetOperation.machineId || "", toolingAssetIds:[...(targetOperation.toolingAssetIds||[])], fixtureAssetIds:[...(targetOperation.fixtureAssetIds||[])], vendorId: targetOperation.vendorId, executionType:targetOperation.executionType||"Outsourced", toleranceCategory:targetOperation.toleranceCategory||"Standard", inspectionRequired:Boolean(targetOperation.inspectionRequired),
       status: targetOperation.status, plannedStart: targetOperation.plannedStart, plannedEnd: targetOperation.plannedEnd, actualStart: targetOperation.actualStart || "", actualEnd: targetOperation.actualEnd || "",
       quantity: targetOperation.quantity, completed: targetOperation.completed, accepted: targetOperation.accepted, rejected: targetOperation.rejected,
       ratePerPart: targetOperation.ratePerPart, processCostTotal: targetOperation.quantity * targetOperation.ratePerPart, actualRatePerPart: targetOperation.actualRatePerPart || 0, transportVendorId: targetOperation.transportVendorId || "", transportFrom:targetOperation.transportFrom||"",transportTo:targetOperation.transportTo||"",transportVehicleType:targetOperation.transportVehicleType||"",transportRouteId:targetOperation.transportRouteId||"",transportTripDirection:targetOperation.transportTripDirection||targetLegacyRoute?.tripDirection||"One-way", transportCost: targetOperation.transportCost, transportPickup: targetOperation.transportPickup,
@@ -1152,6 +1514,41 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     if (!draft.category.trim()) { onNotice("Select or enter a process category."); return; }
     if (!draft.name.trim()) { onNotice("Select or enter a process type."); return; }
     if (draft.vendorId && !vendors.some(vendor => vendor.id === draft.vendorId)) { onNotice("The selected vendor is missing or archived. Choose an active Vendor Directory record."); return; }
+    if(draft.machineId){
+      const assignedMachine=machines.find(machine=>machine.id===draft.machineId);
+      const assignment=validateMachineAssignment(assignedMachine,{machineId:draft.machineId,existingMachineId:operations.find(operation=>operation.id===editingId)?.machineId,companyId:selectedPO.companyId,factoryId:selectedPO.factoryId,processDefinitionId:selectedProcessDefinition?.id||draft.processDefinitionId,executionType:draft.executionType});
+      if(!assignment.ok){onNotice("Registered machine assignment is invalid ("+assignment.reason+"). Choose an available machine in this PO factory with the selected process capability.");return;}
+    }
+    const hasReservedResources=(draft.toolingAssetIds||[]).length>0||(draft.fixtureAssetIds||[]).length>0;
+    if(hasReservedResources){
+      const start=Date.parse(draft.plannedStart||""),end=Date.parse(draft.plannedEnd||"");
+      if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){
+        onNotice("Enter a valid planned start and end time before reserving a physical tool or fixture. Resource reservations require a conflict-checkable time window.");
+        return;
+      }
+    }
+    const resourceValidation=validateOperationResourceAssignments({
+      toolingIds:draft.toolingAssetIds||[],fixtureIds:draft.fixtureAssetIds||[],toolingAssets,fixtureAssets,
+      scope:{companyId:selectedPO.companyId,factoryId:selectedPO.factoryId,machineId:draft.machineId||undefined,machineType:selectedMachine?.machineType,
+        processDefinitionId:selectedProcessDefinition?.id||draft.processDefinitionId,material:selectedComponent.material,componentId:selectedComponent.id,
+        selectedIds:[...(draft.toolingAssetIds||[]),...(draft.fixtureAssetIds||[])],
+        existingToolingIds:operations.find(operation=>operation.id===editingId)?.toolingAssetIds||[],
+        existingFixtureIds:operations.find(operation=>operation.id===editingId)?.fixtureAssetIds||[]}
+    });
+    if((draft.executionType==="Outsourced"&&((draft.toolingAssetIds||[]).length||(draft.fixtureAssetIds||[]).length))||!resourceValidation.ok){
+      onNotice(draft.executionType==="Outsourced"?"Outsourced operations cannot reserve company-owned tooling or fixtures.":"Tooling / fixture assignment is unavailable, overdue, out of life, incompatible or already reserved during an overlapping operation.");
+      return;
+    }
+    if(draft.machineId){
+      const schedule=validateMachineSchedule({...draft,id:editingId||"__new-operation__"},operations,editingId,maintenanceWorkOrders,machineDowntime);
+      if(!schedule.ok){
+        const conflict=operations.find(operation=>operation.id===schedule.conflictingOperationId);
+        onNotice(schedule.reason==="machine-time-conflict"
+          ?"Machine "+(selectedMachine?.assetCode||selectedMachine?.name||"asset")+" is already reserved by "+(conflict?.name||"another operation")+" ("+dateTimeInput(conflict?.plannedStart)+" → "+dateTimeInput(conflict?.plannedEnd)+"). Choose a non-overlapping time or another machine."
+          :schedule.reason==="machine-maintenance-conflict"?"This machine is reserved for maintenance during the selected production interval. Choose another time or machine.":schedule.reason==="machine-downtime-conflict"?"This machine has recorded downtime during the selected production interval. Close or resolve the downtime event, or choose another machine.":"Enter a valid machine reservation end time after its start time.");
+        return;
+      }
+    }
     if (draft.executionType === "Outsourced" && selectedProcessDefinition?.vendorIds?.length && draft.vendorId && !selectedProcessDefinition.vendorIds.includes(draft.vendorId)) { onNotice("The selected vendor is not assigned to this Process Directory definition. Choose an assigned vendor or update the Process Directory vendor links."); return; }
     if (draft.plannedStart && draft.plannedEnd && draft.plannedEnd < draft.plannedStart) { onNotice("Target/end date cannot be before planned start date."); return; }
     if (draft.actualStart && draft.actualEnd && draft.actualEnd < draft.actualStart) { onNotice("Actual end date cannot be before actual start date."); return; }
@@ -1290,29 +1687,38 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     setNewTransportVendorId(leg?.vendorId||"");
     setNewTransportFrom(leg?.fromLocation||"");
     setNewTransportTo(leg?.toLocation||"");
-    setNewTransportVehicle(leg?.vehicleType||"4-wheeler");
+    setNewTransportVehicle(leg?.vehicleType||"4-wheeler / Car");
     setNewTransportDirection(leg?.tripDirection||"One-way");
+    setNewTransportWaypointsText((leg?.waypoints||[]).join("\n"));
     setNewTransportAmount("");
     setNewTransportNotes("");
     setEditingTransportLegId(leg?.id || "");
     const legacyMatch=transportRouteOptions.find(route=>route.id===leg?.routeId||(route.legacy&&route.sourceRouteId===leg?.routeId));
     setTransportRouteId(legacyMatch?.id || transportRouteOptions.find(route=>route.active!==false)?.id || "");
     setTransportTripCount(String(leg?.tripCount || 1));
-    setTransportAnchorOperationId(leg?.anchorOperationId || activeOperation?.id || "");
-    setTransportTargetOperationId(leg?.targetOperationId || "");
+    const sourceIds=leg?.sourceOperationIds?.length?leg.sourceOperationIds:(leg?.anchorOperationId?[leg.anchorOperationId]:activeOperation?.id?[activeOperation.id]:[]);
+    const targetIds=leg?.targetOperationIds?.length?leg.targetOperationIds:(leg?.targetOperationId?[leg.targetOperationId]:[]);
+    const sourceMaterialIds=leg?.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg?.materialEntryId?[leg.materialEntryId]:[]);
+    setTransportSourceOperationIds(sourceIds);
+    setTransportSourceMaterialEntryIds(sourceMaterialIds);
+    setTransportTargetOperationIds(targetIds);
+    setTransportWaypointsText((leg?.waypoints||[]).join("\n"));
+    setTransportStopsText(serializeTransportStopManifest(leg?.stops));
     setTransportPlacement(leg?.placement || (activeOperation && (activeOperation.branch || "Main route") !== "Main route" ? "after" : leg?.anchorOperationId ? "after" : "start"));
     setTransportLegNotes(leg?.notes || "");
     setShowTransportEditor(true);
     setShowEditor(false);
   };
-  const closeTransportEditor = () => { setShowTransportEditor(false); setEditingTransportLegId(""); setShowNewTransportRoute(false); };
+  const closeTransportEditor = () => { setShowTransportEditor(false); setEditingTransportLegId(""); setShowNewTransportRoute(false); setTransportStopsText(""); };
   const saveNewTransportDirectoryRoute = () => {
     if(!newTransportVendorId||!vendors.some(vendor=>vendor.id===newTransportVendorId)){onNotice("Select an active transport vendor from Vendor Directory.");return;}
     if(!newTransportFrom.trim()||!newTransportTo.trim()||!newTransportVehicle.trim()){onNotice("Enter both transport locations and a vehicle type.");return;}
-    const amount=Number(newTransportAmount);
+    const newRouteWaypoints=[...new Map(newTransportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).map(value=>[value.toLocaleLowerCase(),value])).values()];
+     if(newTransportDirection==="Multi-stop"&&!newRouteWaypoints.length){onNotice("Add at least one intermediate stop for this Multi-stop route.");return;}
+     const amount=Number(newTransportAmount);
     if(!Number.isFinite(amount)||amount<0){onNotice("Enter a valid transport route amount in rupees.");return;}
     const stamp=nowIso();
-    const route:TransportRouteRecord={id:makeId("transport-route"),vendorId:newTransportVendorId,fromLocation:newTransportFrom.trim(),toLocation:newTransportTo.trim(),tripDirection:newTransportDirection,vehicleType:newTransportVehicle.trim(),fixedAmount:amount,currency:"INR",active:true,notes:newTransportNotes.trim(),createdAt:stamp,updatedAt:stamp};
+    const route:TransportRouteRecord={id:makeId("transport-route"),vendorId:newTransportVendorId,fromLocation:newTransportFrom.trim(),toLocation:newTransportTo.trim(),tripDirection:newTransportDirection,vehicleType:newTransportVehicle.trim(),fixedAmount:amount,waypoints:newTransportDirection==="Multi-stop"?newRouteWaypoints:[],currency:"INR",active:true,notes:newTransportNotes.trim(),createdAt:stamp,updatedAt:stamp};
     update(current=>({...current,transportRoutes:[route,...(current.transportRoutes||[]).filter(item=>item.id!==route.id)]}));
     setTransportRouteId(route.id);
     setShowNewTransportRoute(false);
@@ -1320,33 +1726,44 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   };
   const saveTransportLeg = () => {
     if (!selectedPO || !selectedLine || !selectedComponent) { onNotice("Select a PO component line before adding transport."); return; }
-    if (transportPlacement !== "start" && !routeOperations.some(operation=>operation.id===transportAnchorOperationId)) { onNotice("Select the process operation to place this transport before or after."); return; }
+    const selectedSourceIds=[...new Set(transportSourceOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
+    const selectedTargetIds=[...new Set(transportTargetOperationIds)].filter(id=>routeOperations.some(operation=>operation.id===id));
+    const selectedSourceMaterialIds=[...new Set(transportSourceMaterialEntryIds)].filter(id=>processMapMaterialEntries.some(entry=>entry.id===id));
+    const effectivePlacement=selectedSourceIds.length?transportPlacement:"start";
+    if (effectivePlacement !== "start" && !selectedSourceIds.length && !selectedSourceMaterialIds.length) { onNotice("Select one or more sending processes or material allocations, or change placement to route start."); return; }
     const activeIsBranch = Boolean(activeOperation && (activeOperation.branch || "Main route") !== "Main route");
-    if (transportPlacement === "start" && activeIsBranch) { onNotice("Transport for an alternate or rework branch must be anchored to a process step in that branch. This keeps its cost excluded until the branch is used."); return; }
+    if (effectivePlacement === "start" && selectedSourceIds.length && activeIsBranch) { onNotice("Transport for an alternate or rework branch must be anchored to a process step in that branch. This keeps its cost excluded until the branch is used."); return; }
     if (!selectedTransportDirectoryRoute) { onNotice("Select a saved route from Transport Directory, or add one there first."); return; }
     if (!vendors.some(vendor=>vendor.id===selectedTransportDirectoryRoute.vendorId)) { onNotice("The selected route vendor is missing or archived. Repair the vendor link in Transport Directory."); return; }
     if (!Number.isFinite(Number(selectedTransportDirectoryRoute.fixedAmount)) || Number(selectedTransportDirectoryRoute.fixedAmount)<0) { onNotice("The selected Transport Directory route has an invalid fixed rate. Correct it in Transport Directory before assigning it."); return; }
     const existingLegForEdit = editingTransportLegId ? componentTransportLegs.find(leg=>leg.id===editingTransportLegId) : undefined;
     if(selectedTransportDirectoryRoute.active===false&&existingLegForEdit?.routeId!==selectedTransportDirectoryRoute.id){onNotice("This Transport Directory route is inactive. Activate it before assigning it to a new transport entry.");return;}
-    const anchoredOperation = transportPlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===transportAnchorOperationId);
-    if(transportPlacement!=="start"&&!anchoredOperation){onNotice("The selected process step is no longer available. Refresh the Process Map and select the step again.");return;}
-    const receivingOperation=transportTargetOperationId?routeOperations.find(operation=>operation.id===transportTargetOperationId):undefined;
-    if(transportTargetOperationId&&(!receivingOperation||receivingOperation.poLineId!==selectedLine.id||receivingOperation.componentId!==selectedComponent.id)){
-      onNotice("Select a receiving operation from this exact PO component line. Destinations are never inferred from display order.");
-      return;
-    }
-    if(receivingOperation&&anchoredOperation?.id===receivingOperation.id){
-      onNotice("The sending and receiving operations must be different. Select a distinct receiving process or clear the destination link.");
-      return;
-    }
-    if(transportPlacement==="start" && activeOperation && (activeOperation.branch||"Main route")!=="Main route"){onNotice("Start-of-component transport must be placed on the component route, not a branch-only operation.");return;}
-    const recordPoLineId = transportPlacement==="start" ? (existingLegForEdit?.poLineId || selectedLine.id) : (anchoredOperation?.poLineId || selectedLine.id);
+    const anchoredOperation = effectivePlacement==="start" ? undefined : routeOperations.find(operation=>operation.id===selectedSourceIds[0]);
+    if(effectivePlacement!=="start"&&!anchoredOperation&&!selectedSourceMaterialIds.length){onNotice("The selected sending process or material pickup is no longer available. Refresh Process Map and select it again.");return;}
+    if(selectedSourceIds.some(id=>selectedTargetIds.includes(id))){onNotice("A transport cannot send from and deliver to the same process. Remove the overlapping process selection.");return;}
+    const scopedTargets=selectedTargetIds.map(id=>routeOperations.find(operation=>operation.id===id)).filter(operation=>operation&&operation.poLineId===selectedLine.id&&operation.componentId===selectedComponent.id);
+    if(scopedTargets.length!==selectedTargetIds.length){onNotice("Every receiving process must belong to this exact PO component line. Destinations are never inferred from display order.");return;}
+    if(effectivePlacement==="start" && selectedSourceIds.length && activeOperation && (activeOperation.branch||"Main route")!=="Main route"){onNotice("Start-of-component transport must be placed on the component route, not a branch-only operation.");return;}
+    const recordPoLineId = effectivePlacement==="start" ? (existingLegForEdit?.poLineId || selectedLine.id) : (anchoredOperation?.poLineId || selectedLine.id);
     const tripCount = Number(transportTripCount);
     if (!Number.isInteger(tripCount) || tripCount < 1) { onNotice("Enter a whole-number trip count of at least 1."); return; }
+    const parsedStops=parseTransportStopManifestText(transportStopsText,makeId);
+    if(parsedStops.error){onNotice(parsedStops.error);return;}
+    for(const stop of parsedStops.stops){
+      if(stop.vendorId&&!vendors.some(vendor=>vendor.id===stop.vendorId)){onNotice("Stop "+stop.sequence+": vendor ID does not exist in Vendor Directory.");return;}
+      if(stop.operationId&&!routeOperations.some(operation=>operation.id===stop.operationId&&operation.poLineId===selectedLine.id)){onNotice("Stop "+stop.sequence+": process ID is not in the selected PO component route.");return;}
+      for(const item of stop.items){
+        if(item.materialEntryId&&!processMapMaterialEntries.some(entry=>entry.id===item.materialEntryId)){onNotice("Stop "+stop.sequence+": material-entry ID is not in the selected PO component.");return;}
+        if(item.componentPartId&&!componentParts.some(part=>part.id===item.componentPartId&&part.componentId===selectedComponent.id)){onNotice("Stop "+stop.sequence+": component-part ID is not in the selected component.");return;}
+        if(item.materialEntryId){const entry=processMapMaterialEntries.find(row=>row.id===item.materialEntryId);item.referenceLabel=[entry?.partNumber||entry?.partName||"Part",entry?.materialName,entry?.materialGrade].filter(Boolean).join(" · ");}
+        if(item.componentPartId){const part=componentParts.find(row=>row.id===item.componentPartId);item.referenceLabel=[part?.partNumber,part?.name].filter(Boolean).join(" · ");}
+      }
+    }
     const stamp = nowIso();
     const legId = editingTransportLegId || makeId("component-transport");
     const old = componentTransportLegs.find(leg => leg.id === legId);
     const sequenceInLine = componentTransportLegs.filter(leg=>leg.poLineId===recordPoLineId);
+     const directoryRouteWaypoints=selectedTransportDirectoryRoute.waypoints||[];
     const record: ComponentTransportLegRecord = {
       id: legId, poId: selectedPO.id, poLineId: recordPoLineId, componentId: selectedComponent.id,
       sequence: old?.sequence ?? (Math.max(0, ...sequenceInLine.map(leg => leg.sequence)) + 1),
@@ -1354,8 +1771,15 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       fromLocation: selectedTransportDirectoryRoute.fromLocation, toLocation: selectedTransportDirectoryRoute.toLocation,
       tripDirection: selectedTransportDirectoryRoute.tripDirection, vehicleType: selectedTransportDirectoryRoute.vehicleType,
       fixedAmount: selectedTransportDirectoryRoute.fixedAmount, tripCount,
-      anchorOperationId: transportPlacement === "start" ? "" : transportAnchorOperationId,
-      targetOperationId: receivingOperation?.id || undefined, placement: transportPlacement,
+      anchorOperationId: effectivePlacement === "start" ? "" : (selectedSourceIds[0]||""),
+      targetOperationId: selectedTargetIds.length===1?selectedTargetIds[0]:undefined,
+      sourceOperationIds:effectivePlacement==="start"?[]:selectedSourceIds,
+      sourceMaterialEntryIds:selectedSourceMaterialIds,
+      materialEntryId:selectedSourceMaterialIds.length===1?selectedSourceMaterialIds[0]:undefined,
+      targetOperationIds:selectedTargetIds,
+      waypoints:[...new Map([...directoryRouteWaypoints,...transportWaypointsText.split(/\r?\n/).map(value=>value.trim()).filter(Boolean)].map(value=>[value.toLocaleLowerCase(),value])).values()],
+      stops:parsedStops.stops.length?parsedStops.stops:undefined,
+      placement: effectivePlacement,
       notes: transportLegNotes.trim(),
       createdAt: old?.createdAt || stamp, updatedAt: stamp
     };
@@ -1584,18 +2008,20 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
           <label>From location *<input list="process-transport-location-options" value={newTransportFrom} onChange={event=>setNewTransportFrom(event.target.value)} placeholder="Search or type pickup location…"/></label>
           <label>To location *<input list="process-transport-location-options" value={newTransportTo} onChange={event=>setNewTransportTo(event.target.value)} placeholder="Search or type delivery location…"/></label>
           <datalist id="process-transport-location-options">{transportLocationOptions.map(location=><option key={location} value={location}/>)}</datalist>
-          <label>Vehicle type *<input list="process-transport-vehicle-options" value={newTransportVehicle} onChange={event=>setNewTransportVehicle(event.target.value)} placeholder="Search or type vehicle type…"/></label>
-          <datalist id="process-transport-vehicle-options">{["2-wheeler","3-wheeler","4-wheeler","Tempo","Mini truck","Pickup truck","LCV","HCV","Container truck","Trailer","Refrigerated truck","Flatbed truck","Tanker","Courier van","Heavy-duty 4-wheeler"].map(value=><option key={value} value={value}/>)}</datalist>
-          <SearchablePicker id="new-process-transport-direction" label="Route type *" value={newTransportDirection} options={[{id:"One-way",label:"One-way"},{id:"Two-way",label:"Two-way / return"}]} onChange={value=>setNewTransportDirection(value as "One-way"|"Two-way")}/>
-          <label>Agreed route amount (₹) *<input type="number" min="0" step="any" value={newTransportAmount} onChange={event=>setNewTransportAmount(event.target.value)} placeholder="Enter agreed route amount"/></label>
+          <VehicleTypePicker id="process-transport-vehicle-type" label="Vehicle type *" value={newTransportVehicle} onChange={setNewTransportVehicle} options={[...VEHICLE_TYPES,...transportRoutes.map(route=>route.vehicleType),...allTransportLegs.map(leg=>leg.vehicleType)]}/>
+          <SearchablePicker id="new-process-transport-direction" label="Trip pattern *" value={newTransportDirection} options={[{id:"One-way",label:"One-way · direct"},{id:"Two-way",label:"Two-way · return"},{id:"Multi-stop",label:"Multi-stop · pickups / drops"}]} onChange={value=>setNewTransportDirection(value as TransportTripDirection)}/>
+           {newTransportDirection==="Multi-stop"&&<label className="editor-wide">Intermediate stops *<textarea rows={3} value={newTransportWaypointsText} onChange={event=>setNewTransportWaypointsText(event.target.value)} placeholder={"One stop per line, in travel order\nSupplier A\nSubcontractor B\nInspection Hub"}/></label>}
+          <label>Agreed route amount (₹) *<input type="text" inputMode="decimal" value={newTransportAmount} onChange={event=>setNewTransportAmount(event.target.value)} placeholder="Enter agreed route amount"/></label>
           <label className="editor-wide">Route notes<input value={newTransportNotes} onChange={event=>setNewTransportNotes(event.target.value)} placeholder="Loading, waiting, validity or route restrictions"/></label>
           <button type="button" className="button-primary" onClick={saveNewTransportDirectoryRoute}><Check size={13}/> Save route to Transport Directory</button>
         </div>}
         <label>Number of trips / carries *<input type="number" min="1" step="1" value={transportTripCount} onChange={event => setTransportTripCount(event.target.value)}/></label>
         <SearchablePicker id="process-transport-placement" label="Place transport" value={transportPlacement} options={[{id:"start",label:"Before the first process / route start"},{id:"before",label:"Before selected process"},{id:"after",label:"After selected process"}]} onChange={value=>setTransportPlacement(value as "start"|"before"|"after")}/>
-        <SearchablePicker id="process-transport-anchor" label="Sending process (from)" value={transportAnchorOperationId} disabled={transportPlacement==="start"} placeholder="Search sending operation…" options={routeOperations.map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={value=>{setTransportAnchorOperationId(value);if(value===transportTargetOperationId)setTransportTargetOperationId("");}}/>
-        <SearchablePicker id="process-transport-target" label="Receiving process (to) · optional" value={transportTargetOperationId} placeholder="Search receiving operation, or leave as location-only…" options={routeOperations.filter(operation=>operation.id!==transportAnchorOperationId).map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={setTransportTargetOperationId}/>
-        {transportTargetOperationId&&<button type="button" className="button-quiet compact-button editor-wide" onClick={()=>setTransportTargetOperationId("")}>Clear receiving-process link</button>}
+        <SearchableMultiSelect id="process-transport-anchor" label="Sending process(es) · one or more" selected={transportSourceOperationIds} disabled={transportPlacement==="start"} placeholder="Search and select pickup processes…" options={routeOperations.map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · ID "+operation.id+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportSourceOperationIds(values);}}/>
+        <SearchableMultiSelect id="process-transport-material-sources" label="Or collect material / part allocations" selected={transportSourceMaterialEntryIds} placeholder="Search and select material / part pickups…" options={processMapMaterialEntries.map(entry=>({id:entry.id,label:[entry.partNumber||entry.partName||"Component",entry.materialName,entry.materialGrade,entry.quantity+" pcs","ID "+entry.id].filter(Boolean).join(" · ")}))} onChange={setTransportSourceMaterialEntryIds}/>
+        <SearchableMultiSelect id="process-transport-target" label="Receiving process(es) · optional multi-drop" selected={transportTargetOperationIds} placeholder="Search and select one or more delivery processes…" options={routeOperations.filter(operation=>!transportSourceOperationIds.includes(operation.id)).map(operation=>({id:operation.id,label:"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name+" · "+(operation.branch||"Main route")}))} onChange={values=>{setTransportTargetOperationIds(values);}}/>
+        <label className="editor-wide">Intermediate stops / vendor visits · one per line<textarea rows={3} value={transportWaypointsText} onChange={event=>setTransportWaypointsText(event.target.value)} placeholder={"1. Laser cutting vendor · drop weldment ribs\n2. CNC machining vendor · collect / deliver parts\n3. Return to factory"} /></label>
+        <label className="editor-wide">Structured stop payload manifest · one payload per line<textarea rows={4} value={transportStopsText} onChange={event=>setTransportStopsText(event.target.value)} placeholder={"1 | Pickup | Laser vendor A | VENDOR-ID | OPERATION-ID | component-part | COMPONENT-PART-ID | 250 | pcs | Planned |  |  |  |  |  | STOP-ID | ITEM-ID\n2 | Drop | Machining vendor | VENDOR-ID | OPERATION-ID | component-part | COMPONENT-PART-ID | 250 | pcs | Planned |  |  |  |  |  | STOP-ID | ITEM-ID"} /><small className="field-hint">15 base columns plus optional stop ID and item ID (17 total): sequence, action, location, vendor ID, process ID, payload type, payload ID, planned quantity, unit, status, handed-over quantity, received quantity, rejected quantity, actual time, handover reference, stop ID, item ID. Reuse the same stop ID for grouped payload lines; retain an item ID when editing. Repeat a sequence/location to add another payload item to the same stop.</small></label>
         <label className="editor-wide">Transport notes<input value={transportLegNotes} onChange={event => setTransportLegNotes(event.target.value)} placeholder="Purpose, pickup/delivery note or dispatch reference"/></label>
         {selectedTransportDirectoryRoute ? <div className="editor-wide linked-detail-grid"><div><small>TRANSPORTER</small><strong>{vendors.find(vendor => vendor.id === selectedTransportDirectoryRoute.vendorId)?.company || "Vendor record unavailable"}</strong></div><div><small>FROM → TO</small><strong>{selectedTransportDirectoryRoute.fromLocation} → {selectedTransportDirectoryRoute.toLocation}</strong><span>{selectedTransportDirectoryRoute.tripDirection} · {selectedTransportDirectoryRoute.vehicleType}</span></div><div><small>FIXED RATE × TRIPS</small><strong>{money(selectedTransportDirectoryRoute.fixedAmount)} × {Number(transportTripCount) || 0}</strong><span>Entry total: {money(selectedTransportDirectoryRoute.fixedAmount * (Number(transportTripCount) || 0))}</span></div></div> : <div className="editor-wide vendor-empty">No saved route selected yet. Create a route above or <button type="button" className="inline-module-link" onClick={() => onSelectModule("transport-master",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}>open Transport Directory</button>.</div>}
         <div className="module-form-actions"><button className="button-primary" disabled={!selectedTransportDirectoryRoute} onClick={saveTransportLeg}><Check size={14}/> {editingTransportLegId ? "Update transport entry" : "Save transport entry"}</button><button className="button-quiet" onClick={closeTransportEditor}>Cancel</button></div>
@@ -1603,7 +2029,17 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     </section>}
     <details className="surface-panel component-transport-map-strip">
       <summary className="panel-heading"><div><div className="eyebrow"><Truck size={12}/> ROUTE TRANSPORT NODES</div><h3>Transport legs · {componentTransportLegs.length}</h3><p>Transport is displayed as route nodes here; the master rates remain in Transport Directory and dispatch execution remains in Transport &amp; Dispatch.</p></div><div className="relationship-actions"><button className="button-quiet compact-button" onClick={event=>{event.preventDefault();event.stopPropagation();onSelectModule("transport-master",{companyId,poId,poLineId,componentId:selectedLine?.componentId});}}>Transport Directory</button><button className="button-primary compact-button" disabled={!selectedLine} onClick={event=>{event.preventDefault();event.stopPropagation();openTransportEditor();}}><Plus size={13}/> Add transport node</button></div></summary>
-      {componentTransportLegs.length?<div className="component-transport-node-track"><div className="component-transport-node component-transport-start"><Truck size={15}/><strong>Component start</strong></div>{componentTransportLegs.map(leg=>{const anchor=routeOperations.find(op=>op.id===leg.anchorOperationId);const receiver=routeOperations.find(op=>op.id===leg.targetOperationId);const vendor=vendors.find(v=>v.id===leg.vendorId);return <div className="component-transport-node" key={leg.id}><Truck size={15}/><strong>{leg.placement==="before"?"Before":leg.placement==="after"?"After": "At start"} {anchor?"OP-"+String(anchor.sequence).padStart(3,"0")+" · "+anchor.name:""}</strong><span>{leg.fromLocation} → {leg.toLocation}</span><small>{anchor?"FROM OP-"+String(anchor.sequence).padStart(3,"0"):"FROM COMPONENT START"} → {receiver?"TO OP-"+String(receiver.sequence).padStart(3,"0"):"TO LOCATION ONLY"}</small><small>{vendor?.company||"Vendor"} · {leg.vehicleType} · {leg.tripDirection} · {leg.tripCount} trip(s) · {money(leg.fixedAmount*leg.tripCount)}</small><span className="component-transport-node-actions"><button type="button" onClick={()=>editTransportLeg(leg)}>Edit</button><button type="button" onClick={()=>archiveTransportLeg(leg)}>Archive</button></span></div>;})}<button className="component-transport-node component-transport-add" onClick={()=>onSelectModule("transport-dispatch",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}><Truck size={15}/><strong>Dispatch status</strong><small>Open Transport &amp; Dispatch</small></button></div>:<div className="module-empty-state"><Truck size={22}/><p>No transport nodes added for this PO component. Add a route in Transport Directory, then add its usage here.</p></div>}
+      {componentTransportLegs.length?<div className="component-transport-node-track"><div className="component-transport-node component-transport-start"><Truck size={15}/><strong>Component start</strong></div>{componentTransportLegs.map(leg=>{const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);const targetIds=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);const sourceNames=sourceIds.map(id=>routeOperations.find(op=>op.id===id)?.name||id);const targetNames=targetIds.map(id=>routeOperations.find(op=>op.id===id)?.name||id);const vendor=vendors.find(v=>v.id===leg.vendorId);const placement=leg.placement==="before"?"Before":leg.placement==="after"?"After":"At start";const pickup=sourceNames.length?sourceNames.join(" + "):"Component / material start";const delivery=targetNames.length?targetNames.join(" + "):"Location only";return <div className="component-transport-leg-item" data-transport-leg-id={leg.id} key={leg.id}>
+<button type="button" className="component-transport-leg-trigger" aria-expanded={expandedTransportLegId===leg.id} aria-controls={"transport-leg-details-"+leg.id.replace(/[^a-zA-Z0-9_-]/g,"-")} onClick={()=>setExpandedTransportLegId(current=>current===leg.id?"":leg.id)}>
+<Truck size={16}/><span><strong>LEG {String(leg.sequence).padStart(2,"0")} · {placement} · {pickup}</strong><small>{leg.fromLocation||"Origin"} → {leg.toLocation||"Destination"} · {leg.vehicleType||"Vehicle not set"} · {leg.tripCount} trip(s) · {sourceIds.length} pickup · {targetIds.length} drop</small></span>
+</button>
+{expandedTransportLegId===leg.id&&<div id={"transport-leg-details-"+leg.id.replace(/[^a-zA-Z0-9_-]/g,"-")} className="component-transport-leg-details">
+<span><strong>Route</strong> · {[leg.fromLocation,...(leg.waypoints||[]),leg.toLocation].filter(Boolean).join(" → ")}</span>
+<span><strong>Flow</strong> · {sourceNames.length?"FROM "+sourceNames.length+" PROCESS SOURCE(S)":"FROM COMPONENT / MATERIAL"} → {delivery}</span>
+<span><strong>Carrier</strong> · {vendor?.company||"Vendor"} · {leg.tripDirection} · {money(leg.fixedAmount*leg.tripCount)}</span>
+<span className="component-transport-node-actions"><button type="button" onClick={()=>editTransportLeg(leg)}>Edit</button><button type="button" onClick={()=>archiveTransportLeg(leg)}>Archive</button></span>
+</div>}
+</div>;})}<button className="component-transport-node component-transport-add" onClick={()=>onSelectModule("transport-dispatch",{companyId,poId,poLineId,componentId:selectedLine?.componentId})}><Truck size={15}/><strong>Dispatch status</strong><small>Open Transport &amp; Dispatch</small></button></div>:<div className="module-empty-state"><Truck size={22}/><p>No transport nodes added for this PO component. Add a route in Transport Directory, then add its usage here.</p></div>}
     </details>
     <details className="surface-panel process-map-filter-panel">
       <summary className="panel-heading"><div><div className="eyebrow">ROUTE FILTERS / SAVED OPERATIONS</div><h3>Filter this PO component route</h3><p>Process category, process type and subcategory are linked to Process Directory stable references.</p></div></summary>
@@ -1622,10 +2058,10 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         <label>Due to<input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)}/></label>
         <label>Min quantity<input type="number" min="0" value={minQuantity} onChange={e=>setMinQuantity(e.target.value)}/></label>
         <label>Max quantity<input type="number" min="0" value={maxQuantity} onChange={e=>setMaxQuantity(e.target.value)}/></label>
-        <label>Min price / part (₹)<input type="number" min="0" step="0.01" value={minPrice} onChange={e=>setMinPrice(e.target.value)}/></label>
-        <label>Max price / part (₹)<input type="number" min="0" step="0.01" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}/></label>
-        <label>Min total cost (₹)<input type="number" min="0" step="0.01" value={minAmount} onChange={e=>setMinAmount(e.target.value)}/></label>
-        <label>Max total cost (₹)<input type="number" min="0" step="0.01" value={maxAmount} onChange={e=>setMaxAmount(e.target.value)}/></label>
+        <label>Min price / part (₹)<input type="text" inputMode="decimal" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder="Amount"/></label>
+        <label>Max price / part (₹)<input type="text" inputMode="decimal" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder="Amount"/></label>
+        <label>Min total cost (₹)<input type="text" inputMode="decimal" value={minAmount} onChange={e=>setMinAmount(e.target.value)} placeholder="Amount"/></label>
+        <label>Max total cost (₹)<input type="text" inputMode="decimal" value={maxAmount} onChange={e=>setMaxAmount(e.target.value)} placeholder="Amount"/></label>
       </div>
       <div className="process-map-filter-actions"><span>{visibleOperations.length} visible / {routeOperations.length} operations · {selectedOperationIds.length} selected</span><button className="button-quiet compact-button" onClick={clearAllFilters}>Reset all filters</button></div>
     </details>
@@ -1655,12 +2091,17 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
         </div>
         {showEditor && <div className="ax-linked-editor-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setShowEditor(false);}}><section className="route-editor-panel linked-operation-editor" role="dialog" aria-modal="true" aria-label={editingId ? "Edit process operation" : "Add process operation"}><div className="route-editor-heading"><div><strong><Plus size={15}/> {editingId ? "Edit operation" : "Add operation"}</strong><small>All saved changes are linked to this selected PO line and component.</small></div><button className="icon-control" onClick={() => setShowEditor(false)} aria-label="Close editor"><X size={14}/></button></div>
           <div className="route-editor-form">
-            <SearchablePicker id="operation-category" label="Process category *" value={draft.category} placeholder="Search process category…" options={processCategories.map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,category:value,name:"",processDefinitionId:"",subcategory:"",processSubcategoryId:"",vendorId:""})} allowCustom/>
-            <SearchablePicker id="operation-process-type" label="Process type *" value={draft.processDefinitionId || selectedProcessDefinition?.id || draft.name || ""} placeholder="Search or enter a new process type…" options={processDefinitions.filter(item=>!draft.category||item.category===draft.category).map(item=>({id:item.id,label:item.processType+" · "+item.category}))} onChange={value=>{const definition=processDefinitions.find(item=>item.id===value);const vendorStillAssigned=!definition?.vendorIds?.length||definition.vendorIds.includes(draft.vendorId);setDraft({...draft,processDefinitionId:definition?.id||"",name:definition?.processType||value,category:definition?.category||draft.category,subcategory:"",processSubcategoryId:"",vendorId:vendorStillAssigned?draft.vendorId:"",processColor:definition?.displayColor||draft.processColor||DEFAULT_PROCESS_COLOR});}} allowCustom/>
+            <SearchablePicker id="operation-category" label="Process category *" value={draft.category} placeholder="Search process category…" options={processCategories.map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,category:value,name:"",processDefinitionId:"",machineId:"",toolingAssetIds:[],fixtureAssetIds:[],subcategory:"",processSubcategoryId:"",vendorId:""})} allowCustom/>
+            <SearchablePicker id="operation-process-type" label="Process type *" value={draft.processDefinitionId || selectedProcessDefinition?.id || draft.name || ""} placeholder="Search or enter a new process type…" options={processDefinitions.filter(item=>!draft.category||item.category===draft.category).map(item=>({id:item.id,label:item.processType+" · "+item.category}))} onChange={value=>{const definition=processDefinitions.find(item=>item.id===value);const vendorStillAssigned=!definition?.vendorIds?.length||definition.vendorIds.includes(draft.vendorId);setDraft({...draft,processDefinitionId:definition?.id||"",machineId:"",toolingAssetIds:[],fixtureAssetIds:[],name:definition?.processType||value,category:definition?.category||draft.category,subcategory:"",processSubcategoryId:"",vendorId:vendorStillAssigned?draft.vendorId:"",processColor:definition?.displayColor||draft.processColor||DEFAULT_PROCESS_COLOR});}} allowCustom/>
             <SearchablePicker id="operation-subcategory" label="Process subcategory" value={draft.processSubcategoryId} placeholder="Select a subcategory linked to this Process Directory definition…" options={selectedProcessDefinition ? selectedProcessDefinition.subcategories.map((value,index)=>({id:selectedProcessDefinition.subcategoryIds?.[index] || `${selectedProcessDefinition.id}-subprocess-${String(index+1).padStart(3,"0")}`,label:value})) : []} onChange={value=>{const definition=selectedProcessDefinition;const index=definition ? definition.subcategories.findIndex((_,i)=>(definition.subcategoryIds?.[i] || `${definition.id}-subprocess-${String(i+1).padStart(3,"0")}`)===value) : -1;setDraft({...draft,processSubcategoryId:value,subcategory:definition?.subcategories[index]||""});}}/>
             <label className="process-color-field">Process type colour<input type="color" value={draft.processColor||selectedProcessDefinition?.displayColor||DEFAULT_PROCESS_COLOR} onChange={event=>setDraft({...draft,processColor:event.target.value})}/><small>Saved to this Process Directory process type and shared by its operations.</small></label>
-            <SearchablePicker id="operation-execution-type" label="Execution type" value={draft.executionType} options={["Internal","Outsourced"].map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,executionType:value as "Internal"|"Outsourced",vendorId:value==="Internal"?"":draft.vendorId})}/>
-            <label>Machine / station<input value={draft.machine} onChange={e => setDraft({...draft,machine:e.target.value})} placeholder="Machine / work centre"/></label>
+            <SearchablePicker id="operation-execution-type" label="Execution type" value={draft.executionType} options={["Internal","Outsourced"].map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,executionType:value as "Internal"|"Outsourced",machineId:value==="Outsourced"?"":draft.machineId,toolingAssetIds:value==="Outsourced"?[]:draft.toolingAssetIds,fixtureAssetIds:value==="Outsourced"?[]:draft.fixtureAssetIds,vendorId:value==="Internal"?"":draft.vendorId})}/>
+            <SearchablePicker id="operation-machine-asset" label="Registered machine asset" value={draft.machineId||""} placeholder={draft.executionType==="Outsourced"?"Not used for outsourced operations":"Search eligible machines for this factory…"} options={eligibleMachines.map(machine=>({id:machine.id,label:machine.assetCode+" · "+machine.name+" · "+machine.machineType+" · "+machine.status}))} onChange={machineId=>{const machine=machines.find(row=>row.id===machineId);const changed=machineId!==draft.machineId;setDraft({...draft,machineId,machine:machine?.name||draft.machine,toolingAssetIds:changed?[]:draft.toolingAssetIds,fixtureAssetIds:changed?[]:draft.fixtureAssetIds});}} disabled={draft.executionType==="Outsourced"}/>
+            {selectedMachine&&<small className="field-hint">Selected asset: {selectedMachine.assetCode} · {selectedMachine.machineType}{selectedMachine.model?" · "+selectedMachine.model:""} · {selectedMachine.axisCount||"—"} axes · Travel {selectedMachine.workEnvelopeXmm||"—"} × {selectedMachine.workEnvelopeYmm||"—"} × {selectedMachine.workEnvelopeZmm||"—"} mm · {selectedMachine.status}</small>}
+            {draft.executionType==="Internal"&&!eligibleMachines.length&&<small className="field-hint">No available registered machine matches this company, factory and process capability. Add or update it in Company Directory → Machines, or keep an unregistered work-centre note below.</small>}
+            <label>Machine / station note (optional legacy or external reference)<input value={draft.machine} onChange={e => setDraft({...draft,machine:e.target.value,machineId:"",toolingAssetIds:[],fixtureAssetIds:[]})} placeholder="Unregistered work centre, machine name or external supplier reference"/></label>
+            <div className="module-form-wide"><SearchableMultiSelect id="operation-tooling-assets" label="Tooling / cutting tools reserved for this operation" options={eligibleToolingAssets.map(asset=>({id:asset.id,label:asset.assetCode+" · "+asset.name+" · "+asset.toolType+" · "+asset.status+" · "+(asset.toolLifeLimitMinutes>0?Math.max(0,asset.toolLifeLimitMinutes-asset.toolLifeUsedMinutes)+" min left":"life not limited")}))} selected={draft.toolingAssetIds||[]} onChange={toolingAssetIds=>setDraft({...draft,toolingAssetIds})} disabled={draft.executionType==="Outsourced"}/><small className="field-hint">Only tools owned by the selected company/factory and compatible with this machine, process and material are offered. Tool life and inspection due dates are checked.</small></div>
+            <div className="module-form-wide"><SearchableMultiSelect id="operation-fixture-assets" label="Jigs / fixtures / workholding reserved for this operation" options={eligibleFixtureAssets.map(asset=>({id:asset.id,label:asset.assetCode+" · "+asset.name+" · "+asset.fixtureType+" · "+asset.status+" · "+(Number(asset.maxUsageCycles)>0?Math.max(0,Number(asset.maxUsageCycles)-asset.usageCycles)+" cycles left":"cycles not limited")}))} selected={draft.fixtureAssetIds||[]} onChange={fixtureAssetIds=>setDraft({...draft,fixtureAssetIds})} disabled={draft.executionType==="Outsourced"}/><small className="field-hint">Fixture selection is checked against the registered machine, process, component, inspection date and usage limit. Reservations cannot overlap another active operation.</small></div>
             <SearchablePicker id="operation-vendor-picker" label="Vendor" value={draft.vendorId} placeholder="Type vendor name or phone…" options={processVendorOptions.map(v=>({id:v.id,label:v.company+" · "+(v.phone||"No phone")+(v.status.toLowerCase().includes("unverified")?" · Unverified":"")}))} onChange={vendorId=>setDraft({...draft,vendorId})}/>{!vendors.length && <small className="field-hint">Scan/import contacts or add a vendor in Vendors first.</small>}
             <label>Start date &amp; time<input type="datetime-local" value={dateTimeInput(draft.plannedStart)} onChange={e => setDraft({...draft,plannedStart:e.target.value})}/></label>
             <label>Delivery date &amp; time<input type="datetime-local" min={dateTimeInput(draft.plannedStart)} value={dateTimeInput(draft.plannedEnd)} onChange={e => setDraft({...draft,plannedEnd:e.target.value})}/></label>
@@ -1671,12 +2112,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
             <label>Completed quantity<input type="number" min="0" value={draft.completed || ""} onChange={e => setDraft({...draft,completed:Math.max(0,Number(e.target.value)||0)})}/></label>
             <label>Accepted quantity<input type="number" min="0" value={draft.accepted || ""} onChange={e => setDraft({...draft,accepted:Math.max(0,Number(e.target.value)||0)})}/></label>
             <label>Rejected quantity<input type="number" min="0" value={draft.rejected || ""} onChange={e => setDraft({...draft,rejected:Math.max(0,Number(e.target.value)||0)})}/></label>
-            <label>Total planned process cost (₹)<input type="number" min="0" step="0.01" value={draft.processCostTotal || ""} onChange={e => { const total=Math.max(0,Number(e.target.value)||0); setDraft({...draft,processCostTotal:total,ratePerPart:draft.quantity>0?total/draft.quantity:0}); }}/><small className="field-hint">Enter the total PO-line process cost. AXIMACH calculates the per-piece rate using the operation quantity.</small></label><label>Quoted / planned rate per part (₹)<input type="number" min="0" step="0.01" value={draft.ratePerPart || ""} onChange={e => { const rate=Math.max(0,Number(e.target.value)||0); setDraft({...draft,ratePerPart:rate,processCostTotal:draft.quantity*rate}); }}/></label>
-            <label>Actual rate per part (₹)<input type="number" min="0" step="0.01" value={draft.actualRatePerPart || ""} onChange={e => setDraft({...draft,actualRatePerPart:Math.max(0,Number(e.target.value)||0)})}/></label>
+            <label>Total planned process cost (₹)<input type="text" inputMode="decimal" value={moneyDraftValue("processCostTotal",draft.processCostTotal)} onChange={e => { const total=e.target.value.trim()===""?0:Math.max(0,Number(e.target.value)||0); updateMoneyDraft("processCostTotal",e.target.value,{processCostTotal:total,ratePerPart:draft.quantity>0?total/draft.quantity:0}); }} placeholder="Enter total planned process cost"/><small className="field-hint">Enter the total PO-line process cost. AXIMACH calculates the per-piece rate using the operation quantity.</small></label><label>Quoted / planned rate per part (₹)<input type="text" inputMode="decimal" value={moneyDraftValue("ratePerPart",draft.ratePerPart)} onChange={e => { const rate=e.target.value.trim()===""?0:Math.max(0,Number(e.target.value)||0); updateMoneyDraft("ratePerPart",e.target.value,{ratePerPart:rate,processCostTotal:draft.quantity*rate}); }} placeholder="Enter rate; leave blank if not quoted"/></label>
+            <label>Actual rate per part (₹)<input type="text" inputMode="decimal" value={moneyDraftValue("actualRatePerPart",draft.actualRatePerPart)} onChange={e=>updateMoneyDraft("actualRatePerPart",e.target.value,{actualRatePerPart:e.target.value.trim()===""?0:Math.max(0,Number(e.target.value)||0)})} placeholder="Enter actual rate"/></label>
             <SearchablePicker id="operation-payment-status" label="Payment status" value={draft.paymentStatus} options={["Unpaid","Paid"].map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,paymentStatus:value as "Paid"|"Unpaid"})}/>
-            <label>Total amount paid (₹)<input type="number" min="0" step="0.01" value={draft.paidAmount || ""} onChange={e=>setDraft({...draft,paidAmount:Math.max(0,Number(e.target.value)||0)})}/><small className="field-hint">Increasing this total appends only the additional amount as a dated payment-ledger transaction.</small></label>
+            <label>Total amount paid (₹)<input type="text" inputMode="decimal" value={moneyDraftValue("paidAmount",draft.paidAmount)} onChange={e=>updateMoneyDraft("paidAmount",e.target.value,{paidAmount:e.target.value.trim()===""?0:Math.max(0,Number(e.target.value)||0)})} placeholder="Enter amount paid"/><small className="field-hint">Increasing this total appends only the additional amount as a dated payment-ledger transaction.</small></label>
             <label>Payment reference<input value={draft.paymentReference} onChange={e=>setDraft({...draft,paymentReference:e.target.value})} placeholder="Voucher / UTR / receipt number"/></label>
-            <label>Planned process cost (₹)<input readOnly value={money(draft.quantity * draft.ratePerPart)}/></label>
+            <label>Planned process cost (₹)<input readOnly value={draft.quantity * draft.ratePerPart > 0 ? money(draft.quantity * draft.ratePerPart) : ""} placeholder="Calculated when a rate is entered"/></label>
             <SearchablePicker id="operation-status" label="Status" value={draft.status} options={["Planned","Queued","Running","Complete","Quality hold","Rejected","Delayed"].map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,status:value as LifecycleStatus})}/>
             <SearchablePicker id="operation-route-type" label="Route type *" value={draftRouteType} options={[{id:"Main route",label:"Main route · primary manufacturing flow"},{id:"Alternate route",label:"Alternate route · optional path"},{id:"Rework route",label:"Rework route · corrective path"}]} onChange={value=>{
               if(value==="Main route"){setDraft({...draft,branch:"Main route",parentId:"",relationType:undefined,costIncluded:true});return;}
@@ -1691,7 +2132,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
             <label>Vehicle type<input readOnly value={draft.transportVehicleType||""}/></label>
             <label>Transport pickup date &amp; time<input type="datetime-local" value={dateTimeInput(draft.transportPickup)} onChange={e => setDraft({...draft,transportPickup:e.target.value})}/></label>
             <label>Transport delivery date &amp; time<input type="datetime-local" value={dateTimeInput(draft.transportDelivery)} onChange={e => setDraft({...draft,transportDelivery:e.target.value})}/></label>
-            <label>Legacy operation-level transport (₹)<input type="number" min="0" step="0.01" value={draft.transportCost || ""} onChange={e => setDraft({...draft,transportCost:Math.max(0,Number(e.target.value)||0)})}/><small className="field-hint">Compatibility field for older operation records. New transport must be added with the separate Add transport leg action and is counted in the component Transport Cost bucket.</small></label>
+            <label>Legacy operation-level transport (₹)<input type="text" inputMode="decimal" value={moneyDraftValue("transportCost",draft.transportCost)} onChange={e=>updateMoneyDraft("transportCost",e.target.value,{transportCost:e.target.value.trim()===""?0:Math.max(0,Number(e.target.value)||0)})} placeholder="Enter legacy transport amount"/><small className="field-hint">Compatibility field for older operation records. New transport must be added with the separate Add transport leg action and is counted in the component Transport Cost bucket.</small></label>
             <SearchablePicker id="operation-tolerance" label="Tolerance category" value={draft.toleranceCategory} options={["Standard","Precision","Close","Ultra Precision"].map(value=>({id:value,label:value}))} onChange={value=>setDraft({...draft,toleranceCategory:value as DraftOperation["toleranceCategory"]})}/>
             <label className="editor-wide"><input type="checkbox" checked={draft.inspectionRequired} onChange={e=>setDraft({...draft,inspectionRequired:e.target.checked})}/> Quality / inspection required</label>
             <label className="editor-wide">Quality / inspection requirement<input value={draft.qualityNotes} onChange={e => setDraft({...draft,qualityNotes:e.target.value})} placeholder="Required checks, acceptance criteria, gauges…"/></label>
@@ -1735,7 +2176,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 const materialLinksAt=(operationId:string,placement:"before"|"after")=>routeMaterialProcessLinks.filter(link=>link.operationId===operationId&&link.placement===placement);
                 const routeBeforeTransportLegs=routeTransportLegs.filter(leg=>!leg.materialEntryId&&leg.placement==="before");
                 const routeAfterTransportLegs=routeTransportLegs.filter(leg=>!leg.materialEntryId&&(leg.placement||"after")==="after");
-                const transportLegsAt=(operationId:string,placement:"before"|"after")=>(placement==="before"?routeBeforeTransportLegs:routeAfterTransportLegs).filter(leg=>leg.anchorOperationId===operationId).sort((a,b)=>a.sequence-b.sequence);
+                const transportLegDisplayAnchor=(leg:ComponentTransportLegRecord)=>{
+                  const sourceIds=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+                  return sourceIds.find(id=>routeOperations.some(operation=>operation.id===id))||leg.anchorOperationId||"";
+                };
+                const transportLegsAt=(operationId:string,placement:"before"|"after")=>(placement==="before"?routeBeforeTransportLegs:routeAfterTransportLegs).filter(leg=>transportLegDisplayAnchor(leg)===operationId).sort((a,b)=>a.sequence-b.sequence);
                 const routeNodes:Array<any>=[];
                 const appendMaterial=(entry:MaterialCostEntryRecord)=>{
                   routeNodes.push({kind:"material",id:"material-"+entry.id,entry});
@@ -1773,15 +2218,14 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   nextOperationByRouteNode[index]=nextRouteOperation;
                   if(routeNodes[index].kind==="operation")nextRouteOperation=routeNodes[index].operation as OperationRecord;
                 }
-                return <><nav className="process-route-index" aria-label="Jump to route operation"><strong>STEPS</strong>{lane.map((operation,index)=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+(index+1)+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="process-route-layout-toolbar"><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/><RouteConnectorLegend compact/></div><div className="process-route-flow-track" data-route-layout={routeLayout}>{routeNodes.map((item,index)=>{
+                return <><nav className="process-route-index" aria-label="Jump to route operation"><strong>STEPS</strong>{lane.map((operation,index)=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+(index+1)+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="process-route-layout-toolbar"><RouteLayoutPicker value={routeLayout} onChange={value=>{setRouteLayout(value);scrollProcessMapGraphIntoView();}} compact/><RouteConnectorLegend compact/></div><div className="process-route-flow-track" data-route-layout={routeLayout}>{routeNodes.map((item,index)=>{
                   const next=routeNodes[index+1];
                   const isTransport=item.kind==="transport"||item.kind==="material-transport"||next?.kind==="transport"||next?.kind==="material-transport";
                   const fromOperation=item.kind==="operation"?item.operation:previousOperationByRouteNode[index];
                   const toOperation=nextOperationByRouteNode[index];
                   const savedRelationship=fromOperation&&toOperation?activeRows(data.routeRelationships||[]).find(link=>link.poId===poId&&link.poLineId===lineId&&link.componentId===selectedLine?.componentId&&link.fromOperationId===fromOperation.id&&link.toOperationId===toOperation.id&&link.status!=="Disabled"):undefined;
                   const routeRelationshipType=savedRelationship?.relationshipType||(rework?"rework":branchRoot||branch!=="Main route"?"alternate":"main");
-                  const routeRelationshipColors:Record<string,string>={main:"#12b9d5",alternate:"#d99a27",rework:"#df4d59",dependency:"#347de5",parallel:"#9848d6",merge:"#9e4bc9",split:"#3d79df","follow-on":"#173c6c",feedback:"#455bd6",conditional:"#9954ce",successor:"#203e62"};
-                  const arrowColor=isTransport?"#1cc8e5":routeRelationshipColors[routeRelationshipType]||routeColor;
+                  const arrowColor=isTransport?getRelationshipConnectorStyle("transport").color:getRelationshipConnectorStyle(routeRelationshipType).color;
                   if(item.kind==="material-process-link"){
                     const link=item.link as MaterialProcessLinkRecord;
                     const material=materialMasterRecords.find(row=>row.id===link.materialId);
@@ -1790,7 +2234,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   if(item.kind==="material"){
                     const entry=item.entry;
                     return <div className="process-route-flow-step process-route-flow-material" key={item.id}>
-                      <div className="process-route-flow-material-card" title="Material procurement · mandatory route stage">
+                      <div className="process-route-flow-material-card process-route-flow-card" title="Material procurement · mandatory route stage">
                         <Package size={18}/><small>MATERIAL / GRADE</small>
                         <strong>{entry.materialName} · {entry.materialGrade}</strong>
                         <small>{entry.partNumber||entry.partName||"Component allocation"} · {entry.shapeType}</small>
@@ -1803,9 +2247,9 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   }
                   if(item.kind==="material-transport"){
                     const entry=item.entry;
-                    const MaterialTransportIcon=transportVehicleIcon(entry.transportVehicleType||"");
+                    const materialVehicleTone=transportVehicleTone(entry.transportVehicleType||"");
                     return <div className="process-route-flow-step process-route-flow-transport" key={item.id}>
-                      <button type="button" className={"ax-transport-icon-trigger vehicle-"+transportVehicleTone(entry.transportVehicleType||"")} aria-label="Open inbound material transport popup" title={(entry.transportVehicleType||"Vehicle")+" · "+(entry.transportFrom||"Pickup")+" → "+(entry.transportTo||"Destination")} onClick={event=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}><MaterialTransportIcon size={20}/></button>
+                      <button type="button" className={"ax-transport-icon-trigger vehicle-"+materialVehicleTone} aria-label="Open inbound material transport popup" title={(entry.transportVehicleType||"Vehicle")+" · "+(entry.transportFrom||"Pickup")+" → "+(entry.transportTo||"Destination")} onClick={event=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}><VehicleTypeIcon vehicleType={entry.transportVehicleType||""} size={20}/></button>
                       {next&&<span className="process-route-flow-arrow is-transport" style={{color:arrowColor}}><ArrowRight size={20}/></span>}
                     </div>;
                   }
@@ -1813,17 +2257,23 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                     const leg=item.leg;
                     const anchor=lane.find(op=>op.id===leg.anchorOperationId);
                     const legRelation=anchor?.relationType==="rework"?"rework":anchor?.relationType==="alternate"?"alternate":"main";
-                    const TransportIcon=transportVehicleIcon(leg.vehicleType);
+                    const transportTone=transportVehicleTone(leg.vehicleType);
+                    const stripSourceOperationIds:string[]=leg.sourceOperationIds?.length?leg.sourceOperationIds:(leg.anchorOperationId?[leg.anchorOperationId]:[]);
+                    const stripSourceMaterialIds:string[]=leg.sourceMaterialEntryIds?.length?leg.sourceMaterialEntryIds:(leg.materialEntryId?[leg.materialEntryId]:[]);
+                    const stripTargetOperationIds:string[]=leg.targetOperationIds?.length?leg.targetOperationIds:(leg.targetOperationId?[leg.targetOperationId]:[]);
+                    const stripPickupCount=stripSourceOperationIds.length+stripSourceMaterialIds.length;
+                    const stripTargetNames=stripTargetOperationIds.map((id:string)=>routeOperations.find(operation=>operation.id===id)).filter((operation):operation is OperationRecord=>Boolean(operation)).map((operation:OperationRecord)=>"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name);
                     return <div className="process-route-flow-step process-route-flow-transport" key={item.id}>
-                      <button type="button" className={"ax-transport-icon-trigger vehicle-"+transportVehicleTone(leg.vehicleType)} aria-label="Open transport popup" title={(leg.vehicleType||"Vehicle")+" · "+(leg.fromLocation||"From")+" → "+(leg.toLocation||"To")+(leg.targetOperationId?" · Target "+(routeOperations.find(op=>op.id===leg.targetOperationId)?.name||leg.targetOperationId):"")} onClick={event=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}><TransportIcon size={20}/></button>
-                      {leg.targetOperationId&&<small className="process-route-flow-transport-target">{(()=>{const target=routeOperations.find(op=>op.id===leg.targetOperationId);return target?"TO OP-"+String(target.sequence).padStart(3,"0")+" · "+target.name:"Target operation not found in this PO line";})()}</small>}
-                      {next&&<span className={"process-route-flow-arrow is-transport "+(legRelation==="rework"?"is-rework":legRelation==="alternate"?"is-alternate":"")} style={{color:legRelation==="rework"?REWORK_ROUTE_COLOR:legRelation==="alternate"?ALTERNATE_ROUTE_COLOR:"#1cc8e5"}}><ArrowRight size={20}/></span>}
+                      <button type="button" className={"ax-transport-icon-trigger vehicle-"+transportTone} aria-label={"Open transport popup · "+stripPickupCount+" pickup(s) · "+stripTargetOperationIds.length+" drop(s)"} title={(leg.vehicleType||"Transport")+(leg.vendorName?" · "+leg.vendorName:"")+(stripPickupCount?" · "+stripPickupCount+" pickup(s)":"")+(stripTargetOperationIds.length?" · "+stripTargetOperationIds.length+" drop(s)":"")} onClick={event=>{setInspectedTransportId(leg.id);setInspectedMaterialTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}><VehicleTypeIcon vehicleType={leg.vehicleType} size={20}/></button>
+                      {(stripPickupCount>1||stripTargetOperationIds.length>1)&&<small className="process-route-flow-transport-target">{stripPickupCount} PICKUP · {stripTargetOperationIds.length} DROP</small>}
+                      {stripTargetNames.length>0&&<small className="process-route-flow-transport-target">TO {stripTargetNames.join(" · ")}</small>}
+                      {next&&toOperation&&stripTargetOperationIds.includes(toOperation.id)&&<span className={"process-route-flow-arrow is-transport "+(legRelation==="rework"?"is-rework":legRelation==="alternate"?"is-alternate":"")} style={{color:legRelation==="rework"?REWORK_ROUTE_COLOR:legRelation==="alternate"?ALTERNATE_ROUTE_COLOR:"#1cc8e5"}}><ArrowRight size={20}/></span>}
                     </div>;
                   }
                   const operation=item.operation as OperationRecord;
                   const processColor=processAccent(operation);
-                  return <div className="process-route-flow-step" key={item.id}>
-                    <button type="button" className={activeOperation?.id===operation.id?"is-selected":""} style={{borderColor:processColor}} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} title={"Select "+operation.name+" · OP-"+operation.sequence}>
+                  return <div className="process-route-flow-step route-flow-mobile-step" key={item.id}>
+                    <button type="button" className={"process-route-flow-card route-flow-mobile-step"+(activeOperation?.id===operation.id?" is-selected":"")} style={{borderColor:processColor}} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} title={"Select "+operation.name+" · OP-"+operation.sequence}>
                       <ProcessIcon processId={operation.processDefinitionId} processName={operation.name} category={operation.category} subcategory={operation.subcategory} fallback={<Workflow size={16}/>}/>
                       <strong>{operation.name}</strong><small>OP-{String(operation.sequence).padStart(3,"0")}</small>
                       <em style={{background:processColor}}>{operation.category||"Process"}</em>{operation.subcategory&&<small className="process-route-flow-subcategory">SUB · {operation.subcategory}</small>}
@@ -1836,12 +2286,12 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
             </div>;
           })}
         </details>}
-        {processMapMaterialEntries.length>0&&<details className="process-material-route-panel process-material-route-collapsible" aria-label="Material supplier and inbound transport route"><summary className="process-material-route-heading"><strong>MATERIAL PROCUREMENT · ROUTE INSERTIONS</strong><span>{processMapMaterialEntries.length} material allocation(s) · open to inspect procurement details</span></summary>{processMapMaterialEntries.map(entry=><div className="process-material-route-row" key={entry.id}><div className="process-material-route-node"><small>{entry.anchorOperationId ? "PROCUREMENT AFTER PROCESS" : "PROCUREMENT · ROUTE START"}</small><strong>{entry.anchorOperationId ? (()=>{const anchor=routeOperations.find(op=>op.id===entry.anchorOperationId);return anchor?"After OP-"+String(anchor.sequence).padStart(3,"0")+" · "+anchor.name:"After selected process"} )() : "Before first manufacturing process"}</strong><small>SUPPLIER · {vendors.find(v=>v.id===entry.vendorId)?.company||"Vendor not assigned"}</small><span>Given {entry.givenDate||"—"} · Due {entry.deliveryDate||"—"} · Received {entry.actualDeliveryDate||"—"}</span></div><span className="process-material-route-arrow"><ArrowRight size={18}/></span><div className="process-material-route-node"><small>MATERIAL</small><strong>{entry.materialName} · {entry.materialGrade}</strong><small>{entry.shapeType} · {Object.entries(entry.dimensions||{}).filter(([,value])=>Number(value)>0).map(([key,value])=>key.replace(/[A-Z]/g,letter=>" "+letter)+" "+value+" "+(entry.dimensionUnits?.[key]||"mm")).join(" · ")||"Dimensions not entered"}</small><span>{entry.quantity} pcs · {entry.totalWeightKg.toFixed(3)} kg · {money(entry.materialRate)} / {entry.priceUnit} · Material {money(entry.materialCost)}</span><small>{entry.cuttingType||"No cutting"} · {money(entry.cuttingCost)} cutting · {entry.cuttingBasis||"—"}</small></div><span className="process-material-route-arrow"><ArrowRight size={18}/></span><div className="process-material-route-node"><small>INBOUND TRANSPORT</small>{(entry.transportVendorId||entry.transportVehicleType||entry.transportFrom||entry.transportTo||Number(entry.transportCost)>0)&&<button type="button" className={"ax-transport-icon-trigger vehicle-"+transportVehicleTone(entry.transportVehicleType||"")} aria-label="Open inbound material transport popup" title="Transport details" onClick={event=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}>{(()=>{const Icon=transportVehicleIcon(entry.transportVehicleType||"");return <Icon size={17}/>})()}</button>}<strong>{vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transport not assigned"}</strong><span>{[entry.transportFrom||vendors.find(v=>v.id===entry.vendorId)?.address,entry.transportTo].filter(Boolean).join(" → ")||"Route not set"} · {entry.transportVehicleType||"Vehicle not set"} · {money(entry.transportCost||0)}</span><small>Pickup {entry.transportPickupAt||"—"} → Delivery {entry.transportDeliveryAt||"—"} · {entry.transportStatus||"Planned"}</small></div><span className="process-material-route-arrow"><ArrowRight size={18}/></span><div className="process-material-route-node process-material-route-destination"><small>ALLOCATED TO</small><strong>{entry.partId?entry.partName+" · "+entry.partNumber:"Component-level allocation"}</strong><span>{selectedComponent?.partNumber} · {selectedComponent?.name}</span></div></div>)}</details>}
-        {["graph","sphere","cube","vortex","helix","orbit","stacked","pipeline","network","grid","linear","horizontal","vertical","timeline","gantt","nodes","branch","digital-mesh","molecular","combined"].includes(visualStyle)
+        {processMapMaterialEntries.length>0&&<details className="process-material-route-panel process-material-route-collapsible" aria-label="Material supplier and inbound transport route"><summary className="process-material-route-heading"><strong>MATERIAL PROCUREMENT · ROUTE INSERTIONS</strong><span>{processMapMaterialEntries.length} material allocation(s) · open to inspect procurement details</span></summary>{processMapMaterialEntries.map(entry=><div className="process-material-route-row" key={entry.id}><div className="process-material-route-node"><small>{entry.anchorOperationId ? "PROCUREMENT AFTER PROCESS" : "PROCUREMENT · ROUTE START"}</small><strong>{entry.anchorOperationId ? (()=>{const anchor=routeOperations.find(op=>op.id===entry.anchorOperationId);return anchor?"After OP-"+String(anchor.sequence).padStart(3,"0")+" · "+anchor.name:"After selected process"} )() : "Before first manufacturing process"}</strong><small>SUPPLIER · {vendors.find(v=>v.id===entry.vendorId)?.company||"Vendor not assigned"}</small><span>Given {entry.givenDate||"—"} · Due {entry.deliveryDate||"—"} · Received {entry.actualDeliveryDate||"—"}</span></div><span className="process-material-route-arrow"><ArrowRight size={18}/></span><div className="process-material-route-node"><small>MATERIAL</small><strong>{entry.materialName} · {entry.materialGrade}</strong><small>{entry.shapeType} · {Object.entries(entry.dimensions||{}).filter(([,value])=>Number(value)>0).map(([key,value])=>key.replace(/[A-Z]/g,letter=>" "+letter)+" "+value+" "+(entry.dimensionUnits?.[key]||"mm")).join(" · ")||"Dimensions not entered"}</small><span>{entry.quantity} pcs · {entry.totalWeightKg.toFixed(3)} kg · {money(entry.materialRate)} / {entry.priceUnit} · Material {money(entry.materialCost)}</span><small>{entry.cuttingType||"No cutting"} · {money(entry.cuttingCost)} cutting · {entry.cuttingBasis||"—"}</small></div><span className="process-material-route-arrow"><ArrowRight size={18}/></span><div className="process-material-route-node"><small>INBOUND TRANSPORT</small>{(entry.transportVendorId||entry.transportVehicleType||entry.transportFrom||entry.transportTo||Number(entry.transportCost)>0)&&<button type="button" className={"ax-transport-icon-trigger vehicle-"+transportVehicleTone(entry.transportVehicleType||"")} aria-label="Open inbound material transport popup" title="Transport details" onClick={event=>{setInspectedMaterialTransportId(entry.id);setInspectedTransportId("");setTransportPopupPoint(transportPopupAnchor(event.currentTarget));}}><VehicleTypeIcon vehicleType={entry.transportVehicleType||""} size={17}/></button>}<strong>{vendors.find(v=>v.id===entry.transportVendorId)?.company||"Transport not assigned"}</strong><span>{[entry.transportFrom||vendors.find(v=>v.id===entry.vendorId)?.address,entry.transportTo].filter(Boolean).join(" → ")||"Route not set"} · {entry.transportVehicleType||"Vehicle not set"} · {money(entry.transportCost||0)}</span><small>Pickup {entry.transportPickupAt||"—"} → Delivery {entry.transportDeliveryAt||"—"} · {entry.transportStatus||"Planned"}</small></div><span className="process-material-route-arrow"><ArrowRight size={18}/></span><div className="process-material-route-node process-material-route-destination"><small>ALLOCATED TO</small><strong>{entry.partId?entry.partName+" · "+entry.partNumber:"Component-level allocation"}</strong><span>{selectedComponent?.partNumber} · {selectedComponent?.name}</span></div></div>)}</details>}
+        {["sphere","cube","vortex","helix","orbit","stacked","pipeline","network","grid","linear","horizontal","vertical","timeline","gantt","nodes","branch","digital-mesh","molecular","combined"].includes(visualStyle)
           ? <details className="process-universe-collapsible"><summary><strong>MANUFACTURING UNIVERSE · {visualStyle.toUpperCase()}</strong><span>Open 3D route view</span></summary><div className={"process-visual-stage process-visual-"+visualStyle}><ProcessUniverse3D onNotice={onNotice} key={visualStyle} initialLayout={visualStyle==="graph"?"sphere":visualStyle} operations={exportOperations} allOperations={routeOperations} processDefinitions={processDefinitions} vendors={vendors} routeLabels={routeLabels} routeRelationships={activeRows(data.routeRelationships||[]).filter(link=>link.poId===poId&&link.poLineId===selectedLine?.id&&link.status!=="Disabled")} materialLinks={componentMaterialProcessLinks} materialPartLabels={materialProcessPartLabels} materials={materialMasterRecords} componentQuantity={selectedLine?.quantity||0} selectedMaterialLinkId={selectedMaterialLinkId} onSelectMaterialLink={id=>setSelectedMaterialLinkId(current=>current===id?"":id)} transportLegs={componentTransportLegs.filter(leg=>(!leg.poLineId&&selectedComponentLineCount===1)||exportOperations.some(operation=>operation.poLineId===leg.poLineId)).map(leg=>{
             const anchor=routeOperations.find(operation=>operation.id===leg.anchorOperationId);
             const relation=anchor?.relationType==="rework"||/rework/i.test(anchor?.branch||"")?"rework" as const:anchor?.relationType==="alternate"||Boolean(anchor?.branch&&anchor.branch!=="Main route")?"alternate" as const:"main" as const;
-            return {id:leg.id,poLineId:leg.poLineId||selectedLine?.id||"",anchorOperationId:leg.anchorOperationId||"",targetOperationId:leg.targetOperationId||"",materialEntryId:leg.materialEntryId||"",placement:leg.placement|| (leg.anchorOperationId?"after":"start"),fromLocation:leg.fromLocation,toLocation:leg.toLocation,vehicleType:leg.vehicleType,vendorName:vendors.find(vendor=>vendor.id===leg.vendorId)?.company||"Transporter not assigned",tripDirection:leg.tripDirection==="Two-way"?"Two-way" as const:"One-way" as const,tripCount:leg.tripCount,amount:leg.fixedAmount*leg.tripCount,pickupAt:leg.pickupAt||"",deliveryAt:leg.deliveryAt||"",status:leg.status||"Planned",relation};
+            return {id:leg.id,poLineId:leg.poLineId||selectedLine?.id||"",anchorOperationId:leg.anchorOperationId||"",targetOperationId:leg.targetOperationId||"",sourceOperationIds:leg.sourceOperationIds||[],targetOperationIds:leg.targetOperationIds||[],sourceMaterialEntryIds:leg.sourceMaterialEntryIds||[],waypoints:leg.waypoints||[],materialEntryId:leg.materialEntryId||"",placement:leg.placement|| (leg.anchorOperationId?"after":"start"),fromLocation:leg.fromLocation,toLocation:leg.toLocation,vehicleType:leg.vehicleType,vendorName:vendors.find(vendor=>vendor.id===leg.vendorId)?.company||"Transporter not assigned",tripDirection:leg.tripDirection||"One-way",tripCount:leg.tripCount,amount:leg.fixedAmount*leg.tripCount,pickupAt:leg.pickupAt||"",deliveryAt:leg.deliveryAt||"",status:leg.status||"Planned",relation};
           })} onSelectTransportLeg={(id,anchor)=>{setInspectedTransportId(id);setInspectedMaterialTransportId("");if(anchor)setTransportPopupPoint(transportPopupAnchorFromPoint(anchor.x,anchor.y));}} onSelectMaterialTransport={(id,anchor)=>{setInspectedMaterialTransportId(id);setInspectedTransportId("");if(anchor)setTransportPopupPoint(transportPopupAnchorFromPoint(anchor.x,anchor.y));}} materialRoutes={materialRouteEntries.map(entry=>{
             const supplier=vendors.find(vendor=>vendor.id===entry.vendorId);
             const transporter=vendors.find(vendor=>vendor.id===entry.transportVendorId);
@@ -1886,24 +2336,40 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
               <div className="process-gantt-toolbar"><label>Scale<select value={ganttScale} onChange={e=>setGanttScale(e.target.value as "day"|"week"|"month")}><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label><span>Timeline · {exportOperations.length} operations in {exportScopeLabel}</span></div><div className="process-gantt-axis"><strong>Process</strong><div style={{gridTemplateColumns:"repeat("+ganttTicks.length+",minmax(0,1fr))"}}>{ganttTicks.map((tick,index)=><small key={index}>{tick}</small>)}</div></div>
               {exportOperations.map(op=>{const start=op.plannedStart||op.actualStart||finalDelivery;const end=op.plannedEnd||op.actualEnd||start;const startDate=start?dateValue(start):new Date();const endDate=end?dateValue(end):startDate;const span=Math.max(1,Math.round((endDate.getTime()-startDate.getTime())/86400000)+1);const offset=start?Math.max(0,Math.round((startDate.getTime()-dateValue(timelineStart||start).getTime())/86400000)):0;const total=Math.max(1,daysBetween(timelineStart||start,timelineEnd||end));const left=Math.min(92,offset/total*100);const width=Math.max(3,Math.min(100-left,span/total*100));const branch=op.branch||"Main route";const color=processAccent(op);const routeColor=branchAccent(op);return <div className={"process-gantt-row "+(branch==="Main route"?"":"is-branch")} key={op.id}><button onClick={()=>{setSelectedOperationId(op.id);setShowEditor(false);}}><strong>OP-{op.sequence} · {op.name}</strong><small><i style={{display:"inline-block",width:7,height:7,borderRadius:"50%",background:routeColor,marginRight:5}}/>{branch} · {shortDate(op.plannedStart)} → {shortDate(op.plannedEnd)}</small></button><div className="process-gantt-track"><span className={"process-gantt-bar status-"+op.status.toLowerCase().replaceAll(" ","-")} style={{left:left+"%",width:width+"%",backgroundColor:color}} title={op.status+" · "+shortDate(op.plannedStart)+" to "+shortDate(op.plannedEnd)} /></div></div>;})}
             </div>
-          : visualStyle==="graph" && exportOperations.length ? <div className="process-map-graph-canvas" data-testid="process-map-react-canvas">
-              <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"} · {selectedPart?.partNumber||"All line parts"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapGraph.edges.length} route links</span></div>
+          : visualStyle==="graph" && exportOperations.length ? <section className="process-map-graph-shell" data-testid="process-map-graph-shell">
+              <div className="process-map-graph-toolbar">
+                <label className="process-map-part-picker">
+                  <span>PART VIEW</span>
+                  <select aria-label="Filter Process Map by part" data-testid="process-map-part-filter" value={graphPartFilterId} onChange={event=>{setGraphPartFilterId(event.target.value);scrollProcessMapGraphIntoView();}}>
+                    <option value="all">All line parts</option>
+                    {graphPartOptions.map(part=><option key={part.id} value={part.id}>{[part.partNumber,part.name].filter(Boolean).join(" · ")}</option>)}
+                  </select>
+                </label>
+                <RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/>
+              </div>
+              <div className="process-map-graph-canvas" data-testid="process-map-react-canvas" data-edge-count={processMapDisplayedEdges.length} data-total-edge-count={processMapGraph.edges.length} data-focus-only={processMapFocusMode?"true":"false"} data-focus-node-ids={processMapPhoneFocusNodeIds.join(",")}>
+                <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapFocusMode?processMapDisplayedEdges.length+" focused / "+processMapGraph.edges.length+" total route links":processMapGraph.edges.length+" route links"} · {graphPartFilterId==="all"?"All line parts":selectedGraphPart?[selectedGraphPart.partNumber,selectedGraphPart.name].filter(Boolean).join(" · "):"Selected part"}</span>{compactViewport&&processMapPhoneFocusNodeIds.length>0&&<button type="button" className="button-quiet compact-button" aria-label={showAllMobileConnections?"Focus selected route":"Show all connections"} onClick={()=>setShowAllMobileConnections(value=>!value)}>{showAllMobileConnections?"Focus selected route":"Show all connections"}</button>}</div>
               <ManufacturingGraphCanvas
-                nodes={processMapGraph.nodes}
-                edges={processMapGraph.edges}
+                nodes={processMapDisplayedNodes}
+                edges={processMapDisplayedEdges}
                 nodeTypes={PROCESS_MAP_NODE_TYPES}
-                fitView
-                nodesDraggable={false}
-                nodesConnectable={false}
-                fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}
-                minZoom={.1}
+                 key={(selectedLine?.id||"process-map-no-line")+":"+(compactViewport?"mobile":"desktop")}
+                 fitView={!compactViewport}
+                 nodesDraggable={false}
+                 nodesConnectable={false}
+                 fitViewOptions={{padding:.12,minZoom:.12,maxZoom:1.2}}
+                 minZoom={compactViewport?.12:.1}
                 maxZoom={2}
                 nodesFocusable
                 minimapNodeColor={node=>node.data.accent}
                 className="process-map-graph-shared-layer"
                 testId="process-map-react-flow"
-              />
-            </div>
+              >
+                <ProcessMapPhoneFitController compact={compactViewport} focusNodeIds={processMapPhoneFocusNodeIds}
+                  revision={(selectedLine?.id||"") + ":" + (selectedPart?.id||"") + ":" + graphPartFilterId + ":" + routeLayout + ":" + processMapPhoneFocusNodeIds.join(";")}/>
+              </ManufacturingGraphCanvas>
+              </div>
+            </section>
           : exportOperations.length ? <div className={"linked-node-scroll process-visual-"+visualStyle+" " + (visualStyle==="vertical" ? "linked-node-vertical" : "")}><nav className="linked-process-index" aria-label="Jump to process operation"><strong>STEPS</strong>{exportOperations.map(operation=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+operation.sequence+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="linked-route-lanes" style={{transform:"scale(" + zoom + ")",transformOrigin:"top left"}}>{exportBranches.map(routeGroup => {
           const laneOperations = exportOperations.filter(op => (op.poLineId||op.componentId)+"::"+(op.branch||"Main route") === routeGroup).slice().sort((a,b)=>a.sequence-b.sequence);
           const branch = laneOperations[0]?.branch || "Main route";
@@ -1977,7 +2443,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
       <details className="surface-panel linked-timeline-card" id="linked-timeline"><summary className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> TIMELINE & DELIVERY</div><h3>Planned progress</h3><p>Schedule is based on saved operation dates, not estimated samples.</p></div><CalendarClock size={18}/></summary><div className="linked-timeline-facts"><div><small>FIRST PLANNED START</small><strong>{shortDate(timelineStart)}</strong></div><div><small>LAST OPERATION TARGET</small><strong>{shortDate(timelineEnd)}</strong></div><div><small>SUM OF OPERATION DAYS</small><strong>{durationDays || "—"} days</strong></div><div><small>PO DELIVERY TARGET</small><strong>{shortDate(finalDelivery)}</strong></div></div><div className={"linked-delivery-state " + (lateOps.length ? "linked-delivery-late" : "")}><span>{lateOps.length ? <ShieldAlert size={16}/> : <Activity size={16}/>}</span><div><strong>{lateOps.length ? "Delay risk detected" : allDone ? "All active-route operations complete" : "Delivery forecast awaits schedule data"}</strong><small>{lateOps.length ? lateOps.length + " operation(s) are past their planned target date." : "ETA can be assessed once operation schedules and dependencies are entered."}</small></div></div></details>
     </div>
     {inspectedMaterialTransportEntry&&<MaterialTransportRecordInspector entry={inspectedMaterialTransportEntry} anchor={transportPopupPoint} vendor={inspectedMaterialTransportVendor} directoryRoute={inspectedMaterialTransportRoute} onClose={()=>setInspectedMaterialTransportId("")} onOpenDirectory={()=>{setInspectedMaterialTransportId("");onSelectModule("transport-master",{companyId,poId,poLineId:selectedLine?.id,componentId:selectedLine?.componentId});}}/>}
-    {inspectedTransportLeg&&<TransportRecordInspector leg={inspectedTransportLeg} anchor={transportPopupPoint} materialEntry={materialRouteEntries.find(entry=>entry.id===inspectedTransportLeg.materialEntryId)} fromOperationName={routeOperations.find(row=>row.id===inspectedTransportLeg.anchorOperationId)?.name} toOperationName={routeOperations.find(row=>row.id===inspectedTransportLeg.targetOperationId)?.name} vendor={inspectedTransportVendor} directoryRoute={inspectedTransportRoute} legacyVendorRoute={inspectedLegacyVendorRoute} onClose={()=>setInspectedTransportId("")} onOpenDirectory={()=>{setInspectedTransportId("");onSelectModule("transport-master",{companyId,poId,poLineId:selectedLine?.id,componentId:selectedLine?.componentId});}}/>}
+    {inspectedTransportLeg&&<TransportRecordInspector leg={inspectedTransportLeg} anchor={transportPopupPoint} materialEntry={materialRouteEntries.find(entry=>entry.id===inspectedTransportLeg.materialEntryId)} sourceMaterialEntries={(inspectedTransportLeg.sourceMaterialEntryIds||[]).map(id=>materialRouteEntries.find(entry=>entry.id===id)).filter((entry):entry is MaterialCostEntryRecord=>Boolean(entry))} fromOperationName={routeOperations.find(row=>row.id===inspectedTransportLeg.anchorOperationId)?.name} toOperationName={routeOperations.find(row=>row.id===inspectedTransportLeg.targetOperationId)?.name} sourceOperationNames={(inspectedTransportLeg.sourceOperationIds||[]).map(id=>routeOperations.find(row=>row.id===id)?.name||id)} targetOperationNames={(inspectedTransportLeg.targetOperationIds||[]).map(id=>routeOperations.find(row=>row.id===id)?.name||id)} stopVendorNames={Object.fromEntries(vendors.map(vendor=>[vendor.id,vendor.company]))} stopOperationNames={Object.fromEntries(routeOperations.map(operation=>[operation.id,"OP-"+String(operation.sequence).padStart(3,"0")+" · "+operation.name]))} vendor={inspectedTransportVendor} directoryRoute={inspectedTransportRoute} legacyVendorRoute={inspectedLegacyVendorRoute} onClose={()=>setInspectedTransportId("")} onOpenDirectory={()=>{setInspectedTransportId("");onSelectModule("transport-master",{companyId,poId,poLineId:selectedLine?.id,componentId:selectedLine?.componentId});}}/>}
     <details className="surface-panel linked-process-table"><summary className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> DETAILED OPERATION LIST</div><h3>Process list ({routeOperations.length} operations)</h3><p>Values remain component- and PO-line-specific.</p></div><span className="module-number">{routeOperations.length} ROWS</span></summary>
       {routeOperations.length ? <div className="costing-table-wrap"><table className="costing-table"><thead><tr><th>Seq</th><th>Operation</th><th>Type</th><th>Vendor</th><th>Machine / station</th><th>Planned start</th><th>Planned target</th><th>Days</th><th>Qty</th><th>Accepted</th><th>Status</th><th>Payment</th><th>Planned rate</th><th>Actual rate</th><th>Process amount</th><th>Transport amount</th><th>Process + transport total</th></tr></thead><tbody>{routeOperations.map(op => <tr key={op.id} className={activeOperation?.id === op.id ? "linked-table-selected" : ""} onClick={() => setSelectedOperationId(op.id)}><td>{op.sequence}</td><td><button className="inline-module-link" onClick={e=>{e.stopPropagation();setSelectedOperationId(op.id);}}>{op.name}</button></td><td>{op.category || "—"}</td><td>{vendors.find(v=>v.id===op.vendorId)?.company || "Unassigned"}</td><td>{op.machine || "—"}</td><td>{shortDate(op.plannedStart)}</td><td>{shortDate(op.plannedEnd)}</td><td>{daysBetween(op.plannedStart,op.plannedEnd) || "—"}</td><td>{op.quantity.toLocaleString("en-IN")}</td><td>{op.accepted.toLocaleString("en-IN")}</td><td><span className={"record-state state-" + op.status.toLowerCase().replace(/\s+/g,"-")}>{op.status}</span></td><td>{op.paymentStatus || "Unpaid"}</td><td>{money(op.ratePerPart)}</td><td>{op.actualRatePerPart ? money(op.actualRatePerPart) : "Not entered"}</td><td>{money(op.quantity*(op.actualRatePerPart||op.ratePerPart))}</td><td>{money(operationTransportAmount(op))}</td><td>{money(op.quantity*(op.actualRatePerPart||op.ratePerPart)+operationTransportAmount(op))}</td></tr>)}</tbody></table></div> : <div className="vendor-empty">No operation rows for the selected PO component.</div>}
       {!firstMainRouteOperation && unanchoredTransportCost>0 && <div className="process-list-component-transport-summary"><div><strong>Component-start transport cost</strong><small>Saved transport leg is not assigned to a process operation.</small></div><strong>{money(unanchoredTransportCost)}</strong></div>}

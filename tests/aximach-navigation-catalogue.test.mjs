@@ -100,7 +100,9 @@ test("Process Map interactive graph uses exact PO-line operations, scoped materi
   assert.ok(source.includes('visualStyle==="graph" && exportOperations.length'));
   assert.ok(source.includes("processMapMaterialEntries.forEach"));
   assert.ok(source.includes("componentMaterialProcessLinks.forEach"));
-  assert.ok(source.includes("componentTransportLegs.forEach"));
+  assert.ok(source.includes("graphTransportLegs.forEach"));
+  assert.ok(source.includes("graphPartFilterId===\"all\"")&&source.includes("graphPartOptions.map(part=>"));
+  assert.ok(source.includes("graphMaterialProcessLinks.forEach"));
   assert.ok(source.includes("if(link.poId!==poId||link.poLineId!==selectedLine?.id||link.componentId!==selectedLine?.componentId)return false;"));
   assert.ok(source.includes("poLineId === selectedLine?.id || (!leg.poLineId && selectedComponentLineCount === 1)"));
   assert.ok(source.includes("nodesDraggable={false}"));
@@ -112,6 +114,7 @@ test("Manufacturing Universe defaults to a live cross-module ecosystem graph and
   const graph = await readSource("src/ManufacturingEcosystemGraph.tsx");
   const styles = await readSource("src/aximach-ui.css");
   assert.ok(workspace.includes('useState<"ecosystem"|"route">("ecosystem")'));
+  assert.ok(!workspace.includes("One Component Preview"));
   assert.ok(workspace.includes('<ManufacturingEcosystemGraph data={data}'));
   assert.ok(workspace.includes('universeView==="route"'));
   for (const source of ["data.companies","data.factories","data.purchaseOrders","data.components","data.vendors","data.processDefinitions","data.operations","data.materialCostEntries","data.inspectionMeasurements","data.transportLegs","data.paymentTransactions","data.contactProfiles"]) {
@@ -164,4 +167,49 @@ test("3D process labels and transport markers use only their projected left/top 
     /\.ax-full3d-label-layer\s*>\s*\.ax-full3d-transport-icon[\s\S]*?right:\s*auto!important;[\s\S]*?bottom:\s*auto!important;/,
     "3D transport markers must clear opposing inset values so projected left/top coordinates control their position"
   );
+});
+
+test("Android drawer touch selection cancels and consumes its post-close compatibility click", async () => {
+  const source = await readSource("src/App.tsx");
+  assert.ok(source.includes([
+    "event.preventDefault();",
+    "        event.stopPropagation();",
+    "        navTouchHandledRef.current = {"
+  ].join("\n")), "a successful module touch must cancel its default click before closing the drawer");
+  assert.ok(source.includes('document.addEventListener("touchend", onTouchEnd, { capture: true, passive: false });'),
+    "touchend must be non-passive so Android WebView honours preventDefault");
+  assert.ok(source.includes("age >= 0 && age <= 650 && distance <= 32"));
+  assert.ok(source.includes("event.stopImmediatePropagation();"),
+    "a same-coordinate compatibility click must not activate the page underneath the closed drawer");
+});
+
+
+test("phone shell uses one header offset and keeps the navigation drawer above a full-page dimmer", async () => {
+  const styles = await readSource("src/aximach-visual-fixes.css");
+  assert.ok(styles.includes(".app-shell .page-content.page-content{top:calc(58px + env(safe-area-inset-top))!important;left:0!important}"),
+    "Every phone module must start immediately below the fixed command bar.");
+  assert.ok(styles.includes("z-index:2147483500!important"),
+    "The backdrop must cover every workspace behind the open drawer.");
+  assert.ok(styles.includes("z-index:2147483501!important"),
+    "The drawer must remain above its backdrop on all modules.");
+  assert.ok(styles.includes("background:rgba(1,9,18,.82)!important"),
+    "The open navigation drawer must visibly dim the workspace behind it.");
+});
+
+test("all phone modules share one full-width content offset below the fixed command deck",async()=>{
+  const visual=await readSource("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes("inset:calc(58px + env(safe-area-inset-top)) 0 0 0!important;"),
+    "The page content must start immediately below the one fixed phone header.");
+  assert.ok(visual.includes("position:fixed!important;"),
+    "The mobile content shell must use one stable viewport coordinate system.");
+  assert.ok(visual.includes("app-shell:has(.route-flow-workspace) .page-content"),
+    "Route Flow must use the same phone shell as every other module.");
+  assert.ok(visual.includes("app-shell:has(.manufacturing-universe-workspace) .page-content"),
+    "Manufacturing Universe must use the same phone shell as every other module.");
+  assert.ok(visual.includes("app-shell:has(.linked-process-page) .page-content"),
+    "Process Map must use the same phone shell as every other module.");
+  assert.ok(visual.includes(".app-shell:has(.route-flow-workspace) .command-deck") &&
+    visual.includes(".app-shell:has(.manufacturing-universe-workspace) .command-deck") &&
+    visual.includes(".app-shell:has(.linked-process-page) .command-deck"),
+    "Immersive module header selectors must explicitly remain above the navigation overlay.");
 });

@@ -1,22 +1,24 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/screen-orientation";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
   Box, Boxes, CalendarClock, Check, ChevronDown, CircleDollarSign, CircleHelp,
-  ClipboardCheck, Clock3, Command, Cpu, Factory, FileDown, FileUp, Gauge, GitBranch, Network, Route,
+  ClipboardCheck, Clock3, Command, Cog, Cpu, Factory, FileDown, FileUp, Gauge, GitBranch, Network, Route,
   HardDrive, LayoutGrid, Handshake, Layers3, Menu, MessageCircle,
   Package, Pause, Play, Plug, Plus, RotateCcw, ScanLine, Search, Settings2,
-  ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Target, Truck, Users,
+  ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Target, Trash2, Truck, Users,
   Wallet, Workflow, Wrench, X, Zap, Palette
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
+import { Contact360Workspace, VendorNetworkWorkspace } from "./RelationshipWorkspaces";
 import ThemeStudio from "./ThemeStudio";
 import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, type ThemePreference } from "./aximachThemeStudio";
 import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerCredentials, readServerSession, saveServerSession, setServerAuthMode, type ServerSession } from "./serverAuth";
 import FollowUpAssignmentsLauncher from "./FollowUpAssignments";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import SearchablePicker from "./SearchablePicker";
+import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
 
 // Lazy module workspaces keep the initial dashboard bundle small on mobile.
 const AXIMACHOrb = lazy(() => import("./AXIMACHOrb"));
@@ -26,8 +28,6 @@ const CustomerDirectoryWorkspace = lazy(() => import("./CustomerDirectoryWorkspa
 const DashboardWorkspace = lazy(() => import("./DashboardWorkspace"));
 const SpecializedDirectoryWorkspace = lazy(() => import("./SpecializedDirectoryWorkspace"));
 const TransportDirectoryWorkspace = lazy(() => import("./TransportDirectoryWorkspace"));
-const Contact360Workspace = lazy(() => import("./RelationshipWorkspaces").then(module => ({ default: module.Contact360Workspace })));
-const VendorNetworkWorkspace = lazy(() => import("./RelationshipWorkspaces").then(module => ({ default: module.VendorNetworkWorkspace })));
 const ProductionPlanWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.ProductionPlanWorkspace })));
 const TransportDispatchWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.TransportDispatchWorkspace })));
 const QualityInspectionWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.QualityInspectionWorkspace })));
@@ -41,8 +41,37 @@ const ManufacturingUniverseWorkspace = lazy(() => import("./ManufacturingUnivers
 const LinkedCostingWorkspace = lazy(() => import("./LinkedCostingWorkspace"));
 const InventoryWorkspace = lazy(() => import("./InventoryWorkspace"));
 const IntegrationHubWorkspace = lazy(() => import("./IntegrationHubWorkspace"));
-import { activeRows, emptyManufacturingData, makeId, mergeManufacturingData, nowIso, readManufacturingData, removeLegacyDemoData, useManufacturingData, type VendorRecord } from "./manufacturingData";
-import { AXIMACH_DEMO_ID_PREFIX, archiveAxMachTwoCompanyDemo, createAxMachTwoCompanyDemo } from "./aximachDemoData";
+import { MANUFACTURING_DATA_KEY, activeRows, emptyManufacturingData, makeId, mergeManufacturingData, nowIso, readManufacturingData, removeLegacyDemoData, useManufacturingData, type VendorRecord } from "./manufacturingData";
+import { ASTER_EXAMPLE_IDS, ASTER_EXAMPLE_PREFIX, ASTER_EXAMPLE_MODULE_COVERAGE, archiveAsterPrecisionExample, importAsterPrecisionExample } from "./asterPrecisionExample";
+// Seed a removable synthetic example only on a genuinely clean first install.
+// Existing local data is never overwritten, and the marker prevents the example
+// from reappearing after a user archives it from Data Exchange Centre.
+const ASTER_FIRST_INSTALL_MARKER = "aximach.aster-example.first-install.v1";
+function seedAsterExampleForFirstInstall() {
+  if (typeof window === "undefined") return;
+  try {
+    const storage = window.localStorage;
+    if (storage.getItem(ASTER_FIRST_INSTALL_MARKER) === "done") return;
+    const existing = readManufacturingData();
+    // The canonical key may already exist as an empty store after startup or
+    // migration. Only actual non-example records should suppress first-run seeding.
+    const hasExistingRecords = Object.values(existing).some(value =>
+      Array.isArray(value) && value.some((row: any) =>
+        row && typeof row.id === "string" &&
+        !row.id.startsWith("DEMO-") &&
+        !row.id.startsWith(ASTER_EXAMPLE_PREFIX)
+      )
+    );
+    if (!hasExistingRecords) {
+      const seeded = importAsterPrecisionExample(existing);
+      storage.setItem(MANUFACTURING_DATA_KEY, JSON.stringify(seeded));
+    }
+    storage.setItem(ASTER_FIRST_INSTALL_MARKER, "done");
+  } catch (error) {
+    console.error("AXIMACH first-install example seed failed:", error);
+  }
+}
+
 
 function isAllowedAxMachServiceUrl(value: string) {
   try {
@@ -99,47 +128,64 @@ const groupOptions = ["All domains", ...Array.from(new Set(modules.map((item) =>
 function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:()=>void;onNotice:(value:string)=>void;notice:string;onSelectModule:(id:string,context?:LinkedNavigationContext)=>void}) {
   const [mode,setMode] = useState<"export"|"import">("export");
   const { data, update, syncStatus } = useManufacturingData();
-  const [demoBusy,setDemoBusy] = useState(false);
-  const demoRows = Object.values(data).filter(value => Array.isArray(value)).flatMap(value => value as Array<{id?:string;deletedAt?:string}>).filter(row => row.id?.startsWith(AXIMACH_DEMO_ID_PREFIX));
+  const demoRows = Object.values(data).filter(value => Array.isArray(value)).flatMap(value => value as Array<{id?:string;deletedAt?:string}>).filter(row => row.id?.startsWith(ASTER_EXAMPLE_PREFIX));
   const activeDemoCount = demoRows.filter(row => !row.deletedAt).length;
   const demoLoaded = activeDemoCount > 0;
-  const demoCounts = { companies:data.companies.filter(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)&&!row.deletedAt).length, factories:data.factories.filter(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)&&!row.deletedAt).length, vendors:data.vendors.filter(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)&&!row.deletedAt).length, components:data.components.filter(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)&&!row.deletedAt).length, orders:data.purchaseOrders.filter(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)&&!row.deletedAt).length, operations:data.operations.filter(row=>row.id.startsWith(AXIMACH_DEMO_ID_PREFIX)&&!row.deletedAt).length };
-  const importDemo = () => {
-    if (demoLoaded) { onNotice("Demo Factory is already imported. Delete the existing demo dataset before importing it again."); return; }
-    if (!window.confirm("Import the isolated AXIMACH Demo Factory? All records are synthetic and clearly marked DEMO. Live factory records will be preserved.")) return;
-    setDemoBusy(true);
-    try {
-      const sample = createAxMachTwoCompanyDemo();
-      update(current => {
-        const mergeById = <T extends {id:string}>(live:T[], incoming:T[]) => { const map=new Map(live.map(row=>[row.id,row])); incoming.forEach(row=>map.set(row.id,row)); return [...map.values()]; };
-        return { ...current, updatedAt:sample.updatedAt,
-          companies:mergeById(current.companies,sample.companies), factories:mergeById(current.factories,sample.factories),
-          purchaseOrders:mergeById(current.purchaseOrders,sample.purchaseOrders), components:mergeById(current.components,sample.components),
-          vendors:mergeById(current.vendors,sample.vendors), operations:mergeById(current.operations,sample.operations),
-          quotations:mergeById(current.quotations,sample.quotations), materials:mergeById(current.materials,sample.materials),
-          componentParts:mergeById(current.componentParts,sample.componentParts), materialCostEntries:mergeById(current.materialCostEntries,sample.materialCostEntries),
-          routeRelationships:mergeById(current.routeRelationships||[],sample.routeRelationships||[]),
-          bomLines:mergeById(current.bomLines,sample.bomLines), inventoryTransactions:mergeById(current.inventoryTransactions,sample.inventoryTransactions),
-          contactProfiles:mergeById(current.contactProfiles,sample.contactProfiles), processDefinitions:mergeById(current.processDefinitions,sample.processDefinitions),
-          plannedCosts:mergeById(current.plannedCosts,sample.plannedCosts), transportRoutes:mergeById(current.transportRoutes,sample.transportRoutes),
-          transportLegs:mergeById(current.transportLegs,sample.transportLegs), paymentTransactions:mergeById(current.paymentTransactions,sample.paymentTransactions),
-          inspectionMeasurements:mergeById(current.inspectionMeasurements,sample.inspectionMeasurements),
-          supplierInvoices:mergeById(current.supplierInvoices,sample.supplierInvoices),
-          supplierPayments:mergeById(current.supplierPayments,sample.supplierPayments),
-          supplierFinanceApprovals:mergeById(current.supplierFinanceApprovals,sample.supplierFinanceApprovals),
-          supplierPaymentAllocations:mergeById(current.supplierPaymentAllocations,sample.supplierPaymentAllocations),
-          followUpAssignments:mergeById(current.followUpAssignments,sample.followUpAssignments)
-        };
-      });
-      onNotice("Demo Factory imported. Synthetic records are isolated with DEMO IDs; actual factory records were preserved.");
-    } catch (error) { onNotice(error instanceof Error ? error.message : "Demo import failed."); }
-    finally { setDemoBusy(false); }
+  const demoCounts = {
+    companies:data.companies.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    customers:data.customers.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    factories:data.factories.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    machines:data.machines.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    tooling:data.toolingAssets.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    fixtures:data.fixtureAssets.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    inventory:data.inventoryTransactions.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    quotations:data.quotations.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    contacts:data.contactProfiles.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    vendors:data.vendors.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    components:data.components.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    orders:data.purchaseOrders.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    operations:data.operations.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    processTypes:data.processDefinitions.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    processCategories:new Set(data.processDefinitions.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).map(row=>row.category)).size,
+    materials:data.materials.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    bom:data.bomLines.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    links:data.materialProcessLinks.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    legs:data.transportLegs.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    transportStops:data.transportLegs.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).reduce((count,leg)=>count+(leg.stops?.length||0),0),
+    transportStopItems:data.transportLegs.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).reduce((count,leg)=>count+(leg.stops||[]).reduce((n,stop)=>n+(stop.items?.length||0),0),0),
+    routes:data.transportRoutes.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    relationships:data.routeRelationships.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    plannedCosts:data.plannedCosts.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    qualityChecks:data.inspectionMeasurements.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    prospects:data.prospects.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    parts:data.componentParts.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    consumptions:data.materialConsumptions.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    paymentTransactions:data.paymentTransactions.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    supplierInvoices:data.supplierInvoices.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    supplierPayments:data.supplierPayments.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    financeApprovals:data.supplierFinanceApprovals.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    paymentAllocations:data.supplierPaymentAllocations.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    followUps:data.followUpAssignments.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    resourceUsage:data.resourceUsageEvents.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    maintenancePlans:data.maintenancePlans.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    maintenanceOrders:data.maintenanceWorkOrders.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    downtime:data.machineDowntime.filter(row=>row.id.startsWith(ASTER_EXAMPLE_PREFIX)&&!row.deletedAt).length,
+    coveredSurfaces:Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).length
+  };
+  const loadDemo = () => {
+    // The importer is idempotent and merges only reserved ASTER-EXAMPLE IDs.
+    // Re-running it refreshes older demo records with the current route links,
+    // fixture data and module coverage without replacing real company records.
+    update(current => importAsterPrecisionExample(current));
+    onNotice(demoLoaded
+      ? "ASTER synthetic example refreshed. Existing ASTER-EXAMPLE records only were updated; real company, PO, component and production records were left unchanged."
+      : "ASTER synthetic example saved in AXIMACH data collections. It is not auto-selected in other workspaces; use an explicit ASTER shortcut to open it. Real records were not replaced.");
   };
   const deleteDemo = () => {
-    if (!demoLoaded) { onNotice("No active Demo Factory records to delete."); return; }
-    if (!window.confirm("Delete the imported Demo Factory? Only records with the reserved DEMO- ID prefix will be archived. Actual factory records will not be changed.")) return;
-    update(current => archiveAxMachTwoCompanyDemo(current));
-    onNotice("Demo Factory records archived. Actual factory records were preserved; the demo can be imported again.");
+    if (!demoLoaded) { onNotice("No active ASTER example records to remove."); return; }
+    if (!window.confirm("Remove the one-company ASTER example? Only ASTER-EXAMPLE records will be archived. All real company, PO, component and production records remain unchanged.")) return;
+    update(current => archiveAsterPrecisionExample(current));
+    onNotice("ASTER example records archived across the shared modules. Real records remain untouched; you can load the example again.");
   };
   return (
     <section className="workspace-page">
@@ -150,20 +196,28 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
       <div className="workspace-title-row">
         <div><div className="eyebrow"><span className="eyebrow-mark"/> DATA / IMPORT &amp; EXPORT</div><h1>Data Exchange Centre<span>.</span></h1><p>One workspace for validated imports, module exports and full AXIMACH backups.</p></div>
       </div>
-      <section className="workspace-card" aria-label="Demo Factory data centre" style={{marginBottom:20,border:"1px solid var(--line, #d9e0e8)"}}>
+      <section className="workspace-card" aria-label="One-company linked ASTER example" style={{marginBottom:20,border:"1px solid var(--line, #d9e0e8)"}}>
         <div className="workspace-title-row" style={{alignItems:"center"}}>
-          <div><div className="eyebrow"><span className="eyebrow-mark"/> DATA CENTRE / SANDBOX</div><h2 style={{margin:"4px 0"}}>Demo Factory</h2><p>Import a complete synthetic manufacturing workspace for testing. It remains identifiable by DEMO IDs and can be archived independently.</p></div>
-          <span className="demo-pill"><i/> {demoLoaded?"DEMO LOADED":"ISOLATED SANDBOX"}</span>
+          <div><div className="eyebrow"><span className="eyebrow-mark"/> DATA CENTRE / REVERSIBLE EXAMPLE</div><h2 style={{margin:"4px 0"}}>ASTER · One-company, one-component end-to-end example</h2><p>This is a removable synthetic dataset stored in AXIMACH data collections: one company, one buyer, one purchase order and one finished component, with linked sub-parts, materials, vendors, operations, transport, quality and costing records. It is not auto-selected when you open ordinary modules. Use the explicit shortcuts below to inspect it, or remove it without touching real records.</p></div>
+          <span className="demo-pill"><i/> {demoLoaded?"EXAMPLE STORED IN DATA":"READY TO LOAD"}</span>
         </div>
         <div className="metric-grid" style={{margin:"14px 0"}}>
-          <div className="metric-card"><small>Companies</small><strong>{demoCounts.companies}</strong></div><div className="metric-card"><small>Factories</small><strong>{demoCounts.factories}</strong></div><div className="metric-card"><small>Demo vendors</small><strong>{demoCounts.vendors}</strong></div><div className="metric-card"><small>Components</small><strong>{demoCounts.components}</strong></div><div className="metric-card"><small>Purchase orders</small><strong>{demoCounts.orders}</strong></div><div className="metric-card"><small>Operations</small><strong>{demoCounts.operations}</strong></div>
+          <div className="metric-card"><small>Companies</small><strong>{demoCounts.companies}</strong></div><div className="metric-card"><small>Customer accounts</small><strong>{demoCounts.customers}</strong></div><div className="metric-card"><small>Prospects · synthetic</small><strong>{demoCounts.prospects}</strong></div><div className="metric-card"><small>Factories</small><strong>{demoCounts.factories}</strong></div><div className="metric-card"><small>Machines</small><strong>{demoCounts.machines}</strong></div><div className="metric-card"><small>Tooling assets</small><strong>{demoCounts.tooling}</strong></div><div className="metric-card"><small>Fixtures</small><strong>{demoCounts.fixtures}</strong></div><div className="metric-card"><small>Vendors</small><strong>{demoCounts.vendors}</strong></div><div className="metric-card"><small>Finished components</small><strong>{demoCounts.components}</strong></div><div className="metric-card"><small>Sub-parts under component</small><strong>{demoCounts.parts}</strong></div><div className="metric-card"><small>Purchase orders</small><strong>{demoCounts.orders}</strong></div><div className="metric-card"><small>Process operations</small><strong>{demoCounts.operations}</strong></div><div className="metric-card"><small>Process Directory definitions</small><strong>{demoCounts.processTypes}</strong></div><div className="metric-card"><small>Distinct process categories</small><strong>{demoCounts.processCategories}</strong></div>
+          <div className="metric-card"><small>Material masters</small><strong>{demoCounts.materials}</strong></div><div className="metric-card"><small>BOM lines</small><strong>{demoCounts.bom}</strong></div><div className="metric-card"><small>Material → process links</small><strong>{demoCounts.links}</strong></div><div className="metric-card"><small>Material consumption / scrap / return</small><strong>{demoCounts.consumptions}</strong></div><div className="metric-card"><small>Transport legs</small><strong>{demoCounts.legs}</strong></div><div className="metric-card"><small>Ordered transport stops</small><strong>{demoCounts.transportStops}</strong></div><div className="metric-card"><small>Stop payload items</small><strong>{demoCounts.transportStopItems}</strong></div><div className="metric-card"><small>Transport routes</small><strong>{demoCounts.routes}</strong></div><div className="metric-card"><small>Route relationships</small><strong>{demoCounts.relationships}</strong></div><div className="metric-card"><small>Planned cost rows</small><strong>{demoCounts.plannedCosts}</strong></div><div className="metric-card"><small>Quality checks</small><strong>{demoCounts.qualityChecks}</strong></div><div className="metric-card"><small>Opening stock rows · synthetic</small><strong>{demoCounts.inventory}</strong></div><div className="metric-card"><small>Quotations · synthetic</small><strong>{demoCounts.quotations}</strong></div><div className="metric-card"><small>Contact profiles · synthetic</small><strong>{demoCounts.contacts}</strong></div><div className="metric-card"><small>Follow-up assignments</small><strong>{demoCounts.followUps}</strong></div><div className="metric-card"><small>Process payment transactions</small><strong>{demoCounts.paymentTransactions}</strong></div><div className="metric-card"><small>Supplier invoices</small><strong>{demoCounts.supplierInvoices}</strong></div><div className="metric-card"><small>Supplier payments · draft</small><strong>{demoCounts.supplierPayments}</strong></div><div className="metric-card"><small>Finance approvals</small><strong>{demoCounts.financeApprovals}</strong></div><div className="metric-card"><small>Payment allocations · draft</small><strong>{demoCounts.paymentAllocations}</strong></div><div className="metric-card"><small>Tool / fixture usage events</small><strong>{demoCounts.resourceUsage}</strong></div><div className="metric-card"><small>Maintenance plans / work orders</small><strong>{demoCounts.maintenancePlans} / {demoCounts.maintenanceOrders}</strong></div><div className="metric-card"><small>Machine downtime events</small><strong>{demoCounts.downtime}</strong></div><div className="metric-card"><small>Linked AXIMACH surfaces</small><strong>{demoCounts.coveredSurfaces}</strong></div>
         </div>
         <div className="linked-route-actions">
-          <button type="button" className="button-primary compact-button" disabled={demoBusy||demoLoaded} onClick={importDemo}><Package size={14}/> {demoBusy?"Importing…":"Import Demo Factory"}</button>
-          <button type="button" className="button-quiet compact-button" disabled={demoBusy||!demoLoaded} onClick={deleteDemo}><RotateCcw size={14}/> Delete Demo Data</button>
-          <span className="muted-copy">Sync: {syncStatus} · Live records are retained</span>
+          <button type="button" className="button-primary compact-button" onClick={loadDemo}><Plus size={14}/> {demoLoaded?"Refresh ASTER example":"Load ASTER example into data"}</button>
+          <button type="button" className="button-danger compact-button" disabled={!demoLoaded} onClick={deleteDemo}><Trash2 size={14}/> Remove ASTER example</button>
+          <span className="muted-copy">Sync: {syncStatus} · Real records remain untouched</span>
         </div>
-        <p className="muted-copy" style={{marginTop:10}}>Demo records are fictional test data, not real supplier offers, payments, inspections or production results. Delete archives only DEMO-prefixed records.</p>
+        <div className="linked-route-actions" style={{marginTop:10}} aria-label="Open ASTER sample records on demand">
+          {Object.keys(ASTER_EXAMPLE_MODULE_COVERAGE).map(moduleId=><button key={moduleId} type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule(moduleId,ASTER_EXAMPLE_CONTEXT)}>{moduleId.replace(/-/g," ").replace(/\b\w/g,letter=>letter.toUpperCase())}</button>)}
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("process-map",ASTER_EXAMPLE_CONTEXT)} >Process Map / 3D sub-workspace</button>
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{...ASTER_EXAMPLE_CONTEXT,subtab:"machines"})}>Machine register</button>
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{...ASTER_EXAMPLE_CONTEXT,subtab:"tooling"})}>Tooling assets</button>
+          <button type="button" className="button-quiet compact-button" disabled={!demoLoaded} onClick={()=>onSelectModule("companies",{...ASTER_EXAMPLE_CONTEXT,subtab:"fixtures"})}>Fixture register</button>
+        </div>
+        <p className="muted-copy" style={{marginTop:10}}>The shortcuts deliberately open the selected synthetic ASTER company / PO / PO-line / component in one chosen module. Ordinary module navigation does not auto-select the demo. Supplier invoice and payment examples are visibly marked synthetic; draft payment and allocation rows are not money movements. The Integrations page is a governed connector catalogue, not a live external integration. “Remove ASTER example” archives only ASTER-EXAMPLE- IDs across all canonical data collections.</p>
       </section>
       <div className="linked-route-actions" role="tablist" aria-label="Data exchange mode">
         <button type="button" role="tab" aria-selected={mode==="export"} className={(mode==="export"?"button-primary":"button-quiet")+" compact-button"} onClick={()=>setMode("export")}><FileDown size={14}/> Export records</button>
@@ -177,13 +231,42 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
 }
 
 type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; operationId?: string; vendorId?: string; materialId?: string; routeId?: string; subtab?: string; searchText?: string };
+const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPLE_IDS.company, poId: ASTER_EXAMPLE_IDS.purchaseOrder, poLineId: ASTER_EXAMPLE_IDS.poLine, componentId: ASTER_EXAMPLE_IDS.component };
 
 function App() {
-  useState(() => { removeLegacyDemoData(); return true; });
+  useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
+  // Run after each workspace commit: React reuses the fixed-height main scroll
+  // container, and browser scroll anchoring can restore the previous module offset.
+  useLayoutEffect(() => {
+    let secondFrame = 0;
+    const resetWorkspaceScroll = () => {
+      const pageContent = document.querySelector<HTMLElement>("main.page-content");
+      if (pageContent) {
+        pageContent.scrollTop = 0;
+        pageContent.scrollLeft = 0;
+      }
+      window.scrollTo(0, 0);
+    };
+    // Reset immediately, then again after the next two layout frames. Lazy
+    // workspaces can mount after the active-module commit and otherwise trigger
+    // browser scroll anchoring back to the previous page offset.
+    resetWorkspaceScroll();
+    const firstFrame = window.requestAnimationFrame(() => {
+      resetWorkspaceScroll();
+      secondFrame = window.requestAnimationFrame(resetWorkspaceScroll);
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      if (secondFrame) window.cancelAnimationFrame(secondFrame);
+    };
+  }, [activeModuleId]);
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>({});
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(()=>{if(mobileNavOpen)closeAllFloatingMenus();},[mobileNavOpen]);
+  const navTouchStartRef = useRef<{ moduleId: string; x: number; y: number } | null>(null);
+  const navTouchHandledRef = useRef<{ moduleId: string; x: number; y: number; timestamp: number } | null>(null);
   const [iconStudioOpen, setIconStudioOpen] = useState(false);
   const [iconStudioTarget,setIconStudioTarget] = useState<{targetType:"process"|"component"|"subcategory";targetRecordId:string}|null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -262,6 +345,7 @@ function App() {
   },[]);
   useEffect(()=>{
     document.documentElement.dataset.theme=resolvedTheme.appearance;
+    document.documentElement.dataset.visualStyle=activeThemePreference.designStyle??"industrial-engineering";
     for(const [key,value] of Object.entries(resolvedTheme.cssVariables))document.documentElement.style.setProperty(key,value);
     try{localStorage.setItem("aximach.ui.appearance",resolvedTheme.appearance);}catch{/* current-session appearance remains active */}
     window.dispatchEvent(new Event("aximach-theme-updated"));
@@ -342,10 +426,15 @@ function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const selectModule = (id: string, context: LinkedNavigationContext = {}) => {
+  const selectModule = (id: string, context?: LinkedNavigationContext) => {
+    // The workspace shell uses a fixed, independently scrolling main region on phones.
+    // Reset it on every module switch so the next page always opens at its title/top.
+    const pageContent = document.querySelector<HTMLElement>("main.page-content");
+    if (pageContent) pageContent.scrollTop = 0;
+    window.scrollTo(0, 0);
     setLandscapeCanvasOpen(false);
     setOrientationLockUnavailable(false);
-    setModuleContext(context);
+    setModuleContext(context ?? {});
     setActiveModuleId(id);
     setModuleExplorerOpen(false);
     setMobileNavOpen(false);
@@ -353,6 +442,92 @@ function App() {
     setQuery("");
     setNotice("");
   };
+
+  // Native document capture runs before React's delegated handlers. Android WebView
+  // accessibility taps can bypass child React click handlers after a scrolled drawer.
+  useEffect(() => {
+    const findModuleButton = (event: Event): HTMLButtonElement | null => {
+      const rawTarget = event.target;
+      const target = rawTarget instanceof Element
+        ? rawTarget
+        : rawTarget instanceof Node ? rawTarget.parentElement : null;
+      return target?.closest<HTMLButtonElement>("#aximach-navigation button[data-module-id]") ?? null;
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      const button = findModuleButton(event);
+      const touch = event.touches[0];
+      const moduleId = button?.dataset.moduleId;
+      // Clear a previous compatibility-click guard on every new physical touch,
+      // including touches outside the drawer.
+      navTouchHandledRef.current = null;
+      if (!moduleId || !touch || event.touches.length !== 1) {
+        navTouchStartRef.current = null;
+        return;
+      }
+      navTouchStartRef.current = { moduleId, x: touch.clientX, y: touch.clientY };
+      console.info("[AXIMACH_NAV] touchstart", moduleId);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      const start = navTouchStartRef.current;
+      navTouchStartRef.current = null;
+      const button = findModuleButton(event);
+      const touch = event.changedTouches[0];
+      const moduleId = button?.dataset.moduleId;
+      if (!start || !moduleId || start.moduleId !== moduleId || !touch) {
+        console.info("[AXIMACH_NAV] touchend-unmatched", moduleId || "none");
+        return;
+      }
+      const movement = Math.hypot(touch.clientX - start.x, touch.clientY - start.y);
+      console.info("[AXIMACH_NAV] touchend", moduleId, "movement", movement);
+      if (movement <= 14) {
+        // Changing the React tree closes the drawer before Android WebView emits
+        // its compatibility click. Cancel the touch default and keep a same-point
+        // guard so that click cannot land on a control in the newly opened page.
+        event.preventDefault();
+        event.stopPropagation();
+        navTouchHandledRef.current = {
+          moduleId,
+          x: touch.clientX,
+          y: touch.clientY,
+          timestamp: Date.now()
+        };
+        console.info("[AXIMACH_NAV] touchend-selected", moduleId, "movement", movement, "defaultPrevented", event.defaultPrevented);
+        selectModule(moduleId);
+      }
+    };
+    const onClick = (event: MouseEvent) => {
+      const handledTouch = navTouchHandledRef.current;
+      if (handledTouch) {
+        const age = Date.now() - handledTouch.timestamp;
+        const distance = Math.hypot(event.clientX - handledTouch.x, event.clientY - handledTouch.y);
+        if (age >= 0 && age <= 650 && distance <= 32) {
+          navTouchHandledRef.current = null;
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          console.info("[AXIMACH_NAV] touch-click-suppressed", handledTouch.moduleId, "age", age, "distance", distance);
+          return;
+        }
+        if (age > 650 || distance > 32) navTouchHandledRef.current = null;
+      }
+      const button = findModuleButton(event);
+      const moduleId = button?.dataset.moduleId;
+      if (!moduleId) return;
+      console.info("[AXIMACH_NAV] native-click", moduleId);
+      selectModule(moduleId);
+    };
+    const onTouchCancel = () => { navTouchStartRef.current = null; };
+    document.addEventListener("touchstart", onTouchStart, true);
+    document.addEventListener("touchend", onTouchEnd, { capture: true, passive: false });
+    document.addEventListener("touchcancel", onTouchCancel, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("touchstart", onTouchStart, true);
+      document.removeEventListener("touchend", onTouchEnd, true);
+      document.removeEventListener("touchcancel", onTouchCancel, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [activeModuleId, mobileNavOpen, moduleContext]);
 
   const openModuleExplorer = () => {
     setQuery("");
@@ -383,12 +558,12 @@ function App() {
   return (
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
-        <button className="brand-lockup" onClick={() => selectModule("dashboard")} aria-label="Open AXIMACH dashboard">
-          <span className="brand-symbol"><span>A</span><i /></span>
+        <button className="brand-lockup" onClick={() => selectModule("dashboard")}>
+          <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
           <span className="brand-copy"><strong>Machining Flow Control</strong><small>Multi-Company Manufacturing OS</small></span>
         </button>
 
-        <button type="button" className="mobile-nav-trigger" aria-label="Open navigation menu" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
+        <button type="button" className="mobile-nav-trigger" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="aximach-navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
         <div className="deck-divider" />
         <button className="factory-switcher" onClick={() => selectModule("dashboard")} aria-label="Open main dashboard">
           <Gauge size={16} /><span>Dashboard</span>
@@ -398,7 +573,7 @@ function App() {
         </button>
 
         <div className="deck-spacer" />
-        <button className="command-search" onClick={() => { setCommandOpen(true); setModuleExplorerOpen(false); }} aria-label="Open command search">
+        <button className="command-search" onClick={() => { setCommandOpen(true); setModuleExplorerOpen(false); }}>
           <Search size={17} /><span>Search modules, jobs, vendors…</span><kbd>⌘ K</kbd>
         </button>
         <button className="deck-action" onClick={openModuleExplorer}><LayoutGrid size={17} /><span>Modules</span><b>{modules.length}</b></button>
@@ -409,14 +584,7 @@ function App() {
         <button className="profile-trigger" onClick={() => setNotice("Profile and role management are not connected in this prototype.")}><span className="profile-mark">AX</span><span className="profile-name">Workspace</span><ChevronDown size={13} /></button>
       </header>
 
-      <div className="status-ribbon">
-        <span className="ribbon-dot" /> AXIMACH WORKSPACE
-        <span className="ribbon-separator">/</span>
-        <span>No example records loaded · production metrics populate from saved records</span>
-        <span className="ribbon-right"><ShieldCheck size={13} /> Safety gates are design requirements</span>
-      </div>
-
-      <main className="page-content">
+      <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModule.title}`}>
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
@@ -475,7 +643,7 @@ function App() {
         ) : activeModuleId === "communications" ? (
           <FollowUpWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} initialRecipient={followUpSeed} />
         ) : activeModuleId === "integrations" ? (
-          <IntegrationHubWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} />
+          <IntegrationHubWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} initialContext={moduleContext} />
         ) : (
           <ModuleWorkspace module={activeModule} onBack={() => selectModule("command-centre")} onNotice={setNotice} onOpenModules={openModuleExplorer} onSelectModule={selectModule} />
         )}
@@ -491,13 +659,13 @@ function App() {
         />
       )}
 
-      {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation menu" onClick={() => setMobileNavOpen(false)} />}
-      <nav className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation">
+      {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation menu" onClick={()=>setMobileNavOpen(false)}/>}
+      <nav id="aximach-navigation" className={`command-rail${mobileNavOpen ? " mobile-nav-open" : ""}`} aria-label="AXIMACH navigation">
         <div className="rail-section-label">COMMAND CENTRES</div>
         <button title="Main Dashboard" className={activeModuleId === "dashboard" ? "rail-active" : ""} onClick={() => selectModule("dashboard")}><Gauge size={16} /><span>Main Dashboard</span></button>
         <button title="3D Command Centre" className={activeModuleId === "command-centre" ? "rail-active" : ""} onClick={() => selectModule("command-centre")}><Command size={16} /><span>3D Command Centre</span></button>
         <div className="rail-section-label">ALL MODULES</div>
-        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} title={item.title} className={activeModuleId === item.id ? "rail-active" : ""} onClick={() => selectModule(item.id)}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
+        {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} type="button" title={item.title} data-module-id={item.id} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
         <div className="rail-section-label">WORKSPACE TOOLS</div>
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
         <button type="button" className="rail-theme-studio-trigger" title="Theme Studio" onClick={()=>{openThemeStudio();setMobileNavOpen(false);}}><Palette size={16}/><span>Theme Studio</span></button>

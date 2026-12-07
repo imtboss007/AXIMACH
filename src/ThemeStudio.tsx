@@ -1,4 +1,5 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Check, Monitor, Moon, Palette, RotateCcw, Sun, X
 } from "lucide-react";
@@ -6,6 +7,13 @@ import {
   buildThemeTokens, resolveThemePreference, THEME_PRESETS,
   type AppearanceMode, type ThemePreference, type ThemeTokens
 } from "./aximachThemeStudio";
+import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens, type DesignStyleId } from "./visualExperience.mjs";
+import ExperienceControls from "./experience/ExperienceControls";
+import ExperienceShowcase from "./experience/ExperienceShowcase";
+import AdditionalDesignLab from "./experience/AdditionalDesignLab";
+import ComponentGallery from "./experience/ComponentGallery";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
+import { resolveAxMotionPreset } from "./experience/motionPresets";
 
 type Props = {
   open: boolean;
@@ -64,9 +72,54 @@ function ColourControl({label,value,onChange}:{label:string;value:string;onChang
 }
 
 export default function ThemeStudio({open,preference,systemDark,onChange,onApply,onCancel,onReset}:Props) {
-  if(!open)return null;
+  const { effectiveMotion, preferences: experiencePreferences } = useAximachExperience();
+  const dialogRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const overlayMotion = resolveAxMotionPreset("overlay", effectiveMotion, experiencePreferences.motionScale);
+  const dialogMotion = resolveAxMotionPreset("dialog", effectiveMotion, experiencePreferences.motionScale);
+
+  useEffect(() => {
+    if (!open) {
+      restoreFocusRef.current?.focus();
+      restoreFocusRef.current = null;
+      return;
+    }
+    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]')?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open]);
+
+  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onCancel();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const root = dialogRef.current;
+    if (!root) return;
+    const focusable = [...root.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+      .filter(element => element.getAttribute("aria-hidden") !== "true" && element.getAttribute("type") !== "hidden");
+    if (!focusable.length) {
+      event.preventDefault();
+      root.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
   const resolved=resolveThemePreference(preference,systemDark);
   const tokens=resolved.tokens;
+  const visualStyle=resolveDesignStyleTokens(preference.designStyle??"industrial-engineering");
   const previewStyle={
     "--ax-preview-bg":tokens.background,
     "--ax-preview-surface":tokens.surface,
@@ -77,7 +130,10 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
     "--ax-preview-muted":tokens.mutedText,
     "--ax-preview-accent":tokens.accent,
     "--ax-preview-secondary":tokens.secondaryAccent,
-    "--ax-preview-selected":tokens.selected
+    "--ax-preview-selected":tokens.selected,
+    "--ax-preview-radius":visualStyle.radiusLg,
+    "--ax-preview-shadow":visualStyle.shadow,
+    "--ax-preview-font":visualStyle.fontFamily
   } as CSSProperties;
 
   const choosePreset=(id:ThemePreference["preset"])=>{
@@ -95,9 +151,13 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
     });
   };
 
-  return <div className="overlay-shell ax-theme-studio-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)onCancel();}}
-    onKeyDown={event=>{if(event.key==="Escape")onCancel();}}>
-    <section className="ax-theme-studio" role="dialog" aria-modal="true" aria-labelledby="ax-theme-studio-title">
+  return <AnimatePresence initial={false}>
+    {open && <motion.div className="overlay-shell ax-theme-studio-overlay"
+      initial={overlayMotion.initial} animate={overlayMotion.animate} exit={overlayMotion.exit} transition={overlayMotion.transition}
+      onMouseDown={event=>{if(event.target===event.currentTarget)onCancel();}}
+      onKeyDown={handleDialogKeyDown}>
+    <motion.section ref={dialogRef} tabIndex={-1} className="ax-theme-studio" role="dialog" aria-modal="true" aria-labelledby="ax-theme-studio-title"
+      initial={dialogMotion.initial} animate={dialogMotion.animate} exit={dialogMotion.exit} transition={dialogMotion.transition}>
       <header className="ax-theme-studio-header">
         <div className="ax-theme-studio-mark"><Palette size={20}/></div>
         <div className="ax-theme-studio-heading">
@@ -136,6 +196,25 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
             </div>
           </section>
 
+          <section className="ax-theme-section ax-visual-style-section">
+            <div className="ax-theme-section-heading"><div><strong>Design language</strong><small>25 coherent visual systems · changes the UI treatment, not manufacturing data</small></div>
+              <span>{DESIGN_STYLE_PRESETS.find(item=>item.id===(preference.designStyle??"industrial-engineering"))?.label??"Industrial Engineering"}</span>
+            </div>
+            <div className="ax-visual-style-grid">
+              {DESIGN_STYLE_PRESETS.map(item=>{
+                const selected=(preference.designStyle??"industrial-engineering")===item.id;
+                return <button type="button" key={item.id} className={"ax-visual-style-card"+(selected?" is-selected":"")}
+                  aria-pressed={selected} onClick={()=>onChange({...preference,designStyle:item.id as DesignStyleId})}>
+                  <span className={"ax-visual-style-swatch treatment-"+item.surfaceTreatment}>
+                    <i/><i/><i/>
+                  </span>
+                  <span><strong>{item.label}</strong><small>{item.description}</small></span>
+                  {selected&&<Check size={14}/>}
+                </button>;
+              })}
+            </div>
+          </section>
+
           <section className="ax-theme-section">
             <div className="ax-theme-section-heading"><div><strong>Appearance mode</strong><small>Choose dark, light, system, or editable custom colours</small></div></div>
             <div className="ax-theme-mode-grid">
@@ -147,6 +226,14 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
               </button>;})}
             </div>
           </section>
+
+          <ExperienceControls />
+
+          <ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={tokens.accent} />
+
+          <AdditionalDesignLab accent={tokens.accent} />
+
+          <ComponentGallery accent={tokens.accent} />
 
           {preference.mode==="custom"&&<section className="ax-theme-section ax-theme-custom">
             <div className="ax-theme-section-heading"><div><strong>Custom colour controls</strong><small>HEX entry and native colour picker for each token</small></div>
@@ -171,8 +258,8 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
         </main>
 
         <aside className="ax-theme-preview" style={previewStyle}>
-          <div className="ax-theme-preview-head"><span>LIVE PREVIEW</span><b>{resolved.label}</b></div>
-          <div className="ax-theme-preview-shell">
+          <div className="ax-theme-preview-head"><span>LIVE PREVIEW</span><b>{resolved.label} · {visualStyle.label}</b></div>
+          <div className="ax-theme-preview-shell ax-style-preview-shell">
             <div className="ax-theme-preview-nav"><span>AX</span><strong>AXIMACH</strong><i/><i/><i/></div>
             <div className="ax-theme-preview-content">
               <small>MANUFACTURING COMMAND</small>
@@ -197,6 +284,7 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
         <div><button type="button" className="button-quiet" onClick={onCancel}>Cancel preview</button>
           <button type="button" className="button-primary" onClick={onApply}><Check size={14}/> Apply theme</button></div>
       </footer>
-    </section>
-  </div>;
+    </motion.section>
+    </motion.div>}
+  </AnimatePresence>;
 }

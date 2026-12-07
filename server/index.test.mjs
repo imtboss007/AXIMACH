@@ -150,29 +150,48 @@ test("HTTP server persists and merges follow-up assignments across device update
       contactPhone: "9000000002", contactEmail: "", createdAt: "2026-11-04T10:01:00.000Z", updatedAt: "2026-11-04T10:01:00.000Z"
     };
 
-    const [initialPut, deviceBPut] = await Promise.all([
-      fetch(baseUrl + "/api/manufacturing-data", {
-        method: "PUT", headers, body: JSON.stringify({ data: {
-          companies: [{ id: "company-1", name: "Company A", updatedAt: "2026-11-04T10:00:00.000Z" }],
-          operations: [syntheticOperation],
-          transportRoutes: [syntheticTransportRoute],
-          transportLegs: [syntheticTransportLeg],
-          materialProcessLinks: [syntheticMaterialLink],
-          routeRelationships: [syntheticRelationship],
-          followUpAssignments: [firstAssignment]
-        } })
-      }),
-      fetch(baseUrl + "/api/manufacturing-data", {
-        method: "PUT", headers, body: JSON.stringify({ data: {
-          operations: [{ ...syntheticOperation, id: "operation-shared-2", sequence: 20, name: "Heat treatment", updatedAt: "2026-11-04T10:01:00.000Z" }],
-          transportLegs: [secondTransportLeg],
-          materialProcessLinks: [secondMaterialLink],
-          followUpAssignments: [secondAssignment]
-        } })
-      })
-    ]);
-    assert.equal(initialPut.status, 200);
-    assert.equal(deviceBPut.status, 200);
+    // Seed a valid company → factory → PO line → component ownership chain first.
+    // The previous fixture omitted these parents and attempted the two device writes
+    // concurrently, so the server's tenant/write validator correctly returned 403.
+    const initialPut = await fetch(baseUrl + "/api/manufacturing-data", {
+      method: "PUT", headers, body: JSON.stringify({ data: {
+        companies: [{ id: "company-1", name: "Company A", updatedAt: "2026-11-04T10:00:00.000Z" }],
+        factories: [{ id: "factory-shared-1", companyId: "company-1", name: "Factory A", updatedAt: "2026-11-04T10:00:00.000Z" }],
+        components: [{ id: "component-shared-1", companyId: "company-1", partNumber: "AST-SHARED-1", name: "Shared test component", updatedAt: "2026-11-04T10:00:00.000Z" }],
+        purchaseOrders: [{
+          id: "po-shared-1", companyId: "company-1", factoryId: "factory-shared-1",
+          number: "PO-SHARED-1", lines: [{ id: "line-shared-1", componentId: "component-shared-1", quantity: 10 }],
+          updatedAt: "2026-11-04T10:00:00.000Z"
+        }],
+        vendors: [{ id: "vendor-shared-1", company: "Shared test carrier", updatedAt: "2026-11-04T10:00:00.000Z" }],
+        materials: [
+          { id: "material-shared-1", code: "MAT-SHARED-1", name: "Shared test steel", updatedAt: "2026-11-04T10:00:00.000Z" },
+          { id: "material-shared-2", code: "MAT-SHARED-2", name: "Shared test alloy", updatedAt: "2026-11-04T10:00:00.000Z" }
+        ],
+        bomLines: [
+          { id: "bom-shared-1", componentId: "component-shared-1", materialId: "material-shared-1", quantityPerPart: 1.25, updatedAt: "2026-11-04T10:00:00.000Z" },
+          { id: "bom-shared-2", componentId: "component-shared-1", materialId: "material-shared-2", quantityPerPart: 0.5, updatedAt: "2026-11-04T10:00:00.000Z" }
+        ],
+        operations: [syntheticOperation],
+        transportRoutes: [syntheticTransportRoute],
+        transportLegs: [syntheticTransportLeg],
+        materialProcessLinks: [syntheticMaterialLink],
+        followUpAssignments: [firstAssignment]
+      } })
+    });
+    assert.equal(initialPut.status, 200, await initialPut.clone().text());
+
+    // Device B syncs only after the valid source records exist, mirroring two real clients.
+    const deviceBPut = await fetch(baseUrl + "/api/manufacturing-data", {
+      method: "PUT", headers, body: JSON.stringify({ data: {
+        operations: [{ ...syntheticOperation, id: "operation-shared-2", sequence: 20, name: "Heat treatment", updatedAt: "2026-11-04T10:01:00.000Z" }],
+        transportLegs: [secondTransportLeg],
+        materialProcessLinks: [secondMaterialLink],
+        routeRelationships: [syntheticRelationship],
+        followUpAssignments: [secondAssignment]
+      } })
+    });
+    assert.equal(deviceBPut.status, 200, await deviceBPut.clone().text());
 
     const staleDevicePut = await fetch(baseUrl + "/api/manufacturing-data", {
       method: "PUT", headers, body: JSON.stringify({ data: {
@@ -480,7 +499,8 @@ test("tenant-scoped user reads and writes only its assigned company and related 
           { id:"component-b", companyId:"company-b", name:"Component B", updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
         materials: [
-          { id:"material-a", code:"MAT-A", name:"Material A", preferredVendorId:"vendor-a", updatedAt:"2026-11-20T05:00:00.000Z" }
+          { id:"material-a", code:"MAT-A", name:"Material A", preferredVendorId:"vendor-b", updatedAt:"2026-11-20T05:00:00.000Z" },
+          { id:"material-b", code:"MAT-B", name:"Material B", preferredVendorId:"vendor-b", updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
         componentParts: [
           { id:"part-a", componentId:"component-a", materialId:"material-a", materialIds:["material-a"], vendorIds:["vendor-a","vendor-b"], updatedAt:"2026-11-20T05:00:00.000Z" }
@@ -497,6 +517,9 @@ test("tenant-scoped user reads and writes only its assigned company and related 
           { id:"operation-a-cross-vendor", poId:"po-a", poLineId:"line-a", componentId:"component-a", vendorId:"vendor-b", processDefinitionId:"process-a", updatedAt:"2026-11-20T05:00:00.000Z" },
           { id:"operation-b", poId:"po-b", poLineId:"line-b", componentId:"component-b", vendorId:"vendor-b", processDefinitionId:"process-b", updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
+        materialProcessLinks: [
+          { id:"material-link-a", companyId:"company-a", poId:"po-a", poLineId:"line-a", componentId:"component-a", bomLineId:"bom-cross-part", materialId:"material-a", operationId:"operation-a", quantityPerPart:1, unit:"kg", flowType:"Material input", placement:"before", updatedAt:"2026-11-20T05:00:00.000Z" }
+        ],
         vendors: [
           { id:"vendor-a", company:"A subcontractor", updatedAt:"2026-11-20T05:00:00.000Z" },
           { id:"vendor-b", company:"B subcontractor", updatedAt:"2026-11-20T05:00:00.000Z" },
@@ -511,6 +534,9 @@ test("tenant-scoped user reads and writes only its assigned company and related 
         ],
         quotations: [
           { id:"cross-tenant-quote-hidden", poId:"po-a", poLineId:"line-a", componentId:"component-a", operationId:"operation-b", vendorId:"vendor-b", ratePerPart:999, updatedAt:"2026-11-20T05:00:00.000Z" }
+        ],
+        transportRoutes: [
+          { id:"route-b", vendorId:"vendor-b", fromLocation:"Factory B", toLocation:"Vendor B", vehicleType:"Mini truck", tripDirection:"One-way", fixedAmount:500, currency:"INR", active:true, updatedAt:"2026-11-20T05:00:00.000Z" }
         ],
         transportLegs: [
           { id:"cross-tenant-leg-hidden", poId:"po-a", poLineId:"line-a", componentId:"component-a", anchorOperationId:"operation-b", targetOperationId:"operation-a", routeId:"route-b", vendorId:"vendor-b", tripCount:1, updatedAt:"2026-11-20T05:00:00.000Z" }
@@ -533,7 +559,7 @@ test("tenant-scoped user reads and writes only its assigned company and related 
         ]
       } })
     });
-    assert.equal(seed.status,200);
+    assert.equal(seed.status,200, await seed.clone().text());
 
     assert.equal((await fetch(baseUrl + "/api/audit-events", { headers: adminHeaders })).status, 200, "administrators can read the shared audit trail");
     const companyHeaders = await login("companya","AXIMACH-companya-Password!");

@@ -247,3 +247,286 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){
   .theme-studio-trigger,.ax-theme-preset,.ax-theme-mode{transition:none!important}
 }
+
+/* Fixed dark engineering registers retain readable light text in every Theme Studio mode. */
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row h1 span{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row p{
+  color:#b7cbe0!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .vendor-master-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .linked-process-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .linked-costing-page .workspace-title-row .eyebrow{
+  color:#69d2e9!important;
+  opacity:1!important;
+}
+
+
+/* Theme-aware accessibility overrides: legacy dark CSS must not leave pale text on light surfaces. */
+.app-shell[data-theme] .command-deck .command-search span{
+  color:var(--ax-theme-muted)!important;
+}
+.app-shell[data-theme] .command-deck .profile-name{
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .workspace-topline .back-link{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .button-primary,
+.app-shell[data-theme] .command-rail .rail-all{
+  background:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
+  border-color:var(--ax-theme-button-accent,var(--ax-theme-accent))!important;
+  color:#fff!important;
+}
+
+
+/* WCAG AA remediation for legacy module cards which keep a dark industrial surface. */
+.app-shell[data-theme] .page-content .module-record-copy>strong,
+.app-shell[data-theme] .page-content .vendor-record-copy>strong,
+.app-shell[data-theme] .page-content .related-row>span>strong{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+}
+.app-shell[data-theme] .page-content .module-record-copy>span,
+.app-shell[data-theme] .page-content .module-record-copy>p,
+.app-shell[data-theme] .page-content .vendor-record-copy>small,
+.app-shell[data-theme] .page-content .related-row>span>small{
+  color:#c4d3e2!important;
+  -webkit-text-fill-color:#c4d3e2!important;
+}
+.app-shell[data-theme] .page-content .module-safety-note>span,
+.app-shell[data-theme] .page-content .contact-sync-guidance>span{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .command-rail .rail-section-label{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .command-rail button.rail-active>span{
+  color:#124f84!important;
+  -webkit-text-fill-color:#124f84!important;
+}
+.app-shell[data-theme] .page-content .specialized-record-copy>span,
+.app-shell[data-theme] .page-content .specialized-record-copy>p,
+.app-shell[data-theme] .page-content .specialized-record-copy>small{
+  color:#263b50!important;
+  -webkit-text-fill-color:#263b50!important;
+}
+.app-shell[data-theme] .page-content .record-state{
+  color:#245b9d!important;
+  -webkit-text-fill-color:#245b9d!important;
+}
+.app-shell[data-theme] .page-content .route-flow-scope-stats>span,
+.app-shell[data-theme] .page-content .route-flow-empty>span,
+.app-shell[data-theme] .page-content .manufacturing-universe-current>span{
+  color:#4b6077!important;
+  -webkit-text-fill-color:#4b6077!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button:not(.is-active){
+  color:#465c73!important;
+  -webkit-text-fill-color:#465c73!important;
+}
+.app-shell[data-theme] .page-content .manufacturing-universe-live-state{
+  color:#126747!important;
+  -webkit-text-fill-color:#126747!important;
+}
+.app-shell[data-theme] .page-content .transport-vehicle-chip.vehicle-heavy-tempo{
+  color:#7b2b40!important;
+  -webkit-text-fill-color:#7b2b40!important;
+}
+
+
+/* WCAG AA fixes for remaining dense operational and manufacturing summaries. */
+.app-shell[data-theme] .page-content .vendor-record-copy .vendor-process-logo-chip small{color:#c5d4e3!important;-webkit-text-fill-color:#c5d4e3!important}
+.app-shell[data-theme] .page-content .ax-ecosystem-graph-count>span,
+.app-shell[data-theme] .page-content .manufacturing-universe-current>span,
+.app-shell[data-theme] .page-content .route-flow-scope-stats>span,
+.app-shell[data-theme] .page-content .route-flow-empty>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+.app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+.app-shell[data-theme] .page-content .manufacturing-universe-live-state{color:#125d43!important;-webkit-text-fill-color:#125d43!important}
+.app-shell[data-theme] .page-content .transport-vehicle-chip>span:last-child{color:#26394d!important;-webkit-text-fill-color:#26394d!important}
+.app-shell[data-theme] .page-content .supplier-ap-panel .dashboard-job-summary>div>span{color:#263b50!important;-webkit-text-fill-color:#263b50!important}
+.app-shell[data-theme] .page-content .scheduler-subheading span,
+.app-shell[data-theme] .page-content .vendor-empty{color:#445a70!important;-webkit-text-fill-color:#445a70!important}
+.app-shell[data-theme] .page-content .metric-card-top>span,
+.app-shell[data-theme] .page-content .metric-card-bottom>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
+
+
+/* Selected vendor details use a fixed dark card surface even under Light Theme Studio mode. */
+.app-shell[data-theme] .page-content .vendor-master-page .vendor-contact-grid small{
+  color:#69d2e9!important;
+  -webkit-text-fill-color:#69d2e9!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page .vendor-contact-grid strong{
+  color:#f1f7ff!important;
+  -webkit-text-fill-color:#f1f7ff!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page .record-state{
+  color:#c6efff!important;
+  -webkit-text-fill-color:#c6efff!important;
+}
+
+/* Inactive Manufacturing Universe filter chips use a distinct fill, not opacity,
+   so their labels remain WCAG AA readable in Light Theme Studio. */
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button,
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button[aria-pressed=false]{
+  opacity:1!important;
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button[aria-pressed=false]{
+  background:#e9eef3!important;
+}
+.app-shell[data-theme] .page-content .ax-ecosystem-filters button b{
+  color:#315c80!important;
+  -webkit-text-fill-color:#315c80!important;
+}
+
+/* Summary labels in Reports use a light grey tile, not the dark AP summary tile. */
+.app-shell[data-theme] .page-content .intelligence-workspace .dashboard-job-summary>div>span{
+  color:#263b50!important;
+  -webkit-text-fill-color:#263b50!important;
+}
+
+
+/* Small Manufacturing Universe reset control: meet WCAG AA on its white tile. */
+.app-shell[data-theme] .page-content .ax-ecosystem-reset-view{
+  color:#40566d!important;
+  -webkit-text-fill-color:#40566d!important;
+  background:#e9eef3!important;
+  border-color:#c4d0dc!important;
+}
+
+
+/* Configurable visual-language layer: restrained defaults, profile-driven tokens. */
+.ax-visual-style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ax-visual-style-card{display:grid;grid-template-columns:42px minmax(0,1fr) 14px;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid var(--ax-theme-border);border-radius:var(--ax-style-radius-md,9px);background:var(--ax-theme-surface);color:var(--ax-theme-text);text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.ax-visual-style-card:hover{border-color:var(--ax-theme-accent);transform:translateY(-1px)}
+.ax-visual-style-card.is-selected{border-color:var(--ax-theme-accent);background:var(--ax-theme-selected);box-shadow:inset 0 0 0 1px var(--ax-theme-accent)}
+.ax-visual-style-card>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}
+.ax-visual-style-card strong{font-size:10px;line-height:1.2}
+.ax-visual-style-card small{font-size:8px;line-height:1.35;color:var(--ax-theme-muted)}
+.ax-visual-style-card>svg{color:var(--ax-theme-accent)}
+.ax-visual-style-swatch{height:34px;display:flex;align-items:flex-end;gap:3px;padding:5px;border:1px solid var(--ax-theme-border);border-radius:var(--ax-style-radius-sm,6px);background:var(--ax-theme-navigation);overflow:hidden}
+.ax-visual-style-swatch i{display:block;flex:1;height:12px;border-radius:2px;background:var(--ax-theme-accent)}
+.ax-visual-style-swatch i:nth-child(2){height:19px;background:var(--ax-theme-secondary)}
+.ax-visual-style-swatch i:nth-child(3){height:24px;background:var(--ax-theme-graph-3)}
+.ax-visual-style-swatch.treatment-glass{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--ax-theme-surface) 65%,transparent)}
+.ax-visual-style-swatch.treatment-neumorphic{box-shadow:inset 2px 2px 4px rgba(0,0,0,.22),inset -2px -2px 4px rgba(255,255,255,.16)}
+.ax-visual-style-swatch.treatment-brutalist,.ax-visual-style-swatch.treatment-neo-brutal{border-width:3px;border-radius:0}
+.ax-visual-style-swatch.treatment-neon{box-shadow:0 0 10px color-mix(in srgb,var(--ax-theme-accent) 45%,transparent)}
+.ax-visual-style-swatch.treatment-metal{background:linear-gradient(135deg,#29323a,#aeb8bf 48%,#3c4851)}
+.ax-visual-style-swatch.treatment-holographic{background:linear-gradient(135deg,#263c66,#5e467e,#277b86)}
+.ax-visual-style-swatch.treatment-terminal{font-family:ui-monospace,monospace}
+.ax-visual-style-swatch.treatment-organic{border-radius:18px 7px 18px 7px}
+.ax-style-preview-shell{border-radius:var(--ax-preview-radius,11px);box-shadow:var(--ax-preview-shadow,0 8px 22px rgba(0,0,0,.12));font-family:var(--ax-preview-font,inherit)}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-radius:var(--ax-style-radius-lg,12px)!important;box-shadow:var(--ax-style-shadow,none)}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(button,input,select,textarea){border-radius:var(--ax-style-radius-sm,7px)}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(h1,h2,h3,.workspace-title-row h1){font-family:var(--ax-style-font-family,inherit)}
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card){backdrop-filter:blur(12px);background:color-mix(in srgb,var(--ax-theme-panel) 86%,transparent)!important}
+:root[data-visual-style="neumorphism"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card){box-shadow:8px 8px 18px rgba(0,0,0,.16),-5px -5px 14px rgba(255,255,255,.06)!important;border-color:transparent!important}
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card){border:2px solid var(--ax-theme-text)!important;border-radius:0!important;box-shadow:4px 4px 0 var(--ax-theme-accent)!important}
+:root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card){border:2px solid var(--ax-theme-text)!important;border-radius:5px!important;box-shadow:5px 5px 0 var(--ax-theme-accent)!important}
+:root[data-visual-style="cyberpunk"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card){border-color:var(--ax-theme-accent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ax-theme-accent) 35%,transparent),0 0 18px color-mix(in srgb,var(--ax-theme-accent) 12%,transparent)!important}
+:root[data-visual-style="terminal-developer"] .app-shell[data-theme] .page-content{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme]{--ax-theme-border:#6b7785}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content{--ax-style-density:compact}
+@media(max-width:900px){.ax-visual-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.ax-visual-style-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ax-visual-style-card{transition:none!important;transform:none!important}}
+
+
+/* Fixed dark Manufacturing Universe masthead: global Light-theme heading tokens
+   must not turn its light typography dark against the cockpit's navy gradient. */
+.app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1{
+  color:#f2f8ff!important;
+  -webkit-text-fill-color:#f2f8ff!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em{
+  color:#63c4e7!important;
+  -webkit-text-fill-color:#63c4e7!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p{
+  color:#b4c9dc!important;
+  -webkit-text-fill-color:#b4c9dc!important;
+  opacity:1!important;
+}
+
+
+/* Complete visual-language treatments. The data-style selector is applied at
+   the document root, so the same preset reaches every existing workspace. */
+:root[data-visual-style="minimalist-premium"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){box-shadow:0 3px 16px rgba(10,25,40,.055)!important;border-color:color-mix(in srgb,var(--ax-theme-border) 65%,transparent)!important}
+:root[data-visual-style="swiss-editorial"] .app-shell[data-theme] .page-content :is(h1,h2,h3,.workspace-title-row h1){letter-spacing:-.035em;font-weight:750}
+:root[data-visual-style="enterprise-saas"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-color:color-mix(in srgb,var(--ax-theme-border) 82%,var(--ax-theme-accent))!important;box-shadow:0 5px 18px rgba(12,30,48,.075)!important}
+:root[data-visual-style="bento-grid"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){background:linear-gradient(145deg,color-mix(in srgb,var(--ax-theme-panel) 96%,var(--ax-theme-accent)),var(--ax-theme-panel))!important;border-color:color-mix(in srgb,var(--ax-theme-border) 72%,var(--ax-theme-accent))!important}
+:root[data-visual-style="futuristic-sci-fi"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-radius:4px!important;border-left:2px solid var(--ax-theme-accent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ax-theme-accent) 15%,transparent)!important}
+:root[data-visual-style="cinematic-dark"][data-theme="dark"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){background:linear-gradient(155deg,color-mix(in srgb,var(--ax-theme-panel) 90%,#344b66),var(--ax-theme-panel) 72%)!important;box-shadow:0 16px 34px rgba(0,0,0,.25)!important}
+:root[data-visual-style="luxury-metallic"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-color:color-mix(in srgb,var(--ax-theme-secondary) 45%,var(--ax-theme-border))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 24px rgba(0,0,0,.13)!important}
+:root[data-visual-style="holographic"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-color:color-mix(in srgb,var(--ax-theme-accent) 48%,var(--ax-theme-secondary))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ax-theme-secondary) 12%,transparent),0 8px 28px rgba(55,95,155,.1)!important}
+:root[data-visual-style="organic-liquid"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-radius:18px 10px 18px 10px!important}
+:root[data-visual-style="retro-futurism"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-style:solid!important;border-bottom-width:2px!important}
+:root[data-visual-style="y2k"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){background:linear-gradient(145deg,color-mix(in srgb,var(--ax-theme-surface) 90%,white),var(--ax-theme-panel) 58%)!important;border-color:color-mix(in srgb,var(--ax-theme-accent) 35%,var(--ax-theme-border))!important}
+:root[data-visual-style="terminal-developer"] .app-shell[data-theme] .page-content :is(button,input,select,textarea,table,pre,code){font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-radius:4px!important}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(.production-job-register,.module-records-panel) :is(th,td){padding-top:5px!important;padding-bottom:5px!important;font-variant-numeric:tabular-nums}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content :is(.workspace-topline,.workspace-card-title,.module-section-heading){letter-spacing:.055em}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content :is(.metric-card strong,.dashboard-card strong,.production-job-register td){font-variant-numeric:tabular-nums lining-nums}
+:root[data-visual-style="spatial-3d"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){box-shadow:0 12px 26px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.07)!important}
+:root[data-visual-style="generative-art"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--ax-theme-accent) 9%,transparent),transparent 56%),var(--ax-theme-panel)!important}
+:root[data-visual-style="editorial-storytelling"] .app-shell[data-theme] .page-content :is(h1,h2,h3,.workspace-title-row h1){font-family:Georgia,"Times New Roman",serif!important;font-weight:600;letter-spacing:-.025em}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-width:2px!important;box-shadow:none!important}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(button,input,select,textarea){border-width:2px!important}
+:root[data-visual-style="industrial-engineering"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-top:1px solid color-mix(in srgb,var(--ax-theme-secondary) 35%,var(--ax-theme-border))!important}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content :is(button,.button-primary,.button-quiet,input,select,textarea){min-height:40px}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,.module-connection-panel,.module-workflow-strip,.production-route-launcher,.production-job-register,.ai-panel,.jobs-panel,.attention-panel){border-radius:14px!important}
+@media (hover:hover) and (pointer:fine){
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card):hover{border-color:color-mix(in srgb,var(--ax-theme-accent) 42%,var(--ax-theme-border));transform:translateY(-1px);transition:transform var(--ax-style-motion-duration,150ms) ease,border-color var(--ax-style-motion-duration,150ms) ease}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(.surface-panel,.metric-card,.dashboard-card):hover{transform:none!important}
+}
+
+
+/* Extend the visual-language tokens to real module-specific surfaces. The
+   module inventory was inspected before adding these selectors. */
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,
+  .module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,
+  .route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,
+  .process-map-graph-card,.process-route-flow-card,.process-route-flow-material-card,
+  .linked-cost-card,.linked-timeline-card,.integration-chart-panel,.integration-governance-panel,
+  .production-route-launcher,.production-job-register,.module-record-form-panel,.module-records-panel,
+  .module-connection-panel,.module-workflow-strip,.bom-production-issue-panel,.material-consumption-panel
+){
+  border-radius:var(--ax-style-radius-lg,12px);
+  box-shadow:var(--ax-style-shadow,none);
+  border-color:var(--ax-theme-border);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.integration-chart-panel,.integration-governance-panel,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card){
+  font-family:var(--ax-style-font-family,inherit);
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.linked-cost-card,.linked-timeline-card){
+  border-width:2px!important;box-shadow:none!important
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.linked-cost-card,.linked-timeline-card){
+  border-radius:4px!important
+}

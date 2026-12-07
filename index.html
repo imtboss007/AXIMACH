@@ -27,6 +27,21 @@
     </style>
     <script>
       (() => {
+        // Android 12 WebView builds may lack the ES2022 Object.hasOwn API.
+        // React Flow uses it while rendering SVG markers, so install a standards-compatible fallback
+        // before the bundled application module is evaluated.
+        if (typeof Object.hasOwn !== "function") {
+          Object.defineProperty(Object, "hasOwn", {
+            configurable: true,
+            writable: true,
+            value: function (object, propertyKey) {
+              if (object === null || object === undefined) {
+                throw new TypeError("Object.hasOwn called on null or undefined");
+              }
+              return Object.prototype.hasOwnProperty.call(Object(object), propertyKey);
+            }
+          });
+        }
         const overlay = document.getElementById("aximach-boot-screen");
         const message = document.getElementById("aximach-boot-message");
         const title = document.getElementById("aximach-boot-title");
@@ -41,8 +56,36 @@
           detail.style.display = "block";
           detail.textContent = info || "No error details were reported. Check the AXIMACH startup.log file.";
         };
+        const isNonCriticalResourceError = (target) => {
+          if (!target || target === window) return false;
+          const tagName = String(target.tagName || "").toUpperCase();
+          if (tagName === "LINK") {
+            const rel = String(target.rel || "").toLowerCase();
+            if (rel.includes("icon")) return true;
+            // A failed remote @import (for example Google Fonts while offline) can
+            // bubble up against the parent local stylesheet. Do not report that as
+            // a missing AXIMACH CSS bundle when the local sheet has usable rules.
+            if (rel === "stylesheet" && target.sheet) {
+              try {
+                if (target.sheet.cssRules && target.sheet.cssRules.length > 0) return true;
+              } catch (_) {
+                // An unreadable sheet is treated as critical below.
+              }
+            }
+          }
+          const resource = target.currentSrc || target.src || target.href || "";
+          if (resource) {
+            try {
+              return new URL(resource, location.href).origin !== location.origin;
+            } catch (_) {
+              return false;
+            }
+          }
+          return false;
+        };
         window.addEventListener("error", (event) => {
           const target = event.target;
+          if (isNonCriticalResourceError(target)) return;
           const resource = target && target !== window ? (target.src || target.href || target.tagName) : "";
           fail("AXIMACH startup error", event.message || (resource ? "Failed to load: " + resource : "A startup script failed."));
         }, true);

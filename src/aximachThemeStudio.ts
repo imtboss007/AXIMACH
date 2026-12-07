@@ -1,3 +1,4 @@
+import { resolveDesignStyleTokens, isDesignStyleId } from "./visualExperience.mjs";
 export type ThemePresetId =
   | "titanium-graphite" | "obsidian" | "midnight-navy" | "carbon-emerald"
   | "industrial-slate" | "arctic-light" | "platinum-light" | "precision-orange"
@@ -25,6 +26,7 @@ export interface ThemePreference {
   preset: ThemePresetId;
   mode: AppearanceMode;
   custom: ThemeTokens;
+  designStyle?: import("./visualExperience.mjs").DesignStyleId;
 }
 
 type SurfaceSet = Omit<ThemeTokens, "chartColors" | "graphColors" | "accent" | "secondaryAccent">;
@@ -45,7 +47,7 @@ const definitions: PresetDefinition[] = [
     id: "titanium-graphite", label: "Titanium Graphite", description: "Graphite surfaces, titanium text and electric blue",
     accent: "#54a8f4", secondaryAccent: "#62c9df",
     dark: {background:"#111820",surface:"#1b2630",panel:"#202c36",navigation:"#0d141b",sidebar:"#101a23",border:"#344451",text:"#edf4f8",mutedText:"#a9bac5",selected:"#243e52",active:"#65b8ff"},
-    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#176db5"},
+    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#1669ad"},
     chartColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"],
     graphColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"]
   },
@@ -117,7 +119,7 @@ const definitions: PresetDefinition[] = [
     id: "custom", label: "Custom Theme", description: "Your own coordinated industrial colour system",
     accent: "#54a8f4", secondaryAccent: "#62c9df",
     dark: {background:"#111820",surface:"#1b2630",panel:"#202c36",navigation:"#0d141b",sidebar:"#101a23",border:"#344451",text:"#edf4f8",mutedText:"#a9bac5",selected:"#243e52",active:"#65b8ff"},
-    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#176db5"},
+    light: {background:"#edf1f4",surface:"#ffffff",panel:"#f8fafb",navigation:"#f8fafb",sidebar:"#e4eaee",border:"#cbd5dc",text:"#192b38",mutedText:"#576b78",selected:"#dcecf8",active:"#1669ad"},
     chartColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"],
     graphColors:["#54a8f4","#62c9df","#52b78b","#e2ab55","#d87578","#9a87d8","#7a9bab"]
   }
@@ -143,6 +145,7 @@ export function createDefaultThemePreference(): ThemePreference {
   return {
     preset: "titanium-graphite",
     mode: "system",
+    designStyle: "industrial-engineering",
     custom: buildThemeTokens("titanium-graphite", true)
   };
 }
@@ -175,7 +178,7 @@ export function readThemePreference(): ThemePreference {
       const preset = presetIds.has(parsed.preset as ThemePresetId) ? parsed.preset as ThemePresetId : fallback.preset;
       const modes: AppearanceMode[] = ["dark","light","system","custom"];
       const mode = modes.includes(parsed.mode as AppearanceMode) ? parsed.mode as AppearanceMode : fallback.mode;
-      return { preset, mode, custom: sanitizeTokens(parsed.custom) };
+      return { preset, mode, custom: sanitizeTokens(parsed.custom), designStyle: isDesignStyleId(parsed.designStyle) ? parsed.designStyle : fallback.designStyle };
     }
     const legacy = window.localStorage.getItem("aximach.ui.appearance");
     if (legacy === "dark") return { ...fallback, mode: "dark" };
@@ -202,6 +205,26 @@ function luminance(hex: string): number {
     value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4));
   return channels[0]*.2126 + channels[1]*.7152 + channels[2]*.0722;
 }
+function contrastRatio(first: string, second: string): number {
+  const a=luminance(first),b=luminance(second);
+  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+}
+function blendHex(first: string, second: string, amount: number): string {
+  const channel=(start:number)=>Math.round(
+    parseInt(first.slice(start,start+2),16)*(1-amount)+parseInt(second.slice(start,start+2),16)*amount
+  ).toString(16).padStart(2,"0");
+  return "#"+channel(1)+channel(3)+channel(5);
+}
+function accessibleAccentForWhiteText(accent: string): string {
+  if(contrastRatio(accent,"#ffffff")>=4.5)return accent;
+  let low=0,high=1;
+  for(let step=0;step<24;step++){
+    const mid=(low+high)/2;
+    if(contrastRatio(blendHex(accent,"#000000",mid),"#ffffff")>=4.5)high=mid;
+    else low=mid;
+  }
+  return blendHex(accent,"#000000",high);
+}
 
 export interface ResolvedTheme {
   appearance: "light" | "dark";
@@ -222,6 +245,7 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     : preference.mode === "light" ? false
     : systemDark;
   const preset = definitions.find(item => item.id === preference.preset) || definitions[0];
+  const styleTokens = resolveDesignStyleTokens(preference.designStyle ?? "industrial-engineering");
   const cssVariables: Record<string,string> = {
     "--ink": tokens.text, "--muted": tokens.mutedText, "--muted2": tokens.mutedText,
     "--line": tokens.border, "--line-strong": tokens.border, "--panel": tokens.panel,
@@ -232,8 +256,17 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     "--ax-theme-sidebar": tokens.sidebar, "--ax-theme-border": tokens.border,
     "--ax-theme-text": tokens.text, "--ax-theme-muted": tokens.mutedText,
     "--ax-theme-accent": tokens.accent, "--ax-theme-secondary": tokens.secondaryAccent,
+    "--ax-theme-button-accent": accessibleAccentForWhiteText(tokens.accent),
     "--ax-theme-selected": tokens.selected, "--ax-theme-active": tokens.active,
-    "--ax-theme-color-scheme": dark ? "dark" : "light"
+    "--ax-theme-color-scheme": dark ? "dark" : "light",
+    "--ax-style-radius-sm": styleTokens.radiusSm,
+    "--ax-style-radius-md": styleTokens.radiusMd,
+    "--ax-style-radius-lg": styleTokens.radiusLg,
+    "--ax-style-shadow": styleTokens.shadow,
+    "--ax-style-font-family": styleTokens.fontFamily,
+    "--ax-style-density": styleTokens.density,
+    "--ax-style-motion-duration": styleTokens.motionDuration,
+    "--ax-style-border-width": styleTokens.borderWidth
   };
   tokens.chartColors.forEach((color,index) => { cssVariables[`--ax-theme-chart-${index+1}`] = color; });
   tokens.graphColors.forEach((color,index) => { cssVariables[`--ax-theme-graph-${index+1}`] = color; });

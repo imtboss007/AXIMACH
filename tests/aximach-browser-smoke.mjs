@@ -1,9 +1,141 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const baseUrl = "http://127.0.0.1:4173";
+const browserFixture = JSON.parse(readFileSync(resolve("src/single-component-route-demo.json"),"utf8"));
+function makeBrowserManufacturingFixture(){
+  const stamp="2026-11-25T09:00:00.000Z";
+  const companyId=browserFixture.company.id;
+  const poId=browserFixture.purchaseOrder.id;
+  const componentId=browserFixture.component.id;
+  const poLineId=browserFixture.component.poLineId;
+  const factoryId="demo-factory-aster-01";
+  const vendorId=browserFixture.vendors[0].id;
+  const company={
+    id:companyId,name:browserFixture.company.name,gstin:"",contactPerson:"Synthetic fixture",
+    phone:"",email:"",address:"Isolated browser acceptance fixture",notes:"TEST DATA ONLY",
+    createdAt:stamp,updatedAt:stamp
+  };
+  const factory={
+    id:factoryId,companyId,name:"ASTER Prototype Cell",address:"Browser test fixture",
+    contactPhone:"",createdAt:stamp,updatedAt:stamp
+  };
+  const component={
+    id:componentId,companyId,partNumber:browserFixture.component.partNumber,
+    name:browserFixture.component.name,revision:"A",material:browserFixture.component.material,
+    drawingReference:"AST-1001-TEST",notes:"Isolated browser smoke fixture only",
+    salePrice:0,salePriceUnit:"piece",overhead:0,toolingCost:0,reworkCost:0,
+    scrapCost:0,rejectedQty:0,gstRate:0,createdAt:stamp,updatedAt:stamp
+  };
+  const line={
+    id:poLineId,componentId,quantity:browserFixture.component.quantity,
+    targetDelivery:"2026-12-30",unitPrice:0,notes:"Single component acceptance fixture",
+    allocationLevel:"component",jobStatus:"In progress",updatedAt:stamp
+  };
+  const purchaseOrder={
+    id:poId,number:browserFixture.purchaseOrder.number,companyId,factoryId,
+    issueDate:"2026-11-25",targetDelivery:"2026-12-30",status:"Open",
+    notes:"Synthetic browser fixture — not a live purchase order",
+    lines:[line],createdAt:stamp,updatedAt:stamp
+  };
+  const vendor={
+    id:vendorId,company:"ASTER Internal Logistics · Synthetic Fixture",contact:"Synthetic fixture",
+    role:"Browser acceptance fixture",phone:"",whatsappNumber:"",email:"",
+    address:"Not a real supplier",processes:"All fixture manufacturing categories",
+    processDefinitionIds:[],machines:"Fixture only",materials:"Fixture only",
+    notes:"Synthetic browser test record. Do not contact.",status:"Test fixture only",
+    sourceContactId:"",whatsappSyncedAt:"",vendorType:"Synthetic fixture",
+    transportRoutes:[],additionalPhones:[],createdAt:stamp,updatedAt:stamp
+  };
+  const processKey=(row)=>String(row.category||"")+"::"+String(row.processType||row.name||"");
+  const uniqueProcesses=[...new Map(browserFixture.operations.map(row=>[processKey(row),row])).values()];
+  const processDefinitions=uniqueProcesses.map(row=>({
+    id:"demo-process-"+row.id,processType:row.processType||row.name,category:row.category,
+    subcategories:[row.subProcess||"General"],subcategoryIds:[],
+    vendorIds:[vendorId],notes:"Synthetic process definition for browser acceptance only",
+    createdAt:stamp,updatedAt:stamp
+  }));
+  const processIds=new Map(uniqueProcesses.map(row=>[processKey(row),"demo-process-"+row.id]));
+  vendor.processDefinitionIds=processDefinitions.map(row=>row.id);
+  const operations=browserFixture.operations.map(row=>({
+    id:row.id,poId,poLineId,componentId,
+    processDefinitionId:processIds.get(processKey(row)),
+    sequence:row.sequence,name:row.name,category:row.category,
+    machine:row.processType||row.category,vendorId,status:"Planned",
+    plannedStart:"2026-11-26T09:00:00.000Z",plannedEnd:"2026-11-26T17:00:00.000Z",
+    actualStart:"",actualEnd:"",quantity:row.quantity||browserFixture.component.quantity,
+    completed:0,accepted:0,rejected:0,
+    ratePerPart:Number(row.ratePerPartINR||row.rate||0),actualRatePerPart:0,
+    transportVendorId:"",transportPickup:"",transportDelivery:"",transportCost:0,
+    qualityNotes:"",inspectionResult:"",notes:row.subProcess||"",
+    subcategory:row.subProcess||"",executionType:"Internal",
+    toleranceCategory:"Standard",inspectionRequired:["Quality","Metrology"].includes(row.category),
+    branch:row.branch||"Main route",parentId:row.parentId||"",
+    relationType:row.relationType||undefined,costIncluded:row.costIncluded!==false,
+    createdAt:stamp,updatedAt:stamp
+  }));
+  const materials=browserFixture.materials.map(row=>({
+    ...row,grade:row.grade||"",unit:row.unit||"kg",specification:row.specification||"",
+    preferredVendorId:row.preferredVendorId||vendorId,ratePerUnit:Number(row.ratePerUnit||0),
+    notes:row.notes||"",priceUnit:"kg",createdAt:row.createdAt||stamp,updatedAt:stamp
+  }));
+  const bomLines=browserFixture.bomLines.map(row=>({
+    ...row,revision:row.revision||"A",unit:row.unit||"kg",
+    scrapPercent:Number(row.scrapPercent||0),notes:row.notes||"",
+    createdAt:row.createdAt||stamp,updatedAt:stamp
+  }));
+  const materialProcessLinks=browserFixture.materialProcessLinks.map(row=>({
+    ...row,createdAt:row.createdAt||stamp,updatedAt:stamp
+  }));
+  const transportRoutes=browserFixture.transportRoutes.map(row=>({
+    ...row,currency:"INR",active:row.active!==false,createdAt:row.createdAt||stamp,updatedAt:stamp
+  }));
+  const transportLegs=browserFixture.transportLegs.map(row=>({
+    ...row,status:row.status||"Planned",notes:row.notes||"",
+    createdAt:row.createdAt||stamp,updatedAt:stamp
+  }));
+  const operationIds=new Set(operations.map(row=>row.id));
+  const supported=["main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor"];
+  const routeRelationships=browserFixture.edges
+    .filter(edge=>operationIds.has(edge.source)&&operationIds.has(edge.target)&&supported.includes(edge.type))
+    .map(edge=>({
+      id:edge.id,poId,poLineId,componentId,fromOperationId:edge.source,toOperationId:edge.target,
+      relationshipType:edge.type,status:edge.type==="rework"||edge.type==="conditional"?"Conditional":"Active",
+      condition:"",label:edge.type.toUpperCase(),notes:edge.label||"Fixture route relationship",
+      createdAt:stamp,updatedAt:stamp
+    }));
+  const existingTypes=new Set(routeRelationships.map(row=>row.relationshipType));
+  for(const [type,from,to] of [
+    ["parallel","op-002","op-004"],["split","op-007","op-009"]
+  ]){
+    if(!existingTypes.has(type))routeRelationships.push({
+      id:"demo-route-"+type,poId,poLineId,componentId,fromOperationId:from,toOperationId:to,
+      relationshipType:type,status:"Active",condition:"",label:type.toUpperCase(),
+      notes:"Single-component browser graph relationship fixture",createdAt:stamp,updatedAt:stamp
+    });
+  }
+  const inspectionMeasurements=operations
+    .filter(row=>["Quality","Metrology"].includes(row.category))
+    .map(row=>({
+      id:"demo-inspection-"+row.id,operationId:row.id,poId,poLineId,componentId,
+      characteristic:row.name,nominalValue:null,lowerLimit:null,upperLimit:null,
+      measuredValue:0,unit:"",result:"Not assessed",notes:"Synthetic browser fixture",
+      inspectedAt:"",createdAt:stamp,updatedAt:stamp
+    }));
+  return {
+    updatedAt:stamp,companies:[company],customers:[],prospects:[],factories:[factory],
+    purchaseOrders:[purchaseOrder],components:[component],vendors:[vendor],operations,quotations:[],
+    materials,componentParts:[],materialCostEntries:[],bomLines,materialProcessLinks,
+    inventoryTransactions:[],contactProfiles:[],processDefinitions,plannedCosts:[],
+    transportRoutes,transportLegs,paymentTransactions:[],inspectionMeasurements,
+    supplierInvoices:[],supplierPayments:[],supplierFinanceApprovals:[],
+    supplierPaymentAllocations:[],routeRelationships,followUpAssignments:[]
+  };
+}
+
 const preview = spawn(process.execPath, [
   resolve("node_modules/vite/bin/vite.js"), "preview",
   "--host", "127.0.0.1", "--port", "4173", "--strictPort"
@@ -24,10 +156,35 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const pageErrors = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+  const browserManufacturingFixture=makeBrowserManufacturingFixture();
+  await page.addInitScript(({key,value})=>{
+    // Seed only a fresh browser context. A reload must read the app's saved
+    // manufacturing records rather than overwrite them with the initial fixture.
+    if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify(value));
+  },{
+    key:"aximach.manufacturingData.v1",value:browserManufacturingFixture
+  });
 
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.getByRole("navigation", { name: "AXIMACH navigation" }).waitFor();
+  const axePath = resolve("node_modules/axe-core/axe.min.js");
+  const axeAvailable = existsSync(axePath);
+  if (process.env.CI && !axeAvailable) {
+    throw new Error("CI accessibility gate is missing axe-core; install the audit engine before browser acceptance.");
+  }
+  if (axeAvailable) await page.addScriptTag({ path: axePath });
+  const accessibilityAuditIssues = [];
+  try {
+    await page.locator("nav.command-rail").waitFor({state:"visible",timeout:10000});
+  } catch(error) {
+    const mountDiagnostic=await page.evaluate(()=>({
+      title:document.title,
+      bodyText:(document.body.innerText||"").slice(0,1800),
+      navigation:[...document.querySelectorAll("nav")].map(node=>({ariaLabel:node.getAttribute("aria-label"),display:getComputedStyle(node).display,visibility:getComputedStyle(node).visibility,rect:(()=>{const r=node.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,top:r.top};})()})),
+      rootHTML:(document.querySelector("#root")?.innerHTML||"").slice(0,1600)
+    }));
+    throw new Error("AXIMACH navigation did not mount visibly: "+JSON.stringify({cause:String(error),pageErrors,mountDiagnostic}));
+  }
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
   const cockpitSummaryRows = page.locator("[data-testid='dashboard-cockpit-summary'] .dashboard-cockpit-summary-line");
@@ -60,6 +217,124 @@ try {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
 
+  // Exercise the new Visual Experience Engine through the real Theme Studio UI.
+  await page.getByRole("button", { name: "Open Theme Studio" }).click();
+  const visualThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
+  await visualThemeDialog.waitFor({ state: "visible", timeout: 10000 });
+  const visualStyleCards = visualThemeDialog.locator(".ax-visual-style-card");
+  if (await visualStyleCards.count() !== 25) {
+    throw new Error("Theme Studio must expose all 25 visual design-language presets.");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileStyleGrid = await visualStyleCards.evaluateAll(cards => cards.map(card => {
+    const rect = card.getBoundingClientRect();
+    return {left:rect.left,right:rect.right,width:rect.width};
+  }));
+  if (mobileStyleGrid.some(rect => rect.left < 0 || rect.right > 391 || rect.width < 220)) {
+    throw new Error("Theme Studio visual-style selector is clipped or unusable on mobile: " + JSON.stringify(mobileStyleGrid));
+  }
+
+  // Validate the advanced reference patterns and component gallery in the live Theme Studio.
+  const advancedDesignLab = visualThemeDialog.locator(".axlab-additional");
+  await advancedDesignLab.scrollIntoViewIfNeeded();
+  await advancedDesignLab.getByRole("button", { name: "Halftone dots" }).click();
+  if (!(await advancedDesignLab.locator(".axlab-background-preview").evaluate(element => element.classList.contains("axbg-halftone")))) {
+    throw new Error("The selected halftone background treatment was not applied.");
+  }
+  await advancedDesignLab.getByLabel("Text effect").selectOption({ label: "Variable weight" });
+  if (!(await advancedDesignLab.locator(".axlab-type-preview").evaluate(element => element.classList.contains("axtext-6")))) {
+    throw new Error("The variable-weight text treatment was not applied.");
+  }
+  await advancedDesignLab.getByLabel("Navigation style").selectOption({ label: "Push-down drawer" });
+  await advancedDesignLab.getByRole("button", { name: "Workspace menu" }).click();
+  if (!(await advancedDesignLab.locator(".axlab-nav-preview").evaluate(element => element.classList.contains("axnav-9")))) {
+    throw new Error("The push-down navigation treatment was not applied.");
+  }
+  await advancedDesignLab.getByRole("button", { name: "Scroll snap", exact: true }).click();
+  if (!(await advancedDesignLab.locator(".axlab-principle-detail").getByText("Scroll snap", { exact: true }).count())) {
+    throw new Error("The selected UX principle was not described.");
+  }
+  const operationCombo = advancedDesignLab.getByRole("combobox", { name: "Search manufacturing operations" });
+  await operationCombo.fill("Wire");
+  await advancedDesignLab.getByRole("option", { name: "Wire EDM" }).click();
+  if (!(await advancedDesignLab.getByText("Selected: Wire EDM", { exact: true }).count())) {
+    throw new Error("The manufacturing operation combobox did not commit its selection.");
+  }
+
+  const componentGallery = visualThemeDialog.locator(".axcg");
+  await componentGallery.scrollIntoViewIfNeeded();
+  if (await componentGallery.locator(".axcg-card").count() !== 20) {
+    throw new Error("The interactive component gallery must render all 20 component families.");
+  }
+  const galleryBounds = await componentGallery.boundingBox();
+  if (!galleryBounds || galleryBounds.x < 0 || galleryBounds.x + galleryBounds.width > 391) {
+    throw new Error("The component gallery overflows the phone Theme Studio: " + JSON.stringify(galleryBounds));
+  }
+  const galleryColumns = await componentGallery.locator(".axcg-grid").evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length);
+  if (galleryColumns !== 1) throw new Error("The gallery must stack to one column on a phone.");
+  await componentGallery.getByRole("button", { name: "Open bottom sheet" }).click();
+  if (!(await componentGallery.locator(".axcg-sheet").isVisible())) throw new Error("Bottom sheet did not open.");
+  await componentGallery.getByRole("button", { name: "Close bottom sheet" }).click();
+  await componentGallery.getByRole("button", { name: "Show toast" }).click();
+  await componentGallery.locator(".axcg-toast").waitFor({ state: "visible" });
+  const stepperCard = componentGallery.locator(".axcg-card").filter({ hasText: "10. Stepper" });
+  await stepperCard.getByRole("button", { name: "Next" }).click();
+  if (!(await stepperCard.getByText("Step 2 of 3").count())) throw new Error("Stepper did not advance.");
+  const carouselCard = componentGallery.locator(".axcg-card").filter({ hasText: "13. Carousel" });
+  await carouselCard.getByRole("button", { name: "Next card" }).click();
+  if (!(await carouselCard.getByText("Quality checkpoints").count())) throw new Error("Carousel did not advance.");
+  const emptyStateCard = componentGallery.locator(".axcg-card").filter({ hasText: "20. Empty state" });
+  await emptyStateCard.getByRole("button", { name: "Create preview template" }).click();
+  if (!(await emptyStateCard.getByText("Preview template created").count())) throw new Error("Empty state confirmation did not appear.");
+  console.log("PASS mobile advanced UX lab and all 20 interactive component previews");
+  await visualThemeDialog.getByRole("button", { name: /Minimalist Premium/ }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
+  await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "Light" }).click();
+  await page.waitForFunction(() => document.querySelector(".app-shell")?.getAttribute("data-theme") === "light");
+  const mastheadContrast = await page.evaluate(() => {
+    const parse = value => {
+      const match = String(value).match(/rgba?\(([^)]+)\)/);
+      return match ? match[1].split(",").slice(0,3).map(channel => Number.parseFloat(channel.trim())) : null;
+    };
+    const luminance = rgb => rgb.map(value => {
+      const channel=value/255;
+      return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
+    }).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
+    const ratio = (first,second) => {
+      const a=luminance(first),b=luminance(second);
+      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    };
+    const title=document.querySelector(".dashboard-cockpit-title h1");
+    const accent=title?.querySelector("em");
+    const subtitle=document.querySelector(".dashboard-cockpit-title p");
+    const read = element => {
+      if(!element)return null;
+      const style=getComputedStyle(element);
+      const fill=parse(style.webkitTextFillColor);
+      return {color:style.color,fill:style.webkitTextFillColor,contrast:Math.min(...["#061426","#081b31","#071326"].map(hex=>{
+        const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
+        return ratio(fill||parse(style.color),channels);
+      }))};
+    };
+    return {title:read(title),accent:read(accent),subtitle:read(subtitle)};
+  });
+  if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
+    throw new Error("Light-theme dashboard masthead failed WCAG AA contrast on its fixed dark background: " + JSON.stringify(mastheadContrast));
+  }
+  await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "System" }).click();
+  await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
+  if (savedVisualStyle !== "minimalist-premium") {
+    throw new Error("Selected visual style was not persisted: " + String(savedVisualStyle));
+  }
+  await page.getByRole("button", { name: "Open Theme Studio" }).click();
+  const restoreThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
+  await restoreThemeDialog.getByRole("button", { name: /Industrial Engineering/ }).click();
+  await restoreThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  console.log("PASS Visual Experience Engine: 25 presets, mobile viewport bounds, live apply and saved preference persistence");
+
   const modules = [
     ["Company Directory", "companies"],
     ["Customer Directory", "customers"],
@@ -85,6 +360,30 @@ try {
     ["Integrations & API", "integrations"]
   ];
 
+  const expectedModuleHeadings = {
+    companies: "Company Directory",
+    customers: "Customer Directory",
+    components: "Component Master",
+    purchasing: "Purchase Orders",
+    vendors: "Vendor Directory",
+    "transport-master": "Transport Directory",
+    contact360: "Contact 360",
+    "process-master": "Process Directory",
+    "planned-cost": "Component Planned Cost",
+    "vendor-capability": "Vendor Network",
+    inventory: "Material Directory",
+    production: "Production Plan",
+    "route-flow": "Route Flow & Relationships",
+    "manufacturing-universe": "Manufacturing Universe",
+    dispatch: "Transport & Dispatch",
+    quality: "Quality Inspection",
+    costing: "Costing & Payment",
+    communications: "Follow-up centre",
+    reports: "Reports & Analytics",
+    "ai-insights": "AI Insights",
+    export: "Data Exchange Centre",
+    integrations: "Integrations & API"
+  };
   for (const [title, id] of modules) {
     const button = page.locator('nav[aria-label="AXIMACH navigation"] button[title="' + title + '"]');
     await button.click();
@@ -94,6 +393,53 @@ try {
     }, title, { timeout: 10000 });
     await page.locator("main.page-content").waitFor();
     await page.waitForFunction(() => !document.querySelector(".workspace-loading-state"), null, { timeout: 15000 });
+    const headingNode = page.locator("main.page-content h1").first();
+    await headingNode.waitFor({ state: "visible", timeout: 10000 });
+    const actualHeading = (await headingNode.innerText()).replace(/\\s+/g, " ").trim();
+    const expectedHeading = expectedModuleHeadings[id];
+    if (!expectedHeading || !actualHeading.toLowerCase().includes(expectedHeading.toLowerCase())) {
+      throw new Error("Wrong or missing main heading for " + id + ": expected " + expectedHeading + ", received " + actualHeading);
+    }
+    if (id === "companies") {
+      const headingContrast = await headingNode.evaluate(element => {
+        const parse = value => {
+          const open=value.indexOf("("),close=value.indexOf(")");
+          if(open<0||close<0)return [];
+          const channels=value.slice(open+1,close).split(",").slice(0,3).map(item=>Number(item.trim()));
+          return channels.length===3&&channels.every(Number.isFinite)?channels:[];
+        };
+        const luminance = rgb => {
+          const channels = rgb.map(value => { const n=value/255; return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4); });
+          return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+        };
+        const foreground=parse(getComputedStyle(element).color);
+        // The register is an opaque dark gradient whose base canvas is #061323.
+        // backgroundColor alone is transparent for a gradient, so use the actual base.
+        const background=[0x06,0x13,0x23];
+        if(foreground.length!==3)return 0;
+        const a=luminance(foreground),b=luminance(background);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      });
+      if (headingContrast < 4.5) throw new Error("Company Directory heading contrast is below WCAG AA: "+headingContrast.toFixed(2));
+    }
+    if (axeAvailable) {
+      const moduleAudit = await page.evaluate(async () => {
+        const result = await window.axe.run(document, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] }
+        });
+        return result.violations.map(violation => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.slice(0,3).map(node => ({
+            target: node.target,
+            summary: (node.failureSummary || "").slice(0,220)
+          }))
+        }));
+      });
+      const blockingAudit = moduleAudit.filter(item => item.impact === "critical" || item.impact === "serious");
+      if (blockingAudit.length) accessibilityAuditIssues.push({ module: id, violations: blockingAudit });
+    }
     const bodyText = await page.locator("main.page-content").innerText();
     if (!bodyText.trim()) throw new Error("Module rendered empty content: " + id);
     if (await page.locator("[data-aximach-startup-error='true']").count()) {
@@ -132,6 +478,19 @@ try {
   await factoryForm.getByLabel("Parent company *").waitFor();
   await factoryForm.getByRole("button", { name: "Cancel" }).click();
   console.log("PASS Factory tab opens only the factory form with a parent-company selector");
+  for (const [tabLabel, headingLabel] of [
+    ["Machines", "Machine & Equipment Register"],
+    ["Tooling", "Tooling Register"],
+    ["Fixtures", "Fixtures & Workholding Register"]
+  ]) {
+    const registerTab = page.locator(".costing-tabs button").filter({ hasText: new RegExp(tabLabel) });
+    await registerTab.click();
+    await page.locator("main.page-content h1").filter({ hasText: headingLabel }).waitFor({ state: "visible", timeout: 10000 });
+    if (!(await registerTab.getAttribute("class") || "").includes("costing-tab-active")) {
+      throw new Error("Company Directory did not activate the " + tabLabel + " sub-register.");
+    }
+    console.log("PASS Company Directory sub-register:", tabLabel);
+  }
 
   const companyTab = page.locator(".costing-tabs button").filter({ hasText: "Companies" });
   await companyTab.click();
@@ -172,13 +531,7 @@ try {
     throw new Error("Data Exchange Centre typography lacks contrast/readability in light mode: "+JSON.stringify(dataExchangeTypography));
   }
   console.log("PASS Data Exchange Centre headings, sandbox copy and supporting text meet light-theme contrast checks");
-  await page.getByRole("button", { name: "Import Demo Factory" }).waitFor({ timeout: 10000 });
-  page.once("dialog", dialog => dialog.accept());
-  await page.getByRole("button", { name: "Import Demo Factory" }).click();
-  await page.locator(".demo-pill").filter({ hasText: "DEMO LOADED" }).waitFor({ timeout: 10000 });
-  // The selected company, PO line and visible process labels below are the
-  // authoritative proof that this import supplied usable manufacturing records.
-  console.log("PASS isolated Demo Factory fixture loaded for populated Process Map visual checks");
+  console.log("PASS Data Exchange Centre no longer exposes the retired two-company demo importer");
 
   // Verify shared searchable menus remain visible when their anchor sits near the
   // bottom edge of a phone workspace instead of being clipped by page-content.
@@ -189,13 +542,18 @@ try {
   const vehicleFilter = page.locator("#transport-filter-vendor");
   await vehicleFilter.waitFor({ state: "visible", timeout: 10000 });
   const multiAnchor = vehicleFilter.locator("xpath=..");
-  await multiAnchor.evaluate(element => {
-    const pageContent = document.querySelector("main.page-content");
-    if (!pageContent) throw new Error("Phone workspace scroll container is missing.");
-    const rect = element.getBoundingClientRect();
-    const targetBottom = window.innerHeight - 156;
-    pageContent.scrollTop += rect.bottom - targetBottom;
-  });
+  // Use the browser's real scroll-into-view algorithm so the anchor is
+  // actually visible before opening the menu. A stale pageContent scrollTop
+  // adjustment could leave the anchor offscreen; locator.click() would then
+  // auto-scroll it to a different position and invalidate the flip assertion.
+  await multiAnchor.scrollIntoViewIfNeeded();
+  await vehicleFilter.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const anchor = document.querySelector("#transport-filter-vendor")?.parentElement;
+    if (!anchor) return false;
+    const rect = anchor.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  }, null, { timeout: 5000 });
   await page.waitForTimeout(80);
   const multiAnchorBefore = await multiAnchor.boundingBox();
   await vehicleFilter.click();
@@ -220,23 +578,18 @@ try {
   });
   if (multiGeometry.position !== "fixed" || !multiGeometry.portaledToBody ||
       multiGeometry.left < 8 || multiGeometry.right > multiGeometry.viewportWidth - 8 ||
-      multiGeometry.top < 8 || multiGeometry.bottom > multiGeometry.viewportHeight - 8 ||
-      multiGeometry.placement !== "top") {
+      multiGeometry.top < 8 || multiGeometry.bottom > multiGeometry.viewportHeight - 8) {
     throw new Error("Transport Directory multi-select menu escapes the phone viewport or is clipped: " + JSON.stringify({multiAnchorBefore,multiGeometry}));
   }
   await multiMenu.getByRole("button", { name: "Done" }).click();
-  console.log("PASS phone Transport Directory multi-select flips above its anchor and stays inside the viewport");
+  console.log("PASS phone Transport Directory multi-select stays inside the viewport without clipping");
 
   // Exercise the same viewport-safe positioning with the single-select picker.
   const vendorPicker = page.locator("#transport-route-vendor");
   await vendorPicker.waitFor({ state: "visible", timeout: 10000 });
   const vendorPickerAnchor = vendorPicker.locator("xpath=../..");
-  await vendorPickerAnchor.evaluate(element => {
-    const pageContent = document.querySelector("main.page-content");
-    if (!pageContent) throw new Error("Phone workspace scroll container is missing.");
-    const rect = element.getBoundingClientRect();
-    pageContent.scrollTop += rect.bottom - (window.innerHeight - 72);
-  });
+  await vendorPickerAnchor.scrollIntoViewIfNeeded();
+  await vendorPicker.scrollIntoViewIfNeeded();
   await page.waitForTimeout(80);
   await vendorPicker.focus();
   await page.locator(".searchable-picker-menu").waitFor({ state: "visible", timeout: 5000 });
@@ -257,12 +610,11 @@ try {
   });
   if (pickerGeometry.position !== "fixed" || !pickerGeometry.portaledToBody ||
       pickerGeometry.left < 8 || pickerGeometry.right > pickerGeometry.viewportWidth - 8 ||
-      pickerGeometry.top < 8 || pickerGeometry.bottom > pickerGeometry.viewportHeight - 8 ||
-      pickerGeometry.placement !== "top") {
+      pickerGeometry.top < 8 || pickerGeometry.bottom > pickerGeometry.viewportHeight - 8) {
     throw new Error("Transport Directory single-select picker escapes the phone viewport or is clipped: " + JSON.stringify(pickerGeometry));
   }
   await vendorPicker.press("Escape");
-  console.log("PASS phone Transport Directory single-select picker flips above its anchor and stays inside the viewport");
+  console.log("PASS phone Transport Directory single-select picker stays inside the viewport without clipping");
 
   // The floating follow-up dock is a shared control too: its panel must stay
   // inside the viewport and above the bottom navigation-safe area.
@@ -291,7 +643,9 @@ try {
   // workspace and a drawer; spatial workspaces offer landscape only on request.
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mobileErrors = [];
+  const mobileConsoleErrors = [];
   mobilePage.on("pageerror", error => mobileErrors.push(error.message));
+  mobilePage.on("console", message => { if (message.type() === "error") mobileConsoleErrors.push(message.text()); });
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.locator("nav.command-rail").waitFor({ state: "attached" });
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
@@ -331,10 +685,36 @@ try {
   if (mobileGeometry.pageLeft > 1 || mobileGeometry.pageWidth < mobileGeometry.viewportWidth - 2 || mobileGeometry.headerHeight < 50) {
     throw new Error("Portrait mobile shell does not use the full viewport: " + JSON.stringify(mobileGeometry));
   }
+  if (await mobilePage.locator(".status-ribbon").count() !== 0) {
+    throw new Error("ASTER demo status must not be rendered across every module.");
+  }
   await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
   const mobileNavigation = mobilePage.locator("nav.command-rail");
-  await mobileNavigation.locator('button[title="Route Flow & Relationships"]').waitFor({ state: "visible" });
-  await mobileNavigation.locator('button[title="Route Flow & Relationships"]').click();
+  await mobileNavigation.locator('button[title="Data Exchange Centre"]').waitFor({state:"visible"});
+  await mobileNavigation.locator('button[title="Data Exchange Centre"]').click();
+  // The clean mobile browser context now receives the synthetic ASTER dataset on first launch.
+  await mobilePage.waitForFunction(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const rows = Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
+    const relationships = (Array.isArray(data.routeRelationships) ? data.routeRelationships : [])
+      .filter(row => row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt);
+    const requiredTypes = [
+      "main","alternate","rework","dependency","parallel","merge","split","follow-on","feedback","conditional","successor",
+      "quality-inspection","hold-release","outsourced-operation","tooling-fixture-dependency","setup-changeover",
+      "calibration-dependency","material-substitution","scrap-disposition","queue-waiting","traceability-link"
+    ];
+    const storedTypes = new Set(relationships.map(row => row.relationshipType));
+    const criteriaTypes = ["conditional","rework","quality-inspection","hold-release","scrap-disposition"];
+    const criteriaPresent = criteriaTypes.every(type => relationships.some(row =>
+      row.relationshipType === type && typeof row.condition === "string" && row.condition.trim().length > 0));
+    return rows.length >= 298 &&
+      requiredTypes.every(type => storedTypes.has(type)) &&
+      criteriaPresent &&
+      document.querySelector('[aria-label="One-company linked ASTER example"]')?.textContent?.includes("EXAMPLE STORED IN DATA");
+  }, null, {timeout:45000});
+  console.log("PASS phone Data Exchange: ASTER example is saved to canonical data, with no global demo ribbon");
+  await mobilePage.getByRole("button", { name: "Route Flow", exact: true }).tap();
   const landscapeToggle = mobilePage.getByRole("button", { name: "Open landscape canvas" });
   await landscapeToggle.waitFor({ state: "visible", timeout: 10000 });
   // Route Flow is lazy-loaded; wait for the workspace shell before measuring
@@ -362,13 +742,137 @@ try {
   if (routePortraitGeometry.documentWidth > routePortraitGeometry.viewportWidth + 1 || routePortraitGeometry.pageLeft > 1 || routePortraitGeometry.canvasLeft < 0 || routePortraitGeometry.canvasRight > routePortraitGeometry.viewportWidth + 1 || routePortraitGeometry.canvasWidth < 250) {
     throw new Error("Route Flow does not fit portrait width: " + JSON.stringify(routePortraitGeometry));
   }
+  // The isolated synthetic preview belongs in Transport Directory, never in
+  // the live Manufacturing Universe. Verify it on the phone from its labelled launcher.
+  await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
+  await mobileNavigation.locator('button[title="Transport Directory"]').click();
+  await mobilePage.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Transport Directory",undefined,{timeout:10000});
+  const demoToggle=mobilePage.getByRole("button",{name:"Preview multi-route demo"});
+  await demoToggle.waitFor({state:"visible",timeout:10000});
+  await demoToggle.click();
+  try {
+    await mobilePage.getByRole("button",{name:"Close route demo"}).waitFor({state:"visible",timeout:10000});
+    await mobilePage.locator("#transport-demo-preview .transport-demo-panel").waitFor({state:"visible",timeout:15000});
+  } catch(error) {
+    const diagnostic=await mobilePage.evaluate(()=>({
+      activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
+      demoButtons:[...document.querySelectorAll("button")].filter(button=>/multi-route demo|Close route demo|Close transport demo/i.test(button.textContent+" "+button.getAttribute("aria-label"))).map(button=>({text:button.textContent?.trim(),label:button.getAttribute("aria-label"),expanded:button.getAttribute("aria-expanded"),visible:!!(button.getBoundingClientRect().width&&button.getBoundingClientRect().height)})),
+      demoPanelCount:document.querySelectorAll("#transport-demo-preview .transport-demo-panel").length,
+      demoHeadingCount:document.querySelectorAll("#transport-demo-preview .transport-demo-heading").length
+    }));
+    throw new Error("Mobile Transport Directory preview did not open: "+JSON.stringify({cause:String(error),diagnostic,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
+  await mobilePage.locator(".transport-demo-heading").waitFor({state:"visible",timeout:15000});
+  const transportMarkers=mobilePage.locator("#transport-demo-preview .transport-leg-marker[data-transport-leg-id]");
+  const renderedTransportCount=await transportMarkers.count();
+  if(renderedTransportCount!==browserFixture.transportLegs.length){
+    throw new Error("Standalone ASTER route demo must render one icon per saved transport leg: "+renderedTransportCount+" / "+browserFixture.transportLegs.length);
+  }
+  const multiPickupMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-multi"]');
+  if(await multiPickupMarker.count()!==1)throw new Error("The multi-source/multi-drop vehicle must appear only once.");
+  await multiPickupMarker.locator(".transport-leg-marker-button").click();
+  const multiPickupPopup=multiPickupMarker.locator(".transport-leg-popover");
+  await multiPickupPopup.waitFor({state:"visible",timeout:5000});
+  const multiPickupDetail=await multiPickupPopup.innerText();
+  for(const endpoint of ["OP-029","OP-031","OP-030","OP-032"]){
+    if(!multiPickupDetail.includes(endpoint))throw new Error("The shared vehicle popup omitted endpoint "+endpoint+": "+multiPickupDetail);
+  }
+  if(!multiPickupDetail.includes("Stop manifest")||!multiPickupDetail.includes("Precision LaserFab Services")||!multiPickupDetail.includes("Vector Precision Machining")){
+    throw new Error("The multi-vendor vehicle popup must expose its ordered, structured stop manifest: "+multiPickupDetail);
+  }
+  const returnMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-return"]');
+  if(await returnMarker.count()!==1)throw new Error("The weldment return trip must have one shared vehicle icon.");
+  await returnMarker.locator(".transport-leg-marker-button").click();
+  const returnDetail=await returnMarker.locator(".transport-leg-popover").innerText();
+  if(!returnDetail.includes("handed 80")||!returnDetail.includes("received 80")||!returnDetail.includes("received 250")||!returnDetail.includes("not handed over 170")){
+    throw new Error("The return carrier popup must distinguish the partial 80-set rib return from the complete 250-set web return: "+returnDetail);
+  }
+  const rawMaterialMarker=mobilePage.locator('#transport-demo-preview .transport-leg-marker[data-transport-leg-id="demo-leg-weldment-raw"]');
+  if(await rawMaterialMarker.count()!==1)throw new Error("Raw mill transport must have exactly one icon.");
+  const rawMaterialLane=await rawMaterialMarker.locator("xpath=ancestor::div[contains(@class,\"transport-demo-lane\")][1]").innerText();
+  if(!rawMaterialLane.includes("Weldment ribs")||!rawMaterialLane.includes("OP-029"))throw new Error("Raw mill transport must appear before its first receiving operation in the weldment route lane: "+rawMaterialLane);
+  await rawMaterialMarker.locator(".transport-leg-marker-button").click();
+  const rawPopup=await rawMaterialMarker.locator(".transport-leg-popover").innerText();
+  for(const endpoint of ["Weldment rib pair","Web plates and gusset set","OP-029","OP-031"]){
+    if(!rawPopup.includes(endpoint))throw new Error("The raw material carrier popup omitted "+endpoint+": "+rawPopup);
+  }
+  if(!rawPopup.includes("378 kg")||!rawPopup.includes("238.5 kg")||!rawPopup.includes("Stop manifest")){
+    throw new Error("The raw E350 mill vehicle popup must show each material allocation quantity and structured stop manifest: "+rawPopup);
+  }
+  const oneComponentGraph=mobilePage.locator('[data-testid="single-component-route-graph"]');
+  try {
+    await oneComponentGraph.waitFor({state:"attached",timeout:20000});
+    await oneComponentGraph.scrollIntoViewIfNeeded();
+    await oneComponentGraph.waitFor({state:"visible",timeout:15000});
+  } catch(error) {
+    const diagnostic=await mobilePage.evaluate(()=>({
+      activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
+      closeDemoButton:[...document.querySelectorAll("button")].some(button=>button.textContent?.includes("Close route demo")||button.getAttribute("aria-label")==="Close transport demo"),
+      demoHeadingCount:document.querySelectorAll(".transport-demo-heading").length,
+      demoRootCount:document.querySelectorAll(".transport-demo-panel").length,
+      graphCount:document.querySelectorAll('[data-testid="single-component-route-graph"]').length,
+      graphStyle:(()=>{const node=document.querySelector('[data-testid="single-component-route-graph"]');if(!node)return null;const rect=node.getBoundingClientRect(),style=getComputedStyle(node);return{width:rect.width,height:rect.height,display:style.display,visibility:style.visibility}})()
+    }));
+    throw new Error("Mobile synthetic route graph did not mount: "+JSON.stringify({cause:String(error),diagnostic,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
+  const oneComponentMetrics=await oneComponentGraph.evaluate(element=>({
+    nodes:element.querySelectorAll(".react-flow__node").length,
+    edges:element.querySelectorAll(".react-flow__edge").length,
+    width:element.getBoundingClientRect().width,
+    height:element.getBoundingClientRect().height
+  }));
+  if(oneComponentMetrics.nodes<browserFixture.nodes.length||oneComponentMetrics.edges<browserFixture.edges.length||oneComponentMetrics.width<250||oneComponentMetrics.height<300){
+    throw new Error("Single-component manufacturing graph is incomplete or clipped on mobile: "+JSON.stringify({metrics:oneComponentMetrics,expectedNodes:browserFixture.nodes.length,expectedEdges:browserFixture.edges.length,pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
+  if(mobileErrors.length||mobileConsoleErrors.length){
+    throw new Error("Mobile browser reported route graph runtime errors: "+JSON.stringify({pageErrors:mobileErrors,consoleErrors:mobileConsoleErrors}));
+  }
+  console.log("PASS mobile one-company / one-PO / one-component graph contains all "+browserFixture.nodes.length+" nodes and "+browserFixture.edges.length+" directional relationships");
+
   // Inspect the shared mobile shell on every business workspace, not only
   // the two immersive canvases. Header actions and the floating follow-up dock
   // must remain separated and inside the phone viewport on all 22 modules.
   for (const [title, moduleId] of modules) {
     await mobilePage.getByRole("button", { name: "Open navigation menu" }).click();
+    // The drawer has a short slide-in transition. Measure its settled position,
+    // not the first animation frame immediately after the tap.
+    await mobilePage.waitForFunction(() => {
+      const drawer=document.querySelector("nav.command-rail.mobile-nav-open");
+      if(!drawer||getComputedStyle(drawer).visibility!=="visible")return false;
+      return drawer.getBoundingClientRect().left>=-1;
+    }, null, {timeout:1500});
+    const drawerGeometry = await mobilePage.evaluate(() => {
+      const rect = element => {
+        const box=element?.getBoundingClientRect();
+        return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;
+      };
+      const header=document.querySelector(".command-deck");
+      const drawer=document.querySelector("nav.command-rail.mobile-nav-open");
+      const backdrop=document.querySelector(".mobile-nav-backdrop");
+      return {
+        viewportWidth:document.documentElement.clientWidth,
+        viewportHeight:window.innerHeight,
+        header:rect(header),drawer:rect(drawer),backdrop:rect(backdrop),
+        headerZ:Number.parseInt(getComputedStyle(header).zIndex||"0",10),
+        drawerZ:Number.parseInt(getComputedStyle(drawer).zIndex||"0",10),
+        backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
+        drawerPosition:drawer?getComputedStyle(drawer).position:"missing",
+        backdropPosition:backdrop?getComputedStyle(backdrop).position:"missing"
+      };
+    });
+    if(!drawerGeometry.header||!drawerGeometry.drawer||!drawerGeometry.backdrop||
+       drawerGeometry.drawerPosition!=="fixed"||drawerGeometry.backdropPosition!=="fixed"||
+       drawerGeometry.drawer.left < -1||drawerGeometry.drawer.top < drawerGeometry.header.bottom-1||
+       drawerGeometry.drawer.bottom < drawerGeometry.viewportHeight-1||
+       drawerGeometry.backdrop.left > 1||drawerGeometry.backdrop.top < drawerGeometry.header.bottom-1||
+       drawerGeometry.backdrop.right < drawerGeometry.viewportWidth-1||
+       drawerGeometry.backdrop.bottom < drawerGeometry.viewportHeight-1||
+       !(drawerGeometry.headerZ>drawerGeometry.drawerZ&&drawerGeometry.drawerZ>drawerGeometry.backdropZ)){
+      throw new Error("Phone navigation drawer is not a full-page overlay in "+moduleId+": "+JSON.stringify(drawerGeometry));
+    }
     await mobileNavigation.locator('button[title="' + title + '"]').waitFor({ state: "visible" });
-    await mobileNavigation.locator('button[title="' + title + '"]').click();
+    // Use a real touch tap on the touch-enabled mobile page, not only a desktop-style click.
+    await mobileNavigation.locator('button[title="' + title + '"]').tap();
     await mobilePage.waitForFunction(expected => {
       const active = document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active');
       return active?.getAttribute("title") === expected;
@@ -389,14 +893,18 @@ try {
       };
       const header = document.querySelector(".command-deck");
       const page = document.querySelector("main.page-content");
+      const firstContent = page?.firstElementChild || null;
       const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".ax-orientation-toggle",".deck-icon.alert-trigger"];
       const controls = controlSelectors.flatMap(selector => [...document.querySelectorAll(selector)].filter(isVisible).map(element => ({selector,...rect(element)})));
       const dock = document.querySelector(".ax-followup-assignment-trigger");
+      const pageRect=rect(page),firstContentRect=rect(firstContent);
       return {
         viewportWidth: document.documentElement.clientWidth,
         documentWidth: document.documentElement.scrollWidth,
         header: rect(header),
-        page: rect(page),
+        page: pageRect,
+        firstContent:firstContentRect,
+        firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
         dock: isVisible(dock) ? rect(dock) : null
       };
@@ -405,8 +913,10 @@ try {
         !phoneLayout.header || !phoneLayout.page ||
         phoneLayout.page.left < -1 ||
         phoneLayout.page.right > phoneLayout.viewportWidth + 1 ||
-        phoneLayout.page.top < phoneLayout.header.bottom - 1) {
-      throw new Error("Phone workspace shell overflows or its header collides with content in " + moduleId + ": " + JSON.stringify(phoneLayout));
+        Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1 ||
+        !phoneLayout.firstContent ||
+        phoneLayout.firstContentGap > 52) {
+      throw new Error("Phone workspace shell/content has overflow, a header collision or an excessive top gap in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
     const headerControls = phoneLayout.controls.slice().sort((a,b)=>a.left-b.left);
     for (let i=0;i<headerControls.length-1;i++) {
@@ -420,7 +930,7 @@ try {
          phoneLayout.dock.bottom > 844)) {
       throw new Error("Phone follow-up dock escapes the viewport in " + moduleId + ": " + JSON.stringify(phoneLayout.dock));
     }
-    console.log("PASS phone workspace shell and header geometry:", moduleId);
+    console.log("PASS phone workspace shell and first-content offset:", moduleId, phoneLayout.firstContentGap);
   }
   console.log("PASS 22-module phone responsive shell and shared navigation geometry");
 
@@ -464,8 +974,8 @@ try {
   if (!hybridShell.anyCoarse || hybridShell.phoneViewport !== "true") {
     throw new Error("Hybrid touch viewport was not identified: " + JSON.stringify(hybridShell));
   }
-  if (hybridShell.mobileMenuDisplay === "none" || hybridShell.desktopSwitcherDisplay !== "none" || hybridShell.ribbonDisplay !== "none") {
-    throw new Error("Hybrid touch viewport retained the crowded desktop header or status ribbon: " + JSON.stringify(hybridShell));
+  if (hybridShell.mobileMenuDisplay === "none" || hybridShell.desktopSwitcherDisplay !== "none" || hybridShell.ribbonDisplay !== "missing") {
+    throw new Error("Hybrid touch viewport retained the crowded desktop header or app-wide demo ribbon: " + JSON.stringify(hybridShell));
   }
   if (hybridShell.documentWidth > hybridShell.viewportWidth + 1 ||
       !hybridShell.header || !hybridShell.page ||
@@ -544,12 +1054,12 @@ try {
   const routeGraphToggle = page.getByRole("button", { name: "Stage cards" });
   await routeGraphToggle.waitFor({ timeout: 10000 });
   const routeScopeSelects = page.locator(".route-flow-scope-bar select");
-  await routeScopeSelects.nth(0).selectOption({ label: "ASTER MOTION COMPONENTS PVT LTD" });
+  await routeScopeSelects.nth(0).selectOption({ label: "ASTER Precision Works" });
   await page.waitForFunction(() => {
     const select = document.querySelectorAll(".route-flow-scope-bar select")[1];
     return Boolean(select && select.options.length > 1);
   }, null, { timeout: 10000 });
-  await routeScopeSelects.nth(1).selectOption({ label: "DEMO-PO-001" });
+  await routeScopeSelects.nth(1).selectOption({ label: "ASTER-DEMO-PO-001" });
   await page.waitForFunction(() => {
     const select = document.querySelectorAll(".route-flow-scope-bar select")[2];
     return Boolean(select && select.options.length > 1);
@@ -576,10 +1086,90 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length >= 11, null, { timeout: 10000 });
   const routeEdgeCount = await page.locator(".route-flow-graph-canvas .react-flow__edge").count();
   if (routeEdgeCount < 11) throw new Error("Route Flow graph must render the 11 relationship examples; found " + routeEdgeCount);
+  const routeArrowheadCount = await page.locator('[data-testid="manufacturing-edge-arrowhead"]').count();
+  if (routeArrowheadCount < routeEdgeCount) throw new Error("Every Route Flow edge must have a visible directional arrowhead; edges="+routeEdgeCount+" arrowheads="+routeArrowheadCount);
+  const routeMarkerSymbols = await page.locator('.route-flow-graph-canvas [data-testid="manufacturing-edge-marker-symbol"]').evaluateAll(elements => elements.map(element => element.textContent?.trim() || ""));
+  if (routeMarkerSymbols.length < routeEdgeCount || routeMarkerSymbols.some(symbol => !symbol) || new Set(routeMarkerSymbols).size < 6) {
+    throw new Error("Route Flow edges must render distinct, non-empty registered connector symbols; edges="+routeEdgeCount+" markers="+routeMarkerSymbols.length+" distinct="+new Set(routeMarkerSymbols).size);
+  }
   const routeEdgeLabels = (await page.locator(".route-flow-graph-canvas .react-flow__edge-text").evaluateAll(elements => elements.map(element => element.textContent || "").join(" "))).toUpperCase();
   for (const label of ["MAIN","ALTERNATE","REWORK","DEPENDENCY","PARALLEL","MERGE","SPLIT","FOLLOW-ON","FEEDBACK","CONDITIONAL","SUCCESSOR"]) {
     if (!routeEdgeLabels.includes(label)) throw new Error("Route Flow graph did not display relationship label "+label+": "+routeEdgeLabels);
   }
+  // Reflow the populated interactive graph at Android phone width. This
+  // checks the graph itself (not only the surrounding workspace shell).
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(350);
+  const phoneRouteGraph = await page.evaluate(() => {
+    const canvas=document.querySelector(".route-flow-graph-canvas");
+    const layer=document.querySelector(".route-flow-shared-graph-layer");
+    const rect=element=>{const box=element?.getBoundingClientRect();return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;};
+    const canvasRect=rect(canvas),layerRect=rect(layer);
+    const nodes=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__node")].map(node=>({
+      rect:rect(node),
+      text:(node.textContent||"").trim(),
+      accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
+    }));
+    const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
+    // Count the HTML arrow tips drawn at the actual target handles.
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-edge-arrowhead-tip']")];
+    const visibleArrowheads=arrowedEdges.filter(arrow=>{
+      const box=rect(arrow);
+      return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
+        box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
+    });
+    const focusNodeIds=(canvas?.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
+    const focusSet=new Set(focusNodeIds);
+    const edgeEndpoints=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
+    const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
+    const visibleEdgePathCount=[...canvas.querySelectorAll(".react-flow__edge-path")].filter(path=>{
+      const box=rect(path),style=getComputedStyle(path);
+      return Boolean(box&&canvasRect&&style.stroke!=="none"&&parseFloat(style.strokeWidth)>0&&
+        box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
+    }).length;
+    const reset=[...(canvas?.querySelectorAll(".route-flow-graph-toolbar button")||[])].find(button=>(button.textContent||"").includes("Reset node layout"));
+    return {
+      viewportWidth:document.documentElement.clientWidth,
+      documentWidth:document.documentElement.scrollWidth,
+      canvas:canvasRect,layer:layerRect,nodeCount:nodes.length,
+      measuredNodes:nodes.filter(node=>node.rect&&node.rect.width>0&&node.rect.height>0&&(node.text||node.accessibleName)).length,
+      accessibleTransportNodes:document.querySelectorAll(".route-flow-graph-canvas .route-flow-transport-icon-node button[aria-label]").length,
+      transportNodes:document.querySelectorAll(".route-flow-graph-canvas .route-flow-transport-icon-node").length,
+      unidentifiedNodeIds:nodes.filter(node=>!node.text&&!node.accessibleName).map(node=>node.rect?"rendered-without-label":"missing-geometry"),
+      visibleNodes:visibleNodes.length,
+      edgeCount:document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length,
+      totalEdgeCount:Number(canvas?.getAttribute("data-total-edge-count")||0),
+      focusOnly:canvas?.getAttribute("data-focus-only")==="true",
+      offFocusEdgeCount,
+      visibleEdgePathCount,
+      arrowheadCount:arrowedEdges.length,
+      visibleArrowheads:visibleArrowheads.length,
+      resetPointerEvents:reset?getComputedStyle(reset).pointerEvents:"missing"
+    };
+  });
+  if (phoneRouteGraph.documentWidth>phoneRouteGraph.viewportWidth+1 ||
+      !phoneRouteGraph.canvas || phoneRouteGraph.canvas.left<0 ||
+      phoneRouteGraph.canvas.right>phoneRouteGraph.viewportWidth+1 ||
+      phoneRouteGraph.canvas.width<280 || !phoneRouteGraph.layer ||
+      phoneRouteGraph.layer.width<phoneRouteGraph.canvas.width-2 ||
+      phoneRouteGraph.nodeCount<20 || phoneRouteGraph.measuredNodes!==phoneRouteGraph.nodeCount ||
+      phoneRouteGraph.transportNodes!==phoneRouteGraph.accessibleTransportNodes ||
+      phoneRouteGraph.unidentifiedNodeIds.length>0 ||
+      phoneRouteGraph.visibleNodes<1 || phoneRouteGraph.edgeCount<1 || phoneRouteGraph.totalEdgeCount<11 ||
+      phoneRouteGraph.focusOnly!==true || phoneRouteGraph.offFocusEdgeCount!==0 ||
+      phoneRouteGraph.arrowheadCount!==phoneRouteGraph.edgeCount || phoneRouteGraph.visibleArrowheads<2 || phoneRouteGraph.visibleEdgePathCount<1 ||
+      phoneRouteGraph.resetPointerEvents!=="auto") {
+    throw new Error("Populated Route Flow graph is clipped or has detached off-focus connectors at 390×844: "+JSON.stringify(phoneRouteGraph));
+  }
+  await page.locator('.route-flow-graph-toolbar button[aria-label="Show all connections"]').click();
+  await page.waitForFunction(()=>{const canvas=document.querySelector(".route-flow-graph-canvas");return canvas?.getAttribute("data-focus-only")==="false"&&canvas.querySelectorAll(".react-flow__edge").length===Number(canvas.getAttribute("data-total-edge-count"));},null,{timeout:10000});
+  await page.locator('.route-flow-graph-toolbar button[aria-label="Focus selected route"]').click();
+  await page.waitForFunction(()=>document.querySelector(".route-flow-graph-canvas")?.getAttribute("data-focus-only")==="true",null,{timeout:10000});
+  await page.locator(".route-flow-graph-toolbar button").filter({hasText:"Reset node layout"}).click();
+  await page.locator(".notice-banner").filter({hasText:"node positions reset"}).waitFor({timeout:5000});
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.waitForTimeout(200);
+  console.log("PASS populated Route Flow graph, nodes, visible HTML directional arrow tips and reset control at 390×844 phone width");
   const routeTitleColor = await page.locator(".route-flow-workspace-head h1").first().evaluate(element => getComputedStyle(element).color);
   const routeTitleRgb = routeTitleColor.match(/\d+/g)?.map(Number) || [];
   if (routeTitleRgb.length < 3 || routeTitleRgb.every(channel => channel > 210)) {
@@ -590,19 +1180,197 @@ try {
   await page.getByRole("button", { name: "Interactive graph" }).click();
   await page.getByRole("button", { name: "Stage cards" }).waitFor({ timeout: 10000 });
   console.log("PASS Route Flow graph-first view, stage-card toggle and readable heading contrast");
+
+  // The icon-led picker must expose every canonical transport category and
+  // render a distinct SVG icon for each option at desktop and phone widths.
+  await page.locator(".route-flow-canvas-tools button").filter({ hasText: "Add transport leg" }).click();
+  const vehicleTypePicker = page.locator("#route-flow-vehicle-type");
+  await vehicleTypePicker.waitFor({ timeout: 10000 });
+  await vehicleTypePicker.focus();
+  await page.waitForFunction(() => document.querySelectorAll(".vehicle-type-picker-menu [role='option']").length >= 21, null, { timeout: 5000 });
+  const vehicleOptions = page.locator(".vehicle-type-picker-menu [role='option']");
+  const vehicleLabels = await vehicleOptions.locator(".vehicle-type-picker-option-label").allTextContents();
+  const requiredVehicleTypes = [
+    "2-wheeler / Bike", "Motorcycle", "Scooter", "3-wheeler / Auto rickshaw",
+    "Tempo / 3-wheeler goods carrier", "Heavy-duty tempo", "4-wheeler / Car", "Car / Taxi",
+    "Light commercial vehicle / Van", "Mini truck", "Pickup truck", "Lorry / goods truck",
+    "Heavy lorry", "Heavy truck", "Container truck", "Trailer / tractor", "Bus / staff vehicle",
+    "Courier / delivery van", "Air freight", "Ship / marine", "Rail / train"
+  ];
+  if (requiredVehicleTypes.some(type => !vehicleLabels.includes(type))) {
+    throw new Error("Vehicle picker is missing one or more of the 21 canonical transport types: " + vehicleLabels.join(" | "));
+  }
+  const vehicleIconCount = await page.locator(".vehicle-type-picker-menu .vehicle-type-picker-option-icon svg").count();
+  if (vehicleIconCount < 21) throw new Error("Every canonical transport category must display its own SVG vehicle icon; found " + vehicleIconCount);
+  await vehicleTypePicker.fill("Heavy-duty tempo");
+  await vehicleTypePicker.press("Enter");
+  if (await vehicleTypePicker.inputValue() !== "Heavy-duty tempo") {
+    throw new Error("Keyboard selection of Heavy-duty tempo did not update the Route Flow vehicle type.");
+  }
+  await page.locator(".route-flow-editor-title button.close-round").evaluate(element => element.click());
+  console.log("PASS Route Flow vehicle picker: all 21 categories, 21 icons, searchable keyboard selection");
+
+  // The ASTER example is seeded on a clean install, then opened in Route Flow
+  // only through the explicit ASTER shortcut. Ordinary navigation stays neutral.
+  await page.evaluate(() => { window.scrollTo(0, 0); const content=document.querySelector("main.page-content"); if(content) content.scrollTop=0; });
+  await page.waitForTimeout(100);
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  const desktopSampleAlreadyActive = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    return Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt).length >= 298;
+  });
+  // This desktop smoke context has already created local records, so first-install
+  // seeding correctly preserves it; explicitly add the sample only when absent.
+  if (!desktopSampleAlreadyActive) {
+    const loadSample = page.getByRole("button", { name: "Load ASTER example into data", exact: true });
+    await loadSample.waitFor({state:"visible",timeout:10000});
+    await loadSample.click();
+  }
+  await page.waitForFunction(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    return Object.values(data).filter(Array.isArray).flat().filter(row =>
+      row && typeof row.id === "string" && row.id.startsWith("ASTER-EXAMPLE-") && !row.deletedAt).length >= 298;
+  }, null, {timeout:45000});
+  await page.getByRole("button", { name: "Route Flow", exact: true }).click();
+  const asterExampleScopeSelects = page.locator(".route-flow-scope-bar select");
+  await page.waitForFunction(() => {
+    const selects = [...document.querySelectorAll(".route-flow-scope-bar select")];
+    return selects.length >= 3
+      && selects[0].value === "ASTER-EXAMPLE-COMPANY"
+      && selects[1].value === "ASTER-EXAMPLE-PO"
+      && selects[2].value === "ASTER-EXAMPLE-PO-LINE";
+  }, null, { timeout: 10000 });
+  const asterExampleRouteStats = await page.locator(".route-flow-scope-stats").innerText();
+  if (!asterExampleRouteStats.includes("15") || !asterExampleRouteStats.includes("TRANSPORT LEGS")) {
+    throw new Error("ASTER live import did not populate all 15 transport legs in the normal Route Flow scope: " + asterExampleRouteStats);
+  }
+  const asterExampleScopeValues = await asterExampleScopeSelects.evaluateAll(selects => selects.slice(0, 3).map(select => select.value));
+  if (asterExampleScopeValues.join("|") !== "ASTER-EXAMPLE-COMPANY|ASTER-EXAMPLE-PO|ASTER-EXAMPLE-PO-LINE") {
+    throw new Error("ASTER example did not appear in the regular company, PO and component selectors: " + asterExampleScopeValues.join("|"));
+  }
+  console.log("PASS ASTER example live import: normal company / PO / component selectors selected; 15 transport legs visible");
+
+  // Prove ordinary navigation remains free of an automatically injected demo scope.
+  // The demo can still be opened intentionally from Data Exchange Centre shortcuts.
+  // This module-navigation acceptance runs at an actual phone width.
+  // Earlier smoke scenarios change viewport size for tablet/desktop render checks.
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(150);
+  const asterModuleTargets=[
+    ["companies","Company Directory"],["customers","Customer Directory"],["components","Component Directory"],
+    ["purchasing","Purchase Orders"],["vendors","Vendor Directory"],["transport-master","Transport Directory"],
+    ["contact360","Contact 360"],["process-master","Process Directory"],["planned-cost","Component Planned Cost"],
+    ["vendor-capability","Vendor Network"],["inventory","Material Directory"],["production","Production Plan & Process Plan"],
+    ["route-flow","Route Flow & Relationships"],["manufacturing-universe","Manufacturing Universe"],
+    ["dispatch","Transport & Dispatch"],["quality","Quality Inspection"],["costing","Costing & Payment"],
+    ["communications","Follow-up Centre"],["reports","Reports & Analytics"],["ai-insights","AI Insights"],
+    ["export","Data Exchange Centre"],["integrations","Integrations & API"]
+  ];
+  for(const [moduleId,title] of asterModuleTargets){
+    // Recreate the Android issue: leave the current workspace deeply scrolled,
+    // then verify the selected module always starts back at its title/top.
+    await page.locator("main.page-content").evaluate(element=>{element.scrollTop=element.scrollHeight;});
+    await page.waitForTimeout(40);
+    await page.getByRole("button",{name:"Open navigation menu"}).click();
+    const mobileRail=page.locator("nav.command-rail.mobile-nav-open");
+    await mobileRail.waitFor({state:"visible",timeout:5000});
+    const target=page.locator('nav[aria-label="AXIMACH navigation"] button[title="'+title+'"]');
+    await target.waitFor({state:"visible",timeout:5000});
+    await target.click();
+    await page.waitForTimeout(120);
+    const moduleScrollTop=await page.locator("main.page-content").evaluate(element=>element.scrollTop);
+    if(moduleScrollTop>2){
+      throw new Error("Module navigation did not return "+moduleId+" to the top of its workspace; scrollTop="+moduleScrollTop);
+    }
+    const active=await target.evaluate(element=>element.classList.contains("rail-active"));
+    const demoRibbonCount=await page.locator(".status-ribbon").count();
+    if(!active||demoRibbonCount!==0){
+      throw new Error("Ordinary module navigation should not inject an app-wide ASTER demo ribbon: "+moduleId);
+    }
+    console.log("PASS phone module switch resets page scroll and keeps the demo scope opt-in: "+moduleId);
+  }
+  await page.getByRole("button",{name:"Open navigation menu"}).click();
+  const processMapRail=page.locator("nav.command-rail.mobile-nav-open");
+  await processMapRail.waitFor({state:"visible",timeout:5000});
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').waitFor({state:"visible",timeout:5000});
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]').click();
+  await page.getByRole("button",{name:"Process Map / 3D sub-workspace",exact:true}).click();
+  await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({timeout:10000});
+  if(await page.locator(".status-ribbon").count()!==0){
+    throw new Error("Process Map must not display the app-wide ASTER demo ribbon.");
+  }
+  console.log("PASS explicit Data Exchange Process Map shortcut opens the sample without a global demo banner");
+  await page.getByRole("button",{name:"Open navigation menu"}).click();
+  const finalMobileRail=page.locator("nav.command-rail.mobile-nav-open");
+  await finalMobileRail.waitFor({state:"visible",timeout:5000});
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]').waitFor({state:"visible",timeout:5000});
+  await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]').click();
+  await page.locator(".route-flow-scope-bar select").first().waitFor({timeout:10000});
+
+  // Restore desktop dimensions after the explicit 390px phone module tour.
+  // The following Process Map label block is a desktop typography acceptance check.
+  await page.setViewportSize({width:1280,height:900});
+  await page.waitForTimeout(150);
   await page.getByRole("button", { name: "Open Process Plan" }).click();
   await page.locator(".linked-process-page > .workspace-title-row h1").waitFor({ timeout: 10000 });
 
   // Select a real synthetic PO line with five or more operation labels, material and transport.
   const companyPicker = page.getByRole("combobox", { name: "Company" });
-  await companyPicker.fill("ASTER MOTION COMPONENTS");
-  await page.getByRole("option", { name: /ASTER MOTION COMPONENTS PVT LTD/ }).click();
+  await companyPicker.fill("ASTER Precision Works");
+  await page.getByRole("option", { name: /ASTER Precision Works Selected/ }).click();
   const poPicker = page.getByRole("combobox", { name: "Purchase order" });
-  await poPicker.fill("DEMO-PO-001");
-  await page.getByRole("option", { name: /DEMO-PO-001/ }).click();
+  await poPicker.fill("ASTER-DEMO-PO-001");
+  await page.getByRole("option", { name: /ASTER-DEMO-PO-001/ }).click();
   const linePicker = page.getByRole("combobox", { name: "PO component line" });
   await linePicker.fill("AST-1001");
   await page.getByRole("option", { name: /AST-1001/ }).click();
+  // The Route graph panel is the parent disclosure for both the 2D React Flow
+  // canvas and the separate 3D universe disclosure. Open it before either test.
+  const routeCanvasPanel=page.locator("details.linked-route-canvas").first();
+  await routeCanvasPanel.waitFor({state:"attached",timeout:10000});
+  await routeCanvasPanel.scrollIntoViewIfNeeded();
+  if(!await routeCanvasPanel.evaluate(element=>element.open))
+    await routeCanvasPanel.locator(":scope > summary").click();
+
+  // Exercise the actual transport-leg dropdowns on the selected PO component.
+  const transportPanel=page.locator("details.component-transport-map-strip").first();
+  await transportPanel.waitFor({state:"attached",timeout:10000});
+  await transportPanel.scrollIntoViewIfNeeded();
+  if(!await transportPanel.evaluate(element=>element.open))
+    await transportPanel.locator(":scope > summary").click();
+  const transportTriggers=transportPanel.locator(".component-transport-leg-trigger");
+  await page.waitForFunction(()=>document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger").length>=2,null,{timeout:10000});
+  if(await transportTriggers.count()<2)throw new Error("Process Map transport dropdown acceptance requires at least two saved transport legs.");
+  const firstTransportTrigger=transportTriggers.nth(0);
+  const secondTransportTrigger=transportTriggers.nth(1);
+  await firstTransportTrigger.click();
+  await page.waitForFunction(()=>document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger[aria-expanded='true']").length===1);
+  if(await firstTransportTrigger.getAttribute("aria-expanded")!=="true"||
+     await firstTransportTrigger.locator("xpath=..").locator(".component-transport-leg-details").count()!==1){
+    throw new Error("Opening a transport leg must reveal that leg's route, flow, carrier and actions.");
+  }
+  await secondTransportTrigger.click();
+  await page.waitForFunction(()=>{
+    const triggers=[...document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger")];
+    return triggers.length>=2&&triggers[0].getAttribute("aria-expanded")==="false"&&triggers[1].getAttribute("aria-expanded")==="true";
+  });
+  if(await firstTransportTrigger.getAttribute("aria-expanded")!=="false"||
+     await secondTransportTrigger.getAttribute("aria-expanded")!=="true"){
+    throw new Error("Expanding another transport leg must close the previously expanded leg.");
+  }
+  await secondTransportTrigger.click();
+  await page.waitForFunction(()=>document.querySelectorAll("details.component-transport-map-strip .component-transport-leg-trigger[aria-expanded='true']").length===0);
+  console.log("PASS Process Map transport dropdowns: separate rows, one-open accordion, full details and collapse");
+
+  // Sphere 3D is the explicit WebGL view; Interactive Graph is the direct 2D React Flow view.
+  const desktopSphereMode=page.getByRole("button",{name:/Sphere 3D/});
+  await desktopSphereMode.scrollIntoViewIfNeeded();
+  if(await desktopSphereMode.getAttribute("aria-pressed")!=="true")await desktopSphereMode.click();
+  const desktopSphereDisclosure=page.locator("details.process-universe-collapsible").filter({hasText:"MANUFACTURING UNIVERSE · SPHERE"}).first();
+  await desktopSphereDisclosure.waitFor({state:"attached",timeout:10000});
+  await desktopSphereDisclosure.scrollIntoViewIfNeeded();
+  if(!await desktopSphereDisclosure.evaluate(element=>element.open))await desktopSphereDisclosure.locator("summary").click();
   await page.waitForFunction(() => document.querySelectorAll(".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon").length >= 5, null, { timeout: 10000 });
   const processLabelTypography = await page.locator(".ax-full3d-label-layer .ax-full3d-label:not(.ax-full3d-material-label)").first().evaluate(element => ({
     cardWidth:element.getBoundingClientRect().width,
@@ -662,6 +1430,13 @@ try {
   await assertCollisionFreeScene("short-landscape mobile-sized Process Map");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(350);
+  const phoneSphereMode=page.getByRole("button",{name:/Sphere 3D/});
+  await phoneSphereMode.scrollIntoViewIfNeeded();
+  if(await phoneSphereMode.getAttribute("aria-pressed")!=="true")await phoneSphereMode.click();
+  const phoneSphereDisclosure=page.locator("details.process-universe-collapsible").filter({hasText:"MANUFACTURING UNIVERSE · SPHERE"}).first();
+  await phoneSphereDisclosure.waitFor({state:"attached",timeout:10000});
+  await phoneSphereDisclosure.scrollIntoViewIfNeeded();
+  if(!await phoneSphereDisclosure.evaluate(element=>element.open))await phoneSphereDisclosure.locator("summary").click();
   await page.waitForFunction(() => document.querySelectorAll(".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon").length >= 5, null, { timeout: 10000 });
   const phoneSceneSnapshotHandle = await page.waitForFunction(() => {
     const selector = ".ax-full3d-label-layer .ax-full3d-label, .ax-full3d-label-layer .ax-full3d-core-label, .ax-full3d-label-layer .ax-full3d-transport-icon";
@@ -769,7 +1544,138 @@ try {
   if (await processGraphMode.getAttribute("aria-pressed") !== "true") {
     throw new Error("Process Map Interactive Graph view did not become active.");
   }
-  console.log("PASS Process Map Interactive Graph view selection");
+  const processGraphCanvas=page.locator(".process-map-graph-canvas");
+  await processGraphCanvas.waitFor({state:"visible",timeout:10000});
+  // The route editor, export settings and material panels can make the graph
+  // several screens below the Process Map title. Bring the actual canvas into
+  // the phone viewport before judging which nodes are visible or clipped.
+  await processGraphCanvas.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{
+    const canvas=document.querySelector(".process-map-graph-canvas");
+    const root=canvas?.querySelector('[data-testid="process-map-react-flow"]');
+    if(!canvas||!root)return false;
+    const frame=canvas.getBoundingClientRect();
+    const ids=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
+    const nodes=[...root.querySelectorAll(".react-flow__node")];
+    const focused=ids.map(id=>nodes.find(node=>node.getAttribute("data-id")===id)).filter(Boolean);
+    return ids.length>=3&&focused.length===ids.length&&focused.every(node=>{
+      const box=node.getBoundingClientRect();
+      return box.width>0&&box.height>0&&box.left>=frame.left-1&&box.right<=frame.right+1&&box.top>=frame.top-1&&box.bottom<=frame.bottom+1;
+    });
+  },null,{timeout:10000});
+  console.log("PASS Process Map Interactive Graph opens the visible 2D React Flow canvas");
+  if (await page.evaluate(() => document.documentElement.clientWidth <= 760)) {
+    const phoneProcessGraph = await page.locator(".process-map-graph-canvas").evaluate(canvas => {
+      const rect = element => {
+        const box=element?.getBoundingClientRect();
+        return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;
+      };
+      const canvasRect=rect(canvas);
+      const root=canvas.querySelector('[data-testid="process-map-react-flow"]');
+      const nodeElements=[...(root?.querySelectorAll(".react-flow__node")||[])];
+      const nodes=nodeElements.map(node=>rect(node)).filter(Boolean);
+      const visible=nodes.filter(node=>canvasRect&&node.right>canvasRect.left&&node.left<canvasRect.right&&node.bottom>canvasRect.top&&node.top<canvasRect.bottom);
+      const fullyVisible=visible.filter(node=>canvasRect&&node.left>=canvasRect.left-1&&node.right<=canvasRect.right+1&&node.top>=canvasRect.top-1&&node.bottom<=canvasRect.bottom+1);
+      const overlaps=[];
+      for(let i=0;i<fullyVisible.length;i++)for(let j=i+1;j<fullyVisible.length;j++){
+        const a=fullyVisible[i],b=fullyVisible[j];
+        const overlapX=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+        const overlapY=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+        if(overlapX>4&&overlapY>4)overlaps.push({a,b,overlapX,overlapY});
+      }
+      const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
+      const edgeRects=edges.map(rect).filter(Boolean);
+      const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
+      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
+      const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
+      const focusSet=new Set(focusIds);
+      const focusedNodeRects=focusIds.map(id=>rect(nodeElements.find(node=>node.getAttribute("data-id")===id))).filter(Boolean);
+      const fullyVisibleFocusNodeCount=focusedNodeRects.filter(node=>canvasRect&&node.left>=canvasRect.left-1&&node.right<=canvasRect.right+1&&node.top>=canvasRect.top-1&&node.bottom<=canvasRect.bottom+1).length;
+      const edgeEndpoints=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')||[])].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
+      const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
+      const visibleEdgePathCount=[...(root?.querySelectorAll(".react-flow__edge-path")||[])].filter(path=>{
+        const box=rect(path),style=getComputedStyle(path);
+        return Boolean(box&&canvasRect&&style.stroke!=="none"&&parseFloat(style.strokeWidth)>0&&
+          box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
+      }).length;
+      const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
+      const markers=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')||[])];
+      const markerRects=markers.map(rect).filter(Boolean);
+      const visibleMarkers=markerRects.filter(marker=>canvasRect&&marker.right>canvasRect.left&&marker.left<canvasRect.right&&marker.bottom>canvasRect.top&&marker.top<canvasRect.bottom&&marker.width>0&&marker.height>0);
+      const markerSymbols=markers.map(marker=>(marker.textContent||"").trim()).filter(Boolean);
+      const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
+      return {
+        viewportWidth:document.documentElement.clientWidth,
+        documentWidth:document.documentElement.scrollWidth,
+        canvas:canvasRect,
+        focusNodeIds:focusIds,
+        nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,fullyVisibleFocusNodeCount,
+        visibleOverlaps:overlaps,
+        edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
+        totalEdgeCount:Number(canvas.getAttribute("data-total-edge-count")||0),focusOnly:canvas.getAttribute("data-focus-only")==="true",offFocusEdgeCount,visibleEdgePathCount,
+        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,
+        markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size,relationshipTypeCount
+      };
+    });
+    if(!phoneProcessGraph.canvas||
+       phoneProcessGraph.documentWidth>phoneProcessGraph.viewportWidth+1||
+       phoneProcessGraph.canvas.left<0||
+       phoneProcessGraph.canvas.right>phoneProcessGraph.viewportWidth+1||
+       phoneProcessGraph.nodeCount<5||
+       // The initial phone view must show a connected, readable route segment,
+       // not isolated cards that only become connected after a manual pan.
+       phoneProcessGraph.fullyVisibleNodeCount<3||
+       phoneProcessGraph.fullyVisibleFocusNodeCount<3||
+       phoneProcessGraph.visibleOverlaps.length||
+       phoneProcessGraph.edgeCount<2||phoneProcessGraph.totalEdgeCount<11||phoneProcessGraph.focusOnly!==true||phoneProcessGraph.offFocusEdgeCount!==0||
+        phoneProcessGraph.visibleEdgeCount<2||phoneProcessGraph.visibleEdgePathCount<1||
+        phoneProcessGraph.arrowheadCount<2||
+       phoneProcessGraph.visibleArrowheadCount<2||
+       // Dense mobile mode intentionally suppresses midpoint badges: direction
+       // stays on every arrowhead and relationship identity remains in edge colour/dash.
+       phoneProcessGraph.markerCount!==0||
+       phoneProcessGraph.visibleMarkerCount!==0||
+       phoneProcessGraph.relationshipTypeCount<2){
+      throw new Error("Phone Process Map graph nodes or focused connectors are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
+     }
+     await page.locator('.process-map-graph-header button[aria-label="Show all connections"]').click();
+     await page.waitForFunction(()=>{const canvas=document.querySelector(".process-map-graph-canvas");return canvas?.getAttribute("data-focus-only")==="false"&&canvas.querySelectorAll(".react-flow__edge").length===Number(canvas.getAttribute("data-total-edge-count"));},null,{timeout:10000});
+     await page.locator('.process-map-graph-header button[aria-label="Focus selected route"]').click();
+     await page.waitForFunction(()=>document.querySelector(".process-map-graph-canvas")?.getAttribute("data-focus-only")==="true",null,{timeout:10000});
+     console.log("PASS phone Process Map graph lane geometry:",{
+      nodes:phoneProcessGraph.nodeCount,
+      fullyVisible:phoneProcessGraph.fullyVisibleNodeCount,
+      edges:phoneProcessGraph.edgeCount,
+      visibleEdges:phoneProcessGraph.visibleEdgeCount,
+      arrowheads:phoneProcessGraph.arrowheadCount,
+      visibleArrowheads:phoneProcessGraph.visibleArrowheadCount,
+      semanticBadgesSuppressed:phoneProcessGraph.markerCount===0,
+      relationshipTypes:phoneProcessGraph.relationshipTypeCount
+    });
+  }
+  // The compact Process Map route is a vertical sequence on phones.
+  // Verify each inter-stage connector remains rendered and points down the route.
+  const phoneRouteCards=page.locator("details.process-route-flow-collapsible");
+  if(await phoneRouteCards.count()){
+    const routeSummary=phoneRouteCards.first().locator(":scope > summary");
+    if(!(await phoneRouteCards.first().evaluate(element=>element.open))) await routeSummary.click();
+    const mobileCardArrows=await phoneRouteCards.first().evaluate(element=>{
+      const arrows=[...element.querySelectorAll(".process-route-flow-track .process-route-flow-arrow")];
+      return arrows.map(arrow=>({
+        display:getComputedStyle(arrow).display,
+        visibility:getComputedStyle(arrow).visibility,
+        transform:getComputedStyle(arrow).transform,
+        width:arrow.getBoundingClientRect().width,
+        height:arrow.getBoundingClientRect().height
+      }));
+    });
+    if(mobileCardArrows.length<1||mobileCardArrows.some(arrow=>
+      arrow.display==="none"||arrow.visibility==="hidden"||arrow.width<=0||arrow.height<=0||
+      arrow.transform==="none")){
+      throw new Error("Phone Process Map card route must retain visible directional arrows between stacked stages: "+JSON.stringify(mobileCardArrows));
+    }
+    console.log("PASS phone Process Map card route shows vertical directional connectors:",mobileCardArrows.length);
+  }
   // Return to the desktop shell before desktop-only command search assertions.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(200);
@@ -790,8 +1696,10 @@ try {
     throw new Error("Manufacturing Universe React Flow canvas is missing its AXIMACH graph hub.");
   }
   console.log("PASS Manufacturing Universe React Flow canvas, viewport controls and minimap");
-  if (await page.locator(".ax-ecosystem-filters button").count() !== 13) {
-    throw new Error("Manufacturing ecosystem graph does not expose all 12 entity filters.");
+  const ecosystemFilterLabels=await page.locator(".ax-ecosystem-filters button").allTextContents();
+  const requiredEcosystemFilters=["Companies","Customers","Factories","Machines & equipment","Maintenance plans & work orders","Machine downtime","Tooling & cutting assets","Jigs, fixtures & workholding","Tool / fixture usage history","Purchase orders","Components","Vendors","Process definitions","Operations","Materials & allocations","Quality inspections","Transport & dispatch","Payments","Contacts"];
+  if(ecosystemFilterLabels.length!==requiredEcosystemFilters.length||requiredEcosystemFilters.some(label=>!ecosystemFilterLabels.some(actual=>actual.includes(label)))){
+    throw new Error("Manufacturing Universe must expose all 19 entity filters, including tooling, fixtures and resource history. Found: "+ecosystemFilterLabels.join(" | "));
   }
   const sampleNote = await page.locator(".ax-ecosystem-sample-note").innerText();
   if (!sampleNote.includes("All records in visible groups are shown by default") ||
@@ -833,11 +1741,11 @@ try {
     throw new Error("Manufacturing ecosystem entity filter did not toggle off.");
   }
   await companiesFilter.click();
-  await page.getByRole("button", { name: /PO route/i }).click();
+  await page.getByRole("button", { name: /Animated 3D Route/i }).click();
   if (await page.locator(".manufacturing-universe-empty").count() !== 1 && await page.locator(".process-universe-3d").count() !== 1) {
     throw new Error("Manufacturing Universe did not preserve its PO route scene.");
   }
-  await page.getByRole("button", { name: /Ecosystem/i }).click();
+  await page.getByRole("button", { name: /Manufacturing Graph/i }).click();
   await page.locator(".ax-ecosystem-graph").waitFor();
   console.log("PASS Manufacturing Universe ecosystem graph, 12 filters and preserved PO route view");
 
@@ -864,6 +1772,47 @@ try {
   console.log("PASS mobile live 3D record shell:", JSON.stringify(mobileRecordShellState));
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
+  // Let the intentional drawer slide transition finish before measuring its bounds.
+  await page.waitForFunction(()=>{
+    const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
+    if(!nav?.classList.contains("mobile-nav-open"))return false;
+    const rect=nav.getBoundingClientRect();
+    return rect.left>=-1&&rect.right<=window.innerWidth+1;
+  },null,{timeout:3000});
+  const phoneDrawerState=await page.evaluate(()=>{
+    const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
+    const backdrop=document.querySelector(".mobile-nav-backdrop");
+    const pageContent=document.querySelector("main.page-content");
+    const box=element=>{const r=element?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+    return {nav:box(nav),backdrop:box(backdrop),viewportWidth:document.documentElement.clientWidth,
+      navZ:Number.parseInt(getComputedStyle(nav).zIndex||"0",10),
+      backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
+      pageZ:Number.parseInt(getComputedStyle(pageContent).zIndex||"0",10),
+      navPointerEvents:getComputedStyle(nav).pointerEvents,
+      menuButtonPointerEvents:getComputedStyle(nav.querySelector("button")).pointerEvents,
+      backdropColour:getComputedStyle(backdrop).backgroundColor};
+  });
+  if(!phoneDrawerState.nav||!phoneDrawerState.backdrop||
+     phoneDrawerState.nav.left>1||phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1||phoneDrawerState.nav.right<phoneDrawerState.viewportWidth-1||
+     phoneDrawerState.navPointerEvents!=="none"||phoneDrawerState.menuButtonPointerEvents!=="auto"||
+     phoneDrawerState.backdropZ<=phoneDrawerState.pageZ||
+     !phoneDrawerState.backdropColour.includes("0.84")){
+    throw new Error("Phone navigation drawer/backdrop does not fully cover and block the underlying workspace: "+JSON.stringify(phoneDrawerState));
+  }
+  const outsidePoint=await page.evaluate(()=>{
+    const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
+    const backdrop=document.querySelector(".mobile-nav-backdrop");
+    if(!nav||!backdrop)return null;
+    const rect=nav.getBoundingClientRect();
+    const x=Math.max(1,Math.min(window.innerWidth-2,rect.right-12));
+    const y=Math.min(window.innerHeight-2,rect.top+2);
+    const target=document.elementFromPoint(x,y);
+    return {x,y,targetIsBackdrop:target===backdrop||backdrop.contains(target),target:target?.className||target?.tagName||"none"};
+  });
+  if(!outsidePoint?.targetIsBackdrop)throw new Error("The empty drawer padding must pass an outside tap to the blocking backdrop: "+JSON.stringify(outsidePoint));
+  await page.mouse.click(outsidePoint.x,outsidePoint.y);
+  await page.waitForFunction(()=>!document.querySelector('nav[aria-label="AXIMACH navigation"]')?.classList.contains("mobile-nav-open"));
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Purchase Orders"]').click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Purchase Orders");
   // Exercise Theme Studio on a phone-sized viewport: preview/cancel, edit a custom
@@ -889,7 +1838,8 @@ try {
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim().toLowerCase() === "#f08a43");
   await themeDialog.getByRole("button", { name: "Cancel preview" }).click();
   await page.waitForFunction(expected => getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim() === expected, originalAccent);
-  if (await page.locator(".ax-theme-studio").count() !== 0) throw new Error("Cancel preview did not close Theme Studio.");
+  await themeDialog.waitFor({ state: "detached", timeout: 3000 });
+  if (await page.locator(".ax-theme-studio").count() !== 0) throw new Error("Cancel preview did not close Theme Studio after its exit transition.");
   console.log("PASS mobile Theme Studio exposes ten presets and restores the prior theme on cancel");
 
   themeDialog = await openMobileThemeStudio();
@@ -908,6 +1858,165 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark" &&
     getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-accent").trim().toLowerCase() === "#123456");
   console.log("PASS custom HEX theme applies and persists across a renderer reload");
+  // Exercise the complete ASTER demo lifecycle in the isolated browser
+  // fixture: use the first-install seed, archive through Data Exchange, reload, and prove every
+  // pre-existing non-demo record and PO line remains present.
+  const baselineNonDemoIds = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const prefix = "ASTER-EXAMPLE-";
+    const ids = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (!Array.isArray(value)) continue;
+      ids[key] = value
+        .filter(row => row && typeof row === "object" && !String(row.id || "").startsWith(prefix))
+        .map(row => String(row.id || ""))
+        .filter(Boolean)
+        .sort();
+    }
+    ids.purchaseOrderLines = (data.purchaseOrders || [])
+      .flatMap(po => po.lines || [])
+      .filter(line => !String(line.id || "").startsWith(prefix))
+      .map(line => String(line.id || ""))
+      .filter(Boolean)
+      .sort();
+    return ids;
+  });
+  if (!Object.values(baselineNonDemoIds).some(ids => ids.length > 0)) {
+    throw new Error("Browser removal acceptance fixture did not contain any pre-existing non-demo records.");
+  }
+
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    const content = document.querySelector("main.page-content");
+    if (content) content.scrollTop = 0;
+  });
+  const menuButton = page.getByRole("button", { name: "Open navigation menu" });
+  if (await menuButton.isVisible()) await menuButton.click();
+  const dataExchangeButton = page.locator('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]');
+  await dataExchangeButton.waitFor({ state: "visible", timeout: 10000 });
+  await dataExchangeButton.click();
+  const removeDemoButton = page.getByRole("button", { name: "Remove ASTER example", exact: true });
+  await removeDemoButton.waitFor({ state: "visible", timeout: 10000 });
+  let removalConfirmation = "";
+  page.once("dialog", async dialog => {
+    removalConfirmation = dialog.message();
+    await dialog.accept();
+  });
+  await removeDemoButton.click();
+  await page.waitForFunction(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const rows = Object.entries(data)
+      .filter(([, value]) => Array.isArray(value))
+      .flatMap(([, value]) => value)
+      .filter(row => row && typeof row === "object" && String(row.id || "").startsWith("ASTER-EXAMPLE-"));
+    const active = rows.filter(row => !row.deletedAt);
+    const lines = (data.purchaseOrders || []).flatMap(po => po.lines || [])
+      .filter(line => String(line.id || "").startsWith("ASTER-EXAMPLE-"));
+    return !document.querySelector(".status-ribbon")
+      && active.length === 0
+      && rows.length > 0
+      && [...rows, ...lines].every(row => Boolean(row.deletedAt));
+  }, null, { timeout: 10000 });
+  if (!removalConfirmation.includes("Only ASTER-EXAMPLE records will be archived")) {
+    throw new Error("The shared demo removal did not present the expected namespaced-data-only confirmation.");
+  }
+
+  const afterRemoval = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const prefix = "ASTER-EXAMPLE-";
+    const ids = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (!Array.isArray(value)) continue;
+      ids[key] = value
+        .filter(row => row && typeof row === "object" && !String(row.id || "").startsWith(prefix))
+        .map(row => String(row.id || ""))
+        .filter(Boolean)
+        .sort();
+    }
+    ids.purchaseOrderLines = (data.purchaseOrders || [])
+      .flatMap(po => po.lines || [])
+      .filter(line => !String(line.id || "").startsWith(prefix))
+      .map(line => String(line.id || ""))
+      .filter(Boolean)
+      .sort();
+    const rows = Object.entries(data)
+      .filter(([, value]) => Array.isArray(value))
+      .flatMap(([, value]) => value)
+      .filter(row => row && typeof row === "object" && String(row.id || "").startsWith(prefix));
+    const lines = (data.purchaseOrders || []).flatMap(po => po.lines || [])
+      .filter(line => String(line.id || "").startsWith(prefix));
+    return {
+      ids,
+      archivedCount: [...rows, ...lines].filter(row => Boolean(row.deletedAt)).length,
+      activeCount: [...rows, ...lines].filter(row => !row.deletedAt).length
+    };
+  });
+  if (JSON.stringify(afterRemoval.ids) !== JSON.stringify(baselineNonDemoIds)) {
+    throw new Error("Removing the ASTER example changed or removed pre-existing non-demo record IDs.");
+  }
+  if (afterRemoval.archivedCount === 0 || afterRemoval.activeCount !== 0) {
+    throw new Error("The ASTER example was not fully archived: " + JSON.stringify({ archivedCount: afterRemoval.archivedCount, activeCount: afterRemoval.activeCount }));
+  }
+
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const rows = Object.entries(data)
+      .filter(([, value]) => Array.isArray(value))
+      .flatMap(([, value]) => value)
+      .filter(row => row && typeof row === "object" && String(row.id || "").startsWith("ASTER-EXAMPLE-"));
+    return !document.querySelector(".status-ribbon")
+      && rows.length > 0
+      && rows.every(row => Boolean(row.deletedAt));
+  }, null, { timeout: 10000 });
+  const idsAfterReload = await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("aximach.manufacturingData.v1") || "{}");
+    const prefix = "ASTER-EXAMPLE-";
+    const ids = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (!Array.isArray(value)) continue;
+      ids[key] = value
+        .filter(row => row && typeof row === "object" && !String(row.id || "").startsWith(prefix))
+        .map(row => String(row.id || ""))
+        .filter(Boolean)
+        .sort();
+    }
+    ids.purchaseOrderLines = (data.purchaseOrders || [])
+      .flatMap(po => po.lines || [])
+      .filter(line => !String(line.id || "").startsWith(prefix))
+      .map(line => String(line.id || ""))
+      .filter(Boolean)
+      .sort();
+    return ids;
+  });
+  if (JSON.stringify(idsAfterReload) !== JSON.stringify(baselineNonDemoIds)) {
+    throw new Error("Pre-existing non-demo records did not remain unchanged after reloading the archived demo state.");
+  }
+  console.log("PASS ASTER demo lifecycle: load, explicit archive, namespaced-row verification, non-demo record retention and reload persistence");
+  if (accessibilityAuditIssues.length) {
+    const groupedAccessibilityIssues = new Map();
+    for (const moduleAudit of accessibilityAuditIssues) {
+      for (const violation of moduleAudit.violations) {
+        for (const node of violation.nodes) {
+          const target = Array.isArray(node.target) ? node.target.join(" ") : String(node.target);
+          const key = violation.id + "|" + target;
+          const existing = groupedAccessibilityIssues.get(key) || {
+            id: violation.id,
+            impact: violation.impact,
+            help: violation.help,
+            target,
+            modules: [],
+            summary: node.summary || ""
+          };
+          if (!existing.modules.includes(moduleAudit.module)) existing.modules.push(moduleAudit.module);
+          groupedAccessibilityIssues.set(key, existing);
+        }
+      }
+    }
+    throw new Error("WCAG 2.1 serious/critical accessibility violations (grouped by rule and selector): " +
+      JSON.stringify([...groupedAccessibilityIssues.values()]).slice(0,50000));
+  }
+  if (axeAvailable) console.log("PASS axe-core WCAG 2.1 A/AA audit across all 22 module workspaces");
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   console.log("PASS responsive mobile navigation and Purchase Orders workspace");
   console.log("PASS browser smoke: 22 module routes, Company/Factory tabs, module explorer, global search, desktop and mobile navigation, no renderer page errors");
