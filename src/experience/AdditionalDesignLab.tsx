@@ -32,7 +32,7 @@ const principleOptions = [
   ["Aesthetic-usability", "Make complex work feel calm, polished and approachable."]
 ];
 
-export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: string) => void }) {
+export default function AdditionalDesignLab({ accent }: { accent: string }) {
   const [background, setBackground] = useState("op-art");
   const [textEffect, setTextEffect] = useState("Gradient flow");
   const [navigation, setNavigation] = useState(3);
@@ -74,7 +74,7 @@ export default function AdditionalDesignLab({ onNotice }: { onNotice: (message: 
       <article className="axlab-demo-card">
         <div className="axlab-card-heading"><b>Searchable combobox</b><small>RECOGNITION OVER RECALL</small></div>
         <label className="axlab-field-label" htmlFor="axlab-operation-combobox">Operation</label>
-        <div className="axlab-combo" role="combobox" aria-expanded={filtered.length>0} aria-haspopup="listbox" aria-controls="axlab-operation-options"><Search size={14}/><input id="axlab-operation-combobox" value={query} onChange={e=>setQuery(e.target.value)} placeholder={selected+" · type to filter"} aria-label="Search manufacturing operations" aria-autocomplete="list"/></div>
+        <div className="axlab-combo"><Search size={14}/><input id="axlab-operation-combobox" role="combobox" value={query} onChange={e=>setQuery(e.target.value)} placeholder={selected+" · type to filter"} aria-label="Search manufacturing operations" aria-autocomplete="list" aria-expanded={filtered.length>0} aria-haspopup="listbox" aria-controls="axlab-operation-options"/></div>
         <div className="axlab-combo-results" id="axlab-operation-options" role="listbox" aria-label="Matching operations">{filtered.map(x=><button type="button" role="option" aria-selected={selected===x} key={x} onClick={()=>{setSelected(x);setQuery("")}}>{x}{selected===x&&<Check size={13}/>}</button>)}{!filtered.length&&<span role="status">No matching operation</span>}</div>
         <small className="axlab-muted">Selected: {selected}</small>
       </article>

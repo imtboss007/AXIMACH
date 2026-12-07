@@ -118,20 +118,26 @@ test("Experience Lab command menu supports Ctrl/Cmd+K and Escape from focused de
 });
 
 
-test("additional supplied references have a dedicated interactive UX pattern lab", async () => {
-  const [showcase, lab, css] = await Promise.all([
-    read("../src/experience/ExperienceShowcase.tsx"),
+test("additional supplied references have dedicated interactive labs in Theme Studio", async () => {
+  const [theme, lab, gallery, css] = await Promise.all([
+    read("../src/ThemeStudio.tsx"),
     read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/ComponentGallery.tsx"),
     read("../src/experience/showcase.css")
   ]);
-  assert.match(showcase, /id: "patterns"/);
-  assert.match(showcase, /<AdditionalDesignLab onNotice=\{announce\}/);
-  for (const item of ["15 background treatments","18 text animation styles","10 navigation patterns","Searchable combobox","Segmented control & carousel","Progressive disclosure","Useful feedback & empty states","Adaptive density & sticky context"]) assert.ok(lab.includes(item), "Missing reference family: "+item);
-  for (const name of ["Bottom sheet","Drawer","Modal dialog","Toast notification","Mega menu","Popover","Tooltip","Hamburger menu","Accordion","Stepper","Segmented control","Toggle switch","Carousel","Range slider","Chips","Breadcrumbs","Skeleton screen","Pagination","Badges","Empty state"]) assert.ok(lab.includes(name), "Missing UI component: "+name);
+  assert.ok(theme.includes("<AdditionalDesignLab accent={tokens.accent} />"));
+  assert.ok(theme.includes("<ComponentGallery accent={tokens.accent} />"));
+  for (const family of ["15 background treatments","18 text animation styles","10 navigation patterns","Searchable combobox","Segmented control & carousel","Progressive disclosure","Useful feedback & empty states","Adaptive density & sticky context","19 UX & animation principles"]) {
+    assert.ok(lab.includes(family), "Missing reference family: " + family);
+  }
+  for (const name of ["Bottom sheet","Drawer","Modal dialog","Toast notification","Mega menu","Popover","Tooltip","Hamburger menu","Accordion","Stepper","Segmented control","Toggle switch","Carousel","Range slider","Chips","Breadcrumbs","Skeleton screen","Pagination","Badges","Empty state"]) {
+    assert.ok(gallery.includes(name), "Missing interactive component: " + name);
+  }
+  assert.ok(lab.includes('role="combobox" value={query}'));
+  assert.ok(lab.includes('aria-selected={selected===x}'));
   assert.match(css, /axbg-op-art/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
-
 
 test("Advanced design lab and all 20 component previews are mounted in Theme Studio", async () => {
   const [theme, lab, gallery, css] = await Promise.all([

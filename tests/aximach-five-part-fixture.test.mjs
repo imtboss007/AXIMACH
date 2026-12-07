@@ -1182,7 +1182,7 @@ test("Android packaging rewrites the generated Gradle wrapper to verified distri
   const android = workflow.slice(workflow.indexOf("android-apk:"));
   assert.ok(android.includes("mirrors.huaweicloud.com/gradle/gradle-8.11.1-all.zip"));
   assert.ok(android.includes("mirrors.aliyun.com/gradle/distributions/v8.11.1/gradle-8.11.1-all.zip"));
-  assert.ok(android.includes("for attempt in 1 2 3; do"));
+  assert.ok(android.includes("for attempt in 1 2 3 4 5; do"));
   assert.ok(android.includes("Expected exactly one Gradle 8.11.1 distributionUrl"));
   assert.ok(workflow.includes("group: aximach-build-${{ github.workflow }}-${{ github.ref }}"));
 });
@@ -1194,7 +1194,7 @@ test("Windows packaging retries Electron downloads through a configured mirror",
   assert.ok(windows.includes("for ($attempt = 1; $attempt -le 3; $attempt++)"))
   assert.ok(windows.includes("if ($LASTEXITCODE -eq 0) { exit 0 }"));
   const android = workflow.slice(workflow.indexOf("android-apk:"));
-  assert.ok(android.includes("for attempt in 1 2 3; do"));
+  assert.ok(windows.includes("Start-Sleep -Seconds (15 * $attempt)"));
 });
 
 test("Windows installer uses mirrors for Electron and electron-builder binaries", () => {

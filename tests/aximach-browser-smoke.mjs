@@ -233,6 +233,60 @@ try {
   if (mobileStyleGrid.some(rect => rect.left < 0 || rect.right > 391 || rect.width < 220)) {
     throw new Error("Theme Studio visual-style selector is clipped or unusable on mobile: " + JSON.stringify(mobileStyleGrid));
   }
+
+  // Validate the advanced reference patterns and component gallery in the live Theme Studio.
+  const advancedDesignLab = visualThemeDialog.locator(".axlab-additional");
+  await advancedDesignLab.scrollIntoViewIfNeeded();
+  await advancedDesignLab.getByRole("button", { name: "Halftone dots" }).click();
+  if (!(await advancedDesignLab.locator(".axlab-background-preview").evaluate(element => element.classList.contains("axbg-halftone")))) {
+    throw new Error("The selected halftone background treatment was not applied.");
+  }
+  await advancedDesignLab.getByLabel("Text effect").selectOption({ label: "Variable weight" });
+  if (!(await advancedDesignLab.locator(".axlab-type-preview").evaluate(element => element.classList.contains("axtext-6")))) {
+    throw new Error("The variable-weight text treatment was not applied.");
+  }
+  await advancedDesignLab.getByLabel("Navigation style").selectOption({ label: "Push-down drawer" });
+  await advancedDesignLab.getByRole("button", { name: "Workspace menu" }).click();
+  if (!(await advancedDesignLab.locator(".axlab-nav-preview").evaluate(element => element.classList.contains("axnav-9")))) {
+    throw new Error("The push-down navigation treatment was not applied.");
+  }
+  await advancedDesignLab.getByRole("button", { name: "Scroll snap", exact: true }).click();
+  if (!(await advancedDesignLab.locator(".axlab-principle-detail").getByText("Scroll snap", { exact: true }).count())) {
+    throw new Error("The selected UX principle was not described.");
+  }
+  const operationCombo = advancedDesignLab.getByRole("combobox", { name: "Search manufacturing operations" });
+  await operationCombo.fill("Wire");
+  await advancedDesignLab.getByRole("option", { name: "Wire EDM" }).click();
+  if (!(await advancedDesignLab.getByText("Selected: Wire EDM", { exact: true }).count())) {
+    throw new Error("The manufacturing operation combobox did not commit its selection.");
+  }
+
+  const componentGallery = visualThemeDialog.locator(".axcg");
+  await componentGallery.scrollIntoViewIfNeeded();
+  if (await componentGallery.locator(".axcg-card").count() !== 20) {
+    throw new Error("The interactive component gallery must render all 20 component families.");
+  }
+  const galleryBounds = await componentGallery.boundingBox();
+  if (!galleryBounds || galleryBounds.x < 0 || galleryBounds.x + galleryBounds.width > 391) {
+    throw new Error("The component gallery overflows the phone Theme Studio: " + JSON.stringify(galleryBounds));
+  }
+  const galleryColumns = await componentGallery.locator(".axcg-grid").evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\\s+/).length);
+  if (galleryColumns !== 1) throw new Error("The gallery must stack to one column on a phone.");
+  await componentGallery.getByRole("button", { name: "Open bottom sheet" }).click();
+  if (!(await componentGallery.locator(".axcg-sheet").isVisible())) throw new Error("Bottom sheet did not open.");
+  await componentGallery.getByRole("button", { name: "Close bottom sheet" }).click();
+  await componentGallery.getByRole("button", { name: "Show toast" }).click();
+  await componentGallery.locator(".axcg-toast").waitFor({ state: "visible" });
+  const stepperCard = componentGallery.locator(".axcg-card").filter({ hasText: "10. Stepper" });
+  await stepperCard.getByRole("button", { name: "Next" }).click();
+  if (!(await stepperCard.getByText("Step 2 of 3").count())) throw new Error("Stepper did not advance.");
+  const carouselCard = componentGallery.locator(".axcg-card").filter({ hasText: "13. Carousel" });
+  await carouselCard.getByRole("button", { name: "Next card" }).click();
+  if (!(await carouselCard.getByText("Quality checkpoints").count())) throw new Error("Carousel did not advance.");
+  const emptyStateCard = componentGallery.locator(".axcg-card").filter({ hasText: "20. Empty state" });
+  await emptyStateCard.getByRole("button", { name: "Create preview template" }).click();
+  if (!(await emptyStateCard.getByText("Preview template created").count())) throw new Error("Empty state confirmation did not appear.");
+  console.log("PASS mobile advanced UX lab and all 20 interactive component previews");
   await visualThemeDialog.getByRole("button", { name: /Minimalist Premium/ }).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
   await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "Light" }).click();
