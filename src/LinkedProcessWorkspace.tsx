@@ -19,7 +19,7 @@ import { MaterialFlowMarker } from "./MaterialFlowMarker";
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { ManufacturingGraphPorts } from "./ManufacturingGraphPorts";
-import { assignManufacturingGraphPorts, manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, manufacturingGraphEdgeKey, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import TransportRoutingDemo from "./TransportRoutingDemo";
 import { VehicleIcon as VehicleTypeIcon, getVehicleVisual, VEHICLE_TYPES } from "./TransportVehicle";
@@ -260,6 +260,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [exportArrows] = useState(true);
   const [routeLayout,setRouteLayout]=useRouteLayout();
   const [graphPartFilterId,setGraphPartFilterId]=useState("all");
+  const [showAllMobileConnections,setShowAllMobileConnections]=useState(false);
   useEffect(()=>{setGraphPartFilterId("all");},[poLineId]);
   const [visualStyle,setVisualStyle] = useState<"sphere"|"cube"|"vortex"|"helix"|"orbit"|"stacked"|"pipeline"|"network"|"grid"|"linear"|"horizontal"|"vertical"|"timeline"|"gantt"|"nodes"|"branch"|"digital-mesh"|"molecular"|"combined"|"graph">(() => typeof window !== "undefined" && window.matchMedia("(pointer:coarse)").matches && window.matchMedia("(orientation:portrait)").matches ? "graph" : "sphere");
   // Phones open on the compact PO-line flowchart. The WebGL manufacturing universe
@@ -1040,6 +1041,16 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
     }
     return primaryRoute.slice(0,3).map(operation=>"operation:"+operation.id);
   },[compactViewport,processMapGraph,graphOperations,selectedLine?.id,selectedPart?.id]);
+
+  useEffect(()=>setShowAllMobileConnections(false),[selectedLine?.id,selectedPart?.id,graphPartFilterId]);
+  const processMapFocusMode=compactViewport&&!showAllMobileConnections&&processMapPhoneFocusNodeIds.length>0;
+  const processMapDisplayedEdges=useMemo(()=>processMapFocusMode
+    ?filterManufacturingGraphEdgesToFocus(processMapGraph.edges,processMapPhoneFocusNodeIds)
+    :processMapGraph.edges,[processMapFocusMode,processMapGraph.edges,processMapPhoneFocusNodeIds]);
+  const processMapDisplayedNodes=useMemo(()=>{
+    const routed=assignManufacturingGraphPorts(processMapDisplayedEdges);
+    return processMapGraph.nodes.map(node=>({...node,data:{...node.data,ports:routed.portsByNode[node.id]||[]}}));
+  },[processMapGraph.nodes,processMapDisplayedEdges]);
 
   const exportValue = (op:OperationRecord,key:ProcessExportField):string|number => {
     switch(key) {
@@ -2299,11 +2310,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                 </label>
                 <RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/>
               </div>
-              <div className="process-map-graph-canvas" data-testid="process-map-react-canvas" data-focus-node-ids={processMapPhoneFocusNodeIds.join(",")}>
-                <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapGraph.edges.length} route links · {graphPartFilterId==="all"?"All line parts":selectedGraphPart?[selectedGraphPart.partNumber,selectedGraphPart.name].filter(Boolean).join(" · "):"Selected part"}</span></div>
+              <div className="process-map-graph-canvas" data-testid="process-map-react-canvas" data-edge-count={processMapDisplayedEdges.length} data-total-edge-count={processMapGraph.edges.length} data-focus-only={processMapFocusMode?"true":"false"} data-focus-node-ids={processMapPhoneFocusNodeIds.join(",")}>
+                <div className="process-map-graph-header"><strong>{selectedPO?.number||"Selected PO"} · {selectedComponent?.partNumber||"Component"}</strong><span>{processMapGraph.nodes.length} nodes · {processMapFocusMode?processMapDisplayedEdges.length+" focused / "+processMapGraph.edges.length+" total route links":processMapGraph.edges.length+" route links"} · {graphPartFilterId==="all"?"All line parts":selectedGraphPart?[selectedGraphPart.partNumber,selectedGraphPart.name].filter(Boolean).join(" · "):"Selected part"}</span>{compactViewport&&processMapPhoneFocusNodeIds.length>0&&<button type="button" className="button-quiet compact-button" aria-label={showAllMobileConnections?"Focus selected route":"Show all connections"} onClick={()=>setShowAllMobileConnections(value=>!value)}>{showAllMobileConnections?"Focus selected route":"Show all connections"}</button>}</div>
               <ManufacturingGraphCanvas
-                nodes={processMapGraph.nodes}
-                edges={processMapGraph.edges}
+                nodes={processMapDisplayedNodes}
+                edges={processMapDisplayedEdges}
                 nodeTypes={PROCESS_MAP_NODE_TYPES}
                  key={(selectedLine?.id||"process-map-no-line")+":"+(compactViewport?"mobile":"desktop")}
                  fitView={!compactViewport}
