@@ -108,5 +108,6 @@
   button[aria-pressed="true"],[role="status"],.status-running,.status-complete,
   .status-quality-hold,.scheduler-connected
 ) {
-  outline-color: color-mix(in srgb,var(--ax-theme-accent,#3478d4) 35%,transparent);
+  outline: 1px solid color-mix(in srgb,var(--ax-theme-accent,#3478d4) 48%,transparent);
+  outline-offset: 2px;
 }
