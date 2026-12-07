@@ -192,6 +192,95 @@ if [[ "$WEBVIEW_PROBE_STATUS" -ne 0 ]]; then
   echo "AXIMACH Android WebView did not render a complete, visible React workspace. See android-webview-probe.json." >&2
   exit 1
 fi
+
+# Pull the real route-document exports from the Android app's Downloads folder.
+# File listings alone are not sufficient acceptance evidence: validate the
+# downloaded SVG/PNG bytes and publish them with the emulator diagnostics.
+EXPORT_DIR="$ARTIFACT_DIR/route-exports"
+mkdir -p "$EXPORT_DIR"
+mapfile -t ROUTE_EXPORT_FILES < <(python - "$ARTIFACT_DIR/android-webview-probe.json" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+rows = data.get("graphAcceptance", {}).get("appExportFiles", [])
+expected = {
+    ("SVG", "A0"), ("SVG", "A1"), ("SVG", "A2"),
+    ("SVG", "A3"), ("SVG", "A4"), ("PNG", "A4")
+}
+found = set()
+for row in rows:
+    fmt = str(row.get("format", "")).upper()
+    paper = str(row.get("paper", "")).upper()
+    name = str(row.get("fileName", ""))
+    if (fmt, paper) in expected and re.fullmatch(r"[A-Za-z0-9._-]+", name):
+        found.add((fmt, paper, name))
+if {(fmt, paper) for fmt, paper, _ in found} != expected:
+    raise SystemExit(f"Expected A0-A4 SVG and A4 PNG exports; found {sorted((fmt, paper) for fmt, paper, _ in found)}")
+for _, _, name in sorted(found):
+    print(name)
+PY
+)
+if [[ "${#ROUTE_EXPORT_FILES[@]}" -ne 6 ]]; then
+  echo "Expected exactly six route-document exports; found ${#ROUTE_EXPORT_FILES[@]}." >&2
+  exit 1
+fi
+for export_name in "${ROUTE_EXPORT_FILES[@]}"; do
+  adb -s "$ADB_SERIAL" pull "/sdcard/Download/AXIMACH/$export_name" "$EXPORT_DIR/$export_name" >/dev/null
+done
+
+python - "$EXPORT_DIR" "$ARTIFACT_DIR/route-export-validation.json" <<'PY'
+import json
+import struct
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+report_path = Path(sys.argv[2])
+expected_svg = [f for f in directory.glob("*.svg") if any(f"-{paper}-" in f.name for paper in ("A0", "A1", "A2", "A3", "A4"))]
+expected_png = [f for f in directory.glob("*.png") if "-A4-" in f.name]
+if len(expected_svg) != 5 or len(expected_png) != 1:
+    raise SystemExit(f"Expected 5 SVG and 1 A4 PNG files; found {len(expected_svg)} SVG and {len(expected_png)} PNG.")
+
+results = []
+for path in sorted(expected_svg):
+    if path.stat().st_size < 1000:
+        raise SystemExit(f"SVG export is unexpectedly small: {path.name}")
+    root = ET.parse(path).getroot()
+    if not root.tag.lower().endswith("svg"):
+        raise SystemExit(f"Invalid SVG root element: {path.name}")
+    view_box = [float(value) for value in root.attrib.get("viewBox", "").replace(",", " ").split()]
+    if len(view_box) != 4 or view_box[2] <= 0 or view_box[3] <= 0:
+        raise SystemExit(f"Invalid SVG viewBox: {path.name}")
+    namespace = {"svg": "http://www.w3.org/2000/svg"}
+    path_count = len(root.findall(".//svg:path", namespace))
+    text_count = len(root.findall(".//svg:text", namespace))
+    if path_count < 1 or text_count < 1:
+        raise SystemExit(f"SVG is missing route geometry or document text: {path.name}")
+    results.append({
+        "file": path.name, "format": "SVG", "bytes": path.stat().st_size,
+        "viewBox": view_box, "pathCount": path_count, "textCount": text_count
+    })
+
+png = expected_png[0]
+raw = png.read_bytes()
+if len(raw) < 10000 or raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR":
+    raise SystemExit(f"Invalid or incomplete A4 PNG export: {png.name}")
+width, height = struct.unpack(">II", raw[16:24])
+if width < 300 or height < 200:
+    raise SystemExit(f"A4 PNG dimensions are unexpectedly small: {width}x{height}")
+results.append({
+    "file": png.name, "format": "PNG", "bytes": len(raw),
+    "width": width, "height": height
+})
+report_path.write_text(json.dumps({
+    "status": "passed", "validatedExports": len(results), "exports": results
+}, indent=2) + "\n", encoding="utf-8")
+print(f"PASS: validated {len(results)} Android route-document exports (A0-A4 SVG and A4 PNG).")
+PY
 if [[ "$SCREENSHOT_STATUS" -ne 0 ]]; then
   cat "$ARTIFACT_DIR/android-screenshot-analysis.json" >&2 || true
   echo "AXIMACH Android screenshot is blank or effectively uniform; launch acceptance must fail." >&2
