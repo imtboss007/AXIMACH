@@ -141,6 +141,26 @@ test("ordinary active and planned relationships do not require conditional crite
 });
 
 
+
+test("source, target and transport handles share one physical-side port allocation", async () => {
+  const { assignManufacturingGraphPorts } = await import("../src/manufacturingGraphLayout.mjs");
+  const result = assignManufacturingGraphPorts([
+    {id:"transport-out",source:"junction",target:"transport-node",sourceHandle:"source-right-transport",targetHandle:"target-left-transport"},
+    {id:"ordinary-out",source:"junction",target:"ordinary-node",sourceHandle:"source-right",targetHandle:"target-left"},
+    {id:"ordinary-in",source:"other-node",target:"junction",sourceHandle:"source-right",targetHandle:"target-right"}
+  ]);
+  const rightSide = result.portsByNode.junction.filter(port => port.position === "right");
+  assert.equal(rightSide.length, 3, "all endpoint families on one physical side must be allocated");
+  assert.deepEqual(rightSide.map(port => port.offset), [12, 50, 88]);
+  assert.equal(new Set(rightSide.map(port => port.offset)).size, 3, "no two handles may occupy the same physical offset");
+  assert.deepEqual(rightSide.map(port => port.id), [
+    "source-right-transport-0",
+    "source-right-1",
+    "target-right-2"
+  ]);
+  assert.deepEqual(rightSide.map(port => port.type), ["source", "source", "target"]);
+});
+
 test("high-fan-in and high-fan-out relationships receive distinct edge ports", async () => {
   const { assignManufacturingGraphPorts } = await import("../src/manufacturingGraphLayout.mjs");
   const input = [
