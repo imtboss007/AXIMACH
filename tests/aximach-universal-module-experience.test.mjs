@@ -111,3 +111,16 @@ test("empty states remain theme-aware, legible and reduced-motion-safe across mo
   assert.match(css, /\.module-empty-state>p\{[\s\S]*?color:var\(--ax-theme-muted\)!important/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?module-empty-state\{transition:none!important/);
 });
+
+test("global command palette supports keyboard movement, Enter activation and announced shortcuts", async () => {
+  const app = await read("../src/App.tsx");
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(app, /aria-describedby="command-palette-help"/);
+  assert.match(app, /aria-label="Search AXIMACH modules and records"/);
+  assert.match(app, /querySelectorAll<HTMLButtonElement>\("\.palette-results button:not\(:disabled\)"\)/);
+  assert.match(app, /event\.key === "ArrowDown" \|\| event\.key === "ArrowUp"/);
+  assert.match(app, /event\.key === "Enter" && event\.target instanceof HTMLInputElement/);
+  assert.match(app, /id="command-palette-help"/);
+  assert.match(css, /\.command-palette \.palette-results button:focus-visible/);
+  assert.match(css, /outline:2px solid var\(--ax-theme-text\)!important/);
+});
