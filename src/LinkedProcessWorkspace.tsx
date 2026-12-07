@@ -289,6 +289,11 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
   const [graphPartFilterId,setGraphPartFilterId]=useState("all");
   const [showAllMobileConnections,setShowAllMobileConnections]=useState(false);
   useEffect(()=>{setGraphPartFilterId("all");},[poLineId]);
+  const scrollProcessMapGraphIntoView=()=>{
+    window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
+      document.querySelector(".process-map-graph-canvas")?.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});
+    }));
+  };
   const [visualStyle,setVisualStyle] = useState<"sphere"|"cube"|"vortex"|"helix"|"orbit"|"stacked"|"pipeline"|"network"|"grid"|"linear"|"horizontal"|"vertical"|"timeline"|"gantt"|"nodes"|"branch"|"digital-mesh"|"molecular"|"combined"|"graph">(() => typeof window !== "undefined" && window.matchMedia("(pointer:coarse)").matches && window.matchMedia("(orientation:portrait)").matches ? "graph" : "sphere");
   // Phones open on the compact PO-line flowchart. The WebGL manufacturing universe
   // remains available below as a separate collapsible 3D view.
@@ -2213,7 +2218,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
                   nextOperationByRouteNode[index]=nextRouteOperation;
                   if(routeNodes[index].kind==="operation")nextRouteOperation=routeNodes[index].operation as OperationRecord;
                 }
-                return <><nav className="process-route-index" aria-label="Jump to route operation"><strong>STEPS</strong>{lane.map((operation,index)=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+(index+1)+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="process-route-layout-toolbar"><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/><RouteConnectorLegend compact/></div><div className="process-route-flow-track" data-route-layout={routeLayout}>{routeNodes.map((item,index)=>{
+                return <><nav className="process-route-index" aria-label="Jump to route operation"><strong>STEPS</strong>{lane.map((operation,index)=><button type="button" key={operation.id} onClick={()=>{setSelectedOperationId(operation.id);setShowEditor(false);}} aria-label={"Go to operation "+(index+1)+": "+operation.name}><b>{String(operation.sequence).padStart(2,"0")}</b><span>{operation.name}</span></button>)}</nav><div className="process-route-layout-toolbar"><RouteLayoutPicker value={routeLayout} onChange={value=>{setRouteLayout(value);scrollProcessMapGraphIntoView();}} compact/><RouteConnectorLegend compact/></div><div className="process-route-flow-track" data-route-layout={routeLayout}>{routeNodes.map((item,index)=>{
                   const next=routeNodes[index+1];
                   const isTransport=item.kind==="transport"||item.kind==="material-transport"||next?.kind==="transport"||next?.kind==="material-transport";
                   const fromOperation=item.kind==="operation"?item.operation:previousOperationByRouteNode[index];
@@ -2335,7 +2340,7 @@ export default function LinkedProcessWorkspace({ initialContext, onBack, onNotic
               <div className="process-map-graph-toolbar">
                 <label className="process-map-part-picker">
                   <span>PART VIEW</span>
-                  <select aria-label="Filter Process Map by part" data-testid="process-map-part-filter" value={graphPartFilterId} onChange={event=>setGraphPartFilterId(event.target.value)}>
+                  <select aria-label="Filter Process Map by part" data-testid="process-map-part-filter" value={graphPartFilterId} onChange={event=>{setGraphPartFilterId(event.target.value);scrollProcessMapGraphIntoView();}}>
                     <option value="all">All line parts</option>
                     {graphPartOptions.map(part=><option key={part.id} value={part.id}>{[part.partNumber,part.name].filter(Boolean).join(" · ")}</option>)}
                   </select>
