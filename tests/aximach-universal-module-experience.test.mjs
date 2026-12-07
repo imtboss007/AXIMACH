@@ -60,6 +60,8 @@ test("new workspace VFX are active, low-cost, opt-in and rendered by scoped CSS"
   assert.match(registry, /operational-status-glow[\s\S]*minimumMode: "ambient"[\s\S]*cost: "low"[\s\S]*status: "active"/);
   assert.match(css, /data-ax-vfx-effects~="workspace-surface-hover"/);
   assert.match(css, /data-ax-vfx-effects~="operational-status-glow"/);
+  assert.match(css, /\.record-state/);
+  assert.doesNotMatch(css, /data-ax-vfx-effects~="operational-status-glow"[^}]*\[role="status"\]/);
   assert.match(controls, /activeEffects = AXIMACH_VFX_REGISTRY\.filter\(effect => effect\.status === "active"\)/);
 });
 
