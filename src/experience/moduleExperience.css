@@ -89,6 +89,12 @@
   .module-record-form,.specialized-form,.relationship-filters
 ) { row-gap: 14px; }
 
+:root[data-ax-workspace-width="wide"] .app-shell > main.page-content {
+  width: 100%;
+  max-width: none !important;
+  margin-left: 0;
+  margin-right: 0;
+}
 :root[data-ax-workspace-width="wide"] .app-shell .page-content .workspace-page {
   width: 100% !important;
   max-width: none !important;
