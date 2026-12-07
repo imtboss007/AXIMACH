@@ -224,6 +224,17 @@ try {
         return {width:r.width,height:r.height};
       });
       const focusNodeIds = (canvas.getAttribute('data-focus-node-ids') || '').split(',').filter(Boolean);
+      const focusSet=new Set(focusNodeIds);
+      const edgeEndpoints=[...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead]')].map(edge=>({source:edge.getAttribute('data-source')||'',target:edge.getAttribute('data-target')||''}));
+      const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
+      const totalEdgeCount=Number(canvas.getAttribute('data-total-edge-count')||edges.length);
+      const focusOnly=canvas.getAttribute('data-focus-only')==='true';
+      const visibleStrokedEdgePathCount=[...canvas.querySelectorAll('.react-flow__edge-path')].filter(path=>{
+        const r=rect(path),style=getComputedStyle(path);let b=null;
+        try{b=path.getBBox();}catch{}
+        return Boolean(b&&(b.width>0||b.height>0))&&style.stroke!=='none'&&Number.parseFloat(style.strokeWidth)>0&&Number.parseFloat(style.strokeOpacity||'1')>0&&
+          r.right>=bounds.left&&r.left<=bounds.right&&r.bottom>=bounds.top&&r.top<=bounds.bottom;
+      }).length;
       const allGraphNodes = [...canvas.querySelectorAll('.react-flow__node')];
       const visibleGraphNodes = visible(allGraphNodes);
       const visibleGraphNodeDiagnostics = visibleGraphNodes.slice(0,20).map(node => ({
@@ -313,6 +324,10 @@ try {
       const displacedCardHeadingCount=cardContentDiagnostics.filter(item=>item.headingOffsetTop!==null&&item.headingOffsetTop>42).length;
       return {
         edgeCount:edges.length,
+        totalEdgeCount,
+        focusOnly,
+        offFocusEdgeCount,
+        visibleStrokedEdgePathCount,
         handleCount:allHandles.length,
         nonAbsoluteHandleCount,
         graphCardCount:graphCards.length,
@@ -388,21 +403,27 @@ try {
   await selectNativeOption(1,"ASTER-DEMO-PO-001");
   await waitFor("(document.querySelectorAll('.route-flow-scope-bar select')[2]?.options.length||0)>1","ASTER component-line options");
   await selectNativeOption(2,(await evaluate("document.querySelectorAll('.route-flow-scope-bar select')[2].options[1].textContent.trim()")));
-  await waitFor("(document.querySelectorAll('.route-flow-graph-canvas .react-flow__edge').length)>=11","populated Route Flow graph",25000);
+  await waitFor("(()=>{const c=document.querySelector('.route-flow-graph-canvas');return c?.dataset.focusOnly==='true'&&c.querySelectorAll('.react-flow__edge').length>=1;})()","focused Route Flow graph",25000);
   await evaluate("document.querySelector('.route-flow-graph-canvas')?.scrollIntoView({block:'center'})");
   await pause(350);
   const routeShot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
   if(routeShot.data){fs.mkdirSync(routeScreenshotPath.substring(0,Math.max(0,routeScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(routeScreenshotPath,Buffer.from(routeShot.data,"base64"));}
   const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
-  if(!routeMetrics||routeMetrics.edgeCount<11||routeMetrics.arrowheadCount<routeMetrics.edgeCount||
-     routeMetrics.visibleArrowheads<2||
+  if(!routeMetrics||routeMetrics.edgeCount<1||routeMetrics.totalEdgeCount<11||routeMetrics.focusOnly!==true||
+     routeMetrics.offFocusEdgeCount!==0||routeMetrics.arrowheadCount!==routeMetrics.edgeCount||
+     routeMetrics.visibleArrowheads<2||routeMetrics.visibleStrokedEdgePathCount<1||
      routeMetrics.nonAbsoluteHandleCount>0||routeMetrics.displacedCardHeadingCount>0||
-     routeMetrics.markerCount!==0||routeMetrics.distinctRelationshipTypes<4||routeMetrics.arrowheadOverlapPairs>0||
+     routeMetrics.markerCount!==0||routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
-    throw new Error("Android Route Flow graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(routeMetrics));
+    throw new Error("Android Route Flow graph did not render a clean focused route and preserve the full graph toggle: "+JSON.stringify(routeMetrics));
   }
+
+  await clickSelector('.route-flow-graph-toolbar button[aria-label="Show all connections"]',"Show all Route Flow connections");
+  await waitFor("(()=>{const c=document.querySelector('.route-flow-graph-canvas');return c?.dataset.focusOnly==='false'&&c.querySelectorAll('.react-flow__edge').length===Number(c.dataset.totalEdgeCount);})()","full Route Flow connections",12000);
+  await clickSelector('.route-flow-graph-toolbar button[aria-label="Focus selected route"]',"Focus selected Route Flow route");
+  await waitFor("document.querySelector('.route-flow-graph-canvas')?.dataset.focusOnly==='true'","restored focused Route Flow route",12000);
 
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Data Exchange Centre"]',"Data Exchange Centre navigation");
@@ -421,7 +442,7 @@ try {
   await waitFor("!!document.querySelector('.process-map-graph-canvas')","Process Map React Flow canvas",20000);
   await evaluate("document.querySelector('.process-map-graph-canvas')?.scrollIntoView({block:'start',inline:'nearest'})");
   await pause(500);
-  await waitFor("(document.querySelectorAll('.process-map-graph-canvas .react-flow__edge').length)>=2","populated Process Map route graph",20000);
+  await waitFor("(()=>{const c=document.querySelector('.process-map-graph-canvas');return c?.dataset.focusOnly==='true'&&c.querySelectorAll('.react-flow__edge').length>=1;})()","focused Process Map route graph",20000);
 
   // Exercise the real native dropdowns on Android WebView, not just their markup.
   const partSelector='select[aria-label="Filter Process Map by part"]';
@@ -460,18 +481,24 @@ try {
   fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
   fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
   const processMetrics=await graphMetrics(".process-map-graph-canvas");
-  if(!processMetrics||processMetrics.edgeCount<2||processMetrics.arrowheadCount<processMetrics.edgeCount||
-     processMetrics.visibleArrowheads<2||
+  if(!processMetrics||processMetrics.edgeCount<1||processMetrics.totalEdgeCount<11||processMetrics.focusOnly!==true||
+     processMetrics.offFocusEdgeCount!==0||processMetrics.arrowheadCount!==processMetrics.edgeCount||
+     processMetrics.visibleArrowheads<1||processMetrics.visibleStrokedEdgePathCount<1||
      processMetrics.nonAbsoluteHandleCount>0||processMetrics.displacedCardHeadingCount>0||
-     processMetrics.markerCount!==0||processMetrics.distinctRelationshipTypes<2||processMetrics.arrowheadOverlapPairs>0||
+     processMetrics.markerCount!==0||processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
      processMetrics.visibleProcessCards<2||
      processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
      processMetrics.viewportVisibleFocusNodes<2||processMetrics.viewportVisibleProcessCards<2||
      (processMetrics.transportNodeCount>0&&(processMetrics.transportButtonCount!==processMetrics.transportNodeCount||
       processMetrics.squareTransportButtons!==processMetrics.transportButtonCount||processMetrics.visibleTransportButtons<1))){
-    throw new Error("Android Process Map graph did not render directional arrows and distinct registered symbols: "+JSON.stringify(processMetrics));
+    throw new Error("Android Process Map graph did not render a clean focused route and preserve the full graph toggle: "+JSON.stringify(processMetrics));
   }
-    
+
+  await clickSelector('.process-map-graph-header button[aria-label="Show all connections"]',"Show all Process Map connections");
+  await waitFor("(()=>{const c=document.querySelector('.process-map-graph-canvas');return c?.dataset.focusOnly==='false'&&c.querySelectorAll('.react-flow__edge').length===Number(c.dataset.totalEdgeCount);})()","full Process Map connections",12000);
+  await clickSelector('.process-map-graph-header button[aria-label="Focus selected route"]',"Focus selected Process Map route");
+  await waitFor("document.querySelector('.process-map-graph-canvas')?.dataset.focusOnly==='true'","restored focused Process Map route",12000);
+
   // Test actual Route Flow app Download controls and verify A0-A4 SVG + A4 PNG in Android Downloads.
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Route Flow & Relationships"]',"Route Flow for export acceptance");
