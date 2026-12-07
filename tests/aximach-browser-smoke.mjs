@@ -1443,6 +1443,7 @@ try {
       const markerRects=markers.map(rect).filter(Boolean);
       const visibleMarkers=markerRects.filter(marker=>canvasRect&&marker.right>canvasRect.left&&marker.left<canvasRect.right&&marker.bottom>canvasRect.top&&marker.top<canvasRect.bottom&&marker.width>0&&marker.height>0);
       const markerSymbols=markers.map(marker=>(marker.textContent||"").trim()).filter(Boolean);
+      const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
       return {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
@@ -1452,7 +1453,7 @@ try {
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
         arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,
-        markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size
+        markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size,relationshipTypeCount
       };
     });
     if(!phoneProcessGraph.canvas||
@@ -1468,9 +1469,11 @@ try {
        phoneProcessGraph.visibleEdgeCount<2||
        phoneProcessGraph.arrowheadCount<2||
        phoneProcessGraph.visibleArrowheadCount<2||
-       phoneProcessGraph.markerCount<phoneProcessGraph.edgeCount||
-       phoneProcessGraph.visibleMarkerCount<2||
-       phoneProcessGraph.distinctMarkerSymbols<2){
+       // Dense mobile mode intentionally suppresses midpoint badges: direction
+       // stays on every arrowhead and relationship identity remains in edge colour/dash.
+       phoneProcessGraph.markerCount!==0||
+       phoneProcessGraph.visibleMarkerCount!==0||
+       phoneProcessGraph.relationshipTypeCount<2){
       throw new Error("Phone Process Map graph nodes or material lane are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
     }
     console.log("PASS phone Process Map graph lane geometry:",{
@@ -1480,9 +1483,8 @@ try {
       visibleEdges:phoneProcessGraph.visibleEdgeCount,
       arrowheads:phoneProcessGraph.arrowheadCount,
       visibleArrowheads:phoneProcessGraph.visibleArrowheadCount,
-      semanticMarkers:phoneProcessGraph.markerCount,
-      visibleSemanticMarkers:phoneProcessGraph.visibleMarkerCount,
-      distinctMarkerSymbols:phoneProcessGraph.distinctMarkerSymbols
+      semanticBadgesSuppressed:phoneProcessGraph.markerCount===0,
+      relationshipTypes:phoneProcessGraph.relationshipTypeCount
     });
   }
   // The compact Process Map route is a vertical sequence on phones.
