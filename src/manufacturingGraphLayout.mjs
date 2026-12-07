@@ -209,7 +209,7 @@ export function assignManufacturingGraphPorts(edges = []) {
   const nextIndex = new Map();
   const portsByNode = {};
   const allocate = (nodeId, handle, kind) => {
-    const canonicalHandle = String(handle || "").replace(/-\\d+$/, "");
+    const canonicalHandle = String(handle || "").replace(/-\d+$/, "");
     const key = keyOf(nodeId, canonicalHandle);
     const count = countByKey.get(key) || 1;
     const index = nextIndex.get(key) || 0;
