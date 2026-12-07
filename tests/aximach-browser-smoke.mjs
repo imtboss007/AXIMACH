@@ -1737,10 +1737,21 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(200);
   await page.locator(".command-search").click();
-  await page.locator(".command-palette input").fill("Quality Inspection");
-  await page.locator(".command-palette .palette-results button").filter({ hasText: "Quality Inspection" }).click();
+  const commandInput = page.locator(".command-palette input");
+  await commandInput.fill("Quality Inspection");
+  await commandInput.press("ArrowDown");
+  const firstResultFocused = await page.evaluate(() => document.activeElement instanceof HTMLButtonElement
+    && Boolean(document.activeElement.closest(".command-palette .palette-results")));
+  if (!firstResultFocused) throw new Error("Command palette ArrowDown did not move focus from search to the first result.");
+  const qualityOption = page.locator(".command-palette .palette-results button").filter({ hasText: "Quality Inspection" }).first();
+  await qualityOption.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  const qualityOptionRestored = await qualityOption.evaluate(element => element === document.activeElement);
+  if (!qualityOptionRestored) throw new Error("Command palette arrow navigation did not restore focus to the selected result.");
+  await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Quality Inspection");
-  console.log("PASS module universe and global command-search navigation");
+  console.log("PASS module universe and global command-search keyboard navigation / Enter activation");
 
   // Verify the new cross-module Manufacturing Universe graph and its preserved PO route mode.
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Manufacturing Universe"]').click();
