@@ -8,7 +8,7 @@
 .axlab-intro b{font-size:11px;color:var(--ax-theme-text)}
 .axlab-intro span{font-size:9px;color:var(--ax-theme-muted)}
 .axlab-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
-.axlab-tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 10px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-surface);color:var(--ax-theme-muted);font:600 10px/1.2 inherit;cursor:pointer}
+.axlab-tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 10px;border:1px solid var(--ax-theme-border);border-radius:8px;background:var(--ax-theme-surface);color:var(--ax-theme-muted);font-family:inherit;font-size:10px;line-height:1.2;font-weight:600;cursor:pointer}
 .axlab-tabs button.is-active{background:var(--ax-theme-selected);border-color:var(--axlab-accent);color:var(--ax-theme-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--axlab-accent) 35%,transparent)}
 .axlab-stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
 .axlab-stage-toolbar>span,.axlab-stage-caption small{font-size:8px;font-weight:800;letter-spacing:.13em;color:var(--ax-theme-muted)}

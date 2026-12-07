@@ -105,3 +105,14 @@ test("Interactive Experience Lab is mounted in Theme Studio and exposes working 
   assert.ok(css.includes(".axlab-command-menu"));
   assert.ok(css.includes(".axlab-tilt-card"));
 });
+
+
+test("Experience Lab command menu supports Ctrl/Cmd+K and Escape from focused descendants", async () => {
+  const showcase = await read("../src/experience/ExperienceShowcase.tsx");
+  assert.match(showcase, /event\.ctrlKey \|\| event\.metaKey/);
+  assert.match(showcase, /event\.key\.toLowerCase\(\) === "k"/);
+  assert.match(showcase, /event\.key === "Escape" && commandOpen/);
+  assert.match(showcase, /onKeyDown=\{handleLabKeyDown\}/);
+  assert.doesNotMatch(showcase, /const \[loading, setLoading\]/);
+  assert.doesNotMatch(showcase, /const \[expanded, setExpanded\]/);
+});

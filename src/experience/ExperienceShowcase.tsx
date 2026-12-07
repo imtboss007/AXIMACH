@@ -117,7 +117,6 @@ export default function ExperienceShowcase({
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
   const [saved, setSaved] = useState(false);
   const [undoReady, setUndoReady] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [skeleton, setSkeleton] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
@@ -129,7 +128,6 @@ export default function ExperienceShowcase({
   const [intensity, setIntensity] = useState(62);
   const [metric, setMetric] = useState<keyof typeof sampleMetrics>("output");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [expanded, setExpanded] = useState(true);
 
   const announce = (message: string) => setNotice(message);
   const filteredCommands = commandItems.filter(item =>
@@ -137,8 +135,22 @@ export default function ExperienceShowcase({
   );
   const stageWidth = viewport === "phone" ? "390px" : viewport === "tablet" ? "760px" : "100%";
 
+  const handleLabKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      setCommandOpen(true);
+      setCommandQuery("");
+      return;
+    }
+    if (event.key === "Escape" && commandOpen) {
+      event.preventDefault();
+      setCommandOpen(false);
+      setCommandQuery("");
+    }
+  };
+
   return <section className="ax-theme-section axlab" aria-labelledby="axlab-title"
-    style={{ "--axlab-accent": accent } as CSSProperties}>
+    style={{ "--axlab-accent": accent } as CSSProperties} onKeyDown={handleLabKeyDown}>
     <div className="ax-theme-section-heading axlab-heading">
       <div>
         <strong id="axlab-title">Interactive Experience Lab</strong>
@@ -152,7 +164,7 @@ export default function ExperienceShowcase({
         <span>Active design language · {surfaceTreatment} surfaces</span>
       </div>
       <button type="button" className="button-quiet compact-button" onClick={() => {
-        setSaved(false); setUndoReady(false); setLoading(false); setSkeleton(false);
+        setSaved(false); setUndoReady(false); setSkeleton(false);
         setCommandOpen(false); setCommandQuery(""); setActivePanel("overview");
         setReducedPreview(false); setHighContrast(false); setIntensity(62);
         setMetric("output"); setTilt({ x: 0, y: 0 }); setReplay(value => value + 1);
