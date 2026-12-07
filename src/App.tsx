@@ -19,6 +19,7 @@ import FollowUpAssignmentsLauncher from "./FollowUpAssignments";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import SearchablePicker from "./SearchablePicker";
 import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
+import ModuleExperienceToolbar from "./experience/ModuleExperienceToolbar";
 
 // Lazy module workspaces keep the initial dashboard bundle small on mobile.
 const AXIMACHOrb = lazy(() => import("./AXIMACHOrb"));
@@ -589,6 +590,7 @@ function App() {
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
         </div>}
+        <ModuleExperienceToolbar moduleTitle={activeModule.title} />
         <Suspense fallback={<div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
         {activeModuleId === "dashboard" ? (
           <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} />
