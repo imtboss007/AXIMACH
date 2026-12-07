@@ -566,9 +566,9 @@ function App() {
   return (
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
-        <button className="brand-lockup" onClick={() => selectModule("dashboard")}>
+        <button className="brand-lockup" onClick={() => selectModule("dashboard")} aria-label="AXIMACH home" title="AXIMACH — Manufacturing OS">
           <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
-          <span className="brand-copy"><strong>Machining Flow Control</strong><small>Multi-Company Manufacturing OS</small></span>
+          <span className="brand-copy"><strong>AXIMACH</strong><small>Manufacturing OS</small></span>
         </button>
 
         <button type="button" className="mobile-nav-trigger" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="aximach-navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
@@ -586,7 +586,7 @@ function App() {
         </button>
         <button className="deck-action" onClick={openModuleExplorer}><LayoutGrid size={17} /><span>Modules</span><b>{modules.length}</b></button>
         <button className="deck-action" onClick={() => setIconStudioOpen(true)}><Sparkles size={16}/><span>Logo Studio</span></button>
-        <button type="button" className="theme-studio-trigger" onClick={openThemeStudio} aria-label="Open Theme Studio"><Palette size={15}/><span>Theme Studio</span></button>
+        <button type="button" className="theme-studio-trigger" onClick={openThemeStudio} aria-label="Open Theme Studio" title="Open Theme Studio"><Palette size={15}/><span>Theme Studio</span></button>
         {needsLandscapeOrientation && isTouchViewport && <button type="button" className="ax-orientation-toggle" aria-pressed={landscapeCanvasOpen} aria-label={landscapeCanvasOpen ? "Return to portrait layout" : "Open landscape canvas"} title={landscapeCanvasOpen ? "Return to portrait layout" : "Open landscape canvas"} onClick={() => void toggleLandscapeCanvas()}><RotateCcw size={15}/><span>{landscapeCanvasOpen ? "Portrait" : "Landscape"}</span></button>}
         <button className="deck-icon alert-trigger" aria-label="Notifications" onClick={() => setNotice("AXIMACH shows alerts only when actual operation, quality or delivery records produce them.")}><Bell size={18} /><i /></button>
         <button className="profile-trigger" onClick={() => setNotice("Profile and role management are not connected in this prototype.")}><span className="profile-mark">AX</span><span className="profile-name">Workspace</span><ChevronDown size={13} /></button>
