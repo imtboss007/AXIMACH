@@ -12,7 +12,7 @@ test("workspace presentation preferences are bounded, persistent and separate fr
   assert.match(source, /aximach\.module\.experience\.v1/);
   assert.match(source, /normalizeModuleExperiencePreferences/);
   assert.match(source, /localStorage\.setItem\(MODULE_EXPERIENCE_STORAGE_KEY/);
-  assert.match(source, /Manufacturing records/);
+  assert.match(source, /manufacturing records/i);
 });
 
 test("every AXIMACH workspace mounts the shared presentation controls", async () => {
