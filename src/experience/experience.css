@@ -83,3 +83,30 @@
   }
   .app-shell .ax-orb-core::after { display: none !important; }
 }
+
+
+/* Extra opt-in effects: low-cost, scoped to normal workspace surfaces. */
+:root[data-ax-vfx-effects~="workspace-surface-hover"] .app-shell .page-content :is(
+  .surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,
+  .module-connection-panel,.module-workflow-strip,.module-record-card,.specialized-record,
+  .module-kpi,.process-map-graph-card,.route-flow-stage-card
+) {
+  transition: box-shadow var(--ax-motion-standard) var(--ax-motion-ease),
+    border-color var(--ax-motion-standard) var(--ax-motion-ease);
+}
+@media (hover:hover) and (pointer:fine) {
+  :root[data-ax-vfx-effects~="workspace-surface-hover"] .app-shell .page-content :is(
+    .surface-panel,.metric-card,.dashboard-card,.module-record-form-panel,.module-records-panel,
+    .module-connection-panel,.module-workflow-strip,.module-record-card,.specialized-record,
+    .module-kpi,.process-map-graph-card,.route-flow-stage-card
+  ):hover {
+    border-color: color-mix(in srgb,var(--ax-theme-accent,#3478d4) 42%,var(--ax-theme-border,#cbd5dc));
+    box-shadow: 0 7px 22px rgba(10,28,45,.10);
+  }
+}
+:root[data-ax-vfx-effects~="operational-status-glow"] .app-shell .page-content :is(
+  button[aria-pressed="true"],[role="status"],.status-running,.status-complete,
+  .status-quality-hold,.scheduler-connected
+) {
+  outline-color: color-mix(in srgb,var(--ax-theme-accent,#3478d4) 35%,transparent);
+}
