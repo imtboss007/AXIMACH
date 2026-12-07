@@ -25,11 +25,13 @@ test("every AXIMACH workspace mounts the shared presentation controls", async ()
     read("../src/main.tsx")
   ]);
   assert.match(app, /<main className="page-content" data-active-module=\{activeModuleId\}/);
-  assert.match(app, /<ModuleExperienceToolbar \/>/);
+  assert.match(app, /<ModuleExperienceToolbar onOpenThemeStudio=\{openThemeStudio\} \/>/);
   assert.match(toolbar, /Information density/);
   assert.match(toolbar, /Workspace width/);
   assert.match(toolbar, /Control size/);
   assert.match(toolbar, /Reset view/);
+  assert.match(toolbar, /Themes, motion/);
+  assert.match(toolbar, /onOpenThemeStudio/);
   assert.match(toolbar, /aria-live="polite"/);
   assert.match(toolbar, /Applies across all modules/);
   assert.match(toolbar, /<summary>/);
