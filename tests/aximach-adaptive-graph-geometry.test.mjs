@@ -210,3 +210,32 @@ test("high-fan-in and high-fan-out relationships receive distinct edge ports", a
   assert.deepEqual(result.edges.filter(edge=>edge.target==="b").map(edge=>edge.targetHandle),["target-left-0","target-left-1"]);
   assert.equal(result.portsByNode.b.length,2);
 });
+
+test("A-series route export uses topological columns and barycentric stage ordering", async () => {
+  const { buildRouteExportGraphLayout, buildRouteExportConnectorGeometry } = await import("../src/routeExportLayout.mjs");
+  const nodes=[{id:"start-a"},{id:"start-b"},{id:"stage-a"},{id:"stage-b"},{id:"finish"}];
+  const edges=[
+    {id:"a-stage",source:"start-a",target:"stage-b"},
+    {id:"b-stage",source:"start-b",target:"stage-a"},
+    {id:"a-finish",source:"stage-a",target:"finish"},
+    {id:"b-finish",source:"stage-b",target:"finish"},
+    {id:"skip",source:"start-a",target:"finish"}
+  ];
+  const layout=buildRouteExportGraphLayout(nodes,edges,{nodeW:240,nodeH:206,gapX:72,gapY:52,startX:54,startY:154});
+  assert.equal(layout.ranks["start-a"],0);
+  assert.equal(layout.ranks["start-b"],0);
+  assert.equal(layout.ranks["stage-a"],1);
+  assert.equal(layout.ranks["stage-b"],1);
+  assert.equal(layout.ranks.finish,2);
+  assert.equal(layout.positionsById["start-a"].x,layout.positionsById["start-b"].x);
+  assert.equal(layout.positionsById["stage-a"].x,layout.positionsById["stage-b"].x);
+  assert.ok(layout.positionsById["start-a"].y!==layout.positionsById["start-b"].y);
+  assert.ok(layout.height>layout.bottomRailStart,"the export reserves space below all cards for long-range return links");
+  const adjacent=buildRouteExportConnectorGeometry(layout.positionsById["start-a"],layout.positionsById["stage-b"],{nodeW:240,nodeH:206});
+  assert.equal(adjacent.mode,"adjacent");
+  const long=buildRouteExportConnectorGeometry(layout.positionsById["start-a"],layout.positionsById.finish,{
+    nodeW:240,nodeH:206,railY:layout.bottomRailStart
+  });
+  assert.equal(long.mode,"return-lane");
+  assert.match(long.path,/V .* H .* V/,"long-range relationships must use a dedicated orthogonal return lane");
+});
