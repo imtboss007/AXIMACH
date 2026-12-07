@@ -1496,7 +1496,19 @@ try {
   // several screens below the Process Map title. Bring the actual canvas into
   // the phone viewport before judging which nodes are visible or clipped.
   await processGraphCanvas.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(120);
+  await page.waitForFunction(()=>{
+    const canvas=document.querySelector(".process-map-graph-canvas");
+    const root=canvas?.querySelector('[data-testid="process-map-react-flow"]');
+    if(!canvas||!root)return false;
+    const frame=canvas.getBoundingClientRect();
+    const ids=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
+    const nodes=[...root.querySelectorAll(".react-flow__node")];
+    const focused=ids.map(id=>nodes.find(node=>node.getAttribute("data-id")===id)).filter(Boolean);
+    return ids.length>=3&&focused.length===ids.length&&focused.every(node=>{
+      const box=node.getBoundingClientRect();
+      return box.width>0&&box.height>0&&box.left>=frame.left-1&&box.right<=frame.right+1&&box.top>=frame.top-1&&box.bottom<=frame.bottom+1;
+    });
+  },null,{timeout:10000});
   console.log("PASS Process Map Interactive Graph opens the visible 2D React Flow canvas");
   if (await page.evaluate(() => document.documentElement.clientWidth <= 760)) {
     const phoneProcessGraph = await page.locator(".process-map-graph-canvas").evaluate(canvas => {
@@ -1520,7 +1532,10 @@ try {
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
       const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
-      const focusSet=new Set((canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean));
+      const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
+      const focusSet=new Set(focusIds);
+      const focusedNodeRects=focusIds.map(id=>nodes.map((node,index)=>({node,rect:rect(root?.querySelectorAll(".react-flow__node")[index])})).find(item=>item.node.getAttribute("data-id")===id)?.rect).filter(Boolean);
+      const fullyVisibleFocusNodeCount=focusedNodeRects.filter(node=>canvasRect&&node.left>=canvasRect.left-1&&node.right<=canvasRect.right+1&&node.top>=canvasRect.top-1&&node.bottom<=canvasRect.bottom+1).length;
       const edgeEndpoints=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')||[])].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
       const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
       const visibleEdgePathCount=[...(root?.querySelectorAll(".react-flow__edge-path")||[])].filter(path=>{
@@ -1538,8 +1553,8 @@ try {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
         canvas:canvasRect,
-        focusNodeIds:(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean),
-        nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,
+        focusNodeIds:focusIds,
+        nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,fullyVisibleFocusNodeCount,
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
         totalEdgeCount:Number(canvas.getAttribute("data-total-edge-count")||0),focusOnly:canvas.getAttribute("data-focus-only")==="true",offFocusEdgeCount,visibleEdgePathCount,
@@ -1555,6 +1570,7 @@ try {
        // The initial phone view must show a connected, readable route segment,
        // not isolated cards that only become connected after a manual pan.
        phoneProcessGraph.fullyVisibleNodeCount<3||
+       phoneProcessGraph.fullyVisibleFocusNodeCount<3||
        phoneProcessGraph.visibleOverlaps.length||
        phoneProcessGraph.edgeCount<2||phoneProcessGraph.totalEdgeCount<11||phoneProcessGraph.focusOnly!==true||phoneProcessGraph.offFocusEdgeCount!==0||
         phoneProcessGraph.visibleEdgeCount<2||phoneProcessGraph.visibleEdgePathCount<1||
