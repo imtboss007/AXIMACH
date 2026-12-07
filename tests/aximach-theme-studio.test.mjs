@@ -107,3 +107,18 @@ test("Startup monitor ignores offline fonts and optional icons but detects an un
   assert.ok(indexHtml.includes("target.sheet.cssRules"));
   assert.ok(indexHtml.includes('rel === "stylesheet"'));
 });
+
+
+test("Every design language has an application-wide visual treatment beyond its preview swatch", () => {
+  const ids = [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
+    "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
+    "cinematic-dark","luxury-metallic","holographic","organic-liquid","retro-futurism",
+    "y2k","terminal-developer","data-dense","scientific-technical","spatial-3d",
+    "generative-art","editorial-storytelling","high-contrast","industrial-engineering","mobile-first"
+  ];
+  for (const id of ids) assert.ok(css.includes('data-visual-style="' + id + '"'), "No live application treatment for " + id);
+  assert.ok(css.includes("@media (hover:hover) and (pointer:fine)"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+  assert.ok(css.includes("font-variant-numeric:tabular-nums"));
+});
