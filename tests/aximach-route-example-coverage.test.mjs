@@ -47,7 +47,7 @@ test("Route Flow graph contains all PO-line operations and renders saved relatio
   }
   const sharedPorts=read("../src/manufacturingGraphLayout.mjs");
   assert.ok(route.includes("assignManufacturingGraphPorts(edges)"),"Route Flow must assign an individual handle to each edge endpoint.");
-  assert.ok(route.includes('import { assignManufacturingGraphPorts, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs"'));
+  assert.ok(route.includes('import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs"'));
   assert.ok(sharedPorts.includes("export function assignManufacturingGraphPorts"));
   assert.ok(sharedPorts.includes("export function routeRelationshipEdgeGeometry"));
   assert.ok(sharedPorts.includes("return dx >= 0"));
@@ -94,9 +94,12 @@ test("Route Flow showcase contains exactly 27 unique route patterns and 9 layout
 test("mobile Route Flow uses a fresh responsive layout key and exposes live connection count",()=>{
   assert.ok(route.includes('ROUTE_FLOW_GRAPH_LAYOUT_PREFIX="aximach.route-flow.graph-layout.v2:"'),
     "the mobile layout revision must invalidate stale saved coordinates from the earlier graph layout");
-  assert.ok(route.includes('data-edge-count={routeFlowGraph.edges.length}'));
+  assert.ok(route.includes('data-edge-count={routeFlowDisplayedEdges.length}'));
+  assert.ok(route.includes('data-total-edge-count={routeFlowGraph.edges.length}'));
+  assert.ok(route.includes('filterManufacturingGraphEdgesToFocus(routeFlowGraph.edges,routeFlowGraph.focusNodeIds)'));
   assert.ok(route.includes('data-testid="route-flow-edge-count"'));
-  assert.ok(route.includes('{routeFlowGraph.edges.length} connections'));
+  assert.ok(route.includes('Show all connections'));
+  assert.ok(route.includes('Focus selected route'));
   assert.ok(route.includes('fitView={!compactGraphViewport}'));
 });
 
@@ -108,4 +111,13 @@ test("mobile Route Flow reset control remains tappable and does not overlap full
   assert.ok(visual.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
   assert.ok(visual.includes(".route-flow-relationship-panel .route-flow-connector-count-note"));
   assert.ok(visual.includes("opacity:1!important"));
+});
+
+
+test("mobile Process Map isolates focused route links and keeps the full graph available",()=>{
+  const process=read("../src/LinkedProcessWorkspace.tsx");
+  assert.ok(process.includes("filterManufacturingGraphEdgesToFocus(processMapGraph.edges,processMapPhoneFocusNodeIds)"));
+  assert.ok(process.includes("data-total-edge-count={processMapGraph.edges.length}"));
+  assert.ok(process.includes("Show all connections"));
+  assert.ok(process.includes("Focus selected route"));
 });
