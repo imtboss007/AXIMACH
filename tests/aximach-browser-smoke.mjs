@@ -185,6 +185,43 @@ try {
     }));
     throw new Error("AXIMACH navigation did not mount visibly: "+JSON.stringify({cause:String(error),pageErrors,mountDiagnostic}));
   }
+
+  // Validate real cross-module presentation preferences through the production toolbar.
+  const experienceToolbar=page.locator(".ax-module-experience-toolbar");
+  await experienceToolbar.waitFor({state:"visible",timeout:10000});
+  await experienceToolbar.locator(":scope > summary").click();
+  const densitySelect=experienceToolbar.locator("label").filter({hasText:"Information density"}).locator("select");
+  const widthSelect=experienceToolbar.locator("label").filter({hasText:"Workspace width"}).locator("select");
+  const controlsSelect=experienceToolbar.locator("label").filter({hasText:"Control size"}).locator("select");
+  await densitySelect.selectOption("compact");
+  await widthSelect.selectOption("wide");
+  await controlsSelect.selectOption("touch");
+  const experienceState=await page.evaluate(()=>({
+    density:document.documentElement.dataset.axDensity,
+    width:document.documentElement.dataset.axWorkspaceWidth,
+    controls:document.documentElement.dataset.axControlSize,
+    saved:JSON.parse(localStorage.getItem("aximach.module.experience.v1")||"{}"),
+    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  }));
+  const touchTarget=await page.locator("main.page-content .button-primary").first().evaluate(element=>({
+    minHeight:getComputedStyle(element).minHeight,
+    height:element.getBoundingClientRect().height
+  }));
+  if(experienceState.density!=="compact"||experienceState.width!=="wide"||experienceState.controls!=="touch"||
+     experienceState.saved.density!=="compact"||experienceState.saved.width!=="wide"||experienceState.saved.controls!=="touch"||
+     Number.parseFloat(touchTarget.minHeight)<44){
+    throw new Error("Cross-module workspace presentation controls did not apply and persist their selected settings: "+JSON.stringify({experienceState,touchTarget}));
+  }
+  await experienceToolbar.getByRole("button",{name:"Reset view"}).click();
+  await page.waitForFunction(()=>document.documentElement.dataset.axDensity==="balanced"&&
+    document.documentElement.dataset.axWorkspaceWidth==="standard"&&
+    document.documentElement.dataset.axControlSize==="standard");
+  const experienceReset=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.module.experience.v1")||"{}"));
+  if(experienceReset.density!=="balanced"||experienceReset.width!=="standard"||experienceReset.controls!=="standard"){
+    throw new Error("Workspace presentation Reset did not restore and persist default preferences: "+JSON.stringify(experienceReset));
+  }
+  console.log("PASS universal Workspace View controls: density, width, touch size, persistence and reset");
+
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
   const cockpitSummaryRows = page.locator("[data-testid='dashboard-cockpit-summary'] .dashboard-cockpit-summary-line");
@@ -893,6 +930,7 @@ try {
       };
       const header = document.querySelector(".command-deck");
       const page = document.querySelector("main.page-content");
+      const experienceToolbar = document.querySelector(".ax-module-experience-toolbar");
       const firstContent = page?.firstElementChild || null;
       const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".ax-orientation-toggle",".deck-icon.alert-trigger"];
       const controls = controlSelectors.flatMap(selector => [...document.querySelectorAll(selector)].filter(isVisible).map(element => ({selector,...rect(element)})));
@@ -903,6 +941,10 @@ try {
         documentWidth: document.documentElement.scrollWidth,
         header: rect(header),
         page: pageRect,
+        experienceToolbar: rect(experienceToolbar),
+        experienceDensity:document.documentElement.dataset.axDensity||"",
+        experienceWidth:document.documentElement.dataset.axWorkspaceWidth||"",
+        experienceControls:document.documentElement.dataset.axControlSize||"",
         firstContent:firstContentRect,
         firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
@@ -915,6 +957,9 @@ try {
         phoneLayout.page.right > phoneLayout.viewportWidth + 1 ||
         Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1 ||
         !phoneLayout.firstContent ||
+        !phoneLayout.experienceToolbar || phoneLayout.experienceToolbar.height < 30 ||
+        phoneLayout.experienceDensity!=="balanced" || phoneLayout.experienceWidth!=="standard" ||
+        phoneLayout.experienceControls!=="standard" ||
         phoneLayout.firstContentGap > 52) {
       throw new Error("Phone workspace shell/content has overflow, a header collision or an excessive top gap in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
