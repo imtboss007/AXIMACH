@@ -48,8 +48,8 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   // Compact mobile graphs have many parallel inbound/outbound links. Keep
   // destination tips smaller than the minimum allocated port spacing so they
   // remain visually distinct instead of merging into a single arrow cluster.
-  const arrowWidth=(denseMarkers?8:16)*screenScale;
-  const arrowHeight=(denseMarkers?6:12)*screenScale;
+  const arrowWidth=(denseMarkers?4:16)*screenScale;
+  const arrowHeight=(denseMarkers?3:12)*screenScale;
   const targetDirections:Record<string,{x:number;y:number;rotation:number}>={
     left:{x:1,y:0,rotation:0},
     right:{x:-1,y:0,rotation:180},

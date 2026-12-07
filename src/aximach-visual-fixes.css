@@ -143,7 +143,7 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .route-flow-graph-node>small{color:var(--ax-ws-muted,#50687f)!important;font-size:9px!important;line-height:1.38!important;opacity:1!important;overflow-wrap:anywhere}
 .route-flow-graph-node>button{align-self:flex-start!important;min-height:27px!important;padding:4px 7px!important;border:1px solid var(--ax-ws-border,#c8d7e5)!important;border-radius:6px!important;background:var(--ax-ws-panel,#fff)!important;color:var(--ax-ws-text,#17334d)!important;font-size:9px!important;font-weight:750!important}
 .route-flow-graph-node>button:hover{border-color:var(--route-accent)!important;background:var(--ax-ws-bg,#f4f7fb)!important}
-.route-flow-graph-canvas .react-flow__handle{width:7px!important;height:7px!important;min-width:7px!important;min-height:7px!important;border:1px solid var(--ax-ws-panel,#fff)!important;background:var(--route-accent,#277fb4)!important;opacity:1!important}
+.route-flow-graph-canvas .react-flow__handle,.process-map-graph-canvas .react-flow__handle{width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;border:0!important;background:transparent!important;box-shadow:none!important;opacity:0!important}
 .route-flow-graph-canvas .react-flow__edge-path{stroke-width:3.8px!important;stroke-linecap:round!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
 .route-flow-graph-canvas .react-flow__edge-text{font-size:9px!important;font-weight:850!important}
 .route-flow-graph-canvas .react-flow__edge-textbg{fill:var(--ax-ws-panel,#fff)!important;fill-opacity:.98!important;stroke:var(--ax-ws-border,#c8d7e5)!important;stroke-width:1.1px!important}
