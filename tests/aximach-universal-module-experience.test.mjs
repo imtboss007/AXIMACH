@@ -144,3 +144,9 @@ test("visual language reaches customer, maintenance, production and transport wo
   assert.match(css, /machine-maintenance-overdue[\s\S]*?color:var\(--ax-theme-text\)!important/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?customer-row[\s\S]*?transition:none!important/);
 });
+
+test("customer list typography follows active theme tokens rather than legacy fixed text colours", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(css, /\.customer-main>strong,[\s\S]*?\.customer-commercial>strong\{[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /\.customer-main>small,[\s\S]*?\.customer-commercial>span\{[\s\S]*?color:var\(--ax-theme-muted\)!important/);
+});
