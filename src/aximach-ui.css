@@ -6963,6 +6963,7 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
 .route-flow-graph-toolbar button{pointer-events:auto}
 .route-flow-graph-canvas>.route-connector-legend{position:relative;z-index:3;pointer-events:none}
 .process-map-graph-canvas>.process-map-graph-header{z-index:4}
+.process-map-graph-header button{position:relative;z-index:6;pointer-events:auto}
 .ax-ecosystem-node-heading,
 .process-map-graph-card-heading,
 .route-flow-node-heading{display:flex;align-items:center;gap:7px;min-width:0}
