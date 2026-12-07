@@ -163,3 +163,10 @@ test("Advanced design lab and all 20 component previews are mounted in Theme Stu
   assert.ok(css.includes("@media(max-width:720px){.axcg-grid"));
   assert.ok(css.includes("@media(prefers-reduced-motion:reduce){.axcg"));
 });
+
+
+test("ExperienceShowcase does not mount a second copy of the additional UX lab", async () => {
+  const source = await read("../src/experience/ExperienceShowcase.tsx");
+  assert.doesNotMatch(source, /AdditionalDesignLab/);
+  assert.doesNotMatch(source, /id: "patterns"/);
+});
