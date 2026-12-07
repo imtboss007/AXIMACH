@@ -801,12 +801,18 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const rows=graphLayout.rows;
     const width=graphLayout.width;
     const height=graphLayout.height;
+    const edgePositionById=new Map(exportRouteNodes.map((node,index)=>[node.id,positions[index]]));
     const exportEdgeGroups=(key:"source"|"target")=>{
       const groups=new Map<string,Edge[]>();
       exportEdges.forEach(edge=>{
         const id=edge[key],group=groups.get(id)||[];
         group.push(edge);groups.set(id,group);
       });
+      groups.forEach(group=>group.sort((a,b)=>{
+        const aOther=edgePositionById.get(key==="source"?a.target:a.source);
+        const bOther=edgePositionById.get(key==="source"?b.target:b.source);
+        return (aOther?.y??0)-(bOther?.y??0)||(aOther?.x??0)-(bOther?.x??0)||a.id.localeCompare(b.id);
+      }));
       return groups;
     };
     const sourceEdgeGroups=exportEdgeGroups("source"),targetEdgeGroups=exportEdgeGroups("target");
@@ -814,7 +820,6 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const group=groups.get(nodeId)||[],index=group.findIndex(edge=>edge.id===edgeId);
       return group.length<=1?50:12+Math.max(0,index)/(group.length-1)*76;
     };
-    const edgePositionById=new Map(exportRouteNodes.map((node,index)=>[node.id,positions[index]]));
     const returnEdges=exportEdges.filter(edge=>{
       const a=edgePositionById.get(edge.source),b=edgePositionById.get(edge.target);
       return !a||!b||Math.abs((b.rank??b.column??0)-(a.rank??a.column??0))!==1||(b.rank??b.column??0)<=(a.rank??a.column??0);
