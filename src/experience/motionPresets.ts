@@ -1,4 +1,4 @@
-export type AxMotionPresetName = "overlay" | "dialog" | "popover" | "sheet" | "list-item" | "attention";
+export type AxMotionPresetName = "overlay" | "dialog" | "popover" | "sheet" | "list-item" | "attention" | "drawer" | "toast" | "tab" | "expand" | "page";
 export type AxMotionMode = "reduced" | "balanced" | "expressive";
 
 const AXIMACH_SPRINGS = {
@@ -65,6 +65,41 @@ export function resolveAxMotionPreset(
         initial: { opacity: 0, scale: 0.96 },
         animate: { opacity: 1, scale: 1 },
         exit: { opacity: 0, scale: 0.98 },
+        transition
+      };
+    case "drawer":
+      return {
+        initial: { opacity: 0, x: 18 },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: 12 },
+        transition
+      };
+    case "toast":
+      return {
+        initial: { opacity: 0, y: 9, scale: 0.985 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        exit: { opacity: 0, y: 6, scale: 0.99 },
+        transition
+      };
+    case "tab":
+      return {
+        initial: { opacity: 0, y: 4 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -3 },
+        transition
+      };
+    case "expand":
+      return {
+        initial: { opacity: 0, scale: 0.985 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.99 },
+        transition
+      };
+    case "page":
+      return {
+        initial: { opacity: 0, x: 8 },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: -5 },
         transition
       };
   }
