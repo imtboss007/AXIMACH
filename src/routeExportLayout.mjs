@@ -64,9 +64,10 @@ export function buildRouteExportGraphLayout(nodes=[],edges=[],{
   }));
   const nonAdjacentEdges=validEdges.filter(edge=>Math.abs(rank.get(edge.target)-rank.get(edge.source))>1);
   const width=startX*2+layers.length*nodeW+Math.max(0,layers.length-1)*gapX;
-  const height=startY+maxRows*nodeH+Math.max(0,maxRows-1)*gapY+bottomPadding+nonAdjacentEdges.length*bottomLaneGap;
+  const bottomRailStart=startY+maxRows*nodeH+Math.max(0,maxRows-1)*gapY+24;
+  const height=bottomRailStart+bottomPadding+nonAdjacentEdges.length*bottomLaneGap;
   return {nodes:orderedNodes,positions:orderedNodes.map(node=>positionsById[node.id]),positionsById,
-    ranks:Object.fromEntries(rank),columns:layers.length,rows:maxRows,width,height,
+    ranks:Object.fromEntries(rank),columns:layers.length,rows:maxRows,width,height,bottomRailStart,bottomLaneGap,
     nonAdjacentEdgeIds:nonAdjacentEdges.map(edge=>edge.id).filter(Boolean)};
 }
 
