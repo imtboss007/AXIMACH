@@ -1,3 +1,32 @@
+/** Backward-compatible topological ordering helper for existing callers. */
+export function orderRouteExportNodes(nodes=[],edges=[]) {
+  const rows=[...(nodes||[])],index=new Map(rows.map((node,i)=>[node.id,i]));
+  const indegree=new Map(rows.map(node=>[node.id,0])),outgoing=new Map(rows.map(node=>[node.id,[]]));
+  for(const edge of edges||[]){
+    if(!index.has(edge?.source)||!index.has(edge?.target)||edge.source===edge.target)continue;
+    outgoing.get(edge.source).push(edge.target);
+    indegree.set(edge.target,indegree.get(edge.target)+1);
+  }
+  const ready=rows.filter(node=>indegree.get(node.id)===0).map(node=>node.id),ordered=[],seen=new Set();
+  while(ready.length){
+    ready.sort((a,b)=>index.get(a)-index.get(b));
+    const id=ready.shift();if(seen.has(id))continue;
+    seen.add(id);ordered.push(rows[index.get(id)]);
+    for(const target of outgoing.get(id)){
+      indegree.set(target,indegree.get(target)-1);
+      if(indegree.get(target)===0)ready.push(target);
+    }
+  }
+  for(const node of rows)if(!seen.has(node.id))ordered.push(node);
+  return ordered;
+}
+export function buildRouteExportPositions(count,columns,{nodeW=240,nodeH=206,gapX=72,gapY=76,startX=54,startY=154}={}) {
+  const safeColumns=Math.max(1,Math.floor(Number(columns)||1));
+  return Array.from({length:Math.max(0,Math.floor(Number(count)||0))},(_,index)=>{
+    const row=Math.floor(index/safeColumns),column=index%safeColumns;
+    return {x:startX+column*(nodeW+gapX),y:startY+row*(nodeH+gapY),row,column};
+  });
+}
 /**
  * Layered route-document layout. Nodes occupy topological stages and each
  * stage is ordered by alternating barycentric sweeps to reduce crossings.
@@ -81,6 +110,22 @@ export function buildRouteExportConnectorGeometry(a,b,{
 }={}) {
   const sx=a.x+nodeW,sy=a.y+nodeH*sourcePortOffset/100;
   const tx=b.x,ty=b.y+nodeH*targetPortOffset/100;
+  if(a.rank===undefined&&a.column===undefined&&b.rank===undefined&&b.column===undefined){
+    const sameRow=a.row===b.row,forward=sameRow?b.x>=a.x:b.y>=a.y;
+    const oldSx=sameRow?a.x+(forward?nodeW:0):a.x+nodeW/2;
+    const oldSy=sameRow?a.y+nodeH/2:a.y+(forward?nodeH:0);
+    const oldTx=sameRow?b.x+(forward?0:nodeW):b.x+nodeW/2;
+    const oldTy=sameRow?b.y+nodeH/2:b.y+(forward?0:nodeH);
+    const bend=(index%2===0?-1:1)*(16+Math.max(0,Math.min(5,Number(lane)||0))*7);
+    const path=sameRow
+      ?`M ${oldSx} ${oldSy} C ${oldSx+(oldTx-oldSx)*.38} ${oldSy+bend} ${oldTx-(oldTx-oldSx)*.38} ${oldTy-bend} ${oldTx} ${oldTy}`
+      :`M ${oldSx} ${oldSy} C ${oldSx} ${oldSy+(oldTy-oldSy)*.42} ${oldTx} ${oldTy-(oldTy-oldSy)*.42} ${oldTx} ${oldTy}`;
+    let labelX=(oldSx+oldTx)/2,labelY=(oldSy+oldTy)/2;
+    if(sameRow)labelY+=bend+(bend<0?-12:12);
+    else if(Math.abs(oldTx-oldSx)<nodeW*.25)labelX+=18+lane*3;
+    else labelY-=14;
+    return {path,labelX,labelY,source:{x:oldSx,y:oldSy},target:{x:oldTx,y:oldTy},mode:"legacy"};
+  }
   const ar=a.rank??a.column??0,br=b.rank??b.column??0;
   if(Math.abs(br-ar)===1&&br>ar&&routeMode!=="rail"){
     const dx=Math.max(24,tx-sx);
