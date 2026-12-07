@@ -21,6 +21,7 @@ test("runtime respects OS motion, low-power, data-saver and hidden-tab gates", a
   assert.match(source, /hardwareConcurrency <= 4/);
   assert.match(source, /document\.visibilityState !== "hidden"/);
   assert.match(source, /resolveEnabledVfx/);
+  assert.match(source, /capabilities\.visible && effectiveMotion !== "reduced"/);
   assert.match(source, /MotionConfig/);
   assert.match(source, /root\.style\.setProperty\("--ax-motion-standard"/);
   assert.match(source, /root\.dataset\.axMotion = effectiveMotion/);

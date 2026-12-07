@@ -91,8 +91,10 @@ export function AximachExperienceProvider({ children }: { children: ReactNode })
 
   const effectiveMotion = resolveMotion(preferences.motion, capabilities.reducedMotion);
   const enabledVfx = useMemo(
-    () => capabilities.visible ? resolveEnabledVfx(preferences.vfx, capabilities).map(effect => effect.id) : [],
-    [preferences.vfx, capabilities]
+    () => capabilities.visible && effectiveMotion !== "reduced"
+      ? resolveEnabledVfx(preferences.vfx, capabilities).map(effect => effect.id)
+      : [],
+    [preferences.vfx, capabilities, effectiveMotion]
   );
 
   useEffect(() => {
