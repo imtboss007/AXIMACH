@@ -31,3 +31,17 @@ Profiles currently drive global style tokens and selected shared surface treatme
 ## Module-surface coverage extension
 
 The shared style-token layer also reaches verified classes in the current workspaces: dashboard cockpit panels and metrics, production chart panels, module record cards, mechanical-icon cards, API/integration directory cards, Route Flow stages and panels, Process Map graph/route cards, linked costing/timeline cards, inventory forms/registers and production panels. This is a presentation layer only; it does not alter manufacturing calculations, records or route relationships. Profile-by-profile visual acceptance on each screen remains required.
+
+
+## Universal workspace presentation controls — feature branch implementation
+
+The separate feature branch adds src/experience/ModuleExperienceToolbar.tsx to the shared App.tsx workspace shell, above the lazy module content. The same presentation control is therefore available on the dashboard and each of the 22 existing module routes without duplicating individual module screens.
+
+The toolbar controls:
+- Information density: comfortable, balanced or compact.
+- Workspace width: standard or expanded.
+- Control size: standard or 44px touch targets.
+
+Preferences are normalized and saved separately under aximach.module.experience.v1; they do not read or write manufacturing data. CSS applies changes through root data-ax attributes and includes a narrow-screen layout. This is a global presentation profile, not independent per-module business state. Existing theme palettes and 25 design-language profiles remain in Theme Studio.
+
+Acceptance boundary: the implementation is committed on the feature branch; branch CI and real device visual review remain pending at this documentation revision. The profile is not claimed to be visually perfect on every module until tested.
