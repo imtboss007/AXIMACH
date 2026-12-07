@@ -13,3 +13,18 @@
 - No dependency, manufacturing data schema, record ID, module ID or API was changed.
 - Implementation commit: `d8239c6e3ba96604295a541542ccdf732f8798bc`.
 - CI run: https://github.com/imtboss007/AXIMACH/actions/runs/47754742983
+
+
+## 7 Dec 2026 — Universal module experience layer (feature branch)
+
+Branch: feat/universal-module-experience-engine
+
+- Added persistent presentation-only preferences for comfortable/balanced/compact density, standard/expanded workspace width and standard/large-touch controls.
+- Mounted a shared Workspace View toolbar in the common App.tsx shell so it appears across existing module routes without duplicating or replacing module content.
+- Added responsive CSS for the settings surface, density, expanded layout and touch targets.
+- Added two low-cost, opt-in workspace CSS effects to the existing gated VFX registry.
+- Extended reusable Motion presets for drawer, toast, tab, expand and page transitions.
+- Added focused regression tests and included them in test:functional.
+- No new runtime library; no manufacturing data schema, IDs, calculations, permissions or API changes.
+
+Verification: CI run #6275 was pending when this entry was written. Do not treat the feature as CI-verified until the final workflow and visual artefacts are inspected.
