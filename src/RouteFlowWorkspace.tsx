@@ -801,7 +801,6 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     const rows=graphLayout.rows;
     const width=graphLayout.width;
     const height=graphLayout.height;
-    const exportNodeIds=new Set(exportRouteNodes.map(node=>node.id));
     const exportEdgeGroups=(key:"source"|"target")=>{
       const groups=new Map<string,Edge[]>();
       exportEdges.forEach(edge=>{
