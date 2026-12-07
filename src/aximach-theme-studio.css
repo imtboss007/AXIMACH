@@ -692,3 +692,130 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){
   .app-shell[data-theme] .command-palette .palette-results button{scroll-behavior:auto!important}
 }
+
+
+/* Extend the visual system to customer, asset-care, production and transport
+   surfaces verified in their live workspace components. */
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.customer-tabs,.customer-row,.customer-avatar,
+  .machine-maintenance-metrics article,.machine-maintenance-tabs,.machine-maintenance-selector,
+  .machine-maintenance-section-heading,.transport-filter-panel,.transport-filter-groups,
+  .transport-filter-result,.production-plan-bulkbar,.po-bulk-actions,.transport-trip-progress,
+  .component-record-identity,.vendor-network-actions,.relationship-actions
+){
+  border-color:var(--ax-theme-border);
+  border-radius:var(--ax-style-radius-md,var(--ax-style-radius-lg,10px));
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.machine-maintenance-selector,
+  .machine-maintenance-tabs,.transport-filter-panel,.transport-filter-groups,
+  .production-plan-bulkbar,.po-bulk-actions
+){
+  box-shadow:var(--ax-style-shadow,none);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .customer-row,.customer-avatar,.machine-maintenance-metrics article,
+  .transport-filter-result,.transport-trip-progress
+){
+  background:var(--ax-theme-surface);
+  color:var(--ax-theme-text);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .customer-row{
+  border-bottom:1px solid var(--ax-theme-border);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .customer-avatar{
+  background:var(--ax-theme-selected);
+  color:var(--ax-theme-active);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-tabs{
+  background:var(--ax-theme-surface);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-tabs button{
+  border-color:transparent;
+  color:var(--ax-theme-muted);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-tabs button.is-active{
+  background:var(--ax-theme-selected);
+  border-color:var(--ax-theme-border);
+  color:var(--ax-theme-text);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ax-theme-accent) 24%,transparent);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-overdue{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  padding:4px 7px;
+  border:1px solid color-mix(in srgb,#d3a24d 65%,var(--ax-theme-border));
+  border-radius:6px;
+  background:var(--ax-theme-selected);
+  color:var(--ax-theme-text)!important;
+  font-weight:750;
+}
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.machine-maintenance-selector,
+  .machine-maintenance-tabs,.transport-filter-panel,.transport-filter-groups
+){
+  backdrop-filter:blur(10px);
+  background:color-mix(in srgb,var(--ax-theme-panel) 88%,transparent)!important;
+}
+:root[data-visual-style="bento-grid"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.machine-maintenance-metrics article,
+  .machine-maintenance-tabs,.transport-filter-panel,.production-plan-bulkbar
+){
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--ax-theme-panel) 94%,var(--ax-theme-accent)),
+    var(--ax-theme-panel))!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.customer-tabs,.customer-row,
+  .machine-maintenance-metrics article,.machine-maintenance-tabs,.machine-maintenance-selector,
+  .transport-filter-panel,.transport-filter-groups,.production-plan-bulkbar,.po-bulk-actions
+){
+  border-width:2px!important;
+  box-shadow:none!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.machine-maintenance-selector,.transport-filter-panel
+){
+  padding:10px!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(
+  .customer-row,.machine-maintenance-metrics article,.transport-filter-result
+){
+  border-radius:4px!important;
+  padding-top:7px;
+  padding-bottom:7px;
+}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content :is(
+  .customer-commercial,.machine-maintenance-metrics,.transport-filter-result,
+  .production-plan-bulkbar,.transport-trip-progress
+){
+  font-variant-numeric:tabular-nums lining-nums;
+}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content :is(
+  .customer-actions button,.machine-maintenance-tabs button,.production-plan-bulkbar button,
+  .po-bulk-actions button,.vendor-network-actions button,.relationship-actions button
+){
+  min-height:44px;
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
+  ){
+    transition:border-color var(--ax-style-motion-duration,150ms) ease,
+      box-shadow var(--ax-style-motion-duration,150ms) ease,
+      background-color var(--ax-style-motion-duration,150ms) ease;
+  }
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
+  ):hover{
+    border-color:color-mix(in srgb,var(--ax-theme-accent) 48%,var(--ax-theme-border));
+    box-shadow:0 6px 18px rgba(8,28,48,.09);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
+  ){transition:none!important}
+}
