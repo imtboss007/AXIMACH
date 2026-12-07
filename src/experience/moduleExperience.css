@@ -90,7 +90,7 @@
 ) { row-gap: 14px; }
 
 :root[data-ax-workspace-width="wide"] .app-shell > main.page-content {
-  width: 100%;
+  width: auto;
   max-width: none !important;
   margin-left: 0;
   margin-right: 0;
