@@ -232,3 +232,11 @@ export function assignManufacturingGraphPorts(edges = []) {
   }));
   return { edges: routedEdges, portsByNode };
 }
+
+
+/** Keep only links whose two endpoints are inside the currently focused graph route. */
+export function filterManufacturingGraphEdgesToFocus(edges = [], focusNodeIds = []) {
+  const focus = new Set((focusNodeIds || []).filter(id => typeof id === "string" && id.trim()));
+  if (!focus.size) return (edges || []).slice();
+  return (edges || []).filter(edge => edge && focus.has(String(edge.source)) && focus.has(String(edge.target)));
+}
