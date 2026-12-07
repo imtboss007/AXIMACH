@@ -193,6 +193,8 @@ try {
   const densitySelect=experienceToolbar.locator("label").filter({hasText:"Information density"}).locator("select");
   const widthSelect=experienceToolbar.locator("label").filter({hasText:"Workspace width"}).locator("select");
   const controlsSelect=experienceToolbar.locator("label").filter({hasText:"Control size"}).locator("select");
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  const manufacturingBeforeExperience=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await densitySelect.selectOption("compact");
   await widthSelect.selectOption("wide");
   await controlsSelect.selectOption("touch");
@@ -203,6 +205,9 @@ try {
     saved:JSON.parse(localStorage.getItem("aximach.module.experience.v1")||"{}"),
     manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
   }));
+  if(experienceState.manufacturing!==manufacturingBeforeExperience){
+    throw new Error("Presentation settings changed manufacturing records.");
+  }
   const touchTarget=await page.locator("main.page-content .button-primary").first().evaluate(element=>({
     minHeight:getComputedStyle(element).minHeight,
     height:element.getBoundingClientRect().height
