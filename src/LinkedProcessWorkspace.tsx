@@ -69,24 +69,51 @@ function ProcessMapGraphCard({data}:NodeProps<ProcessMapGraphNode>) {
 }
 const PROCESS_MAP_NODE_TYPES = {processMapEntity:ProcessMapGraphCard} satisfies NodeTypes;
 
-/** Fit a measured Process Map focus route into the real mobile canvas. */
+/** Fit the selected Process Map route into the actual phone canvas, below its header. */
 function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:boolean;focusNodeIds:string[];revision:string}) {
-  const {getNodes,fitView}=useReactFlow<ProcessMapGraphNode,Edge>();
+  const {getNodes,setViewport}=useReactFlow<ProcessMapGraphNode,Edge>();
   const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
   const focusKey=focusNodeIds.join("|");
   useEffect(()=>{
-    if(!compact||!nodesInitialized)return;
+    if(!compact||!nodesInitialized||!focusNodeIds.length)return;
     let firstFrame=0,secondFrame=0,cancelled=false;
     firstFrame=window.requestAnimationFrame(()=>{
       secondFrame=window.requestAnimationFrame(()=>{
         if(cancelled)return;
+        const flow=document.querySelector('[data-testid="process-map-react-flow"] .react-flow') as HTMLElement|null;
+        const canvas=flow?.getBoundingClientRect();
+        if(!canvas||canvas.width<120||canvas.height<160)return;
         const nodesById=new Map(getNodes().map(node=>[node.id,node]));
         const focusedNodes=focusNodeIds.map(id=>nodesById.get(id)).filter((node):node is ProcessMapGraphNode=>Boolean(node));
-        if(focusedNodes.length===focusNodeIds.length&&focusedNodes.length>0){
-          void fitView({nodes:focusedNodes,padding:.16,minZoom:.22,maxZoom:.9,duration:260});
-          return;
-        }
-        void fitView({padding:.12,minZoom:.12,maxZoom:1.2,duration:220});
+        if(focusedNodes.length!==focusNodeIds.length)return;
+        const bounds=focusedNodes.map(node=>{
+          const position=node.positionAbsolute||node.position;
+          const width=Number(node.measured?.width??node.width??node.style?.width??196);
+          const height=Number(node.measured?.height??node.height??node.style?.height??210);
+          return {left:position.x,top:position.y,right:position.x+width,bottom:position.y+height};
+        });
+        const left=Math.min(...bounds.map(box=>box.left));
+        const top=Math.min(...bounds.map(box=>box.top));
+        const right=Math.max(...bounds.map(box=>box.right));
+        const bottom=Math.max(...bounds.map(box=>box.bottom));
+        // The graph header overlays the top of the shared React Flow layer.
+        // Reserve that strip so the first card is never hidden behind controls.
+        const sideInset=22;
+        const headerInset=Math.min(108,Math.max(72,canvas.height*.16));
+        const bottomInset=26;
+        const availableWidth=Math.max(120,canvas.width-sideInset*2);
+        const availableHeight=Math.max(120,canvas.height-headerInset-bottomInset);
+        const contentWidth=Math.max(1,right-left)+40;
+        const contentHeight=Math.max(1,bottom-top)+40;
+        const zoom=Math.max(.12,Math.min(.82,availableWidth/contentWidth,availableHeight/contentHeight));
+        const centerX=(left+right)/2;
+        const centerY=(top+bottom)/2;
+        const x=canvas.width/2-centerX*zoom;
+        const targetY=headerInset+(canvas.height-headerInset-bottomInset)/2;
+        const y=targetY-centerY*zoom;
+        // No long animation: the phone route is already selected, so its
+        // first useful frame must be correctly positioned before interaction.
+        void setViewport({x,y,zoom},{duration:0});
       });
     });
     return ()=>{
@@ -94,7 +121,7 @@ function ProcessMapPhoneFitController({compact,focusNodeIds,revision}:{compact:b
       if(firstFrame)window.cancelAnimationFrame(firstFrame);
       if(secondFrame)window.cancelAnimationFrame(secondFrame);
     };
-  },[compact,fitView,getNodes,focusKey,nodesInitialized,revision]);
+  },[compact,getNodes,setViewport,focusKey,nodesInitialized,revision]);
   return null;
 }
 
