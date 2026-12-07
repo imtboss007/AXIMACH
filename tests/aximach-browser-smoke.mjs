@@ -1518,7 +1518,8 @@ try {
       };
       const canvasRect=rect(canvas);
       const root=canvas.querySelector('[data-testid="process-map-react-flow"]');
-      const nodes=[...(root?.querySelectorAll(".react-flow__node")||[])].map(node=>rect(node)).filter(Boolean);
+      const nodeElements=[...(root?.querySelectorAll(".react-flow__node")||[])];
+      const nodes=nodeElements.map(node=>rect(node)).filter(Boolean);
       const visible=nodes.filter(node=>canvasRect&&node.right>canvasRect.left&&node.left<canvasRect.right&&node.bottom>canvasRect.top&&node.top<canvasRect.bottom);
       const fullyVisible=visible.filter(node=>canvasRect&&node.left>=canvasRect.left-1&&node.right<=canvasRect.right+1&&node.top>=canvasRect.top-1&&node.bottom<=canvasRect.bottom+1);
       const overlaps=[];
@@ -1534,7 +1535,7 @@ try {
       const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
       const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
       const focusSet=new Set(focusIds);
-      const focusedNodeRects=focusIds.map(id=>nodes.map((node,index)=>({node,rect:rect(root?.querySelectorAll(".react-flow__node")[index])})).find(item=>item.node.getAttribute("data-id")===id)?.rect).filter(Boolean);
+      const focusedNodeRects=focusIds.map(id=>rect(nodeElements.find(node=>node.getAttribute("data-id")===id))).filter(Boolean);
       const fullyVisibleFocusNodeCount=focusedNodeRects.filter(node=>canvasRect&&node.left>=canvasRect.left-1&&node.right<=canvasRect.right+1&&node.top>=canvasRect.top-1&&node.bottom<=canvasRect.bottom+1).length;
       const edgeEndpoints=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')||[])].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
       const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
