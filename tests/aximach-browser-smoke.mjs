@@ -1064,7 +1064,16 @@ try {
       return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
         box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
     });
-    const reset=canvas?.querySelector(".route-flow-graph-toolbar button");
+    const focusNodeIds=(canvas?.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
+    const focusSet=new Set(focusNodeIds);
+    const edgeEndpoints=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
+    const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
+    const visibleEdgePathCount=[...canvas.querySelectorAll(".react-flow__edge-path")].filter(path=>{
+      const box=rect(path),style=getComputedStyle(path);
+      return Boolean(box&&canvasRect&&style.stroke!=="none"&&parseFloat(style.strokeWidth)>0&&
+        box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
+    }).length;
+    const reset=[...(canvas?.querySelectorAll(".route-flow-graph-toolbar button")||[])].find(button=>(button.textContent||"").includes("Reset node layout"));
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
@@ -1075,6 +1084,10 @@ try {
       unidentifiedNodeIds:nodes.filter(node=>!node.text&&!node.accessibleName).map(node=>node.rect?"rendered-without-label":"missing-geometry"),
       visibleNodes:visibleNodes.length,
       edgeCount:document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge").length,
+      totalEdgeCount:Number(canvas?.getAttribute("data-total-edge-count")||0),
+      focusOnly:canvas?.getAttribute("data-focus-only")==="true",
+      offFocusEdgeCount,
+      visibleEdgePathCount,
       arrowheadCount:arrowedEdges.length,
       visibleArrowheads:visibleArrowheads.length,
       resetPointerEvents:reset?getComputedStyle(reset).pointerEvents:"missing"
@@ -1088,11 +1101,16 @@ try {
       phoneRouteGraph.nodeCount<20 || phoneRouteGraph.measuredNodes!==phoneRouteGraph.nodeCount ||
       phoneRouteGraph.transportNodes!==phoneRouteGraph.accessibleTransportNodes ||
       phoneRouteGraph.unidentifiedNodeIds.length>0 ||
-      phoneRouteGraph.visibleNodes<1 || phoneRouteGraph.edgeCount<11 ||
-      phoneRouteGraph.arrowheadCount<phoneRouteGraph.edgeCount || phoneRouteGraph.visibleArrowheads<1 ||
+      phoneRouteGraph.visibleNodes<1 || phoneRouteGraph.edgeCount<1 || phoneRouteGraph.totalEdgeCount<11 ||
+      phoneRouteGraph.focusOnly!==true || phoneRouteGraph.offFocusEdgeCount!==0 ||
+      phoneRouteGraph.arrowheadCount!==phoneRouteGraph.edgeCount || phoneRouteGraph.visibleArrowheads<2 || phoneRouteGraph.visibleEdgePathCount<1 ||
       phoneRouteGraph.resetPointerEvents!=="auto") {
-    throw new Error("Populated Route Flow graph is clipped or unusable at 390×844: "+JSON.stringify(phoneRouteGraph));
+    throw new Error("Populated Route Flow graph is clipped or has detached off-focus connectors at 390×844: "+JSON.stringify(phoneRouteGraph));
   }
+  await page.locator('.route-flow-graph-toolbar button[aria-label="Show all connections"]').click();
+  await page.waitForFunction(()=>{const canvas=document.querySelector(".route-flow-graph-canvas");return canvas?.getAttribute("data-focus-only")==="false"&&canvas.querySelectorAll(".react-flow__edge").length===Number(canvas.getAttribute("data-total-edge-count"));},null,{timeout:10000});
+  await page.locator('.route-flow-graph-toolbar button[aria-label="Focus selected route"]').click();
+  await page.waitForFunction(()=>document.querySelector(".route-flow-graph-canvas")?.getAttribute("data-focus-only")==="true",null,{timeout:10000});
   await page.locator(".route-flow-graph-toolbar button").filter({hasText:"Reset node layout"}).click();
   await page.locator(".notice-banner").filter({hasText:"node positions reset"}).waitFor({timeout:5000});
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -1502,6 +1520,14 @@ try {
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
       const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
+      const focusSet=new Set((canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean));
+      const edgeEndpoints=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')||[])].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
+      const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
+      const visibleEdgePathCount=[...(root?.querySelectorAll(".react-flow__edge-path")||[])].filter(path=>{
+        const box=rect(path),style=getComputedStyle(path);
+        return Boolean(box&&canvasRect&&style.stroke!=="none"&&parseFloat(style.strokeWidth)>0&&
+          box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
+      }).length;
       const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
       const markers=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')||[])];
       const markerRects=markers.map(rect).filter(Boolean);
@@ -1516,6 +1542,7 @@ try {
         nodeCount:nodes.length,visibleNodeCount:visible.length,fullyVisibleNodeCount:fullyVisible.length,
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
+        totalEdgeCount:Number(canvas.getAttribute("data-total-edge-count")||0),focusOnly:canvas.getAttribute("data-focus-only")==="true",offFocusEdgeCount,visibleEdgePathCount,
         arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,
         markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size,relationshipTypeCount
       };
@@ -1529,18 +1556,22 @@ try {
        // not isolated cards that only become connected after a manual pan.
        phoneProcessGraph.fullyVisibleNodeCount<3||
        phoneProcessGraph.visibleOverlaps.length||
-       phoneProcessGraph.edgeCount<2||
-       phoneProcessGraph.visibleEdgeCount<2||
-       phoneProcessGraph.arrowheadCount<2||
+       phoneProcessGraph.edgeCount<2||phoneProcessGraph.totalEdgeCount<11||phoneProcessGraph.focusOnly!==true||phoneProcessGraph.offFocusEdgeCount!==0||
+        phoneProcessGraph.visibleEdgeCount<2||phoneProcessGraph.visibleEdgePathCount<1||
+        phoneProcessGraph.arrowheadCount<2||
        phoneProcessGraph.visibleArrowheadCount<2||
        // Dense mobile mode intentionally suppresses midpoint badges: direction
        // stays on every arrowhead and relationship identity remains in edge colour/dash.
        phoneProcessGraph.markerCount!==0||
        phoneProcessGraph.visibleMarkerCount!==0||
        phoneProcessGraph.relationshipTypeCount<2){
-      throw new Error("Phone Process Map graph nodes or material lane are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
-    }
-    console.log("PASS phone Process Map graph lane geometry:",{
+      throw new Error("Phone Process Map graph nodes or focused connectors are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
+     }
+     await page.locator('.process-map-graph-header button[aria-label="Show all connections"]').click();
+     await page.waitForFunction(()=>{const canvas=document.querySelector(".process-map-graph-canvas");return canvas?.getAttribute("data-focus-only")==="false"&&canvas.querySelectorAll(".react-flow__edge").length===Number(canvas.getAttribute("data-total-edge-count"));},null,{timeout:10000});
+     await page.locator('.process-map-graph-header button[aria-label="Focus selected route"]').click();
+     await page.waitForFunction(()=>document.querySelector(".process-map-graph-canvas")?.getAttribute("data-focus-only")==="true",null,{timeout:10000});
+     console.log("PASS phone Process Map graph lane geometry:",{
       nodes:phoneProcessGraph.nodeCount,
       fullyVisible:phoneProcessGraph.fullyVisibleNodeCount,
       edges:phoneProcessGraph.edgeCount,
