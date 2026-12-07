@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
 import { buildRouteFlowOperationPositions } from "../src/routeFlowLayout.js";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "../src/routeRelationshipValidation.mjs";
 
@@ -253,4 +253,8 @@ test("compact graph focus keeps only links between visible route nodes",()=>{
   [edges[1],edges[2]]
  );
  assert.deepEqual(filterManufacturingGraphEdgesToFocus(edges,[]),edges);
+ const first=assignManufacturingGraphPorts(edges.slice(1,3));
+ const second=assignManufacturingGraphPorts(first.edges);
+ assert.deepEqual(second.edges,first.edges,"re-allocating a focused graph must preserve semantic handle IDs");
+ assert.deepEqual(second.portsByNode,first.portsByNode,"re-allocating a focused graph must preserve physical port sides and offsets");
 });
