@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = relative => readFile(new URL(relative, import.meta.url), "utf8");
+
+test("workspace presentation preferences are bounded, persistent and separate from manufacturing data", async () => {
+  const source = await read("../src/experience/moduleExperiencePreferences.ts");
+  assert.match(source, /comfortable \| balanced \| compact/);
+  assert.match(source, /standard \| wide/);
+  assert.match(source, /standard \| touch/);
+  assert.match(source, /aximach\.module\.experience\.v1/);
+  assert.match(source, /normalizeModuleExperiencePreferences/);
+  assert.match(source, /localStorage\.setItem\(MODULE_EXPERIENCE_STORAGE_KEY/);
+  assert.match(source, /Manufacturing records/);
+});
+
+test("every AXIMACH workspace mounts the shared presentation controls", async () => {
+  const [app, toolbar, main] = await Promise.all([
+    read("../src/App.tsx"),
+    read("../src/experience/ModuleExperienceToolbar.tsx"),
+    read("../src/main.tsx")
+  ]);
+  assert.match(app, /<main className="page-content" data-active-module=\{activeModuleId\}/);
+  assert.match(app, /<ModuleExperienceToolbar moduleTitle=\{activeModule\.title\} \/>/);
+  assert.match(toolbar, /Information density/);
+  assert.match(toolbar, /Workspace width/);
+  assert.match(toolbar, /Control size/);
+  assert.match(toolbar, /Reset view/);
+  assert.match(toolbar, /aria-live="polite"/);
+  assert.match(toolbar, /Applies across all modules/);
+  assert.match(main, /experience\/moduleExperience\.css/);
+});
+
+test("workspace preferences have responsive density, width and touch-target behaviour", async () => {
+  const css = await read("../src/experience/moduleExperience.css");
+  assert.match(css, /data-ax-density="compact"/);
+  assert.match(css, /data-ax-density="comfortable"/);
+  assert.match(css, /data-ax-workspace-width="wide"/);
+  assert.match(css, /data-ax-control-size="touch"/);
+  assert.match(css, /min-height: 44px/);
+  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /focus-visible/);
+});
+
+test("new workspace VFX are active, low-cost, opt-in and rendered by scoped CSS", async () => {
+  const [registry, css, controls] = await Promise.all([
+    read("../src/experience/vfxRegistry.ts"),
+    read("../src/experience/experience.css"),
+    read("../src/experience/ExperienceControls.tsx")
+  ]);
+  assert.match(registry, /workspace-surface-hover[\s\S]*minimumMode: "ambient"[\s\S]*cost: "low"[\s\S]*status: "active"/);
+  assert.match(registry, /operational-status-glow[\s\S]*minimumMode: "ambient"[\s\S]*cost: "low"[\s\S]*status: "active"/);
+  assert.match(css, /data-ax-vfx-effects~="workspace-surface-hover"/);
+  assert.match(css, /data-ax-vfx-effects~="operational-status-glow"/);
+  assert.match(controls, /activeEffects = AXIMACH_VFX_REGISTRY\.filter\(effect => effect\.status === "active"\)/);
+});
+
+test("motion engine provides reusable drawer, toast, tab, expand and page transitions", async () => {
+  const source = await read("../src/experience/motionPresets.ts");
+  for (const preset of ["drawer", "toast", "tab", "expand", "page"]) {
+    assert.ok(source.includes('case "' + preset + '"'), "Missing motion preset: " + preset);
+  }
+  assert.match(source, /mode === "reduced"/);
+  assert.match(source, /duration: 0\.01/);
+});
