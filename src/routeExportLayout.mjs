@@ -91,7 +91,7 @@ export function buildRouteExportGraphLayout(nodes=[],edges=[],{
   layers.forEach((layer,column)=>layer.forEach((id,row)=>{
     positionsById[id]={x:startX+column*(nodeW+gapX),y:startY+row*(nodeH+gapY),row,column,rank:column};
   }));
-  const nonAdjacentEdges=validEdges.filter(edge=>Math.abs(rank.get(edge.target)-rank.get(edge.source))>1);
+  const nonAdjacentEdges=validEdges.filter(edge=>rank.get(edge.target)-rank.get(edge.source)!==1);
   const width=startX*2+layers.length*nodeW+Math.max(0,layers.length-1)*gapX;
   const bottomRailStart=startY+maxRows*nodeH+Math.max(0,maxRows-1)*gapY+24;
   const height=bottomRailStart+bottomPadding+nonAdjacentEdges.length*bottomLaneGap;
