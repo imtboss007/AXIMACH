@@ -21,7 +21,7 @@ test("runtime respects OS motion, low-power, data-saver and hidden-tab gates", a
   assert.match(source, /hardwareConcurrency <= 4/);
   assert.match(source, /document\.visibilityState !== "hidden"/);
   assert.match(source, /resolveEnabledVfx/);
-  assert.match(source, /data\.axMotion = effectiveMotion/);
+  assert.match(source, /root\.dataset\.axMotion = effectiveMotion/);
 });
 
 test("only active VFX registry entries can be enabled", async () => {

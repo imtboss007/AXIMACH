@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
 import {
   EXPERIENCE_CHANGE_EVENT, readExperiencePreferences,
   type AxExperiencePreferences, type AxMotionMode
@@ -37,7 +38,9 @@ function detectCapabilities(): RuntimeCapabilities {
   let webgl2 = false;
   try {
     const canvas = document.createElement("canvas");
-    webgl2 = Boolean(canvas.getContext("webgl2"));
+    const gl = canvas.getContext("webgl2");
+    webgl2 = Boolean(gl);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     canvas.width = 1;
     canvas.height = 1;
   } catch { webgl2 = false; }
@@ -100,13 +103,19 @@ export function AximachExperienceProvider({ children }: { children: ReactNode })
     root.dataset.axLowPower = String(capabilities.lowPower);
     root.dataset.axReducedMotion = String(capabilities.reducedMotion || effectiveMotion === "reduced");
     root.style.setProperty("--ax-motion-scale", String(preferences.motionScale));
+    root.style.setProperty("--ax-motion-fast", `${120 * preferences.motionScale}ms`);
+    root.style.setProperty("--ax-motion-standard", `${180 * preferences.motionScale}ms`);
+    root.style.setProperty("--ax-motion-slow", `${260 * preferences.motionScale}ms`);
   }, [effectiveMotion, enabledVfx, preferences.motionScale, preferences.vfx, capabilities.lowPower, capabilities.reducedMotion]);
 
   const value = useMemo<ExperienceContextValue>(() => ({
     preferences, capabilities, effectiveMotion, enabledVfx
   }), [preferences, capabilities, effectiveMotion, enabledVfx]);
 
-  return <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>;
+  return <MotionConfig reducedMotion={effectiveMotion === "reduced" ? "always" : "never"}
+    transition={{ type: "spring", duration: 0.22 * preferences.motionScale, bounce: effectiveMotion === "expressive" ? 0.18 : 0.06 }}>
+    <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>
+  </MotionConfig>;
 }
 
 export function useAximachExperience(): ExperienceContextValue {
