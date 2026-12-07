@@ -189,8 +189,13 @@ export function routeRelationshipEdgeGeometry(
  */
 export function assignManufacturingGraphPorts(edges = []) {
   const countByKey = new Map();
-  const sideOf = handle => String(handle || "").replace(/^(source|target)-/, "").replace(/-transport$/, "");
-  const keyOf = (nodeId, handle) => String(nodeId) + "::" + String(handle || "");
+  // React Flow positions Handles by physical side, not by semantic handle ID.
+  // Source/target and transport/non-transport IDs on the same node side must
+  // therefore share one allocator bucket or their offsets can collide.
+  const sideOf = handle => String(handle || "")
+    .replace(/^(source|target)-/, "")
+    .replace(/-transport$/, "");
+  const keyOf = (nodeId, handle) => String(nodeId) + "::" + sideOf(handle);
   for (const edge of edges || []) {
     if (!edge?.source || !edge?.target) continue;
     const sourceHandle = edge.sourceHandle || "source-right";
@@ -210,6 +215,8 @@ export function assignManufacturingGraphPorts(edges = []) {
     const offset = count <= 1 ? 50 : 12 + 76 * index / (count - 1);
     const side = sideOf(handle);
     const port = {
+      // Keep the original semantic handle family in the ID for React Flow,
+      // while sharing the physical-side offset sequence across all families.
       id: String(handle) + "-" + index,
       type: kind,
       position: side,
