@@ -239,7 +239,7 @@ try {
   await page.waitForFunction(() => document.querySelector(".app-shell")?.getAttribute("data-theme") === "light");
   const mastheadContrast = await page.evaluate(() => {
     const parse = value => {
-      const match = String(value).match(/rgba?\\(([^)]+)\\)/);
+      const match = String(value).match(/rgba?\(([^)]+)\)/);
       return match ? match[1].split(",").slice(0,3).map(channel => Number.parseFloat(channel.trim())) : null;
     };
     const luminance = rgb => rgb.map(value => {

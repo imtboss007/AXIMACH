@@ -7,6 +7,7 @@ const model = read("src/aximachThemeStudio.ts");
 const studio = read("src/ThemeStudio.tsx");
 const app = read("src/App.tsx");
 const css = read("src/aximach-theme-studio.css");
+const indexHtml = read("index.html");
 const chart = read("src/ProductionStatusChart.tsx");
 const graph = read("src/ManufacturingEcosystemGraph.tsx");
 
@@ -97,4 +98,12 @@ test("Light appearance preserves high-contrast text on the fixed dark Manufactur
   assert.ok(css.includes("-webkit-text-fill-color:#f2f8ff!important"));
   assert.ok(css.includes("color:#63c4e7!important"));
   assert.ok(css.includes("color:#b4c9dc!important"));
+});
+
+
+test("Startup monitor ignores offline fonts and optional icons but detects an unusable local stylesheet", () => {
+  assert.ok(indexHtml.includes("isNonCriticalResourceError"));
+  assert.ok(indexHtml.includes('rel.includes("icon")'));
+  assert.ok(indexHtml.includes("target.sheet.cssRules"));
+  assert.ok(indexHtml.includes('rel === "stylesheet"'));
 });

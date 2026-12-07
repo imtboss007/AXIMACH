@@ -577,7 +577,7 @@ else {
   if(!localStyleSheets.length||!localStyleSheets.some(sheet=>sheet.ruleCount>0)){
     failures.push("The local AXIMACH stylesheet did not expose usable CSS rules in Android WebView: "+JSON.stringify(localStyleSheets));
   }
-  const parseRgb=value=>{const match=String(value||"").match(/rgba?\\(([^)]+)\\)/);return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;};
+  const parseRgb=value=>{const match=String(value||"").match(/rgba?\(([^)]+)\)/);return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;};
   const linearLuminance=rgb=>rgb.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);}).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
   const contrastRatio=(first,second)=>{const a=linearLuminance(first),b=linearLuminance(second);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
   const cockpitBackgrounds=["#061426","#081b31","#071326"].map(hex=>[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
