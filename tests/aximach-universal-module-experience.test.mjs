@@ -102,3 +102,12 @@ test("global module explorer and command palette use shared reduced-motion-aware
   assert.match(app, /<AnimatePresence initial=\{false\}>[\s\S]*?commandOpen/);
   assert.equal((app.match(/<motion\.section/g) || []).length, 2);
 });
+
+test("empty states remain theme-aware, legible and reduced-motion-safe across modules", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(css, /\.page-content \.module-empty-state\{[\s\S]*?background:var\(--ax-theme-panel\)!important/);
+  assert.match(css, /\.module-empty-state>svg\{[\s\S]*?background:var\(--ax-theme-surface\)/);
+  assert.match(css, /\.module-empty-state>:is\(strong,h3\)[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /\.module-empty-state>p\{[\s\S]*?color:var\(--ax-theme-muted\)!important/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?module-empty-state\{transition:none!important/);
+});
