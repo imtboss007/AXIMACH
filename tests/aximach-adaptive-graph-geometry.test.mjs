@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
+import { filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
 import { buildRouteFlowOperationPositions } from "../src/routeFlowLayout.js";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "../src/routeRelationshipValidation.mjs";
 
@@ -238,4 +238,19 @@ test("A-series route export uses topological columns and barycentric stage order
   });
   assert.equal(long.mode,"return-lane");
   assert.match(long.path,/V .* H .* V/,"long-range relationships must use a dedicated orthogonal return lane");
+});
+
+
+test("compact graph focus keeps only links between visible route nodes",()=>{
+ const edges=[
+  {id:"remote-in",source:"remote",target:"stage-a"},
+  {id:"stage-to-vehicle",source:"stage-a",target:"vehicle"},
+  {id:"vehicle-to-stage",source:"vehicle",target:"stage-b"},
+  {id:"remote-out",source:"stage-b",target:"remote-2"}
+ ];
+ assert.deepEqual(
+  filterManufacturingGraphEdgesToFocus(edges,["stage-a","vehicle","stage-b"]),
+  [edges[1],edges[2]]
+ );
+ assert.deepEqual(filterManufacturingGraphEdgesToFocus(edges,[]),edges);
 });
