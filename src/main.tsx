@@ -1,12 +1,14 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { AximachExperienceProvider } from "./experience/ExperienceRuntime";
 import "@tabler/icons-webfont/dist/tabler-icons.min.css";
 import "@tabler/icons-webfont/dist/tabler-icons-filled.min.css";
 import "./styles.css";
 import "./aximach-ui.css";
 import "./aximach-visual-fixes.css";
 import "./aximach-theme-studio.css";
+import "./experience/experience.css";
 
 type StartupBoundaryState = { error: Error | null };
 
@@ -56,6 +58,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <React.StrictMode>
-    <StartupErrorBoundary><App /></StartupErrorBoundary>
+    <StartupErrorBoundary><AximachExperienceProvider><App /></AximachExperienceProvider></StartupErrorBoundary>
   </React.StrictMode>,
 );

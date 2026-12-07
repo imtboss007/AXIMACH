@@ -7,6 +7,7 @@ import {
   type AppearanceMode, type ThemePreference, type ThemeTokens
 } from "./aximachThemeStudio";
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens, type DesignStyleId } from "./visualExperience.mjs";
+import ExperienceControls from "./experience/ExperienceControls";
 
 type Props = {
   open: boolean;
@@ -171,6 +172,8 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
               </button>;})}
             </div>
           </section>
+
+          <ExperienceControls />
 
           {preference.mode==="custom"&&<section className="ax-theme-section ax-theme-custom">
             <div className="ax-theme-section-heading"><div><strong>Custom colour controls</strong><small>HEX entry and native colour picker for each token</small></div>
