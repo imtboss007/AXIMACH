@@ -829,7 +829,9 @@ test("browser and Android graph acceptance inspect visible HTML arrow tips",()=>
     assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on the removed manually positioned SVG polygon.");
   }
   assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional endpoint triangles.");
-  assert.ok(android.includes("processMetrics.visibleArrowheads<2"),"Android Process Map must require visible directional endpoint triangles.");
+  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require at least one visible focused-route endpoint triangle.");
+  assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify that at least one actual connector path is visible.");
+  assert.ok(android.includes("processMetrics.offFocusEdgeCount!==0"),"Android Process Map must reject detached off-focus connectors.");
 });
 
 test("Process Map keeps real saved vehicle transfers connected beside the three-stage phone focus",()=>{
