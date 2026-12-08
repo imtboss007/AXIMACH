@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Dashboard browser acceptance covers interactive view modes, operation filters and the optional mobile 3D network.
   functional-tests:
     name: Manufacturing and module regression suite
     runs-on: ubuntu-latest
