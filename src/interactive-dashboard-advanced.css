@@ -7,9 +7,9 @@
   --axdash-text:var(--ax-theme-text,#edf4fb);
   --axdash-muted:var(--ax-theme-muted,#a9bdce);
   --axdash-accent:var(--ax-theme-accent,#54a8f4);
-  --axdash-accent-2:var(--ax-theme-secondary-accent,#62c9df);
+  --axdash-accent-2:var(--ax-theme-secondary,#62c9df);
   --axdash-lime:var(--ax-theme-accent,#54a8f4);
-  --axdash-cyan:var(--ax-theme-secondary-accent,#62c9df);
+  --axdash-cyan:var(--ax-theme-secondary,#62c9df);
   font-family:var(--ax-style-font-family,Inter,ui-sans-serif,system-ui,sans-serif);
 }
 .axdash .axdash-hero{
