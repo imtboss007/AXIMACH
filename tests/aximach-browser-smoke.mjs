@@ -265,6 +265,11 @@ try {
   if (await sphereModules.count() !== 22) throw new Error("The optional 3D network explorer does not expose all 22 module controls.");
   await dashboardModes.filter({ hasText: "Intelligence" }).click();
   if (await page.locator("[data-testid='dashboard-cockpit-kpis'] .axdash-metric").count() !== 6) throw new Error("Intelligence workspace must expose six drill-down KPI tiles.");
+  await page.getByRole("button",{name:"Open 3D data spheres"}).click();
+  if(await page.locator("[data-testid='dashboard-data-spheres'] .dashboard-data-orb-card").count()!==5)throw new Error("Advanced Intelligence must preserve all five live dashboard data spheres.");
+  await dashboardModes.filter({ hasText: "Shop floor" }).click();
+  await page.getByRole("button",{name:"Explore execution layer"}).click();
+  await page.locator("[data-testid='dashboard-command-graphics']").waitFor({state:"visible",timeout:10000});
   await dashboardModes.filter({ hasText: "Workspaces" }).click();
   if (await page.locator(".axdash-workspace-grid button").count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
   await dashboardModes.filter({ hasText: "Command" }).click();
