@@ -25,16 +25,28 @@ No upstream command, plugin, agent, telemetry, or external service is required b
 
 ## AXIMACH visual principles
 
-1. **Manufacturing identity first.** Visual metaphors should come from precision engineering, machining, materials, production flow, metrology, supply networks and industrial control—not generic AI gradients.
-2. **One clear visual anchor per view.** The 3D AXIMACH sphere, a meaningful manufacturing visualization, or a key operational chart may lead. Keep surrounding navigation and controls quieter.
-3. **Quiet, legible chrome.** Avoid decorative glows, gradient text, excessive uppercase tracking, emoji labels, unnecessary pill badges, nested cards, random icon tiles and pulsing status lights.
-4. **Information density with hierarchy.** Show the most decision-relevant metric first; group supporting information; use consistent alignment, spacing, number formatting and units.
-5. **Real data, real units.** Never invent values or use decorative fake telemetry. Label mock/demo data clearly. Preserve record IDs, relationships, filters and source semantics.
-6. **Purposeful color.** Reserve high-salience colors for safety, quality, overdue, warning, error and selected states. Do not make every component compete for attention.
-7. **Functional before ornamental.** Every graphic must improve understanding, comparison, orientation, feedback or task completion.
-8. **Accessible by default.** Semantic controls, keyboard operation, visible focus, sufficient contrast, responsive touch targets, reduced-motion support and non-color status cues are required.
-9. **Responsive at real breakpoints.** Validate desktop, tablet and narrow Android widths. Prevent clipped controls, unreadable labels, overflow and touch conflicts.
-10. **Consistency across modules.** Reuse AXIMACH's CSS tokens, existing components, Motion, Lucide/Tabler and data hooks. Do not add a parallel design system.
+1. **Manufacturing identity first.** Use precision engineering, machining, metrology, process routing, materials, tooling, inspection and supply-network metaphors. Do not default to generic AI dashboards or abstract sci-fi heroes.
+2. **One clear visual anchor per view.** Prefer a real manufacturing route, saved operation network, machine schematic or operational chart. Never add a decorative orb, hero illustration or 3D effect just to fill space.
+3. **Quiet product chrome.** Application-wide settings belong in the Settings workspace. Dashboard and module screens must not display theme/customizer controls in their title bars or above the work content. Avoid decorative glows, gradient headlines, emoji labels, excessive uppercase, pill badges, nested cards and random icon tiles.
+4. **Decision-first hierarchy.** Show live exceptions, current work, route state, quantity progress and the next useful action. Remove duplicate navigation, repeated totals and controls that users do not need on every visit.
+5. **Real data, real units.** Never invent values, OEE, machine readings or route relationships. Every operational visual must use saved AXIMACH records or be labelled as a schematic/example.
+6. **Purposeful colour.** Use the selected industrial theme as the base. Reserve saturated colour for selected state, safety, quality, overdue, warning and error; do not decorate every module with its own palette.
+7. **Purposeful interaction.** Prefer direct selection, clear feedback, progressive disclosure, recognition over recall, poka-yoke and reversible low-risk actions. Do not repeat settings panels in operational workspaces.
+8. **Motion as explanation.** Use shape morph, line draw, mask reveals, count-up and parallax only where they explain a process transition, focus change or data relationship. Avoid continuous motion on operational screens.
+9. **Accessible by default.** Semantic controls, keyboard operation, visible focus, sufficient contrast, responsive touch targets, reduced-motion support and non-colour status cues are required.
+10. **One AXIMACH system.** Reuse the existing React/Motion/WebGL stack, theme tokens and components. Do not install overlapping frameworks or copy entire component libraries into production.
+
+## Selected repository-driven design method
+
+- **Unslop** supplies the first-pass anti-generic critique: remove arbitrary gradients, repeated decorative cards, over-labelled UI and template-like hero structures.
+- **Impeccable** supplies the critique/audit gate: rank hierarchy, responsiveness, theming, accessibility and performance issues before editing.
+- **Taste Skill** supplies product-specific art direction. AXIMACH should remain industrial/technical rather than inherit a random fashionable aesthetic.
+- **UI UX Pro Max** is a reference for style and pattern matching, not a second runtime design system.
+- **Emil Kowalski skills** govern motion timing and review. Effects must be interruptible, ease out on entry and avoid distracting repeated movement.
+- **Magic UI / Motion** remain the source-level animation component path. Reuse the existing NumberTicker and Motion rather than adding another runtime.
+- **React Bits / Cult UI / Motion Primitives** remain selective source references. Their full component systems are not installed because of different Tailwind/shadcn conventions or component redistribution constraints. Adapt a useful component only after checking the exact source and licence.
+
+The approved default direction for AXIMACH is **Industrial Engineering + Scientific/Technical**: titanium/graphite surfaces, measured typography, tabular numbers, thin engineering rules, connected operation topology and restrained status colour. Holographic/cinematic/shape treatments remain optional Settings previews, not the dashboard's default look.
 
 ## Motion decision framework
 

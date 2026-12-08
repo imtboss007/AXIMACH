@@ -159,3 +159,12 @@ The workspace directory now uses a process-oriented flowline rather than the tem
 - Production receives stronger typographic emphasis as the central execution stage; it is not represented as a fabricated live production route.
 - Every module still calls the same existing onSelectModule handler with its original module ID. No module, route, manufacturing record, permission or data schema is changed.
 - Browser acceptance checks all twelve links, all six stages, responsive single-column phone layout, no card remnants, no horizontal overflow and the existing catalogue action behavior.
+
+
+## Settings-only preferences and operational dashboard — 8 December 2026
+
+System appearance, motion, VFX, layout density, touch targets, dashboard composition and 3D geometry now have one destination: the dedicated Settings workspace in the application rail. No global presentation toolbar appears above modules, and Theme Studio is launched only from Settings.
+
+The five Settings categories are Appearance, Workspace, Dashboard, 3D workspace and Motion & effects. The 3D category configures the existing twelve orb geometries and rotation behaviour. Existing local preference keys are preserved; these settings do not modify manufacturing data.
+
+The main Dashboard has four operational lenses: Command, Shop Floor, Network and Intelligence. The redundant Workspaces directory is removed because the application rail and Module Explorer already expose all 22 modules. The default Command view is led by the real saved-operation Operations Atlas and work queue. The default style is Industrial Engineering / Scientific Technical: flat titanium/graphite surfaces, measured typography, tabular numbers, thin rules and status-only accent colour. The dashboard does not default to a decorative 3D hero, animation showcase or marketing-style headline.

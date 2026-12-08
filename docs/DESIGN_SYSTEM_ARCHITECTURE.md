@@ -45,3 +45,12 @@ The toolbar controls:
 Preferences are normalized and saved separately under aximach.module.experience.v1; they do not read or write manufacturing data. CSS applies changes through root data-ax attributes and includes a narrow-screen layout. This is a global presentation profile, not independent per-module business state. Existing theme palettes and 25 design-language profiles remain in Theme Studio.
 
 Acceptance boundary: the implementation is committed on the feature branch; branch CI and real device visual review remain pending at this documentation revision. The profile is not claimed to be visually perfect on every module until tested.
+
+
+## Settings and dashboard hierarchy — 8 December 2026
+
+System appearance, motion, VFX, density, workspace width, touch targets, dashboard defaults and 3D geometry are owned by the dedicated Settings route in the application rail. No global presentation toolbar appears above module content, and Theme Studio is launched only from Settings.
+
+The Dashboard has four operational lenses and does not contain a separate Workspaces or visual-customizer destination; the existing application rail and Module Explorer own module navigation. The primary visual anchor in Command is the actual saved-operation Operations Atlas, supported by live status metrics, the work queue and selected-operation details.
+
+The approved visual direction is Industrial Engineering / Scientific Technical: titanium/graphite surfaces, measured typography, tabular numerals, thin engineering rules and selective status colour. The default dashboard does not use a decorative sphere hero or ambient holographic effects. The 3D Command Centre remains a dedicated spatial tool; its starting geometry and rotation preferences are configured in Settings.
