@@ -317,7 +317,7 @@ test("3D command centre lower shell shows all six requested live record categori
 });
 
 test("dashboard renders recent operations, exceptions, master records and production status from saved data", () => {
-  const dashboard = readFileSync(new URL("../src/DashboardWorkspace.tsx", import.meta.url), "utf8");
+  const dashboard = readFileSync(new URL("../src/InteractiveDashboard.tsx", import.meta.url), "utf8");
   for (const label of ["Recent operations", "Recorded exceptions", "Master records", "Production status"]) {
     assert.ok(dashboard.includes(label), "missing dashboard section: " + label);
   }
