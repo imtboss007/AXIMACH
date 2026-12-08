@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import AXIMACHOrb from "./AXIMACHOrb";
+import DashboardDataOrb from "./DashboardDataOrb";
+import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import "./interactive-dashboard.css";
@@ -107,10 +109,23 @@ export default function DashboardWorkspace({
   const exceptions = [...overdueOperations, ...qualityHolds.filter(op => !overdueOperations.some(item => item.id === op.id))];
   const dueToday = operations.filter(op => op.status !== "Complete" && op.plannedEnd === today);
   const activeTransport = transportLegs.filter(leg => leg.status === "Running" || leg.status === "Delayed");
+  const lines = purchaseOrders.flatMap(po => po.lines.filter(line => !line.deletedAt).map(line => ({ po, line })));
+  const pendingJobs = lines.filter(({line}) => line.jobStatus !== "Finished");
   const plannedQuantity = operations.reduce((sum, op) => sum + Math.max(0, op.quantity), 0);
   const completedQuantity = operations.reduce((sum, op) =>
     sum + (op.quantity > 0 ? Math.max(0, Math.min(op.quantity, op.completed)) : 0), 0);
   const completionPercent = plannedQuantity ? Math.round(completedQuantity / plannedQuantity * 100) : 0;
+  // Compatibility aliases keep the saved-record execution layer and 3D data-shell semantics explicit.
+  const ops = operations;
+  const openOps = openOperations;
+  const completeOps = completedOperations;
+  const holds = qualityHolds;
+  const overdue = overdueOperations;
+  const activeLegs = activeTransport;
+  const completion = completedQuantity;
+  const planned = plannedQuantity;
+  const recent = [...operations].sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||"")).slice(0,5);
+  const orbExceptions = [...overdue.slice(0,4),...holds.slice(0,4).filter(op=>!overdue.some(item=>item.id===op.id))];
   const sortedOperations = [...operations].sort((a, b) =>
     (b.updatedAt || "").localeCompare(a.updatedAt || ""));
   const recentOperations = sortedOperations.slice(0, 20);
@@ -139,6 +154,8 @@ export default function DashboardWorkspace({
   const [showRoute, setShowRoute] = useState(initialPreferences.showRoute);
   const [network3D, setNetwork3D] = useState(false);
   const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
+  const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
+  const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -432,6 +449,18 @@ export default function DashboardWorkspace({
         <MetricTile label="Completed" value={completedOperations.length} detail="Marked complete" icon={CheckCircle2} tone="green" onClick={() => setFilter("complete")} />
         <MetricTile label="Holds / overdue" value={exceptions.length} detail="Recorded attention items" icon={CircleAlert} tone={exceptions.length ? "red" : "default"} onClick={() => setFilter("exceptions")} />
       </div>
+      <section className="axdash-panel axdash-execution-layer-toggle">
+        <div><span className="axdash-kicker">ADVANCED EXECUTION VISUALIZATION</span>
+          <strong>Shop-floor signal layer</strong>
+          <small>Quantity progress, operation states, process mix and recorded machine assignments</small></div>
+        <button type="button" className="axdash-text-action" aria-expanded={executionLayerOpen}
+          onClick={()=>setExecutionLayerOpen(value=>!value)}>{executionLayerOpen?"Hide execution layer":"Explore execution layer"} <ArrowUpRight size={14}/></button>
+      </section>
+      {executionLayerOpen && <DashboardCommandLayer operations={ops} completedQuantity={completion}
+        plannedQuantity={planned} completionPercent={completionPercent} exceptionCount={exceptions.length}
+        inProduction={runningOperations.length} openOperations={openOps.length}
+        completedOperations={completeOps.length} qualityHolds={holds.length} overdue={overdue.length}
+        activeTransport={activeLegs.length} onSelectModule={onSelectModule}/>}
       {showRoute && renderRoute()}
       <section className="axdash-panel axdash-full-worklist">
         <div className="axdash-panel-heading"><div><span className="axdash-kicker">ALL OPERATION RECORDS</span><h2>Production worklist</h2>
@@ -493,6 +522,47 @@ export default function DashboardWorkspace({
         <div><span className="axdash-kicker">DATA PROVENANCE</span><h2>Operational truth, not synthetic telemetry</h2>
           <p>Every displayed count and status is calculated from saved AXIMACH records. No estimated machine readings, OEE, or fabricated live-production values are shown.</p></div>
         <button type="button" className="axdash-primary-action" onClick={() => onSelectModule("reports")}>Open reports <ArrowUpRight size={15} /></button>
+      </section>
+      <section className="axdash-panel axdash-advanced-data-panel" data-testid="dashboard-data-spheres">
+        <div className="axdash-panel-heading"><div><span className="axdash-kicker">ADVANCED 3D RECORD EXPLORATION</span>
+          <h2>Master records & production status</h2>
+          <p>Five independent live data shells retain their original navigation and sphere preferences.</p></div>
+          <button type="button" className="axdash-text-action" aria-expanded={dataSpheresOpen}
+            onClick={()=>setDataSpheresOpen(value=>!value)}>{dataSpheresOpen?"Close data spheres":"Open 3D data spheres"} <ArrowUpRight size={14}/></button>
+        </div>
+        {dataSpheresOpen && <div className="dashboard-data-orb-grid axdash-data-sphere-grid">
+          <DashboardDataOrb title="Recent Operations" subtitle="Latest saved shop-floor operations" onSelectModule={onSelectModule}
+            items={recent.length?recent.map(op=>({id:op.id,label:op.name,value:op.status,moduleId:"production",Icon:Activity})):[{id:"no-recent-operations",label:"No operations recorded",value:0,moduleId:"production",Icon:Workflow}]}/>
+          <DashboardDataOrb title="Records" subtitle="Live totals across master data" onSelectModule={onSelectModule} items={[
+            {id:"record-companies",label:"Companies",value:companies.length,moduleId:"companies",Icon:Building2},
+            {id:"record-pos",label:"Purchase Orders",value:purchaseOrders.length,moduleId:"purchasing",Icon:Package},
+            {id:"record-lines",label:"PO Component Lines",value:lines.length,moduleId:"purchasing",Icon:Boxes},
+            {id:"record-components",label:"Components",value:components.length,moduleId:"components",Icon:Factory},
+            {id:"record-vendors",label:"Vendors",value:vendors.length,moduleId:"vendors",Icon:Users},
+            {id:"record-operations",label:"Operations",value:operations.length,moduleId:"production",Icon:Activity}
+          ]}/>
+          <DashboardDataOrb title="Exceptions" subtitle="Overdue work and quality holds" onSelectModule={onSelectModule}
+            items={orbExceptions.length?orbExceptions.slice(0,8).map(op=>({id:"exception-"+op.id,label:op.name,value:op.status,moduleId:op.status==="Quality hold"?"quality":"production",Icon:CircleAlert})):[{id:"no-recorded-exceptions",label:"No recorded exceptions",value:0,moduleId:"quality",Icon:CheckCircle2}]}/>
+          <DashboardDataOrb title="Master Records" subtitle="Core manufacturing reference data" onSelectModule={onSelectModule} items={[
+            {id:"master-companies",label:"Companies",value:companies.length,moduleId:"companies",Icon:Building2},
+            {id:"master-components",label:"Components",value:components.length,moduleId:"components",Icon:Boxes},
+            {id:"master-vendors",label:"Vendors",value:vendors.length,moduleId:"vendors",Icon:Users},
+            {id:"master-processes",label:"Process Definitions",value:activeRows(data.processDefinitions).length,moduleId:"process-master",Icon:Workflow},
+            {id:"master-materials",label:"Materials",value:activeRows(data.materials).length,moduleId:"inventory",Icon:Factory},
+            {id:"master-transport",label:"Transport Routes",value:activeRows(data.transportRoutes).length,moduleId:"transport-master",Icon:Truck}
+          ]}/>
+          <DashboardDataOrb title="Production Status" subtitle="Current saved job and operation states" onSelectModule={onSelectModule} items={[
+            {id:"status-open",label:"Open Operations",value:openOps.length,moduleId:"production",Icon:Activity},
+            {id:"status-complete",label:"Completed Operations",value:completeOps.length,moduleId:"production",Icon:CheckCircle2},
+            {id:"status-pending",label:"Jobs In Progress",value:pendingJobs.length,moduleId:"production",Icon:Workflow},
+            {id:"status-finished",label:"Jobs Finished",value:lines.length-pendingJobs.length,moduleId:"production",Icon:CheckCircle2},
+            {id:"status-holds",label:"Quality Holds",value:holds.length,moduleId:"quality",Icon:CircleAlert}
+          ]}/>
+        </div>}
+        <div className="axdash-legacy-data-catalogue">
+          <span>Recent operations · Recorded exceptions · Master records · Production status</span>
+          <span>All five 3D spheres are optional and data-linked</span>
+        </div>
       </section>
     </div>}
 
