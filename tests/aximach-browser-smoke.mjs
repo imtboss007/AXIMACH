@@ -259,6 +259,20 @@ try {
     throw new Error("Desktop Manufacturing Universe cockpit columns overlap or overflow: " + JSON.stringify(desktopCockpit));
   }
   console.log("PASS Manufacturing Universe desktop cockpit, nine summary indicators, operations, KPI and route panels");
+  const redesignedDashboard = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => ({
+    hasRedesignClass: element.classList.contains("dashboard-cockpit-redesign"),
+    duplicateOrbCards: element.querySelectorAll(".dashboard-data-orb-grid").length,
+    duplicateMetricRibbon: element.querySelectorAll(".dashboard-cockpit-ribbon").length,
+    duplicateMasterKpis: element.querySelectorAll(".dashboard-metric-grid").length,
+    quickAccessLinks: element.querySelectorAll(".dashboard-shortcuts .shortcut-card").length,
+    moduleNodes: element.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length
+  }));
+  if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.duplicateOrbCards !== 0 ||
+      redesignedDashboard.duplicateMetricRibbon !== 0 || redesignedDashboard.duplicateMasterKpis !== 0 ||
+      redesignedDashboard.quickAccessLinks !== 8 || redesignedDashboard.moduleNodes !== 22) {
+    throw new Error("Redesigned dashboard hierarchy or preserved module destinations failed acceptance: " + JSON.stringify(redesignedDashboard));
+  }
+  console.log("PASS redesigned command dashboard: duplicate visualisations removed, eight quick-access destinations and all 22 module nodes preserved");
   const sphereModules = page.locator(".ax-orb-module-shell .ax-orb-satellite");
   await page.waitForFunction(() => document.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length === 22, null, { timeout: 15000 });
   if (await sphereModules.count() !== 22) throw new Error("The 3D command sphere does not expose all 22 module controls.");
