@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
@@ -11,6 +12,7 @@ import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
+import ProcessScene3D from "./ProcessScene3D";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 
@@ -157,6 +159,9 @@ export default function DashboardWorkspace({
   const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
+  const [factorySceneOpen, setFactorySceneOpen] = useState(false);
+  const [factoryAutoRotate, setFactoryAutoRotate] = useState(true);
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
     try {
@@ -444,6 +449,29 @@ export default function DashboardWorkspace({
         <div className="axdash-completion-ring" style={{ background: "conic-gradient(var(--axdash-lime) " + completionPercent + "%, rgba(255,255,255,.09) 0)" }}>
           <span><strong>{completionPercent}%</strong><small>complete</small></span></div>
       </div>
+      <section className="axdash-panel axdash-factory-panel" data-testid="dashboard-factory-floor">
+        <div className="axdash-panel-heading">
+          <div><span className="axdash-kicker">SPATIAL OPERATIONS / EXISTING WEBGL RENDERER</span>
+            <h2>Interactive factory floor</h2>
+            <p>Selectable workcells are positioned from saved operation routes and machine labels.</p></div>
+          <div className="axdash-factory-controls">
+            <button type="button" className="axdash-text-action" aria-expanded={factorySceneOpen}
+              onClick={()=>setFactorySceneOpen(value=>!value)}>{factorySceneOpen?"Hide factory scene":"Open 3D factory floor"} <ArrowUpRight size={14}/></button>
+            {factorySceneOpen && <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
+              onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>{prefersReducedMotion?"Reduced motion":"Auto rotate "+(factoryAutoRotate?"on":"off")}</button>}
+          </div>
+        </div>
+        {factorySceneOpen && <div className="axdash-factory-canvas">
+          <ProcessScene3D operations={operations} mode="factory"
+            selectedOperationId={selectedOperation?.id||""}
+            onSelectOperation={setSelectedOperationId}
+            autoRotate={factoryAutoRotate}
+            motionEnabled={factoryAutoRotate&&!prefersReducedMotion}/>
+          <div className="axdash-factory-caption"><span>3D WORKCELL SCHEMATIC</span>
+            <span>{operations.length} saved operation records · drag to rotate · select a workcell to focus its route row</span></div>
+        </div>}
+        <div className="axdash-factory-data-note"><ShieldCheck size={13}/><span>Not an as-built factory floor plan. Machine locations are not inferred; workcells are arranged schematically from saved operation data. No live machine telemetry is simulated.</span></div>
+      </section>
       <div className="axdash-metric-grid axdash-production-metrics">
         <MetricTile label="Open work" value={openOperations.length} detail="All not-complete operations" icon={ClipboardList} />
         <MetricTile label="Running" value={runningOperations.length} detail="Marked as running" icon={Activity} tone="green" onClick={() => setFilter("running")} />
