@@ -10,6 +10,7 @@ import AXIMACHOrb from "./AXIMACHOrb";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import "./interactive-dashboard.css";
+import "./interactive-dashboard-advanced.css";
 
 type DashboardNavigationContext = {
   companyId?: string;
