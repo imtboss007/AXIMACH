@@ -336,3 +336,49 @@
  border-radius:8px;background:var(--axdash-bg);color:var(--axdash-text);font-size:10px;
 }
 @media(max-width:560px){.axdash .axdash-customizer-group select{flex:1;max-width:none}}
+
+
+/* Direct-manipulation selector between spatial asset cards and a dense engineering register. */
+.axdash-fleet-view-switch{
+ display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;
+ margin:0 0 11px;padding:4px;border:1px solid var(--axdash-line);border-radius:10px;background:var(--axdash-bg);
+}
+.axdash-fleet-view-switch button{
+ min-height:34px;padding:0 12px;border:1px solid transparent;border-radius:7px;
+ background:transparent;color:var(--axdash-muted);font-size:9px;font-weight:750;cursor:pointer;
+}
+.axdash-fleet-view-switch button[aria-pressed="true"]{
+ border-color:color-mix(in srgb,var(--axdash-accent) 36%,var(--axdash-line));
+ background:color-mix(in srgb,var(--axdash-accent) 14%,var(--axdash-panel));color:var(--axdash-text);
+}
+.axdash-fleet-view-register .axdash-fleet-scene{min-height:310px}
+.axdash-fleet-register{position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;max-height:550px;overflow:auto;overscroll-behavior:contain}
+.axdash-fleet-register-row{
+ display:grid;grid-template-columns:minmax(90px,.65fr) minmax(140px,1.5fr) minmax(110px,1fr) auto 16px;
+ align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 10px;
+ border:1px solid var(--axdash-line);border-radius:9px;background:color-mix(in srgb,var(--axdash-panel) 94%,transparent);
+ color:var(--axdash-text);text-align:left;cursor:pointer;transition:border-color .16s,background .16s;
+}
+.axdash-fleet-register-row:hover,.axdash-fleet-register-row.is-selected{
+ border-color:var(--axdash-accent);background:color-mix(in srgb,var(--axdash-accent) 9%,var(--axdash-panel));
+}
+.axdash-fleet-register-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.axdash-fleet-register-main strong,.axdash-fleet-register-main small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.axdash-fleet-register-main strong{font-size:10px;color:var(--axdash-text)}
+.axdash-fleet-register-main small,.axdash-fleet-register-envelope{font-size:9px;color:var(--axdash-muted)}
+.axdash-fleet-register-row>svg:last-child{color:var(--axdash-accent-2)}
+.axdash-machine-capabilities{grid-column:1/-1}
+.axdash-machine-capabilities dd{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:720px){
+ .axdash-fleet-register-row{grid-template-columns:minmax(72px,.55fr) minmax(120px,1.4fr) auto;gap:7px;padding:8px}
+ .axdash-fleet-register-envelope{display:none}
+ .axdash-fleet-register-row>svg:last-child{display:none}
+}
+@media(max-width:420px){
+ .axdash-fleet-view-switch{width:100%}
+ .axdash-fleet-view-switch button{flex:1}
+ .axdash-fleet-register-row{grid-template-columns:minmax(0,1fr) auto}
+ .axdash-fleet-register-row .axdash-machine-code{grid-column:1/-1}
+ .axdash-fleet-register-main{grid-column:1}
+ .axdash-fleet-register-row .axdash-status{grid-column:2;grid-row:2}
+}
