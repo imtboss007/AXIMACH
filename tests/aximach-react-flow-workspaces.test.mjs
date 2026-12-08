@@ -204,7 +204,7 @@ test("short-landscape graph canvases adapt to the available viewport and hide se
 
 
 test("premium dashboard command layer is computed exclusively from saved operation and transport records", () => {
-  const dashboard = source("src/DashboardWorkspace.tsx");
+  const dashboard = source("src/InteractiveDashboard.tsx");
   const command = source("src/DashboardCommandLayer.tsx");
   assert.ok(dashboard.includes("<DashboardCommandLayer operations={ops}"));
   for (const field of ["completedQuantity={completion}", "plannedQuantity={planned}", "qualityHolds={holds.length}", "overdue={overdue.length}", "activeTransport={activeLegs.length}"]) assert.ok(dashboard.includes(field));
