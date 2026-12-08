@@ -818,16 +818,18 @@ try {
       documentWidth:document.documentElement.scrollWidth,
       workqueue:rect(".axdash-workqueue"),
       aside:rect(".axdash-command-aside"),
-      route:rect(".axdash-route-panel")
+      atlas:rect(".oa-atlas")
     };
   });
   if (mobileCockpitGeometry.documentWidth > mobileCockpitGeometry.viewportWidth + 1 ||
-      !mobileCockpitGeometry.workqueue || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.route ||
+      !mobileCockpitGeometry.workqueue || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.atlas ||
       mobileCockpitGeometry.workqueue.top >= mobileCockpitGeometry.aside.top ||
-      mobileCockpitGeometry.route.width > mobileCockpitGeometry.viewportWidth + 1) {
-    throw new Error("Phone interactive dashboard does not stack its worklist, selected details and process route: " + JSON.stringify(mobileCockpitGeometry));
+      mobileCockpitGeometry.atlas.left < 0 ||
+      mobileCockpitGeometry.atlas.right > mobileCockpitGeometry.viewportWidth + 1 ||
+      mobileCockpitGeometry.atlas.width > mobileCockpitGeometry.viewportWidth + 1) {
+    throw new Error("Phone Operations Atlas and command workspace must fit the viewport and stack work queue/details: " + JSON.stringify(mobileCockpitGeometry));
   }
-  console.log("PASS phone command workspace stacks work queue, selected details and route without horizontal overflow");
+  console.log("PASS phone command workspace stacks Operations Atlas, work queue and selected details without horizontal overflow");
   const mobileGeometry = await mobilePage.evaluate(() => {
     const page = document.querySelector("main.page-content");
     const rect = page?.getBoundingClientRect();
