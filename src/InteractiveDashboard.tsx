@@ -3,17 +3,17 @@ import { useReducedMotion } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
-  Layers3, Network, Package, Route, Search, Settings2, ShieldCheck, Truck, Users,
+  Layers3, Network, Package, Route, Search, ShieldCheck, Truck, Users,
   Workflow, Wrench, Zap, type LucideIcon
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
-import AXIMACHOrb from "./AXIMACHOrb";
 import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
+import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
@@ -33,9 +33,9 @@ type Props = {
   onOpenModules: () => void;
   moduleCount: number;
 };
-type DashboardView = "command" | "production" | "network" | "insights" | "workspaces";
+type DashboardView = "command" | "production" | "network" | "insights";
 type OperationFilter = "all" | "running" | "planned" | "complete" | "exceptions";
-type Density = "comfortable" | "compact";
+type Density = "comfortable" | "balanced" | "compact";
 type DashboardBackground = "op-art" | "silk" | "paper" | "smoke" | "sunlight" | "halftone" | "grain" | "mat" | "gradient" | "neon" | "ink" | "night" | "plaster" | "window" | "renaissance";
 const DASHBOARD_BACKGROUNDS: {id:DashboardBackground;label:string}[] = [
   {id:"op-art",label:"Op-art rings"},{id:"silk",label:"Silk ribbon"},{id:"paper",label:"Crumpled paper"},
@@ -49,8 +49,7 @@ const VIEW_TABS: { id: DashboardView; label: string; detail: string; icon: Lucid
   { id: "command", label: "Command", detail: "Priorities and work queue", icon: Command },
   { id: "production", label: "Shop floor", detail: "Operations and route control", icon: Factory },
   { id: "network", label: "Network", detail: "Connected manufacturing ecosystem", icon: Network },
-  { id: "insights", label: "Intelligence", detail: "Saved-record analytics", icon: BarChart3 },
-  { id: "workspaces", label: "Workspaces", detail: "Jump into any module", icon: Boxes }
+  { id: "insights", label: "Intelligence", detail: "Saved-record analytics", icon: BarChart3 }
 ];
 
 const QUICK_MODULES: { id: string; label: string; detail: string; icon: LucideIcon }[] = [
@@ -146,13 +145,13 @@ export default function DashboardWorkspace({
   const recentOperations = sortedOperations.slice(0, 20);
 
   const [initialPreferences] = useState(() => {
-    const defaults = { view: "command" as DashboardView, density: "comfortable" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground };
+    const defaults = { view: "command" as DashboardView, density: "balanced" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground };
     try {
       const raw = typeof window !== "undefined" ? window.localStorage.getItem("aximach.dashboard.experience.v2") : null;
       const saved = raw ? JSON.parse(raw) : {};
       return {
         view: VIEW_TABS.some(tab => tab.id === saved.view) ? saved.view as DashboardView : defaults.view,
-        density: saved.density === "compact" ? "compact" as Density : "comfortable" as Density,
+        density: saved.density === "comfortable" || saved.density === "compact" || saved.density === "balanced" ? saved.density as Density : defaults.density,
         showPriority: typeof saved.showPriority === "boolean" ? saved.showPriority : defaults.showPriority,
         showRoute: typeof saved.showRoute === "boolean" ? saved.showRoute : defaults.showRoute,
         background: DASHBOARD_BACKGROUNDS.some(item=>item.id===saved.background) ? saved.background as DashboardBackground : defaults.background
@@ -163,12 +162,10 @@ export default function DashboardWorkspace({
   const [filter, setFilter] = useState<OperationFilter>("all");
   const [search, setSearch] = useState("");
   const [selectedOperationId, setSelectedOperationId] = useState("");
-  const [density, setDensity] = useState<Density>(initialPreferences.density);
-  const [customizerOpen, setCustomizerOpen] = useState(false);
-  const [showPriority, setShowPriority] = useState<boolean>(initialPreferences.showPriority);
-  const [showRoute, setShowRoute] = useState<boolean>(initialPreferences.showRoute);
-  const [network3D, setNetwork3D] = useState(false);
-  const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
+  const [density] = useState<Density>(readModuleExperiencePreferences().density);
+  const [showPriority] = useState<boolean>(initialPreferences.showPriority);
+  const [showRoute] = useState<boolean>(initialPreferences.showRoute);
+  const [background] = useState<DashboardBackground>(initialPreferences.background);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
@@ -321,62 +318,29 @@ export default function DashboardWorkspace({
           <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
             <Command size={15} /> 3D Command Centre
           </button>
-          <button type="button" className="axdash-customize-trigger" aria-expanded={customizerOpen}
-            onClick={() => setCustomizerOpen(open => !open)}>
-            <Settings2 size={16} /> Customize
-          </button>
         </div>
       </div>
       <div className="axdash-hero-copy dashboard-cockpit-title">
         <span className="axdash-eyebrow">END-TO-END MANUFACTURING / {dateLabel.toUpperCase()}</span>
-        <h1>From first quote to <em>finished part.</em></h1>
-        <p>Orders, components, vendors and shop-floor work—connected in one place.</p>
+        <h1>Manufacturing operations</h1>
+        <p>Execution, route progress and exceptions from saved AXIMACH records.</p>
       </div>
     </header>
 
-    {customizerOpen && <section className="axdash-customizer" aria-label="Dashboard customizer">
-      <div><strong>Dashboard studio</strong><small>Adjust the presentation without changing manufacturing records.</small></div>
-      <div className="axdash-customizer-group"><span>Density</span>
-        <button type="button" aria-pressed={density === "comfortable"} onClick={() => setDensity("comfortable")}>Comfortable</button>
-        <button type="button" aria-pressed={density === "compact"} onClick={() => setDensity("compact")}>Compact</button>
-      </div>
-      <div className="axdash-customizer-group"><span>Scene</span>
-        <select aria-label="Dashboard scene treatment" value={background} onChange={event=>setBackground(event.target.value as DashboardBackground)}>
-          {DASHBOARD_BACKGROUNDS.map(item=><option value={item.id} key={item.id}>{item.label}</option>)}
-        </select>
-      </div>
-      <div className="axdash-customizer-group"><span>Widgets</span>
-        <button type="button" aria-pressed={showPriority} onClick={() => setShowPriority(value => !value)}>Priority queue {showPriority ? "On" : "Off"}</button>
-        <button type="button" aria-pressed={showRoute} onClick={() => setShowRoute(value => !value)}>Job route {showRoute ? "On" : "Off"}</button>
-      </div>
-      <button type="button" className="axdash-reset" onClick={() => {
-        setDensity("comfortable"); setShowPriority(true); setShowRoute(true); setBackground("mat");
-        setView("command"); setFilter("all"); setSearch(""); setCustomizerOpen(false);
-      }}>Reset dashboard</button>
-    </section>}
 
-    <nav className="axdash-modebar" aria-label="Dashboard workspaces">
+    <nav className="axdash-modebar" aria-label="Dashboard views">
       {VIEW_TABS.map(tab => {
         const Icon = tab.icon;
         return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
           aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
-          <Icon size={17} /><span><strong>{tab.label}</strong><small>{tab.detail}</small></span>
+          <Icon size={16} /><span><strong>{tab.label}</strong></span>
           {view === tab.id && <i />}
         </button>;
       })}
-      {view !== "workspaces" && <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
+      <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
         All {moduleCount} modules <ArrowRight size={15} />
-      </button>}
+      </button>
     </nav>
-
-    <div className="axdash-status-strip">
-      <span><i className="axdash-dot axdash-dot-green" /> {companies.length} companies</span>
-      <span><i className="axdash-dot" /> {purchaseOrders.length} purchase orders</span>
-      <span><i className="axdash-dot" /> {components.length} components</span>
-      <span><i className="axdash-dot axdash-dot-amber" /> {openOperations.length} open operations</span>
-      <span><i className="axdash-dot axdash-dot-red" /> {exceptions.length} exceptions</span>
-      <small>All totals from saved AXIMACH records</small>
-    </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
       {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
@@ -525,10 +489,8 @@ export default function DashboardWorkspace({
         <MetricTile label="Active transport routes" value={transportRoutes.length} detail={activeTransport.length + " running or delayed legs"} icon={Truck} onClick={() => onSelectModule("dispatch")} />
       </div>
       <section className="axdash-panel axdash-network-panel" data-testid="dashboard-cockpit-universe">
-        <div className="axdash-panel-heading"><div><span className="axdash-kicker">CONNECTED MANUFACTURING ECOSYSTEM</span><h2>AXIMACH network explorer</h2>
-          <p>Explore the connected module constellation or open a workspace directly.</p></div>
-          <button type="button" className="axdash-text-action" onClick={() => setNetwork3D(value => !value)}>{network3D ? "Hide 3D view" : "Show 3D view"} <Network size={14} /></button></div>
-        {network3D && <div className="axdash-network-3d"><AXIMACHOrb surface="dashboard" onSelectModule={onSelectModule} /></div>}
+        <div className="axdash-panel-heading"><div><span className="axdash-kicker">CONNECTED MANUFACTURING ECOSYSTEM</span><h2>Connected network</h2>
+          <p>Open a manufacturing workspace or review its linked company, vendor and component records.</p></div></div>
         <div className="axdash-network-grid">{QUICK_MODULES.map(item => {
           const Icon = item.icon;
           return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
@@ -608,57 +570,8 @@ export default function DashboardWorkspace({
       </section>
     </div>}
 
-    {view === "workspaces" && <div className="axdash-view" data-view="workspaces">
-      <section className="axdash-workspace-directory axdash-workspace-universe">
-        <div className="axdash-universe-hero">
-          <div className="axdash-universe-copy">
-            <span className="axdash-universe-eyebrow"><i/> AXIMACH / 360° MANUFACTURING INTELLIGENCE</span>
-            <h2><span>Every capability.</span><em>One living system.</em></h2>
-            <p>Rotate the manufacturing universe. Select a satellite to enter its workspace. The geometry changes in Visual Experience Studio; the colour language follows your active Theme Studio palette.</p>
-            <div className="axdash-universe-stats" aria-label="Manufacturing universe coverage">
-              <span><strong>{moduleCount}</strong><small>CONNECTED MODULES</small></span>
-              <span><strong>{QUICK_MODULES.length}</strong><small>QUICK PATHWAYS</small></span>
-              <span><strong>12</strong><small>CORE GEOMETRIES</small></span>
-            </div>
-            <button type="button" className="axdash-universe-catalogue" onClick={onOpenModules}>
-              <span><small>EXPLORE THE FULL SYSTEM</small><strong>Open all {moduleCount} modules</strong></span><ArrowUpRight size={18}/>
-            </button>
-            <div className="axdash-universe-instruction"><span>DRAG TO ROTATE</span><i/><span>SELECT A SATELLITE TO ENTER</span></div>
-          </div>
-          <div className="axdash-workspace-orbit" data-testid="workspace-orbit" role="group" aria-label="Interactive three-dimensional AXIMACH module universe">
-            <AXIMACHOrb surface="dashboard" defaultVisualMode="holographic" onSelectModule={onSelectModule}/>
-            <div className="axdash-orbit-caption"><span>SPATIAL NAVIGATION / 22 MODULE SATELLITES</span><span>SHAPE STUDIO ENABLED</span></div>
-          </div>
-        </div>
 
-        <div className="axdash-journey-intro">
-          <span className="axdash-kicker">THE MANUFACTURING JOURNEY / SIX CONNECTED DOMAINS</span>
-          <h3>From first conversation to finished shipment.</h3>
-          <p>Use the orbit for direct module access, or follow the operational sequence below.</p>
-        </div>
-        <div className="axdash-flowline" aria-label="Manufacturing workflow module navigation">
-          <div className="axdash-flowline-track" aria-hidden="true"><i /></div>
-          {WORKSPACE_STAGES.map(stage => <section className={"axdash-flow-stage stage-" + stage.id} data-stage={stage.id} key={stage.id}>
-            <div className="axdash-flow-stage-heading">
-              <span className="axdash-flow-node">{stage.number}</span>
-              <span className="axdash-flow-stage-copy"><strong>{stage.label}</strong><small>{stage.note}</small></span>
-            </div>
-            <div className="axdash-flow-modules">
-              {stage.modules.map(moduleId => {
-                const item = QUICK_MODULES.find(candidate => candidate.id === moduleId);
-                if (!item) return null;
-                const Icon = item.icon;
-                return <button type="button" className={"axdash-flow-module" + (item.id === "production" ? " is-featured" : "")}
-                  data-module={item.id} key={item.id} onClick={() => onSelectModule(item.id)}>
-                  <Icon size={16} /><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={14} />
-                </button>;
-              })}
-            </div>
-          </section>)}
-        </div>
-      </section>
-    </div>}
-    <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. Dashboard preferences are stored separately from manufacturing records. All figures reflect saved AXIMACH data.</span>
-      {view !== "workspaces" && <button type="button" onClick={() => onOpenModules()}>All workspaces <ArrowRight size={13} /></button>}</footer>
+    <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. All figures reflect saved AXIMACH records. Presentation preferences are managed in Settings.</span>
+      <button type="button" onClick={() => onOpenModules()}>All modules <ArrowRight size={13} /></button>}</footer>
   </section>;
 }
