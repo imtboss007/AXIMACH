@@ -4,6 +4,7 @@ import { ArrowUpRight, Factory, Search, ShieldCheck, Wrench } from "lucide-react
 import type { FactoryRecord, MachineRecord } from "./manufacturingData";
 
 type MachineFilter = "all" | "running" | "available" | "maintenance" | "breakdown";
+type FleetView = "spatial" | "register";
 type Props = {
   machines: MachineRecord[];
   factories: FactoryRecord[];
@@ -35,6 +36,7 @@ export default function MachineFleetPanel({ machines, factories, onSelectModule 
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [fleetView, setFleetView] = useState<FleetView>("spatial");
   const reducedMotion = useReducedMotion();
 
   const counts = useMemo(() => Object.fromEntries(FILTERS.map(item =>
@@ -78,9 +80,13 @@ export default function MachineFleetPanel({ machines, factories, onSelectModule 
       </div>
     </div>
 
-    <div className="axdash-fleet-layout">
+    <div className="axdash-fleet-view-switch" role="group" aria-label="Machine fleet presentation">
+      <button type="button" aria-pressed={fleetView==="spatial"} className={fleetView==="spatial"?"is-active":""} onClick={()=>setFleetView("spatial")}>Spatial explorer</button>
+      <button type="button" aria-pressed={fleetView==="register"} className={fleetView==="register"?"is-active":""} onClick={()=>setFleetView("register")}>Technical register</button>
+    </div>
+    <div className={"axdash-fleet-layout axdash-fleet-view-"+fleetView}>
       <div className="axdash-fleet-scene">
-        <div className="axdash-fleet-scene-grid">
+        {fleetView==="spatial" && <div className="axdash-fleet-scene-grid">
           {visibleMachines.length ? visibleMachines.map((machine, index) => <motion.button type="button"
             key={machine.id}
             className={"axdash-machine-unit axdash-machine-" + statusClass(machine.status) + (selected?.id === machine.id ? " is-selected" : "")}
@@ -100,7 +106,20 @@ export default function MachineFleetPanel({ machines, factories, onSelectModule 
             <span>Change the status filter or clear your search.</span>
             <button type="button" onClick={() => { setFilter("all"); setQuery(""); }}>Show all assets</button>
           </div>}
-        </div>
+        </div>}
+        {fleetView==="register" && <div className="axdash-fleet-register" role="list" aria-label="Machine asset register">
+          {filtered.length ? filtered.map((machine,index)=><motion.button type="button" key={machine.id} role="listitem"
+            className={"axdash-fleet-register-row"+(selected?.id===machine.id?" is-selected":"")}
+            aria-pressed={selected?.id===machine.id} onClick={()=>setSelectedId(machine.id)}
+            initial={reducedMotion?false:{opacity:0,x:-7}} animate={{opacity:1,x:0}}
+            transition={reducedMotion?{duration:0}:{duration:.16,delay:Math.min(index*.01,.12)}}>
+            <span className="axdash-machine-code">{machine.assetCode||"ASSET CODE N/A"}</span>
+            <span className="axdash-fleet-register-main"><strong>{machine.name}</strong><small>{machine.manufacturer||"Manufacturer not recorded"} · {machine.model||machine.machineType}</small></span>
+            <span className="axdash-fleet-register-envelope">{machine.workEnvelopeXmm||machine.workEnvelopeYmm||machine.workEnvelopeZmm?[machine.workEnvelopeXmm,machine.workEnvelopeYmm,machine.workEnvelopeZmm].map(v=>v||"—").join(" × ")+" mm":"—"}</span>
+            <Status status={machine.status}/>
+            <ArrowUpRight size={14}/>
+          </motion.button>):<div className="axdash-empty"><Factory size={22}/><strong>No matching machine assets</strong><span>Adjust the machine filters.</span></div>}
+        </div>}
         <div className="axdash-fleet-scene-caption">
           <span>ASSET CONSTELLATION</span><span>{filtered.length} matching / {machines.length} saved</span>
         </div>
@@ -125,6 +144,8 @@ export default function MachineFleetPanel({ machines, factories, onSelectModule 
                 ? [selected.workEnvelopeXmm, selected.workEnvelopeYmm, selected.workEnvelopeZmm].map(value => value ? value.toLocaleString("en-IN") : "—").join(" × ") + " mm"
                 : "Not recorded"}</dd></div>
             <div><dt>Next maintenance</dt><dd>{selected.nextMaintenanceAt || "Not recorded"}</dd></div>
+            <div className="axdash-machine-capabilities"><dt>Material capabilities</dt><dd>{selected.materialCapabilities.length?selected.materialCapabilities.join(" · "):"Not recorded"}</dd></div>
+            <div className="axdash-machine-capabilities"><dt>Linked process definitions</dt><dd>{selected.processDefinitionIds.length?selected.processDefinitionIds.length+" linked processes":"Not recorded"}</dd></div>
           </dl>
           <button type="button" className="axdash-primary-action"
             onClick={() => onSelectModule("companies", { companyId: selected.companyId, subtab: "machines" })}>
