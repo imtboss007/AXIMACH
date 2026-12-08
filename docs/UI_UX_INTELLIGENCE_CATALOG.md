@@ -119,3 +119,16 @@ This section records the current dashboard-specific migration of the supplied de
 The browser acceptance script now covers five view modes, operation search/filter/select, optional 22-module 3D network, 12 workspace shortcuts, machine asset search/status filtering/selection, spatial-versus-register display, selected machine capability inspection, dashboard scene preference persistence, and separation from the canonical manufacturing data key.
 
 The latest full workflow must pass before this migration is treated as verified or the hosted Pages preview is called current. Physical Android-device review and complete style-by-style/profile-by-profile visual acceptance remain open.
+
+
+## Operations Atlas — synchronized job-line command surface — 8 December 2026
+
+The dashboard Command workspace now leads with an Operations Atlas, replacing the conventional single selected-route strip as the primary job exploration surface. It combines three synchronized lenses around one selected operation:
+
+- **Route logic:** operation stages are grouped into saved route branches and selectable stage nodes; explicit route relationships are shown separately from sequence order.
+- **Schedule:** planned and actual date windows are rendered separately; absent dates are never estimated or filled.
+- **Resources:** operation-to-machine and operation-to-vendor assignments plus saved transport legs are inspectable from the same job line.
+
+Selection in any lens updates the shared selected-operation context and its detail rail. The existing machine fleet explorer is moved into Shop Floor, alongside the 3D workcell schematic, where asset inspection is contextually relevant. Existing register, filters, machine capability inspection, module navigation and manufacturing records are retained. No new runtime package, schema, mutation or telemetry source was added.
+
+Verification added: Playwright coverage for atlas lens switching, saved stage selection, and the machine fleet in its revised Shop Floor location. The factory-scene motion test now accepts both normal-motion and OS reduced-motion modes, requiring auto-rotation to be unavailable when reduced motion is active.

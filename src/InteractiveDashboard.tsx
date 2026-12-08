@@ -12,6 +12,7 @@ import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
+import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
@@ -98,6 +99,7 @@ export default function DashboardWorkspace({
   const parts = activeRows(data.componentParts);
   const transportLegs = activeRows(data.transportLegs);
   const transportRoutes = activeRows(data.transportRoutes).filter(row => row.active);
+  const routeRelationships = activeRows(data.routeRelationships);
 
   const now = new Date();
   const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
@@ -366,7 +368,7 @@ export default function DashboardWorkspace({
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
-      <MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>
+      {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
       <div className="axdash-metric-grid">
         <MetricTile label="Open operations" value={openOperations.length} detail="Not marked complete" icon={Activity}
           onClick={() => { setView("production"); setFilter("all"); }} />
@@ -429,7 +431,6 @@ export default function DashboardWorkspace({
         </aside>
       </div>
 
-      {showRoute && renderRoute()}
 
       <section className="axdash-quick-actions">
         <div><span className="axdash-kicker">DIRECT ACTIONS</span><h2>Move to a workspace</h2></div>
@@ -472,6 +473,7 @@ export default function DashboardWorkspace({
         </div>}
         <div className="axdash-factory-data-note"><ShieldCheck size={13}/><span>Not an as-built factory floor plan. Machine locations are not inferred; workcells are arranged schematically from saved operation data. No live machine telemetry is simulated.</span></div>
       </section>
+      <MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>
       <div className="axdash-metric-grid axdash-production-metrics">
         <MetricTile label="Open work" value={openOperations.length} detail="All not-complete operations" icon={ClipboardList} />
         <MetricTile label="Running" value={runningOperations.length} detail="Marked as running" icon={Activity} tone="green" onClick={() => setFilter("running")} />

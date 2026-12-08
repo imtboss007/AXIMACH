@@ -245,6 +245,20 @@ try {
   if (await dashboardModes.count() !== 5) throw new Error("Dashboard must expose five selectable manufacturing workspaces.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
   await page.locator("[data-testid='dashboard-cockpit-route']").waitFor();
+  const operationsAtlas=page.locator("[data-testid='operations-atlas']");
+  await operationsAtlas.waitFor({state:"visible",timeout:10000});
+  if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the saved operation route.");
+  const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
+  await atlasNode.click();
+  if(await atlasNode.getAttribute("aria-pressed")!=="true")throw new Error("Selecting an atlas stage did not synchronize its focus.");
+  await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
+  await operationsAtlas.getByRole("button",{name:/Resources/}).click();
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-resources']").count()!==1)throw new Error("Operations Atlas resources lens did not render.");
+  await operationsAtlas.getByRole("button",{name:/Route logic/}).click();
+  console.log("PASS Operations Atlas: synchronized route, schedule and resource lenses on saved job-line records");
+
   const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
   await operationSearch.fill("CNC");
   if (await page.locator(".axdash-operation-row").count() < 1) throw new Error("Dashboard operation search did not filter saved CNC records.");
@@ -268,9 +282,14 @@ try {
   await factoryWorkcell.waitFor({state:"visible",timeout:10000});
   await factoryWorkcell.click();
   if(!(await factoryWorkcell.evaluate(element=>element.classList.contains("selected"))))throw new Error("Selecting a factory workcell did not focus its operation record.");
-  const factoryMotion=factoryFloorPanel.getByRole("button",{name:"Auto rotate on"});
-  await factoryMotion.click();
-  if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor auto-rotation toggle did not pause the scene.");
+  const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
+  await factoryMotion.waitFor({state:"visible",timeout:5000});
+  if(await factoryMotion.isDisabled()){
+    if((await factoryMotion.innerText()).trim()!=="Reduced motion"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
+  }else{
+    await factoryMotion.click();
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor auto-rotation toggle did not pause the scene.");
+  }
   await dashboardModes.filter({ hasText: "Network" }).click();
   await page.getByRole("button", { name: "Show 3D view" }).click();
   const sphereModules = page.locator(".ax-orb-module-shell .ax-orb-satellite");
@@ -283,12 +302,9 @@ try {
   await dashboardModes.filter({ hasText: "Shop floor" }).click();
   await page.getByRole("button",{name:"Explore execution layer"}).click();
   await page.locator("[data-testid='dashboard-command-graphics']").waitFor({state:"visible",timeout:10000});
-  await dashboardModes.filter({ hasText: "Workspaces" }).click();
-  if (await page.locator(".axdash-workspace-grid button").count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
-  await dashboardModes.filter({ hasText: "Command" }).click();
   const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
   await machineFleet.waitFor({state:"visible",timeout:10000});
-  if(await machineFleet.locator(".axdash-machine-unit").count()!==3)throw new Error("Dashboard machine fleet did not render the three saved machine assets.");
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
   const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
   await machineSearch.fill("ASTER-CNC-01");
   if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
@@ -305,8 +321,10 @@ try {
   await machineFleet.locator(".axdash-machine-inspector h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
   if(await machineFleet.locator(".axdash-machine-inspector h3").innerText()!=="Wire EDM")throw new Error("Selecting a technical register row did not update the machine inspector.");
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
-  console.log("PASS dashboard machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
+  console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
+  await dashboardModes.filter({ hasText: "Workspaces" }).click();
+  if (await page.locator(".axdash-workspace-grid button").count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
   const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await page.getByRole("button",{name:/Customize/}).click();
   await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
