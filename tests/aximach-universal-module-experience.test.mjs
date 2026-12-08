@@ -154,5 +154,5 @@ test("customer list typography follows active theme tokens rather than legacy fi
 test("mobile brand accessible name includes all visible brand wording", async () => {
   const app = await read("../src/App.tsx");
   assert.match(app, /className="brand-lockup"[^>]*aria-label="AXIMACH Manufacturing OS home"/);
-  assert.match(app, /<strong>AXIMACH<\/strong><small>Manufacturing OS<\/small>/);
+  assert.match(app, /<strong>AXIMACH<\/strong>\{" "\}<small>Manufacturing OS<\/small>/);
 });
