@@ -18,24 +18,30 @@ test("workspace presentation preferences are bounded, persistent and separate fr
   assert.match(source, /manufacturing records/i);
 });
 
-test("every AXIMACH workspace mounts the shared presentation controls", async () => {
-  const [app, toolbar, main] = await Promise.all([
+test("system presentation preferences live in Settings, not in dashboard or module chrome", async () => {
+  const [app, settings, theme, main] = await Promise.all([
     read("../src/App.tsx"),
-    read("../src/experience/ModuleExperienceToolbar.tsx"),
+    read("../src/SettingsWorkspace.tsx"),
+    read("../src/ThemeStudio.tsx"),
     read("../src/main.tsx")
   ]);
-  assert.match(app, /<main className="page-content" data-active-module=\{activeModuleId\}/);
-  assert.match(app, /<ModuleExperienceToolbar onOpenThemeStudio=\{openThemeStudio\} \/>/);
-  assert.match(toolbar, /Information density/);
-  assert.match(toolbar, /Workspace width/);
-  assert.match(toolbar, /Control size/);
-  assert.match(toolbar, /Reset view/);
-  assert.match(toolbar, /Themes, motion/);
-  assert.match(toolbar, /onOpenThemeStudio/);
-  assert.match(toolbar, /aria-live="polite"/);
-  assert.match(toolbar, /Applies across all modules/);
-  assert.match(toolbar, /<summary>/);
-  assert.doesNotMatch(toolbar, /summary aria-label=/);
+  assert.match(app, /const SettingsWorkspace = lazy\(\(\) => import\("\.\/SettingsWorkspace"\)\)/);
+  assert.match(app, /activeModuleId === "settings"/);
+  assert.match(app, /<SettingsWorkspace[^>]*onOpenThemeStudio=\{openThemeStudio\}/);
+  assert.match(app, /title="Settings"/);
+  assert.doesNotMatch(app, /<ModuleExperienceToolbar/);
+  assert.doesNotMatch(app, /className="theme-studio-trigger"/);
+  assert.doesNotMatch(app, /className="rail-theme-studio-trigger"/);
+  for (const section of ["Appearance","Workspace","Dashboard","3D workspace","Motion & effects"]) {
+    assert.ok(settings.includes('title: "' + section + '"'), "Missing Settings section: " + section);
+  }
+  assert.match(settings, /readModuleExperiencePreferences/);
+  assert.match(settings, /saveModuleExperiencePreferences/);
+  assert.match(settings, /aximach\.dashboard\.experience\.v2/);
+  assert.match(settings, /aximach\.command-centre\.orb\.preferences\.v1/);
+  assert.match(settings, /aximach\.orb\.preferences\.v1/);
+  assert.match(settings, /<ExperienceControls\/>/);
+  assert.doesNotMatch(theme, /ExperienceControls/);
   assert.match(main, /experience\/moduleExperience\.css/);
 });
 
