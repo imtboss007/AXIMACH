@@ -117,6 +117,7 @@ export default function DashboardWorkspace({
   const completionPercent = plannedQuantity ? Math.round(completedQuantity / plannedQuantity * 100) : 0;
   // Compatibility aliases keep the saved-record execution layer and 3D data-shell semantics explicit.
   const ops = operations;
+  const pos = purchaseOrders;
   const openOps = openOperations;
   const completeOps = completedOperations;
   const holds = qualityHolds;
@@ -535,7 +536,7 @@ export default function DashboardWorkspace({
             items={recent.length?recent.map(op=>({id:op.id,label:op.name,value:op.status,moduleId:"production",Icon:Activity})):[{id:"no-recent-operations",label:"No operations recorded",value:0,moduleId:"production",Icon:Workflow}]}/>
           <DashboardDataOrb title="Records" subtitle="Live totals across master data" onSelectModule={onSelectModule} items={[
             {id:"record-companies",label:"Companies",value:companies.length,moduleId:"companies",Icon:Building2},
-            {id:"record-pos",label:"Purchase Orders",value:purchaseOrders.length,moduleId:"purchasing",Icon:Package},
+            {id:"record-pos",label:"Purchase Orders",value:pos.length,moduleId:"purchasing",Icon:Package},
             {id:"record-lines",label:"PO Component Lines",value:lines.length,moduleId:"purchasing",Icon:Boxes},
             {id:"record-components",label:"Components",value:components.length,moduleId:"components",Icon:Factory},
             {id:"record-vendors",label:"Vendors",value:vendors.length,moduleId:"vendors",Icon:Users},
