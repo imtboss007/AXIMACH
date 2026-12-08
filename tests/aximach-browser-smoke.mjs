@@ -50,6 +50,11 @@ function makeBrowserManufacturingFixture(){
     sourceContactId:"",whatsappSyncedAt:"",vendorType:"Synthetic fixture",
     transportRoutes:[],additionalPhones:[],createdAt:stamp,updatedAt:stamp
   };
+  const machines=[
+    {id:"demo-machine-cnc-01",companyId,factoryId,assetCode:"ASTER-CNC-01",name:"Five-axis machining centre",machineType:"CNC VMC",manufacturer:"Synthetic OEM",model:"AX-500",controller:"Fixture controller",axisCount:5,workEnvelopeXmm:650,workEnvelopeYmm:500,workEnvelopeZmm:450,spindleMaxRpm:12000,processDefinitionIds:[],materialCapabilities:["Aluminium","Steel"],status:"Running",notes:"Synthetic browser fixture only",createdAt:stamp,updatedAt:stamp},
+    {id:"demo-machine-lathe-02",companyId,factoryId,assetCode:"ASTER-TURN-02",name:"CNC turning centre",machineType:"CNC Turning",manufacturer:"Synthetic OEM",model:"AT-200",axisCount:2,workEnvelopeXmm:300,workEnvelopeYmm:200,workEnvelopeZmm:250,spindleMaxRpm:6000,processDefinitionIds:[],materialCapabilities:["Aluminium","Steel"],status:"Available",notes:"Synthetic browser fixture only",createdAt:stamp,updatedAt:stamp},
+    {id:"demo-machine-edm-03",companyId,factoryId,assetCode:"ASTER-EDM-03",name:"Wire EDM",machineType:"Wire EDM",manufacturer:"Synthetic OEM",model:"AW-300",axisCount:4,processDefinitionIds:[],materialCapabilities:["Tool steel"],status:"Planned maintenance",notes:"Synthetic browser fixture only",createdAt:stamp,updatedAt:stamp}
+  ];
   const processKey=(row)=>String(row.category||"")+"::"+String(row.processType||row.name||"");
   const uniqueProcesses=[...new Map(browserFixture.operations.map(row=>[processKey(row),row])).values()];
   const processDefinitions=uniqueProcesses.map(row=>({
@@ -126,7 +131,7 @@ function makeBrowserManufacturingFixture(){
       inspectedAt:"",createdAt:stamp,updatedAt:stamp
     }));
   return {
-    updatedAt:stamp,companies:[company],customers:[],prospects:[],factories:[factory],
+    updatedAt:stamp,companies:[company],customers:[],prospects:[],factories:[factory],machines,
     purchaseOrders:[purchaseOrder],components:[component],vendors:[vendor],operations,quotations:[],
     materials,componentParts:[],materialCostEntries:[],bomLines,materialProcessLinks,
     inventoryTransactions:[],contactProfiles:[],processDefinitions,plannedCosts:[],
@@ -263,6 +268,21 @@ try {
   await dashboardModes.filter({ hasText: "Workspaces" }).click();
   if (await page.locator(".axdash-workspace-grid button").count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
   await dashboardModes.filter({ hasText: "Command" }).click();
+  const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
+  await machineFleet.waitFor({state:"visible",timeout:10000});
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==3)throw new Error("Dashboard machine fleet did not render the three saved machine assets.");
+  const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
+  await machineSearch.fill("ASTER-CNC-01");
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
+  await machineFleet.locator(".axdash-machine-unit").click();
+  if(!(await machineFleet.locator(".axdash-machine-inspector").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
+  await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
+  const runningMachineFilter=machineFleet.getByRole("button",{name:/Running/});
+  await runningMachineFilter.click();
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
+  await machineFleet.getByRole("button",{name:/All assets/}).click();
+  console.log("PASS dashboard machine fleet: saved asset render, search, status filters and capability inspector");
+
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
