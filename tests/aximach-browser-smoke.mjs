@@ -323,12 +323,14 @@ try {
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
+  const previouslySavedOrbMode=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.orb.preferences.v1")||"{}").mode||null);
   await dashboardModes.filter({ hasText: "Workspaces" }).click();
   const workspaceOrbit=page.locator("[data-testid='workspace-orbit']");
   await workspaceOrbit.waitFor({state:"visible",timeout:10000});
   const orbMode=workspaceOrbit.locator(".ax-orb-stage");
   if(await workspaceOrbit.locator(".ax-orb-satellite-3d").count()!==22)throw new Error("The spatial manufacturing universe must expose all 22 clickable module satellites.");
-  if(!((await orbMode.getAttribute("class")||"").includes("ax-orb-mode-holographic")))throw new Error("A fresh dashboard should open in the expressive holographic core geometry.");
+  const expectedInitialOrbMode=previouslySavedOrbMode||"holographic";
+  if(!((await orbMode.getAttribute("class")||"").includes("ax-orb-mode-"+expectedInitialOrbMode)))throw new Error("The spatial orb must use the expressive holographic default unless a saved user shape preference already exists.");
   const manufacturingBeforeOrbMode=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await workspaceOrbit.getByRole("button",{name:/Visual Experience Studio/}).click();
   const shapeSelector=workspaceOrbit.getByLabel("Sphere mode");
