@@ -568,7 +568,7 @@ function App() {
       <header className="command-deck">
         <button className="brand-lockup" onClick={() => selectModule("dashboard")} aria-label="AXIMACH Manufacturing OS home" title="AXIMACH — Manufacturing OS">
           <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
-          <span className="brand-copy"><strong>AXIMACH</strong><small>Manufacturing OS</small></span>
+          <span className="brand-copy"><strong>AXIMACH</strong>{" "}<small>Manufacturing OS</small></span>
         </button>
 
         <button type="button" className="mobile-nav-trigger" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="aximach-navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
