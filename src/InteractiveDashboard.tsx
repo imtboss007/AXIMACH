@@ -8,6 +8,7 @@ import {
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import AXIMACHOrb from "./AXIMACHOrb";
 import ProductionStatusChart from "./ProductionStatusChart";
+import MachineFleetPanel from "./MachineFleetPanel";
 import "./interactive-dashboard.css";
 
 type DashboardNavigationContext = {
@@ -17,6 +18,7 @@ type DashboardNavigationContext = {
   componentId?: string;
   operationId?: string;
   vendorId?: string;
+  subtab?: string;
 };
 type Props = {
   onSelectModule: (id: string, context?: DashboardNavigationContext) => void;
@@ -78,6 +80,8 @@ export default function DashboardWorkspace({
   const purchaseOrders = activeRows(data.purchaseOrders);
   const vendors = activeRows(data.vendors);
   const operations = activeRows(data.operations);
+  const machines = activeRows(data.machines);
+  const factories = activeRows(data.factories);
   const parts = activeRows(data.componentParts);
   const transportLegs = activeRows(data.transportLegs);
   const transportRoutes = activeRows(data.transportRoutes).filter(row => row.active);
@@ -98,32 +102,32 @@ export default function DashboardWorkspace({
   const completedQuantity = operations.reduce((sum, op) =>
     sum + (op.quantity > 0 ? Math.max(0, Math.min(op.quantity, op.completed)) : 0), 0);
   const completionPercent = plannedQuantity ? Math.round(completedQuantity / plannedQuantity * 100) : 0;
-  const recentOperations = [...operations].sort((a, b) =>
-    (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 20);
+  const sortedOperations = [...operations].sort((a, b) =>
+    (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+  const recentOperations = sortedOperations.slice(0, 20);
 
-  const [view, setView] = useState<DashboardView>("command");
+  const [initialPreferences] = useState(() => {
+    const defaults = { view: "command" as DashboardView, density: "comfortable" as Density, showPriority: true, showRoute: true };
+    try {
+      const raw = typeof window !== "undefined" ? window.localStorage.getItem("aximach.dashboard.experience.v2") : null;
+      const saved = raw ? JSON.parse(raw) : {};
+      return {
+        view: VIEW_TABS.some(tab => tab.id === saved.view) ? saved.view as DashboardView : defaults.view,
+        density: saved.density === "compact" ? "compact" as Density : "comfortable" as Density,
+        showPriority: typeof saved.showPriority === "boolean" ? saved.showPriority : defaults.showPriority,
+        showRoute: typeof saved.showRoute === "boolean" ? saved.showRoute : defaults.showRoute
+      };
+    } catch { return defaults; }
+  });
+  const [view, setView] = useState<DashboardView>(initialPreferences.view);
   const [filter, setFilter] = useState<OperationFilter>("all");
   const [search, setSearch] = useState("");
   const [selectedOperationId, setSelectedOperationId] = useState("");
-  const [density, setDensity] = useState<Density>("comfortable");
+  const [density, setDensity] = useState<Density>(initialPreferences.density);
   const [customizerOpen, setCustomizerOpen] = useState(false);
-  const [showPriority, setShowPriority] = useState(true);
-  const [showRoute, setShowRoute] = useState(true);
+  const [showPriority, setShowPriority] = useState(initialPreferences.showPriority);
+  const [showRoute, setShowRoute] = useState(initialPreferences.showRoute);
   const [network3D, setNetwork3D] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("aximach.dashboard.experience.v2");
-      if (!raw) return;
-      const saved = JSON.parse(raw) as Partial<{
-        view: DashboardView; density: Density; showPriority: boolean; showRoute: boolean;
-      }>;
-      if (saved.view && VIEW_TABS.some(tab => tab.id === saved.view)) setView(saved.view);
-      if (saved.density === "compact" || saved.density === "comfortable") setDensity(saved.density);
-      if (typeof saved.showPriority === "boolean") setShowPriority(saved.showPriority);
-      if (typeof saved.showRoute === "boolean") setShowRoute(saved.showRoute);
-    } catch { /* Invalid presentation preferences are ignored; manufacturing data is untouched. */ }
-  }, []);
 
   useEffect(() => {
     try {
@@ -141,7 +145,7 @@ export default function DashboardWorkspace({
     return true;
   };
 
-  const filteredOperations = useMemo(() => recentOperations.filter(op => {
+  const filteredOperations = useMemo(() => sortedOperations.filter(op => {
     const matchesStatus = operationMatchesFilter(op);
     const needle = search.trim().toLowerCase();
     const po = purchaseOrders.find(row => row.id === op.poId);
@@ -152,7 +156,7 @@ export default function DashboardWorkspace({
       component?.partNumber, vendor?.company
     ].some(value => String(value || "").toLowerCase().includes(needle));
     return matchesStatus && matchesSearch;
-  }), [recentOperations, filter, search, purchaseOrders, components, vendors]);
+  }), [sortedOperations, filter, search, purchaseOrders, components, vendors]);
 
   const selectedOperation = operations.find(op => op.id === selectedOperationId) || recentOperations[0];
   const selectedPo = selectedOperation ? purchaseOrders.find(po => po.id === selectedOperation.poId) : undefined;
@@ -323,6 +327,7 @@ export default function DashboardWorkspace({
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
+      <MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>
       <div className="axdash-metric-grid">
         <MetricTile label="Open operations" value={openOperations.length} detail="Not marked complete" icon={Activity}
           onClick={() => { setView("production"); setFilter("all"); }} />
