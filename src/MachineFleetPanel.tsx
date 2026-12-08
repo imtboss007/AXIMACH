@@ -107,8 +107,8 @@ export default function MachineFleetPanel({ machines, factories, onSelectModule 
             <button type="button" onClick={() => { setFilter("all"); setQuery(""); }}>Show all assets</button>
           </div>}
         </div>}
-        {fleetView==="register" && <div className="axdash-fleet-register" role="list" aria-label="Machine asset register">
-          {filtered.length ? filtered.map((machine,index)=><motion.button type="button" key={machine.id} role="listitem"
+        {fleetView==="register" && <div className="axdash-fleet-register" role="group" aria-label="Machine asset register">
+          {visibleMachines.length ? visibleMachines.map((machine,index)=><motion.button type="button" key={machine.id}
             className={"axdash-fleet-register-row"+(selected?.id===machine.id?" is-selected":"")}
             aria-pressed={selected?.id===machine.id} onClick={()=>setSelectedId(machine.id)}
             initial={reducedMotion?false:{opacity:0,x:-7}} animate={{opacity:1,x:0}}
