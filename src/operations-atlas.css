@@ -90,6 +90,10 @@
 .oa-schedule-view,.oa-resource-view{min-width:0}
 .oa-time-axis{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr);gap:15px;margin-bottom:7px;color:var(--oa-muted);font-size:9px;font-weight:800;letter-spacing:.08em}
 .oa-time-row{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr) 112px;gap:15px;align-items:center;min-height:48px;border-top:1px solid var(--oa-line)}
+.oa-time-scale{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr) 112px;gap:15px;margin:-2px 0 5px}
+.oa-time-scale>div{display:flex;justify-content:space-between;gap:5px;min-width:0}
+.oa-time-scale small{overflow:hidden;color:var(--oa-muted);font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+
 .oa-time-row.is-selected{background:color-mix(in srgb,var(--oa-accent) 6%,transparent)}
 .oa-time-name{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:7px 5px;border:0;background:transparent;color:var(--oa-text);text-align:left;cursor:pointer}
 .oa-time-name strong{max-width:100%;overflow:hidden;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
@@ -147,6 +151,8 @@
  .oa-lane-stages{min-height:138px}
  .oa-time-axis{grid-template-columns:1fr;gap:6px}
  .oa-time-axis span:last-child{display:none}
+ .oa-time-scale{grid-template-columns:minmax(100px,1fr) minmax(95px,1.2fr);gap:8px}
+ .oa-time-scale>span:last-child{display:none}
  .oa-time-row{grid-template-columns:minmax(100px,1fr) minmax(95px,1.2fr);gap:8px;padding:4px 0}
  .oa-time-dates{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding:0 5px 5px}
  .oa-resource-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}

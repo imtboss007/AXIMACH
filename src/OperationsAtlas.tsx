@@ -13,6 +13,7 @@ type Props = {
   transportLegs: ComponentTransportLegRecord[];
   machines: MachineRecord[];
   vendors: VendorRecord[];
+  jobLabel: string;
   selectedOperationId: string;
   onSelectOperation: (id: string) => void;
   onOpenOperation: (operation: OperationRecord) => void;
@@ -33,7 +34,7 @@ const statusClass = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g
 const isAttention = (value: string) => /hold|delay|fail|blocked|overdue/i.test(value);
 
 export default function OperationsAtlas({
-  operations, relationships, transportLegs, machines, vendors,
+  operations, relationships, transportLegs, machines, vendors, jobLabel,
   selectedOperationId, onSelectOperation, onOpenOperation
 }: Props) {
   const [lens, setLens] = useState<Lens>("flow");
@@ -72,6 +73,9 @@ export default function OperationsAtlas({
   const scheduleMin = scheduleEvents.length ? Math.min(...scheduleEvents) : 0;
   const scheduleMax = scheduleEvents.length ? Math.max(...scheduleEvents) : scheduleMin + 86400000;
   const scheduleSpan = Math.max(86400000, scheduleMax - scheduleMin);
+  const scheduleAxis = scheduleEvents.length
+    ? [scheduleMin, scheduleMin + scheduleSpan / 2, scheduleMax].map(value => new Date(value).toISOString().slice(0, 10))
+    : ["No dates recorded", "No dates recorded", "No dates recorded"];
 
   const focusMachine = selected?.machineId ? machines.find(machine => machine.id === selected.machineId) : undefined;
   const focusVendor = selected?.vendorId ? vendors.find(vendor => vendor.id === selected.vendorId) : undefined;
@@ -102,7 +106,7 @@ export default function OperationsAtlas({
       </div>
       <div className="oa-job-ref">
         <span>FOCUSED JOB LINE</span>
-        <strong title={poLineLabel}>{poLineLabel}</strong>
+        <strong data-testid="operations-atlas-job-label" title={jobLabel || poLineLabel}>{jobLabel || poLineLabel}</strong>
         <small>{lineOperations.length} saved stages · {branchNames.length} route lanes</small>
       </div>
     </header>
@@ -160,6 +164,7 @@ export default function OperationsAtlas({
         {lens === "schedule" && <div className="oa-schedule-view" data-testid="operations-atlas-schedule">
           <div className="oa-view-caption"><span>RECORDED EXECUTION WINDOWS</span><small>Planned bars and actual bars are shown separately; missing dates remain missing</small></div>
           <div className="oa-time-axis"><span>STAGE / OPERATION</span><span>PLANNED WINDOW · ACTUAL WINDOW</span></div>
+          <div className="oa-time-scale"><span></span><div>{scheduleAxis.map((label, index) => <small key={index}>{label}</small>)}</div><span></span></div>
           {lineOperations.map(operation => {
             const start = dateNumber(operation.plannedStart);
             const end = dateNumber(operation.plannedEnd);

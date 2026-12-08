@@ -171,7 +171,7 @@ export default function DashboardWorkspace({
         view, density, showPriority, showRoute, background
       }));
     } catch { /* Dashboard remains usable when browser storage is unavailable. */ }
-  }, [view, density, showPriority, showRoute]);
+  }, [view, density, showPriority, showRoute, background]);
 
   const operationMatchesFilter = (op: typeof operations[number]) => {
     if (filter === "running") return op.status === "Running";
@@ -368,7 +368,7 @@ export default function DashboardWorkspace({
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
-      {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
+      {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
       <div className="axdash-metric-grid">
         <MetricTile label="Open operations" value={openOperations.length} detail="Not marked complete" icon={Activity}
           onClick={() => { setView("production"); setFilter("all"); }} />
