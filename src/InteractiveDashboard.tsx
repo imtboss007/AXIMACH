@@ -151,8 +151,8 @@ export default function DashboardWorkspace({
   const [selectedOperationId, setSelectedOperationId] = useState("");
   const [density, setDensity] = useState<Density>(initialPreferences.density);
   const [customizerOpen, setCustomizerOpen] = useState(false);
-  const [showPriority, setShowPriority] = useState(initialPreferences.showPriority);
-  const [showRoute, setShowRoute] = useState(initialPreferences.showRoute);
+  const [showPriority, setShowPriority] = useState<boolean>(initialPreferences.showPriority);
+  const [showRoute, setShowRoute] = useState<boolean>(initialPreferences.showRoute);
   const [network3D, setNetwork3D] = useState(false);
   const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
