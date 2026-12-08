@@ -281,7 +281,26 @@ try {
   await runningMachineFilter.click();
   if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
   await machineFleet.getByRole("button",{name:/All assets/}).click();
-  console.log("PASS dashboard machine fleet: saved asset render, search, status filters and capability inspector");
+  await machineFleet.getByRole("button",{name:"Technical register"}).click();
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Technical register mode did not render all saved machine records.");
+  await machineFleet.locator(".axdash-fleet-register-row").filter({hasText:"ASTER-EDM-03"}).click();
+  if(await machineFleet.locator(".axdash-machine-inspector").getByText("Wire EDM").count()!==1)throw new Error("Selecting a technical register row did not update the machine inspector.");
+  await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
+  console.log("PASS dashboard machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
+
+  const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
+  await page.getByRole("button",{name:/Customize/}).click();
+  await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
+  const dashboardSceneState=await page.evaluate(()=>({
+    scene:document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-axdash-bg"),
+    saved:JSON.parse(localStorage.getItem("aximach.dashboard.experience.v2")||"{}"),
+    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  }));
+  if(dashboardSceneState.scene!=="halftone"||dashboardSceneState.saved.background!=="halftone"||
+     dashboardSceneState.manufacturing!==manufacturingBeforeDashboardPrefs){
+    throw new Error("Dashboard creative scene selection did not persist independently of manufacturing data: "+JSON.stringify(dashboardSceneState));
+  }
+  console.log("PASS 15-scene dashboard studio selector persists presentation only and does not mutate manufacturing data");
 
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
