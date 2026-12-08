@@ -324,11 +324,12 @@ try {
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
   await dashboardModes.filter({ hasText: "Workspaces" }).click();
-  const workspaceCards=page.locator(".axdash-workspace-grid .axdash-workspace-card");
-  if (await workspaceCards.count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
-  const productionWorkspaceCard=page.locator(".axdash-workspace-card[data-module='production']");
-  const productionCardStyle=await productionWorkspaceCard.evaluate(element=>({span:getComputedStyle(element).gridColumnEnd,box:element.getBoundingClientRect().toJSON()}));
-  if(productionCardStyle.span!=="span 2"||productionCardStyle.box.width<300)throw new Error("Production workspace should be the distinctive wide launch card in the module bento grid.");
+  const flowModules=page.locator(".axdash-flow-module");
+  const flowStages=page.locator(".axdash-flow-stage");
+  if(await flowModules.count()!==12||await flowStages.count()!==6)throw new Error("Manufacturing flowline must expose all twelve modules across six workflow stages.");
+  const productionFlow=page.locator(".axdash-flow-stage[data-stage='production'] .axdash-flow-module[data-module='production']");
+  if(await productionFlow.count()!==1||!(await productionFlow.evaluate(element=>element.classList.contains("is-featured"))))throw new Error("Production must remain the visual anchor in the manufacturing flowline.");
+  if(await page.locator(".axdash-workspace-card").count()!==0)throw new Error("The workspace directory should use flow navigation rather than cards.");
   if(await page.locator(".axdash-modebar .axdash-all-modules").count()!==0)throw new Error("Workspaces view duplicates its full-catalogue action in the navigation.");
   const desktopDirectory=await page.locator("[data-view='workspaces'] .axdash-workspace-directory").boundingBox();
   if(!desktopDirectory||desktopDirectory.width<700)throw new Error("Desktop workspace directory did not form a wide module-card canvas.");
@@ -822,24 +823,26 @@ try {
   await mobileModes.filter({hasText:"Workspaces"}).click();
   const mobileWorkspaceDesign=await mobilePage.locator("[data-view='workspaces']").evaluate(element=>{
     const root=document.querySelector("[data-testid='dashboard-cockpit']");
-    const grid=element.querySelector(".axdash-workspace-grid");
-    const card=element.querySelector(".axdash-workspace-card[data-module='production']");
+    const flow=element.querySelector(".axdash-flowline");
+    const stages=[...element.querySelectorAll(".axdash-flow-stage")];
+    const production=element.querySelector(".axdash-flow-stage[data-stage='production']");
     const hero=root?.querySelector(".axdash-hero");
     return {
       viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
-      columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-      cards:grid?.querySelectorAll(".axdash-workspace-card").length||0,
-      productionSpan:card?getComputedStyle(card).gridColumnEnd:"",
+      modules:element.querySelectorAll(".axdash-flow-module").length,stages:stages.length,
+      flowColumns:getComputedStyle(flow).gridTemplateColumns.split(" ").length,
+      productionModules:production?.querySelectorAll(".axdash-flow-module").length||0,
       heroHeight:hero?.getBoundingClientRect().height||0,
       navOverflow:root?.querySelector(".axdash-modebar").scrollWidth||0,
-      duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0
+      duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0,
+      cardCount:element.querySelectorAll(".axdash-workspace-card").length
     };
   });
-  if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.columns!==2||
-     mobileWorkspaceDesign.cards!==12||mobileWorkspaceDesign.productionSpan!=="span 2"||
-     mobileWorkspaceDesign.heroHeight>250||mobileWorkspaceDesign.navOverflow>mobileWorkspaceDesign.viewport||
-     mobileWorkspaceDesign.duplicateCatalogue!==0){
-    throw new Error("Mobile workspace creative-card composition is too dense, clipped or repetitive: "+JSON.stringify(mobileWorkspaceDesign));
+  if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.flowColumns!==1||
+     mobileWorkspaceDesign.modules!==12||mobileWorkspaceDesign.stages!==6||mobileWorkspaceDesign.productionModules!==1||
+     mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>250||
+     mobileWorkspaceDesign.navOverflow>mobileWorkspaceDesign.viewport||mobileWorkspaceDesign.duplicateCatalogue!==0){
+    throw new Error("Mobile manufacturing flowline is clipped, too dense or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
   }
   await mobileModes.filter({hasText:"Command"}).click();
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {

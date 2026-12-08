@@ -68,6 +68,15 @@ const QUICK_MODULES: { id: string; label: string; detail: string; icon: LucideIc
   { id: "process-master", label: "Process library", detail: "Manufacturing processes", icon: Workflow }
 ];
 
+const WORKSPACE_STAGES = [
+  { id: "commercial", number: "01", label: "Commercial", note: "Customers, orders & cost", modules: ["companies", "purchasing", "costing"] },
+  { id: "engineering", number: "02", label: "Engineering", note: "Parts & process definition", modules: ["components", "process-master", "route-flow"] },
+  { id: "supply", number: "03", label: "Supply chain", note: "Vendors & materials", modules: ["vendors", "inventory"] },
+  { id: "production", number: "04", label: "Production", note: "Plan, route & execute", modules: ["production"] },
+  { id: "quality", number: "05", label: "Quality", note: "Inspection & control", modules: ["quality"] },
+  { id: "delivery", number: "06", label: "Delivery & insight", note: "Dispatch & performance", modules: ["dispatch", "reports"] }
+] as const;
+
 function MetricTile({
   label, value, detail, icon: Icon, tone = "default", onClick
 }: {
@@ -608,20 +617,26 @@ export default function DashboardWorkspace({
             <span><small>FULL CATALOGUE</small><strong>All {moduleCount} modules</strong></span><ArrowRight size={19} />
           </button>
         </div>
-        <div className="axdash-workspace-grid">{QUICK_MODULES.map((item,index) => {
-          const Icon = item.icon;
-          const group = index < 4 ? "DIRECTORY" : index < 8 ? "OPERATIONS" : "CONTROL";
-          return <button type="button" className={"axdash-workspace-card" + (item.id === "production" ? " is-production-feature" : "")}
-            data-module={item.id} data-module-index={index+1} key={item.id} onClick={() => onSelectModule(item.id)}>
-            <span className="axdash-workspace-card-top">
-              <span className="axdash-workspace-index">{String(index+1).padStart(2,"0")} / {group}</span>
-              <span className="axdash-workspace-icon"><Icon size={21} /></span>
-            </span>
-            <span className="axdash-workspace-card-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
-            {item.id === "production" && <span className="axdash-workspace-route-art" aria-hidden="true"><i/><i/><i/><b/></span>}
-            <span className="axdash-workspace-card-bottom"><small>OPEN WORKSPACE</small><ArrowUpRight size={16}/></span>
-          </button>;
-        })}</div>
+        <div className="axdash-flowline" aria-label="Manufacturing workflow module navigation">
+          <div className="axdash-flowline-track" aria-hidden="true"><i /></div>
+          {WORKSPACE_STAGES.map(stage => <section className={"axdash-flow-stage stage-" + stage.id} data-stage={stage.id} key={stage.id}>
+            <div className="axdash-flow-stage-heading">
+              <span className="axdash-flow-node">{stage.number}</span>
+              <span className="axdash-flow-stage-copy"><strong>{stage.label}</strong><small>{stage.note}</small></span>
+            </div>
+            <div className="axdash-flow-modules">
+              {stage.modules.map(moduleId => {
+                const item = QUICK_MODULES.find(candidate => candidate.id === moduleId);
+                if (!item) return null;
+                const Icon = item.icon;
+                return <button type="button" className={"axdash-flow-module" + (item.id === "production" ? " is-featured" : "")}
+                  data-module={item.id} key={item.id} onClick={() => onSelectModule(item.id)}>
+                  <Icon size={16} /><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={14} />
+                </button>;
+              })}
+            </div>
+          </section>)}
+        </div>
       </section>
     </div>}
 

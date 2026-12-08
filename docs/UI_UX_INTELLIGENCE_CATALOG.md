@@ -147,3 +147,15 @@ Changes:
 - All cards remain real module launch actions and preserve existing module IDs, routes and data. The decorative production route motif is a visual signifier, not a representation of a specific live work order.
 
 Browser acceptance now verifies the mobile two-column grid, wide production feature card, compact hero, no tab overflow and no duplicate catalogue action.
+
+
+## Manufacturing Flowline navigation — 8 December 2026
+
+The workspace directory now uses a process-oriented flowline rather than the temporary bento/card concept. Twelve module links are grouped into six explicit manufacturing stages: Commercial, Engineering, Supply chain, Production, Quality, and Delivery & insight.
+
+- Desktop: six stage nodes arranged on one connected horizontal process rail.
+- Tablet: three-column stage layout with restrained separators.
+- Android/mobile: a single vertical process spine with connected stage markers and compact text-first module actions.
+- Production receives stronger typographic emphasis as the central execution stage; it is not represented as a fabricated live production route.
+- Every module still calls the same existing onSelectModule handler with its original module ID. No module, route, manufacturing record, permission or data schema is changed.
+- Browser acceptance checks all twelve links, all six stages, responsive single-column phone layout, no card remnants, no horizontal overflow and the existing catalogue action behavior.
