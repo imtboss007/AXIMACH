@@ -30,6 +30,14 @@ type Props = {
 type DashboardView = "command" | "production" | "network" | "insights" | "workspaces";
 type OperationFilter = "all" | "running" | "planned" | "complete" | "exceptions";
 type Density = "comfortable" | "compact";
+type DashboardBackground = "op-art" | "silk" | "paper" | "smoke" | "sunlight" | "halftone" | "grain" | "mat" | "gradient" | "neon" | "ink" | "night" | "plaster" | "window" | "renaissance";
+const DASHBOARD_BACKGROUNDS: {id:DashboardBackground;label:string}[] = [
+  {id:"op-art",label:"Op-art rings"},{id:"silk",label:"Silk ribbon"},{id:"paper",label:"Crumpled paper"},
+  {id:"smoke",label:"Black smoke"},{id:"sunlight",label:"Dappled sunlight"},{id:"halftone",label:"Halftone dots"},
+  {id:"grain",label:"Blurred grain"},{id:"mat",label:"Cutting mat"},{id:"gradient",label:"Grainy gradient"},
+  {id:"neon",label:"Rainy neon"},{id:"ink",label:"Ink sketch"},{id:"night",label:"Night vision"},
+  {id:"plaster",label:"Plaster relief"},{id:"window",label:"Airplane window"},{id:"renaissance",label:"Renaissance"}
+];
 
 const VIEW_TABS: { id: DashboardView; label: string; detail: string; icon: LucideIcon }[] = [
   { id: "command", label: "Command", detail: "Priorities and work queue", icon: Command },
@@ -108,7 +116,7 @@ export default function DashboardWorkspace({
   const recentOperations = sortedOperations.slice(0, 20);
 
   const [initialPreferences] = useState(() => {
-    const defaults = { view: "command" as DashboardView, density: "comfortable" as Density, showPriority: true, showRoute: true };
+    const defaults = { view: "command" as DashboardView, density: "comfortable" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground };
     try {
       const raw = typeof window !== "undefined" ? window.localStorage.getItem("aximach.dashboard.experience.v2") : null;
       const saved = raw ? JSON.parse(raw) : {};
@@ -116,7 +124,8 @@ export default function DashboardWorkspace({
         view: VIEW_TABS.some(tab => tab.id === saved.view) ? saved.view as DashboardView : defaults.view,
         density: saved.density === "compact" ? "compact" as Density : "comfortable" as Density,
         showPriority: typeof saved.showPriority === "boolean" ? saved.showPriority : defaults.showPriority,
-        showRoute: typeof saved.showRoute === "boolean" ? saved.showRoute : defaults.showRoute
+        showRoute: typeof saved.showRoute === "boolean" ? saved.showRoute : defaults.showRoute,
+        background: DASHBOARD_BACKGROUNDS.some(item=>item.id===saved.background) ? saved.background as DashboardBackground : defaults.background
       };
     } catch { return defaults; }
   });
@@ -129,11 +138,12 @@ export default function DashboardWorkspace({
   const [showPriority, setShowPriority] = useState(initialPreferences.showPriority);
   const [showRoute, setShowRoute] = useState(initialPreferences.showRoute);
   const [network3D, setNetwork3D] = useState(false);
+  const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
 
   useEffect(() => {
     try {
       localStorage.setItem("aximach.dashboard.experience.v2", JSON.stringify({
-        view, density, showPriority, showRoute
+        view, density, showPriority, showRoute, background
       }));
     } catch { /* Dashboard remains usable when browser storage is unavailable. */ }
   }, [view, density, showPriority, showRoute]);
@@ -264,7 +274,7 @@ export default function DashboardWorkspace({
   </section>;
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
-    data-testid="dashboard-cockpit" data-density={density}>
+    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background}>
     <header className="axdash-hero dashboard-cockpit-header">
       <div className="axdash-hero-top">
         <div className="axdash-brand-lockup"><span className="axdash-brand-mark">A</span>
@@ -294,12 +304,17 @@ export default function DashboardWorkspace({
         <button type="button" aria-pressed={density === "comfortable"} onClick={() => setDensity("comfortable")}>Comfortable</button>
         <button type="button" aria-pressed={density === "compact"} onClick={() => setDensity("compact")}>Compact</button>
       </div>
+      <div className="axdash-customizer-group"><span>Scene</span>
+        <select aria-label="Dashboard scene treatment" value={background} onChange={event=>setBackground(event.target.value as DashboardBackground)}>
+          {DASHBOARD_BACKGROUNDS.map(item=><option value={item.id} key={item.id}>{item.label}</option>)}
+        </select>
+      </div>
       <div className="axdash-customizer-group"><span>Widgets</span>
         <button type="button" aria-pressed={showPriority} onClick={() => setShowPriority(value => !value)}>Priority queue {showPriority ? "On" : "Off"}</button>
         <button type="button" aria-pressed={showRoute} onClick={() => setShowRoute(value => !value)}>Job route {showRoute ? "On" : "Off"}</button>
       </div>
       <button type="button" className="axdash-reset" onClick={() => {
-        setDensity("comfortable"); setShowPriority(true); setShowRoute(true);
+        setDensity("comfortable"); setShowPriority(true); setShowRoute(true); setBackground("mat");
         setView("command"); setFilter("all"); setSearch(""); setCustomizerOpen(false);
       }}>Reset dashboard</button>
     </section>}
