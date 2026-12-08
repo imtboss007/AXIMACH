@@ -236,46 +236,61 @@ try {
 
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
-  const cockpitSummaryRows = page.locator("[data-testid='dashboard-cockpit-summary'] .dashboard-cockpit-summary-line");
-  if (await cockpitSummaryRows.count() !== 9) throw new Error("Manufacturing Universe summary must expose all nine saved-record indicators.");
+  const dashboardModes = page.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
+  if (await dashboardModes.count() !== 5) throw new Error("Dashboard must expose five selectable manufacturing workspaces.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
-  await page.locator("[data-testid='dashboard-cockpit-kpis']").waitFor();
   await page.locator("[data-testid='dashboard-cockpit-route']").waitFor();
+  const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
+  await operationSearch.fill("CNC");
+  if (await page.locator(".axdash-operation-row").count() < 1) throw new Error("Dashboard operation search did not filter saved CNC records.");
+  await page.getByRole("button", { name: "Clear operation search" }).first().click();
+  const exceptionFilter = page.locator(".axdash-filterbar button").filter({ hasText: "Exceptions" }).first();
+  await exceptionFilter.click();
+  if (await exceptionFilter.getAttribute("aria-pressed") !== "true") throw new Error("Dashboard status filter did not activate.");
+  await page.locator(".axdash-filterbar button").filter({ hasText: "All work" }).first().click();
+  const firstOperation = page.locator(".axdash-operation-row").first();
+  await firstOperation.click();
+  if (await firstOperation.getAttribute("aria-pressed") !== "true") throw new Error("Selecting a work-queue row did not update its selected state.");
+  await dashboardModes.filter({ hasText: "Shop floor" }).click();
+  await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
+  await dashboardModes.filter({ hasText: "Network" }).click();
+  await page.getByRole("button", { name: "Show 3D view" }).click();
+  const sphereModules = page.locator(".ax-orb-module-shell .ax-orb-satellite");
+  await page.waitForFunction(() => document.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length === 22, null, { timeout: 15000 });
+  if (await sphereModules.count() !== 22) throw new Error("The optional 3D network explorer does not expose all 22 module controls.");
+  await dashboardModes.filter({ hasText: "Intelligence" }).click();
+  if (await page.locator("[data-testid='dashboard-cockpit-kpis'] .axdash-metric").count() !== 6) throw new Error("Intelligence workspace must expose six drill-down KPI tiles.");
+  await dashboardModes.filter({ hasText: "Workspaces" }).click();
+  if (await page.locator(".axdash-workspace-grid button").count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
+  await dashboardModes.filter({ hasText: "Command" }).click();
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      summary:rect(".dashboard-cockpit-summary"),
-      universe:rect(".dashboard-cockpit-universe"),
-      right:rect(".dashboard-cockpit-right"),
-      route:rect(".dashboard-cockpit-route")
+      workqueue:rect(".axdash-workqueue"),
+      aside:rect(".axdash-command-aside"),
+      route:rect(".axdash-route-panel")
     };
   });
   if (desktopCockpit.documentWidth > desktopCockpit.viewportWidth + 1 ||
-      !desktopCockpit.summary || !desktopCockpit.universe || !desktopCockpit.right || !desktopCockpit.route ||
-      desktopCockpit.summary.right > desktopCockpit.universe.left + 2 ||
-      desktopCockpit.universe.right > desktopCockpit.right.left + 2) {
-    throw new Error("Desktop Manufacturing Universe cockpit columns overlap or overflow: " + JSON.stringify(desktopCockpit));
+      !desktopCockpit.workqueue || !desktopCockpit.aside || !desktopCockpit.route ||
+      desktopCockpit.workqueue.right > desktopCockpit.aside.left + 2) {
+    throw new Error("Desktop interactive command workspace overlaps or overflows: " + JSON.stringify(desktopCockpit));
   }
-  console.log("PASS Manufacturing Universe desktop cockpit, nine summary indicators, operations, KPI and route panels");
   const redesignedDashboard = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => ({
     hasRedesignClass: element.classList.contains("dashboard-cockpit-redesign"),
-    dataOrbCards: element.querySelectorAll(".dashboard-data-orb-grid .dashboard-data-orb-card").length,
-    metricRibbonLinks: element.querySelectorAll(".dashboard-cockpit-ribbon button").length,
-    masterRecordKpis: element.querySelectorAll(".dashboard-metric-grid .dashboard-metric-card").length,
-    quickAccessLinks: element.querySelectorAll(".dashboard-shortcuts .shortcut-card").length,
-    moduleNodes: element.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length
+    modeCount: element.querySelectorAll(".axdash-mode").length,
+    metricTiles: element.querySelectorAll(".axdash-view[data-view='command'] .axdash-metric").length,
+    filterOptions: element.querySelectorAll(".axdash-filterbar button").length,
+    directActions: element.querySelectorAll(".axdash-quick-actions button").length
   }));
-  if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.dataOrbCards !== 5 ||
-      redesignedDashboard.metricRibbonLinks !== 7 || redesignedDashboard.masterRecordKpis !== 6 ||
-      redesignedDashboard.quickAccessLinks !== 8 || redesignedDashboard.moduleNodes !== 22) {
-    throw new Error("Redesigned dashboard or preserved data/navigation controls failed acceptance: " + JSON.stringify(redesignedDashboard));
+  if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 5 ||
+      redesignedDashboard.metricTiles !== 4 || redesignedDashboard.filterOptions !== 5 ||
+      redesignedDashboard.directActions !== 6) {
+    throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
-  console.log("PASS redesigned command dashboard: all five data orbs, seven metric links, six KPI cards, eight quick-access links and 22 module nodes preserved");
-  const sphereModules = page.locator(".ax-orb-module-shell .ax-orb-satellite");
-  await page.waitForFunction(() => document.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length === 22, null, { timeout: 15000 });
-  if (await sphereModules.count() !== 22) throw new Error("The 3D command sphere does not expose all 22 module controls.");
+  console.log("PASS five dashboard workspaces, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
@@ -717,20 +732,18 @@ try {
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      universe:rect(".dashboard-cockpit-universe"),
-      summary:rect(".dashboard-cockpit-summary"),
-      right:rect(".dashboard-cockpit-right"),
-      route:rect(".dashboard-cockpit-route")
+      workqueue:rect(".axdash-workqueue"),
+      aside:rect(".axdash-command-aside"),
+      route:rect(".axdash-route-panel")
     };
   });
   if (mobileCockpitGeometry.documentWidth > mobileCockpitGeometry.viewportWidth + 1 ||
-      !mobileCockpitGeometry.universe || !mobileCockpitGeometry.summary || !mobileCockpitGeometry.right ||
-      mobileCockpitGeometry.universe.top >= mobileCockpitGeometry.summary.top ||
-      mobileCockpitGeometry.summary.top >= mobileCockpitGeometry.right.top ||
+      !mobileCockpitGeometry.workqueue || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.route ||
+      mobileCockpitGeometry.workqueue.top >= mobileCockpitGeometry.aside.top ||
       mobileCockpitGeometry.route.width > mobileCockpitGeometry.viewportWidth + 1) {
-    throw new Error("Phone Manufacturing Universe cockpit does not stack without horizontal overflow: " + JSON.stringify(mobileCockpitGeometry));
+    throw new Error("Phone interactive dashboard does not stack its worklist, selected details and process route: " + JSON.stringify(mobileCockpitGeometry));
   }
-  console.log("PASS phone Manufacturing Universe cockpit stacks 3D hub, summary, operations and route without overflow");
+  console.log("PASS phone command workspace stacks work queue, selected details and route without horizontal overflow");
   const mobileGeometry = await mobilePage.evaluate(() => {
     const page = document.querySelector("main.page-content");
     const rect = page?.getBoundingClientRect();
@@ -1844,9 +1857,12 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
-  // Verify the mobile Dashboard keeps its separate live six-record 3D shell visible.
+  // The 3D network stays optional; the user opens it from the Network dashboard workspace.
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  await page.locator("[aria-label='Dashboard workspaces'] .axdash-mode").filter({ hasText: "Network" }).click();
+  await page.getByRole("button", { name: "Show 3D view" }).click();
   const mobileRecordShell = page.locator(".ax-orb-lower-shell");
-  await mobileRecordShell.waitFor({ state: "attached", timeout: 10000 });
+  await mobileRecordShell.waitFor({ state: "attached", timeout: 15000 });
   await mobileRecordShell.scrollIntoViewIfNeeded();
   const mobileRecordShellState = await mobileRecordShell.evaluate(element => {
     const bounds = element.getBoundingClientRect();
