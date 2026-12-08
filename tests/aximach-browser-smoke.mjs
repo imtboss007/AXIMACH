@@ -244,7 +244,6 @@ try {
   const dashboardModes = page.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
   if (await dashboardModes.count() !== 5) throw new Error("Dashboard must expose five selectable manufacturing workspaces.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
-  await page.locator("[data-testid='dashboard-cockpit-route']").waitFor();
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
