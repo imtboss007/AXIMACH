@@ -83,3 +83,39 @@ The Theme Studio now also exposes an Advanced Design Lab and a 20-item component
 A shared Workspace View toolbar is now mounted in the single application shell before lazy workspace content. It provides global comfortable/balanced/compact density, standard/expanded width and standard/44px touch-control modes. The toolbar explains that settings affect presentation only and provides a reset. Preferences use a separate local-storage key and custom event; they are not mixed with AXIMACH manufacturing records.
 
 This is an actual cross-module integration, unlike the Theme Studio local previews. It does not claim that every advanced effect, text animation or navigation preview has been migrated into every production module. CI and phone/desktop visual acceptance remain pending for the feature branch.
+
+
+## Production dashboard migration — 8 December 2026
+
+This section records the current dashboard-specific migration of the supplied design and interaction catalogue. It is deliberately narrower than the full master prompt. A catalogue preview is not counted as a production feature unless the interaction is bound to real AXIMACH records and has a regression assertion.
+
+### Production-connected techniques in the dashboard
+
+| Supplied technique family | Dashboard implementation | Boundary / evidence |
+|---|---|---|
+| Multi-view / spatial information architecture | Five selectable workspaces: Command, Shop Floor, Network, Intelligence and Workspaces | Switching modes changes the rendered workspace, not just a tab highlight. |
+| Recognition over recall / signifiers / common region / proximity | Operation queue search and status chips; selectable operation rows; selected-operation inspector; connected route stage cards | Uses saved operations, PO, part and vendor links. |
+| Feedforward / goal-gradient / object constancy | Quantity progress and completion, exception queue, selected machine and selected operation remain linked to their details | Derived from saved operation and asset records only. |
+| Direct manipulation / contextual inspection | Select machine asset; inspect manufacturer, model, axes, work envelope, spindle limit, material/process capability and maintenance date | Uses ManufacturingData machines/factories; it is not a surveyed floor layout or live telemetry. |
+| Spatial / perspective card treatment | Machine Fleet spatial selector with pointer/touch selection and reduced-motion-aware entrance feedback | Schematic asset selector only. A second Technical Register mode presents the same records as a dense list. |
+| Poka-yoke / safe interaction | Machine status filters, search and selection are read-only; record editing opens the existing machine register | No synthetic write or status mutation from the dashboard. |
+| Progressive disclosure | Dashboard Studio reveals density, widget visibility and scene treatment controls | Preferences stored separately under `aximach.dashboard.experience.v2`. |
+| Scroll snap / adaptive density | Horizontal workspace selector and process route scrollers; compact/comfortable presentation | Phone layout stacks the inspector and provides horizontal control scrollers. |
+| Theme/design language integration | Dashboard surfaces inherit AXIMACH palette and design tokens; selected profile selectors affect selected dashboard surfaces | This is a production migration on the dashboard, not a claim that every one of the 25 design profiles is bespoke across all 22 modules. |
+| Background-treatment catalogue | 15 supplied background treatments can be selected for the machine-fleet scene | CSS-only surface treatments; no factory data or machine status is changed. |
+| Motion principles | Existing Motion runtime drives workspace and machine-item transitions | OS and application reduced-motion gates remain authoritative. |
+| Responsive composition | Desktop multi-column command workspace; tablet reflow; phone one-column worklist/inspector and two-column fleet cards | Playwright geometry assertions cover desktop and 390px phone view. Physical-device acceptance remains separate. |
+
+### Explicitly not claimed as production migrated
+
+- The full set of 18 text animation treatments is still represented by Experience Lab/Advanced Design Lab previews; it is not asserted to be a production text-animation system across dashboard metrics and headings.
+- The 10 navigation-pattern previews remain examples. Existing application navigation and 22 module IDs are retained; no global navigation rewrite is claimed.
+- The 20 component gallery families are still not universal replacements for existing forms, dialogs, filters, tables and module controls.
+- Arbitrary drag-to-resize or drag-to-rearrange dashboard panels, universal FLIP/shared-element transitions, full gesture physics, audio-reactive effects and WebXR are not implemented by this dashboard migration.
+- No particle field, flow field, volumetric lighting, machine telemetry, OEE or real-time industrial connection is fabricated.
+
+### Verification added for this migration
+
+The browser acceptance script now covers five view modes, operation search/filter/select, optional 22-module 3D network, 12 workspace shortcuts, machine asset search/status filtering/selection, spatial-versus-register display, selected machine capability inspection, dashboard scene preference persistence, and separation from the canonical manufacturing data key.
+
+The latest full workflow must pass before this migration is treated as verified or the hosted Pages preview is called current. Physical Android-device review and complete style-by-style/profile-by-profile visual acceptance remain open.
