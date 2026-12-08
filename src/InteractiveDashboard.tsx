@@ -262,7 +262,7 @@ export default function DashboardWorkspace({
     </div>
   </section>;
 
-  return <section className={"workspace-page axdash axdash-density-" + density}
+  return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
     data-testid="dashboard-cockpit" data-density={density}>
     <header className="axdash-hero dashboard-cockpit-header">
       <div className="axdash-hero-top">
