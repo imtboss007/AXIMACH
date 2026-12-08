@@ -355,7 +355,7 @@ try {
   const orbitBounds=await workspaceOrbit.boundingBox();
   if(!desktopDirectory||desktopDirectory.width<700||!orbitBounds||orbitBounds.width<420)throw new Error("Desktop spatial workspace did not use the available canvas.");
   const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
-  await page.getByRole("button",{name:/Customize/}).click();
+  await page.locator(".axdash-customize-trigger").click();
   await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
   const dashboardSceneState=await page.evaluate(()=>({
     scene:document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-axdash-bg"),
