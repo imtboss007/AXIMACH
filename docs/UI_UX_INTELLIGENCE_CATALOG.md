@@ -132,3 +132,18 @@ The dashboard Command workspace now leads with an Operations Atlas, replacing th
 Selection in any lens updates the shared selected-operation context and its detail rail. The existing machine fleet explorer is moved into Shop Floor, alongside the 3D workcell schematic, where asset inspection is contextually relevant. Existing register, filters, machine capability inspection, module navigation and manufacturing records are retained. No new runtime package, schema, mutation or telemetry source was added.
 
 Verification added: Playwright coverage for atlas lens switching, saved stage selection, and the machine fleet in its revised Shop Floor location. The factory-scene motion test now accepts both normal-motion and OS reduced-motion modes, requiring auto-rotation to be unavailable when reduced motion is active.
+
+
+## Workspace directory creative composition — 8 December 2026
+
+The mobile/desktop workspace directory was redesigned after review of an Android screenshot showing an oversized repeated brand hero, clipped workspace tabs, duplicate full-catalogue actions and a generic one-column stack of module rows.
+
+Changes:
+- Removed the repeated AXIMACH logo lockup inside the dashboard hero (the app shell already owns the primary brand). The hero now tells the manufacturing story in plain language: "From first quote to finished part."
+- Rebalanced the utility row and compressed the phone hero hierarchy.
+- On phones, the five workspace controls fit into one equal-width icon/label rail without the previous horizontally clipped scrolling strip.
+- Removed duplicate "All modules" navigation and footer actions while the user is already in Workspaces; the directory retains one full-catalogue action.
+- Replaced generic rows with a three-column desktop / two-column phone module-card grid. Production is a wide feature card with a simple route motif; all other cards get sequence, functional grouping, differentiated accent and clear open affordance.
+- All cards remain real module launch actions and preserve existing module IDs, routes and data. The decorative production route motif is a visual signifier, not a representation of a specific live work order.
+
+Browser acceptance now verifies the mobile two-column grid, wide production feature card, compact hero, no tab overflow and no duplicate catalogue action.

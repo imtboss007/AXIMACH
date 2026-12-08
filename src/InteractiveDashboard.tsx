@@ -16,6 +16,7 @@ import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
+import "./interactive-dashboard-creative.css";
 
 type DashboardNavigationContext = {
   companyId?: string;
@@ -302,10 +303,11 @@ export default function DashboardWorkspace({
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background}>
     <header className="axdash-hero dashboard-cockpit-header">
       <div className="axdash-hero-top">
-        <div className="axdash-brand-lockup"><span className="axdash-brand-mark">A</span>
-          <span><strong>AXIMACH</strong><small>MANUFACTURING INTELLIGENCE</small></span></div>
+        <div className="axdash-hero-context">
+          <span>AXIMACH / MANUFACTURING WORKSPACE</span>
+          <small className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</small>
+        </div>
         <div className="axdash-hero-actions">
-          <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</span>
           <span className="axdash-date">{dateLabel}</span>
           <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
             <Command size={15} /> 3D Command Centre
@@ -317,9 +319,9 @@ export default function DashboardWorkspace({
         </div>
       </div>
       <div className="axdash-hero-copy dashboard-cockpit-title">
-        <span className="axdash-eyebrow">CONNECTED INDUSTRIAL OPERATIONS / {dateLabel.toUpperCase()}</span>
-        <h1>Manufacturing Universe <em>Control plane</em></h1>
-        <p>Choose an operating view, inspect saved work, and move directly into the right workspace.</p>
+        <span className="axdash-eyebrow">END-TO-END MANUFACTURING / {dateLabel.toUpperCase()}</span>
+        <h1>From first quote to <em>finished part.</em></h1>
+        <p>Orders, components, vendors and shop-floor work—connected in one place.</p>
       </div>
     </header>
 
@@ -353,9 +355,9 @@ export default function DashboardWorkspace({
           {view === tab.id && <i />}
         </button>;
       })}
-      <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
+      {view !== "workspaces" && <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
         All {moduleCount} modules <ArrowRight size={15} />
-      </button>
+      </button>}
     </nav>
 
     <div className="axdash-status-strip">
@@ -599,18 +601,31 @@ export default function DashboardWorkspace({
 
     {view === "workspaces" && <div className="axdash-view" data-view="workspaces">
       <section className="axdash-panel axdash-workspace-directory">
-        <div className="axdash-panel-heading"><div><span className="axdash-kicker">AXIMACH MODULE DIRECTORY</span><h2>Choose your workspace</h2>
-          <p>Open the manufacturing function you need. Existing routes and records remain unchanged.</p></div>
-          <button type="button" className="axdash-text-action" onClick={onOpenModules}>Explore all {moduleCount} modules <ArrowRight size={14} /></button></div>
-        <div className="axdash-workspace-grid">{QUICK_MODULES.map(item => {
+        <div className="axdash-workspace-intro">
+          <div><span className="axdash-kicker">YOUR WORKSHOP / MODULE INDEX</span><h2>Pick a place to start.</h2>
+            <p>The same jobs, parts, suppliers and production history follow you between workspaces.</p></div>
+          <button type="button" className="axdash-workspace-all" onClick={onOpenModules}>
+            <span><small>FULL CATALOGUE</small><strong>All {moduleCount} modules</strong></span><ArrowRight size={19} />
+          </button>
+        </div>
+        <div className="axdash-workspace-grid">{QUICK_MODULES.map((item,index) => {
           const Icon = item.icon;
-          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
-            <span className="axdash-workspace-icon"><Icon size={20} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={15} /></button>;
+          const group = index < 4 ? "DIRECTORY" : index < 8 ? "OPERATIONS" : "CONTROL";
+          return <button type="button" className={"axdash-workspace-card" + (item.id === "production" ? " is-production-feature" : "")}
+            data-module={item.id} data-module-index={index+1} key={item.id} onClick={() => onSelectModule(item.id)}>
+            <span className="axdash-workspace-card-top">
+              <span className="axdash-workspace-index">{String(index+1).padStart(2,"0")} / {group}</span>
+              <span className="axdash-workspace-icon"><Icon size={21} /></span>
+            </span>
+            <span className="axdash-workspace-card-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+            {item.id === "production" && <span className="axdash-workspace-route-art" aria-hidden="true"><i/><i/><i/><b/></span>}
+            <span className="axdash-workspace-card-bottom"><small>OPEN WORKSPACE</small><ArrowUpRight size={16}/></span>
+          </button>;
         })}</div>
       </section>
     </div>}
 
     <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. Dashboard preferences are stored separately from manufacturing records. All figures reflect saved AXIMACH data.</span>
-      <button type="button" onClick={() => onOpenModules()}>All workspaces <ArrowRight size={13} /></button></footer>
+      {view !== "workspaces" && <button type="button" onClick={() => onOpenModules()}>All workspaces <ArrowRight size={13} /></button>}</footer>
   </section>;
 }

@@ -324,7 +324,14 @@ try {
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
   await dashboardModes.filter({ hasText: "Workspaces" }).click();
-  if (await page.locator(".axdash-workspace-grid button").count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
+  const workspaceCards=page.locator(".axdash-workspace-grid .axdash-workspace-card");
+  if (await workspaceCards.count() !== 12) throw new Error("Workspace directory must expose twelve direct module shortcuts.");
+  const productionWorkspaceCard=page.locator(".axdash-workspace-card[data-module='production']");
+  const productionCardStyle=await productionWorkspaceCard.evaluate(element=>({span:getComputedStyle(element).gridColumnEnd,box:element.getBoundingClientRect().toJSON()}));
+  if(productionCardStyle.span!=="span 2"||productionCardStyle.box.width<300)throw new Error("Production workspace should be the distinctive wide launch card in the module bento grid.");
+  if(await page.locator(".axdash-modebar .axdash-all-modules").count()!==0)throw new Error("Workspaces view duplicates its full-catalogue action in the navigation.");
+  const desktopDirectory=await page.locator("[data-view='workspaces'] .axdash-workspace-directory").boundingBox();
+  if(!desktopDirectory||desktopDirectory.width<700)throw new Error("Desktop workspace directory did not form a wide module-card canvas.");
   const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await page.getByRole("button",{name:/Customize/}).click();
   await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
@@ -811,6 +818,30 @@ try {
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.locator("nav.command-rail").waitFor({ state: "attached" });
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  const mobileModes=mobilePage.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
+  await mobileModes.filter({hasText:"Workspaces"}).click();
+  const mobileWorkspaceDesign=await mobilePage.locator("[data-view='workspaces']").evaluate(element=>{
+    const root=document.querySelector("[data-testid='dashboard-cockpit']");
+    const grid=element.querySelector(".axdash-workspace-grid");
+    const card=element.querySelector(".axdash-workspace-card[data-module='production']");
+    const hero=root?.querySelector(".axdash-hero");
+    return {
+      viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+      columns:getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      cards:grid?.querySelectorAll(".axdash-workspace-card").length||0,
+      productionSpan:card?getComputedStyle(card).gridColumnEnd:"",
+      heroHeight:hero?.getBoundingClientRect().height||0,
+      navOverflow:root?.querySelector(".axdash-modebar").scrollWidth||0,
+      duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0
+    };
+  });
+  if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.columns!==2||
+     mobileWorkspaceDesign.cards!==12||mobileWorkspaceDesign.productionSpan!=="span 2"||
+     mobileWorkspaceDesign.heroHeight>250||mobileWorkspaceDesign.navOverflow>mobileWorkspaceDesign.viewport||
+     mobileWorkspaceDesign.duplicateCatalogue!==0){
+    throw new Error("Mobile workspace creative-card composition is too dense, clipped or repetitive: "+JSON.stringify(mobileWorkspaceDesign));
+  }
+  await mobileModes.filter({hasText:"Command"}).click();
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
