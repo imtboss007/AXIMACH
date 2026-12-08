@@ -339,6 +339,11 @@ try {
   }
   console.log("PASS 15-scene dashboard studio selector persists presentation only and does not mutate manufacturing data");
 
+  // Earlier dashboard workspaces leave the tab selection wherever the sequence ended.
+  // Return to Command before asserting its desktop geometry.
+  await dashboardModes.filter({ hasText: "Command" }).click();
+  await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
+
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
@@ -346,13 +351,16 @@ try {
       documentWidth:document.documentElement.scrollWidth,
       workqueue:rect(".axdash-workqueue"),
       aside:rect(".axdash-command-aside"),
-      route:rect(".axdash-route-panel")
+      atlas:rect(".oa-atlas")
     };
   });
   if (desktopCockpit.documentWidth > desktopCockpit.viewportWidth + 1 ||
-      !desktopCockpit.workqueue || !desktopCockpit.aside || !desktopCockpit.route ||
-      desktopCockpit.workqueue.right > desktopCockpit.aside.left + 2) {
-    throw new Error("Desktop interactive command workspace overlaps or overflows: " + JSON.stringify(desktopCockpit));
+      !desktopCockpit.workqueue || !desktopCockpit.aside || !desktopCockpit.atlas ||
+      desktopCockpit.workqueue.right > desktopCockpit.aside.left + 2 ||
+      desktopCockpit.atlas.left < 0 ||
+      desktopCockpit.atlas.right > desktopCockpit.viewportWidth + 1 ||
+      desktopCockpit.atlas.width < 800) {
+    throw new Error("Desktop Operations Atlas / command workspace overlaps or overflows: " + JSON.stringify(desktopCockpit));
   }
   const redesignedDashboard = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => ({
     hasRedesignClass: element.classList.contains("dashboard-cockpit-redesign"),
