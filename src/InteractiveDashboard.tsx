@@ -609,13 +609,32 @@ export default function DashboardWorkspace({
     </div>}
 
     {view === "workspaces" && <div className="axdash-view" data-view="workspaces">
-      <section className="axdash-panel axdash-workspace-directory">
-        <div className="axdash-workspace-intro">
-          <div><span className="axdash-kicker">YOUR WORKSHOP / MODULE INDEX</span><h2>Pick a place to start.</h2>
-            <p>The same jobs, parts, suppliers and production history follow you between workspaces.</p></div>
-          <button type="button" className="axdash-workspace-all" onClick={onOpenModules}>
-            <span><small>FULL CATALOGUE</small><strong>All {moduleCount} modules</strong></span><ArrowRight size={19} />
-          </button>
+      <section className="axdash-workspace-directory axdash-workspace-universe">
+        <div className="axdash-universe-hero">
+          <div className="axdash-universe-copy">
+            <span className="axdash-universe-eyebrow"><i/> AXIMACH / 360° MANUFACTURING INTELLIGENCE</span>
+            <h2><span>Every capability.</span><em>One living system.</em></h2>
+            <p>Rotate the manufacturing universe. Select a satellite to enter its workspace. The geometry changes in Visual Experience Studio; the colour language follows your active Theme Studio palette.</p>
+            <div className="axdash-universe-stats" aria-label="Manufacturing universe coverage">
+              <span><strong>{moduleCount}</strong><small>CONNECTED MODULES</small></span>
+              <span><strong>{QUICK_MODULES.length}</strong><small>QUICK PATHWAYS</small></span>
+              <span><strong>12</strong><small>CORE GEOMETRIES</small></span>
+            </div>
+            <button type="button" className="axdash-universe-catalogue" onClick={onOpenModules}>
+              <span><small>EXPLORE THE FULL SYSTEM</small><strong>Open all {moduleCount} modules</strong></span><ArrowUpRight size={18}/>
+            </button>
+            <div className="axdash-universe-instruction"><span>DRAG TO ROTATE</span><i/><span>SELECT A SATELLITE TO ENTER</span></div>
+          </div>
+          <div className="axdash-workspace-orbit" data-testid="workspace-orbit" role="group" aria-label="Interactive three-dimensional AXIMACH module universe">
+            <AXIMACHOrb surface="dashboard" defaultVisualMode="holographic" onSelectModule={onSelectModule}/>
+            <div className="axdash-orbit-caption"><span>SPATIAL NAVIGATION / 22 MODULE SATELLITES</span><span>SHAPE STUDIO ENABLED</span></div>
+          </div>
+        </div>
+
+        <div className="axdash-journey-intro">
+          <span className="axdash-kicker">THE MANUFACTURING JOURNEY / SIX CONNECTED DOMAINS</span>
+          <h3>From first conversation to finished shipment.</h3>
+          <p>Use the orbit for direct module access, or follow the operational sequence below.</p>
         </div>
         <div className="axdash-flowline" aria-label="Manufacturing workflow module navigation">
           <div className="axdash-flowline-track" aria-hidden="true"><i /></div>
@@ -639,7 +658,6 @@ export default function DashboardWorkspace({
         </div>
       </section>
     </div>}
-
     <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. Dashboard preferences are stored separately from manufacturing records. All figures reflect saved AXIMACH data.</span>
       {view !== "workspaces" && <button type="button" onClick={() => onOpenModules()}>All workspaces <ArrowRight size={13} /></button>}</footer>
   </section>;

@@ -324,15 +324,34 @@ try {
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
   await dashboardModes.filter({ hasText: "Workspaces" }).click();
+  const workspaceOrbit=page.locator("[data-testid='workspace-orbit']");
+  await workspaceOrbit.waitFor({state:"visible",timeout:10000});
+  const orbMode=workspaceOrbit.locator(".ax-orb-stage");
+  if(await workspaceOrbit.locator(".ax-orb-satellite-3d").count()!==22)throw new Error("The spatial manufacturing universe must expose all 22 clickable module satellites.");
+  if(!((await orbMode.getAttribute("class")||"").includes("ax-orb-mode-holographic")))throw new Error("A fresh dashboard should open in the expressive holographic core geometry.");
+  const manufacturingBeforeOrbMode=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
+  await workspaceOrbit.getByRole("button",{name:/Visual Experience Studio/}).click();
+  const shapeSelector=workspaceOrbit.getByLabel("Sphere mode");
+  if(await shapeSelector.locator("option").count()!==12)throw new Error("Visual Experience Studio must expose all twelve registered core geometries.");
+  await shapeSelector.selectOption("kinetic");
+  await page.waitForFunction(()=>document.querySelector("[data-testid='workspace-orbit'] .ax-orb-stage")?.classList.contains("ax-orb-mode-kinetic"));
+  const orbPreferenceState=await page.evaluate(()=>({
+    mode:JSON.parse(localStorage.getItem("aximach.orb.preferences.v1")||"{}").mode,
+    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  }));
+  if(orbPreferenceState.mode!=="kinetic"||orbPreferenceState.manufacturing!==manufacturingBeforeOrbMode)throw new Error("Orb shape preferences must persist independently from manufacturing records.");
+  await shapeSelector.selectOption("holographic");
+  await workspaceOrbit.getByRole("button",{name:/Visual Experience Studio/}).click();
   const flowModules=page.locator(".axdash-flow-module");
   const flowStages=page.locator(".axdash-flow-stage");
   if(await flowModules.count()!==12||await flowStages.count()!==6)throw new Error("Manufacturing flowline must expose all twelve modules across six workflow stages.");
   const productionFlow=page.locator(".axdash-flow-stage[data-stage='production'] .axdash-flow-module[data-module='production']");
   if(await productionFlow.count()!==1||!(await productionFlow.evaluate(element=>element.classList.contains("is-featured"))))throw new Error("Production must remain the visual anchor in the manufacturing flowline.");
-  if(await page.locator(".axdash-workspace-card").count()!==0)throw new Error("The workspace directory should use flow navigation rather than cards.");
+  if(await page.locator(".axdash-workspace-card").count()!==0)throw new Error("The workspace directory should not regress to cards.");
   if(await page.locator(".axdash-modebar .axdash-all-modules").count()!==0)throw new Error("Workspaces view duplicates its full-catalogue action in the navigation.");
   const desktopDirectory=await page.locator("[data-view='workspaces'] .axdash-workspace-directory").boundingBox();
-  if(!desktopDirectory||desktopDirectory.width<700)throw new Error("Desktop workspace directory did not form a wide module-card canvas.");
+  const orbitBounds=await workspaceOrbit.boundingBox();
+  if(!desktopDirectory||desktopDirectory.width<700||!orbitBounds||orbitBounds.width<420)throw new Error("Desktop spatial workspace did not use the available canvas.");
   const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await page.getByRole("button",{name:/Customize/}).click();
   await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
@@ -827,22 +846,28 @@ try {
     const stages=[...element.querySelectorAll(".axdash-flow-stage")];
     const production=element.querySelector(".axdash-flow-stage[data-stage='production']");
     const hero=root?.querySelector(".axdash-hero");
+    const orbit=element.querySelector("[data-testid='workspace-orbit']");
     return {
       viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
       modules:element.querySelectorAll(".axdash-flow-module").length,stages:stages.length,
       flowColumns:getComputedStyle(flow).gridTemplateColumns.split(" ").length,
       productionModules:production?.querySelectorAll(".axdash-flow-module").length||0,
       heroHeight:hero?.getBoundingClientRect().height||0,
-      navOverflow:root?.querySelector(".axdash-modebar").scrollWidth||0,
+      navWidth:root?.querySelector(".axdash-modebar").getBoundingClientRect().width||0,
+      navScrollWidth:root?.querySelector(".axdash-modebar").scrollWidth||0,
+      orbSatellites:orbit?.querySelectorAll(".ax-orb-satellite-3d").length||0,
+      orbWidth:orbit?.getBoundingClientRect().width||0,
       duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0,
-      cardCount:element.querySelectorAll(".axdash-workspace-card").length
+      cardCount:element.querySelectorAll(".axdash-workspace-card,.axdash-universe-card").length
     };
   });
   if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.flowColumns!==1||
      mobileWorkspaceDesign.modules!==12||mobileWorkspaceDesign.stages!==6||mobileWorkspaceDesign.productionModules!==1||
      mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>250||
-     mobileWorkspaceDesign.navOverflow>mobileWorkspaceDesign.viewport||mobileWorkspaceDesign.duplicateCatalogue!==0){
-    throw new Error("Mobile manufacturing flowline is clipped, too dense or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
+     mobileWorkspaceDesign.orbSatellites!==22||mobileWorkspaceDesign.orbWidth>mobileWorkspaceDesign.viewport+1||
+     mobileWorkspaceDesign.navScrollWidth>mobileWorkspaceDesign.navWidth+1||
+     mobileWorkspaceDesign.duplicateCatalogue!==0){
+    throw new Error("Mobile spatial manufacturing universe is clipped or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
   }
   await mobileModes.filter({hasText:"Command"}).click();
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
