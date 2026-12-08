@@ -121,7 +121,7 @@ export default function MachineFleetPanel({ machines, factories, onSelectModule 
           </motion.button>):<div className="axdash-empty"><Factory size={22}/><strong>No matching machine assets</strong><span>Adjust the machine filters.</span></div>}
         </div>}
         <div className="axdash-fleet-scene-caption">
-          <span>ASSET CONSTELLATION</span><span>{filtered.length} matching / {machines.length} saved</span>
+          <span>{fleetView==="spatial"?"ASSET CONSTELLATION":"TECHNICAL REGISTER"}</span><span>{filtered.length} matching / {machines.length} saved</span>
         </div>
         {filtered.length > 12 && <button type="button" className="axdash-show-all-machines" onClick={() => setShowAll(value => !value)}>
           {showAll ? "Show compact view" : "Show all " + filtered.length + " machines"}
