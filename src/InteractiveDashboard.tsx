@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2, CalendarClock,
+  Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
   Layers3, Network, Package, Route, Search, Settings2, ShieldCheck, Truck, Users,
   Workflow, Wrench, Zap, type LucideIcon
@@ -81,7 +81,6 @@ export default function DashboardWorkspace({
   const parts = activeRows(data.componentParts);
   const transportLegs = activeRows(data.transportLegs);
   const transportRoutes = activeRows(data.transportRoutes).filter(row => row.active);
-  const lines = purchaseOrders.flatMap(po => po.lines.filter(line => !line.deletedAt).map(line => ({ po, line })));
 
   const now = new Date();
   const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
@@ -187,9 +186,6 @@ export default function DashboardWorkspace({
   ];
   const priorityOperations = [...exceptions, ...dueToday.filter(op =>
     !exceptions.some(item => item.id === op.id))].slice(0, 5);
-  const statusTone = (op: typeof operations[number]): "green" | "amber" | "red" | "default" =>
-    op.status === "Complete" ? "green" : op.status === "Quality hold" || isOverdue(op) ? "red"
-      : op.status === "Running" ? "amber" : "default";
   const openOperation = (op: typeof operations[number]) => {
     setSelectedOperationId(op.id);
     setView("production");
