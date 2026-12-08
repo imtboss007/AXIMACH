@@ -5,12 +5,17 @@ import {
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import AXIMACHOrb from "./AXIMACHOrb";
+import DashboardDataOrb from "./DashboardDataOrb";
 import { ComponentIcon } from "./IconStudio";
 import ProductionStatusChart from "./ProductionStatusChart";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 
 type DashboardNavigationContext = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string; vendorId?:string };
 type Props = { onSelectModule:(id:string,context?:DashboardNavigationContext)=>void; onOpenCommandCentre:()=>void; onOpenModules:()=>void; moduleCount:number };
+
+function Kpi({label,value,detail,icon:Icon}:{label:string;value:number;detail:string;icon:LucideIcon}) {
+  return <article className="metric-card dashboard-metric-card"><div className="metric-card-top"><span>{label}</span><span className="metric-icon blue"><Icon size={18}/></span></div><strong className="metric-number">{value.toLocaleString("en-IN")}</strong><div className="metric-card-bottom"><span className="metric-trend"><ArrowUpRight size={13}/> Saved records</span><span>{detail}</span></div></article>;
+}
 
 function SummaryLine({label,value,icon:Icon,alert=false}:{label:string;value:number;icon:LucideIcon;alert?:boolean}) {
   return <div className={"dashboard-cockpit-summary-line"+(alert?" is-alert":"")}><span className="dashboard-cockpit-summary-icon"><Icon size={15}/></span><span className="dashboard-cockpit-summary-label">{label}</span><strong>{value.toLocaleString("en-IN")}</strong></div>;
@@ -31,6 +36,7 @@ export default function DashboardWorkspace({onSelectModule,onOpenCommandCentre,o
   const exceptions=[...overdue,...holds.filter(op=>!overdue.some(item=>item.id===op.id))];
   const visibleExceptions=[...overdue.slice(0,4),...holds.slice(0,4).filter(op=>!overdue.some(item=>item.id===op.id))];
   const dueToday=ops.filter(op=>op.status!=="Complete"&&op.plannedEnd===today);
+  const pendingJobs=lines.filter(({line})=>line.jobStatus!=="Finished");
   const recent=[...ops].sort((x,y)=>(y.updatedAt||"").localeCompare(x.updatedAt||"")).slice(0,5);
   const operationContext=(op:typeof ops[number]):DashboardNavigationContext=>({companyId:pos.find(po=>po.id===op.poId)?.companyId,poId:op.poId,poLineId:op.poLineId,componentId:op.componentId,operationId:op.id,vendorId:op.vendorId});
   const latestOperation=recent[0];
@@ -140,8 +146,28 @@ export default function DashboardWorkspace({onSelectModule,onOpenCommandCentre,o
       <div className="dashboard-cockpit-route-footer"><span>{routeOperations.length} process stage{routeOperations.length===1?"":"s"}</span><span>{routeLegs.length} linked transport leg{routeLegs.length===1?"":"s"}</span><span>{routeLine?.targetDelivery?"Target delivery · "+routeLine.targetDelivery:routePo?.targetDelivery?"Target delivery · "+routePo.targetDelivery:"Target delivery not recorded"}</span></div>
     </section>
 
+    <section className="dashboard-cockpit-ribbon" aria-label="Manufacturing summary totals">
+      {[
+        {label:"Components",value:components.length,Icon:Factory},
+        {label:"Parts / Varieties",value:parts.length,Icon:Layers3},
+        {label:"Active Routes",value:activeTransportRoutes.length,Icon:Route},
+        {label:"In Production",value:inProduction.length,Icon:Activity},
+        {label:"In Transport",value:activeLegs.length,Icon:Truck},
+        {label:"Completed Operations",value:completeOps.length,Icon:CheckCircle2},
+        {label:"Exceptions",value:exceptions.length,Icon:CircleAlert}
+      ].map(({label,value,Icon})=><button key={label} onClick={()=>onSelectModule(label==="In Transport"?"dispatch":label==="Exceptions"?"quality":label==="Components"||label==="Parts / Varieties"?"components":label==="Active Routes"?"transport-master":"production")}><Icon size={17}/><span>{label}</span><strong>{value.toLocaleString("en-IN")}</strong></button>)}
+    </section>
+
     <section className="dashboard-cockpit-secondary">
       <div className="dashboard-cockpit-secondary-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> ANALYTICS & RECORD INTELLIGENCE</div><h2>Operational analytics<span>.</span></h2></div><button className="button-quiet" onClick={()=>onSelectModule("reports")}>Open reports <ArrowRight size={14}/></button></div>
+      <section className="metric-grid dashboard-metric-grid">
+        <Kpi label="Companies" value={companies.length} detail="Company directory" icon={Building2}/>
+        <Kpi label="Purchase orders" value={pos.length} detail="PO records" icon={Package}/>
+        <Kpi label="PO component lines" value={lines.length} detail="Ordered components" icon={Boxes}/>
+        <Kpi label="Components" value={components.length} detail="Component directory" icon={Factory}/>
+        <Kpi label="Vendors" value={vendors.length} detail="Vendor directory" icon={Users}/>
+        <Kpi label="Open operations" value={openOps.length} detail="Not complete" icon={Activity}/>
+      </section>
       <section className="dashboard-cockpit-analytics-grid">
         <div className="surface-panel dashboard-production-chart-panel">
           <div className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> SHOP-FLOOR SNAPSHOT</div><h3>Production status distribution</h3><p>{ops.length.toLocaleString("en-IN")} saved operations · calculated from AXIMACH records</p></div><button className="button-quiet compact-button" onClick={()=>onSelectModule("production")}><Workflow size={14}/> Open production plan</button></div>
@@ -152,6 +178,33 @@ export default function DashboardWorkspace({onSelectModule,onOpenCommandCentre,o
         </div>
       </section>
       <div className="dashboard-cockpit-records-label">Master records</div>
+      <section className="dashboard-data-orb-grid" aria-label="Five live rotating 3D dashboard data visualisations">
+        <DashboardDataOrb title="Recent Operations" subtitle="Latest saved shop-floor operations" onSelectModule={onSelectModule} items={recent.length?recent.map(op=>({id:op.id,label:op.name,value:op.status,moduleId:"production",Icon:Activity})):[{id:"no-recent-operations",label:"No operations recorded",value:0,moduleId:"production",Icon:Workflow}]}/>
+        <DashboardDataOrb title="Records" subtitle="Live totals across master data" onSelectModule={onSelectModule} items={[
+          {id:"record-companies",label:"Companies",value:companies.length,moduleId:"companies",Icon:Building2},
+          {id:"record-pos",label:"Purchase Orders",value:pos.length,moduleId:"purchasing",Icon:Package},
+          {id:"record-lines",label:"PO Component Lines",value:lines.length,moduleId:"purchasing",Icon:Boxes},
+          {id:"record-components",label:"Components",value:components.length,moduleId:"components",Icon:Factory},
+          {id:"record-vendors",label:"Vendors",value:vendors.length,moduleId:"vendors",Icon:Users},
+          {id:"record-operations",label:"Operations",value:ops.length,moduleId:"production",Icon:Activity}
+        ]}/>
+        <DashboardDataOrb title="Exceptions" subtitle="Overdue work and quality holds" onSelectModule={onSelectModule} items={exceptions.length?exceptions.slice(0,8).map(op=>({id:"exception-"+op.id,label:op.name,value:op.status,moduleId:op.status==="Quality hold"?"quality":"production",Icon:CircleAlert})):[{id:"no-recorded-exceptions",label:"No recorded exceptions",value:0,moduleId:"quality",Icon:CheckCircle2}]}/>
+        <DashboardDataOrb title="Master Records" subtitle="Core manufacturing reference data" onSelectModule={onSelectModule} items={[
+          {id:"master-companies",label:"Companies",value:companies.length,moduleId:"companies",Icon:Building2},
+          {id:"master-components",label:"Components",value:components.length,moduleId:"components",Icon:Boxes},
+          {id:"master-vendors",label:"Vendors",value:vendors.length,moduleId:"vendors",Icon:Users},
+          {id:"master-processes",label:"Process Definitions",value:activeRows(data.processDefinitions).length,moduleId:"process-master",Icon:Workflow},
+          {id:"master-materials",label:"Materials",value:activeRows(data.materials).length,moduleId:"inventory",Icon:Factory},
+          {id:"master-transport",label:"Transport Routes",value:activeRows(data.transportRoutes).length,moduleId:"transport-master",Icon:Truck}
+        ]}/>
+        <DashboardDataOrb title="Production Status" subtitle="Current saved job and operation states" onSelectModule={onSelectModule} items={[
+          {id:"status-open",label:"Open Operations",value:openOps.length,moduleId:"production",Icon:Activity},
+          {id:"status-complete",label:"Completed Operations",value:completeOps.length,moduleId:"production",Icon:CheckCircle2},
+          {id:"status-pending",label:"Jobs In Progress",value:pendingJobs.length,moduleId:"production",Icon:Workflow},
+          {id:"status-finished",label:"Jobs Finished",value:lines.length-pendingJobs.length,moduleId:"production",Icon:CheckCircle2},
+          {id:"status-holds",label:"Quality Holds",value:holds.length,moduleId:"quality",Icon:CircleAlert}
+        ]}/>
+      </section>
       <section className="module-shortcuts dashboard-shortcuts"><div className="section-row-title"><div><div className="eyebrow"><span className="eyebrow-mark"/> QUICK ACCESS</div><h2>Open a module<span>.</span></h2></div><button className="button-quiet" onClick={onOpenModules}>All {moduleCount} modules <ArrowRight size={15}/></button></div>
         <div className="shortcut-grid">{[["companies","Company Directory"],["components","Component Directory"],["purchasing","Purchase Orders"],["vendors","Vendor Directory"],["production","Production Plan & Process Plan"],["costing","Costing & Payment"],["inventory","BOM & Inventory"],["quality","Quality Inspection"]].map(([id,label])=><button className="shortcut-card" key={id} onClick={()=>onSelectModule(id)}><span className="shortcut-icon"><ArrowUpRight size={18}/></span><span><strong>{label}</strong><small>Open workspace</small></span><ArrowRight size={15}/></button>)}</div>
       </section>
