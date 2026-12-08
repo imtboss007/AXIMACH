@@ -302,7 +302,8 @@ try {
   await machineFleet.getByRole("button",{name:"Technical register"}).click();
   if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Technical register mode did not render all saved machine records.");
   await machineFleet.locator(".axdash-fleet-register-row").filter({hasText:"ASTER-EDM-03"}).click();
-  if(await machineFleet.locator(".axdash-machine-inspector").getByText("Wire EDM").count()!==1)throw new Error("Selecting a technical register row did not update the machine inspector.");
+  await machineFleet.locator(".axdash-machine-inspector h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
+  if(await machineFleet.locator(".axdash-machine-inspector h3").innerText()!=="Wire EDM")throw new Error("Selecting a technical register row did not update the machine inspector.");
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS dashboard machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
