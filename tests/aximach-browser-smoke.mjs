@@ -277,7 +277,7 @@ try {
   await machineFleet.locator(".axdash-machine-unit").click();
   if(!(await machineFleet.locator(".axdash-machine-inspector").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
   await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
-  const runningMachineFilter=machineFleet.getByRole("button",{name:/Running/});
+  const runningMachineFilter=machineFleet.locator(".axdash-filterbar button").filter({hasText:"Running"});
   await runningMachineFilter.click();
   if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
   await machineFleet.getByRole("button",{name:/All assets/}).click();
