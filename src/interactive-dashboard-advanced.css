@@ -278,3 +278,61 @@
 @media(prefers-reduced-motion:reduce){
   .axdash-machine-unit,.axdash-fleet-panel *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* The 15 supplied Advanced UX background studies are available on the fleet scene.
+   They remain low-cost CSS treatments and never replace data/status affordances. */
+.axdash[data-axdash-bg="op-art"] .axdash-fleet-scene{
+ background-image:repeating-radial-gradient(circle at 50% 45%,transparent 0 11px,color-mix(in srgb,var(--axdash-accent) 11%,transparent) 12px 13px);
+}
+.axdash[data-axdash-bg="silk"] .axdash-fleet-scene{
+ background-image:repeating-linear-gradient(128deg,transparent 0 32px,color-mix(in srgb,var(--axdash-accent-2) 8%,transparent) 34px 39px,transparent 43px 70px);
+}
+.axdash[data-axdash-bg="paper"] .axdash-fleet-scene{
+ background-image:repeating-linear-gradient(14deg,transparent 0 7px,color-mix(in srgb,var(--axdash-text) 4%,transparent) 8px 9px),repeating-linear-gradient(93deg,transparent 0 15px,color-mix(in srgb,var(--axdash-text) 3%,transparent) 16px 17px);
+}
+.axdash[data-axdash-bg="smoke"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 20% 25%,rgba(120,137,151,.16),transparent 36%),radial-gradient(ellipse at 78% 70%,rgba(84,112,137,.14),transparent 40%);
+}
+.axdash[data-axdash-bg="sunlight"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 85% 6%,rgba(255,218,133,.16),transparent 42%),radial-gradient(ellipse at 12% 88%,color-mix(in srgb,var(--axdash-accent) 12%,transparent),transparent 50%);
+}
+.axdash[data-axdash-bg="halftone"] .axdash-fleet-scene{
+ background-image:radial-gradient(color-mix(in srgb,var(--axdash-accent-2) 26%,transparent) .8px,transparent 1px);
+ background-size:9px 9px;
+}
+.axdash[data-axdash-bg="grain"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 22% 24%,rgba(255,255,255,.07),transparent 42%),radial-gradient(ellipse at 74% 72%,rgba(255,255,255,.05),transparent 48%),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 4px);
+}
+.axdash[data-axdash-bg="mat"] .axdash-fleet-scene{
+ background-image:linear-gradient(color-mix(in srgb,var(--axdash-accent-2) 16%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--axdash-accent-2) 16%,transparent) 1px,transparent 1px);
+ background-size:20px 20px;
+}
+.axdash[data-axdash-bg="gradient"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 15% 12%,color-mix(in srgb,var(--axdash-accent) 24%,transparent),transparent 48%),linear-gradient(135deg,color-mix(in srgb,var(--axdash-accent-2) 7%,transparent),transparent 52%,color-mix(in srgb,var(--axdash-accent) 10%,transparent));
+}
+.axdash[data-axdash-bg="neon"] .axdash-fleet-scene{
+ background-image:repeating-linear-gradient(115deg,transparent 0 18px,rgba(71,206,229,.055) 19px 20px,transparent 21px 38px),radial-gradient(ellipse at 75% 20%,rgba(159,81,210,.12),transparent 42%);
+}
+.axdash[data-axdash-bg="ink"] .axdash-fleet-scene{
+ background-image:repeating-linear-gradient(172deg,transparent 0 20px,rgba(255,255,255,.045) 21px 22px,transparent 23px 44px),repeating-linear-gradient(7deg,transparent 0 39px,rgba(255,255,255,.03) 40px 41px,transparent 42px 65px);
+}
+.axdash[data-axdash-bg="night"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 50% 50%,rgba(91,221,139,.11),transparent 65%),linear-gradient(135deg,rgba(20,83,52,.12),transparent);
+}
+.axdash[data-axdash-bg="plaster"] .axdash-fleet-scene{
+ background-image:radial-gradient(circle at 17% 24%,rgba(255,255,255,.07) 0 2px,transparent 3px),radial-gradient(circle at 76% 64%,rgba(255,255,255,.05) 0 3px,transparent 4px);
+ background-size:36px 33px,51px 47px;
+}
+.axdash[data-axdash-bg="window"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 50% 0%,transparent 0 29%,color-mix(in srgb,var(--axdash-accent-2) 12%,transparent) 30% 31%,transparent 32%),linear-gradient(180deg,color-mix(in srgb,var(--axdash-accent) 9%,transparent),transparent 75%);
+}
+.axdash[data-axdash-bg="renaissance"] .axdash-fleet-scene{
+ background-image:radial-gradient(ellipse at 18% 22%,rgba(182,132,85,.13),transparent 42%),radial-gradient(ellipse at 84% 78%,rgba(111,85,139,.12),transparent 46%);
+}
+.axdash[data-axdash-bg] .axdash-fleet-scene:before{opacity:.14}
+.axdash .axdash-customizer-group select{
+ min-height:32px;max-width:175px;padding:0 9px;border:1px solid var(--axdash-line);
+ border-radius:8px;background:var(--axdash-bg);color:var(--axdash-text);font-size:10px;
+}
+@media(max-width:560px){.axdash .axdash-customizer-group select{flex:1;max-width:none}}
