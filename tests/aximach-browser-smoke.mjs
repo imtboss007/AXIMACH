@@ -367,6 +367,8 @@ try {
     throw new Error("Dashboard creative scene selection did not persist independently of manufacturing data: "+JSON.stringify(dashboardSceneState));
   }
   console.log("PASS 15-scene dashboard studio selector persists presentation only and does not mutate manufacturing data");
+  const orbitalSceneBackdrop=await page.locator(".axdash-workspace-orbit").evaluate(element=>getComputedStyle(element,"::before").backgroundImage);
+  if(!orbitalSceneBackdrop||orbitalSceneBackdrop==="none")throw new Error("Selected Dashboard Studio backdrop treatment did not reach the spatial orbital canvas.");
 
   // Earlier dashboard workspaces leave the tab selection wherever the sequence ended.
   // Return to Command before asserting its desktop geometry.
@@ -855,6 +857,7 @@ try {
       flowColumns:getComputedStyle(flow).gridTemplateColumns.split(" ").length,
       productionModules:production?.querySelectorAll(".axdash-flow-module").length||0,
       heroHeight:hero?.getBoundingClientRect().height||0,
+      orbBackdrop:getComputedStyle(orbit,"::before").backgroundImage,
       navWidth:root?.querySelector(".axdash-modebar").getBoundingClientRect().width||0,
       navScrollWidth:root?.querySelector(".axdash-modebar").scrollWidth||0,
       orbSatellites:orbit?.querySelectorAll(".ax-orb-satellite-3d").length||0,
@@ -865,7 +868,7 @@ try {
   });
   if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.flowColumns!==1||
      mobileWorkspaceDesign.modules!==12||mobileWorkspaceDesign.stages!==6||mobileWorkspaceDesign.productionModules!==1||
-     mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>250||
+     mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>160||
      mobileWorkspaceDesign.orbSatellites!==22||mobileWorkspaceDesign.orbWidth>mobileWorkspaceDesign.viewport+1||
      mobileWorkspaceDesign.navScrollWidth>mobileWorkspaceDesign.navWidth+1||
      mobileWorkspaceDesign.duplicateCatalogue!==0){

@@ -54,3 +54,8 @@ The Workspaces view now reuses the existing AXIMACH WebGL/Motion orb as its prim
 The orb's satellite, ring, studio and process accents inherit the active Theme Studio colour tokens. The 15 Dashboard Studio scene treatments are applied to the spatial backdrop. The hero headline uses a mask-rise reveal; the journey rail uses line-draw and staggered stage reveals; changes between orb shape modes use bounded CSS geometry transitions. The existing Motion/OS reduced-motion settings remain authoritative. The hero light sweep runs only when the existing VFX runtime enables the registered effect.
 
 The 12 quick-launch process links remain as an editorial six-stage sequence beneath the spatial universe. No manufacturing records, IDs, APIs or permissions are added or changed. Orb shape preferences remain in the existing local visual-preference key, separate from manufacturing data.
+
+
+### Orbital scene polish and Android first-screen hierarchy
+
+The Workspaces-only hero title is now carried by the orbital composition, so the global dashboard hero collapses to a compact utility strip in that view. The orbit's backdrop consumes all 15 existing Dashboard Studio scene treatments; scene patterns remain subtle and are layered behind the WebGL canvas. The process-stage diamond uses a clip-path rather than rotating its numeric label. Browser tests assert the reduced phone hero height and that the selected backdrop is actually painted into the orbital canvas.

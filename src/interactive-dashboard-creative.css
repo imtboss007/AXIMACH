@@ -192,8 +192,7 @@
 .axdash .axdash-flow-stage:nth-child(6){--stage-tone:color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 56%,#e7ad67)}
 .axdash .axdash-flow-stage:nth-child(7){--stage-tone:color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 65%,#75c7ec)}
 .axdash .axdash-flow-stage:nth-child(2) .axdash-flow-node{border-radius:50%}
-.axdash .axdash-flow-stage:nth-child(3) .axdash-flow-node{border-radius:8px;transform:rotate(45deg)}
-.axdash .axdash-flow-stage:nth-child(3) .axdash-flow-node{display:grid;place-items:center}
+.axdash .axdash-flow-stage:nth-child(3) .axdash-flow-node{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .axdash .axdash-flow-stage:nth-child(4) .axdash-flow-node{border-radius:38% 62% 54% 46%/58% 42% 58% 42%}
 .axdash .axdash-flow-stage:nth-child(5) .axdash-flow-node{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
 .axdash .axdash-flow-stage:nth-child(6) .axdash-flow-node{border-radius:2px}
@@ -276,3 +275,67 @@
   60%,100%{opacity:.8;transform:translateZ(25px) rotate(-22deg) translateX(12%)}
 }
 @media(prefers-reduced-motion:reduce){.axdash-workspace-orbit .ax-orb-gloss{animation:none!important}}
+
+
+/* Give the orbital navigation the first-screen hierarchy on Workspaces. */
+.axdash[data-dashboard-view="workspaces"] .axdash-hero-copy{display:none}
+.axdash[data-dashboard-view="workspaces"] .axdash-hero{padding-bottom:12px}
+.axdash-workspace-orbit{isolation:isolate}
+.axdash-workspace-orbit:before{
+  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:.26;border-radius:48%;
+  background-position:center;background-size:cover;mix-blend-mode:screen;
+}
+.axdash-workspace-orbit .ax-orb-stage{z-index:1}
+.axdash[data-axdash-bg="op-art"] .axdash-workspace-orbit:before{
+  background-image:repeating-radial-gradient(circle at 50% 48%,transparent 0 12px,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 48%,transparent) 13px 14px);
+}
+.axdash[data-axdash-bg="silk"] .axdash-workspace-orbit:before{
+  background-image:repeating-linear-gradient(128deg,transparent 0 28px,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 34%,transparent) 30px 34px,transparent 38px 64px);
+}
+.axdash[data-axdash-bg="paper"] .axdash-workspace-orbit:before{
+  background-image:repeating-linear-gradient(14deg,transparent 0 7px,color-mix(in srgb,var(--ax-theme-text,var(--axdash-text)) 12%,transparent) 8px 9px),repeating-linear-gradient(93deg,transparent 0 15px,color-mix(in srgb,var(--ax-theme-text,var(--axdash-text)) 10%,transparent) 16px 17px);
+}
+.axdash[data-axdash-bg="smoke"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 18% 25%,rgba(124,145,167,.33),transparent 42%),radial-gradient(ellipse at 78% 68%,rgba(67,113,151,.3),transparent 47%);
+}
+.axdash[data-axdash-bg="sunlight"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 82% 10%,rgba(255,215,130,.34),transparent 45%),radial-gradient(ellipse at 18% 88%,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 30%,transparent),transparent 46%);
+}
+.axdash[data-axdash-bg="halftone"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 50%,transparent) 1px,transparent 1.7px);background-size:9px 9px;
+}
+.axdash[data-axdash-bg="grain"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 22% 24%,rgba(255,255,255,.18),transparent 42%),radial-gradient(ellipse at 74% 72%,rgba(255,255,255,.12),transparent 48%),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.045) 4px);
+}
+.axdash[data-axdash-bg="mat"] .axdash-workspace-orbit:before{
+  background-image:linear-gradient(color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 25%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 25%,transparent) 1px,transparent 1px);background-size:20px 20px;
+}
+.axdash[data-axdash-bg="gradient"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 16% 10%,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 36%,transparent),transparent 48%),linear-gradient(135deg,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 10%,transparent),transparent 52%,rgba(80,140,180,.18));
+}
+.axdash[data-axdash-bg="neon"] .axdash-workspace-orbit:before{
+  background-image:repeating-linear-gradient(115deg,transparent 0 18px,rgba(71,206,229,.12) 19px 20px,transparent 21px 38px),radial-gradient(ellipse at 75% 20%,rgba(159,81,210,.22),transparent 42%);
+}
+.axdash[data-axdash-bg="ink"] .axdash-workspace-orbit:before{
+  background-image:repeating-linear-gradient(172deg,transparent 0 20px,rgba(255,255,255,.12) 21px 22px,transparent 23px 44px),repeating-linear-gradient(7deg,transparent 0 39px,rgba(255,255,255,.09) 40px 41px,transparent 42px 65px);
+}
+.axdash[data-axdash-bg="night"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 50% 50%,rgba(91,221,139,.28),transparent 65%),linear-gradient(135deg,rgba(20,83,52,.24),transparent);
+}
+.axdash[data-axdash-bg="plaster"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(circle at 17% 24%,rgba(255,255,255,.17) 0 2px,transparent 3px),radial-gradient(circle at 76% 64%,rgba(255,255,255,.13) 0 3px,transparent 4px);background-size:36px 33px,51px 47px;
+}
+.axdash[data-axdash-bg="window"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 50% 0%,transparent 0 29%,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 36%,transparent) 30% 31%,transparent 32%),linear-gradient(180deg,color-mix(in srgb,var(--ax-theme-accent,var(--axdash-accent-2)) 18%,transparent),transparent 75%);
+}
+.axdash[data-axdash-bg="renaissance"] .axdash-workspace-orbit:before{
+  background-image:radial-gradient(ellipse at 18% 22%,rgba(182,132,85,.24),transparent 42%),radial-gradient(ellipse at 84% 78%,rgba(111,85,139,.24),transparent 46%);
+}
+@media(max-width:560px){
+ .axdash[data-dashboard-view="workspaces"] .axdash-hero{padding-top:9px;padding-bottom:8px}
+ .axdash[data-dashboard-view="workspaces"] .axdash-hero-top{min-height:42px}
+ .axdash[data-dashboard-view="workspaces"] .axdash-hero-actions{gap:5px}
+ .axdash[data-dashboard-view="workspaces"] .dashboard-cockpit-command,
+ .axdash[data-dashboard-view="workspaces"] .axdash-customize-trigger{min-height:33px}
+}
+@media(prefers-reduced-motion:reduce){.axdash-workspace-orbit:before{mix-blend-mode:normal}}
