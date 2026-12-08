@@ -240,7 +240,7 @@ try {
   console.log("PASS Theme Studio is directly accessible from the module Workspace View controls");
 
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
+  await page.getByRole("heading", { name: /From first quote to finished part/i }).waitFor({ timeout: 15000 });
   const dashboardModes = page.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
   if (await dashboardModes.count() !== 5) throw new Error("Dashboard must expose five selectable manufacturing workspaces.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
