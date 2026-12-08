@@ -151,8 +151,10 @@ test("customer list typography follows active theme tokens rather than legacy fi
   assert.match(css, /\.customer-main>small,[\s\S]*?\.customer-commercial>span\{[\s\S]*?color:var\(--ax-theme-muted\)!important/);
 });
 
-test("mobile brand accessible name includes all visible brand wording", async () => {
+test("mobile brand accessible name comes from its complete visible text", async () => {
   const app = await read("../src/App.tsx");
-  assert.match(app, /className="brand-lockup"[^>]*aria-label="AXIMACH Manufacturing OS home"/);
-  assert.match(app, /<strong>AXIMACH<\/strong>\{" "\}<small>Manufacturing OS<\/small>/);
+  const brandButton = app.split("\n").find(line => line.includes('className="brand-lockup"'));
+  assert.ok(brandButton, "brand button must exist");
+  assert.doesNotMatch(brandButton, /aria-label=/, "do not override the accessible name with text that can drift from the visible label");
+  assert.match(app, /<span className="brand-copy"><strong>AXIMACH<\/strong>\{" "\}<small>Manufacturing OS<\/small><\/span>/);
 });
