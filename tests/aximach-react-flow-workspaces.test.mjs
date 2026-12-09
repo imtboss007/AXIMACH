@@ -1064,3 +1064,15 @@ test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors"
   assert.ok(probe.includes("svgOverflow===\"visible\"")&&probe.includes("svgParentOverflow"),
     "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
 });
+
+test("main dashboard masthead typography follows active accessible light and dark theme tokens",()=>{
+  const theme=source("src/aximach-theme-studio.css");
+  assert.ok(theme.includes(".dashboard-cockpit-header .dashboard-cockpit-title h1{\n  color:var(--ax-theme-text)!important;"),
+    "Dashboard masthead title must use active theme text instead of fixed white.");
+  assert.ok(theme.includes("color:var(--ax-theme-active,var(--ax-theme-accent))!important;"),
+    "The title accent must use the active theme's contrast-safe active colour.");
+  assert.ok(theme.includes(".dashboard-cockpit-header .dashboard-cockpit-title p{\n  color:var(--ax-theme-muted)!important;"),
+    "Dashboard masthead supporting text must use the theme's readable muted colour.");
+  assert.ok(!theme.includes(".dashboard-cockpit-header .dashboard-cockpit-title h1{\n  color:#f2f8ff!important;"),
+    "A fixed dark-theme title colour must not override the selected light theme.");
+});

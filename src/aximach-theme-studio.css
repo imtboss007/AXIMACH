@@ -456,18 +456,18 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 /* Fixed dark Manufacturing Universe masthead: global Light-theme heading tokens
    must not turn its light typography dark against the cockpit's navy gradient. */
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1{
-  color:#f2f8ff!important;
-  -webkit-text-fill-color:#f2f8ff!important;
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
   opacity:1!important;
 }
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em{
-  color:#63c4e7!important;
-  -webkit-text-fill-color:#63c4e7!important;
+  color:var(--ax-theme-active,var(--ax-theme-accent))!important;
+  -webkit-text-fill-color:var(--ax-theme-active,var(--ax-theme-accent))!important;
   opacity:1!important;
 }
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p{
-  color:#b4c9dc!important;
-  -webkit-text-fill-color:#b4c9dc!important;
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
   opacity:1!important;
 }
 
