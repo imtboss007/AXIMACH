@@ -1,3 +1,5 @@
+> **Permanent governing specification:** [MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md](./MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md). This all-in-one user-supplied AXIMACH prompt is preserved as the standing creative-engineering mandate. This register is its companion technique taxonomy and AXIMACH workflow mapping. Future AXIMACH changes must respect both documents; neither implies features are already implemented.
+
 # AXIMACH Creative Technique Intelligence & Implementation Register
 
 **Project:** AXIMACH Manufacturing OS  
