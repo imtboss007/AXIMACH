@@ -111,3 +111,11 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - No manufacturing data schema, record IDs, API contracts, permissions or dependencies changed.
 
 **Validation:** Latest-head GitHub Actions is pending. Source changes and acceptance tests are committed, but the browser test, build, packages and device checks must not be reported as passed until the run completes.
+
+
+### Dashboard design-style and principle coverage register — 9 December 2026
+
+- Added `docs/DASHBOARD_DESIGN_STYLES_AND_19_UX_PRINCIPLES.md` to map the 25 live dashboard styles and each of the 19 principles to implementation evidence or an explicit native/browser-based decision.
+- The document distinguishes lightweight KPI roll-in from a full odometer, and native touch overscroll from a custom physics engine; it does not overstate those implementations.
+- Dashboard style selection is reachable directly from the dashboard and reuses the existing Theme Studio.
+- Current branch head at this documentation update: `486ae6c274641ca794f3fa5b0833ec59e3d96a31`.
