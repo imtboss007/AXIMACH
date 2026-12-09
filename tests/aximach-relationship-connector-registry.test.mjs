@@ -56,6 +56,8 @@ test("the rendered edge component uses each relationship's unique registered mar
   assert.ok(edge.includes('getRelationshipConnectorStyle(relationshipType)'),"The edge renderer must resolve the canonical connector definition.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Every edge must expose its visible semantic marker.");
   assert.ok(edge.includes('data-symbol={connector.symbol}'),"The marker must expose the registered symbol used for rendering.");
+  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The real SVG arrowhead must remain attached to its connector path.");
+  assert.ok(!edge.includes("markerEnd={undefined}"),"The renderer must not disable the edge's native arrow marker.");
   for(const item of RELATIONSHIP_CONNECTOR_DEFINITIONS){
     assert.ok(edge.includes("connector.symbol"),"Registered marker symbols must be rendered for "+item.id);
     assert.ok(item.symbol,"Connector symbol is missing for "+item.id);
