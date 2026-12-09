@@ -429,7 +429,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       if(parent){
         const parentPoint=primaryOperationPoint(parent);
         const childIndex=Math.max(0,subprocessIndex(operation));
-        return {x:parentPoint.x+28,y:parentPoint.y+154+childIndex*142};
+        const primaryBottom=Math.max(145,...Object.values(operationPositions).map(point=>point.y));
+        // Reserve a dedicated child-stage band below the entire primary route.
+        // The parent remains the real graph endpoint; this avoids cards covering
+        // the next operation in a vertical phone route or horizontal desktop lane.
+        return {x:parentPoint.x,y:primaryBottom+220+childIndex*190};
       }
       const orphanIndex=lineOperations.filter(row=>row.relationType==="subprocess"&&!primaryLineOperations.some(parentRow=>parentRow.id===row.parentId))
         .slice().sort((a,b)=>a.sequence-b.sequence).findIndex(row=>row.id===operation.id);
