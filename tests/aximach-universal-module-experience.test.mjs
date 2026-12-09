@@ -53,6 +53,7 @@ test("workspace preferences have responsive density, width and touch-target beha
   assert.match(css, /\.app-shell > main\.page-content/);
   assert.match(css, /data-ax-control-size="touch"/);
   assert.match(css, /min-height: 44px/);
+  assert.match(css, /axdash-hero-actions[\s\S]*?dashboard-cockpit-command[\s\S]*?min-height: 44px !important/);
   assert.match(css, /@media \(max-width: 760px\)/);
   assert.match(css, /focus-visible/);
 });
