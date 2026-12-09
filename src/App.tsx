@@ -14,13 +14,12 @@ import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
 import { Contact360Workspace, VendorNetworkWorkspace } from "./RelationshipWorkspaces";
 import ThemeStudio from "./ThemeStudio";
-import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, type ThemePreference } from "./aximachThemeStudio";
+import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, THEME_PRESETS, type ThemePreference } from "./aximachThemeStudio";
 import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerCredentials, readServerSession, saveServerSession, setServerAuthMode, type ServerSession } from "./serverAuth";
 import FollowUpAssignmentsLauncher from "./FollowUpAssignments";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import SearchablePicker from "./SearchablePicker";
 import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
-import ModuleExperienceToolbar from "./experience/ModuleExperienceToolbar";
 import { useAximachExperience } from "./experience/ExperienceRuntime";
 import { resolveAxMotionPreset } from "./experience/motionPresets";
 
@@ -30,6 +29,7 @@ const IconStudio = lazy(() => import("./IconStudio"));
 const ManufacturingMasterWorkspace = lazy(() => import("./ManufacturingMasterWorkspace"));
 const CustomerDirectoryWorkspace = lazy(() => import("./CustomerDirectoryWorkspace"));
 const DashboardWorkspace = lazy(() => import("./DashboardWorkspace"));
+const SettingsWorkspace = lazy(() => import("./SettingsWorkspace"));
 const SpecializedDirectoryWorkspace = lazy(() => import("./SpecializedDirectoryWorkspace"));
 const TransportDirectoryWorkspace = lazy(() => import("./TransportDirectoryWorkspace"));
 const ProductionPlanWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.ProductionPlanWorkspace })));
@@ -377,6 +377,7 @@ function App() {
   };
 
   const activeModule = modules.find((item) => item.id === activeModuleId) ?? modules[0];
+  const activeModuleTitle = activeModuleId === "settings" ? "Settings" : activeModule.title;
   const globalRecords = getAllModuleRecords();
   const globalManufacturingData = readManufacturingData();
   const globalVendorContacts = activeRows(globalManufacturingData.vendors);
@@ -586,20 +587,24 @@ function App() {
         </button>
         <button className="deck-action" onClick={openModuleExplorer}><LayoutGrid size={17} /><span>Modules</span><b>{modules.length}</b></button>
         <button className="deck-action" onClick={() => setIconStudioOpen(true)}><Sparkles size={16}/><span>Logo Studio</span></button>
-        <button type="button" className="theme-studio-trigger" onClick={openThemeStudio} aria-label="Open Theme Studio" title="Open Theme Studio"><Palette size={15}/><span>Theme Studio</span></button>
         {needsLandscapeOrientation && isTouchViewport && <button type="button" className="ax-orientation-toggle" aria-pressed={landscapeCanvasOpen} aria-label={landscapeCanvasOpen ? "Return to portrait layout" : "Open landscape canvas"} title={landscapeCanvasOpen ? "Return to portrait layout" : "Open landscape canvas"} onClick={() => void toggleLandscapeCanvas()}><RotateCcw size={15}/><span>{landscapeCanvasOpen ? "Portrait" : "Landscape"}</span></button>}
         <button className="deck-icon alert-trigger" aria-label="Notifications" onClick={() => setNotice("AXIMACH shows alerts only when actual operation, quality or delivery records produce them.")}><Bell size={18} /><i /></button>
         <button className="profile-trigger" onClick={() => setNotice("Profile and role management are not connected in this prototype.")}><span className="profile-mark">AX</span><span className="profile-name">Workspace</span><ChevronDown size={13} /></button>
       </header>
 
-      <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModule.title}`}>
+      <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModuleTitle}`}>
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
         </div>}
-        <ModuleExperienceToolbar onOpenThemeStudio={openThemeStudio} />
         <Suspense fallback={<div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
-        {activeModuleId === "dashboard" ? (
+        {activeModuleId === "settings" ? (
+          <SettingsWorkspace
+            themeLabel={THEME_PRESETS.find(item => item.id === activeThemePreference.preset)?.label ?? activeThemePreference.preset}
+            designStyleId={activeThemePreference.designStyle ?? "industrial-engineering"}
+            onOpenThemeStudio={openThemeStudio}
+          />
+        ) : activeModuleId === "dashboard" ? (
           <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} />
         ) : activeModuleId === "command-centre" ? (
           <CommandCentre
@@ -659,7 +664,7 @@ function App() {
         </Suspense>
       </main>
 
-      {activeModuleId !== "dashboard" && activeModuleId !== "command-centre" && !needsLandscapeOrientation && (
+      {activeModuleId !== "dashboard" && activeModuleId !== "command-centre" && activeModuleId !== "settings" && !needsLandscapeOrientation && (
         <FollowUpAssignmentsLauncher
           moduleId={activeModuleId}
           moduleTitle={activeModuleId === "process-map" ? "Process Plan" : activeModule.title}
@@ -677,8 +682,9 @@ function App() {
         {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} type="button" title={item.title} data-module-id={item.id} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
         <div className="rail-section-label">WORKSPACE TOOLS</div>
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
-        <button type="button" className="rail-theme-studio-trigger" title="Theme Studio" onClick={()=>{openThemeStudio();setMobileNavOpen(false);}}><Palette size={16}/><span>Theme Studio</span></button>
         <button className="rail-all" onClick={openModuleExplorer}><LayoutGrid size={16} /><span>Module explorer</span></button>
+        <div className="rail-section-label">SYSTEM</div>
+        <button type="button" title="Settings" data-module-id="settings" aria-current={activeModuleId === "settings" ? "page" : undefined} className={activeModuleId === "settings" ? "rail-active" : ""} onClick={() => selectModule("settings")}><Settings2 size={16}/><span>Settings</span></button>
       </nav>
 
       <AnimatePresence initial={false}>
@@ -755,6 +761,9 @@ function App() {
               <div className="palette-label">SAVED RECORDS ACROSS MODULES</div><div className="palette-results">{globalRecordResults.map((record) => { const target = modules.find((item) => item.id === record.moduleId); const Icon = target?.icon ?? Box; return <button key={record.moduleId + ":" + record.id} onClick={() => selectModule(record.moduleId)}><span className="palette-icon"><Icon size={17}/></span><span><strong>{record.title}</strong><small>{target?.title || record.moduleId} · {record.reference || record.status}</small></span><ArrowUpRight size={15}/></button>; })}{globalRecordResults.length === 0 && <div className="palette-empty">No saved record matches yet.</div>}</div>
             </>}
             <div className="palette-label">MODULES & WORKSPACES</div>
+            <div className="palette-results">
+              <button onClick={() => selectModule("settings")}><span className="palette-icon"><Settings2 size={17}/></span><span><strong>Settings</strong><small>Appearance, workspace, dashboard, 3D and motion preferences</small></span><ArrowUpRight size={15}/></button>
+            </div>
             <div className="palette-results">
               {modules.filter((item) => (item.title + " " + item.group + " " + item.description).toLowerCase().includes(query.toLowerCase().trim())).slice(0, 10).map((item) => {
                 const Icon = item.icon;
