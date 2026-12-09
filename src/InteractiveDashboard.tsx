@@ -351,9 +351,9 @@ export default function DashboardWorkspace({
         </div>
       </div>
       <div className="axdash-hero-copy dashboard-cockpit-title">
-        <span className="axdash-eyebrow">END-TO-END MANUFACTURING / {dateLabel.toUpperCase()}</span>
-        <h1>Manufacturing <em>operations</em></h1>
-        <p>Execution, route progress and exceptions from saved AXIMACH records.</p>
+        <span className="axdash-eyebrow">AXIMACH / PRODUCTION CONTROL</span>
+        <h1>Production <em>control</em></h1>
+        <p>Order progress, process routes, supplier hand-offs and quality exceptions from saved manufacturing records.</p>
       </div>
     </header>
 
