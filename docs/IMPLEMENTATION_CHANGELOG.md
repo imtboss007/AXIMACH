@@ -61,3 +61,18 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - Verified and recorded VoiceStudio's canonical move to `debpalash/VoiceStudio` (AGPL-3.0-only), HyperFrames (Apache-2.0, Node >=22.19) and Hallmark (MIT skill). No code copied and no dependency added.
 - Added `docs/UX_19_PRINCIPLES_IMPLEMENTATION.md` with statuses, scope and deferred boundaries.
 - No database, API, authentication, manufacturing record schema, module ID, PR #32 branch, merge or production deploy was changed.
+
+
+## 9 December 2026 — Mobile dashboard usability correction
+
+**Implemented on** `feat/universal-module-experience-engine`.
+
+- Replaced the oversized dashboard presentation masthead with a compact “Manufacturing overview” heading, clear description, data-sync state and one Command Centre action.
+- Removed dashboard counter rolling, staggered metric entry, pointer-origin press animation and animated tab underline. Dashboard controls and metrics are static.
+- Turned off optional 3D factory auto-rotation by default; users can explicitly enable it.
+- Reduced the Network landing to six common workspaces and one explicit “View all modules” action. The complete module directory remains available; no module was deleted.
+- Kept existing saved-record counts, navigation callbacks, four dashboard perspectives and manufacturing modules.
+- Applied selected usability patterns from the existing 441-name recovered design catalogue: clear information hierarchy, recognition over recall, progressive disclosure, proximity, touch-safe targets, restrained visual density and reduced-motion behavior. Catalogue inclusion is not a claim that every entry is implemented.
+- Updated browser, theme, graph and Android acceptance sources to match the actual static header and endpoint-local SVG arrowhead renderer.
+
+**Validation:** Source and test changes committed. GitHub Actions for the latest branch head has not yet reported job results; build, browser and Android acceptance remain pending. No local build or emulator run is claimed.
