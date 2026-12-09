@@ -988,9 +988,13 @@ test("main dashboard is a concise static manufacturing overview with clear navig
   const main=source("src/main.tsx");
   const visual=source("src/interactive-dashboard.css");
   assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
-  assert.ok(dashboard.includes("What would you like to open?"));
-  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Network landing should show a short list of common workspaces.");
-  assert.ok(dashboard.includes("View all modules"),"The complete module directory must remain accessible.");
+  assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Business network should show six common tasks, not the complete module catalogue.");
+  assert.ok(dashboard.includes('className="axdash-all-modules"')&&dashboard.includes("onOpenModules"),
+    "The complete module directory must remain accessible through one clear action.");
+  assert.ok(dashboard.includes('label: "Overview"')&&dashboard.includes('label: "Business network"')&&dashboard.includes('label: "Reports"'),
+    "Dashboard destinations must use plain-language names.");
+  assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The application shell already carries AXIMACH branding.");
   assert.ok(!dashboard.includes("<motion")&&!dashboard.includes("RollingMetricValue"),"Dashboard must not animate its counters or navigation.");
   assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
   assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
@@ -1024,7 +1028,7 @@ test("main dashboard masthead is compact, responsive and touch-safe",()=>{
 
 test("dashboard disables decorative hero scene treatments",()=>{
   const visual=source("src/interactive-dashboard.css");
-  assert.ok(visual.includes(".axdash-simple-header::before,.axdash-simple-header::after"));
+  assert.ok(visual.includes(".axdash .axdash-simple-header::before,.axdash .axdash-simple-header::after"));
   assert.ok(visual.includes("display:none!important"));
 });
 
