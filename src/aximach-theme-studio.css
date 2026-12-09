@@ -453,8 +453,8 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){.ax-visual-style-card{transition:none!important;transform:none!important}}
 
 
-/* Fixed dark Manufacturing Universe masthead: global Light-theme heading tokens
-   must not turn its light typography dark against the cockpit's navy gradient. */
+/* Manufacturing Universe masthead foregrounds follow the active theme,
+   paired with the theme-aware cockpit surface in interactive-dashboard-cockpit.css. */
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1{
   color:var(--ax-theme-text)!important;
   -webkit-text-fill-color:var(--ax-theme-text)!important;
