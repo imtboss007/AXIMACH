@@ -90,19 +90,20 @@ test("Visual Experience Engine safely falls back for unknown style IDs and respe
 });
 
 
-test("Manufacturing Universe masthead pairs theme-aware text and surfaces", () => {
-  for (const selector of [
-    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1",
-    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em",
-    ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p"
-  ]) assert.ok(css.includes(selector), "Missing theme-aware masthead foreground: " + selector);
-  assert.ok(css.includes("color:var(--ax-theme-text)!important"));
-  assert.ok(css.includes("color:var(--ax-theme-active,var(--ax-theme-accent))!important"));
-  assert.ok(css.includes("color:var(--ax-theme-muted)!important"));
+test("Manufacturing overview uses theme-aware readable text and a static surface", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  assert.ok(dashboard.includes("axdash-simple-heading"), "Dashboard must use the concise functional heading.");
+  assert.ok(dashboard.includes("Manufacturing overview"), "Dashboard title must use clear user-facing language.");
+  assert.ok(dashboardCss.includes(".axdash .axdash-simple-heading h1"));
+  assert.ok(dashboardCss.includes("color:var(--axdash-text)"));
+  assert.ok(dashboardCss.includes("color:var(--axdash-muted)"));
+  assert.ok(dashboardCss.includes("animation:none!important;transition:none!important"));
   assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
-  assert.ok(cockpit.includes("linear-gradient(112deg,var(--dash-panel),var(--dash-raised))"));
   assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
-    "An obsolete outer two-column grid must not constrain the current inner workflow layout.");
+    "An obsolete outer two-column grid must not constrain the compact dashboard layout.");
+  assert.ok(!dashboard.includes("<motion") && !dashboard.includes("RollingMetricValue"),
+    "Dashboard counters and navigation must not animate.");
 });
 
 
