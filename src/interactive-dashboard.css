@@ -146,11 +146,14 @@
 .axdash .axdash-network-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .axdash .axdash-network-footer button{min-height:42px!important;padding:0 13px!important;font-size:10px!important}
 .axdash .axdash-panel{background:var(--axdash-panel)!important;border-radius:8px!important;box-shadow:none!important}
-.axdash,.axdash *,.axdash *::before,.axdash *::after{
-  animation:none!important;transition:none!important;scroll-behavior:auto!important;
-}
-.axdash .axdash-metric:hover,.axdash .axdash-network-grid button:hover,.axdash .axdash-mode:hover,
-.axdash .axdash-quick-actions>button:hover{transform:none!important}
+/* Motion is enabled by default, user-configurable and always subordinate to OS reduced motion. */
+.axdash{scroll-behavior:smooth}
+.axdash .axdash-metric,.axdash .axdash-mode,.axdash .axdash-operation-row,.axdash .axdash-network-grid button,.axdash .axdash-panel,.axdash .axdash-process-flow-toggle{transition:transform 180ms cubic-bezier(.2,.8,.2,1),border-color 160ms ease,background-color 160ms ease,box-shadow 180ms ease}
+.axdash .axdash-metric:active,.axdash .axdash-mode:active,.axdash .axdash-operation-row:active{transform:scale(.985)}
+.axdash .axdash-mode{position:relative;overflow:hidden}
+.axdash .axdash-mode::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--axdash-origin,50% 50%),color-mix(in srgb,var(--axdash-accent) 24%,transparent),transparent 58%);opacity:0;transition:opacity 220ms ease;pointer-events:none}
+.axdash .axdash-mode:active::after{opacity:1}
+.axdash[data-motion-mode="reduced"] *,.axdash[data-motion-mode="reduced"] *::before,.axdash[data-motion-mode="reduced"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(max-width:600px){
   .axdash.axdash{gap:8px!important;padding:8px!important}
   .axdash .axdash-simple-header{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:10px 11px!important}
@@ -183,3 +186,85 @@
   background:var(--axdash-panel);color:var(--axdash-text);font-size:10px;font-weight:650;cursor:pointer;
 }
 .axdash .axdash-process-flow-toggle:focus-visible{outline:2px solid var(--axdash-accent);outline-offset:2px}
+
+
+/* AXIMACH dashboard design-language adapter: all 25 Theme Studio styles reach real dashboard surfaces. */
+.axdash[data-visual-style]{
+  --axdash-style-radius:var(--ax-style-radius-md,8px);
+  --axdash-style-shadow:var(--ax-style-shadow,none);
+  --axdash-style-font:var(--ax-style-font-family,inherit);
+  font-family:var(--axdash-style-font);
+}
+.axdash[data-visual-style] .axdash-panel,
+.axdash[data-visual-style] .axdash-metric,
+.axdash[data-visual-style] .axdash-selected-card,
+.axdash[data-visual-style] .axdash-workqueue,
+.axdash[data-visual-style] .axdash-route-atlas,
+.axdash[data-visual-style] .axdash-network-panel{
+  border-radius:var(--axdash-style-radius)!important;
+  box-shadow:var(--axdash-style-shadow)!important;
+}
+.axdash[data-visual-style] .axdash-mode,
+.axdash[data-visual-style] .axdash-style-trigger,
+.axdash[data-visual-style] .axdash-motion-trigger,
+.axdash[data-visual-style] .dashboard-cockpit-command{font-family:var(--axdash-style-font)}
+.axdash[data-visual-style="minimalist-premium"] .axdash-panel,.axdash[data-visual-style="minimalist-premium"] .axdash-metric{border-color:color-mix(in srgb,var(--axdash-line) 55%,transparent)!important;background:var(--axdash-panel)!important}
+.axdash[data-visual-style="swiss-editorial"] .axdash-simple-header,.axdash[data-visual-style="swiss-editorial"] .axdash-panel{border-radius:2px!important;box-shadow:none!important}
+.axdash[data-visual-style="swiss-editorial"] .axdash-panel-heading h2,.axdash[data-visual-style="swiss-editorial"] .axdash-simple-heading h1{letter-spacing:-.045em;font-weight:780}
+.axdash[data-visual-style="enterprise-saas"] .axdash-panel,.axdash[data-visual-style="enterprise-saas"] .axdash-metric{border-color:color-mix(in srgb,var(--axdash-line) 75%,var(--axdash-accent))!important}
+.axdash[data-visual-style="glassmorphism"] .axdash-panel,.axdash[data-visual-style="glassmorphism"] .axdash-metric,.axdash[data-visual-style="glassmorphism"] .axdash-modebar{background:color-mix(in srgb,var(--axdash-panel) 82%,transparent)!important;backdrop-filter:blur(14px) saturate(1.18);border-color:color-mix(in srgb,var(--axdash-line) 70%,white)!important}
+.axdash[data-visual-style="neumorphism"] .axdash-panel,.axdash[data-visual-style="neumorphism"] .axdash-metric{border-color:transparent!important;box-shadow:7px 7px 16px rgba(0,0,0,.18),-5px -5px 13px rgba(255,255,255,.055)!important}
+.axdash[data-visual-style="bento-grid"] .axdash-metric{background:linear-gradient(145deg,color-mix(in srgb,var(--axdash-panel) 88%,var(--axdash-accent)),var(--axdash-panel))!important}
+.axdash[data-visual-style="brutalist"] .axdash-panel,.axdash[data-visual-style="brutalist"] .axdash-metric{border:2px solid var(--axdash-text)!important;border-radius:0!important;box-shadow:4px 4px 0 var(--axdash-accent)!important}
+.axdash[data-visual-style="neo-brutalism"] .axdash-panel,.axdash[data-visual-style="neo-brutalism"] .axdash-metric{border:2px solid var(--axdash-text)!important;border-radius:4px!important;box-shadow:5px 5px 0 var(--axdash-accent)!important}
+.axdash[data-visual-style="cyberpunk"] .axdash-panel,.axdash[data-visual-style="cyberpunk"] .axdash-metric{border-color:var(--axdash-accent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--axdash-accent) 35%,transparent),0 0 20px color-mix(in srgb,var(--axdash-accent) 15%,transparent)!important}
+.axdash[data-visual-style="cyberpunk"] .axdash-kicker,.axdash[data-visual-style="cyberpunk"] .axdash-simple-heading h1{ text-shadow:0 0 14px color-mix(in srgb,var(--axdash-accent) 38%,transparent)}
+.axdash[data-visual-style="futuristic-sci-fi"] .axdash-panel,.axdash[data-visual-style="futuristic-sci-fi"] .axdash-metric{border-radius:3px!important;border-left:2px solid var(--axdash-accent)!important}
+.axdash[data-visual-style="cinematic-dark"] .axdash-panel,.axdash[data-visual-style="cinematic-dark"] .axdash-metric{background:linear-gradient(155deg,color-mix(in srgb,var(--axdash-panel) 88%,#344b66),var(--axdash-panel) 76%)!important;box-shadow:0 16px 34px rgba(0,0,0,.25)!important}
+.axdash[data-visual-style="luxury-metallic"] .axdash-panel,.axdash[data-visual-style="luxury-metallic"] .axdash-metric{border-color:color-mix(in srgb,var(--axdash-accent) 38%,var(--axdash-line))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 24px rgba(0,0,0,.14)!important}
+.axdash[data-visual-style="holographic"] .axdash-panel,.axdash[data-visual-style="holographic"] .axdash-metric{border-color:color-mix(in srgb,var(--axdash-accent) 48%,var(--axdash-cyan))!important;background:linear-gradient(130deg,color-mix(in srgb,var(--axdash-panel) 90%,var(--axdash-accent)),var(--axdash-panel) 54%,color-mix(in srgb,var(--axdash-panel) 92%,var(--axdash-cyan)))!important}
+.axdash[data-visual-style="organic-liquid"] .axdash-panel,.axdash[data-visual-style="organic-liquid"] .axdash-metric{border-radius:18px 10px 18px 10px!important}
+.axdash[data-visual-style="retro-futurism"] .axdash-panel,.axdash[data-visual-style="retro-futurism"] .axdash-metric{border-bottom:2px solid var(--axdash-accent)!important}
+.axdash[data-visual-style="y2k"] .axdash-panel,.axdash[data-visual-style="y2k"] .axdash-metric{background:linear-gradient(145deg,color-mix(in srgb,var(--axdash-raised) 90%,white),var(--axdash-panel) 58%)!important;border-color:color-mix(in srgb,var(--axdash-accent) 35%,var(--axdash-line))!important}
+.axdash[data-visual-style="terminal-developer"]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
+.axdash[data-visual-style="terminal-developer"] .axdash-panel,.axdash[data-visual-style="terminal-developer"] .axdash-metric{border-radius:0!important;box-shadow:none!important}
+.axdash[data-visual-style="data-dense"]{gap:7px!important}
+.axdash[data-visual-style="data-dense"] .axdash-panel{padding:10px!important;border-radius:3px!important}
+.axdash[data-visual-style="data-dense"] .axdash-metric{min-height:62px!important;padding:8px!important;border-radius:3px!important}
+.axdash[data-visual-style="scientific-technical"] .axdash-panel,.axdash[data-visual-style="scientific-technical"] .axdash-metric{border-radius:3px!important}
+.axdash[data-visual-style="scientific-technical"] .axdash-metric-copy strong,.axdash[data-visual-style="scientific-technical"] .axdash-operation-meta{font-variant-numeric:tabular-nums lining-nums}
+.axdash[data-visual-style="spatial-3d"] .axdash-panel,.axdash[data-visual-style="spatial-3d"] .axdash-metric{box-shadow:0 14px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07)!important;transform:translateZ(0)}
+.axdash[data-visual-style="generative-art"] .axdash-panel,.axdash[data-visual-style="generative-art"] .axdash-metric{background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--axdash-accent) 10%,transparent),transparent 58%),var(--axdash-panel)!important}
+.axdash[data-visual-style="editorial-storytelling"] .axdash-simple-heading h1,.axdash[data-visual-style="editorial-storytelling"] .axdash-panel-heading h2{font-family:Georgia,"Times New Roman",serif!important;font-weight:600;letter-spacing:-.025em}
+.axdash[data-visual-style="high-contrast"] .axdash-panel,.axdash[data-visual-style="high-contrast"] .axdash-metric{border-width:2px!important;box-shadow:none!important}
+.axdash[data-visual-style="industrial-engineering"] .axdash-panel,.axdash[data-visual-style="industrial-engineering"] .axdash-metric{border-top:1px solid color-mix(in srgb,var(--axdash-cyan) 35%,var(--axdash-line))!important}
+.axdash[data-visual-style="mobile-first"] .axdash-panel{border-radius:14px!important}
+.axdash[data-visual-style="mobile-first"] button{min-height:44px}
+.axdash-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.axdash-style-trigger,.axdash-motion-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:0 9px;border:1px solid var(--axdash-line);border-radius:6px;background:var(--axdash-raised);color:var(--axdash-text);font-size:9px;font-weight:650;cursor:pointer}
+.axdash-style-trigger span{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.axdash-style-trigger:hover,.axdash-motion-trigger:hover{border-color:var(--axdash-accent);background:color-mix(in srgb,var(--axdash-accent) 8%,var(--axdash-raised))}
+.axdash-style-trigger:focus-visible,.axdash-motion-trigger:focus-visible{outline:2px solid var(--axdash-accent);outline-offset:2px}
+.axdash .axdash-metric-copy strong{display:inline-block;animation:axdash-number-arrive 360ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes axdash-number-arrive{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.axdash[data-motion-mode="expressive"] .axdash-metric-copy strong{animation-duration:520ms}
+.axdash .axdash-operation-row{animation:axdash-row-arrive 260ms cubic-bezier(.2,.8,.2,1) both}
+.axdash[data-motion-mode="expressive"] .axdash-operation-row{animation-duration:380ms}
+.axdash .axdash-operation-row:nth-child(2){animation-delay:35ms}.axdash .axdash-operation-row:nth-child(3){animation-delay:70ms}.axdash .axdash-operation-row:nth-child(4){animation-delay:105ms}.axdash .axdash-operation-row:nth-child(5){animation-delay:140ms}.axdash .axdash-operation-row:nth-child(n+6){animation-delay:175ms}
+@keyframes axdash-row-arrive{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.axdash .axdash-metric:active,.axdash .axdash-operation-row:active{transform:scale(.975)}
+.axdash .axdash-tone-red{border-color:var(--axdash-red)!important;box-shadow:inset 3px 0 0 var(--axdash-red)!important}
+.axdash .axdash-tone-red .axdash-metric-icon{color:var(--axdash-red)!important}
+.axdash .axdash-selected-card{view-transition-name:axdash-selected-operation}
+.axdash .axdash-modebar{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.axdash .axdash-mode{scroll-snap-align:start;touch-action:pan-x}
+.axdash .axdash-process-flow-toggle svg{transition:transform 180ms ease}
+.axdash .axdash-process-flow-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+.axdash .axdash-operation-row:focus-visible,.axdash .axdash-mode:focus-visible,.axdash .axdash-metric:focus-visible{outline:2px solid var(--axdash-accent);outline-offset:2px}
+.axdash .axdash-status{font-variant-numeric:tabular-nums}
+.axdash .axdash-progress,.axdash .oa-progress{transition:width 220ms ease}
+.axdash .axdash-status-strip{border-left:3px solid var(--axdash-accent)}
+.axdash[data-motion-mode="reduced"] .axdash-operation-row,.axdash[data-motion-mode="reduced"] .axdash-metric-copy strong{animation:none!important}
+@media(max-width:760px){.axdash-header-actions{gap:4px}.axdash-style-trigger span{max-width:92px}.axdash-style-trigger,.axdash-motion-trigger{padding:0 7px;font-size:8px}.axdash .axdash-modebar{overflow-x:auto!important;display:flex!important;scroll-snap-type:x mandatory!important}.axdash .axdash-mode{flex:0 0 25%;min-width:25%;scroll-snap-align:start}.axdash .axdash-all-modules{flex:0 0 100%}}
+@media(max-width:430px){.axdash-header-actions{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.axdash-style-trigger{grid-column:1/2}.axdash-motion-trigger{grid-column:2/3}.axdash .dashboard-cockpit-command{grid-column:1/-1;width:100%}.axdash-style-trigger span{max-width:100px}}
+@media(prefers-reduced-motion:reduce){.axdash *,.axdash *::before,.axdash *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
