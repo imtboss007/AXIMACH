@@ -559,9 +559,9 @@ try {
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
     const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-hero.dashboard-cockpit-header");
-    const title=header?.querySelector(".dashboard-cockpit-title h1");
-    const accent=title?.querySelector("em");
-    const subtitle=header?.querySelector(".dashboard-cockpit-title p");
+    const title=header?.querySelector(".axdash-simple-heading h1");
+    const accent=null;
+    const subtitle=header?.querySelector(".axdash-simple-heading p");
     const background=header?parse(getComputedStyle(header).backgroundColor):null;
     const read = element => {
       if(!element||!background)return null;
@@ -577,23 +577,17 @@ try {
     throw new Error("Light-theme dashboard masthead failed WCAG AA against its rendered background: " + JSON.stringify(mastheadContrast));
   }
   const dashboardMastheadLayout=await page.evaluate(()=>{
-    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-hero.dashboard-cockpit-header");
-    const title=header?.querySelector(".axdash-hero-copy.dashboard-cockpit-title");
-    const body=header?.querySelector(".axdash-hero-main");
-    const instrument=header?.querySelector(".axdash-hero-instrument");
-    if(!header||!title||!body||!instrument)return {missing:true};
-    const bodyStyle=getComputedStyle(body),titleStyle=getComputedStyle(title);
-    const headerRect=header.getBoundingClientRect(),titleRect=title.getBoundingClientRect(),instrumentRect=instrument.getBoundingClientRect();
-    return {bodyDisplay:bodyStyle.display,columns:bodyStyle.gridTemplateColumns,
-      columnCount:bodyStyle.gridTemplateColumns.split(" ").length,
-      headerWidth:headerRect.width,titleWidth:titleRect.width,titleOpacity:titleStyle.opacity,
-      instrumentWidth:instrumentRect.width,signalStages:instrument.querySelectorAll(".axdash-instrument-stage").length,
-      readouts:instrument.querySelectorAll(".axdash-instrument-readouts>span").length};
+    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-simple-header");
+    const heading=header?.querySelector(".axdash-simple-heading");
+    const title=heading?.querySelector("h1");
+    const command=heading?.querySelector(".dashboard-cockpit-command");
+    const rect=header?.getBoundingClientRect(),commandRect=command?.getBoundingClientRect();
+    return {missing:!header||!heading||!title||!command,height:rect?.height||0,width:rect?.width||0,
+      title:title?.textContent?.trim(),commandHeight:commandRect?.height||0};
   });
-  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.bodyDisplay!=="grid"||dashboardMastheadLayout.columnCount!==2||
-    dashboardMastheadLayout.titleWidth<dashboardMastheadLayout.headerWidth*.3||dashboardMastheadLayout.titleOpacity!=="1"||
-    dashboardMastheadLayout.instrumentWidth<300||dashboardMastheadLayout.signalStages!==6||dashboardMastheadLayout.readouts!==3){
-    throw new Error("Dashboard masthead is not using the responsive two-column workflow-instrument layout: "+JSON.stringify(dashboardMastheadLayout));
+  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.height>180||
+    dashboardMastheadLayout.title!=="Manufacturing overview"||dashboardMastheadLayout.commandHeight<44){
+    throw new Error("Dashboard should use a compact, readable, touch-safe heading: "+JSON.stringify(dashboardMastheadLayout));
   }
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
