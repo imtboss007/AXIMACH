@@ -89,3 +89,11 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - No manufacturing schema, record ID, route ID, API, permission, module route or runtime dependency was changed.
 
 **Validation state:** Source and regression assertions are committed. Local test execution and latest-head GitHub Actions results have not yet been confirmed; no build, browser, Android, Windows or visual-regression pass is claimed.
+
+
+### Dashboard browser acceptance added — 9 December 2026
+
+- Extended `tests/aximach-browser-smoke.mjs` to open the Shop Floor Operations Atlas and exercise Route logic, Schedule and Resources lenses.
+- The browser test checks that saved route-stage nodes render and that each lens actually changes the visible Atlas surface.
+- Latest branch head at this update: `d1ded8a25520463e620b384597a00ca9b4106644`.
+- GitHub Actions run #6510 (`48321744108`) is pending. The run has not yet exposed job results; no browser, build, packaging or device acceptance is claimed.
