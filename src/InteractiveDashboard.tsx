@@ -153,6 +153,7 @@ export default function DashboardWorkspace({
     } catch { return defaults; }
   });
   const [view, setView] = useState<DashboardView>(initialPreferences.view);
+  const [operationsAtlasOpen, setOperationsAtlasOpen] = useState(false);
   const [filter, setFilter] = useState<OperationFilter>("all");
   const [search, setSearch] = useState("");
   const [selectedOperationId, setSelectedOperationId] = useState("");
@@ -340,7 +341,11 @@ export default function DashboardWorkspace({
         <MetricTile label="Attention required" order={3} value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
           tone={exceptions.length ? "red" : "green"} onClick={() => { setView("production"); setFilter("exceptions"); }} />
       </div>
-      {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
+      <button type="button" className="axdash-process-flow-toggle" data-testid="dashboard-process-flow-toggle"
+        aria-expanded={operationsAtlasOpen} onClick={() => setOperationsAtlasOpen(value => !value)}>
+        {operationsAtlasOpen ? "Hide process flow" : "Show process flow"} <ArrowRight size={14} />
+      </button>
+      {operationsAtlasOpen && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
 
       <div className="axdash-command-grid">
         <section className="axdash-panel axdash-workqueue" data-testid="dashboard-cockpit-operations">
