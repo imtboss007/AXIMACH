@@ -244,33 +244,26 @@ try {
     height:element.getBoundingClientRect().height
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
-  await page.getByRole("heading", { name: /Production control/i }).waitFor({ timeout: 15000 });
-  const dashboardSignal=page.locator("[data-testid='dashboard-cockpit-hero-signal']");
-  await dashboardSignal.waitFor({state:"visible",timeout:10000});
-  if(await dashboardSignal.locator(".axdash-instrument-stage").count()!==6||
-     await dashboardSignal.locator(".axdash-instrument-readouts>span").count()!==3){
-    throw new Error("Main dashboard workflow instrument must show all six manufacturing domains and three saved-record readouts.");
-  }
-  const dashboardHeroGeometry=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
-    const hero=element.querySelector(".axdash-hero-main");
-    const rect=element.getBoundingClientRect();
-    return {height:rect.height,columns:getComputedStyle(hero).gridTemplateColumns.split(" ").length,
-      instrumentWidth:dashboardSignalWidth(element)};
-    function dashboardSignalWidth(root){return root.querySelector(".axdash-hero-instrument")?.getBoundingClientRect().width||0;}
-  });
-  if(dashboardHeroGeometry.height>280||dashboardHeroGeometry.columns<2||dashboardHeroGeometry.instrumentWidth<300){
-    throw new Error("Desktop main dashboard masthead is not compact or its workflow signal is clipped: "+JSON.stringify(dashboardHeroGeometry));
-  }
-  console.log("PASS main dashboard: compact command masthead, six workflow domains and saved-record signal values");
-  const desktopHero=await page.locator(".axdash-hero.dashboard-cockpit-header").evaluate(element=>{
+  await page.getByRole("heading", { name: /Manufacturing overview/i }).waitFor({ timeout: 15000 });
+  const dashboardHero=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
     const box=element.getBoundingClientRect();
     const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
-    return {height:box.height,width:box.width,columns:getComputedStyle(element).gridTemplateColumns.split(" ").length,
-      commandHeight:command?.height||0};
+    const title=element.querySelector("h1")?.textContent?.trim();
+    return {height:box.height,width:box.width,commandHeight:command?.height||0,title,
+      background:getComputedStyle(element).backgroundColor};
   });
-  if(desktopHero.columns<2||desktopHero.height>185||desktopHero.commandHeight<44){
-    throw new Error("Desktop production masthead is not compact, aligned or touch-safe: "+JSON.stringify(desktopHero));
+  if(dashboardHero.height>170||dashboardHero.commandHeight<44||dashboardHero.title!=="Manufacturing overview"){
+    throw new Error("Dashboard masthead should be compact, readable and touch-safe: "+JSON.stringify(dashboardHero));
   }
+  const dashboardMotion=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const node=root.querySelector(".axdash-metric");
+    const style=node?getComputedStyle(node):null;
+    return {transition:style?.transitionDuration,animation:style?.animationName};
+  });
+  if(dashboardMotion.transition!=="0s"||dashboardMotion.animation!=="none"){
+    throw new Error("Dashboard metric interactions should not animate: "+JSON.stringify(dashboardMotion));
+  }
+  console.log("PASS usability-first dashboard: compact masthead, static metrics and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if (await dashboardModes.count() !== 4) throw new Error("Dashboard must expose the four operational perspectives: Command, Shop floor, Network and Intelligence.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
@@ -324,11 +317,12 @@ try {
   const networkView=page.locator("[data-view='network']");
   await networkView.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
   const networkModules=networkView.locator(".axdash-network-grid > button");
-  if(await networkModules.count()!==12)throw new Error("Network view must expose all 12 direct manufacturing-domain shortcuts.");
-  if(!(await networkView.locator(".axdash-network-footer").innerText()).includes("22 connected workspaces available")){
-    throw new Error("Network view must show the complete registered workspace count.");
+  if(await networkModules.count()!==6)throw new Error("Network landing should show six common shortcuts and avoid a long module list.");
+  if(!(await networkView.locator(".axdash-network-footer").innerText()).includes("22 workspaces available")){
+    throw new Error("Network view must show the complete registered workspace count and module directory link.");
   }
-  console.log("PASS Network view: all 12 domain shortcuts and the 22-workspace catalogue summary");
+  if(!(await networkView.getByRole("button",{name:/View all modules/i}).isVisible()))throw new Error("Complete module directory shortcut is missing.");
+  console.log("PASS Network view: six common actions and a clear route to the complete module directory");
   await dashboardModes.filter({ hasText: "Intelligence" }).click();
   if (await page.locator("[data-testid='dashboard-cockpit-kpis'] .axdash-metric").count() !== 6) throw new Error("Intelligence workspace must expose six drill-down KPI tiles.");
   await page.getByRole("button",{name:"Open 3D data spheres"}).click();
@@ -359,12 +353,13 @@ try {
 
   const dashboardSceneState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
     scene:element.getAttribute("data-axdash-bg"),
-    backdrop:getComputedStyle(element.querySelector(".axdash-hero"),"::before").backgroundImage
+    simpleHeader:element.querySelector(".axdash-simple-header")!==null,
+    noAnimatedBackground:getComputedStyle(element.querySelector(".axdash-simple-header")).animationName==="none"
   }));
-  if(!dashboardSceneState.scene||!dashboardSceneState.backdrop||dashboardSceneState.backdrop==="none"){
-    throw new Error("The saved dashboard scene is not being applied to the live production masthead: "+JSON.stringify(dashboardSceneState));
+  if(!dashboardSceneState.scene||!dashboardSceneState.simpleHeader||!dashboardSceneState.noAnimatedBackground){
+    throw new Error("Dashboard should retain its saved preference metadata while using a static, compact header: "+JSON.stringify(dashboardSceneState));
   }
-  console.log("PASS saved dashboard scene treatment renders on the live production masthead");
+  console.log("PASS static dashboard surface retains saved appearance preference metadata");
   // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Command" }).click();
   await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
@@ -401,7 +396,7 @@ try {
   }
   console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
 
-  await page.locator(".axdash-hero-actions .dashboard-cockpit-command").click();
+  await page.locator(".axdash-simple-heading .dashboard-cockpit-command").click();
   const commandCentre=page.locator("[data-testid='command-centre-workspace']");
   await commandCentre.waitFor({state:"visible",timeout:12000});
   await commandCentre.getByRole("heading",{name:/Your whole shop/i}).waitFor({state:"visible",timeout:10000});
@@ -2117,7 +2112,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   // The 3D network stays optional; the user opens it from the Network dashboard workspace.
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  await page.locator("[aria-label='Dashboard workspaces'] .axdash-mode").filter({ hasText: "Network" }).click();
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Network" }).click();
   await page.getByRole("button", { name: "Show 3D view" }).click();
   const mobileRecordShell = page.locator(".ax-orb-lower-shell");
   await mobileRecordShell.waitFor({ state: "attached", timeout: 15000 });
