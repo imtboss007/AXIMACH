@@ -93,7 +93,7 @@ try {
     'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
     'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
     'const styleOf=e=>{if(!e)return null;const s=getComputedStyle(e);return {color:s.color,textFill:s.webkitTextFillColor,fontFamily:s.fontFamily};};' +
-    'const dashboardTitle=root&&root.querySelector(".dashboard-cockpit-title h1"); const dashboardAccent=dashboardTitle&&dashboardTitle.querySelector("em"); const dashboardSubtitle=root&&root.querySelector(".dashboard-cockpit-title p");' +
+    'const dashboardHeader=root&&root.querySelector(".dashboard-cockpit-header"); const dashboardTitle=root&&root.querySelector(".dashboard-cockpit-title h1"); const dashboardAccent=dashboardTitle&&dashboardTitle.querySelector("em"); const dashboardSubtitle=root&&root.querySelector(".dashboard-cockpit-title p");' +
     'const stylesheets=[...document.styleSheets].map(sheet=>{let ruleCount=-1;try{ruleCount=sheet.cssRules?sheet.cssRules.length:0;}catch(_){}return {href:sheet.href||"",rel:sheet.ownerNode&&sheet.ownerNode.rel||"",ruleCount};});' +
     'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||\'\').replace(/\\s+/g," ").slice(0,1800),' +
     'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
@@ -101,7 +101,7 @@ try {
     'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||\'\').replace(/\\s+/g," ").slice(0,1200):"",'+
     'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
     'boot:rect(boot),bootText:boot?boot.innerText:"",'+
-    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent)||styleOf(dashboardTitle),subtitle:styleOf(dashboardSubtitle)},styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
+    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent)||styleOf(dashboardTitle),subtitle:styleOf(dashboardSubtitle)},dashboardHeaderBackgroundColor:dashboardHeader?getComputedStyle(dashboardHeader).backgroundColor:null,styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
     'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
     'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
     '})()';
@@ -204,20 +204,7 @@ try {
       const mainBounds = main ? rect(main) : {left:0,right:innerWidth,top:0,bottom:innerHeight,width:innerWidth,height:innerHeight};
       const viewportBounds = {left:0,right:innerWidth,top:Math.max(0,mainBounds.top),bottom:Math.min(innerHeight,mainBounds.bottom),width:innerWidth,height:innerHeight};
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
-      const arrows = [...canvas.querySelectorAll('.react-flow__edge-path[marker-end]')].map(path => {
-        let bounds={left:0,right:0,top:0,bottom:0,width:0,height:0};
-        try {
-          const point=path.getPointAtLength(path.getTotalLength());
-          const matrix=path.getScreenCTM();
-          const screenPoint=path.ownerSVGElement.createSVGPoint();
-          screenPoint.x=point.x;screenPoint.y=point.y;
-          const target=screenPoint.matrixTransform(matrix);
-          const size=18;
-          bounds={left:target.x-size/2,right:target.x+size/2,top:target.y-size/2,bottom:target.y+size/2,width:size,height:size};
-        } catch {}
-        return {getBoundingClientRect:()=>bounds};
-      });
-      const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];
+      const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-shape]')];
       const visible = (items,clip=bounds) => items.filter(item => {
         const r = rect(item);
         return r.width > 0 && r.height > 0 &&
@@ -259,19 +246,13 @@ try {
         const r=rect(path),style=getComputedStyle(path),edge=path.closest(".react-flow__edge");
         const edgeStyle=edge?getComputedStyle(edge):null,svg=path.ownerSVGElement;
         const svgStyle=svg?getComputedStyle(svg):null;
-        let bbox=null,totalLength=0,midpoint=null,markerEnd=path.getAttribute("marker-end")||"";
+        let bbox=null,totalLength=0,midpoint=null;
         try{const b=path.getBBox();bbox={x:b.x,y:b.y,width:b.width,height:b.height};}catch{}
         try{
           totalLength=path.getTotalLength();
           const point=path.getPointAtLength(totalLength*.5),matrix=path.getScreenCTM();
           if(matrix&&svg){const p=svg.createSVGPoint();p.x=point.x;p.y=point.y;const q=p.matrixTransform(matrix);midpoint={x:q.x,y:q.y};}
         }catch{}
-        const markerMatch=markerEnd.match(/url\(#([^)]+)\)/);
-        const markerId=markerMatch?.[1]||"";
-        const marker=markerId?(
-          [...(svg?.querySelectorAll("marker")||[])].find(item=>item.id===markerId)||
-          document.getElementById(markerId)
-        ):null;
         const svgParent=svg?.parentElement||null;
         const svgParentStyle=svgParent?getComputedStyle(svgParent):null;
         const stack=midpoint?document.elementsFromPoint(midpoint.x,midpoint.y).slice(0,7).map(item=>({
@@ -287,8 +268,6 @@ try {
           svgClass:svg?.getAttribute("class")||"",svgInlineStyle:svg?.getAttribute("style")||"",
           svgParentTag:svgParent?.tagName||"",svgParentClass:svgParent?.getAttribute("class")||"",
           svgParentOverflow:svgParentStyle?.overflow||"",
-          svgMarkerCount:svg?.querySelectorAll("marker").length||0,
-          markerEnd,markerResolved:Boolean(marker),markerSymbol:marker?.getAttribute("data-symbol")||"",
           midpointStack:stack
         };
       });
@@ -413,8 +392,6 @@ try {
         cardContentDiagnostics,
         arrowheadCount:arrows.length,
         visibleArrowheads:visible(arrows).length,
-        markerCount:markers.length,
-        visibleMarkers:visible(markers).length,
         distinctRelationshipTypes:new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.includes("-edge-")&&name!=="route-flow-edge"&&name!=="process-map-edge"))).size,
         arrowheadOverlapPairs:arrows.reduce((count,item,index)=>count+arrows.slice(index+1).filter(other=>{const a=rect(item),b=rect(other);return a.width>0&&a.height>0&&b.width>0&&b.height>0&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;}).length,0),
         transportNodeCount:transportNodes.length,
@@ -491,7 +468,7 @@ try {
      routeMetrics.offFocusEdgeCount!==0||routeMetrics.arrowheadCount!==routeMetrics.edgeCount||
      routeMetrics.visibleArrowheads<2||routeMetrics.visibleStrokedEdgePathCount<1||
      routeMetrics.nonAbsoluteHandleCount>0||routeMetrics.displacedCardHeadingCount>0||
-     routeMetrics.markerCount!==routeMetrics.edgeCount||routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
+     routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
@@ -567,7 +544,7 @@ try {
      processMetrics.offFocusEdgeCount!==0||processMetrics.arrowheadCount!==processMetrics.edgeCount||
      processMetrics.visibleArrowheads<1||processMetrics.visibleStrokedEdgePathCount<1||
      processMetrics.nonAbsoluteHandleCount>0||processMetrics.displacedCardHeadingCount>0||
-     processMetrics.markerCount!==processMetrics.edgeCount||processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
+     processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
      processMetrics.visibleProcessCards<2||
      processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
      processMetrics.viewportVisibleFocusNodes<2||processMetrics.viewportVisibleProcessCards<2||
@@ -689,15 +666,15 @@ else {
   const parseRgb=value=>{const match=String(value||"").match(/rgba?\(([^)]+)\)/);return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;};
   const linearLuminance=rgb=>rgb.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);}).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
   const contrastRatio=(first,second)=>{const a=linearLuminance(first),b=linearLuminance(second);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
-  const cockpitBackgrounds=["#061426","#081b31","#071326"].map(hex=>[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
+  const headerSurface=parseRgb(snapshot.dashboardHeaderBackgroundColor);
   const mastheadContrast=Object.fromEntries(["title","accent","subtitle"].map(key=>{
     const style=snapshot.dashboardTitleStyles&&snapshot.dashboardTitleStyles[key];
     const foreground=parseRgb(style&&(style.textFill||style.color));
-    const minimum=foreground?Math.min(...cockpitBackgrounds.map(background=>contrastRatio(foreground,background))):0;
-    return [key,{style,minimumContrast:minimum}];
+    const minimum=foreground&&headerSurface?contrastRatio(foreground,headerSurface):0;
+    return [key,{style,background:snapshot.dashboardHeaderBackgroundColor,minimumContrast:minimum}];
   }));
   if(Object.values(mastheadContrast).some(item=>item.minimumContrast<4.5)){
-    failures.push("Android dashboard masthead text fails WCAG AA against its fixed dark gradient: "+JSON.stringify(mastheadContrast));
+    failures.push("Android dashboard masthead text fails WCAG AA against its active theme surface: "+JSON.stringify(mastheadContrast));
   }
   if (snapshot.loadingVisible) failures.push("AXIMACH remained on its workspace loading fallback.");
   if ((snapshot.mainText || "").trim().length < 20) failures.push("AXIMACH workspace rendered no readable module content.");
