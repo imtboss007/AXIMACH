@@ -167,6 +167,21 @@ test("mobile brand accessible name comes from its complete visible text", async 
 });
 
 
+test("saved touch-target preference is reflected on the document root and reacts to Settings updates", async () => {
+  const [app, settings, css] = await Promise.all([
+    read("../src/App.tsx"),
+    read("../src/SettingsWorkspace.tsx"),
+    read("../src/experience/moduleExperience.css")
+  ]);
+  assert.match(settings, /value="touch">Larger 44px touch targets/);
+  assert.match(app, /readModuleExperiencePreferences\(\)\.controls/);
+  assert.match(app, /dataset\.axControlSize/);
+  assert.match(app, /MODULE_EXPERIENCE_CHANGE_EVENT/);
+  assert.match(app, /MODULE_EXPERIENCE_STORAGE_KEY/);
+  assert.match(css, /data-ax-control-size="touch"/);
+  assert.match(css, /min-height:\s*44px\s*!important/);
+});
+
 test("motion principle helpers are bounded, origin-aware and reduced-motion safe", async () => {
   const [principles, dashboard, css] = await Promise.all([
     read("../src/experience/motionPrinciples.ts"),
