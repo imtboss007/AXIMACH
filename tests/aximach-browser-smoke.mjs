@@ -326,8 +326,12 @@ try {
   if(await factoryMotion.isDisabled()){
     if((await factoryMotion.innerText()).trim()!=="Reduced motion"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
   }else{
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("off"))
+      throw new Error("Factory floor motion should be disabled until the user explicitly enables it.");
     await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor auto-rotation toggle did not pause the scene.");
+    if(await factoryMotion.getAttribute("aria-pressed")!=="true")throw new Error("Factory floor motion did not enable after explicit user input.");
+    await factoryMotion.click();
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor motion did not stop after the user paused it.");
   }
   await dashboardModes.filter({ hasText: "Business network" }).click();
   const networkView=page.locator("[data-view='network']");
