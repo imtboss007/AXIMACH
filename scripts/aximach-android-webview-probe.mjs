@@ -101,7 +101,7 @@ try {
     'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||\'\').replace(/\\s+/g," ").slice(0,1200):"",'+
     'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
     'boot:rect(boot),bootText:boot?boot.innerText:"",'+
-    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent),subtitle:styleOf(dashboardSubtitle)},styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
+    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent)||styleOf(dashboardTitle),subtitle:styleOf(dashboardSubtitle)},styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
     'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
     'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
     '})()';
