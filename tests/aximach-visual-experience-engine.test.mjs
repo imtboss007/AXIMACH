@@ -37,11 +37,13 @@ test("only active VFX registry entries can be enabled", async () => {
 });
 
 test("existing Theme Studio exposes user controls and the app root mounts the runtime", async () => {
-  const [theme, main] = await Promise.all([
+  const [theme, settings, main] = await Promise.all([
     read("../src/ThemeStudio.tsx"),
+    read("../src/SettingsWorkspace.tsx"),
     read("../src/main.tsx")
   ]);
-  assert.match(theme, /ExperienceControls/);
+  assert.match(settings, /<ExperienceControls\/>/);
+  assert.doesNotMatch(theme, /ExperienceControls/);
   assert.match(main, /AximachExperienceProvider/);
   assert.match(main, /experience\/experience\.css/);
 });
