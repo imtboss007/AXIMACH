@@ -163,7 +163,7 @@ export default function DashboardWorkspace({
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
-  const [factoryAutoRotate, setFactoryAutoRotate] = useState(true);
+  const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
