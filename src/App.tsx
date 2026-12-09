@@ -613,7 +613,7 @@ function App() {
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
         </div>}
-        <Suspense fallback={<div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
+        <Suspense fallback={activeModuleId === "dashboard" ? <div className="axdash-loading-skeleton" role="status" aria-label="Loading manufacturing dashboard"><span className="axdash-skeleton-line axdash-skeleton-title"/><span className="axdash-skeleton-line axdash-skeleton-tabs"/><div className="axdash-skeleton-metrics"><i/><i/><i/><i/></div><div className="axdash-skeleton-panels"><i/><i/></div><span className="axdash-skeleton-live">Preparing your manufacturing overview…</span></div> : <div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
         {activeModuleId === "settings" ? (
           <SettingsWorkspace
             themeLabel={THEME_PRESETS.find(item => item.id === activeThemePreference.preset)?.label ?? activeThemePreference.preset}
