@@ -507,7 +507,7 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes("markerEnd={props.markerEnd}")&&!edge.includes("markerEnd={undefined}"),"The shared edge renderer must pass the native SVG marker to its path.");
+  assert.ok(edge.includes("markerEnd={nativeMarkerEnd}")&&!edge.includes("markerEnd={undefined}"),"The shared edge renderer must attach its explicit native SVG marker to the path.");
   assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship type symbols must render in the viewport-aware edge-label layer.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual edge must remain observable in browser acceptance.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its unique registered symbol.");
@@ -637,7 +637,7 @@ test("manufacturing route connectors show animated directional pulses without ov
   const css=source("src/aximach-visual-fixes.css");
   assert.ok(edge.includes("flowMotion?:boolean"));
   assert.ok(edge.includes("<animateMotion dur="));
-  assert.ok(route.includes('flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"'));
+  assert.ok(route.includes('flowMotion:!denseGraph&&type!=="dependency"&&type!=="queue-waiting"'));
   assert.ok(universe.includes('flowMotion:routeType&&!["dependency","queue-waiting"].includes(link.kind)||["feeds operation","allocated to"].includes(link.kind)'));
   assert.ok(demo.includes('flowMotion:["main","alternate","rework","transport","material"].includes(row.type)'));
   assert.ok(css.includes(".ax-manufacturing-edge-pulse"));

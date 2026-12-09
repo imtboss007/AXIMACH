@@ -57,7 +57,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
     <defs>
-      <marker id={arrowMarkerId} data-testid="manufacturing-edge-marker-symbol"
+      <marker id={arrowMarkerId} data-testid="manufacturing-edge-marker-symbol" data-symbol={connector.symbol}
         markerWidth="18" markerHeight="18" viewBox="0 0 10 10"
         refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
         <path d="M 0 1 L 9 5 L 0 9 Z" fill={pulseColour}/>
