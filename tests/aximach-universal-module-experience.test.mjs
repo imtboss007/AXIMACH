@@ -177,6 +177,9 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(principles, /resolveAxRollingNumberTransition/);
   assert.match(principles, /resolveAxPointerOrigin/);
   assert.match(dashboard, /useMotionValue/);
+  assert.match(dashboard, /useAximachExperience/);
+  assert.match(dashboard, /preferences\.motionScale/);
+  assert.match(dashboard, /resolveAxRollingNumberTransition\(policy, motionScale\)/);
   assert.match(dashboard, /controls\.stop\(\)/);
   assert.match(dashboard, /layoutId="axdash-active-dashboard-view"/);
   assert.match(dashboard, /whileTap=/);
