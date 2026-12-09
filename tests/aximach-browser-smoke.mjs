@@ -522,6 +522,19 @@ try {
   if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
     throw new Error("Light-theme dashboard masthead failed WCAG AA contrast on its fixed dark background: " + JSON.stringify(mastheadContrast));
   }
+  const dashboardMastheadLayout=await page.evaluate(()=>{
+    const header=document.querySelector(".dashboard-cockpit-header");
+    const title=document.querySelector(".dashboard-cockpit-title");
+    if(!header||!title)return {missing:true};
+    const headerStyle=getComputedStyle(header),titleStyle=getComputedStyle(title);
+    const headerRect=header.getBoundingClientRect(),titleRect=title.getBoundingClientRect();
+    return {display:headerStyle.display,direction:headerStyle.flexDirection,columns:headerStyle.gridTemplateColumns,
+      headerWidth:headerRect.width,titleWidth:titleRect.width,titleOpacity:titleStyle.opacity,titleLeft:titleRect.left,headerLeft:headerRect.left};
+  });
+  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.display!=="flex"||dashboardMastheadLayout.direction!=="column"||
+    dashboardMastheadLayout.titleWidth<dashboardMastheadLayout.headerWidth*.72||dashboardMastheadLayout.titleOpacity!=="1"){
+    throw new Error("Dashboard masthead is not using the full-width readable two-row layout: "+JSON.stringify(dashboardMastheadLayout));
+  }
   await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "System" }).click();
   await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
@@ -1358,7 +1371,7 @@ try {
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
     // Count the HTML arrow tips drawn at the actual target handles.
-    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-edge-arrowhead-tip']")];
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge-path[marker-end]")];
     const visibleArrowheads=arrowedEdges.filter(arrow=>{
       const box=rect(arrow);
       return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
