@@ -33,18 +33,21 @@ Profiles currently drive global style tokens and selected shared surface treatme
 The shared style-token layer also reaches verified classes in the current workspaces: dashboard cockpit panels and metrics, production chart panels, module record cards, mechanical-icon cards, API/integration directory cards, Route Flow stages and panels, Process Map graph/route cards, linked costing/timeline cards, inventory forms/registers and production panels. This is a presentation layer only; it does not alter manufacturing calculations, records or route relationships. Profile-by-profile visual acceptance on each screen remains required.
 
 
-## Universal workspace presentation controls — feature branch implementation
+## System Settings workspace — current feature-branch implementation
 
-The separate feature branch adds src/experience/ModuleExperienceToolbar.tsx to the shared App.tsx workspace shell, above the lazy module content. The same presentation control is therefore available on the dashboard and each of the 22 existing module routes without duplicating individual module screens.
+System appearance, motion, VFX, density, workspace width, touch targets, dashboard defaults and 3D geometry are routed through the dedicated Settings workspace in `src/SettingsWorkspace.tsx`. `src/App.tsx` lazy-loads this system destination from the application rail and command palette; it is not counted among the 22 manufacturing modules.
 
-The toolbar controls:
-- Information density: comfortable, balanced or compact.
-- Workspace width: standard or expanded.
-- Control size: standard or 44px touch targets.
+The legacy `src/experience/ModuleExperienceToolbar.tsx` component remains in the source tree for compatibility/history, but the application shell no longer mounts it. The header and navigation rail no longer expose duplicate Theme Studio launchers. Theme Studio is opened from Settings / Appearance; global motion/VFX controls are owned by Settings / Motion & effects.
 
-Preferences are normalized and saved separately under aximach.module.experience.v1; they do not read or write manufacturing data. CSS applies changes through root data-ax attributes and includes a narrow-screen layout. This is a global presentation profile, not independent per-module business state. Existing theme palettes and 25 design-language profiles remain in Theme Studio.
+Preference keys remain compatible:
+- `aximach.module.experience.v1` for density, width and touch controls.
+- `aximach.dashboard.experience.v2` for dashboard view, background and visibility preferences.
+- `aximach.command-centre.orb.preferences.v1` and `aximach.orb.preferences.v1` for the existing 3D sphere settings.
 
-Acceptance boundary: the implementation is committed on the feature branch; branch CI and real device visual review remain pending at this documentation revision. The profile is not claimed to be visually perfect on every module until tested.
+These preferences are presentation-only and do not modify manufacturing records. Settings changes to density also synchronize the existing dashboard density field so the two surfaces remain consistent.
+
+Acceptance boundary: shell wiring and corresponding automated source/browser checks have been updated on the feature branch. Latest-head CI and mobile/browser execution remain the acceptance gate; do not claim this slice passed until those jobs complete.
+
 
 
 ## Settings and dashboard hierarchy — 8 December 2026
