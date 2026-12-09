@@ -168,11 +168,12 @@ test("Dashboard motion is user configurable and no longer globally disabled", ()
   assert.match(dashboard, /cycleMotionMode/);
   assert.match(dashboard, /data-motion-mode=\{activeMotionMode\}/);
   assert.match(dashboard, /aria-live="polite"/);
+  assert.match(dashboard, /aria-atomic="true"/);
   assert.doesNotMatch(css, /\.axdash,\.axdash \*,\.axdash \*::before,\.axdash \*::after\{\s*animation:none!important;transition:none!important/);
   for (const principle of [
     "axdash-number-arrive","axdash-row-arrive","axdash-tone-red","view-transition-name:axdash-selected-operation",
     "--axdash-origin","scroll-snap-type:x mandatory","overscroll-behavior-x:contain",
     "axdash-process-flow-toggle[aria-expanded=\"true\"]","min-height:44px",
-    "prefers-reduced-motion:reduce"
+    "prefers-reduced-motion:reduce","axdash-loading-skeleton","axdash-status-complete"
   ]) assert.ok(css.includes(principle), "Missing dashboard principle behaviour: " + principle);
 });
