@@ -276,6 +276,13 @@ try {
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("The complete module directory must have exactly one dashboard entry point.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
+  const atlasToggle=page.getByTestId("dashboard-process-flow-toggle");
+  if(await atlasToggle.getAttribute("aria-expanded")!=="false"||
+    await page.locator("[data-testid='operations-atlas']").count()!==0){
+    throw new Error("The long process-flow map should be collapsed on the first dashboard view.");
+  }
+  await atlasToggle.click();
+  if(await atlasToggle.getAttribute("aria-expanded")!=="true")throw new Error("The process-flow disclosure did not open.");
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
