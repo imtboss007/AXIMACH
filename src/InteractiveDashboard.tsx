@@ -198,15 +198,6 @@ export default function DashboardWorkspace({
 
   const selectedOperation = operations.find(op => op.id === selectedOperationId) || recentOperations[0];
   const selectedPo = selectedOperation ? purchaseOrders.find(po => po.id === selectedOperation.poId) : undefined;
-  const selectedLine = selectedPo?.lines.find(line => line.id === selectedOperation?.poLineId && !line.deletedAt);
-  const selectedComponent = selectedOperation ? components.find(row => row.id === selectedOperation.componentId) : undefined;
-  const selectedVendor = selectedOperation ? vendors.find(row => row.id === selectedOperation.vendorId) : undefined;
-  const routeOperations = selectedOperation
-    ? operations.filter(op => op.poLineId === selectedOperation.poLineId).sort((a, b) => a.sequence - b.sequence)
-    : [];
-  const selectedRouteLegs = selectedOperation
-    ? transportLegs.filter(leg => leg.poLineId === selectedOperation.poLineId)
-    : [];
   const operationContext = (op: typeof operations[number]): DashboardNavigationContext => ({
     companyId: purchaseOrders.find(po => po.id === op.poId)?.companyId,
     poId: op.poId, poLineId: op.poLineId, componentId: op.componentId,
@@ -268,37 +259,19 @@ export default function DashboardWorkspace({
     </div>;
   };
 
-  const renderRoute = () => <section className="axdash-panel axdash-route-panel" data-testid="dashboard-cockpit-route">
-    <div className="axdash-panel-heading">
-      <div><span className="axdash-kicker">PROCESS CONTROL</span><h2>Selected job route</h2>
-        <p>{selectedPo?.number || "No selected order"} {selectedComponent ? "· " + (selectedComponent.partNumber || selectedComponent.name) : ""}</p></div>
-      <button type="button" className="axdash-text-action" onClick={() =>
-        onSelectModule("route-flow", selectedOperation ? operationContext(selectedOperation) : undefined)}>
-        Open route editor <ArrowUpRight size={14} />
-      </button>
-    </div>
-    {routeOperations.length ? <div className="axdash-route-track">
-      {routeOperations.map((op, index) => <div className="axdash-route-step-wrap" key={op.id}>
-        {index > 0 && <span className="axdash-route-connector"><ArrowRight size={17} /></span>}
-        <button type="button"
-          className={"axdash-route-step" + (selectedOperation?.id === op.id ? " is-current" : "")}
-          onClick={() => setSelectedOperationId(op.id)}>
-          <span className="axdash-route-number">{String(op.sequence).padStart(2, "0")}</span>
-          <strong>{op.name}</strong><small>{op.category || "Process"}{op.machine ? " · " + op.machine : ""}</small>
-          <StatusPill status={op.status} />
-        </button>
-      </div>)}
-    </div> : <div className="axdash-empty axdash-route-empty"><Route size={22} />
-      <strong>No saved process route for this operation</strong>
-      <span>Choose an operation linked to a PO component line or create a route in Purchasing.</span>
-      <button type="button" onClick={() => onSelectModule("purchasing")}>Open purchase orders</button>
-    </div>}
-    <div className="axdash-route-foot">
-      <span>{routeOperations.length} saved process stages</span>
-      <span>{selectedRouteLegs.length} linked transport legs</span>
-      <span>{selectedLine?.targetDelivery ? "Target delivery · " + selectedLine.targetDelivery : "Delivery date not recorded"}</span>
-    </div>
-  </section>;
+  const renderRoute = () => <div className="axdash-route-atlas" data-testid="dashboard-cockpit-route">
+    <OperationsAtlas
+      operations={operations}
+      relationships={routeRelationships}
+      transportLegs={transportLegs}
+      machines={machines}
+      vendors={vendors}
+      jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")}
+      selectedOperationId={selectedOperation?.id || ""}
+      onSelectOperation={setSelectedOperationId}
+      onOpenOperation={operation => onSelectModule("production", operationContext(operation))}
+    />
+  </div>;
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view}>
@@ -310,7 +283,7 @@ export default function DashboardWorkspace({
         </button>
       </div>
       <div className="axdash-simple-status">
-        <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</span>
+        <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")} role="status" aria-live="polite" aria-atomic="true"><i aria-hidden="true" />{syncLabel}</span>
         <span>{dateLabel}</span>
       </div>
     </header>
