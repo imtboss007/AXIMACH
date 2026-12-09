@@ -1,5 +1,4 @@
-import { useId } from "react";
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, useViewport } from "@xyflow/react";
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, Position, useViewport } from "@xyflow/react";
 import type { Edge, EdgeProps } from "@xyflow/react";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 
@@ -27,8 +26,6 @@ type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"ma
  */
 export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelationshipEdgeModel>) {
   const {zoom}=useViewport();
-  const arrowMarkerId="aximach-edge-arrow-"+useId().replace(/[^a-zA-Z0-9_-]/g,"");
-  const nativeMarkerEnd=`url(#${arrowMarkerId})`;
   const screenScale=1/Math.max(.4,Math.min(zoom,2.5));
   const options=props.data?.pathOptions;
   const [path,labelX,labelY]=options?.mode==="smoothstep"
@@ -49,32 +46,35 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const invisibleStroke=!requestedStroke||["none","transparent","rgba(0,0,0,0)","#0000","#00000000"].includes(normalizedStroke)||
     /rgba\([^)]*,0(?:\.0+)?\)$/.test(normalizedStroke);
   const pulseColour=invisibleStroke?connector.color:requestedStroke;
+  const arrowAngle=props.targetPosition===Position.Left?Math.PI:
+    props.targetPosition===Position.Top?-Math.PI/2:
+    props.targetPosition===Position.Bottom?Math.PI/2:0;
+  const arrowLength=11*screenScale;
+  const arrowHalfWidth=5*screenScale;
+  const arrowBaseX=props.targetX-Math.cos(arrowAngle)*arrowLength;
+  const arrowBaseY=props.targetY-Math.sin(arrowAngle)*arrowLength;
+  const arrowPerpendicularX=-Math.sin(arrowAngle)*arrowHalfWidth;
+  const arrowPerpendicularY=Math.cos(arrowAngle)*arrowHalfWidth;
+  const arrowheadPath=`M ${props.targetX} ${props.targetY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
   const requestedStrokeWidth=Number(props.style?.strokeWidth);
   const edgeStrokeWidth=Math.max(2.5,Number.isFinite(requestedStrokeWidth)?requestedStrokeWidth:2.8);
   const denseMarkers=Boolean(props.data?.denseMarkers);
   const markerSize=(denseMarkers?13:22)*screenScale;
-  const markerWorldSize=20/Math.max(.35,Math.min(zoom,2.8));
   const markerFontSize=(denseMarkers?7.5:12)*screenScale;
-  // Compact mobile graphs have many parallel inbound/outbound links. Keep
-  // destination tips smaller than the minimum allocated port spacing so they
-  // remain visually distinct instead of merging into a single arrow cluster.
-  // React Flow's SVG marker remains in the same coordinate system as the
-  // path and follows the selected relationship colour at every zoom level.
+  // React Flow 13 can isolate individual edges in separate SVG viewports.
+  // Draw the directional arrowhead in the same edge group as its path so it
+  // cannot lose a fragment reference when SVGs are independently mounted.
   // This is more reliable than positioning an HTML triangle over the canvas.
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
-    <defs>
-      <marker id={arrowMarkerId} data-testid="manufacturing-edge-marker-symbol" data-symbol={connector.symbol}
-        markerWidth={markerWorldSize} markerHeight={markerWorldSize} viewBox="0 0 10 10"
-        refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
-        <path d="M 0 1 L 9 5 L 0 9 Z" fill={pulseColour}/>
-      </marker>
-    </defs>
-    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={nativeMarkerEnd}
+    <BaseEdge id={props.id} path={path} markerStart={props.markerStart}
       style={{...props.style,stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:"none",vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
+    <path data-testid="manufacturing-edge-arrowhead-shape" data-edge-id={props.id}
+      data-target-position={props.targetPosition} d={arrowheadPath}
+      fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
 
       {!denseMarkers&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
