@@ -305,7 +305,7 @@ export default function DashboardWorkspace({
       <div className="axdash-simple-heading">
         <h1>Manufacturing overview</h1>
         <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
-          <Command size={15} /> 3D Command Centre
+          <Command size={15} /> 3D workspace
         </button>
       </div>
       <div className="axdash-simple-status">
