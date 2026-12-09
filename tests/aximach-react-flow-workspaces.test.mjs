@@ -275,7 +275,8 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(!flow.includes('node.id+"@"+node.position.x'),"Dragging must not retrigger camera auto-fit.");
   assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
   assert.ok(flow.includes("const sourceLane=sourceFanoutCounts.get(source)||0")&&flow.includes("const targetLane=targetFaninCounts.get(target)||0"),"Route Flow must fan out connectors by both source and destination degree.");
-  assert.ok(flow.includes("denseMarkers:portrait")&&flow.includes("const edgeLabel=portrait?undefined:label"),"Compact Route Flow must keep arrows readable without overlapping inline captions.");
+  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const edgeLabel=denseGraph?undefined:label"),"Dense Route Flow graphs must keep directional paths readable without colliding inline captions.");
+  assert.ok(flow.includes("primaryLineOperations.length>12"),"Dense route detection must cover large multi-stage manufacturing jobs.");
   assert.ok(flow.includes("type:geometry.edgeType,label:edgeLabel,animated"),"The edge path type must be selected per relationship.");
   assert.ok(flow.includes("pathOptions:geometry.pathOptions"),"Per-edge routing geometry must be carried in edge data.");
   assert.ok(flow.includes("zoomOnScroll") && flow.includes("zoomOnPinch"),"Route Flow must support wheel and pinch zoom through the shared graph.");
@@ -428,11 +429,24 @@ test("manufacturing relationship arrows use native SVG endpoint markers and view
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
   assert.ok(edge.includes("EdgeLabelRenderer"),"Semantic relationship glyphs must remain in React Flow's transformed HTML overlay.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"Each rendered edge must remain observable for endpoint and graph acceptance checks.");
-  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The actual SVG path must retain React Flow's directional destination marker.");
+  assert.ok(edge.includes("useId")&&edge.includes("<marker"),"Each connector must own a uniquely identified SVG marker that works in WebView.");
+  assert.ok(edge.includes('markerUnits="userSpaceOnUse"')&&edge.includes('refX="9"'),"The arrow tip must stay aligned with the path endpoint at every graph zoom.");
+  assert.ok(edge.includes("markerEnd={nativeMarkerEnd}"),"The actual SVG path must use its explicit directional SVG destination marker.");
   assert.ok(!edge.includes("markerEnd={undefined}"),"The edge renderer must not silently disable the SVG arrow marker.");
   assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Semantic glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its distinct registered glyph.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Every edge must expose its actual SVG marker to visual acceptance.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse graphs may still show a separate semantic relationship glyph.");
+});
+test("connected manufacturing nodes render only their individually allocated graph ports",()=>{
+  const ports=source("src/ManufacturingGraphPorts.tsx");
+  assert.ok(ports.includes("const renderedPorts=ports.length?ports:fallback"),"A node with saved edge ports must not render generic overlapping fallback handles.");
+  assert.ok(ports.includes("{renderedPorts.map(port=>"),"Selected per-edge and fallback ports must remain available for linking.");
+});
+test("shared React Flow connector paint order keeps cards above paths",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.match(visual,/\.react-flow__edges\{\s*z-index:0!important/,"Connector paths must stay behind node cards.");
+  assert.match(visual,/\.react-flow__nodes\{\s*z-index:3!important/,"Operation cards must paint above connector paths.");
 });
 test("compact Route Flow phone cards leave space for their connector arrows",()=>{
   const visual=source("src/aximach-visual-fixes.css");
@@ -833,6 +847,7 @@ test("browser and Android graph acceptance inspect native SVG endpoint markers",
     assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on the removed manually positioned SVG polygon.");
   }
   assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional SVG endpoint markers.");
+  assert.ok(android.includes("routeMetrics.markerCount!==routeMetrics.edgeCount")&&android.includes("processMetrics.markerCount!==processMetrics.edgeCount"),"Android must verify one SVG marker for every rendered relationship edge.");
   assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require at least one visible focused-route SVG endpoint marker.");
   assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify that at least one actual connector path is visible.");
   assert.ok(android.includes("processMetrics.offFocusEdgeCount!==0"),"Android Process Map must reject detached off-focus connectors.");

@@ -120,7 +120,12 @@ let graphAcceptanceError = null;
 try {
   async function evaluate(expression) {
     const response = await send("Runtime.evaluate", {expression,returnByValue:true,awaitPromise:true});
-    if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || "Android WebView expression failed.");
+    if (response.exceptionDetails) {
+      const details=response.exceptionDetails;
+      const exception=details.exception||{};
+      const detail=exception.description||exception.value||details.text||"Android WebView expression failed.";
+      throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));
+    }
     return response.result && response.result.value !== undefined ? response.result.value : null;
   }
   async function waitFor(expression, label, timeout=20000) {
@@ -425,7 +430,7 @@ try {
      routeMetrics.offFocusEdgeCount!==0||routeMetrics.arrowheadCount!==routeMetrics.edgeCount||
      routeMetrics.visibleArrowheads<2||routeMetrics.visibleStrokedEdgePathCount<1||
      routeMetrics.nonAbsoluteHandleCount>0||routeMetrics.displacedCardHeadingCount>0||
-     routeMetrics.markerCount!==0||routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
+     routeMetrics.markerCount!==routeMetrics.edgeCount||routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
@@ -501,7 +506,7 @@ try {
      processMetrics.offFocusEdgeCount!==0||processMetrics.arrowheadCount!==processMetrics.edgeCount||
      processMetrics.visibleArrowheads<1||processMetrics.visibleStrokedEdgePathCount<1||
      processMetrics.nonAbsoluteHandleCount>0||processMetrics.displacedCardHeadingCount>0||
-     processMetrics.markerCount!==0||processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
+     processMetrics.markerCount!==processMetrics.edgeCount||processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
      processMetrics.visibleProcessCards<2||
      processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
      processMetrics.viewportVisibleFocusNodes<2||processMetrics.viewportVisibleProcessCards<2||

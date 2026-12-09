@@ -23,10 +23,9 @@ export function ManufacturingGraphPorts({ports=[],transport=false}:Props) {
       {id:"target-left-transport",type:"target" as const,position:"left" as const,offset:84}
     ]:[])
   ];
+  const renderedPorts=ports.length?ports:fallback;
   return <>
-    {fallback.map(port=><Handle key={"fallback-"+port.id} id={port.id} type={port.type} position={SIDES[port.position]}
-      style={{"--rf-port-offset":port.offset+"%"} as CSSProperties}/>)}
-    {ports.map(port=><Handle key={port.id} id={port.id} type={port.type} position={SIDES[port.position]}
+    {renderedPorts.map(port=><Handle key={port.id} id={port.id} type={port.type} position={SIDES[port.position]}
       style={{"--rf-port-offset":port.offset+"%"} as CSSProperties}/>)}
   </>;
 }

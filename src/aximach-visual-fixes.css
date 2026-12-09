@@ -3415,3 +3415,90 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-graph-canvas .react-flow__nodes{
   z-index:2!important;
 }
+
+
+/* Manufacturing graph paint order: connector paths behind cards, labels above paths. */
+.route-flow-shared-graph-layer .react-flow__edges,
+.route-flow-graph-canvas .react-flow__edges,
+.process-map-graph-canvas .react-flow__edges{
+  z-index:0!important;
+  overflow:visible!important;
+}
+.route-flow-shared-graph-layer .react-flow__edgelabel-renderer,
+.route-flow-graph-canvas .react-flow__edgelabel-renderer,
+.process-map-graph-canvas .react-flow__edgelabel-renderer{
+  z-index:2!important;
+}
+.route-flow-shared-graph-layer .react-flow__nodes,
+.route-flow-graph-canvas .react-flow__nodes,
+.process-map-graph-canvas .react-flow__nodes{
+  z-index:3!important;
+}
+.route-flow-shared-graph-layer .react-flow__node,
+.route-flow-graph-canvas .react-flow__node,
+.process-map-graph-canvas .react-flow__node{
+  z-index:3!important;
+}
+
+/* AXIMACH production cockpit: compact industrial masthead and clear hierarchy. */
+.dashboard-cockpit-redesign .dashboard-cockpit-header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;
+  min-height:0!important;
+  padding:13px 18px 15px!important;
+  border:1px solid rgba(104,174,213,.30)!important;
+  border-left:3px solid #55b8e6!important;
+  border-radius:9px!important;
+  background:linear-gradient(112deg,#0b1d30 0%,#102b43 58%,#0b2035 100%)!important;
+  box-shadow:0 9px 24px rgba(1,12,25,.20),inset 0 1px rgba(226,244,255,.05)!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header .axdash-hero-top{
+  align-items:center!important;
+  gap:10px!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header .dashboard-cockpit-title{
+  margin:0!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header .dashboard-cockpit-title h1{
+  font-size:clamp(25px,2.8vw,35px)!important;
+  line-height:1.08!important;
+  letter-spacing:-1.15px!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header .dashboard-cockpit-title p{
+  max-width:760px!important;
+  margin-top:6px!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header .dashboard-cockpit-command{
+  min-height:44px!important;
+  padding:0 14px!important;
+  border:1px solid rgba(112,205,238,.42)!important;
+  border-radius:7px!important;
+  background:rgba(70,161,199,.16)!important;
+  color:#f0f8fc!important;
+  font-size:10px!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header .dashboard-cockpit-command:focus-visible{
+  outline:2px solid #82d8f5!important;
+  outline-offset:3px!important;
+}
+@media(max-width:700px){
+  .dashboard-cockpit-redesign .dashboard-cockpit-header{
+    padding:11px 12px 13px!important;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-header .axdash-hero-top{
+    align-items:flex-start!important;
+    flex-wrap:wrap!important;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-header .dashboard-cockpit-command{
+    min-height:44px!important;
+  }
+}
+/* The command action remains a 44px target in compact and workspace views. */
+.dashboard-cockpit-redesign .dashboard-cockpit-command,
+.axdash .axdash-hero-actions .dashboard-cockpit-command,
+.axdash[data-dashboard-view="workspaces"] .dashboard-cockpit-command{
+  min-height:44px!important;
+}

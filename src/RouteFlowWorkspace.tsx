@@ -408,6 +408,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       return fallback?[fallback]:[];
     };
     const portrait=compactGraphViewport;
+    const denseGraph=portrait||primaryLineOperations.length>12||relationships.filter(link=>link.status!=="Disabled").length>18;
     // Phones use one vertical column per part + branch. Desktop keeps the
     // selected layout, with each part path placed in its own lane.
     const operationPositions=buildRouteFlowOperationPositions(primaryLineOperations,portrait?"vertical":routeLayout,portrait);
@@ -605,12 +606,12 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const geometry=routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex);
       const handles={source:geometry.sourceHandle,target:geometry.targetHandle};
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
-      // On phones the connector palette/semantic symbols carry the relationship
-      // type; omitting inline captions prevents labels from colliding at low zoom.
-      const edgeLabel=portrait?undefined:label;
+      // The relationship legend carries the complete type vocabulary. Dense
+      // routes omit repeated inline captions so paths, nodes and labels stay clear.
+      const edgeLabel=denseGraph?undefined:label;
       edges.push({
         id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label:edgeLabel,animated,
-        data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:portrait,pathOptions:geometry.pathOptions,flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"},
+        data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:denseGraph,pathOptions:geometry.pathOptions,flowMotion:!denseGraph&&type!=="dependency"&&type!=="queue-waiting"},
         labelStyle:{fill:darkGraph?"#f4f8ff":"#142b43",fontSize:10,fontWeight:800},
         labelBgStyle:{fill:darkGraph?"#10243a":"#ffffff",fillOpacity:.98},
         labelBgPadding:[7,4],

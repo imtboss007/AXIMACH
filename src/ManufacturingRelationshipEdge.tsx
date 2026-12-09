@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, useViewport } from "@xyflow/react";
 import type { Edge, EdgeProps } from "@xyflow/react";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
@@ -26,6 +27,8 @@ type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"ma
  */
 export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelationshipEdgeModel>) {
   const {zoom}=useViewport();
+  const arrowMarkerId="aximach-edge-arrow-"+useId().replace(/[^a-zA-Z0-9_-]/g,"");
+  const nativeMarkerEnd=`url(#${arrowMarkerId})`;
   const screenScale=1/Math.max(.4,Math.min(zoom,2.5));
   const options=props.data?.pathOptions;
   const [path,labelX,labelY]=options?.mode==="smoothstep"
@@ -53,7 +56,14 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   // This is more reliable than positioning an HTML triangle over the canvas.
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
-    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={props.markerEnd}
+    <defs>
+      <marker id={arrowMarkerId} data-testid="manufacturing-edge-marker-symbol"
+        markerWidth="18" markerHeight="18" viewBox="0 0 10 10"
+        refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 0 1 L 9 5 L 0 9 Z" fill={pulseColour}/>
+      </marker>
+    </defs>
+    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={nativeMarkerEnd}
       style={{...props.style,vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
@@ -67,7 +77,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
           transform:`translate(-50%,-50%) translate(${labelX}px,${labelY}px)`,
           borderColor:pulseColour,color:pulseColour,fontSize:markerFontSize,pointerEvents:"none"
         }}>
-        <span data-testid="manufacturing-edge-marker-symbol">{connector.symbol}</span>
+        <span data-testid="manufacturing-edge-relationship-glyph">{connector.symbol}</span>
       </div>}
     </EdgeLabelRenderer>
     {props.data?.flowMotion&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>
