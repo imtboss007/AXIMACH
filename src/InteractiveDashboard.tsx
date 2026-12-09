@@ -572,6 +572,6 @@ export default function DashboardWorkspace({
 
 
     <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. All figures reflect saved AXIMACH records. Presentation preferences are managed in Settings.</span>
-      <button type="button" onClick={() => onOpenModules()}>All modules <ArrowRight size={13} /></button>}</footer>
+      <button type="button" onClick={() => onOpenModules()}>All modules <ArrowRight size={13} /></button></footer>
   </section>;
 }
