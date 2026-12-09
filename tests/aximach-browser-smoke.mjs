@@ -583,18 +583,22 @@ try {
   }
   const dashboardMastheadLayout=await page.evaluate(()=>{
     const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-hero.dashboard-cockpit-header");
-    const title=header?.querySelector(".dashboard-cockpit-title");
-    if(!header||!title)return {missing:true};
-    const headerStyle=getComputedStyle(header),titleStyle=getComputedStyle(title);
-    const headerRect=header.getBoundingClientRect(),titleRect=title.getBoundingClientRect();
-    return {display:headerStyle.display,columns:headerStyle.gridTemplateColumns,
-      columnCount:headerStyle.gridTemplateColumns.split(" ").length,
+    const title=header?.querySelector(".axdash-hero-copy.dashboard-cockpit-title");
+    const body=header?.querySelector(".axdash-hero-main");
+    const instrument=header?.querySelector(".axdash-hero-instrument");
+    if(!header||!title||!body||!instrument)return {missing:true};
+    const bodyStyle=getComputedStyle(body),titleStyle=getComputedStyle(title);
+    const headerRect=header.getBoundingClientRect(),titleRect=title.getBoundingClientRect(),instrumentRect=instrument.getBoundingClientRect();
+    return {bodyDisplay:bodyStyle.display,columns:bodyStyle.gridTemplateColumns,
+      columnCount:bodyStyle.gridTemplateColumns.split(" ").length,
       headerWidth:headerRect.width,titleWidth:titleRect.width,titleOpacity:titleStyle.opacity,
-      titleLeft:titleRect.left,headerLeft:headerRect.left};
+      instrumentWidth:instrumentRect.width,signalStages:instrument.querySelectorAll(".axdash-instrument-stage").length,
+      readouts:instrument.querySelectorAll(".axdash-instrument-readouts>span").length};
   });
-  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.display!=="grid"||dashboardMastheadLayout.columnCount!==2||
-    dashboardMastheadLayout.titleWidth<dashboardMastheadLayout.headerWidth*.4||dashboardMastheadLayout.titleOpacity!=="1"){
-    throw new Error("Dashboard masthead is not using the compact two-column production layout: "+JSON.stringify(dashboardMastheadLayout));
+  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.bodyDisplay!=="grid"||dashboardMastheadLayout.columnCount!==2||
+    dashboardMastheadLayout.titleWidth<dashboardMastheadLayout.headerWidth*.3||dashboardMastheadLayout.titleOpacity!=="1"||
+    dashboardMastheadLayout.instrumentWidth<300||dashboardMastheadLayout.signalStages!==6||dashboardMastheadLayout.readouts!==3){
+    throw new Error("Dashboard masthead is not using the responsive two-column workflow-instrument layout: "+JSON.stringify(dashboardMastheadLayout));
   }
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
