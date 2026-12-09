@@ -839,11 +839,11 @@ test("mobile React Flow vehicle buttons remain 44px touch targets after graph zo
 });
 
 test("browser and Android graph acceptance inspect native SVG endpoint markers",()=>{
-  assert.ok(android.includes("item&&item.nodeType===1")&&android.includes('display:style?style.display:"synthetic-endpoint"'),
-    "Android diagnostics must accept synthetic arrow endpoint rectangles without passing them to getComputedStyle.");
 
   const browser=source("tests/aximach-browser-smoke.mjs");
   const android=source("scripts/aximach-android-webview-probe.mjs");
+  assert.ok(android.includes("item&&item.nodeType===1")&&android.includes('display:style?style.display:"synthetic-endpoint"'),
+    "Android diagnostics must accept synthetic arrow endpoint rectangles without passing them to getComputedStyle.");
   for(const script of [browser,android]) {
     assert.ok(script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must inspect the native SVG endpoint marker attached to each connector path.");
     assert.ok(!script.includes("manufacturing-edge-arrowhead-tip"),"Graph acceptance must not rely on the removed HTML arrow overlay.");
