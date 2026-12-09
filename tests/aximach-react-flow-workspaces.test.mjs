@@ -425,17 +425,18 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
   assert.ok(visual.includes("var(--ax-theme-text"));
 });
 
-test("manufacturing relationship arrows use native SVG endpoint markers and viewport-safe semantic glyphs",()=>{
+test("manufacturing relationship arrows are endpoint-local SVG shapes with viewport-safe semantic glyphs",()=>{
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
   assert.ok(edge.includes("EdgeLabelRenderer"),"Semantic relationship glyphs must remain in React Flow's transformed HTML overlay.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"Each rendered edge must remain observable for endpoint and graph acceptance checks.");
-  assert.ok(edge.includes("useId")&&edge.includes("<marker"),"Each connector must own a uniquely identified SVG marker that works in WebView.");
-  assert.ok(edge.includes('markerUnits="userSpaceOnUse"')&&edge.includes('refX="9"'),"The arrow tip must stay aligned with the path endpoint at every graph zoom.");
-  assert.ok(edge.includes("markerEnd={nativeMarkerEnd}"),"The actual SVG path must use its explicit directional SVG destination marker.");
-  assert.ok(!edge.includes("markerEnd={undefined}"),"The edge renderer must not silently disable the SVG arrow marker.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'),"The arrowhead must be a real SVG shape in the same edge viewport as its path.");
+  for(const position of ["Position.Left","Position.Right","Position.Top","Position.Bottom"])
+    assert.ok(edge.includes(position),"Arrow orientation is missing for target handle "+position);
+  assert.ok(edge.includes("props.targetPosition")&&edge.includes("const arrowheadPath="),"The arrowhead direction must be derived from its actual target handle.");
+  assert.ok(edge.includes("fill={pulseColour}"),"Arrowheads must inherit the visible relationship colour.");
+  assert.ok(!edge.includes("useId")&&!edge.includes("<marker"),"Arrowheads must not depend on cross-SVG fragment marker lookups.");
   assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Semantic glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Every edge must expose its actual SVG marker to visual acceptance.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse graphs may still show a separate semantic relationship glyph.");
 });
 test("connected manufacturing nodes render only their individually allocated graph ports",()=>{
@@ -507,10 +508,10 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes("markerEnd={nativeMarkerEnd}")&&!edge.includes("markerEnd={undefined}"),"The shared edge renderer must attach its explicit native SVG marker to the path.");
-  assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship type symbols must render in the viewport-aware edge-label layer.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"')&&!edge.includes("<marker"),"The shared edge renderer must draw a visible endpoint shape in each edge's own SVG viewport.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Relationship type symbols must render in the viewport-aware edge-label layer.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual edge must remain observable in browser acceptance.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its unique registered symbol.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse relationship types must retain their semantic glyph.");
   assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
     "Every route relationship must carry a closed, colour-matched destination arrow marker.");
   assert.ok(map.includes('markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18}'),
