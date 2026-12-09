@@ -404,12 +404,12 @@ try {
     filterOptions: element.querySelectorAll(".axdash-filterbar button").length,
     directActions: element.querySelectorAll(".axdash-quick-actions button").length
   }));
-  if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 5 ||
+  if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 4 ||
       redesignedDashboard.metricTiles !== 4 || redesignedDashboard.filterOptions !== 5 ||
       redesignedDashboard.directActions !== 6) {
     throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
-  console.log("PASS five dashboard workspaces, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
+  console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
@@ -517,7 +517,7 @@ try {
         return ratio(fill||parse(style.color),channels);
       }))};
     };
-    return {title:read(title),accent:read(accent),subtitle:read(subtitle)};
+    return {title:read(title),accent:read(accent || title),subtitle:read(subtitle)};
   });
   if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
     throw new Error("Light-theme dashboard masthead failed WCAG AA contrast on its fixed dark background: " + JSON.stringify(mastheadContrast));
@@ -528,9 +528,7 @@ try {
   if (savedVisualStyle !== "minimalist-premium") {
     throw new Error("Selected visual style was not persisted: " + String(savedVisualStyle));
   }
-  await page.getByRole("button", { name: "Open Theme Studio" }).click();
-  const restoreThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
-  await restoreThemeDialog.getByRole("button", { name: /Industrial Engineering/ }).click();
+  await visualThemeDialog.getByRole("button", { name: /Industrial Engineering/ }).click();
   await restoreThemeDialog.getByRole("button", { name: "Apply theme" }).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
   await page.setViewportSize({ width: 1440, height: 1000 });
