@@ -76,3 +76,16 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - Updated browser, theme, graph and Android acceptance sources to match the actual static header and endpoint-local SVG arrowhead renderer.
 
 **Validation:** Source and test changes committed. GitHub Actions for the latest branch head has not yet reported job results; build, browser and Android acceptance remain pending. No local build or emulator run is claimed.
+
+
+## 9 December 2026 — Branch-aware Shop Floor dashboard route
+
+- Replaced the Shop Floor dashboard's single sequence strip with the existing Operations Atlas.
+- The dashboard now passes the saved operation, route-relationship, transport-leg, machine and vendor collections into the same branch-aware topology, schedule and resource lenses already used by the Overview process-flow view.
+- Retains the selected-operation context and opens the selected operation through the existing Production module navigation callback.
+- Removes the flat sequence-only route derivation so alternate, rework, parallel and other explicit route relationships are not presented as one implied linear path.
+- Added an accessible live announcement for manufacturing data-sync state changes.
+- Added source-level regression coverage for route-source wiring, branch and relationship handling, schedule/resource lenses and the sync announcement.
+- No manufacturing schema, record ID, route ID, API, permission, module route or runtime dependency was changed.
+
+**Validation state:** Source and regression assertions are committed. Local test execution and latest-head GitHub Actions results have not yet been confirmed; no build, browser, Android, Windows or visual-regression pass is claimed.
