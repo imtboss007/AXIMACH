@@ -115,55 +115,63 @@
 @media(prefers-reduced-motion:reduce){.axdash .axdash-mode,.axdash .axdash-metric,.axdash .axdash-network-panel .axdash-network-grid button{transition:none!important}}
 
 
-/* Usability-first dashboard: concise header, static controls and short mobile workspace list. */
+/* Static, compact manufacturing dashboard: application chrome already carries AXIMACH branding. */
 .axdash.axdash .axdash-simple-header{
-  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
-  padding:14px 16px!important;border:1px solid var(--axdash-line)!important;
-  border-left:3px solid var(--axdash-lime)!important;border-radius:10px!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;
+  padding:11px 14px!important;border:1px solid var(--axdash-line)!important;
+  border-left:2px solid var(--axdash-accent)!important;border-radius:8px!important;
   background:var(--axdash-panel)!important;box-shadow:none!important;
 }
 .axdash .axdash-simple-header::before,.axdash .axdash-simple-header::after{display:none!important;content:none!important}
-.axdash .axdash-simple-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
-.axdash .axdash-simple-heading>div{min-width:0}
-.axdash .axdash-simple-heading h1{margin:5px 0 3px;color:var(--axdash-text);font-size:clamp(20px,2.3vw,26px);line-height:1.15;letter-spacing:-.035em}
-.axdash .axdash-simple-heading p{margin:0;max-width:620px;color:var(--axdash-muted);font-size:12px;line-height:1.45}
-.axdash .axdash-simple-heading .dashboard-cockpit-command{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:42px;padding:0 12px;border:1px solid var(--axdash-line);border-radius:7px;background:var(--axdash-raised);color:var(--axdash-text);font-size:11px;font-weight:650}
-.axdash .axdash-simple-status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid var(--axdash-line);color:var(--axdash-muted);font-size:10px}
-.axdash .axdash-simple-status .axdash-sync{width:auto;margin:0;font-size:10px}
-.axdash .axdash-modebar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;overflow:visible!important;padding:4px!important;border:1px solid var(--axdash-line)!important;border-radius:9px!important;background:var(--axdash-panel)!important}
-.axdash .axdash-mode{display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:44px!important;padding:7px 4px!important;border:1px solid transparent!important;border-radius:6px!important}
-.axdash .axdash-mode.is-active{border-color:var(--axdash-lime)!important;background:var(--axdash-raised)!important}
+.axdash .axdash-simple-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.axdash .axdash-simple-heading h1{min-width:0;margin:0;color:var(--axdash-text);font-size:clamp(19px,2vw,23px);font-weight:700;line-height:1.15;letter-spacing:-.03em}
+.axdash .axdash-simple-heading .dashboard-cockpit-command{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:44px;padding:0 12px;border:1px solid var(--axdash-line);border-radius:6px;background:var(--axdash-raised);color:var(--axdash-text);font-size:10px;font-weight:650}
+.axdash .axdash-simple-status{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;padding:0;border:0;color:var(--axdash-muted);font-size:9px;white-space:nowrap}
+.axdash .axdash-simple-status .axdash-sync{width:auto;margin:0;font-size:9px}
+.axdash .axdash-modebar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;overflow:visible!important;padding:4px!important;border:1px solid var(--axdash-line)!important;border-radius:8px!important;background:var(--axdash-panel)!important}
+.axdash .axdash-mode{display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:44px!important;padding:7px 4px!important;border:1px solid transparent!important;border-radius:5px!important}
+.axdash .axdash-mode.is-active{border-color:var(--axdash-accent)!important;background:var(--axdash-raised)!important}
 .axdash .axdash-mode>i{display:none!important}
-.axdash .axdash-mode strong{font-size:11px!important}
-.axdash .axdash-all-modules{grid-column:1/-1!important;width:100%!important;min-height:44px!important;margin:2px 0 0!important;border-radius:6px!important;font-size:11px!important}
-.axdash .axdash-network-grid-short{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-.axdash .axdash-network-grid-short button{min-height:66px!important;padding:10px!important;border-radius:8px!important}
-.axdash .axdash-network-grid-short strong{font-size:12px!important}
-.axdash .axdash-network-grid-short small{font-size:10px!important;line-height:1.3!important;white-space:normal!important}
+.axdash .axdash-mode strong{font-size:10px!important;white-space:normal!important;text-align:center}
+.axdash .axdash-all-modules{grid-column:1/-1!important;width:100%!important;min-height:44px!important;margin:2px 0 0!important;border-radius:5px!important;font-size:11px!important}
+.axdash .axdash-network-summary .axdash-metric{min-height:62px!important;padding:8px 10px!important;border-radius:7px!important;box-shadow:none!important}
+.axdash .axdash-network-summary .axdash-metric-icon{flex-basis:29px!important;width:29px!important;height:29px!important;border-radius:6px!important}
+.axdash .axdash-network-summary .axdash-metric-copy strong{font-size:20px!important}
+.axdash .axdash-network-summary .axdash-metric-copy em{margin-top:2px;font-size:8px!important}
+.axdash .axdash-network-summary .axdash-metric-arrow{display:none!important}
+.axdash .axdash-network-grid-short{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+.axdash .axdash-network-grid-short button{min-height:62px!important;padding:9px!important;border-radius:7px!important}
+.axdash .axdash-network-grid-short strong{font-size:11px!important}
+.axdash .axdash-network-grid-short small{font-size:9px!important;line-height:1.3!important;white-space:normal!important}
 .axdash .axdash-network-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.axdash .axdash-network-footer button{min-height:42px!important;padding:0 13px!important;font-size:11px!important}
-.axdash .axdash-metric{min-height:82px!important}
-.axdash .axdash-metric-copy small{font-size:10px!important}
-.axdash .axdash-metric-copy strong{font-size:23px!important}
-.axdash .axdash-metric-copy em{font-size:9px!important;line-height:1.35!important}
+.axdash .axdash-network-footer button{min-height:42px!important;padding:0 13px!important;font-size:10px!important}
+.axdash .axdash-panel{background:var(--axdash-panel)!important;border-radius:8px!important;box-shadow:none!important}
 .axdash,.axdash *,.axdash *::before,.axdash *::after{
   animation:none!important;transition:none!important;scroll-behavior:auto!important;
 }
 .axdash .axdash-metric:hover,.axdash .axdash-network-grid button:hover,.axdash .axdash-mode:hover,
 .axdash .axdash-quick-actions>button:hover{transform:none!important}
 @media(max-width:600px){
-  .axdash.axdash{gap:9px!important;padding:8px!important}
-  .axdash .axdash-simple-header{padding:12px!important}
-  .axdash .axdash-simple-heading{align-items:flex-start;flex-direction:column;gap:10px}
-  .axdash .axdash-simple-heading h1{font-size:21px!important}
-  .axdash .axdash-simple-heading p{font-size:11px!important}
-  .axdash .axdash-simple-heading .dashboard-cockpit-command{width:100%;min-height:44px}
-  .axdash .axdash-simple-status{font-size:9px}
-  .axdash .axdash-mode strong{font-size:10px!important}
+  .axdash.axdash{gap:8px!important;padding:8px!important}
+  .axdash .axdash-simple-header{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:10px 11px!important}
+  .axdash .axdash-simple-heading{align-items:center;flex-direction:row;gap:8px}
+  .axdash .axdash-simple-heading h1{font-size:19px!important}
+  .axdash .axdash-simple-heading .dashboard-cockpit-command{min-height:44px!important;padding:0 9px;font-size:9px}
+  .axdash .axdash-simple-status{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--axdash-line)}
+  .axdash .axdash-simple-status .axdash-sync{font-size:8px}
+  .axdash .axdash-modebar{gap:3px!important;padding:3px!important}
+  .axdash .axdash-mode{min-height:42px!important;padding:6px 2px!important}
+  .axdash .axdash-mode>svg{width:13px;height:13px}
+  .axdash .axdash-mode strong{font-size:9px!important}
+  .axdash .axdash-network-summary{gap:6px!important}
+  .axdash .axdash-network-summary .axdash-metric{min-height:58px!important;padding:7px!important;gap:7px!important}
+  .axdash .axdash-network-summary .axdash-metric-icon{flex-basis:26px!important;width:26px!important;height:26px!important}
+  .axdash .axdash-network-summary .axdash-metric-copy small{font-size:8px!important}
+  .axdash .axdash-network-summary .axdash-metric-copy strong{font-size:18px!important}
   .axdash .axdash-network-grid-short{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .axdash .axdash-network-grid-short button{grid-template-columns:30px minmax(0,1fr) 12px!important;gap:7px!important;min-height:64px!important;padding:8px!important}
-  .axdash .axdash-network-icon{width:30px!important;height:30px!important}
-  .axdash .axdash-network-grid-short strong{font-size:10px!important}
+  .axdash .axdash-network-grid-short button{grid-template-columns:28px minmax(0,1fr) 12px!important;gap:6px!important;min-height:60px!important;padding:7px!important}
+  .axdash .axdash-network-icon{width:27px!important;height:27px!important}
+  .axdash .axdash-network-grid-short strong{font-size:9px!important}
   .axdash .axdash-network-grid-short small{font-size:8px!important}
   .axdash .axdash-network-footer{align-items:stretch;flex-direction:column}
   .axdash .axdash-network-footer button{width:100%;justify-content:center}
