@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
@@ -14,6 +14,7 @@ import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
+import { resolveAxPointerOrigin, resolveAxRollingNumberTransition, resolveAxStaggerDelay } from "./experience/motionPrinciples";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
@@ -76,17 +77,41 @@ const WORKSPACE_STAGES = [
   { id: "delivery", number: "06", label: "Delivery & insight", note: "Dispatch & performance", modules: ["dispatch", "reports"] }
 ] as const;
 
+function RollingMetricValue({ value }: { value: number }) {
+  const reducedMotion = useReducedMotion();
+  const valueMotion = useMotionValue(reducedMotion ? value : 0);
+  const formatted = useTransform(valueMotion, current => Math.round(current).toLocaleString("en-IN"));
+  useEffect(() => {
+    if (reducedMotion) {
+      valueMotion.set(value);
+      return;
+    }
+    const controls = animate(valueMotion, value, resolveAxRollingNumberTransition("balanced"));
+    return () => controls.stop();
+  }, [reducedMotion, value, valueMotion]);
+  return <motion.span aria-label={value.toLocaleString("en-IN")}>{formatted}</motion.span>;
+}
+
 function MetricTile({
-  label, value, detail, icon: Icon, tone = "default", onClick
+  label, value, detail, icon: Icon, tone = "default", onClick, order = 0
 }: {
   label: string; value: string | number; detail: string; icon: LucideIcon;
-  tone?: "default" | "green" | "amber" | "red"; onClick?: () => void;
+  tone?: "default" | "green" | "amber" | "red"; onClick?: () => void; order?: number;
 }) {
-  return <button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}>
+  const reducedMotion = useReducedMotion();
+  return <motion.button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}
+    initial={reducedMotion ? false : { opacity: 0, y: 7 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: reducedMotion ? 0 : 0.22, delay: resolveAxStaggerDelay(order, reducedMotion ? "reduced" : "balanced") }}
+    whileTap={reducedMotion ? undefined : { scale: 0.985, scaleY: 0.975 }}
+    onPointerDown={event => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.transformOrigin = resolveAxPointerOrigin(rect, event.clientX, event.clientY);
+    }}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong>{value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? <RollingMetricValue value={value} /> : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
-  </button>;
+  </motion.button>;
 }
 
 function StatusPill({ status }: { status: string }) {
@@ -334,7 +359,7 @@ export default function DashboardWorkspace({
         return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
           aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
           <Icon size={16} /><span><strong>{tab.label}</strong></span>
-          {view === tab.id && <i />}
+          {view === tab.id && <motion.i layoutId="axdash-active-dashboard-view" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
         </button>;
       })}
       <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
@@ -345,13 +370,13 @@ export default function DashboardWorkspace({
     {view === "command" && <div className="axdash-view" data-view="command">
       {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
       <div className="axdash-metric-grid">
-        <MetricTile label="Open operations" value={openOperations.length} detail="Not marked complete" icon={Activity}
+        <MetricTile label="Open operations" order={0} value={openOperations.length} detail="Not marked complete" icon={Activity}
           onClick={() => { setView("production"); setFilter("all"); }} />
-        <MetricTile label="Running now" value={runningOperations.length} detail="Saved running status" icon={Zap} tone="green"
+        <MetricTile label="Running now" order={1} value={runningOperations.length} detail="Saved running status" icon={Zap} tone="green"
           onClick={() => { setView("production"); setFilter("running"); }} />
-        <MetricTile label="Quantity completion" value={completionPercent + "%"} detail={completedQuantity.toLocaleString("en-IN") + " / " + plannedQuantity.toLocaleString("en-IN") + " pcs"} icon={Gauge}
+        <MetricTile label="Quantity completion" order={2} value={completionPercent + "%"} detail={completedQuantity.toLocaleString("en-IN") + " / " + plannedQuantity.toLocaleString("en-IN") + " pcs"} icon={Gauge}
           onClick={() => setView("insights")} />
-        <MetricTile label="Attention required" value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
+        <MetricTile label="Attention required" order={3} value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
           tone={exceptions.length ? "red" : "green"} onClick={() => { setView("production"); setFilter("exceptions"); }} />
       </div>
 
