@@ -174,6 +174,14 @@ export default function DashboardWorkspace({
   const activeMotionMode = prefersReducedMotion ? "reduced" : motionMode;
   const styleLabel = DESIGN_STYLE_PRESETS.find(item=>item.id===designStyleId)?.label ?? "Industrial Engineering";
   const cycleMotionMode = () => setMotionMode(current => current === "balanced" ? "expressive" : current === "expressive" ? "reduced" : "balanced");
+  const selectOperationWithTransition = (id: string) => {
+    const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+    if (activeMotionMode === "reduced" || !transitionDocument.startViewTransition) {
+      setSelectedOperationId(id);
+      return;
+    }
+    transitionDocument.startViewTransition(() => setSelectedOperationId(id));
+  };
 
   useEffect(() => {
     try {
@@ -230,7 +238,7 @@ export default function DashboardWorkspace({
   const priorityOperations = [...exceptions, ...dueToday.filter(op =>
     !exceptions.some(item => item.id === op.id))].slice(0, 5);
   const openOperation = (op: typeof operations[number]) => {
-    setSelectedOperationId(op.id);
+    selectOperationWithTransition(op.id);
     setView("production");
   };
 
@@ -252,7 +260,7 @@ export default function DashboardWorkspace({
         return <button type="button" key={op.id}
           className={"axdash-operation-row" + (isSelected ? " is-selected" : "")}
           aria-pressed={isSelected}
-          onClick={() => setSelectedOperationId(op.id)}>
+          onClick={() => selectOperationWithTransition(op.id)}>
           <span className="axdash-operation-symbol"><Wrench size={17} /></span>
           <span className="axdash-operation-main">
             <strong>{op.name}</strong>
@@ -278,7 +286,7 @@ export default function DashboardWorkspace({
       vendors={vendors}
       jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")}
       selectedOperationId={selectedOperation?.id || ""}
-      onSelectOperation={setSelectedOperationId}
+      onSelectOperation={selectOperationWithTransition}
       onOpenOperation={operation => onSelectModule("production", operationContext(operation))}
     />
   </div>;
