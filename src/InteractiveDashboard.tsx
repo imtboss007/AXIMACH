@@ -4,7 +4,7 @@ import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
   Layers3, Network, Package, Route, Search, ShieldCheck, Truck, Users,
-  Workflow, Wrench, Zap, type LucideIcon
+  Workflow, Wrench, Zap, Palette, GaugeCircle, type LucideIcon
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import DashboardDataOrb from "./DashboardDataOrb";
@@ -14,6 +14,7 @@ import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
+import { DESIGN_STYLE_PRESETS } from "./visualExperience.mjs";
 
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
@@ -33,6 +34,8 @@ type Props = {
   onOpenCommandCentre: () => void;
   onOpenModules: () => void;
   moduleCount: number;
+  designStyleId: string;
+  onOpenThemeStudio: () => void;
 };
 type DashboardView = "command" | "production" | "network" | "insights";
 type OperationFilter = "all" | "running" | "planned" | "complete" | "exceptions";
@@ -89,7 +92,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export default function DashboardWorkspace({
-  onSelectModule, onOpenCommandCentre, onOpenModules, moduleCount
+  onSelectModule, onOpenCommandCentre, onOpenModules, moduleCount, designStyleId, onOpenThemeStudio
 }: Props) {
   const { data, syncStatus } = useManufacturingData();
   const companies = activeRows(data.companies);
@@ -139,7 +142,7 @@ export default function DashboardWorkspace({
   const recentOperations = sortedOperations.slice(0, 20);
 
   const [initialPreferences] = useState(() => {
-    const defaults = { view: "command" as DashboardView, density: "balanced" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground };
+    const defaults = { view: "command" as DashboardView, density: "balanced" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground, motionMode: "balanced" as "reduced" | "balanced" | "expressive" };
     try {
       const raw = typeof window !== "undefined" ? window.localStorage.getItem("aximach.dashboard.experience.v2") : null;
       const saved = raw ? JSON.parse(raw) : {};
@@ -148,7 +151,8 @@ export default function DashboardWorkspace({
         density: saved.density === "comfortable" || saved.density === "compact" || saved.density === "balanced" ? saved.density as Density : defaults.density,
         showPriority: typeof saved.showPriority === "boolean" ? saved.showPriority : defaults.showPriority,
         showRoute: typeof saved.showRoute === "boolean" ? saved.showRoute : defaults.showRoute,
-        background: DASHBOARD_BACKGROUNDS.some(item=>item.id===saved.background) ? saved.background as DashboardBackground : defaults.background
+        background: DASHBOARD_BACKGROUNDS.some(item=>item.id===saved.background) ? saved.background as DashboardBackground : defaults.background,
+        motionMode: saved.motionMode === "reduced" || saved.motionMode === "expressive" || saved.motionMode === "balanced" ? saved.motionMode : defaults.motionMode
       };
     } catch { return defaults; }
   });
@@ -161,19 +165,23 @@ export default function DashboardWorkspace({
   const [showPriority] = useState<boolean>(initialPreferences.showPriority);
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
   const [background] = useState<DashboardBackground>(initialPreferences.background);
+  const [motionMode,setMotionMode] = useState<"reduced"|"balanced"|"expressive">(initialPreferences.motionMode);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const activeMotionMode = prefersReducedMotion ? "reduced" : motionMode;
+  const styleLabel = DESIGN_STYLE_PRESETS.find(item=>item.id===designStyleId)?.label ?? "Industrial Engineering";
+  const cycleMotionMode = () => setMotionMode(current => current === "balanced" ? "expressive" : current === "expressive" ? "reduced" : "balanced");
 
   useEffect(() => {
     try {
       localStorage.setItem("aximach.dashboard.experience.v2", JSON.stringify({
-        view, density, showPriority, showRoute, background
+        view, density, showPriority, showRoute, background, motionMode
       }));
     } catch { /* Dashboard remains usable when browser storage is unavailable. */ }
-  }, [view, density, showPriority, showRoute, background]);
+  }, [view, density, showPriority, showRoute, background, motionMode]);
 
   const operationMatchesFilter = (op: typeof operations[number]) => {
     if (filter === "running") return op.status === "Running";
@@ -276,13 +284,21 @@ export default function DashboardWorkspace({
   </div>;
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
-    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view}>
+    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view} data-visual-style={designStyleId} data-motion-mode={activeMotionMode}>
     <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
         <h1>Manufacturing overview</h1>
-        <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
-          <Command size={15} /> 3D workspace
-        </button>
+        <div className="axdash-header-actions">
+          <button type="button" className="axdash-style-trigger" onClick={onOpenThemeStudio} aria-label={"Change visual style. Current style: " + styleLabel}>
+            <Palette size={14}/> <span>{styleLabel}</span>
+          </button>
+          <button type="button" className="axdash-motion-trigger" onClick={cycleMotionMode} aria-label={"Motion mode: " + activeMotionMode + ". Change motion mode"}>
+            <GaugeCircle size={14}/> <span>{activeMotionMode === "reduced" ? "Motion off" : activeMotionMode === "expressive" ? "Motion +" : "Motion"}</span>
+          </button>
+          <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
+            <Command size={15} /> 3D workspace
+          </button>
+        </div>
       </div>
       <div className="axdash-simple-status">
         <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")} role="status" aria-live="polite" aria-atomic="true"><i aria-hidden="true" />{syncLabel}</span>
@@ -295,7 +311,7 @@ export default function DashboardWorkspace({
       {VIEW_TABS.map(tab => {
         const Icon = tab.icon;
         return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
-          aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
+          aria-pressed={view === tab.id} onPointerDown={event => { const rect=event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--axdash-origin", ((event.clientX-rect.left)/Math.max(1,rect.width)*100)+"% "+((event.clientY-rect.top)/Math.max(1,rect.height)*100)+"%"); }} onClick={() => setView(tab.id)}>
           <Icon size={16} /><span><strong>{tab.label}</strong></span>
           {view === tab.id && <i aria-hidden="true" />}
         </button>;
