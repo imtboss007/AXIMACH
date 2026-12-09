@@ -295,10 +295,14 @@ try {
     if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor auto-rotation toggle did not pause the scene.");
   }
   await dashboardModes.filter({ hasText: "Network" }).click();
-  await page.getByRole("button", { name: "Show 3D view" }).click();
-  const sphereModules = page.locator(".ax-orb-module-shell .ax-orb-satellite");
-  await page.waitForFunction(() => document.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length === 22, null, { timeout: 15000 });
-  if (await sphereModules.count() !== 22) throw new Error("The optional 3D network explorer does not expose all 22 module controls.");
+  const networkView=page.locator("[data-view='network']");
+  await networkView.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
+  const networkModules=networkView.locator(".axdash-network-grid > button");
+  if(await networkModules.count()!==12)throw new Error("Network view must expose all 12 direct manufacturing-domain shortcuts.");
+  if(!(await networkView.locator(".axdash-network-footer").innerText()).includes("22 connected workspaces available")){
+    throw new Error("Network view must show the complete registered workspace count.");
+  }
+  console.log("PASS Network view: all 12 domain shortcuts and the 22-workspace catalogue summary");
   await dashboardModes.filter({ hasText: "Intelligence" }).click();
   if (await page.locator("[data-testid='dashboard-cockpit-kpis'] .axdash-metric").count() !== 6) throw new Error("Intelligence workspace must expose six drill-down KPI tiles.");
   await page.getByRole("button",{name:"Open 3D data spheres"}).click();
@@ -420,7 +424,7 @@ try {
   if(await commandOrb.locator(".ax-orb-satellite-3d").count()!==22){
     throw new Error("3D Command Centre must expose all 22 linked module controls.");
   }
-  const autoRotation=commandOrb.locator(".ax-orb-pause").first();
+  const autoRotation=commandCentre.locator(".ax-orb-studio-actions .ax-orb-pause").first();
   await autoRotation.click();
   if(await autoRotation.getAttribute("aria-pressed")!=="true"){
     throw new Error("3D Command Centre auto-rotation did not pause.");
