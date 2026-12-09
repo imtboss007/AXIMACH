@@ -839,23 +839,22 @@ test("mobile React Flow vehicle buttons remain 44px touch targets after graph zo
   assert.ok(visual.includes("width:68px!important;height:68px!important"),"Mobile vehicle icon buttons must remain large enough for touch.");
 });
 
-test("browser and Android graph acceptance inspect native SVG endpoint markers",()=>{
-
+test("browser and Android graph acceptance inspect rendered endpoint-local SVG arrowheads",()=>{
   const browser=source("tests/aximach-browser-smoke.mjs");
   const android=source("scripts/aximach-android-webview-probe.mjs");
-  assert.ok(android.includes("item&&item.nodeType===1")&&android.includes('display:style?style.display:"synthetic-endpoint"'),
-    "Android diagnostics must accept synthetic arrow endpoint rectangles without passing them to getComputedStyle.");
+  const edge=source("src/ManufacturingRelationshipEdge.tsx");
   for(const script of [browser,android]) {
-    assert.ok(script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must inspect the native SVG endpoint marker attached to each connector path.");
-    assert.ok(!script.includes("manufacturing-edge-arrowhead-tip"),"Graph acceptance must not rely on the removed HTML arrow overlay.");
-    assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on the removed manually positioned SVG polygon.");
+    assert.ok(script.includes("manufacturing-edge-arrowhead-shape"),"Graph acceptance must inspect the rendered SVG arrowhead shape.");
+    assert.ok(!script.includes("manufacturing-edge-marker-symbol"),"Graph acceptance must not depend on cross-SVG marker IDs.");
   }
-  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional SVG endpoint markers.");
-  assert.ok(android.includes("routeMetrics.markerCount!==routeMetrics.edgeCount")&&android.includes("processMetrics.markerCount!==processMetrics.edgeCount"),"Android must verify one SVG marker for every rendered relationship edge.");
-  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require at least one visible focused-route SVG endpoint marker.");
-  assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify that at least one actual connector path is visible.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'));
+  assert.ok(edge.includes("props.targetPosition")&&edge.includes("const arrowheadPath="));
+  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional arrowheads.");
+  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require a visible focused-route arrowhead.");
+  assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify actual visible connector paths.");
   assert.ok(android.includes("processMetrics.offFocusEdgeCount!==0"),"Android Process Map must reject detached off-focus connectors.");
 });
+
 test("Process Map keeps real saved vehicle transfers connected beside the three-stage phone focus",()=>{
   const map=source("src/LinkedProcessWorkspace.tsx");
   assert.ok(map.includes('legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"))'),
@@ -984,23 +983,19 @@ test("phone graph and route export contract uses measured cards and paper-aware 
 });
 
 
-test("main dashboard command masthead uses a live saved-record workflow instrument",()=>{
+test("main dashboard is a concise static manufacturing overview with clear navigation",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const main=source("src/main.tsx");
-  const visual=source("src/interactive-dashboard-cockpit.css");
-  assert.ok(dashboard.includes('data-testid="dashboard-cockpit-hero-signal"'),
-    "The production dashboard must render its own workflow signal instrument.");
-  assert.ok(dashboard.includes("{WORKSPACE_STAGES.map(stage")&&dashboard.includes("{operations.length.toLocaleString")&&
-    dashboard.includes("{openOperations.length.toLocaleString")&&dashboard.includes("{exceptions.length.toLocaleString"),
-    "The masthead instrument must use real saved operations, open work and recorded exceptions.");
-  assert.ok(dashboard.includes("<small>{tab.detail}</small>"),
-    "Dashboard perspectives must expose their purpose, not icons and labels alone.");
-  assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'),
-    "The dashboard-specific visual system must load after the global theme and experience styles.");
-  assert.ok(visual.includes(".axdash-hero-main")&&visual.includes(".axdash-hero-instrument")&&
-    visual.includes(".axdash-metric-grid")&&visual.includes("@media(prefers-reduced-motion:reduce)"),
-    "The dashboard must use its editorial hero, technical workflow visual, segmented KPI rail and reduced-motion rules.");
+  const visual=source("src/interactive-dashboard.css");
+  assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
+  assert.ok(dashboard.includes("What would you like to open?"));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Network landing should show a short list of common workspaces.");
+  assert.ok(dashboard.includes("View all modules"),"The complete module directory must remain accessible.");
+  assert.ok(!dashboard.includes("<motion")&&!dashboard.includes("RollingMetricValue"),"Dashboard must not animate its counters or navigation.");
+  assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
+  assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
 });
+
 test("Operations Atlas lanes shrink to their saved stages and scroll only when required",()=>{
   const atlas=source("src/operations-atlas.css");
   assert.match(atlas,/\.oa-lanes\{[^}]*justify-items:start/);
@@ -1018,25 +1013,19 @@ test("3D Command Centre has a dedicated responsive production control-room surfa
     "The existing interactive 3D orb and operational panels must have dedicated desktop and mobile layout rules.");
 });
 
-test("main dashboard masthead is a compact responsive two-column production header",()=>{
-  const visual=source("src/aximach-visual-fixes.css");
-  assert.ok(visual.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
-    "The final visual system must target the actual live dashboard hero.");
-  assert.ok(visual.includes("grid-template-columns:minmax(220px,.78fr) minmax(0,1.22fr)"),
-    "Desktop dashboard hero must place identity/actions beside production control context.");
-  assert.ok(visual.includes("grid-template-columns:minmax(0,1fr) auto")&&visual.includes("@media(max-width:760px)"),
-    "Mobile dashboard hero must keep brand and Command Centre action in a compact header row.");
-  assert.ok(visual.includes("background:var(--axdash-panel)!important")&&visual.includes("color:var(--axdash-text)!important"),
-    "Dashboard masthead must use the selected theme tokens rather than fixed light/dark colours.");
+test("main dashboard masthead is compact, responsive and touch-safe",()=>{
+  const visual=source("src/interactive-dashboard.css");
+  assert.ok(visual.includes(".axdash.axdash .axdash-simple-header"));
+  assert.ok(visual.includes(".axdash .axdash-simple-heading"));
+  assert.ok(visual.includes("min-height:44px!important"));
+  assert.ok(visual.includes("@media(max-width:600px)"));
+  assert.ok(visual.includes("animation:none!important;transition:none!important"));
 });
 
-test("dashboard creative scene treatments target the real production masthead",()=>{
-  const creative=source("src/interactive-dashboard-creative.css");
-  assert.ok(creative.includes(".axdash .axdash-hero:before"),"The dashboard masthead must own the scene-treatment overlay.");
-  assert.ok(creative.includes('.axdash[data-axdash-bg="halftone"] .axdash-hero:before'),
-    "The saved halftone scene preference must visibly update the actual dashboard hero.");
-  assert.ok(!creative.includes('.axdash[data-axdash-bg="halftone"] .axdash-workspace-orbit:before'),
-    "Scene treatments must not target the retired Workspaces-only orb.");
+test("dashboard disables decorative hero scene treatments",()=>{
+  const visual=source("src/interactive-dashboard.css");
+  assert.ok(visual.includes(".axdash-simple-header::before,.axdash-simple-header::after"));
+  assert.ok(visual.includes("display:none!important"));
 });
 
 test("manufacturing SVG edges always paint a visible relationship stroke and zoom-stable arrow",()=>{
@@ -1045,8 +1034,8 @@ test("manufacturing SVG edges always paint a visible relationship stroke and zoo
     "Transparent or missing per-edge styles must fall back to the canonical relationship colour.");
   assert.ok(edge.includes("stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:\"none\""),
     "The actual SVG path must receive explicit visible stroke paint, not just a marker.");
-  assert.ok(edge.includes("markerWorldSize=20/")&&edge.includes("markerWidth={markerWorldSize}"),
-    "The arrow tip must remain visible at small zoom levels.");
+  assert.ok(edge.includes("arrowLength=11*screenScale")&&edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'),
+    "The endpoint-local SVG arrowhead must remain visible at all supported zoom levels.");
   const probe=source("scripts/aximach-android-webview-probe.mjs");
   assert.ok(probe.includes("const edgePathDiagnostics=")&&probe.includes("edgePathDiagnostics,"),
     "Android acceptance must inspect the actual SVG path paint and visibility.");
