@@ -527,6 +527,9 @@ try {
   // real dashboard, and measure the actual dashboard masthead there.
   await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
   await page.waitForFunction(() => !document.querySelector(".ax-theme-studio"));
+  // The following assertions measure the desktop masthead; restore desktop
+  // geometry before using the desktop sidebar navigation control.
+  await page.setViewportSize({width:1440,height:960});
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:1440,height:960});
