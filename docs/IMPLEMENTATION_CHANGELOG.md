@@ -97,3 +97,17 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - The browser test checks that saved route-stage nodes render and that each lens actually changes the visible Atlas surface.
 - Latest branch head at this update: `d1ded8a25520463e620b384597a00ca9b4106644`.
 - GitHub Actions run #6510 (`48321744108`) is pending. The run has not yet exposed job results; no browser, build, packaging or device acceptance is claimed.
+
+
+## 9 December 2026 — Dashboard-wide visual styles and UX-principle motion restored
+
+- Connected the dashboard header directly to the existing Theme Studio. The current design-language label is visible and opens the 25-style selector without navigating away from the dashboard.
+- Passed the saved design-style ID into the dashboard root so the selected visual language is explicit and inspectable on the actual dashboard surface.
+- Added dashboard-specific treatments for all 25 existing design languages: Minimalist Premium, Swiss / Editorial, Modern Enterprise SaaS, Glassmorphism, Neumorphism, Bento Grid, Brutalist, Neo-brutalism, Cyberpunk, Futuristic Sci-fi, Cinematic Dark, Luxury Metallic, Holographic, Organic / Liquid, Retro-futurism, Y2K, Terminal / Developer, Data-dense, Scientific / Technical, Spatial / 3D, Generative Art, Editorial Storytelling, High-contrast Accessibility, Industrial Engineering and Mobile-first.
+- Removed the dashboard-wide animation/transition kill switch. Added persistent Balanced / Expressive / Reduced motion selection; OS reduced-motion preference always wins.
+- Applied working dashboard behaviours for rolling/entering metric feedback, capped staggered work-queue entry, exception emphasis, pointer-origin tab feedback, selected-operation continuity hooks, process-flow morph feedback, mobile scroll snap and momentum, touch feedback, visible progress, immediate pressed/focus states, 44px controls and live status announcements.
+- Added source regression tests for the full style set, dashboard wiring and motion-principle behaviours.
+- Extended browser acceptance to open Theme Studio from the dashboard, apply Cyberpunk to the live dashboard, restore Industrial Engineering, and cycle all three motion modes.
+- No manufacturing data schema, record IDs, API contracts, permissions or dependencies changed.
+
+**Validation:** Latest-head GitHub Actions is pending. Source changes and acceptance tests are committed, but the browser test, build, packages and device checks must not be reported as passed until the run completes.
