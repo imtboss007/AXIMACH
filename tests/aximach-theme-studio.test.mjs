@@ -7,6 +7,8 @@ const model = read("src/aximachThemeStudio.ts");
 const studio = read("src/ThemeStudio.tsx");
 const app = read("src/App.tsx");
 const css = read("src/aximach-theme-studio.css");
+const cockpit = read("src/interactive-dashboard-cockpit.css");
+const visualFixes = read("src/aximach-visual-fixes.css");
 const indexHtml = read("index.html");
 const chart = read("src/ProductionStatusChart.tsx");
 const graph = read("src/ManufacturingEcosystemGraph.tsx");
@@ -88,16 +90,19 @@ test("Visual Experience Engine safely falls back for unknown style IDs and respe
 });
 
 
-test("Light appearance preserves high-contrast text on the fixed dark Manufacturing Universe masthead", () => {
+test("Manufacturing Universe masthead pairs theme-aware text and surfaces", () => {
   for (const selector of [
     ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1",
     ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em",
     ".app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p"
-  ]) assert.ok(css.includes(selector), "Missing fixed-dark surface contrast override: " + selector);
-  assert.ok(css.includes("color:#f2f8ff!important"));
-  assert.ok(css.includes("-webkit-text-fill-color:#f2f8ff!important"));
-  assert.ok(css.includes("color:#63c4e7!important"));
-  assert.ok(css.includes("color:#b4c9dc!important"));
+  ]) assert.ok(css.includes(selector), "Missing theme-aware masthead foreground: " + selector);
+  assert.ok(css.includes("color:var(--ax-theme-text)!important"));
+  assert.ok(css.includes("color:var(--ax-theme-active,var(--ax-theme-accent))!important"));
+  assert.ok(css.includes("color:var(--ax-theme-muted)!important"));
+  assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
+  assert.ok(cockpit.includes("linear-gradient(112deg,var(--dash-panel),var(--dash-raised))"));
+  assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
+    "An obsolete outer two-column grid must not constrain the current inner workflow layout.");
 });
 
 
