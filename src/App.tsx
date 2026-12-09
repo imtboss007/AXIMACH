@@ -799,8 +799,8 @@ function CommandCentre(props: {
       <section className="hero-command">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-mark" /> 3D COMMAND CENTRE / 02</div>
-          <h1>One sphere.<br /><em>Every command.</em></h1>
-          <p>An interactive manufacturing command surface. Rotate the sphere, open workspaces and control the connected operating flow.</p>
+          <h1>Your whole shop.<br /><em>One operating view.</em></h1>
+          <p>Move between production planning, process routes, quality, costing and supplier workflows. Each module opens its saved AXIMACH records.</p>
           <div className="hero-actions"><button className="button-primary" onClick={() => onSelectModule("process-map")}><Workflow size={17} /> Open process universe <ArrowRight size={15} /></button><button className="button-quiet" onClick={onOpenModules}><LayoutGrid size={16} /> Explore all {modules.length} modules</button></div>
         </div>
         <div className="hero-graphic axim-hero-graphic" aria-label="Interactive AXIMACH 3D operations sphere">
