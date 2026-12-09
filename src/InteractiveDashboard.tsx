@@ -81,7 +81,7 @@ function MetricTile({
 }) {
   return <button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? value.toLocaleString("en-IN") : value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong aria-live="polite" aria-atomic="true">{typeof value === "number" ? value.toLocaleString("en-IN") : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
   </button>;
 }
