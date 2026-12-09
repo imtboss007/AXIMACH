@@ -309,13 +309,24 @@ try {
       });
       const visibleTransportNodes = visible(transportNodes).length;
       const describe = item => {
-        const r=rect(item),style=getComputedStyle(item),svg=item.ownerSVGElement;
+        // Arrow endpoint diagnostics may be synthetic hit-box objects rather
+        // than DOM nodes. Only call Element APIs on actual SVG/HTML elements.
+        const element=item&&item.nodeType===1?item:null;
+        const r=rect(element||item);
+        const style=element?getComputedStyle(element):null;
+        const svg=element?.ownerSVGElement||null;
         let bbox=null;
-        try { const b=item.getBBox(); bbox={x:b.x,y:b.y,width:b.width,height:b.height}; } catch {}
+        if(element&&typeof element.getBBox==="function"){
+          try { const b=element.getBBox(); bbox={x:b.x,y:b.y,width:b.width,height:b.height}; } catch {}
+        }
         return {
-          rect:r,bbox,svgRect:svg?rect(svg):null,display:style.display,
-          visibility:style.visibility,opacity:style.opacity,fill:style.fill,
-          stroke:style.stroke,parentClass:item.parentElement?.getAttribute('class') || ''
+          rect:r,bbox,svgRect:svg?rect(svg):null,
+          display:style?style.display:"synthetic-endpoint",
+          visibility:style?style.visibility:"visible",
+          opacity:style?style.opacity:"1",
+          fill:style?style.fill:"none",
+          stroke:style?style.stroke:"none",
+          parentClass:element?.parentElement?.getAttribute('class') || ""
         };
       };
       const flowViewport = canvas.querySelector('.react-flow__viewport');
