@@ -199,7 +199,19 @@ try {
       const mainBounds = main ? rect(main) : {left:0,right:innerWidth,top:0,bottom:innerHeight,width:innerWidth,height:innerHeight};
       const viewportBounds = {left:0,right:innerWidth,top:Math.max(0,mainBounds.top),bottom:Math.min(innerHeight,mainBounds.bottom),width:innerWidth,height:innerHeight};
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
-      const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-tip]')];
+      const arrows = [...canvas.querySelectorAll('.react-flow__edge-path[marker-end]')].map(path => {
+        let bounds={left:0,right:0,top:0,bottom:0,width:0,height:0};
+        try {
+          const point=path.getPointAtLength(path.getTotalLength());
+          const matrix=path.getScreenCTM();
+          const screenPoint=path.ownerSVGElement.createSVGPoint();
+          screenPoint.x=point.x;screenPoint.y=point.y;
+          const target=screenPoint.matrixTransform(matrix);
+          const size=18;
+          bounds={left:target.x-size/2,right:target.x+size/2,top:target.y-size/2,bottom:target.y+size/2,width:size,height:size};
+        } catch {}
+        return {getBoundingClientRect:()=>bounds};
+      });
       const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];
       const visible = (items,clip=bounds) => items.filter(item => {
         const r = rect(item);
