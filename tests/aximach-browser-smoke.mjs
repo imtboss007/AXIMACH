@@ -1363,6 +1363,16 @@ try {
     const canvas=document.querySelector(".route-flow-graph-canvas");
     const layer=document.querySelector(".route-flow-shared-graph-layer");
     const rect=element=>{const box=element?.getBoundingClientRect();return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;};
+    const arrowTipRect=path=>{
+      try{
+        const point=path.getPointAtLength(path.getTotalLength());
+        const matrix=path.getScreenCTM();
+        const screenPoint=path.ownerSVGElement.createSVGPoint();
+        screenPoint.x=point.x;screenPoint.y=point.y;
+        const target=screenPoint.matrixTransform(matrix),size=18;
+        return {left:target.x-size/2,top:target.y-size/2,right:target.x+size/2,bottom:target.y+size/2,width:size,height:size};
+      }catch{return null;}
+    };
     const canvasRect=rect(canvas),layerRect=rect(layer);
     const nodes=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__node")].map(node=>({
       rect:rect(node),
@@ -1372,11 +1382,10 @@ try {
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
     // Count the HTML arrow tips drawn at the actual target handles.
     const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge-path[marker-end]")];
-    const visibleArrowheads=arrowedEdges.filter(arrow=>{
-      const box=rect(arrow);
-      return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
-        box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
-    });
+    const visibleArrowheads=arrowedEdges.map(arrowTipRect).filter(box=>
+      Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
+        box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom)
+    );
     const focusNodeIds=(canvas?.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
     const focusSet=new Set(focusNodeIds);
     const edgeEndpoints=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
@@ -1829,6 +1838,16 @@ try {
         const box=element?.getBoundingClientRect();
         return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;
       };
+      const arrowTipRect=path=>{
+        try{
+          const point=path.getPointAtLength(path.getTotalLength());
+          const matrix=path.getScreenCTM();
+          const screenPoint=path.ownerSVGElement.createSVGPoint();
+          screenPoint.x=point.x;screenPoint.y=point.y;
+          const target=screenPoint.matrixTransform(matrix),size=18;
+          return {left:target.x-size/2,top:target.y-size/2,right:target.x+size/2,bottom:target.y+size/2,width:size,height:size};
+        }catch{return null;}
+      };
       const canvasRect=rect(canvas);
       const root=canvas.querySelector('[data-testid="process-map-react-flow"]');
       const nodeElements=[...(root?.querySelectorAll(".react-flow__node")||[])];
@@ -1845,7 +1864,7 @@ try {
       const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
-      const arrows=[...(root?.querySelectorAll('.react-flow__edge-path[marker-end]')||[])].map(rect).filter(Boolean);
+      const arrows=[...(root?.querySelectorAll('.react-flow__edge-path[marker-end]')||[])].map(arrowTipRect).filter(Boolean);
       const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
       const focusSet=new Set(focusIds);
       const focusedNodeRects=focusIds.map(id=>rect(nodeElements.find(node=>node.getAttribute("data-id")===id))).filter(Boolean);
