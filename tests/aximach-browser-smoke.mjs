@@ -250,10 +250,13 @@ try {
     const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
     const title=element.querySelector("h1")?.textContent?.trim();
     return {height:box.height,width:box.width,commandHeight:command?.height||0,title,
+      duplicateBrand:!!element.querySelector(".axdash-eyebrow"),
+      redundantDescription:!!element.querySelector(".axdash-simple-heading p"),
       background:getComputedStyle(element).backgroundColor};
   });
-  if(dashboardHero.height>170||dashboardHero.commandHeight<44||dashboardHero.title!=="Manufacturing overview"){
-    throw new Error("Dashboard masthead should be compact, readable and touch-safe: "+JSON.stringify(dashboardHero));
+  if(dashboardHero.height>130||dashboardHero.commandHeight<44||dashboardHero.title!=="Manufacturing overview"||
+    dashboardHero.duplicateBrand||dashboardHero.redundantDescription){
+    throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
   }
   const dashboardMotion=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
     const node=root.querySelector(".axdash-metric");
@@ -265,7 +268,13 @@ try {
   }
   console.log("PASS usability-first dashboard: compact masthead, static metrics and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
-  if (await dashboardModes.count() !== 4) throw new Error("Dashboard must expose the four operational perspectives: Command, Shop floor, Network and Intelligence.");
+  const dashboardModeLabels=await dashboardModes.locator("strong").allTextContents();
+  if (await dashboardModes.count() !== 4 ||
+    JSON.stringify(dashboardModeLabels)!==JSON.stringify(["Overview","Shop floor","Business network","Reports"])) {
+    throw new Error("Dashboard must expose four plain-language perspectives: "+JSON.stringify(dashboardModeLabels));
+  }
+  if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
+    throw new Error("The complete module directory must have exactly one dashboard entry point.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
@@ -313,17 +322,16 @@ try {
     await factoryMotion.click();
     if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor auto-rotation toggle did not pause the scene.");
   }
-  await dashboardModes.filter({ hasText: "Network" }).click();
+  await dashboardModes.filter({ hasText: "Business network" }).click();
   const networkView=page.locator("[data-view='network']");
   await networkView.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
   const networkModules=networkView.locator(".axdash-network-grid > button");
-  if(await networkModules.count()!==6)throw new Error("Network landing should show six common shortcuts and avoid a long module list.");
-  if(!(await networkView.locator(".axdash-network-footer").innerText()).includes("22 workspaces available")){
-    throw new Error("Network view must show the complete registered workspace count and module directory link.");
-  }
-  if(!(await networkView.getByRole("button",{name:/View all modules/i}).isVisible()))throw new Error("Complete module directory shortcut is missing.");
-  console.log("PASS Network view: six common actions and a clear route to the complete module directory");
-  await dashboardModes.filter({ hasText: "Intelligence" }).click();
+  if(await networkModules.count()!==6)throw new Error("Business network landing should show six common shortcuts and avoid a long module list.");
+  if(await networkView.locator(".axdash-network-footer").count()!==0)throw new Error("Business network must not repeat the All modules action.");
+  if(!(await networkView.getByRole("heading",{name:"Common tasks"}).isVisible()))throw new Error("Business network task heading is missing.");
+  if(!(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").isVisible()))throw new Error("The single complete module-directory shortcut is missing.");
+  console.log("PASS Business network view: six common actions and one clear route to all modules");
+  await dashboardModes.filter({ hasText: "Reports" }).click();
   if (await page.locator("[data-testid='dashboard-cockpit-kpis'] .axdash-metric").count() !== 6) throw new Error("Intelligence workspace must expose six drill-down KPI tiles.");
   await page.getByRole("button",{name:"Open 3D data spheres"}).click();
   if(await page.locator("[data-testid='dashboard-data-spheres'] .dashboard-data-orb-card").count()!==5)throw new Error("Advanced Intelligence must preserve all five live dashboard data spheres.");
@@ -361,7 +369,7 @@ try {
   }
   console.log("PASS static dashboard surface retains saved appearance preference metadata");
   // Return to the Command perspective before measuring the production cockpit.
-  await dashboardModes.filter({ hasText: "Command" }).click();
+  await dashboardModes.filter({ hasText: "Overview" }).click();
   await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
 
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
@@ -441,7 +449,7 @@ try {
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:390,height:844});
-  const mobileHero=await page.locator(".axdash-hero.dashboard-cockpit-header").evaluate(element=>{
+  const mobileHero=await page.locator(".dashboard-cockpit-header").evaluate(element=>{
     const box=element.getBoundingClientRect();
     const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
     return {width:box.width,right:box.right,scrollWidth:document.documentElement.scrollWidth,
@@ -558,7 +566,7 @@ try {
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-hero.dashboard-cockpit-header");
+    const header=document.querySelector("[data-testid='dashboard-cockpit'] .dashboard-cockpit-header");
     const title=header?.querySelector(".axdash-simple-heading h1");
     const accent=null;
     const subtitle=header?.querySelector(".axdash-simple-heading p");
@@ -957,7 +965,7 @@ try {
      mobileWorkspaceDesign.duplicateCatalogue!==0){
     throw new Error("Mobile spatial manufacturing universe is clipped or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
   }
-  await mobileModes.filter({hasText:"Command"}).click();
+  await mobileModes.filter({hasText:"Overview"}).click();
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
@@ -2097,7 +2105,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   // The 3D network stays optional; the user opens it from the Network dashboard workspace.
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Network" }).click();
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   await page.getByRole("button", { name: "Show 3D view" }).click();
   const mobileRecordShell = page.locator(".ax-orb-lower-shell");
   await mobileRecordShell.waitFor({ state: "attached", timeout: 15000 });
