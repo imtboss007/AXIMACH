@@ -46,11 +46,11 @@ const DASHBOARD_BACKGROUNDS: {id:DashboardBackground;label:string}[] = [
   {id:"plaster",label:"Plaster relief"},{id:"window",label:"Airplane window"},{id:"renaissance",label:"Renaissance"}
 ];
 
-const VIEW_TABS: { id: DashboardView; label: string; detail: string; icon: LucideIcon }[] = [
-  { id: "command", label: "Command", detail: "Priorities and work queue", icon: Command },
-  { id: "production", label: "Shop floor", detail: "Operations and route control", icon: Factory },
-  { id: "network", label: "Network", detail: "Connected manufacturing ecosystem", icon: Network },
-  { id: "insights", label: "Intelligence", detail: "Saved-record analytics", icon: BarChart3 }
+const VIEW_TABS: { id: DashboardView; label: string; icon: LucideIcon }[] = [
+  { id: "command", label: "Overview", icon: Command },
+  { id: "production", label: "Shop floor", icon: Factory },
+  { id: "network", label: "Business network", icon: Network },
+  { id: "insights", label: "Reports", icon: BarChart3 }
 ];
 
 const QUICK_MODULES: { id: string; label: string; detail: string; icon: LucideIcon }[] = [
@@ -301,13 +301,9 @@ export default function DashboardWorkspace({
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view}>
-    <header className="axdash-hero dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
+    <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
-        <div>
-          <span className="axdash-eyebrow">AXIMACH · MANUFACTURING OS</span>
-          <h1>Manufacturing overview</h1>
-          <p>Choose what you need to do. Your saved records stay connected across workspaces.</p>
-        </div>
+        <h1>Manufacturing overview</h1>
         <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
           <Command size={15} /> 3D Command Centre
         </button>
@@ -324,7 +320,7 @@ export default function DashboardWorkspace({
         const Icon = tab.icon;
         return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
           aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
-          <Icon size={16} /><span><strong>{tab.label}</strong><small>{tab.detail}</small></span>
+          <Icon size={16} /><span><strong>{tab.label}</strong></span>
           {view === tab.id && <i aria-hidden="true" />}
         </button>;
       })}
@@ -480,8 +476,8 @@ export default function DashboardWorkspace({
         <MetricTile label="Transport routes" value={transportRoutes.length} detail={activeTransport.length + " running or delayed"} icon={Truck} onClick={() => onSelectModule("dispatch")} />
       </div>
       <section className="axdash-panel axdash-network-panel" data-testid="dashboard-cockpit-universe">
-        <div className="axdash-panel-heading"><div><span className="axdash-kicker">YOUR WORKSPACES</span><h2>What would you like to open?</h2>
-          <p>Choose a common task. All other modules are available from the module directory.</p></div></div>
+        <div className="axdash-panel-heading"><div><h2>Common tasks</h2>
+          <p>Open the area you need. Everything else is in All modules.</p></div></div>
         <div className="axdash-network-grid axdash-network-grid-short">{QUICK_MODULES.slice(0,6).map(item => {
           const Icon = item.icon;
           return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
@@ -562,7 +558,6 @@ export default function DashboardWorkspace({
     </div>}
 
 
-    <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. All figures reflect saved AXIMACH records. Presentation preferences are managed in Settings.</span>
-      <button type="button" onClick={() => onOpenModules()}>All modules <ArrowRight size={13} /></button></footer>
+    <footer className="axdash-footer"><ShieldCheck size={16} /><span>{syncLabel}. Figures shown are based on saved AXIMACH records. Appearance and workspace preferences are in Settings.</span></footer>
   </section>;
 }
