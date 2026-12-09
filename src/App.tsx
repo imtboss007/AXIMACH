@@ -22,6 +22,7 @@ import SearchablePicker from "./SearchablePicker";
 import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
 import { useAximachExperience } from "./experience/ExperienceRuntime";
 import { resolveAxMotionPreset } from "./experience/motionPresets";
+import { MODULE_EXPERIENCE_CHANGE_EVENT, MODULE_EXPERIENCE_STORAGE_KEY, readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 
 // Lazy module workspaces keep the initial dashboard bundle small on mobile.
 const AXIMACHOrb = lazy(() => import("./AXIMACHOrb"));
@@ -242,6 +243,21 @@ function App() {
   const moduleOverlayMotion = resolveAxMotionPreset("overlay", effectiveMotion, experiencePreferences.motionScale);
   const moduleDialogMotion = resolveAxMotionPreset("dialog", effectiveMotion, experiencePreferences.motionScale);
   const commandPaletteMotion = resolveAxMotionPreset("popover", effectiveMotion, experiencePreferences.motionScale);
+  useEffect(() => {
+    const applyControlPreference = () => {
+      document.documentElement.dataset.axControlSize = readModuleExperiencePreferences().controls;
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === MODULE_EXPERIENCE_STORAGE_KEY || event.key === null) applyControlPreference();
+    };
+    applyControlPreference();
+    window.addEventListener(MODULE_EXPERIENCE_CHANGE_EVENT, applyControlPreference);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(MODULE_EXPERIENCE_CHANGE_EVENT, applyControlPreference);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
   useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   // Run after each workspace commit: React reuses the fixed-height main scroll
