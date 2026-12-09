@@ -1011,3 +1011,12 @@ test("main dashboard masthead is a compact responsive two-column production head
   assert.ok(visual.includes("background:var(--axdash-panel)!important")&&visual.includes("color:var(--axdash-text)!important"),
     "Dashboard masthead must use the selected theme tokens rather than fixed light/dark colours.");
 });
+
+test("dashboard creative scene treatments target the real production masthead",()=>{
+  const creative=source("src/interactive-dashboard-creative.css");
+  assert.ok(creative.includes(".axdash .axdash-hero:before"),"The dashboard masthead must own the scene-treatment overlay.");
+  assert.ok(creative.includes('.axdash[data-axdash-bg="halftone"] .axdash-hero:before'),
+    "The saved halftone scene preference must visibly update the actual dashboard hero.");
+  assert.ok(!creative.includes('.axdash[data-axdash-bg="halftone"] .axdash-workspace-orbit:before'),
+    "Scene treatments must not target the retired Workspaces-only orb.");
+});

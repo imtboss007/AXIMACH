@@ -245,6 +245,15 @@ try {
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
   await page.getByRole("heading", { name: /Production control/i }).waitFor({ timeout: 15000 });
+  const desktopHero=await page.locator(".axdash-hero.dashboard-cockpit-header").evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
+    return {height:box.height,width:box.width,columns:getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      commandHeight:command?.height||0};
+  });
+  if(desktopHero.columns<2||desktopHero.height>185||desktopHero.commandHeight<44){
+    throw new Error("Desktop production masthead is not compact, aligned or touch-safe: "+JSON.stringify(desktopHero));
+  }
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if (await dashboardModes.count() !== 4) throw new Error("Dashboard must expose the four operational perspectives: Command, Shop floor, Network and Intelligence.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
@@ -331,37 +340,6 @@ try {
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
-  const previouslySavedOrbMode=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.orb.preferences.v1")||"{}").mode||null);
-  await dashboardModes.filter({ hasText: "Workspaces" }).click();
-  const workspaceOrbit=page.locator("[data-testid='workspace-orbit']");
-  await workspaceOrbit.waitFor({state:"visible",timeout:10000});
-  const orbMode=workspaceOrbit.locator(".ax-orb-stage");
-  if(await workspaceOrbit.locator(".ax-orb-satellite-3d").count()!==22)throw new Error("The spatial manufacturing universe must expose all 22 clickable module satellites.");
-  const expectedInitialOrbMode=previouslySavedOrbMode||"holographic";
-  if(!((await orbMode.getAttribute("class")||"").includes("ax-orb-mode-"+expectedInitialOrbMode)))throw new Error("The spatial orb must use the expressive holographic default unless a saved user shape preference already exists.");
-  const manufacturingBeforeOrbMode=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
-  await workspaceOrbit.getByRole("button",{name:/Visual Experience Studio/}).click();
-  const shapeSelector=workspaceOrbit.getByLabel("Sphere mode");
-  if(await shapeSelector.locator("option").count()!==12)throw new Error("Visual Experience Studio must expose all twelve registered core geometries.");
-  await shapeSelector.selectOption("kinetic");
-  await page.waitForFunction(()=>document.querySelector("[data-testid='workspace-orbit'] .ax-orb-stage")?.classList.contains("ax-orb-mode-kinetic"));
-  const orbPreferenceState=await page.evaluate(()=>({
-    mode:JSON.parse(localStorage.getItem("aximach.orb.preferences.v1")||"{}").mode,
-    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
-  }));
-  if(orbPreferenceState.mode!=="kinetic"||orbPreferenceState.manufacturing!==manufacturingBeforeOrbMode)throw new Error("Orb shape preferences must persist independently from manufacturing records.");
-  await shapeSelector.selectOption("holographic");
-  await workspaceOrbit.getByRole("button",{name:/Visual Experience Studio/}).click();
-  const flowModules=page.locator(".axdash-flow-module");
-  const flowStages=page.locator(".axdash-flow-stage");
-  if(await flowModules.count()!==12||await flowStages.count()!==6)throw new Error("Manufacturing flowline must expose all twelve modules across six workflow stages.");
-  const productionFlow=page.locator(".axdash-flow-stage[data-stage='production'] .axdash-flow-module[data-module='production']");
-  if(await productionFlow.count()!==1||!(await productionFlow.evaluate(element=>element.classList.contains("is-featured"))))throw new Error("Production must remain the visual anchor in the manufacturing flowline.");
-  if(await page.locator(".axdash-workspace-card").count()!==0)throw new Error("The workspace directory should not regress to cards.");
-  if(await page.locator(".axdash-modebar .axdash-all-modules").count()!==0)throw new Error("Workspaces view duplicates its full-catalogue action in the navigation.");
-  const desktopDirectory=await page.locator("[data-view='workspaces'] .axdash-workspace-directory").boundingBox();
-  const orbitBounds=await workspaceOrbit.boundingBox();
-  if(!desktopDirectory||desktopDirectory.width<700||!orbitBounds||orbitBounds.width<420)throw new Error("Desktop spatial workspace did not use the available canvas.");
   const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await page.locator(".axdash-customize-trigger").click();
   await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
@@ -374,12 +352,10 @@ try {
      dashboardSceneState.manufacturing!==manufacturingBeforeDashboardPrefs){
     throw new Error("Dashboard creative scene selection did not persist independently of manufacturing data: "+JSON.stringify(dashboardSceneState));
   }
-  console.log("PASS 15-scene dashboard studio selector persists presentation only and does not mutate manufacturing data");
-  const orbitalSceneBackdrop=await page.locator(".axdash-workspace-orbit").evaluate(element=>getComputedStyle(element,"::before").backgroundImage);
-  if(!orbitalSceneBackdrop||orbitalSceneBackdrop==="none")throw new Error("Selected Dashboard Studio backdrop treatment did not reach the spatial orbital canvas.");
-
-  // Earlier dashboard workspaces leave the tab selection wherever the sequence ended.
-  // Return to Command before asserting its desktop geometry.
+  console.log("PASS dashboard scene treatment persists presentation only and does not mutate manufacturing data");
+  const dashboardHeroBackdrop=await page.locator(".axdash-hero").evaluate(element=>getComputedStyle(element,"::before").backgroundImage);
+  if(!dashboardHeroBackdrop||dashboardHeroBackdrop==="none")throw new Error("Selected Dashboard Studio backdrop treatment did not reach the real dashboard masthead.");
+  // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Command" }).click();
   await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
 
@@ -424,18 +400,53 @@ try {
   if(await commandOrb.locator(".ax-orb-satellite-3d").count()!==22){
     throw new Error("3D Command Centre must expose all 22 linked module controls.");
   }
+  const savedCommandOrb=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.command-centre.orb.preferences.v1")||"{}"));
+  const initialCommandOrbMode=savedCommandOrb.mode||"sphere";
+  if(!(await commandOrb.getAttribute("class")||"").includes("ax-orb-mode-"+initialCommandOrbMode)){
+    throw new Error("3D Command Centre must restore its own saved sphere mode.");
+  }
+  const manufacturingBeforeCommandOrb=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
+  const commandOrbStudio=commandOrb.getByRole("button",{name:/Visual Experience Studio/});
+  await commandOrbStudio.click();
+  const commandShapeSelector=commandOrb.getByLabel("Sphere mode");
+  if(await commandShapeSelector.locator("option").count()!==12){
+    throw new Error("3D Command Centre Visual Experience Studio must expose all twelve registered geometries.");
+  }
+  await commandShapeSelector.selectOption("kinetic");
+  await page.waitForFunction(()=>document.querySelector("[data-testid='command-centre-workspace'] .ax-orb-stage")?.classList.contains("ax-orb-mode-kinetic"));
+  const commandOrbPreferenceState=await page.evaluate(()=>({
+    mode:JSON.parse(localStorage.getItem("aximach.command-centre.orb.preferences.v1")||"{}").mode,
+    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  }));
+  if(commandOrbPreferenceState.mode!=="kinetic"||commandOrbPreferenceState.manufacturing!==manufacturingBeforeCommandOrb){
+    throw new Error("Command Centre visual preferences must persist independently from manufacturing records.");
+  }
+  await commandShapeSelector.selectOption(initialCommandOrbMode);
+  await commandOrbStudio.click();
   const autoRotation=commandCentre.locator(".ax-orb-studio-actions .ax-orb-pause").first();
+  const initialRotationPressed=await autoRotation.getAttribute("aria-pressed");
   await autoRotation.click();
-  if(await autoRotation.getAttribute("aria-pressed")!=="true"){
-    throw new Error("3D Command Centre auto-rotation did not pause.");
+  if(await autoRotation.getAttribute("aria-pressed")===initialRotationPressed){
+    throw new Error("3D Command Centre auto-rotation did not toggle to the opposite state.");
   }
   await autoRotation.click();
-  if(await autoRotation.getAttribute("aria-pressed")!=="false"){
-    throw new Error("3D Command Centre auto-rotation did not resume.");
+  if(await autoRotation.getAttribute("aria-pressed")!==initialRotationPressed){
+    throw new Error("3D Command Centre auto-rotation did not restore its previous state.");
   }
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
-  console.log("PASS 3D Command Centre: all 22 module satellites, pause/resume and return navigation");
+  await page.setViewportSize({width:390,height:844});
+  const mobileHero=await page.locator(".axdash-hero.dashboard-cockpit-header").evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
+    return {width:box.width,right:box.right,scrollWidth:document.documentElement.scrollWidth,
+      viewportWidth:document.documentElement.clientWidth,commandHeight:command?.height||0};
+  });
+  if(mobileHero.right>mobileHero.viewportWidth+1||mobileHero.scrollWidth>mobileHero.viewportWidth+1||mobileHero.commandHeight<44){
+    throw new Error("Mobile production masthead is clipped, overflowing or touch-unsafe: "+JSON.stringify(mobileHero));
+  }
+  await page.setViewportSize({width:1440,height:960});
+  console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; dashboard masthead desktop/mobile");
 
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
