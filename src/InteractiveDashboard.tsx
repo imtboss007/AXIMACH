@@ -484,6 +484,7 @@ export default function DashboardWorkspace({
             <span className="axdash-network-icon"><Icon size={19} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={14} />
           </button>;
         })}</div>
+      </section>
     </div>}
 
     {view === "insights" && <div className="axdash-view" data-view="insights">
