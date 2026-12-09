@@ -44,9 +44,16 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       });
   const relationshipType=String(props.data?.relationshipType||"main").toLowerCase();
   const connector=getRelationshipConnectorStyle(relationshipType);
-  const pulseColour=typeof props.style?.stroke==="string"?props.style.stroke:connector.color;
+  const requestedStroke=typeof props.style?.stroke==="string"?props.style.stroke.trim():"";
+  const normalizedStroke=requestedStroke.toLowerCase().replace(/\s+/g,"");
+  const invisibleStroke=!requestedStroke||["none","transparent","rgba(0,0,0,0)","#0000","#00000000"].includes(normalizedStroke)||
+    /rgba\([^)]*,0(?:\.0+)?\)$/.test(normalizedStroke);
+  const pulseColour=invisibleStroke?connector.color:requestedStroke;
+  const requestedStrokeWidth=Number(props.style?.strokeWidth);
+  const edgeStrokeWidth=Math.max(2.5,Number.isFinite(requestedStrokeWidth)?requestedStrokeWidth:2.8);
   const denseMarkers=Boolean(props.data?.denseMarkers);
   const markerSize=(denseMarkers?13:22)*screenScale;
+  const markerWorldSize=20/Math.max(.35,Math.min(zoom,2.8));
   const markerFontSize=(denseMarkers?7.5:12)*screenScale;
   // Compact mobile graphs have many parallel inbound/outbound links. Keep
   // destination tips smaller than the minimum allocated port spacing so they
@@ -58,13 +65,13 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
     <defs>
       <marker id={arrowMarkerId} data-testid="manufacturing-edge-marker-symbol" data-symbol={connector.symbol}
-        markerWidth="18" markerHeight="18" viewBox="0 0 10 10"
+        markerWidth={markerWorldSize} markerHeight={markerWorldSize} viewBox="0 0 10 10"
         refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
         <path d="M 0 1 L 9 5 L 0 9 Z" fill={pulseColour}/>
       </marker>
     </defs>
     <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={nativeMarkerEnd}
-      style={{...props.style,vectorEffect:"non-scaling-stroke"}}
+      style={{...props.style,stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:"none",vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>

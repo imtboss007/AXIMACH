@@ -246,11 +246,50 @@ try {
       const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
       const totalEdgeCount=Number(canvas.getAttribute('data-total-edge-count')||edges.length);
       const focusOnly=canvas.getAttribute('data-focus-only')==='true';
-      const visibleStrokedEdgePathCount=[...canvas.querySelectorAll('.react-flow__edge-path')].filter(path=>{
-        const r=rect(path),style=getComputedStyle(path);let b=null;
-        try{b=path.getBBox();}catch{}
-        return Boolean(b&&(b.width>0||b.height>0))&&style.stroke!=='none'&&Number.parseFloat(style.strokeWidth)>0&&Number.parseFloat(style.strokeOpacity||'1')>0&&
-          r.right>=bounds.left&&r.left<=bounds.right&&r.bottom>=bounds.top&&r.top<=bounds.bottom;
+      const edgePathElements=[...canvas.querySelectorAll('.react-flow__edge-path')];
+      const paintAlpha=value=>{
+        const text=String(value||"").trim().toLowerCase();
+        if(!text||text==="none"||text==="transparent")return 0;
+        const match=text.match(/rgba?\(([^)]+)\)/);
+        if(!match)return 1;
+        const channels=match[1].split(",");
+        return channels.length>=4?Math.max(0,Math.min(1,Number.parseFloat(channels[3])||0)):1;
+      };
+      const edgePathDiagnostics=edgePathElements.slice(0,18).map(path=>{
+        const r=rect(path),style=getComputedStyle(path),edge=path.closest(".react-flow__edge");
+        const edgeStyle=edge?getComputedStyle(edge):null,svg=path.ownerSVGElement;
+        const svgStyle=svg?getComputedStyle(svg):null;
+        let bbox=null,totalLength=0,midpoint=null,markerEnd=path.getAttribute("marker-end")||"";
+        try{const b=path.getBBox();bbox={x:b.x,y:b.y,width:b.width,height:b.height};}catch{}
+        try{
+          totalLength=path.getTotalLength();
+          const point=path.getPointAtLength(totalLength*.5),matrix=path.getScreenCTM();
+          if(matrix&&svg){const p=svg.createSVGPoint();p.x=point.x;p.y=point.y;const q=p.matrixTransform(matrix);midpoint={x:q.x,y:q.y};}
+        }catch{}
+        const markerMatch=markerEnd.match(/url\(#([^)]+)\)/);
+        const marker=markerMatch?document.getElementById(markerMatch[1]):null;
+        const stack=midpoint?document.elementsFromPoint(midpoint.x,midpoint.y).slice(0,5).map(item=>({
+          tag:item.tagName,className:typeof item.className==="string"?item.className:"",
+          testId:item.getAttribute?.("data-testid")||""
+        })): [];
+        return {
+          rect:r,bbox,totalLength,midpoint,d:path.getAttribute("d")||"",
+          stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,
+          opacity:style.opacity,visibility:style.visibility,display:style.display,
+          edgeOpacity:edgeStyle?.opacity||"1",edgeVisibility:edgeStyle?.visibility||"visible",
+          svgRect:svg?rect(svg):null,svgOverflow:svgStyle?.overflow||"",
+          markerEnd,markerResolved:Boolean(marker),markerSymbol:marker?.getAttribute("data-symbol")||"",
+          midpointStack:stack
+        };
+      });
+      const visibleStrokedEdgePathCount=edgePathDiagnostics.filter(item=>{
+        const r=item.rect,b=item.bbox;
+        const alpha=paintAlpha(item.stroke)*Number.parseFloat(item.strokeOpacity||"1")*
+          Number.parseFloat(item.opacity||"1")*Number.parseFloat(item.edgeOpacity||"1");
+        return Boolean(b&&(b.width>0||b.height>0)&&item.totalLength>10)&&
+          paintAlpha(item.stroke)>0&&Number.parseFloat(item.strokeWidth)>0&&alpha>.05&&
+          item.visibility==="visible"&&item.display!=="none"&&item.edgeVisibility==="visible"&&
+          r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;
       }).length;
       const allGraphNodes = [...canvas.querySelectorAll('.react-flow__node')];
       const visibleGraphNodes = visible(allGraphNodes);
@@ -356,6 +395,7 @@ try {
         focusOnly,
         offFocusEdgeCount,
         visibleStrokedEdgePathCount,
+        edgePathDiagnostics,
         handleCount:allHandles.length,
         nonAbsoluteHandleCount,
         graphCardCount:graphCards.length,

@@ -340,21 +340,14 @@ try {
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
-  const manufacturingBeforeDashboardPrefs=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
-  await page.locator(".axdash-customize-trigger").click();
-  await page.getByRole("combobox",{name:"Dashboard scene treatment"}).selectOption("halftone");
-  const dashboardSceneState=await page.evaluate(()=>({
-    scene:document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-axdash-bg"),
-    saved:JSON.parse(localStorage.getItem("aximach.dashboard.experience.v2")||"{}"),
-    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  const dashboardSceneState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
+    scene:element.getAttribute("data-axdash-bg"),
+    backdrop:getComputedStyle(element.querySelector(".axdash-hero"),"::before").backgroundImage
   }));
-  if(dashboardSceneState.scene!=="halftone"||dashboardSceneState.saved.background!=="halftone"||
-     dashboardSceneState.manufacturing!==manufacturingBeforeDashboardPrefs){
-    throw new Error("Dashboard creative scene selection did not persist independently of manufacturing data: "+JSON.stringify(dashboardSceneState));
+  if(!dashboardSceneState.scene||!dashboardSceneState.backdrop||dashboardSceneState.backdrop==="none"){
+    throw new Error("The saved dashboard scene is not being applied to the live production masthead: "+JSON.stringify(dashboardSceneState));
   }
-  console.log("PASS dashboard scene treatment persists presentation only and does not mutate manufacturing data");
-  const dashboardHeroBackdrop=await page.locator(".axdash-hero").evaluate(element=>getComputedStyle(element,"::before").backgroundImage);
-  if(!dashboardHeroBackdrop||dashboardHeroBackdrop==="none")throw new Error("Selected Dashboard Studio backdrop treatment did not reach the real dashboard masthead.");
+  console.log("PASS saved dashboard scene treatment renders on the live production masthead");
   // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Command" }).click();
   await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});

@@ -1020,3 +1020,18 @@ test("dashboard creative scene treatments target the real production masthead",(
   assert.ok(!creative.includes('.axdash[data-axdash-bg="halftone"] .axdash-workspace-orbit:before'),
     "Scene treatments must not target the retired Workspaces-only orb.");
 });
+
+test("manufacturing SVG edges always paint a visible relationship stroke and zoom-stable arrow",()=>{
+  const edge=source("src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(edge.includes("invisibleStroke?connector.color:requestedStroke"),
+    "Transparent or missing per-edge styles must fall back to the canonical relationship colour.");
+  assert.ok(edge.includes("stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:\"none\""),
+    "The actual SVG path must receive explicit visible stroke paint, not just a marker.");
+  assert.ok(edge.includes("markerWorldSize=20/")&&edge.includes("markerWidth={markerWorldSize}"),
+    "The arrow tip must remain visible at small zoom levels.");
+  const probe=source("scripts/aximach-android-webview-probe.mjs");
+  assert.ok(probe.includes("const edgePathDiagnostics=")&&probe.includes("edgePathDiagnostics,"),
+    "Android acceptance must inspect the actual SVG path paint and visibility.");
+  assert.ok(probe.includes("paintAlpha(item.stroke)")&&probe.includes("item.edgeOpacity"),
+    "Android acceptance must reject invisible strokes and ancestor opacity.");
+});
