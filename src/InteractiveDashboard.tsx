@@ -337,11 +337,15 @@ export default function DashboardWorkspace({
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view}>
-    <header className="axdash-hero dashboard-cockpit-header">
+    <header className="axdash-hero dashboard-cockpit-header" data-testid="dashboard-command-masthead">
       <div className="axdash-hero-top">
         <div className="axdash-hero-context">
-          <span>AXIMACH / MANUFACTURING WORKSPACE</span>
-          <small className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</small>
+          <span className="axdash-brand-stamp" aria-hidden="true">A</span>
+          <span className="axdash-brand-meta">
+            <strong>AXIMACH</strong>
+            <small>MANUFACTURING OS</small>
+            <em className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</em>
+          </span>
         </div>
         <div className="axdash-hero-actions">
           <span className="axdash-date">{dateLabel}</span>
@@ -350,10 +354,30 @@ export default function DashboardWorkspace({
           </button>
         </div>
       </div>
-      <div className="axdash-hero-copy dashboard-cockpit-title">
-        <span className="axdash-eyebrow">AXIMACH / PRODUCTION CONTROL</span>
-        <h1>Production <em>control</em></h1>
-        <p>Order progress, process routes, supplier hand-offs and quality exceptions from saved manufacturing records.</p>
+      <div className="axdash-hero-main">
+        <div className="axdash-hero-copy dashboard-cockpit-title">
+          <span className="axdash-eyebrow">MANUFACTURING INTELLIGENCE / COMMAND 01</span>
+          <h1>Production <em>control</em></h1>
+          <p>One live view across orders, process routes, supplier hand-offs and quality exceptions — using saved AXIMACH records.</p>
+        </div>
+        <aside className="axdash-hero-instrument" data-testid="dashboard-cockpit-hero-signal" aria-label="Saved manufacturing workflow overview">
+          <div className="axdash-instrument-head">
+            <span><i /> LIVE WORKFLOW MAP</span>
+            <small>{moduleCount} MODULES · RECORD-LINKED</small>
+          </div>
+          <div className="axdash-instrument-flow" aria-label="Commercial, engineering, supply chain, production, quality and delivery domains">
+            {WORKSPACE_STAGES.map(stage => <span className="axdash-instrument-stage" key={stage.id}>
+              <i aria-hidden="true" />
+              <b>{stage.number}</b>
+              <small>{stage.label}</small>
+            </span>)}
+          </div>
+          <div className="axdash-instrument-readouts">
+            <span><strong>{operations.length.toLocaleString("en-IN")}</strong><small>SAVED OPERATIONS</small></span>
+            <span><strong>{openOperations.length.toLocaleString("en-IN")}</strong><small>OPEN</small></span>
+            <span><strong>{exceptions.length.toLocaleString("en-IN")}</strong><small>ATTENTION</small></span>
+          </div>
+        </aside>
       </div>
     </header>
 
@@ -363,7 +387,7 @@ export default function DashboardWorkspace({
         const Icon = tab.icon;
         return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
           aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
-          <Icon size={16} /><span><strong>{tab.label}</strong></span>
+          <Icon size={16} /><span><strong>{tab.label}</strong><small>{tab.detail}</small></span>
           {view === tab.id && <motion.i layoutId="axdash-active-dashboard-view" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
         </button>;
       })}
@@ -373,7 +397,6 @@ export default function DashboardWorkspace({
     </nav>
 
     {view === "command" && <div className="axdash-view" data-view="command">
-      {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
       <div className="axdash-metric-grid">
         <MetricTile label="Open operations" order={0} value={openOperations.length} detail="Not marked complete" icon={Activity}
           onClick={() => { setView("production"); setFilter("all"); }} />
@@ -384,6 +407,7 @@ export default function DashboardWorkspace({
         <MetricTile label="Attention required" order={3} value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
           tone={exceptions.length ? "red" : "green"} onClick={() => { setView("production"); setFilter("exceptions"); }} />
       </div>
+      {showRoute && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
 
       <div className="axdash-command-grid">
         <section className="axdash-panel axdash-workqueue" data-testid="dashboard-cockpit-operations">

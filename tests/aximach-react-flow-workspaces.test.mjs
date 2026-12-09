@@ -983,6 +983,23 @@ test("phone graph and route export contract uses measured cards and paper-aware 
 });
 
 
+test("main dashboard command masthead uses a live saved-record workflow instrument",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const main=source("src/main.tsx");
+  const visual=source("src/interactive-dashboard-cockpit.css");
+  assert.ok(dashboard.includes('data-testid="dashboard-cockpit-hero-signal"'),
+    "The production dashboard must render its own workflow signal instrument.");
+  assert.ok(dashboard.includes("{WORKSPACE_STAGES.map(stage")&&dashboard.includes("{operations.length.toLocaleString")&&
+    dashboard.includes("{openOperations.length.toLocaleString")&&dashboard.includes("{exceptions.length.toLocaleString"),
+    "The masthead instrument must use real saved operations, open work and recorded exceptions.");
+  assert.ok(dashboard.includes("<small>{tab.detail}</small>"),
+    "Dashboard perspectives must expose their purpose, not icons and labels alone.");
+  assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'),
+    "The dashboard-specific visual system must load after the global theme and experience styles.");
+  assert.ok(visual.includes(".axdash-hero-main")&&visual.includes(".axdash-hero-instrument")&&
+    visual.includes(".axdash-metric-grid")&&visual.includes("@media(prefers-reduced-motion:reduce)"),
+    "The dashboard must use its editorial hero, technical workflow visual, segmented KPI rail and reduced-motion rules.");
+});
 test("Operations Atlas lanes shrink to their saved stages and scroll only when required",()=>{
   const atlas=source("src/operations-atlas.css");
   assert.match(atlas,/\.oa-lanes\{[^}]*justify-items:start/);

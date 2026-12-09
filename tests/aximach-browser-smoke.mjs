@@ -245,6 +245,23 @@ try {
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
   await page.getByRole("heading", { name: /Production control/i }).waitFor({ timeout: 15000 });
+  const dashboardSignal=page.locator("[data-testid='dashboard-cockpit-hero-signal']");
+  await dashboardSignal.waitFor({state:"visible",timeout:10000});
+  if(await dashboardSignal.locator(".axdash-instrument-stage").count()!==6||
+     await dashboardSignal.locator(".axdash-instrument-readouts>span").count()!==3){
+    throw new Error("Main dashboard workflow instrument must show all six manufacturing domains and three saved-record readouts.");
+  }
+  const dashboardHeroGeometry=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
+    const hero=element.querySelector(".axdash-hero-main");
+    const rect=element.getBoundingClientRect();
+    return {height:rect.height,columns:getComputedStyle(hero).gridTemplateColumns.split(" ").length,
+      instrumentWidth:dashboardSignalWidth(element)};
+    function dashboardSignalWidth(root){return root.querySelector(".axdash-hero-instrument")?.getBoundingClientRect().width||0;}
+  });
+  if(dashboardHeroGeometry.height>280||dashboardHeroGeometry.columns<2||dashboardHeroGeometry.instrumentWidth<300){
+    throw new Error("Desktop main dashboard masthead is not compact or its workflow signal is clipped: "+JSON.stringify(dashboardHeroGeometry));
+  }
+  console.log("PASS main dashboard: compact command masthead, six workflow domains and saved-record signal values");
   const desktopHero=await page.locator(".axdash-hero.dashboard-cockpit-header").evaluate(element=>{
     const box=element.getBoundingClientRect();
     const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
