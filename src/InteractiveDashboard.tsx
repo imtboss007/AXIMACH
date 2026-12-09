@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
@@ -14,8 +14,7 @@ import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
-import { resolveAxPointerOrigin, resolveAxRollingNumberTransition, resolveAxStaggerDelay } from "./experience/motionPrinciples";
-import { useAximachExperience } from "./experience/ExperienceRuntime";
+
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
@@ -78,45 +77,17 @@ const WORKSPACE_STAGES = [
   { id: "delivery", number: "06", label: "Delivery & insight", note: "Dispatch & performance", modules: ["dispatch", "reports"] }
 ] as const;
 
-function RollingMetricValue({ value, policy, motionScale }: {
-  value: number; policy: "reduced" | "balanced" | "expressive"; motionScale: number;
-}) {
-  const valueMotion = useMotionValue(policy === "reduced" ? value : 0);
-  const formatted = useTransform(valueMotion, current => Math.round(current).toLocaleString("en-IN"));
-  useEffect(() => {
-    if (policy === "reduced") {
-      valueMotion.set(value);
-      return;
-    }
-    const controls = animate(valueMotion, value, resolveAxRollingNumberTransition(policy, motionScale));
-    return () => controls.stop();
-  }, [policy, motionScale, value, valueMotion]);
-  return <motion.span aria-label={value.toLocaleString("en-IN")}>{formatted}</motion.span>;
-}
-
 function MetricTile({
-  label, value, detail, icon: Icon, tone = "default", onClick, order = 0
+  label, value, detail, icon: Icon, tone = "default", onClick
 }: {
   label: string; value: string | number; detail: string; icon: LucideIcon;
   tone?: "default" | "green" | "amber" | "red"; onClick?: () => void; order?: number;
 }) {
-  const { effectiveMotion, preferences } = useAximachExperience();
-  const policy = effectiveMotion;
-  const motionScale = preferences.motionScale;
-  const reducedMotion = policy === "reduced";
-  return <motion.button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}
-    initial={reducedMotion ? false : { opacity: 0, y: 7 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: reducedMotion ? 0 : 0.22 * motionScale, delay: resolveAxStaggerDelay(order, policy) }}
-    whileTap={reducedMotion ? undefined : { scale: 0.985, scaleY: 0.975 }}
-    onPointerDown={event => {
-      const rect = event.currentTarget.getBoundingClientRect();
-      event.currentTarget.style.transformOrigin = resolveAxPointerOrigin(rect, event.clientX, event.clientY);
-    }}>
+  return <button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? <RollingMetricValue value={value} policy={policy} motionScale={motionScale} /> : value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? value.toLocaleString("en-IN") : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
-  </motion.button>;
+  </button>;
 }
 
 function StatusPill({ status }: { status: string }) {
@@ -337,47 +308,20 @@ export default function DashboardWorkspace({
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view}>
-    <header className="axdash-hero dashboard-cockpit-header" data-testid="dashboard-command-masthead">
-      <div className="axdash-hero-top">
-        <div className="axdash-hero-context">
-          <span className="axdash-brand-stamp" aria-hidden="true">A</span>
-          <span className="axdash-brand-meta">
-            <strong>AXIMACH</strong>
-            <small>MANUFACTURING OS</small>
-            <em className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</em>
-          </span>
+    <header className="axdash-hero dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
+      <div className="axdash-simple-heading">
+        <div>
+          <span className="axdash-eyebrow">AXIMACH · MANUFACTURING OS</span>
+          <h1>Manufacturing overview</h1>
+          <p>Choose what you need to do. Your saved records stay connected across workspaces.</p>
         </div>
-        <div className="axdash-hero-actions">
-          <span className="axdash-date">{dateLabel}</span>
-          <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
-            <Command size={15} /> 3D Command Centre
-          </button>
-        </div>
+        <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
+          <Command size={15} /> 3D Command Centre
+        </button>
       </div>
-      <div className="axdash-hero-main">
-        <div className="axdash-hero-copy dashboard-cockpit-title">
-          <span className="axdash-eyebrow">MANUFACTURING INTELLIGENCE / COMMAND 01</span>
-          <h1>Production <em>control</em></h1>
-          <p>One live view across orders, process routes, supplier hand-offs and quality exceptions — using saved AXIMACH records.</p>
-        </div>
-        <aside className="axdash-hero-instrument" data-testid="dashboard-cockpit-hero-signal" aria-label="Saved manufacturing workflow overview">
-          <div className="axdash-instrument-head">
-            <span><i /> LIVE WORKFLOW MAP</span>
-            <small>{moduleCount} MODULES · RECORD-LINKED</small>
-          </div>
-          <div className="axdash-instrument-flow" aria-label="Commercial, engineering, supply chain, production, quality and delivery domains">
-            {WORKSPACE_STAGES.map(stage => <span className="axdash-instrument-stage" key={stage.id}>
-              <i aria-hidden="true" />
-              <b>{stage.number}</b>
-              <small>{stage.label}</small>
-            </span>)}
-          </div>
-          <div className="axdash-instrument-readouts">
-            <span><strong>{operations.length.toLocaleString("en-IN")}</strong><small>SAVED OPERATIONS</small></span>
-            <span><strong>{openOperations.length.toLocaleString("en-IN")}</strong><small>OPEN</small></span>
-            <span><strong>{exceptions.length.toLocaleString("en-IN")}</strong><small>ATTENTION</small></span>
-          </div>
-        </aside>
+      <div className="axdash-simple-status">
+        <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</span>
+        <span>{dateLabel}</span>
       </div>
     </header>
 
@@ -388,7 +332,7 @@ export default function DashboardWorkspace({
         return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
           aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
           <Icon size={16} /><span><strong>{tab.label}</strong><small>{tab.detail}</small></span>
-          {view === tab.id && <motion.i layoutId="axdash-active-dashboard-view" transition={{ type: "spring", stiffness: 520, damping: 38 }} />}
+          {view === tab.id && <i aria-hidden="true" />}
         </button>;
       })}
       <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
@@ -537,22 +481,22 @@ export default function DashboardWorkspace({
 
     {view === "network" && <div className="axdash-view" data-view="network">
       <div className="axdash-network-summary">
-        <MetricTile label="Company network" value={companies.length} detail="Saved companies" icon={Building2} onClick={() => onSelectModule("companies")} />
-        <MetricTile label="Vendor network" value={vendors.length} detail="Saved vendor records" icon={Users} onClick={() => onSelectModule("vendors")} />
-        <MetricTile label="Component catalogue" value={components.length} detail={parts.length + " part / variety records"} icon={Boxes} onClick={() => onSelectModule("components")} />
-        <MetricTile label="Active transport routes" value={transportRoutes.length} detail={activeTransport.length + " running or delayed legs"} icon={Truck} onClick={() => onSelectModule("dispatch")} />
+        <MetricTile label="Companies" value={companies.length} detail="Saved records" icon={Building2} onClick={() => onSelectModule("companies")} />
+        <MetricTile label="Vendors" value={vendors.length} detail="Saved records" icon={Users} onClick={() => onSelectModule("vendors")} />
+        <MetricTile label="Components" value={components.length} detail={parts.length + " part / variety records"} icon={Boxes} onClick={() => onSelectModule("components")} />
+        <MetricTile label="Transport routes" value={transportRoutes.length} detail={activeTransport.length + " running or delayed"} icon={Truck} onClick={() => onSelectModule("dispatch")} />
       </div>
       <section className="axdash-panel axdash-network-panel" data-testid="dashboard-cockpit-universe">
-        <div className="axdash-panel-heading"><div><span className="axdash-kicker">CONNECTED MANUFACTURING ECOSYSTEM</span><h2>Connected network</h2>
-          <p>Open a manufacturing workspace or review its linked company, vendor and component records.</p></div></div>
-        <div className="axdash-network-grid">{QUICK_MODULES.map(item => {
+        <div className="axdash-panel-heading"><div><span className="axdash-kicker">YOUR WORKSPACES</span><h2>What would you like to open?</h2>
+          <p>Choose a common task. All other modules are available from the module directory.</p></div></div>
+        <div className="axdash-network-grid axdash-network-grid-short">{QUICK_MODULES.slice(0,6).map(item => {
           const Icon = item.icon;
           return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
             <span className="axdash-network-icon"><Icon size={19} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={14} />
           </button>;
         })}</div>
-        <div className="axdash-network-footer"><span><i /> {moduleCount} connected workspaces available</span>
-          <button type="button" onClick={onOpenModules}>Open complete module universe <ArrowRight size={14} /></button></div>
+        <div className="axdash-network-footer"><span>{moduleCount} workspaces available</span>
+          <button type="button" onClick={onOpenModules}>View all modules <ArrowRight size={14} /></button></div>
       </section>
     </div>}
 
