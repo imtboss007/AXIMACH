@@ -49,42 +49,18 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   // Compact mobile graphs have many parallel inbound/outbound links. Keep
   // destination tips smaller than the minimum allocated port spacing so they
   // remain visually distinct instead of merging into a single arrow cluster.
-  const arrowWidth=(denseMarkers?4:16)*screenScale;
-  const arrowHeight=(denseMarkers?3:12)*screenScale;
-  const targetDirections:Record<string,{x:number;y:number;rotation:number}>={
-    left:{x:1,y:0,rotation:0},
-    right:{x:-1,y:0,rotation:180},
-    top:{x:0,y:1,rotation:90},
-    bottom:{x:0,y:-1,rotation:270}
-  };
-  const targetDirection=targetDirections[String(props.targetPosition)]||targetDirections.left;
-  // Keep dense mobile arrowheads distinct at high fan-in/fan-out junctions.
-  // The same per-edge lane used to allocate physical node ports adds a small
-  // perpendicular separation, preserving the destination direction while
-  // preventing neighbouring HTML arrowheads from occupying the same pixels.
-  const markerLane=Math.max(0,Number(props.data?.routingLaneIndex??props.data?.parallelIndex)||0);
-  const markerLaneOffset=denseMarkers?((markerLane%5)-2)*3*screenScale:0;
-  const arrowCenterX=props.targetX-targetDirection.x*(arrowWidth/2+2*screenScale)+(targetDirection.x===0?markerLaneOffset:0);
-  const arrowCenterY=props.targetY-targetDirection.y*(arrowHeight/2+2*screenScale)+(targetDirection.y===0?markerLaneOffset:0);
+  // React Flow's SVG marker remains in the same coordinate system as the
+  // path and follows the selected relationship colour at every zoom level.
+  // This is more reliable than positioning an HTML triangle over the canvas.
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
-    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={undefined}
+    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={props.markerEnd}
       style={{...props.style,vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
     <EdgeLabelRenderer>
-      <div data-testid="manufacturing-edge-arrowhead-tip"
-        className="manufacturing-edge-arrowhead-html nodrag nopan"
-        data-direction={String(props.targetPosition)}
-        data-edge-id={props.id}
-        aria-hidden="true"
-        style={{
-          position:"absolute",left:0,top:0,width:arrowWidth,height:arrowHeight,
-          transform:`translate(-50%,-50%) translate(${arrowCenterX}px,${arrowCenterY}px) rotate(${targetDirection.rotation}deg)`,
-          background:pulseColour,clipPath:"polygon(0 0,100% 50%,0 100%)",
-          pointerEvents:"none"
-        }}/>
+
       {!denseMarkers&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
