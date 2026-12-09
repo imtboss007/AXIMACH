@@ -384,7 +384,7 @@ try {
   }
   console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
 
-  await page.locator("button[title='Open 3D command centre']").click();
+  await page.locator(".axdash-hero-actions .dashboard-cockpit-command").click();
   const commandCentre=page.locator("[data-testid='command-centre-workspace']");
   await commandCentre.waitFor({state:"visible",timeout:12000});
   await commandCentre.getByRole("heading",{name:/Your whole shop/i}).waitFor({state:"visible",timeout:10000});
