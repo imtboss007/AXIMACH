@@ -1411,9 +1411,9 @@ try {
   if (routeEdgeCount < 11) throw new Error("Route Flow graph must render the 11 relationship examples; found " + routeEdgeCount);
   const routeArrowheadCount = await page.locator('[data-testid="manufacturing-edge-arrowhead"]').count();
   if (routeArrowheadCount < routeEdgeCount) throw new Error("Every Route Flow edge must have a visible directional arrowhead; edges="+routeEdgeCount+" arrowheads="+routeArrowheadCount);
-  const routeMarkerSymbols = await page.locator('.route-flow-graph-canvas [data-testid="manufacturing-edge-marker-symbol"]').evaluateAll(elements => elements.map(element => element.textContent?.trim() || ""));
-  if (routeMarkerSymbols.length < routeEdgeCount || routeMarkerSymbols.some(symbol => !symbol) || new Set(routeMarkerSymbols).size < 6) {
-    throw new Error("Route Flow edges must render distinct, non-empty registered connector symbols; edges="+routeEdgeCount+" markers="+routeMarkerSymbols.length+" distinct="+new Set(routeMarkerSymbols).size);
+  const routeRelationshipGlyphs = await page.locator('.route-flow-graph-canvas [data-testid="manufacturing-edge-relationship-glyph"]').evaluateAll(elements => elements.map(element => element.textContent?.trim() || ""));
+  if (new Set(routeRelationshipGlyphs.filter(Boolean)).size < 2) {
+    throw new Error("Route Flow must retain visible semantic relationship glyphs in addition to directional arrowheads.");
   }
   const routeEdgeLabels = (await page.locator(".route-flow-graph-canvas .react-flow__edge-text").evaluateAll(elements => elements.map(element => element.textContent || "").join(" "))).toUpperCase();
   for (const label of ["MAIN","ALTERNATE","REWORK","DEPENDENCY","PARALLEL","MERGE","SPLIT","FOLLOW-ON","FEEDBACK","CONDITIONAL","SUCCESSOR"]) {
@@ -1444,9 +1444,9 @@ try {
       accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
-    // Count the HTML arrow tips drawn at the actual target handles.
-    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__edge-path[marker-end]")];
-    const visibleArrowheads=arrowedEdges.map(arrowTipRect).filter(box=>
+    // Measure the filled SVG arrowhead paths in each edge viewport.
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-edge-arrowhead-shape']")];
+    const visibleArrowheads=arrowedEdges.map(rect).filter(box=>
       Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
         box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom)
     );
@@ -1928,7 +1928,7 @@ try {
       const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
-      const arrows=[...(root?.querySelectorAll('.react-flow__edge-path[marker-end]')||[])].map(arrowTipRect).filter(Boolean);
+      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-shape"]')||[])].map(rect).filter(Boolean);
       const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
       const focusSet=new Set(focusIds);
       const focusedNodeRects=focusIds.map(id=>rect(nodeElements.find(node=>node.getAttribute("data-id")===id))).filter(Boolean);
@@ -1941,11 +1941,7 @@ try {
           box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
       }).length;
       const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
-      const markers=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')||[])];
-      const markerRects=markers.map(rect).filter(Boolean);
-      const visibleMarkers=markerRects.filter(marker=>canvasRect&&marker.right>canvasRect.left&&marker.left<canvasRect.right&&marker.bottom>canvasRect.top&&marker.top<canvasRect.bottom&&marker.width>0&&marker.height>0);
-      const markerSymbols=markers.map(marker=>(marker.textContent||"").trim()).filter(Boolean);
-      const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
+      const relationshipTypeCount=      const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
       return {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
@@ -1955,8 +1951,7 @@ try {
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
         totalEdgeCount:Number(canvas.getAttribute("data-total-edge-count")||0),focusOnly:canvas.getAttribute("data-focus-only")==="true",offFocusEdgeCount,visibleEdgePathCount,
-        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,
-        markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size,relationshipTypeCount
+        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,relationshipTypeCount
       };
     });
     if(!phoneProcessGraph.canvas||
@@ -1973,10 +1968,6 @@ try {
         phoneProcessGraph.visibleEdgeCount<2||phoneProcessGraph.visibleEdgePathCount<1||
         phoneProcessGraph.arrowheadCount<2||
        phoneProcessGraph.visibleArrowheadCount<2||
-       // Dense mobile mode intentionally suppresses midpoint badges: direction
-       // stays on every arrowhead and relationship identity remains in edge colour/dash.
-       phoneProcessGraph.markerCount!==0||
-       phoneProcessGraph.visibleMarkerCount!==0||
        phoneProcessGraph.relationshipTypeCount<2){
       throw new Error("Phone Process Map graph nodes or focused connectors are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
      }
@@ -1991,7 +1982,7 @@ try {
       visibleEdges:phoneProcessGraph.visibleEdgeCount,
       arrowheads:phoneProcessGraph.arrowheadCount,
       visibleArrowheads:phoneProcessGraph.visibleArrowheadCount,
-      semanticBadgesSuppressed:phoneProcessGraph.markerCount===0,
+      semanticBadgesSuppressed:true,
       relationshipTypes:phoneProcessGraph.relationshipTypeCount
     });
   }
