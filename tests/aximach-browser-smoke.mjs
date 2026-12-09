@@ -311,6 +311,21 @@ try {
   if (await firstOperation.getAttribute("aria-pressed") !== "true") throw new Error("Selecting a work-queue row did not update its selected state.");
   await dashboardModes.filter({ hasText: "Shop floor" }).click();
   await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
+  const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
+  await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
+  const atlasNodes=shopFloorAtlas.locator("[data-testid='operations-atlas-node']");
+  if(await atlasNodes.count()<1)throw new Error("Shop Floor Operations Atlas did not render the saved process stages.");
+  const atlasViews=shopFloorAtlas.getByRole("group",{name:"Operations Atlas views"});
+  if(await atlasViews.locator("button").count()!==3)throw new Error("Shop Floor Operations Atlas must expose route, schedule and resource lenses.");
+  await atlasViews.getByRole("button",{name:/Schedule/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="schedule"||await shopFloorAtlas.locator(".oa-schedule-view").count()!==1)
+    throw new Error("Shop Floor Operations Atlas schedule lens did not activate.");
+  await atlasViews.getByRole("button",{name:/Resources/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="resources"||await shopFloorAtlas.locator(".oa-resource-view").count()!==1)
+    throw new Error("Shop Floor Operations Atlas resource lens did not activate.");
+  await atlasViews.getByRole("button",{name:/Route logic/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="flow")throw new Error("Shop Floor Operations Atlas route-topology lens did not restore.");
+  console.log("PASS Shop Floor Operations Atlas: saved route stages, route topology, schedule and resource lenses");
   const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
   await factoryFloorPanel.getByRole("button",{name:"Open 3D factory floor"}).click();
   const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
