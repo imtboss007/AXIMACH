@@ -245,8 +245,8 @@ try {
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
   await page.getByRole("heading", { name: /From first quote to finished part/i }).waitFor({ timeout: 15000 });
-  const dashboardModes = page.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
-  if (await dashboardModes.count() !== 5) throw new Error("Dashboard must expose five selectable manufacturing workspaces.");
+  const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
+  if (await dashboardModes.count() !== 4) throw new Error("Dashboard must expose the four operational perspectives: Command, Shop floor, Network and Intelligence.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
