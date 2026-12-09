@@ -47,3 +47,17 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - Feature-branch intermediate results: 604/604 functional tests and 346/346 server tests passed; Windows packaging/FlaUI and Android APK/Androguard passed. An earlier browser run failed on a stale test selector and an axe visible-text-name mismatch; both have been corrected in newer branch commits.
 - Latest full-head CI run #6306 remains pending. No claim of full acceptance, merge or deployment.
 - No new runtime dependency, renderer, manufacturing data schema or API was introduced.
+
+
+## 9 Dec 2026 — Creative engineering and 19-principle implementation
+
+- Added `src/experience/motionPrinciples.ts` for bounded stagger delays, reduced-motion-safe numeric transitions and pointer-origin calculation.
+- Applied rolling numeric transitions to numeric dashboard KPIs, with cleanup when a value changes or component unmounts.
+- Added capped stagger and restrained press squash to the four Command KPI controls.
+- Added a shared-layout Motion marker across Command, Shop Floor, Network and Intelligence perspectives.
+- Added native scroll-snap to the mobile dashboard perspective strip.
+- Updated browser acceptance to the actual four dashboard perspectives and to open Theme Studio from Settings; corrected the accent contrast probe to check the heading text when no separate accent span is present.
+- Added tests for the helper functions and the new dashboard usage. These assertions are committed; current-head CI verification is pending.
+- Verified and recorded VoiceStudio's canonical move to `debpalash/VoiceStudio` (AGPL-3.0-only), HyperFrames (Apache-2.0, Node >=22.19) and Hallmark (MIT skill). No code copied and no dependency added.
+- Added `docs/UX_19_PRINCIPLES_IMPLEMENTATION.md` with statuses, scope and deferred boundaries.
+- No database, API, authentication, manufacturing record schema, module ID, PR #32 branch, merge or production deploy was changed.
