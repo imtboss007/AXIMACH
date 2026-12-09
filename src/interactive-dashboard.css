@@ -268,3 +268,19 @@
 @media(max-width:760px){.axdash-header-actions{gap:4px}.axdash-style-trigger span{max-width:92px}.axdash-style-trigger,.axdash-motion-trigger{padding:0 7px;font-size:8px}.axdash .axdash-modebar{overflow-x:auto!important;display:flex!important;scroll-snap-type:x mandatory!important}.axdash .axdash-mode{flex:0 0 25%;min-width:25%;scroll-snap-align:start}.axdash .axdash-all-modules{flex:0 0 100%}}
 @media(max-width:430px){.axdash-header-actions{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.axdash-style-trigger{grid-column:1/2}.axdash-motion-trigger{grid-column:2/3}.axdash .dashboard-cockpit-command{grid-column:1/-1;width:100%}.axdash-style-trigger span{max-width:100px}}
 @media(prefers-reduced-motion:reduce){.axdash *,.axdash *::before,.axdash *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Contextual skeleton screen preserves dashboard geometry while the lazy workspace loads. */
+.axdash-loading-skeleton{display:grid;gap:14px;max-width:1440px;margin:0 auto;padding:16px;color:var(--ax-theme-muted,var(--muted))}
+.axdash-skeleton-line,.axdash-skeleton-metrics i,.axdash-skeleton-panels i{display:block;position:relative;overflow:hidden;border:1px solid var(--ax-theme-border,var(--line));border-radius:8px;background:color-mix(in srgb,var(--ax-theme-panel,var(--panel)) 78%,var(--ax-theme-background,var(--canvas)))}
+.axdash-skeleton-line::after,.axdash-skeleton-metrics i::after,.axdash-skeleton-panels i::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ax-theme-surface,var(--panel)) 70%,white),transparent);animation:axdash-skeleton-shimmer 1.25s ease-in-out infinite}
+.axdash-skeleton-title{width:38%;height:42px}.axdash-skeleton-tabs{width:100%;height:48px}
+.axdash-skeleton-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.axdash-skeleton-metrics i{height:88px}
+.axdash-skeleton-panels{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.axdash-skeleton-panels i{height:260px}
+.axdash-skeleton-live{font-size:11px}
+@keyframes axdash-skeleton-shimmer{to{transform:translateX(100%)}}
+.axdash .axdash-status-complete{border-color:color-mix(in srgb,#39b980 50%,var(--axdash-line));background:color-mix(in srgb,#39b980 12%,transparent);color:color-mix(in srgb,#39b980 72%,var(--axdash-text))}
+.axdash .axdash-status-complete::after{content:" ✓";font-weight:800}
+@media(max-width:700px){.axdash-loading-skeleton{padding:9px;gap:9px}.axdash-skeleton-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.axdash-skeleton-metrics i{height:72px}.axdash-skeleton-panels{grid-template-columns:1fr}.axdash-skeleton-panels i{height:170px}.axdash-skeleton-title{width:65%}}
+@media(prefers-reduced-motion:reduce){.axdash-skeleton-line::after,.axdash-skeleton-metrics i::after,.axdash-skeleton-panels i::after{animation:none!important;transform:none!important;background:color-mix(in srgb,var(--ax-theme-surface,var(--panel)) 30%,transparent)}}
