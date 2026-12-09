@@ -36,7 +36,7 @@ test("only active VFX registry entries can be enabled", async () => {
   assert.match(source, /volumetric-lighting[\s\S]*status: "planned"/);
 });
 
-test("existing Theme Studio exposes user controls and the app root mounts the runtime", async () => {
+test("Theme Studio remains the appearance lab while global motion controls live in Settings", async () => {
   const [theme, settings, main] = await Promise.all([
     read("../src/ThemeStudio.tsx"),
     read("../src/SettingsWorkspace.tsx"),
