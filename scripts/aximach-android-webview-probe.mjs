@@ -93,7 +93,7 @@ try {
     'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
     'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
     'const styleOf=e=>{if(!e)return null;const s=getComputedStyle(e);return {color:s.color,textFill:s.webkitTextFillColor,fontFamily:s.fontFamily};};' +
-    'const dashboardHeader=root&&root.querySelector(".dashboard-cockpit-header"); const dashboardTitle=root&&root.querySelector(".dashboard-cockpit-title h1"); const dashboardAccent=dashboardTitle&&dashboardTitle.querySelector("em"); const dashboardSubtitle=root&&root.querySelector(".dashboard-cockpit-title p");' +
+    'const dashboardHeader=root&&root.querySelector(".dashboard-cockpit-header"); const dashboardTitle=root&&root.querySelector(".axdash-simple-heading h1"); const dashboardAccent=null; const dashboardSubtitle=root&&root.querySelector(".axdash-simple-heading p");' +
     'const stylesheets=[...document.styleSheets].map(sheet=>{let ruleCount=-1;try{ruleCount=sheet.cssRules?sheet.cssRules.length:0;}catch(_){}return {href:sheet.href||"",rel:sheet.ownerNode&&sheet.ownerNode.rel||"",ruleCount};});' +
     'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||\'\').replace(/\\s+/g," ").slice(0,1800),' +
     'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
