@@ -46,7 +46,8 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const invisibleStroke=!requestedStroke||["none","transparent","rgba(0,0,0,0)","#0000","#00000000"].includes(normalizedStroke)||
     /rgba\([^)]*,0(?:\.0+)?\)$/.test(normalizedStroke);
   const pulseColour=invisibleStroke?connector.color:requestedStroke;
-  const arrowAngle=props.targetPosition===Position.Left?Math.PI:
+  const arrowAngle=props.targetPosition===Position.Right?0:
+    props.targetPosition===Position.Left?Math.PI:
     props.targetPosition===Position.Top?-Math.PI/2:
     props.targetPosition===Position.Bottom?Math.PI/2:0;
   const arrowLength=11*screenScale;
