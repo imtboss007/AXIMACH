@@ -137,3 +137,41 @@ test("Visual style tokens reach module-specific dashboard, record, graph and dir
     ".mechanical-icon-card",".linked-cost-card",".linked-timeline-card"
   ]) assert.ok(css.includes(selector), "Missing module surface style: " + selector);
 });
+
+
+test("Dashboard exposes all 25 real design languages and applies the selected style to its live surface", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  const app = read("src/App.tsx");
+  assert.match(dashboard, /DESIGN_STYLE_PRESETS\.find/);
+  assert.match(dashboard, /data-visual-style=\{designStyleId\}/);
+  assert.match(dashboard, /onOpenThemeStudio/);
+  assert.match(dashboard, /Change visual style/);
+  assert.match(app, /designStyleId=\{activeThemePreference\.designStyle/);
+  assert.match(app, /onOpenThemeStudio=\{openThemeStudio\}/);
+  for (const id of [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
+    "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
+    "cinematic-dark","luxury-metallic","holographic","organic-liquid","retro-futurism",
+    "y2k","terminal-developer","data-dense","scientific-technical","spatial-3d",
+    "generative-art","editorial-storytelling","high-contrast","industrial-engineering","mobile-first"
+  ]) {
+    assert.ok(dashboardCss.includes('data-visual-style="' + id + '"'), "Dashboard has no applied treatment for " + id);
+  }
+});
+
+test("Dashboard motion is user configurable and no longer globally disabled", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const css = read("src/interactive-dashboard.css");
+  assert.match(dashboard, /motionMode/);
+  assert.match(dashboard, /activeMotionMode/);
+  assert.match(dashboard, /cycleMotionMode/);
+  assert.match(dashboard, /data-motion-mode=\{activeMotionMode\}/);
+  assert.doesNotMatch(css, /\.axdash,\.axdash \*,\.axdash \*::before,\.axdash \*::after\{\s*animation:none!important;transition:none!important/);
+  for (const principle of [
+    "axdash-number-arrive","axdash-row-arrive","axdash-tone-red","view-transition-name:axdash-selected-operation",
+    "--axdash-origin","scroll-snap-type:x mandatory","overscroll-behavior-x:contain",
+    "axdash-process-flow-toggle[aria-expanded=\"true\"]","min-height:44px","aria-live",
+    "prefers-reduced-motion:reduce"
+  ]) assert.ok(css.includes(principle), "Missing dashboard principle behaviour: " + principle);
+});
