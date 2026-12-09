@@ -191,14 +191,16 @@ try {
     throw new Error("AXIMACH navigation did not mount visibly: "+JSON.stringify({cause:String(error),pageErrors,mountDiagnostic}));
   }
 
-  // Validate real cross-module presentation preferences through the production toolbar.
-  const experienceToolbar=page.locator(".ax-module-experience-toolbar");
-  await experienceToolbar.waitFor({state:"visible",timeout:10000});
-  await experienceToolbar.locator(":scope > summary").click();
-  const densitySelect=experienceToolbar.locator("label").filter({hasText:"Information density"}).locator("select");
-  const widthSelect=experienceToolbar.locator("label").filter({hasText:"Workspace width"}).locator("select");
-  const controlsSelect=experienceToolbar.locator("label").filter({hasText:"Control size"}).locator("select");
-  await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  // Global presentation controls belong to the dedicated Settings destination.
+  const navigation = page.locator("#aximach-navigation");
+  await navigation.locator("button[title='Settings']").click();
+  const settingsWorkspace = page.locator("[data-testid='settings-workspace']");
+  await settingsWorkspace.waitFor({state:"visible",timeout:10000});
+  await settingsWorkspace.locator(".axsettings-nav button").filter({hasText:"Workspace"}).click();
+  const settingsContent = settingsWorkspace.locator(".axsettings-content");
+  const densitySelect=settingsContent.locator("label").filter({hasText:"Information density"}).locator("select");
+  const widthSelect=settingsContent.locator("label").filter({hasText:"Workspace width"}).locator("select");
+  const controlsSelect=settingsContent.locator("label").filter({hasText:"Touch controls"}).locator("select");
   const manufacturingBeforeExperience=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
   await densitySelect.selectOption("compact");
   await widthSelect.selectOption("wide");
@@ -213,33 +215,35 @@ try {
   if(experienceState.manufacturing!==manufacturingBeforeExperience){
     throw new Error("Presentation settings changed manufacturing records.");
   }
-  const touchTarget=await page.locator("main.page-content .dashboard-cockpit-command").first().evaluate(element=>({
-    minHeight:getComputedStyle(element).minHeight,
-    height:element.getBoundingClientRect().height
-  }));
   if(experienceState.density!=="compact"||experienceState.width!=="wide"||experienceState.controls!=="touch"||
-     experienceState.saved.density!=="compact"||experienceState.saved.width!=="wide"||experienceState.saved.controls!=="touch"||
-     Number.parseFloat(touchTarget.minHeight)<44){
-    throw new Error("Cross-module workspace presentation controls did not apply and persist their selected settings: "+JSON.stringify({experienceState,touchTarget}));
+     experienceState.saved.density!=="compact"||experienceState.saved.width!=="wide"||experienceState.saved.controls!=="touch"){
+    throw new Error("Settings workspace preferences did not apply and persist: "+JSON.stringify(experienceState));
   }
-  await experienceToolbar.getByRole("button",{name:"Reset view"}).click();
+  await settingsContent.getByRole("button",{name:"Reset workspace layout"}).click();
   await page.waitForFunction(()=>document.documentElement.dataset.axDensity==="balanced"&&
     document.documentElement.dataset.axWorkspaceWidth==="standard"&&
     document.documentElement.dataset.axControlSize==="standard");
   const experienceReset=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.module.experience.v1")||"{}"));
   if(experienceReset.density!=="balanced"||experienceReset.width!=="standard"||experienceReset.controls!=="standard"){
-    throw new Error("Workspace presentation Reset did not restore and persist default preferences: "+JSON.stringify(experienceReset));
+    throw new Error("Settings workspace Reset did not restore and persist defaults: "+JSON.stringify(experienceReset));
   }
-  console.log("PASS universal Workspace View controls: density, width, touch size, persistence and reset");
+  console.log("PASS dedicated Settings: workspace density, width, touch targets, persistence, reset and manufacturing-data isolation");
 
-  await experienceToolbar.getByRole("button",{name:"Themes, motion & VFX"}).click();
+  await settingsWorkspace.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+  await settingsWorkspace.getByRole("button",{name:/Open Theme Studio/}).click();
   const quickAccessThemeStudio=page.getByRole("dialog",{name:"Theme Studio"});
   await quickAccessThemeStudio.waitFor({state:"visible",timeout:10000});
   await quickAccessThemeStudio.getByRole("button",{name:"Cancel preview"}).click();
   await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
-  console.log("PASS Theme Studio is directly accessible from the module Workspace View controls");
+  console.log("PASS Theme Studio opens from Settings, not from global dashboard/module chrome");
 
+  await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  const touchTarget=await page.locator("main.page-content .dashboard-cockpit-command").first().evaluate(element=>({
+    minHeight:getComputedStyle(element).minHeight,
+    height:element.getBoundingClientRect().height
+  }));
+  if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
   await page.getByRole("heading", { name: /From first quote to finished part/i }).waitFor({ timeout: 15000 });
   const dashboardModes = page.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
   if (await dashboardModes.count() !== 5) throw new Error("Dashboard must expose five selectable manufacturing workspaces.");
@@ -410,8 +414,12 @@ try {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
 
-  // Exercise the new Visual Experience Engine through the real Theme Studio UI.
-  await page.getByRole("button", { name: "Open Theme Studio" }).click();
+  // Open the appearance lab from the Settings destination.
+  await page.locator("#aximach-navigation button[title='Settings']").click();
+  const appearanceSettings=page.locator("[data-testid='settings-workspace']");
+  await appearanceSettings.waitFor({state:"visible",timeout:10000});
+  await appearanceSettings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+  await appearanceSettings.getByRole("button", { name: /Open Theme Studio/ }).click();
   const visualThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
   await visualThemeDialog.waitFor({ state: "visible", timeout: 10000 });
   const visualStyleCards = visualThemeDialog.locator(".ax-visual-style-card");
@@ -1120,8 +1128,9 @@ try {
       const header = document.querySelector(".command-deck");
       const page = document.querySelector("main.page-content");
       const experienceToolbar = document.querySelector(".ax-module-experience-toolbar");
+      const headerThemeLauncher = document.querySelector(".theme-studio-trigger");
       const firstContent = page?.firstElementChild || null;
-      const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".theme-studio-trigger",".ax-orientation-toggle",".deck-icon.alert-trigger"];
+      const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".ax-orientation-toggle",".deck-icon.alert-trigger"];
       const controls = controlSelectors.flatMap(selector => [...document.querySelectorAll(selector)].filter(isVisible).map(element => ({selector,...rect(element)})));
       const dock = document.querySelector(".ax-followup-assignment-trigger");
       const pageRect=rect(page),firstContentRect=rect(firstContent);
@@ -1130,7 +1139,8 @@ try {
         documentWidth: document.documentElement.scrollWidth,
         header: rect(header),
         page: pageRect,
-        experienceToolbar: rect(experienceToolbar),
+        legacyExperienceToolbarMounted:Boolean(experienceToolbar),
+        headerThemeLauncherMounted:Boolean(headerThemeLauncher),
         experienceDensity:document.documentElement.dataset.axDensity||"",
         experienceWidth:document.documentElement.dataset.axWorkspaceWidth||"",
         experienceControls:document.documentElement.dataset.axControlSize||"",
@@ -1138,9 +1148,7 @@ try {
         firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
         brandLabel:document.querySelector(".brand-copy strong")?.textContent?.trim()||"",
-        themeStudioButton:rect(document.querySelector(".theme-studio-trigger")),
-        themeStudioLabelDisplay:document.querySelector(".theme-studio-trigger span")?getComputedStyle(document.querySelector(".theme-studio-trigger span")).display:"missing",
-        themeStudioAccessibleName:document.querySelector(".theme-studio-trigger")?.getAttribute("aria-label")||"",
+
         dock: isVisible(dock) ? rect(dock) : null
       };
     });
@@ -1150,16 +1158,11 @@ try {
         phoneLayout.page.right > phoneLayout.viewportWidth + 1 ||
         Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1 ||
         !phoneLayout.firstContent ||
-        !phoneLayout.experienceToolbar || phoneLayout.experienceToolbar.height < 30 ||
+        phoneLayout.legacyExperienceToolbarMounted ||
+        phoneLayout.headerThemeLauncherMounted ||
         phoneLayout.experienceDensity!=="balanced" || phoneLayout.experienceWidth!=="standard" ||
         phoneLayout.experienceControls!=="standard" ||
         phoneLayout.brandLabel!=="AXIMACH" ||
-        !phoneLayout.themeStudioButton ||
-        Math.abs(phoneLayout.themeStudioButton.width-38)>2 ||
-        phoneLayout.themeStudioButton.left<0 ||
-        phoneLayout.themeStudioButton.right>phoneLayout.viewportWidth+1 ||
-        phoneLayout.themeStudioLabelDisplay!=="none" ||
-        phoneLayout.themeStudioAccessibleName!=="Open Theme Studio" ||
         phoneLayout.firstContentGap > 52) {
       throw new Error("Phone workspace shell/content has overflow, a header collision or an excessive top gap in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
@@ -2078,8 +2081,12 @@ try {
   // HEX token, apply it and verify that it survives a full renderer reload.
   const openMobileThemeStudio = async () => {
     await page.getByRole("button", { name: "Open navigation menu" }).click();
-    await page.locator(".rail-theme-studio-trigger").click();
+    await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Settings"]').click();
+    const settings = page.locator("[data-testid='settings-workspace']");
+    await settings.waitFor({state:"visible",timeout:10000});
+    await settings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
     const dialog = page.getByRole("dialog", { name: "Theme Studio" });
+    await settings.getByRole("button", { name: /Open Theme Studio/ }).click();
     await dialog.waitFor({ state: "visible", timeout: 10000 });
     return dialog;
   };
