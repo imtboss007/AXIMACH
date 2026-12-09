@@ -21,9 +21,10 @@
   border:1px solid color-mix(in srgb,var(--dash-accent) 25%,var(--dash-line));
   border-left:3px solid var(--dash-accent);
   border-radius:11px;
-  background:
-    radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--dash-cyan) 14%,transparent),transparent 38%),
-    linear-gradient(112deg,color-mix(in srgb,var(--dash-panel) 96%,#07130f),color-mix(in srgb,var(--dash-raised) 76%,#07130f));
+  background-color:var(--dash-panel);
+  background-image:
+    radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--dash-accent) 6%,transparent),transparent 38%),
+    linear-gradient(112deg,var(--dash-panel),var(--dash-raised));
   box-shadow:inset 0 1px rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.13);
 }
 .axdash.dashboard-cockpit-redesign .dashboard-cockpit-header:before{
