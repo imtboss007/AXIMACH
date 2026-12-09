@@ -198,6 +198,8 @@ export default function DashboardWorkspace({
 
   const selectedOperation = operations.find(op => op.id === selectedOperationId) || recentOperations[0];
   const selectedPo = selectedOperation ? purchaseOrders.find(po => po.id === selectedOperation.poId) : undefined;
+  const selectedComponent = selectedOperation ? components.find(row => row.id === selectedOperation.componentId) : undefined;
+  const selectedVendor = selectedOperation ? vendors.find(row => row.id === selectedOperation.vendorId) : undefined;
   const operationContext = (op: typeof operations[number]): DashboardNavigationContext => ({
     companyId: purchaseOrders.find(po => po.id === op.poId)?.companyId,
     poId: op.poId, poLineId: op.poLineId, componentId: op.componentId,
