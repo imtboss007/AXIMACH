@@ -4,7 +4,7 @@ import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
   Layers3, Network, Package, Route, Search, ShieldCheck, Truck, Users,
-  Workflow, Wrench, Zap, Palette, GaugeCircle, type LucideIcon
+  Workflow, Wrench, Zap, Palette, type LucideIcon
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import DashboardDataOrb from "./DashboardDataOrb";
@@ -301,7 +301,7 @@ export default function DashboardWorkspace({
             <Palette size={14}/> <span>{styleLabel}</span>
           </button>
           <button type="button" className="axdash-motion-trigger" onClick={cycleMotionMode} aria-label={"Motion mode: " + activeMotionMode + ". Change motion mode"}>
-            <GaugeCircle size={14}/> <span>{activeMotionMode === "reduced" ? "Motion off" : activeMotionMode === "expressive" ? "Motion +" : "Motion"}</span>
+            <Gauge size={14}/> <span>{activeMotionMode === "reduced" ? "Motion off" : activeMotionMode === "expressive" ? "Motion +" : "Motion"}</span>
           </button>
           <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
             <Command size={15} /> 3D workspace
