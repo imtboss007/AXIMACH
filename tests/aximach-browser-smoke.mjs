@@ -1949,7 +1949,7 @@ try {
           box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
       }).length;
       const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
-      const relationshipTypeCount=      const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
+      const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
       return {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
