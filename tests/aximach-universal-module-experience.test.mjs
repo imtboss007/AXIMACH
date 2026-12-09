@@ -198,3 +198,32 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(css, /scroll-snap-type:x proximity/);
   assert.match(css, /scroll-snap-align:start/);
 });
+
+
+test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of flattening a job into one sequence", async () => {
+  const [dashboard, atlas] = await Promise.all([
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/OperationsAtlas.tsx")
+  ]);
+  const start = dashboard.indexOf("const renderRoute = () =>");
+  const end = dashboard.indexOf("\\n  return <section className={", start);
+  assert.ok(start >= 0 && end > start, "Dashboard route summary must exist.");
+  const routeSurface = dashboard.slice(start, end);
+  for (const prop of [
+    "operations={operations}",
+    "relationships={routeRelationships}",
+    "transportLegs={transportLegs}",
+    "machines={machines}",
+    "vendors={vendors}",
+    "selectedOperationId={selectedOperation?.id || \"\"}"
+  ]) {
+    assert.ok(routeSurface.includes(prop), "Operations Atlas missing source-of-truth prop: " + prop);
+  }
+  assert.doesNotMatch(routeSurface, /axdash-route-track|routeOperations/, "Do not render every saved operation as one fabricated linear route.");
+  assert.match(atlas, /operation\.branch\?\.trim\(\) \|\| \"Main route\"/);
+  assert.match(atlas, /relationship\.relationshipType/);
+  assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
+  assert.match(atlas, /label: \"Schedule\"/);
+  assert.match(atlas, /label: \"Resources\"/);
+  assert.match(dashboard, /aria-live=\"polite\" aria-atomic=\"true\"/, "Data-sync changes should be announced to assistive technology.");
+});
