@@ -196,7 +196,7 @@ try {
   await navigation.locator("button[title='Settings']").click();
   const settingsWorkspace = page.locator("[data-testid='settings-workspace']");
   await settingsWorkspace.waitFor({state:"visible",timeout:10000});
-  await settingsWorkspace.locator(".axsettings-nav button").filter({hasText:"Workspace"}).click();
+  await settingsWorkspace.getByRole("button",{name:/^Workspace Density, width and controls$/}).click();
   const settingsContent = settingsWorkspace.locator(".axsettings-content");
   const densitySelect=settingsContent.locator("label").filter({hasText:"Information density"}).locator("select");
   const widthSelect=settingsContent.locator("label").filter({hasText:"Workspace width"}).locator("select");
