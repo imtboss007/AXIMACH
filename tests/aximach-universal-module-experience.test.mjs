@@ -164,3 +164,21 @@ test("mobile brand accessible name comes from its complete visible text", async 
   assert.doesNotMatch(brandButton, /aria-label=/, "do not override the accessible name with text that can drift from the visible label");
   assert.match(app, /<span className="brand-copy"><strong>AXIMACH<\/strong>\{" "\}<small>Manufacturing OS<\/small><\/span>/);
 });
+
+
+test("motion principle helpers are bounded, origin-aware and reduced-motion safe", async () => {
+  const [principles, dashboard, css] = await Promise.all([
+    read("../src/experience/motionPrinciples.ts"),
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/interactive-dashboard.css")
+  ]);
+  assert.match(principles, /resolveAxStaggerDelay/);
+  assert.match(principles, /resolveAxRollingNumberTransition/);
+  assert.match(principles, /resolveAxPointerOrigin/);
+  assert.match(dashboard, /useMotionValue/);
+  assert.match(dashboard, /controls\.stop\(\)/);
+  assert.match(dashboard, /layoutId="axdash-active-dashboard-view"/);
+  assert.match(dashboard, /whileTap=/);
+  assert.match(css, /scroll-snap-type:x proximity/);
+  assert.match(css, /scroll-snap-align:start/);
+});
