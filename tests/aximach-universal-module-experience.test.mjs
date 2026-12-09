@@ -206,7 +206,7 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
     read("../src/OperationsAtlas.tsx")
   ]);
   const start = dashboard.indexOf("const renderRoute = () =>");
-  const end = dashboard.indexOf("\\n  return <section className={", start);
+  const end = dashboard.indexOf("  return <section className={", start);
   assert.ok(start >= 0 && end > start, "Dashboard route summary must exist.");
   const routeSurface = dashboard.slice(start, end);
   for (const prop of [
