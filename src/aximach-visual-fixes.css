@@ -3416,8 +3416,13 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-graph-canvas .react-flow__edges{
   z-index:0!important;
 }
+.route-flow-shared-graph-layer .react-flow__edgelabel-renderer,
+.route-flow-graph-canvas .react-flow__edgelabel-renderer,
+.process-map-graph-canvas .react-flow__edgelabel-renderer{
+  z-index:1!important;
+}
 .route-flow-shared-graph-layer .react-flow__nodes,
 .route-flow-graph-canvas .react-flow__nodes,
 .process-map-graph-canvas .react-flow__nodes{
-  z-index:1!important;
+  z-index:2!important;
 }
