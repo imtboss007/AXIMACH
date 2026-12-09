@@ -68,14 +68,7 @@ const QUICK_MODULES: { id: string; label: string; detail: string; icon: LucideIc
   { id: "process-master", label: "Process library", detail: "Manufacturing processes", icon: Workflow }
 ];
 
-const WORKSPACE_STAGES = [
-  { id: "commercial", number: "01", label: "Commercial", note: "Customers, orders & cost", modules: ["companies", "purchasing", "costing"] },
-  { id: "engineering", number: "02", label: "Engineering", note: "Parts & process definition", modules: ["components", "process-master", "route-flow"] },
-  { id: "supply", number: "03", label: "Supply chain", note: "Vendors & materials", modules: ["vendors", "inventory"] },
-  { id: "production", number: "04", label: "Production", note: "Plan, route & execute", modules: ["production"] },
-  { id: "quality", number: "05", label: "Quality", note: "Inspection & control", modules: ["quality"] },
-  { id: "delivery", number: "06", label: "Delivery & insight", note: "Dispatch & performance", modules: ["dispatch", "reports"] }
-] as const;
+
 
 function MetricTile({
   label, value, detail, icon: Icon, tone = "default", onClick
