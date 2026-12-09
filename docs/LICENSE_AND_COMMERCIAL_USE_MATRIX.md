@@ -39,3 +39,18 @@ The current supplemental metadata record is `docs/audits/supplemental-virtualiza
 ## Adoption rule
 
 No external source was newly copied into the application in this implementation. The Experience Lab and shared style rules use the existing AXIMACH React/Motion/CSS stack. Any future third-party reuse must add exact source URL, commit, file path, licence text, notices, transitive dependencies, use restrictions and review evidence to this matrix before merging.
+
+
+## Newly verified creative sources — 9 December 2026
+
+| Source | Observed licence | Commercial/reuse boundary | AXIMACH decision |
+|---|---|---|---|
+| [VoiceStudio](https://github.com/debpalash/VoiceStudio) | AGPL-3.0-only, also declared in root and Electron package manifests | Strong copyleft obligations apply to covered use/distribution; model, weights, bundled media and third-party engines may have their own terms. This is not a blanket clearance for embedding its code in AXIMACH. | Do not embed or copy code. Keep standalone research only unless a separately appropriate commercial licence and model/data rights are verified. |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | Apache-2.0 per GitHub metadata and repository LICENSE | Preserve licence and notices; check every bundled codec, font, model, asset and third-party dependency separately. | Eligible for selective use as a separate optional renderer after Node/runtime and asset review. No code copied in this change. |
+| [Hallmark](https://github.com/Nutlope/hallmark) | MIT per GitHub metadata, package manifest and LICENSE | Preserve MIT notice for any copied skill/script. Referenced photos each carry separate image licences; a repo-level MIT licence does not relicense photos. | Study and selectively reuse its QA ideas; no package or skill install performed. |
+
+### Licence caution for the recovered design catalogue
+
+React Bits' inspected `LICENSE.md` is **MIT + Commons Clause**, not unrestricted MIT. It permits use inside an application/product under its terms but restricts selling, sublicensing or redistributing the component/tools themselves. Do not copy its catalogue assets or component packs into a separately sold asset pack or hosted component service. The catalogue links are research references; no component source was copied into AXIMACH.
+
+This matrix records engineering intake only and is not legal advice or a global commercial-use opinion.
