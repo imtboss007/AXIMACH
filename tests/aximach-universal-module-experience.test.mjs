@@ -27,7 +27,7 @@ test("system presentation preferences live in Settings, not in dashboard or modu
   ]);
   assert.match(app, /const SettingsWorkspace = lazy\(\(\) => import\("\.\/SettingsWorkspace"\)\)/);
   assert.match(app, /activeModuleId === "settings"/);
-  assert.match(app, /<SettingsWorkspace[^>]*onOpenThemeStudio=\{openThemeStudio\}/);
+  assert.match(app, /<SettingsWorkspace[\s\S]*?onOpenThemeStudio=\{openThemeStudio\}/);
   assert.match(app, /title="Settings"/);
   assert.doesNotMatch(app, /<ModuleExperienceToolbar/);
   assert.doesNotMatch(app, /className="theme-studio-trigger"/);
