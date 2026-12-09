@@ -119,3 +119,10 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - The document distinguishes lightweight KPI roll-in from a full odometer, and native touch overscroll from a custom physics engine; it does not overstate those implementations.
 - Dashboard style selection is reachable directly from the dashboard and reuses the existing Theme Studio.
 - Current branch head at this documentation update: `486ae6c274641ca794f3fa5b0833ec59e3d96a31`.
+
+
+### Dashboard icon compatibility correction — 9 December 2026
+
+- Reused the already-imported Lucide `Gauge` icon for the dashboard motion-mode control instead of relying on an additional icon export.
+- No visual behaviour, data or runtime dependency changed.
+- Latest source commit: `248307c630994f953d5ec900ac34b19ed2d8be62`.
