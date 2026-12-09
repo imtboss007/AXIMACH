@@ -191,13 +191,10 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(principles, /resolveAxStaggerDelay/);
   assert.match(principles, /resolveAxRollingNumberTransition/);
   assert.match(principles, /resolveAxPointerOrigin/);
-  assert.match(dashboard, /useMotionValue/);
-  assert.match(dashboard, /useAximachExperience/);
-  assert.match(dashboard, /preferences\.motionScale/);
-  assert.match(dashboard, /resolveAxRollingNumberTransition\(policy, motionScale\)/);
-  assert.match(dashboard, /controls\.stop\(\)/);
-  assert.match(dashboard, /layoutId="axdash-active-dashboard-view"/);
-  assert.match(dashboard, /whileTap=/);
+  assert.match(dashboard, /Manufacturing overview/);
+  assert.match(dashboard, /axdash-simple-header/);
+  assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue|<motion/);
+  assert.match(css, /animation:none!important;transition:none!important/);
   assert.match(css, /scroll-snap-type:x proximity/);
   assert.match(css, /scroll-snap-align:start/);
 });
