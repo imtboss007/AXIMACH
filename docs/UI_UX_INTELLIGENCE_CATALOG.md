@@ -187,3 +187,10 @@ Three distinct compositions were compared against the real manufacturing workflo
 The topology-led approach is the strongest default because it is tied to saved manufacturing relationships and can support direct operational actions. Use the editorial ledger as a complementary Shop Floor composition where time/order matters. Keep spatial 3D in the dedicated 3D Command Centre and as an optional, explicitly user-opened record exploration—not as the default Dashboard hero.
 
 Current implementation boundary: the dashboard exposes four perspectives—Command, Shop Floor, Network and Intelligence. Its existing Operations Atlas and saved-record views remain the foundation for this selected direction. This decision does not claim a complete visual redesign or a completed cross-module visual acceptance pass.
+
+
+## 19-principle implementation mapping — 9 December 2026
+
+The mandatory principles are mapped to actual AXIMACH surfaces in [UX_19_PRINCIPLES_IMPLEMENTATION.md](UX_19_PRINCIPLES_IMPLEMENTATION.md). The first implemented slice targets record-derived dashboard KPIs and the four operational perspectives: rolling numeric values, capped stagger, pointer origin, restrained press feedback, shared-layout marker morph and native scroll snap. Existing coverage remains in the Motion runtime, 44 px touch preference and Experience Lab. Custom rubber-band physics, custom fling/velocity physics and a global skeleton migration remain deferred.
+
+The implementation uses the already-installed `motion` package and CSS; it adds no UI, animation, chart or 3D dependency.
