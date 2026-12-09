@@ -15,6 +15,7 @@ import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 import { resolveAxPointerOrigin, resolveAxRollingNumberTransition, resolveAxStaggerDelay } from "./experience/motionPrinciples";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
@@ -77,18 +78,19 @@ const WORKSPACE_STAGES = [
   { id: "delivery", number: "06", label: "Delivery & insight", note: "Dispatch & performance", modules: ["dispatch", "reports"] }
 ] as const;
 
-function RollingMetricValue({ value }: { value: number }) {
-  const reducedMotion = useReducedMotion();
-  const valueMotion = useMotionValue(reducedMotion ? value : 0);
+function RollingMetricValue({ value, policy, motionScale }: {
+  value: number; policy: "reduced" | "balanced" | "expressive"; motionScale: number;
+}) {
+  const valueMotion = useMotionValue(policy === "reduced" ? value : 0);
   const formatted = useTransform(valueMotion, current => Math.round(current).toLocaleString("en-IN"));
   useEffect(() => {
-    if (reducedMotion) {
+    if (policy === "reduced") {
       valueMotion.set(value);
       return;
     }
-    const controls = animate(valueMotion, value, resolveAxRollingNumberTransition("balanced"));
+    const controls = animate(valueMotion, value, resolveAxRollingNumberTransition(policy, motionScale));
     return () => controls.stop();
-  }, [reducedMotion, value, valueMotion]);
+  }, [policy, motionScale, value, valueMotion]);
   return <motion.span aria-label={value.toLocaleString("en-IN")}>{formatted}</motion.span>;
 }
 
@@ -98,18 +100,21 @@ function MetricTile({
   label: string; value: string | number; detail: string; icon: LucideIcon;
   tone?: "default" | "green" | "amber" | "red"; onClick?: () => void; order?: number;
 }) {
-  const reducedMotion = useReducedMotion();
+  const { effectiveMotion, preferences } = useAximachExperience();
+  const policy = effectiveMotion;
+  const motionScale = preferences.motionScale;
+  const reducedMotion = policy === "reduced";
   return <motion.button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}
     initial={reducedMotion ? false : { opacity: 0, y: 7 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: reducedMotion ? 0 : 0.22, delay: resolveAxStaggerDelay(order, reducedMotion ? "reduced" : "balanced") }}
+    transition={{ duration: reducedMotion ? 0 : 0.22 * motionScale, delay: resolveAxStaggerDelay(order, policy) }}
     whileTap={reducedMotion ? undefined : { scale: 0.985, scaleY: 0.975 }}
     onPointerDown={event => {
       const rect = event.currentTarget.getBoundingClientRect();
       event.currentTarget.style.transformOrigin = resolveAxPointerOrigin(rect, event.clientX, event.clientY);
     }}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? <RollingMetricValue value={value} /> : value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? <RollingMetricValue value={value} policy={policy} motionScale={motionScale} /> : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
   </motion.button>;
 }
