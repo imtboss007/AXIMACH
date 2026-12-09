@@ -424,16 +424,15 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
   assert.ok(visual.includes("var(--ax-theme-text"));
 });
 
-test("manufacturing relationship arrows use visible HTML endpoint tips and viewport-safe semantic glyphs",()=>{
+test("manufacturing relationship arrows use native SVG endpoint markers and viewport-safe semantic glyphs",()=>{
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
-  assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship glyphs must use React Flow's transformed HTML overlay.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-tip"'),"Each edge must render a separate visible directional arrow tip.");
-  assert.ok(edge.includes('clipPath:"polygon(0 0,100% 50%,0 100%)"'),"The endpoint tip must be a filled directional triangle, not a symbol inside a circle.");
-  assert.ok(edge.includes("targetDirection.rotation"),"Arrow orientation must follow the actual target handle side.");
-  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Arrow tips and relationship glyphs must remain screen-readable without unbounded inverse zoom.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Semantic relationship glyphs must remain in React Flow's transformed HTML overlay.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"Each rendered edge must remain observable for endpoint and graph acceptance checks.");
+  assert.ok(edge.includes("markerEnd={props.markerEnd}"),"The actual SVG path must retain React Flow's directional destination marker.");
+  assert.ok(!edge.includes("markerEnd={undefined}"),"The edge renderer must not silently disable the SVG arrow marker.");
+  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Semantic glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its distinct registered glyph.");
-  assert.ok(edge.includes("markerEnd={undefined}"),"Only the HTML endpoint triangle should draw the destination arrowhead, avoiding duplicate SVG/HTML tips.");
 });
 test("compact Route Flow phone cards leave space for their connector arrows",()=>{
   const visual=source("src/aximach-visual-fixes.css");
@@ -494,7 +493,7 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-tip"'),"The shared edge renderer must expose a directionally oriented HTML arrow tip.");
+  assert.ok(edge.includes("markerEnd={props.markerEnd}")&&!edge.includes("markerEnd={undefined}"),"The shared edge renderer must pass the native SVG marker to its path.");
   assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship type symbols must render in the viewport-aware edge-label layer.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual edge must remain observable in browser acceptance.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its unique registered symbol.");
@@ -825,20 +824,19 @@ test("mobile React Flow vehicle buttons remain 44px touch targets after graph zo
   assert.ok(visual.includes("width:68px!important;height:68px!important"),"Mobile vehicle icon buttons must remain large enough for touch.");
 });
 
-test("browser and Android graph acceptance inspect visible HTML arrow tips",()=>{
+test("browser and Android graph acceptance inspect native SVG endpoint markers",()=>{
   const browser=source("tests/aximach-browser-smoke.mjs");
   const android=source("scripts/aximach-android-webview-probe.mjs");
   for(const script of [browser,android]) {
-    assert.ok(script.includes("manufacturing-edge-arrowhead-tip"),"Graph acceptance must inspect the visible endpoint triangles rendered in the HTML overlay.");
-    assert.ok(!script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must not rely on Android WebView SVG marker rendering.");
+    assert.ok(script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must inspect the native SVG endpoint marker attached to each connector path.");
+    assert.ok(!script.includes("manufacturing-edge-arrowhead-tip"),"Graph acceptance must not rely on the removed HTML arrow overlay.");
     assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on the removed manually positioned SVG polygon.");
   }
-  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional endpoint triangles.");
-  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require at least one visible focused-route endpoint triangle.");
+  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional SVG endpoint markers.");
+  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require at least one visible focused-route SVG endpoint marker.");
   assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify that at least one actual connector path is visible.");
   assert.ok(android.includes("processMetrics.offFocusEdgeCount!==0"),"Android Process Map must reject detached off-focus connectors.");
 });
-
 test("Process Map keeps real saved vehicle transfers connected beside the three-stage phone focus",()=>{
   const map=source("src/LinkedProcessWorkspace.tsx");
   assert.ok(map.includes('legSourceOperationIds.forEach(operationId=>addEdge("operation:"+operationId,id,"transport","transport-from-operation:"+leg.id+":"+operationId,"PICKUP"))'),
