@@ -8,7 +8,7 @@ import {
   HardDrive, LayoutGrid, Handshake, Layers3, Menu, MessageCircle,
   Package, Pause, Play, Plug, Plus, RotateCcw, ScanLine, Search, Settings2,
   ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Target, Trash2, Truck, Users,
-  Wallet, Workflow, Wrench, X, Zap, Palette
+  Wallet, Workflow, Wrench, X, Zap
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
@@ -684,7 +684,7 @@ function App() {
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
         <button className="rail-all" onClick={openModuleExplorer}><LayoutGrid size={16} /><span>Module explorer</span></button>
         <div className="rail-section-label">SYSTEM</div>
-        <button type="button" title="Settings" data-module-id="settings" aria-current={activeModuleId === "settings" ? "page" : undefined} className={activeModuleId === "settings" ? "rail-active" : ""} onClick={() => selectModule("settings")}><Settings2 size={16}/><span>Settings</span></button>
+        <button type="button" title="Settings" data-module-id="settings" aria-current={activeModuleId === "settings" ? "page" : undefined} className={activeModuleId === "settings" ? "rail-active" : ""}><Settings2 size={16}/><span>Settings</span></button>
       </nav>
 
       <AnimatePresence initial={false}>
