@@ -160,7 +160,7 @@
   .axdash .axdash-simple-status{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--axdash-line)}
   .axdash .axdash-simple-status .axdash-sync{font-size:8px}
   .axdash .axdash-modebar{gap:3px!important;padding:3px!important}
-  .axdash .axdash-mode{min-height:42px!important;padding:6px 2px!important}
+  .axdash .axdash-mode{min-height:44px!important;padding:6px 2px!important}
   .axdash .axdash-mode>svg{width:13px;height:13px}
   .axdash .axdash-mode strong{font-size:9px!important}
   .axdash .axdash-network-summary{gap:6px!important}
