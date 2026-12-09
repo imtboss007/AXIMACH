@@ -257,7 +257,11 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
 test("Route Flow applies the selected layout to the live graph, preserves explicit transport endpoints and enables pinch zoom",()=>{
   const flow=source("src/RouteFlowWorkspace.tsx");
   assert.ok(flow.includes('import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js"'));
-  assert.ok(flow.includes('buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait)'));
+  assert.ok(flow.includes('buildRouteFlowOperationPositions(primaryLineOperations,portrait?"vertical":routeLayout,portrait)'));
+  assert.ok(flow.includes('const lineOperations=routeOperations.filter(operation=>!operation.deletedAt)'),
+    "The graph must retain every non-deleted PO-line operation, including saved subprocess stages.");
+  assert.ok(flow.includes('const primaryLineOperations=lineOperations.filter(operation=>operation.relationType!=="subprocess")'),
+    "Only primary stages participate in automatic sequential layout; subprocesses use their saved parent link.");
   assert.ok(flow.includes('window.addEventListener("orientationchange",syncViewport)'),"Phone rotation must recompute compact graph geometry.");
   assert.ok(flow.includes("workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"),"Viewport changes and saved positions must invalidate the live layout memo.");
   assert.ok(flow.includes("},[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"));
