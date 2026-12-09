@@ -21,9 +21,8 @@ type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"ma
 
 /**
  * Shared manufacturing connector.
- * The SVG path is drawn by React Flow. Its endpoint arrowhead and semantic
- * relationship glyph are drawn in EdgeLabelRenderer, which stays in the same
- * transformed HTML overlay on Android WebView and desktop browsers.
+ * React Flow owns the SVG path and native endpoint arrowhead; the semantic
+ * relationship glyph remains in EdgeLabelRenderer as a separate path overlay.
  */
 export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelationshipEdgeModel>) {
   const {zoom}=useViewport();
