@@ -810,7 +810,7 @@ function CommandCentre(props: {
   const { aiPrompt, aiResponse, notice, onAiPromptChange, onRunCommand, onNotice, onSelectModule, onOpenModules } = props;
   const { data: actualData } = useManufacturingData();
   return (
-    <>
+    <div className="command-centre-workspace" data-testid="command-centre-workspace">
       {notice && <div className="notice-banner"><ShieldCheck size={16} /><span>{notice}</span><button onClick={() => onNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
       <section className="hero-command">
         <div className="hero-copy">
@@ -877,7 +877,7 @@ function CommandCentre(props: {
           {modules.filter((item) => ["process-map", "production", "vendors", "quality", "costing", "inventory"].includes(item.id)).map((item) => <ModuleShortcut key={item.id} module={item} onClick={() => onSelectModule(item.id)} />)}
         </div>
       </section>
-    </>
+    </div>
   );
 }
 

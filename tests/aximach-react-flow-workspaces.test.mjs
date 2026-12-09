@@ -978,3 +978,21 @@ test("phone graph and route export contract uses measured cards and paper-aware 
   assert.ok(visual.includes(".vehicle-type-picker-overlay")&&visual.includes("align-items:flex-end"),"Vehicle selector is a viewport-safe phone bottom sheet.");
   assert.ok(visual.includes(".route-flow-editor-grid>label")&&visual.includes("grid-template-columns:minmax(0,1fr)!important"),"Phone transport forms stack fields vertically.");
 });
+
+
+test("Operations Atlas lanes shrink to their saved stages and scroll only when required",()=>{
+  const atlas=source("src/operations-atlas.css");
+  assert.match(atlas,/\.oa-lanes\{[^}]*justify-items:start/);
+  assert.match(atlas,/\.oa-lane\{[^}]*width:fit-content;max-width:100%/);
+  assert.match(atlas,/\.oa-lane-stages\{[^}]*width:max-content;min-width:0/);
+});
+test("3D Command Centre has a dedicated responsive production control-room surface",()=>{
+  const app=source("src/App.tsx");
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(app.includes('className="command-centre-workspace" data-testid="command-centre-workspace"'),
+    "The actual Command Centre route must have its own workspace scope.");
+  assert.ok(visual.includes(".command-centre-workspace > .hero-command")&&
+    visual.includes(".command-centre-workspace .ax-orb-stage")&&
+    visual.includes("@media(max-width:760px)"),
+    "The existing interactive 3D orb and operational panels must have dedicated desktop and mobile layout rules.");
+});

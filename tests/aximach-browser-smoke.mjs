@@ -410,6 +410,29 @@ try {
     throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
   console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
+
+  await page.locator("button[title='Open 3D command centre']").click();
+  const commandCentre=page.locator("[data-testid='command-centre-workspace']");
+  await commandCentre.waitFor({state:"visible",timeout:12000});
+  await commandCentre.getByRole("heading",{name:/Your whole shop/i}).waitFor({state:"visible",timeout:10000});
+  const commandOrb=commandCentre.locator(".ax-orb-stage");
+  await commandOrb.waitFor({state:"visible",timeout:10000});
+  if(await commandOrb.locator(".ax-orb-satellite-3d").count()!==22){
+    throw new Error("3D Command Centre must expose all 22 linked module controls.");
+  }
+  const autoRotation=commandOrb.locator(".ax-orb-pause").first();
+  await autoRotation.click();
+  if(await autoRotation.getAttribute("aria-pressed")!=="true"){
+    throw new Error("3D Command Centre auto-rotation did not pause.");
+  }
+  await autoRotation.click();
+  if(await autoRotation.getAttribute("aria-pressed")!=="false"){
+    throw new Error("3D Command Centre auto-rotation did not resume.");
+  }
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  console.log("PASS 3D Command Centre: all 22 module satellites, pause/resume and return navigation");
+
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
