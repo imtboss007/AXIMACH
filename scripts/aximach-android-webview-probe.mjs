@@ -267,8 +267,14 @@ try {
           if(matrix&&svg){const p=svg.createSVGPoint();p.x=point.x;p.y=point.y;const q=p.matrixTransform(matrix);midpoint={x:q.x,y:q.y};}
         }catch{}
         const markerMatch=markerEnd.match(/url\(#([^)]+)\)/);
-        const marker=markerMatch?document.getElementById(markerMatch[1]):null;
-        const stack=midpoint?document.elementsFromPoint(midpoint.x,midpoint.y).slice(0,5).map(item=>({
+        const markerId=markerMatch?.[1]||"";
+        const marker=markerId?(
+          [...(svg?.querySelectorAll("marker")||[])].find(item=>item.id===markerId)||
+          document.getElementById(markerId)
+        ):null;
+        const svgParent=svg?.parentElement||null;
+        const svgParentStyle=svgParent?getComputedStyle(svgParent):null;
+        const stack=midpoint?document.elementsFromPoint(midpoint.x,midpoint.y).slice(0,7).map(item=>({
           tag:item.tagName,className:typeof item.className==="string"?item.className:"",
           testId:item.getAttribute?.("data-testid")||""
         })): [];
@@ -278,6 +284,10 @@ try {
           opacity:style.opacity,visibility:style.visibility,display:style.display,
           edgeOpacity:edgeStyle?.opacity||"1",edgeVisibility:edgeStyle?.visibility||"visible",
           svgRect:svg?rect(svg):null,svgOverflow:svgStyle?.overflow||"",
+          svgClass:svg?.getAttribute("class")||"",svgInlineStyle:svg?.getAttribute("style")||"",
+          svgParentTag:svgParent?.tagName||"",svgParentClass:svgParent?.getAttribute("class")||"",
+          svgParentOverflow:svgParentStyle?.overflow||"",
+          svgMarkerCount:svg?.querySelectorAll("marker").length||0,
           markerEnd,markerResolved:Boolean(marker),markerSymbol:marker?.getAttribute("data-symbol")||"",
           midpointStack:stack
         };
@@ -289,7 +299,7 @@ try {
         return Boolean(b&&(b.width>0||b.height>0)&&item.totalLength>10)&&
           paintAlpha(item.stroke)>0&&Number.parseFloat(item.strokeWidth)>0&&alpha>.05&&
           item.visibility==="visible"&&item.display!=="none"&&item.edgeVisibility==="visible"&&
-          r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;
+          item.svgOverflow==="visible"&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;
       }).length;
       const allGraphNodes = [...canvas.querySelectorAll('.react-flow__node')];
       const visibleGraphNodes = visible(allGraphNodes);

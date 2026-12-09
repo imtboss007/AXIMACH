@@ -3922,3 +3922,24 @@ body{background:#f1f5fa!important;color:#12263f!important}
     justify-content:flex-start!important;
   }
 }
+
+
+/* React Flow 13 renders per-edge SVG viewports. Their default overflow clips
+   paths positioned in graph/world coordinates after the viewport pan.
+   Keep each edge SVG's paint overflow visible inside the clipped graph canvas. */
+.route-flow-graph-canvas .react-flow__edges,
+.route-flow-graph-canvas .react-flow__edge,
+.route-flow-graph-canvas .react-flow__edge svg,
+.route-flow-graph-canvas svg.react-flow__edge,
+.process-map-graph-canvas .react-flow__edges,
+.process-map-graph-canvas .react-flow__edge,
+.process-map-graph-canvas .react-flow__edge svg,
+.process-map-graph-canvas svg.react-flow__edge{
+  overflow:visible!important;
+}
+.route-flow-graph-canvas .react-flow__edges svg,
+.route-flow-graph-canvas .react-flow__edge > svg,
+.process-map-graph-canvas .react-flow__edges svg,
+.process-map-graph-canvas .react-flow__edge > svg{
+  overflow:visible!important;
+}

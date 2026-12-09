@@ -1035,3 +1035,15 @@ test("manufacturing SVG edges always paint a visible relationship stroke and zoo
   assert.ok(probe.includes("paintAlpha(item.stroke)")&&probe.includes("item.edgeOpacity"),
     "Android acceptance must reject invisible strokes and ancestor opacity.");
 });
+
+test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  const probe=source("scripts/aximach-android-webview-probe.mjs");
+  assert.ok(visual.includes(".route-flow-graph-canvas .react-flow__edge svg")&&
+    visual.includes(".process-map-graph-canvas .react-flow__edge svg"),
+    "Both manufacturing graph canvases must release per-edge SVG overflow clipping.");
+  assert.ok(visual.includes("overflow:visible!important"),
+    "Connector SVGs must paint outside their individual viewport bounds.");
+  assert.ok(probe.includes("svgOverflow===\"visible\"")&&probe.includes("svgParentOverflow"),
+    "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
+});
