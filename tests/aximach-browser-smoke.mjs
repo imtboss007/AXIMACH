@@ -1845,7 +1845,7 @@ try {
       const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
-      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
+      const arrows=[...(root?.querySelectorAll('.react-flow__edge-path[marker-end]')||[])].map(rect).filter(Boolean);
       const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
       const focusSet=new Set(focusIds);
       const focusedNodeRects=focusIds.map(id=>rect(nodeElements.find(node=>node.getAttribute("data-id")===id))).filter(Boolean);
