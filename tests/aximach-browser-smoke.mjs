@@ -268,6 +268,34 @@ try {
   }
   console.log("PASS usability-first dashboard: compact masthead, static metrics and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
+  const dashboardStyleButton=page.getByRole("button",{name:/Change visual style/});
+  await dashboardStyleButton.waitFor({state:"visible",timeout:10000});
+  await dashboardStyleButton.click();
+  const dashboardThemeDialog=page.getByRole("dialog",{name:"Theme Studio"});
+  await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
+  if(await dashboardThemeDialog.locator(".ax-visual-style-card").count()!==25)
+    throw new Error("Dashboard Theme Studio entry point must expose all 25 design styles.");
+  await dashboardThemeDialog.getByRole("button",{name:/Cyberpunk/}).click();
+  await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-visual-style")!=="cyberpunk")
+    throw new Error("Dashboard did not apply the selected Cyberpunk design language to its live surface.");
+  await page.getByRole("button",{name:/Change visual style/}).click();
+  await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
+  await dashboardThemeDialog.getByRole("button",{name:/Industrial Engineering/}).click();
+  await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  const dashboardMotion=page.getByRole("button",{name:/Motion mode:/});
+  await dashboardMotion.click();
+  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="expressive")
+    throw new Error("Dashboard expressive motion mode did not activate.");
+  await dashboardMotion.click();
+  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="reduced")
+    throw new Error("Dashboard reduced motion mode did not activate.");
+  await dashboardMotion.click();
+  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="balanced")
+    throw new Error("Dashboard balanced motion mode did not restore.");
+  console.log("PASS Dashboard creative controls: live 25-style Theme Studio application and persistent motion-mode switching");
   const dashboardModeLabels=await dashboardModes.locator("strong").allTextContents();
   if (await dashboardModes.count() !== 4 ||
     JSON.stringify(dashboardModeLabels)!==JSON.stringify(["Overview","Shop floor","Business network","Reports"])) {
