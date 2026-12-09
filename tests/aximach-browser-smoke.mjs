@@ -523,6 +523,13 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
   await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "Light" }).click();
   await page.waitForFunction(() => document.querySelector(".app-shell")?.getAttribute("data-theme") === "light");
+  // Theme Studio is hosted inside Settings. Apply the preview, return to the
+  // real dashboard, and measure the actual dashboard masthead there.
+  await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  await page.waitForFunction(() => !document.querySelector(".ax-theme-studio"));
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  await page.setViewportSize({width:1440,height:960});
   const mastheadContrast = await page.evaluate(() => {
     const parse = value => {
       const match = String(value).match(/rgba?\(([^)]+)\)/);
@@ -536,44 +543,57 @@ try {
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    const title=document.querySelector(".dashboard-cockpit-title h1");
+    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-hero.dashboard-cockpit-header");
+    const title=header?.querySelector(".dashboard-cockpit-title h1");
     const accent=title?.querySelector("em");
-    const subtitle=document.querySelector(".dashboard-cockpit-title p");
+    const subtitle=header?.querySelector(".dashboard-cockpit-title p");
+    const background=header?parse(getComputedStyle(header).backgroundColor):null;
     const read = element => {
-      if(!element)return null;
+      if(!element||!background)return null;
       const style=getComputedStyle(element);
       const fill=parse(style.webkitTextFillColor);
-      return {color:style.color,fill:style.webkitTextFillColor,contrast:Math.min(...["#061426","#081b31","#071326"].map(hex=>{
-        const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
-        return ratio(fill||parse(style.color),channels);
-      }))};
+      const foreground=fill||parse(style.color);
+      return {color:style.color,fill:style.webkitTextFillColor,
+        contrast:foreground?ratio(foreground,background):null};
     };
-    return {title:read(title),accent:read(accent || title),subtitle:read(subtitle)};
+    return {background,title:read(title),accent:read(accent||title),subtitle:read(subtitle)};
   });
   if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
-    throw new Error("Light-theme dashboard masthead failed WCAG AA contrast on its fixed dark background: " + JSON.stringify(mastheadContrast));
+    throw new Error("Light-theme dashboard masthead failed WCAG AA against its rendered background: " + JSON.stringify(mastheadContrast));
   }
   const dashboardMastheadLayout=await page.evaluate(()=>{
-    const header=document.querySelector(".dashboard-cockpit-header");
-    const title=document.querySelector(".dashboard-cockpit-title");
+    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-hero.dashboard-cockpit-header");
+    const title=header?.querySelector(".dashboard-cockpit-title");
     if(!header||!title)return {missing:true};
     const headerStyle=getComputedStyle(header),titleStyle=getComputedStyle(title);
     const headerRect=header.getBoundingClientRect(),titleRect=title.getBoundingClientRect();
-    return {display:headerStyle.display,direction:headerStyle.flexDirection,columns:headerStyle.gridTemplateColumns,
-      headerWidth:headerRect.width,titleWidth:titleRect.width,titleOpacity:titleStyle.opacity,titleLeft:titleRect.left,headerLeft:headerRect.left};
+    return {display:headerStyle.display,columns:headerStyle.gridTemplateColumns,
+      columnCount:headerStyle.gridTemplateColumns.split(" ").length,
+      headerWidth:headerRect.width,titleWidth:titleRect.width,titleOpacity:titleStyle.opacity,
+      titleLeft:titleRect.left,headerLeft:headerRect.left};
   });
-  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.display!=="flex"||dashboardMastheadLayout.direction!=="column"||
-    dashboardMastheadLayout.titleWidth<dashboardMastheadLayout.headerWidth*.72||dashboardMastheadLayout.titleOpacity!=="1"){
-    throw new Error("Dashboard masthead is not using the full-width readable two-row layout: "+JSON.stringify(dashboardMastheadLayout));
+  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.display!=="grid"||dashboardMastheadLayout.columnCount!==2||
+    dashboardMastheadLayout.titleWidth<dashboardMastheadLayout.headerWidth*.4||dashboardMastheadLayout.titleOpacity!=="1"){
+    throw new Error("Dashboard masthead is not using the compact two-column production layout: "+JSON.stringify(dashboardMastheadLayout));
   }
-  await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "System" }).click();
-  await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
     throw new Error("Selected visual style was not persisted: " + String(savedVisualStyle));
   }
-  await visualThemeDialog.getByRole("button", { name: /Industrial Engineering/ }).click();
-  await restoreThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  // Return to the normal system appearance and verify the saved industrial preset.
+  await navigation.locator("button[title='Settings']").click();
+  const themeSettings=page.locator("[data-testid='settings-workspace']");
+  await themeSettings.waitFor({state:"visible",timeout:10000});
+  await themeSettings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+  await themeSettings.getByRole("button",{name:/Open Theme Studio/}).click();
+  await visualThemeDialog.waitFor({state:"visible",timeout:10000});
+  await visualThemeDialog.locator(".ax-theme-mode").filter({hasText:"System"}).click();
+  await visualThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  await themeSettings.getByRole("button",{name:/Open Theme Studio/}).click();
+  await visualThemeDialog.waitFor({state:"visible",timeout:10000});
+  await visualThemeDialog.getByRole("button",{name:/Industrial Engineering/}).click();
+  await visualThemeDialog.getByRole("button",{name:"Apply theme"}).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
   await page.setViewportSize({ width: 1440, height: 1000 });
   console.log("PASS Visual Experience Engine: 25 presets, mobile viewport bounds, live apply and saved preference persistence");
