@@ -1055,10 +1055,14 @@ test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors"
     "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
 });
 
-test("main dashboard masthead typography follows active accessible theme tokens",()=>{
+test("main dashboard masthead uses the compact theme-aware text layout",()=>{
   const visual=source("src/interactive-dashboard.css");
   const dashboard=source("src/InteractiveDashboard.tsx");
-  assert.ok(dashboard.includes("axdash-simple-heading h1"));
+  assert.ok(dashboard.includes('className="axdash-simple-heading"'));
+  assert.ok(dashboard.includes("<h1>Manufacturing overview</h1>"));
+  assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
+  assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
+  assert.ok(visual.includes(".axdash .axdash-simple-heading h1"));
   assert.ok(visual.includes("color:var(--axdash-text)"));
   assert.ok(visual.includes("color:var(--axdash-muted)"));
   assert.ok(visual.includes("background:var(--axdash-panel)!important"));
