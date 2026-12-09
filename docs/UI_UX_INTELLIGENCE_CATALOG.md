@@ -168,3 +168,22 @@ System appearance, motion, VFX, layout density, touch targets, dashboard composi
 The five Settings categories are Appearance, Workspace, Dashboard, 3D workspace and Motion & effects. The 3D category configures the existing twelve orb geometries and rotation behaviour. Existing local preference keys are preserved; these settings do not modify manufacturing data.
 
 The main Dashboard has four operational lenses: Command, Shop Floor, Network and Intelligence. The redundant Workspaces directory is removed because the application rail and Module Explorer already expose all 22 modules. The default Command view is led by the real saved-operation Operations Atlas and work queue. The default style is Industrial Engineering / Scientific Technical: flat titanium/graphite surfaces, measured typography, tabular numbers, thin rules and status-only accent colour. The dashboard does not default to a decorative 3D hero, animation showcase or marketing-style headline.
+
+
+## AXIMACH original collection recovery boundary — 9 December 2026
+
+The supplied Library workbook `instagram_design_reels_research(1).xlsx` preserves **149 visible entries across nine source lists**. It is one recovered reference set, not the complete 400+ catalogue requested in the continuation prompt. Do not inflate it with prompt categories or newly researched patterns and label the result as the user's original catalogue. The full original 400+ source remains unlocated in the accessible Library and repository materials at this checkpoint.
+
+The repository also retains the separate 111-entry technology/tool inventory (104 repository/tool candidates + 7 service/product entries) in `docs/audits/111-entry-inventory-part-*.csv`. Its licence, maintenance and integration columns are a historical intake snapshot; verify a specific upstream source again before new reuse.
+
+### Dashboard composition decision — current direction
+
+Three distinct compositions were compared against the real manufacturing workflows and the current data model:
+
+1. **Topology-led operations atlas (selected):** make the saved job/operation route and process relationships the visual anchor; pair it with an editable work queue, exception detail and compact record-derived status. This communicates sequence, dependencies and direct next actions without adding invented machine telemetry. It can link directly to PO lines, components, vendors, process routes and quality records.
+2. **Editorial production ledger:** a typographic, timeline-first workbench with a strong day/shift axis, dense rows and an exception margin. It is highly scannable for dispatch and execution, but is a weaker default cross-domain overview because it foregrounds time and hides company/vendor/component relationships.
+3. **Spatial 3D command surface:** a persistent orb / floating topology environment with satellite controls and animated status geometry. This is visually distinctive but would duplicate the existing 3D Command Centre, increase mobile GPU and accessibility costs, and risk making a dashboard feel like a demo rather than an operational tool.
+
+The topology-led approach is the strongest default because it is tied to saved manufacturing relationships and can support direct operational actions. Use the editorial ledger as a complementary Shop Floor composition where time/order matters. Keep spatial 3D in the dedicated 3D Command Centre and as an optional, explicitly user-opened record exploration—not as the default Dashboard hero.
+
+Current implementation boundary: the dashboard exposes four perspectives—Command, Shop Floor, Network and Intelligence. Its existing Operations Atlas and saved-record views remain the foundation for this selected direction. This decision does not claim a complete visual redesign or a completed cross-module visual acceptance pass.
