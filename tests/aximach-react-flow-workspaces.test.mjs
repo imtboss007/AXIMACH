@@ -999,3 +999,15 @@ test("3D Command Centre has a dedicated responsive production control-room surfa
     visual.includes("@media(max-width:760px)"),
     "The existing interactive 3D orb and operational panels must have dedicated desktop and mobile layout rules.");
 });
+
+test("main dashboard masthead is a compact responsive two-column production header",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(visual.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
+    "The final visual system must target the actual live dashboard hero.");
+  assert.ok(visual.includes("grid-template-columns:minmax(220px,.78fr) minmax(0,1.22fr)"),
+    "Desktop dashboard hero must place identity/actions beside production control context.");
+  assert.ok(visual.includes("grid-template-columns:minmax(0,1fr) auto")&&visual.includes("@media(max-width:760px)"),
+    "Mobile dashboard hero must keep brand and Command Centre action in a compact header row.");
+  assert.ok(visual.includes("background:var(--axdash-panel)!important")&&visual.includes("color:var(--axdash-text)!important"),
+    "Dashboard masthead must use the selected theme tokens rather than fixed light/dark colours.");
+});
