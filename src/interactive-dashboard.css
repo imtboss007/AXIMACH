@@ -284,3 +284,32 @@
 .axdash .axdash-status-complete::after{content:" ✓";font-weight:800}
 @media(max-width:700px){.axdash-loading-skeleton{padding:9px;gap:9px}.axdash-skeleton-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.axdash-skeleton-metrics i{height:72px}.axdash-skeleton-panels{grid-template-columns:1fr}.axdash-skeleton-panels i{height:170px}.axdash-skeleton-title{width:65%}}
 @media(prefers-reduced-motion:reduce){.axdash-skeleton-line::after,.axdash-skeleton-metrics i::after,.axdash-skeleton-panels i::after{animation:none!important;transform:none!important;background:color-mix(in srgb,var(--ax-theme-surface,var(--panel)) 30%,transparent)}}
+
+/* Phone dashboard masthead: stack the title above its controls so the
+   style/motion actions never compete with the heading for horizontal space. */
+@media(max-width:600px){
+  .axdash .axdash-simple-heading{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;gap:9px!important;
+  }
+  .axdash .axdash-simple-heading h1{
+    width:100%;font-size:clamp(18px,5vw,20px)!important;line-height:1.12!important;
+  }
+  .axdash .axdash-header-actions{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:auto auto!important;align-items:stretch!important;
+    width:100%!important;min-width:0!important;gap:6px!important;
+  }
+  .axdash .axdash-style-trigger,.axdash .axdash-motion-trigger{
+    width:100%!important;min-width:0!important;min-height:44px!important;
+    justify-content:center!important;padding:0 7px!important;font-size:9px!important;
+  }
+  .axdash .axdash-style-trigger span{
+    max-width:100%!important;min-width:0!important;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;
+  }
+  .axdash .axdash-header-actions .dashboard-cockpit-command{
+    grid-column:1/-1!important;width:100%!important;min-width:0!important;
+    min-height:44px!important;justify-content:center!important;
+  }
+}
