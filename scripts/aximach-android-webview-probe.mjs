@@ -205,6 +205,7 @@ try {
       const viewportBounds = {left:0,right:innerWidth,top:Math.max(0,mainBounds.top),bottom:Math.min(innerHeight,mainBounds.bottom),width:innerWidth,height:innerHeight};
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
       const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-shape]')];
+      const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker]')];
       const visible = (items,clip=bounds) => items.filter(item => {
         const r = rect(item);
         return r.width > 0 && r.height > 0 &&
