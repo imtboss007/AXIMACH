@@ -202,9 +202,14 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
             <div className="ax-visual-style-grid">
               {DESIGN_STYLE_PRESETS.map(item=>{
                 const selected=(preference.designStyle??"industrial-engineering")===item.id;
+                const styleTokens=resolveDesignStyleTokens(item.id);
                 return <button type="button" key={item.id} className={"ax-visual-style-card"+(selected?" is-selected":"")}
                   aria-pressed={selected} onClick={()=>onChange({...preference,designStyle:item.id as DesignStyleId})}>
-                  <span className={"ax-visual-style-swatch treatment-"+item.surfaceTreatment}>
+                  <span className={"ax-visual-style-swatch treatment-"+item.surfaceTreatment} style={{
+                    "--ax-style-swatch-primary":styleTokens.accent,
+                    "--ax-style-swatch-secondary":styleTokens.secondaryAccent,
+                    "--ax-style-swatch-tertiary":styleTokens.tertiaryAccent
+                  } as CSSProperties}>
                     <i/><i/><i/>
                   </span>
                   <span><strong>{item.label}</strong><small>{item.description}</small></span>
