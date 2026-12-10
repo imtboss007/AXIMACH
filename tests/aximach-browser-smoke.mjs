@@ -336,8 +336,15 @@ try {
   if (await exceptionFilter.getAttribute("aria-pressed") !== "true") throw new Error("Dashboard status filter did not activate.");
   await page.locator(".axdash-filterbar button").filter({ hasText: "All work" }).first().click();
   const firstOperation = page.locator(".axdash-operation-row").first();
+  const firstOperationId = await firstOperation.getAttribute("data-operation-id");
+  if (!firstOperationId) throw new Error("Dashboard work-queue row is missing its stable operation identity.");
   await firstOperation.click();
-  if (await firstOperation.getAttribute("aria-pressed") !== "true") throw new Error("Selecting a work-queue row did not update its selected state.");
+  await page.waitForFunction(id => {
+    const row = [...document.querySelectorAll(".axdash-operation-row")]
+      .find(element => element.getAttribute("data-operation-id") === id);
+    return row?.getAttribute("aria-pressed") === "true";
+  }, firstOperationId, { timeout: 5000 });
+  console.log("PASS work-queue selection: selected operation state commits and remains addressable by record ID");
   await dashboardModes.filter({ hasText: "Shop floor" }).click();
   await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
@@ -988,6 +995,28 @@ try {
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.locator("nav.command-rail").waitFor({ state: "attached" });
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  // Match the captured Android 12 phone viewport as well as the later 390px layout.
+  await mobilePage.setViewportSize({ width: 412, height: 660 });
+  const mobileMasthead = await mobilePage.locator("[data-testid='dashboard-cockpit'] .axdash-simple-header").evaluate(header => {
+    const rect = element => {
+      const box = element?.getBoundingClientRect();
+      return box ? { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height } : null;
+    };
+    const heading = header.querySelector(".axdash-simple-heading h1");
+    const actions = header.querySelector(".axdash-header-actions");
+    const controls = [...(actions?.querySelectorAll("button") || [])].map(rect);
+    return { viewport: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth,
+      header: rect(header), heading: rect(heading), actions: rect(actions), controls };
+  });
+  if (mobileMasthead.documentWidth > mobileMasthead.viewport + 1 || !mobileMasthead.heading || !mobileMasthead.actions ||
+      mobileMasthead.heading.bottom > mobileMasthead.actions.top + 1 || mobileMasthead.controls.length !== 3 ||
+      mobileMasthead.controls.some(control => !control || control.width < 44 || control.height < 44 ||
+        control.left < mobileMasthead.header.left - 1 || control.right > mobileMasthead.header.right + 1 ||
+        control.top < mobileMasthead.header.top - 1 || control.bottom > mobileMasthead.header.bottom + 1)) {
+    throw new Error("Android-sized dashboard masthead overlaps, clips or shrinks its controls: " + JSON.stringify(mobileMasthead));
+  }
+  console.log("PASS 412x660 Android dashboard masthead: stacked title, three visible touch-safe actions and no horizontal overflow");
+  await mobilePage.setViewportSize({ width: 390, height: 844 });
   const mobileModes=mobilePage.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
   await mobileModes.filter({hasText:"Workspaces"}).click();
   const mobileWorkspaceDesign=await mobilePage.locator("[data-view='workspaces']").evaluate(element=>{
