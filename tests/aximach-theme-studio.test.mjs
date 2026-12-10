@@ -110,6 +110,12 @@ test("Each design language palette is exposed to Theme Studio and live dashboard
   assert.ok(dashboardCss.includes('data-component-variant="industrial"'));
 });
 
+test("Theme Studio live creative previews use the selected design-language palette", () => {
+  assert.ok(studio.includes('<ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={visualStyle.accent} />'));
+  assert.ok(studio.includes('<AdditionalDesignLab accent={visualStyle.accent} />'));
+  assert.ok(studio.includes('<ComponentGallery accent={visualStyle.accent} />'));
+});
+
 test("Visual Experience Engine safely falls back for unknown style IDs and respects reduced motion", () => {
   const fallback = resolveDesignStyleTokens("unknown-style");
   const industrial = resolveDesignStyleTokens("industrial-engineering");
