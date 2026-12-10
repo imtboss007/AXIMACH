@@ -72,12 +72,42 @@ test("Visual Experience Engine exposes 25 distinct design languages with complet
   ];
   assert.deepEqual(DESIGN_STYLE_PRESETS.map(item => item.id), expected);
   assert.equal(new Set(DESIGN_STYLE_PRESETS.map(item => item.id)).size, 25);
+  const primaryAccents = new Set();
   for (const preset of DESIGN_STYLE_PRESETS) {
     const tokens = resolveDesignStyleTokens(preset.id);
-    for (const key of ["radiusSm","radiusMd","radiusLg","shadow","fontFamily","density","motionDuration","borderWidth"]) {
+    for (const key of ["radiusSm","radiusMd","radiusLg","shadow","fontFamily","density","motionDuration","borderWidth",
+      "accent","secondaryAccent","tertiaryAccent","iconTreatment","componentVariant"]) {
       assert.ok(tokens[key] !== undefined && tokens[key] !== "", preset.id + " missing " + key);
     }
+    for (const key of ["accent","secondaryAccent","tertiaryAccent"]) {
+      assert.match(tokens[key], /^#[0-9a-f]{6}$/i, preset.id + " has invalid " + key);
+    }
+    primaryAccents.add(tokens.accent);
   }
+  assert.equal(primaryAccents.size, 25, "Every design language must own a distinct primary accent.");
+});
+
+test("Each design language palette is exposed to Theme Studio and live dashboard styling", () => {
+  const visual = read("src/visualExperience.mjs");
+  const model = read("src/aximachThemeStudio.ts");
+  const studio = read("src/ThemeStudio.tsx");
+  const studioCss = read("src/aximach-theme-studio.css");
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  for (const token of ["--ax-style-accent","--ax-style-secondary-accent","--ax-style-tertiary-accent",
+    "--ax-style-icon-treatment","--ax-style-component-variant"]) {
+    assert.ok(model.includes('"'+token+'"'), "Missing global design token: " + token);
+  }
+  for (const swatchToken of ["--ax-style-swatch-primary","--ax-style-swatch-secondary","--ax-style-swatch-tertiary"]) {
+    assert.ok(studio.includes('"'+swatchToken+'"'), "Theme Studio does not expose " + swatchToken);
+    assert.ok(studioCss.includes("var("+swatchToken+")"), "Theme Studio does not render " + swatchToken);
+  }
+  assert.ok(visual.includes("const STYLE_PALETTES"));
+  assert.ok(dashboard.includes("data-icon-treatment={styleTokens.iconTreatment}"));
+  assert.ok(dashboard.includes("data-component-variant={styleTokens.componentVariant}"));
+  assert.ok(dashboardCss.includes("--axdash-accent:var(--ax-style-accent"));
+  assert.ok(dashboardCss.includes('data-icon-treatment="neon-outline"'));
+  assert.ok(dashboardCss.includes('data-component-variant="industrial"'));
 });
 
 test("Visual Experience Engine safely falls back for unknown style IDs and respects reduced motion", () => {
