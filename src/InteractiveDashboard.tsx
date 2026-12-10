@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import {
@@ -180,7 +181,11 @@ export default function DashboardWorkspace({
       setSelectedOperationId(id);
       return;
     }
-    transitionDocument.startViewTransition(() => setSelectedOperationId(id));
+    transitionDocument.startViewTransition(() => {
+      // React schedules state updates; commit inside the transition callback so
+      // the browser captures the new selected row in the same transition.
+      flushSync(() => setSelectedOperationId(id));
+    });
   };
 
   useEffect(() => {
