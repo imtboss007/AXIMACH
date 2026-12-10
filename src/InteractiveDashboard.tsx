@@ -264,7 +264,7 @@ export default function DashboardWorkspace({
         const isSelected = selectedOperation?.id === op.id;
         return <button type="button" key={op.id}
           className={"axdash-operation-row" + (isSelected ? " is-selected" : "")}
-          aria-pressed={isSelected}
+          aria-pressed={isSelected} data-operation-id={op.id}
           onClick={() => selectOperationWithTransition(op.id)}>
           <span className="axdash-operation-symbol"><Wrench size={17} /></span>
           <span className="axdash-operation-main">
