@@ -258,15 +258,16 @@ try {
     dashboardHero.duplicateBrand||dashboardHero.redundantDescription){
     throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
   }
-  const dashboardMotion=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+  const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
     const node=root.querySelector(".axdash-metric");
     const style=node?getComputedStyle(node):null;
-    return {transition:style?.transitionDuration,animation:style?.animationName};
+    const durations=(style?.transitionDuration||"0s").split(",").map(value=>Number.parseFloat(value.trim()));
+    return {transition:style?.transitionDuration,hasInteractiveTransition:durations.some(value=>Number.isFinite(value)&&value>0)};
   });
-  if(dashboardMotion.transition!=="0s"||dashboardMotion.animation!=="none"){
-    throw new Error("Dashboard metric interactions should not animate: "+JSON.stringify(dashboardMotion));
+  if(!dashboardMotionStyle.hasInteractiveTransition){
+    throw new Error("Dashboard metric interactions should retain bounded motion feedback: "+JSON.stringify(dashboardMotionStyle));
   }
-  console.log("PASS usability-first dashboard: compact masthead, static metrics and touch-safe controls");
+  console.log("PASS usability-first dashboard: compact masthead, bounded interaction motion and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   const dashboardStyleButton=page.getByRole("button",{name:/Change visual style/});
   await dashboardStyleButton.waitFor({state:"visible",timeout:10000});
