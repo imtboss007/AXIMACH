@@ -302,7 +302,10 @@ export default function DashboardWorkspace({
     data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
     <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
-        <h1>Manufacturing overview</h1>
+        <div className="axdash-heading-copy">
+          <h1>Manufacturing overview</h1>
+          <p>Orders, operations and factory activity</p>
+        </div>
         <div className="axdash-header-actions">
           <button type="button" className="axdash-style-trigger" onClick={onOpenThemeStudio} aria-label={"Change visual style. Current style: " + styleLabel}>
             <Palette size={14}/> <span>{styleLabel}</span>
