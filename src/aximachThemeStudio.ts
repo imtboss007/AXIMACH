@@ -266,7 +266,12 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     "--ax-style-font-family": styleTokens.fontFamily,
     "--ax-style-density": styleTokens.density,
     "--ax-style-motion-duration": styleTokens.motionDuration,
-    "--ax-style-border-width": styleTokens.borderWidth
+    "--ax-style-border-width": styleTokens.borderWidth,
+    "--ax-style-accent": styleTokens.accent,
+    "--ax-style-secondary-accent": styleTokens.secondaryAccent,
+    "--ax-style-tertiary-accent": styleTokens.tertiaryAccent,
+    "--ax-style-icon-treatment": styleTokens.iconTreatment,
+    "--ax-style-component-variant": styleTokens.componentVariant
   };
   tokens.chartColors.forEach((color,index) => { cssVariables[`--ax-theme-chart-${index+1}`] = color; });
   tokens.graphColors.forEach((color,index) => { cssVariables[`--ax-theme-graph-${index+1}`] = color; });
