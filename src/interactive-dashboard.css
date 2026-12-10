@@ -313,3 +313,84 @@
     min-height:44px!important;justify-content:center!important;
   }
 }
+
+/* Design-language palettes: preserve Theme Studio surface colours while
+   giving each of the 25 design systems its own intentional accent family. */
+.axdash[data-visual-style]{
+  --axdash-accent:var(--ax-style-accent,var(--ax-theme-accent,#25a3b5));
+  --axdash-cyan:var(--ax-style-secondary-accent,var(--ax-theme-secondary,#ee9f35));
+  --axdash-lime:var(--ax-style-tertiary-accent,var(--ax-theme-accent,#8397a5));
+  --axdash-motion-duration:var(--ax-style-motion-duration,180ms);
+}
+.axdash[data-visual-style] .axdash-metric,
+.axdash[data-visual-style] .axdash-mode,
+.axdash[data-visual-style] .axdash-operation-row,
+.axdash[data-visual-style] .axdash-panel,
+.axdash[data-visual-style] .axdash-process-flow-toggle{
+  transition-duration:var(--axdash-motion-duration);
+}
+.axdash[data-icon-treatment="neon-outline"] .axdash-metric-icon,
+.axdash[data-icon-treatment="luminous-line"] .axdash-metric-icon,
+.axdash[data-icon-treatment="iridescent-line"] .axdash-metric-icon{
+  border:1px solid var(--axdash-accent);
+  color:var(--axdash-accent);
+  box-shadow:0 0 14px color-mix(in srgb,var(--axdash-accent) 24%,transparent);
+}
+.axdash[data-icon-treatment="pixel-line"] .axdash-metric-icon,
+.axdash[data-icon-treatment="block"] .axdash-metric-icon,
+.axdash[data-icon-treatment="bold-block"] .axdash-metric-icon,
+.axdash[data-icon-treatment="high-contrast-solid"] .axdash-metric-icon{
+  border:2px solid var(--axdash-accent);
+  border-radius:2px!important;
+  color:var(--axdash-accent);
+  box-shadow:none;
+}
+.axdash[data-icon-treatment="soft-relief"] .axdash-metric-icon,
+.axdash[data-icon-treatment="organic-soft"] .axdash-metric-icon,
+.axdash[data-icon-treatment="friendly-rounded"] .axdash-metric-icon{
+  border:1px solid color-mix(in srgb,var(--axdash-accent) 32%,var(--axdash-line));
+  border-radius:14px!important;
+  background:color-mix(in srgb,var(--axdash-accent) 12%,var(--axdash-panel));
+  box-shadow:inset 2px 2px 5px rgba(0,0,0,.12),inset -2px -2px 5px rgba(255,255,255,.035);
+}
+.axdash[data-icon-treatment="metallic-line"] .axdash-metric-icon,
+.axdash[data-icon-treatment="chrome-outline"] .axdash-metric-icon{
+  border:1px solid color-mix(in srgb,var(--axdash-accent) 62%,var(--axdash-cyan));
+  background:linear-gradient(145deg,color-mix(in srgb,var(--axdash-accent) 18%,var(--axdash-panel)),var(--axdash-panel));
+  color:var(--axdash-accent);
+}
+.axdash[data-component-variant="hard-edge"] .axdash-panel,
+.axdash[data-component-variant="offset"] .axdash-panel,
+.axdash[data-component-variant="hard-edge"] .axdash-metric,
+.axdash[data-component-variant="offset"] .axdash-metric{
+  border-radius:2px!important;border-width:2px!important;
+}
+.axdash[data-component-variant="glass"] .axdash-panel,
+.axdash[data-component-variant="glass"] .axdash-metric{
+  background:color-mix(in srgb,var(--axdash-panel) 84%,transparent)!important;
+  border-color:color-mix(in srgb,var(--axdash-accent) 34%,var(--axdash-line))!important;
+  backdrop-filter:blur(12px) saturate(1.15);
+}
+.axdash[data-component-variant="soft"] .axdash-panel,
+.axdash[data-component-variant="soft"] .axdash-metric{border-radius:16px!important}
+.axdash[data-component-variant="neon"] .axdash-panel,
+.axdash[data-component-variant="neon"] .axdash-metric{
+  border-color:color-mix(in srgb,var(--axdash-accent) 55%,var(--axdash-line))!important;
+  box-shadow:0 0 18px color-mix(in srgb,var(--axdash-accent) 12%,transparent)!important;
+}
+.axdash[data-component-variant="terminal"]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important}
+.axdash[data-component-variant="compact"] .axdash-panel{padding:10px!important}
+.axdash[data-component-variant="industrial"] .axdash-panel,
+.axdash[data-component-variant="industrial"] .axdash-metric{border-left:2px solid var(--axdash-accent)!important}
+.axdash[data-component-variant="mobile"] button{min-height:44px}
+.axdash[data-component-variant="polished"] .axdash-panel,
+.axdash[data-component-variant="polished"] .axdash-metric{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.14)!important;
+}
+.axdash[data-motion-mode="reduced"] .axdash-metric,
+.axdash[data-motion-mode="reduced"] .axdash-mode,
+.axdash[data-motion-mode="reduced"] .axdash-operation-row,
+.axdash[data-motion-mode="reduced"] .axdash-panel,
+.axdash[data-motion-mode="reduced"] .axdash-process-flow-toggle{
+  transition-duration:0ms!important;
+}
