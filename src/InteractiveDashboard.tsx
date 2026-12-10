@@ -15,7 +15,7 @@ import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
-import { DESIGN_STYLE_PRESETS } from "./visualExperience.mjs";
+import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "./visualExperience.mjs";
 
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
@@ -173,6 +173,7 @@ export default function DashboardWorkspace({
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const activeMotionMode = prefersReducedMotion ? "reduced" : motionMode;
+  const styleTokens = resolveDesignStyleTokens(designStyleId);
   const styleLabel = DESIGN_STYLE_PRESETS.find(item=>item.id===designStyleId)?.label ?? "Industrial Engineering";
   const cycleMotionMode = () => setMotionMode(current => current === "balanced" ? "expressive" : current === "expressive" ? "reduced" : "balanced");
   const selectOperationWithTransition = (id: string) => {
@@ -297,7 +298,8 @@ export default function DashboardWorkspace({
   </div>;
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
-    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view} data-visual-style={designStyleId} data-motion-mode={activeMotionMode}>
+    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view} data-visual-style={designStyleId} data-motion-mode={activeMotionMode}
+    data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
     <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
         <h1>Manufacturing overview</h1>
