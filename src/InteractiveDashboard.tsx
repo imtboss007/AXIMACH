@@ -10,7 +10,6 @@ import { activeRows, useManufacturingData } from "./manufacturingData";
 import { useAximachExperience } from "./experience/ExperienceRuntime";
 import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
-import DashboardSignalPanel from "./DashboardSignalPanel";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
@@ -158,7 +157,6 @@ export default function DashboardWorkspace({
     } catch { return defaults; }
   });
   const [view, setView] = useState<DashboardView>(initialPreferences.view);
-  const [operationsAtlasOpen, setOperationsAtlasOpen] = useState(false);
   const [filter, setFilter] = useState<OperationFilter>("all");
   const [search, setSearch] = useState("");
   const [selectedOperationId, setSelectedOperationId] = useState("");
@@ -302,7 +300,8 @@ export default function DashboardWorkspace({
     <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
         <div className="axdash-heading-copy">
-          <h1>Manufacturing overview</h1>
+          <h1>Production desk</h1>
+          <p className="axdash-header-deck">Job routes, saved work and exceptions.</p>
         </div>
         <div className="axdash-header-actions">
           <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
@@ -332,29 +331,7 @@ export default function DashboardWorkspace({
     </nav>
 
     {view === "command" && <div className="axdash-view" data-view="command">
-      <DashboardSignalPanel
-        completedQuantity={completedQuantity}
-        plannedQuantity={plannedQuantity}
-        completionPercent={completionPercent}
-        openCount={openOperations.length}
-        plannedCount={plannedOperationsCount}
-        runningCount={runningOperations.length}
-        completedCount={completedOperations.length}
-        exceptionCount={exceptions.length}
-        companyCount={companies.length}
-        orderCount={purchaseOrders.length}
-        componentCount={components.length}
-        operationCount={operations.length}
-        activeTransportCount={activeTransport.length}
-        onFilter={nextFilter => { setFilter(nextFilter); setView("command"); }}
-        onOpenShopFloor={() => setView("production")}
-        onSelectModule={onSelectModule}
-      />
-      <button type="button" className="axdash-process-flow-toggle" data-testid="dashboard-process-flow-toggle"
-        aria-expanded={operationsAtlasOpen} onClick={() => setOperationsAtlasOpen(value => !value)}>
-        {operationsAtlasOpen ? "Hide process flow" : "Show process flow"} <ArrowRight size={14} />
-      </button>
-      {operationsAtlasOpen && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
+      {renderRoute()}
 
       <div className="axdash-command-grid">
         <section className="axdash-panel axdash-workqueue" data-testid="dashboard-cockpit-operations">
@@ -378,22 +355,6 @@ export default function DashboardWorkspace({
         </section>
 
         <aside className="axdash-command-aside">
-          <section className="axdash-panel axdash-selected-card" data-testid="dashboard-cockpit-selected">
-            <div className="axdash-panel-heading"><div><span className="axdash-kicker">SELECTED OPERATION</span><h2>{selectedOperation?.name || "No operation selected"}</h2>
-              <p>{selectedPo?.number || "No linked purchase order"} · {selectedComponent?.partNumber || selectedComponent?.name || "Component not linked"}</p></div></div>
-            {selectedOperation ? <>
-              <div className="axdash-selected-status"><StatusPill status={selectedOperation.status} /><b>{selectedOperation.quantity > 0 ? Math.round(Math.max(0, Math.min(selectedOperation.quantity, selectedOperation.completed)) / selectedOperation.quantity * 100) : 0}% complete</b></div>
-              <div className="axdash-selected-progress"><i style={{ width: (selectedOperation.quantity > 0 ? Math.round(Math.max(0, Math.min(selectedOperation.quantity, selectedOperation.completed)) / selectedOperation.quantity * 100) : 0) + "%" }} /></div>
-              <dl className="axdash-detail-grid">
-                <div><dt>Vendor</dt><dd>{selectedVendor?.company || "Not assigned"}</dd></div>
-                <div><dt>Process</dt><dd>{selectedOperation.category || "Not specified"}</dd></div>
-                <div><dt>Workcentre / machine</dt><dd>{selectedOperation.machine || "Not assigned"}</dd></div>
-                <div><dt>Planned end</dt><dd>{selectedOperation.plannedEnd || "Not recorded"}</dd></div>
-              </dl>
-              <button type="button" className="axdash-primary-action" onClick={() => onSelectModule("production", operationContext(selectedOperation))}>Open this operation <ArrowUpRight size={15} /></button>
-            </> : <div className="axdash-empty"><ClipboardList size={22} /><strong>No saved operations yet</strong><span>Create a purchase order and route to populate the work queue.</span><button type="button" onClick={() => onSelectModule("purchasing")}>Create a purchase order</button></div>}
-          </section>
-
           {showPriority && <section className="axdash-panel axdash-priority-card" data-testid="dashboard-cockpit-priority">
             <div className="axdash-panel-heading"><div><span className="axdash-kicker">EXCEPTIONS / DUE DATES</span><h2>Priority queue</h2>
               <p>Only recorded overdue, quality-hold and due-today items.</p></div><span className={"axdash-priority-count" + (exceptions.length ? " has-alert" : "")}>{exceptions.length + dueToday.length}</span></div>
@@ -408,15 +369,7 @@ export default function DashboardWorkspace({
       </div>
 
 
-      <section className="axdash-quick-actions">
-        <div><span className="axdash-kicker">DIRECT ACTIONS</span><h2>Move to a workspace</h2></div>
-        {QUICK_MODULES.slice(0, 6).map(item => {
-          const Icon = item.icon;
-          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
-            <Icon size={17} /><span>{item.label}</span><ArrowUpRight size={13} />
-          </button>;
-        })}
-      </section>
+
     </div>}
 
     {view === "production" && <div className="axdash-view" data-view="production">
