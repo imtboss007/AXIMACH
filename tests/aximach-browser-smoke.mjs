@@ -372,8 +372,14 @@ try {
   if(!(await operationsAtlas.locator("[data-testid='operations-atlas-job-label']").innerText()).includes(browserFixture.purchaseOrder.number))throw new Error("Operations Atlas did not identify the focused purchase order in its job header.");
   if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the saved operation route.");
   const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
+  const selectedStageName=await atlasNode.locator(":scope > strong").innerText();
   await atlasNode.click();
-  if(await atlasNode.getAttribute("aria-pressed")!=="true")throw new Error("Selecting an atlas stage did not synchronize its focus.");
+  await page.waitForFunction(()=>{
+    const node=document.querySelectorAll("[data-testid='operations-atlas-node']")[1];
+    return node?.getAttribute("aria-pressed")==="true";
+  },{timeout:5000});
+  if(await operationsAtlas.locator(".oa-focus h3").innerText()!==selectedStageName)
+    throw new Error("Selecting an atlas stage did not synchronize the single focus inspector.");
   await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
   await operationsAtlas.getByRole("button",{name:/Resources/}).click();
