@@ -86,10 +86,11 @@ function MetricNumber({ value }: { value: number }) {
   const display = useTransform(spring, current => Math.round(current).toLocaleString("en-IN"));
 
   useEffect(() => {
-    spring.set(value);
-  }, [spring, value]);
+    if (prefersReducedMotion) spring.jump(value);
+    else spring.set(value);
+  }, [spring, value, prefersReducedMotion]);
 
-  if (prefersReducedMotion) return <>{value.toLocaleString("en-IN")}</>;
+  if (prefersReducedMotion) return <span aria-hidden="true">{value.toLocaleString("en-IN")}</span>;
   return <motion.span aria-hidden="true">{display}</motion.span>;
 }
 
@@ -101,7 +102,7 @@ function MetricTile({
 }) {
   return <button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong aria-live="polite" aria-atomic="true">{typeof value === "number" ? <MetricNumber value={value} /> : value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong aria-live="polite" aria-atomic="true">{typeof value === "number" ? <><span className="axdash-sr-only">{value.toLocaleString("en-IN")}</span><MetricNumber value={value} /></> : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
   </button>;
 }
