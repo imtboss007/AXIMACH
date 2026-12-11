@@ -2297,21 +2297,26 @@ try {
     const signalBox=signal?.getBoundingClientRect();
     const recordMap=element.querySelector(".axdash-record-map");
     const recordBox=recordMap?.getBoundingClientRect();
-    const touchControls=[...element.querySelectorAll(".axdash-signal-state,.axdash-record-node")].map(node=>{
+    const statusControls=[...(element.querySelectorAll(".axdash-signal-state"))].map(node=>{
       const rect=node.getBoundingClientRect();
       return {left:rect.left,right:rect.right,height:rect.height};
     });
+    const recordNodes=[...(recordMap?.querySelectorAll(".axdash-record-node")||[])].map(node=>node.getBoundingClientRect().height);
     return {left:box.left,right:box.right,width:box.width,
       signalRight:signalBox?.right||0,recordMapRight:recordBox?.right||0,
+      recordMapOverflowX:recordMap?getComputedStyle(recordMap).overflowX:"none",
+      recordNodeCount:recordNodes.length,recordNodeHeights:recordNodes,
       documentWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth,
-      touchControls};
+      statusControls};
   });
   if(mobileOverviewState.right>mobileOverviewState.viewportWidth+1||
     mobileOverviewState.signalRight>mobileOverviewState.viewportWidth+1||
     mobileOverviewState.recordMapRight>mobileOverviewState.viewportWidth+1||
     mobileOverviewState.documentWidth>mobileOverviewState.viewportWidth+1||
-    mobileOverviewState.touchControls.some(control=>control.left<0||control.right>mobileOverviewState.viewportWidth+1||control.height<44)){
-    throw new Error("Mobile manufacturing overview must contain the production signal and keep actions touch-safe: "+JSON.stringify(mobileOverviewState));
+    mobileOverviewState.recordMapOverflowX!=="auto"||mobileOverviewState.recordNodeCount!==5||
+    mobileOverviewState.recordNodeHeights.some(height=>height<44)||
+    mobileOverviewState.statusControls.some(control=>control.left<0||control.right>mobileOverviewState.viewportWidth+1||control.height<44)){
+    throw new Error("Mobile manufacturing overview must contain the production signal, scroll its record path internally and keep status actions touch-safe: "+JSON.stringify(mobileOverviewState));
   }
   console.log("PASS mobile manufacturing overview: production pulse, status actions and connected records stay inside viewport");
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
