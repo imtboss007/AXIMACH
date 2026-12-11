@@ -6,6 +6,7 @@ This directory adopts the shared, template-based Spec-Driven Development structu
 
 - `memory/constitution.md`: AXIMACH project guardrails. It is explicitly marked proposed and is not represented as owner-ratified.
 - `templates/`: the official Spec Kit constitution, feature specification, implementation plan, task-list and checklist templates, copied from the upstream `github/spec-kit` repository.
+- `LICENSE-spec-kit.txt`: the upstream Spec Kit MIT licence text required for the copied template files.
 - `../specs/`: AXIMACH's spec-of-specs roadmap and bounded feature packages.
 
 ## How this repository is using Spec Kit
