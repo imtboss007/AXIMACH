@@ -613,3 +613,84 @@
     transition:none;
   }
 }
+
+
+/* Dashboard readability pass: retain the industrial hierarchy while lifting
+   supporting text and control labels above micro-type on desktop and phones. */
+.axdash.dashboard-cockpit-redesign .axdash-simple-status{
+  font-size:10px;
+  line-height:1.45;
+}
+.axdash.dashboard-cockpit-redesign .axdash-date{
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-kicker{
+  font-size:9px;
+  letter-spacing:.11em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading p{
+  font-size:11px;
+  line-height:1.45;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode strong{
+  font-size:12px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode small{
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-all-modules{
+  font-size:11px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-copy small{
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-copy em{
+  font-size:9px;
+  line-height:1.4;
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row strong{
+  font-size:12px;
+  line-height:1.35;
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row small,
+.axdash.dashboard-cockpit-redesign .axdash-operation-meta{
+  font-size:10px;
+  line-height:1.4;
+}
+.axdash.dashboard-cockpit-redesign .axdash-search input{
+  font-size:12px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-filterbar button{
+  font-size:10px;
+  min-height:36px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-detail-grid dt{
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-detail-grid dd{
+  font-size:11px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.axdash.dashboard-cockpit-redesign .axdash-quick-actions>button{
+  font-size:11px;
+  min-height:44px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-style-trigger,
+.axdash.dashboard-cockpit-redesign .axdash-motion-trigger{
+  font-size:11px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading h2{
+  text-wrap:balance;
+}
+@media(max-width:680px){
+  .axdash.dashboard-cockpit-redesign .axdash-panel-heading p{
+    font-size:11px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-mode strong{
+    font-size:11px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-filterbar button{
+    min-height:40px;
+  }
+}
