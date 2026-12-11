@@ -104,6 +104,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Smoke-test all module routes and navigation
         run: node tests/aximach-browser-smoke.mjs
+      - name: Upload dashboard visual regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-dashboard-visual-regression
+          path: artifacts/dashboard-visual-regression/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:
