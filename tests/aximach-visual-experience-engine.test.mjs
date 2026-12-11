@@ -127,8 +127,8 @@ test("additional supplied references have dedicated interactive labs in Theme St
     read("../src/experience/ComponentGallery.tsx"),
     read("../src/experience/showcase.css")
   ]);
-  assert.ok(theme.includes("<AdditionalDesignLab accent={tokens.accent} />"));
-  assert.ok(theme.includes("<ComponentGallery accent={tokens.accent} />"));
+  assert.ok(theme.includes("<AdditionalDesignLab accent={visualStyle.accent} />"));
+  assert.ok(theme.includes("<ComponentGallery accent={visualStyle.accent} />"));
   for (const family of ["15 background treatments","18 text animation styles","10 navigation patterns","Searchable combobox","Segmented control & carousel","Progressive disclosure","Useful feedback & empty states","Adaptive density & sticky context","19 UX & animation principles"]) {
     assert.ok(lab.includes(family), "Missing reference family: " + family);
   }
@@ -150,8 +150,8 @@ test("Advanced design lab and all 20 component previews are mounted in Theme Stu
   ]);
   assert.ok(theme.includes('import AdditionalDesignLab from "./experience/AdditionalDesignLab"'));
   assert.ok(theme.includes('import ComponentGallery from "./experience/ComponentGallery"'));
-  assert.ok(theme.includes("<AdditionalDesignLab accent={tokens.accent} />"));
-  assert.ok(theme.includes("<ComponentGallery accent={tokens.accent} />"));
+  assert.ok(theme.includes("<AdditionalDesignLab accent={visualStyle.accent} />"));
+  assert.ok(theme.includes("<ComponentGallery accent={visualStyle.accent} />"));
   for (const label of ["Bottom sheet","Drawer","Modal dialog","Toast notification","Mega menu","Popover","Tooltip","Hamburger menu","Accordion","Stepper","Segmented control","Toggle switch","Carousel","Range slider","Chips","Breadcrumbs","Skeleton screen","Pagination","Badges","Empty state"]) {
     assert.ok(gallery.includes(label), "Missing component preview: " + label);
   }
