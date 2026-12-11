@@ -58,7 +58,7 @@ This report directly confirms AXIMACH's current source and feature files. It doe
 - **HyperFrames:** the repository describes an HTML/CSS/JavaScript/media-to-MP4 rendering framework with CLI/Studio/SDK workflows. GitHub metadata reports Apache-2.0. The README advertises Node.js `>=22.19`, while AXIMACH declares `>=20.18.0`; decision: separate optional media tool, not a production app dependency.
 - **Hallmark:** a MIT-licensed design skill for coding-agent environments. Its inspected skill describes project pre-flight, 50 visual themes, Floor/Reflex/Finish review gates, content/wiring preservation and a responsive `sloplint` browser audit. The render audit needs Puppeteer Core and Chrome; AXIMACH already has Playwright. Decision: reference and selective QA checklist only, not runtime installation.
 
-No application code was copied from these sources. The 441-name repository-derived catalogue remains a pinned name/path index, not an adoption record.
+The 441-name repository-derived catalogue remains pinned to its four source commits. Its exact component/effect names and file URLs are imported as data; the adoption matrix records which patterns were adapted, already present, candidate, showcase-only or deferred. The KPI numeric spring is the one new named catalogue adaptation in the live dashboard.
 
 ## 11 Dec 2026 — Original prompt recovery and source audit extension
 
@@ -69,6 +69,7 @@ The exact governing source was recovered from `docs/MASTER_UI_UX_VFX_MOTION_CREA
 - `data/design-intelligence/aximach-master-spec-index.csv` indexes all 521 explicit design/motion/VFX/visualisation/AI/responsive/device/performance/accessibility/security entries with source-line provenance.
 - The earlier recovered GitHub design/component catalogue is now found and imported: 460 source occurrences from four supplied repositories, deduplicated to 441 unique names. See `data/design-intelligence/recovered-github-techniques-441.csv` and `docs/RECOVERED_GITHUB_DESIGN_TECHNIQUE_CATALOG.md`. It is a source-derived catalogue of named components/effects/patterns, not 441 separate academic principles.
 - UI/UX Pro Max MIT catalogues have been imported and are searchable; its 984 records are separate from the original AXIMACH prompt.
+- The 441-name GitHub design-technique catalogue from four named source repos is imported and searchable, with a separate 441-row AXIMACH adoption matrix. The combined search engine contains 2,103 mixed records (521 master spec +984 UI/UX Pro Max +157 source status +441 recovered components), not 2,103 unique techniques.
 - The actual AXIMACH stack is React 19, TypeScript, Vite, Motion, ECharts, XYFlow, Capacitor and Electron. Tailwind and Three/R3F/Drei are not dependencies in the current package manifest.
 
 Not all 157 A–K entries have been individually investigated. The machine-readable status file is the current audit boundary.
