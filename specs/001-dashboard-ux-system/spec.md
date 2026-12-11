@@ -23,16 +23,16 @@ A manufacturing user can select any of the 25 named AXIMACH design languages fro
 
 ### User Story 2 — Use the 19 documented UX and motion principles appropriately (Priority: P1)
 
-The user receives clear, immediate feedback for KPI changes, work-queue entry, selected-operation transitions, process-flow disclosure, focus/hover, progress, completion and exceptions. Motion is restrained, interruptible and controlled; OS reduced-motion preference always wins.
+The user receives clear, immediate feedback for route-stage selection, work-queue entry, route-lens changes, focus/hover, progress, completion and exceptions. Supporting dashboard metrics may animate where useful. Motion is restrained, interruptible and controlled; OS reduced-motion preference always wins.
 
 **Why this priority**: The prompt explicitly names 19 principles and requires them to be implemented, not merely listed. Motion must aid operational understanding rather than decorate every screen.
 
 **Independent Test**: Exercise each mapped principle on the dashboard with keyboard, mouse and touch. Repeat with application Reduced mode and OS `prefers-reduced-motion`.
 
 **Acceptance Scenarios**:
-1. **Given** KPI values change, **When** the update is displayed, **Then** the existing shared NumberTicker is reused, the value is announced accessibly and no duplicate ticker implementation is introduced.
-2. **Given** an operation is selected, **When** selection changes, **Then** the selected card/row transition is coherent, immediate and skipped safely in reduced-motion mode.
-3. **Given** the user changes motion mode or the OS requests reduced motion, **When** the dashboard renders, **Then** no required action is delayed or made inaccessible.
+1. **Given** a numeric metric changes in a supporting dashboard view, **When** the update is displayed, **Then** the existing shared NumberTicker is reused, the value is announced accessibly and no duplicate ticker implementation is introduced; the Overview is not filled with a KPI tile strip.
+2. **Given** an operation is selected from the ledger or traveller, **When** selection changes, **Then** the same job line's saved route and single focus inspector update coherently and immediately, and transitions are skipped safely in reduced-motion mode.
+3. **Given** the user changes a traveller lens, motion mode or the OS requests reduced motion, **When** the dashboard renders, **Then** no required action is delayed or made inaccessible.
 4. **Given** an operation completes or is an exception, **When** status is displayed, **Then** the state is conveyed by text/icon and not colour alone.
 
 ### User Story 3 — Use the dashboard on phone and desktop (Priority: P1)
@@ -43,7 +43,7 @@ A phone user receives a proper mobile layout, readable content, accessible touch
 
 **Acceptance Scenarios**:
 1. **Given** a 390px-wide phone viewport, **When** the dashboard and navigation are used, **Then** the page does not overflow horizontally and visible primary controls meet the project's 44px minimum target.
-2. **Given** a reduced-height phone viewport, **When** the dashboard loads, **Then** headings, actions and KPI tiles remain reachable and do not collide.
+2. **Given** a reduced-height phone viewport, **When** the dashboard loads, **Then** the masthead, traveller lenses, route stages and intervention list remain reachable and do not collide; horizontal route overflow stays inside the route lane.
 3. **Given** a keyboard-only user, **When** they navigate dashboard controls, **Then** focus remains visible and all actions can be completed without a pointer.
 
 ### User Story 4 — Preserve manufacturing behavior while improving the interface (Priority: P1)
@@ -80,14 +80,14 @@ The dashboard remains a concise overview of actual AXIMACH data and navigates to
 - **FR-008**: Primary mobile controls MUST meet the existing 44px touch-target requirement.
 - **FR-009**: The dashboard MUST retain existing manufacturing data calculations, navigation callbacks and selected-operation context.
 - **FR-010**: All implementation and acceptance code MUST reuse the existing project toolchain unless research justifies a new dependency and the owner approves it.
-- **FR-011**: The dashboard MUST expose a production pulse derived exclusively from saved operation quantities and must state when machine telemetry/OEE is not available or inferred.
-- **FR-012**: The dashboard MUST provide live status-filter actions and navigable record-coverage nodes using existing work-queue filters, module routes and saved-record counts; these must not imply a fabricated process state.
+- **FR-011**: The Main Dashboard Overview MUST lead with the existing branch-aware Operations Atlas for the selected saved purchase-order line. Only saved operation stages, branches and explicit route relationships may be shown; visual order MUST NOT imply an unsaved dependency.
+- **FR-012**: Selecting an operation from the traveller or work ledger MUST synchronize one focus inspector for that same saved job line. Route logic, schedule and resource lenses MUST preserve source records, planned/actual date distinction and missing-data states; duplicate selected-operation cards, generic KPI strips and pseudo-process navigation paths MUST NOT be reintroduced.
 
 ### Key Entities
 
 - **DesignStylePreset**: Existing style identifier, label, palette and presentation tokens.
 - **DashboardExperiencePreference**: Existing persisted view, density, background and motion mode.
-- **ManufacturingKPI**: A dashboard metric derived from active manufacturing records; it is not a new persisted record.
+- **ManufacturingKPI**: A supporting-view metric derived from active manufacturing records; it is not a new persisted record and is not the primary Overview composition.
 - **OperationSelection**: Existing operation ID and associated navigation context.
 
 ## Success Criteria
@@ -98,8 +98,8 @@ The dashboard remains a concise overview of actual AXIMACH data and navigates to
 - **SC-004**: Keyboard, screen-reader announcement and reduced-motion checks pass for changed controls.
 - **SC-005**: Existing manufacturing regression tests pass; no manufacturing data schema or stable identifier changes are introduced.
 - **SC-006**: Latest-head web build, browser acceptance and relevant package workflows complete successfully before the slice is declared validated.
-- **SC-007**: The production pulse reflects the exact saved quantity calculation and its four status controls filter the existing work queue.
-- **SC-008**: The five connected-record nodes navigate to their existing modules and display counts from active saved records.
+- **SC-007**: The Overview traveller shows only the selected PO line's saved operations, branch names and explicit relationship records, with no invented dependency links.
+- **SC-008**: Selecting any visible traveller stage updates the same operation inspector; planned and actual schedule windows remain separate, missing dates remain missing and mobile route scrolling does not expand the page width.
 
 ## Assumptions
 
