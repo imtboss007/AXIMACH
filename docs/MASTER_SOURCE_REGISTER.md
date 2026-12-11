@@ -56,6 +56,7 @@ The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the sour
 - Machine-readable original UI/UX/VFX/design/QA index: `data/design-intelligence/aximach-master-spec-index.csv` — 521 list entries, 519 distinct strings, each preserving section, heading and source line.
 - UI/UX Pro Max source catalogues are copied under `data/design-intelligence/ui-ux-pro-max/` with the upstream MIT licence.
 - Recovered GitHub design-technique catalogue: 441 distinct names from 460 source occurrences in React Bits, Magic UI, Cult UI and Motion Primitives; imported at `data/design-intelligence/recovered-github-techniques-441.csv`.
+- AXIMACH adoption decisions for every recovered name are in `data/design-intelligence/recovered-technique-adoption-matrix.csv`.
 - Combined searchable inventory is now 2,103 structured records: 521 original AXIMACH master-spec entries + 984 UI/UX Pro Max records + 157 A–K status entries + 441 recovered GitHub technique names. The inventory is mixed and overlapping, not 2,103 unique techniques.
 - Search CLI: `scripts/aximach-design-intelligence.mjs`. Commands: `npm run design:intelligence:summary`, `npm run design:intelligence:manufacturing`, and `npm run test:design-intelligence`.
 
