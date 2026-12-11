@@ -1028,3 +1028,83 @@
   .axdash.dashboard-cockpit-redesign .axdash-simple-header .axdash-heading-copy{width:100%!important}
   .axdash.dashboard-cockpit-redesign .axdash-simple-header .dashboard-cockpit-command{min-height:48px!important}
 }
+
+
+/* Dashboard destinations read as an editorial rail, not a generic tab-card. */
+.axdash.dashboard-cockpit-redesign .axdash-modebar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:clamp(15px,2.4vw,30px)!important;
+  overflow:visible!important;
+  padding:0!important;
+  border:0!important;
+  border-bottom:1px solid var(--dash-line)!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  min-width:0!important;
+  min-height:46px!important;
+  padding:9px 3px 8px!important;
+  border:0!important;
+  border-bottom:2px solid transparent!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--dash-muted)!important;
+  text-align:left!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode.is-active{
+  border-bottom-color:var(--dash-accent)!important;
+  background:transparent!important;
+  color:var(--dash-ink)!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode>span strong{
+  font-size:11px!important;
+  font-weight:700!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode>svg{
+  color:var(--dash-muted);
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode.is-active>svg{
+  color:var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-all-modules{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-height:42px!important;
+  margin:0 0 0 auto!important;
+  padding:0 3px 0 9px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--dash-accent)!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-all-modules:hover{
+  background:transparent!important;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+@media(max-width:680px){
+  .axdash.dashboard-cockpit-redesign .axdash-modebar{
+    justify-content:flex-start!important;
+    gap:18px!important;
+    overflow-x:auto!important;
+    overscroll-behavior-x:contain;
+    scrollbar-width:thin;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-mode{min-height:48px!important}
+  .axdash.dashboard-cockpit-redesign .axdash-all-modules{
+    width:auto!important;
+    min-height:48px!important;
+    margin-left:auto!important;
+  }
+}
