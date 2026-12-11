@@ -16,11 +16,11 @@ This roadmap decomposes the standing AXIMACH master creative-engineering prompt 
 | ID | Feature | Primary result | Current state |
 |---|---|---|---|
 | 001 | [Dashboard design and 19 UX principles](./001-dashboard-ux-system/spec.md) | A visually coherent, responsive dashboard with every named style and mapped principle working | In progress in existing PR #34; latest CI still requires confirmation |
-| 002 | [Application-wide visual system](./002-app-wide-visual-system/spec.md) | The selected style propagates coherently to all 22 module workspaces without breaking manufacturing semantics | Planned; includes ten owner-supplied navigation patterns and ten website references |
+| 002 | [Application-wide visual system](./002-app-wide-visual-system/spec.md) | The selected style propagates coherently to all 22 module workspaces without breaking manufacturing semantics | Planned |
 | 003 | [Repository and technique intelligence](./003-repository-technique-intelligence/spec.md) | Evidence-backed inventory, licence/compatibility decisions and actionable adoption mapping | Catalogue imported; repository verification and real adoption remain incomplete |
 | 004 | [Motion, VFX and spatial capability platform](./004-motion-vfx-spatial-platform/spec.md) | Reusable, opt-in motion/VFX/3D capabilities with performance and reduced-motion fallbacks | Planned; includes the six owner-supplied website effects; existing Motion, 3D, SVG, Canvas/WebGL and React Flow are reuse candidates |
 | 005 | [Responsive, accessibility and performance validation](./005-responsive-accessibility-performance/spec.md) | Multi-device acceptance across all relevant routes, accessibility and performance evidence | Partially present in CI; latest web acceptance requires revalidation |
-| 006 | [Interactive experience lab](./006-interactive-experience-lab/spec.md) | A real in-app showcase of implemented styles, components, motion, VFX, 3D and accessibility examples | Planned |
+| 006 | [Interactive experience lab](./006-interactive-experience-lab/spec.md) | A real in-app showcase of implemented styles, components, motion, VFX, 3D and accessibility examples | Planned; includes ten owner-supplied navigation patterns and ten website references |
 | 007 | [Data visualisation and AI-native interfaces](./007-data-ai-interface-patterns/spec.md) | Grounded data/agent interface patterns with controlled execution, approval and observable states | Planned |
 
 ## Delivery order and dependencies
