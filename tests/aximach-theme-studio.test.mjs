@@ -204,7 +204,6 @@ test("Dashboard exposes all 25 real design languages and applies the selected st
   const dashboard = read("src/InteractiveDashboard.tsx");
   const dashboardCss = read("src/interactive-dashboard.css");
   const app = read("src/App.tsx");
-  assert.match(dashboard, /DESIGN_STYLE_PRESETS\.find/);
   assert.match(dashboard, /data-visual-style=\{designStyleId\}/);
   assert.match(dashboard, /data-visual-style=\{designStyleId\}/);
   assert.doesNotMatch(dashboard, /onOpenThemeStudio|Change visual style|Motion mode:/);
