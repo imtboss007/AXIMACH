@@ -153,9 +153,13 @@ test("Manufacturing overview uses theme-aware readable text and a static surface
   assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
   assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
     "An obsolete outer two-column grid must not constrain the compact dashboard layout.");
-  assert.ok(dashboard.includes("function MetricNumber") && dashboard.includes("useSpring(value") &&
-    dashboard.includes("if (prefersReducedMotion) return"),
-    "Real KPI value changes may use spring motion with a static reduced-motion fallback.");
+  const ticker = read("src/visuals/NumberTicker.tsx");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"') &&
+    dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'),
+    "KPI value changes must reuse the existing visual ticker without duplicating the animation component.");
+  assert.ok(ticker.includes("useSpring(motionValue, { damping: 60, stiffness: 100 })") &&
+    ticker.includes("springValue.jump(value)") && ticker.includes("prefersReducedMotion"),
+    "The shared ticker must keep bounded spring motion and a stationary reduced-motion fallback.");
   const navStart = dashboard.indexOf('<nav className="axdash-modebar"');
   const navEnd = dashboard.indexOf("</nav>", navStart);
   assert.ok(navStart >= 0 && navEnd > navStart);
