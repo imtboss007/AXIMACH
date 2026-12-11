@@ -141,11 +141,11 @@ test("Visual Experience Engine safely falls back for unknown style IDs and respe
 });
 
 
-test("Manufacturing overview uses theme-aware readable text and a static surface", () => {
+test("Production desk uses theme-aware readable text and a static surface", () => {
   const dashboard = read("src/InteractiveDashboard.tsx");
   const dashboardCss = read("src/interactive-dashboard.css");
   assert.ok(dashboard.includes("axdash-simple-heading"), "Dashboard must use the concise functional heading.");
-  assert.ok(dashboard.includes("Manufacturing overview"), "Dashboard title must use clear user-facing language.");
+  assert.ok(dashboard.includes("Production desk"), "Dashboard title must use clear user-facing language.");
   assert.ok(dashboardCss.includes(".axdash .axdash-simple-heading h1"));
   assert.ok(dashboardCss.includes("color:var(--axdash-text)"));
   assert.ok(dashboardCss.includes("color:var(--axdash-muted)"));
