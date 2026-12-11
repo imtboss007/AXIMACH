@@ -5,7 +5,7 @@ Scope: Existing AXIMACH dashboard only. No manufacturing data model changes.
 
 ## Design styles — 25 live dashboard treatments
 
-The dashboard root receives the saved Theme Studio `designStyleId` as `data-visual-style`. The dashboard header exposes a direct Theme Studio entry point and shows the currently selected design language. The dashboard stylesheet contains dedicated treatment selectors for every preset:
+The dashboard root receives the saved Theme Studio `designStyleId` as `data-visual-style`. Theme Studio remains in Settings; the dashboard consumes the selected design language without embedding appearance controls in its operational header. The dashboard stylesheet contains dedicated treatment selectors for every preset:
 
 1. Minimalist Premium — restrained borders and soft surface.
 2. Swiss / Editorial — hard grid, editorial type and no ornamental shadow.
@@ -33,7 +33,7 @@ The dashboard root receives the saved Theme Studio `designStyleId` as `data-visu
 24. Industrial Engineering — manufacturing-first technical surfaces.
 25. Mobile-first Consumer — touch-first control sizing and rounded surfaces.
 
-All styles remain selectable through the existing Theme Studio. The dashboard button opens that same editor; it does not create a second theme store.
+All styles remain selectable through the existing Theme Studio in Settings. The dashboard does not create a second theme store or expose duplicate style controls.
 
 ## 19 UX and animation principles — dashboard mapping
 
@@ -52,7 +52,7 @@ All styles remain selectable through the existing Theme Studio. The dashboard bu
 | 11 | Doherty Threshold | Pressed/focus feedback is immediate; actions are not delayed for animation. |
 | 12 | Anticipation | Hover/focus states reveal the target and next action before activation. |
 | 13 | Skeleton Screens | Dashboard-specific skeleton preserves header, tabs, KPI and panel geometry while the lazy dashboard workspace loads. |
-| 14 | Fitts's Law | Dashboard style, motion and primary view controls have 44px minimum touch height. |
+| 14 | Fitts's Law | Dashboard navigation and primary actions keep 44px minimum touch height; global experience settings remain in Settings. |
 | 15 | Von Restorff Effect | Exceptions are deliberately more visually distinct than normal operating metrics. |
 | 16 | Change Blindness | KPI values and manufacturing sync status use polite live announcements. |
 | 17 | Interruptible Motion | Native view transitions are skipped in reduced mode; CSS transitions can be superseded by new input. OS reduced-motion always wins. |
@@ -61,8 +61,8 @@ All styles remain selectable through the existing Theme Studio. The dashboard bu
 
 ## Motion controls
 
-- Balanced, Expressive and Reduced modes are exposed in the dashboard header.
-- User preference persists in the existing dashboard presentation preference key.
+- Balanced, Expressive, Reduced and System modes are configured in Settings through the shared Experience Controls.
+- The dashboard reads the shared `AximachExperienceProvider` runtime; no second motion preference store or dashboard title-bar toggle exists.
 - OS `prefers-reduced-motion` overrides any selected mode.
 - Reduced mode removes motion and smooth scrolling.
 - No artificial processing delay, blocking animation or permanent GPU loop is introduced.
@@ -80,7 +80,7 @@ Source-level regression assertions and Playwright browser acceptance are committ
 
 The main overview uses a manufacturing command composition rather than a generic SaaS card wall:
 
-- **AXIMACH command masthead** — brand lockup, operating context, saved-data sync state and the existing Theme Studio / motion / 3D workspace controls.
+- **AXIMACH command masthead** — brand lockup, operating context, saved-data sync state and the existing saved-data sync state and the existing 3D workspace action.
 - **Production pulse** — SVG progress ring computed from completed operation quantity divided by planned operation quantity. The displayed numerator and denominator are the saved quantities used by the calculation.
 - **Operational state actions** — Running, Queued, Complete and Attention controls are live filters into the existing work queue. Queued follows the same rule as the work-queue Planned filter; Attention uses recorded overdue and quality-hold operations.
 - **Connected record pathway** — Companies, Orders, Parts, Operations and In transit are navigation nodes showing counts of existing records. These are record-coverage touchpoints, not simulated process stages or inferred hand-offs.
