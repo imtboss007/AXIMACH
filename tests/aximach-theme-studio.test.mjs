@@ -206,10 +206,11 @@ test("Dashboard exposes all 25 real design languages and applies the selected st
   const app = read("src/App.tsx");
   assert.match(dashboard, /DESIGN_STYLE_PRESETS\.find/);
   assert.match(dashboard, /data-visual-style=\{designStyleId\}/);
-  assert.match(dashboard, /onOpenThemeStudio/);
-  assert.match(dashboard, /Change visual style/);
+  assert.match(dashboard, /data-visual-style=\{designStyleId\}/);
+  assert.doesNotMatch(dashboard, /onOpenThemeStudio|Change visual style|Motion mode:/);
   assert.match(app, /designStyleId=\{activeThemePreference\.designStyle/);
   assert.match(app, /onOpenThemeStudio=\{openThemeStudio\}/);
+  assert.match(read("src/SettingsWorkspace.tsx"), /onOpenThemeStudio/);
   for (const id of [
     "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
     "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
@@ -224,10 +225,12 @@ test("Dashboard exposes all 25 real design languages and applies the selected st
 test("Dashboard motion is user configurable and no longer globally disabled", () => {
   const dashboard = read("src/InteractiveDashboard.tsx");
   const css = read("src/interactive-dashboard.css");
-  assert.match(dashboard, /motionMode/);
-  assert.match(dashboard, /activeMotionMode/);
-  assert.match(dashboard, /cycleMotionMode/);
+  assert.match(dashboard, /useAximachExperience/);
+  assert.match(dashboard, /effectiveMotion/);
   assert.match(dashboard, /data-motion-mode=\{activeMotionMode\}/);
+  assert.doesNotMatch(dashboard, /cycleMotionMode|setMotionMode/);
+  assert.match(read("src/experience/ExperienceControls.tsx"), /Motion behaviour/);
+  assert.match(read("src/experience/ExperienceRuntime.tsx"), /prefers-reduced-motion/);
   assert.match(dashboard, /aria-live="polite"/);
   assert.match(dashboard, /aria-atomic="true"/);
   assert.doesNotMatch(css, /\.axdash,\.axdash \*,\.axdash \*::before,\.axdash \*::after\{\s*animation:none!important;transition:none!important/);
