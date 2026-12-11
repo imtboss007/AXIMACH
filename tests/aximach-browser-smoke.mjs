@@ -1032,8 +1032,10 @@ try {
   console.log("PASS 412x660 Android dashboard masthead: stacked title, three 48px touch actions, 8px spacing and no overflow");
   await mobilePage.setViewportSize({ width: 390, height: 844 });
   // The former "Workspaces" dashboard tab was removed. The current mobile
-  // information architecture exposes the separate 3D Command Centre instead.
-  await mobilePage.locator("button[aria-label='Open 3D command centre']").click();
+  // information architecture exposes the separate 3D Command Centre in its drawer.
+  await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
+  const mobileCommandNavigation=mobilePage.locator("nav.command-rail");
+  await mobileCommandNavigation.locator('button[title="3D Command Centre"]').click();
   const mobileCommandCentre=mobilePage.locator("[data-testid='command-centre-workspace']");
   await mobileCommandCentre.waitFor({state:"visible",timeout:12000});
   const mobileCommandOrb=mobileCommandCentre.locator(".ax-orb-stage");
@@ -1063,7 +1065,8 @@ try {
     throw new Error("Phone 3D Command Centre must preserve 22 module satellites and six live record controls without viewport overflow: "+JSON.stringify(mobileCommandCentreGeometry));
   }
   console.log("PASS phone 3D Command Centre: 22 module satellites, six live record controls and no horizontal overflow");
-  await mobilePage.locator("button[aria-label='Open main dashboard']").click();
+  await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
+  await mobilePage.locator('nav.command-rail button[title="Main Dashboard"]').click();
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   const processFlowToggle=mobilePage.locator("[data-testid='dashboard-process-flow-toggle']");
   await processFlowToggle.click();
