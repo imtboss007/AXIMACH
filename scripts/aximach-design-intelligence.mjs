@@ -23,7 +23,8 @@ export const CATALOGS = Object.freeze({
   appInterface: { file: "app-interface.csv", label: "App interface guidelines", expected: 32 },
   react: { file: "react.csv", label: "React stack guidelines", expected: 66 },
   icons: { file: "icons.csv", label: "Curated icon records", expected: 105 },
-  masterSpec: { file: "../aximach-master-spec-index.csv", label: "Original AXIMACH master-spec design and QA entries", expected: 521 }
+  masterSpec: { file: "../aximach-master-spec-index.csv", label: "Original AXIMACH master-spec design and QA entries", expected: 521 },
+  sourceRegister: { file: "../source-repository-status.csv", label: "Original A-K repository verification status", expected: 157 }
 });
 
 const MANUFACTURING_CONTEXT = [
