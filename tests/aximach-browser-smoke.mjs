@@ -245,28 +245,28 @@ try {
     height:element.getBoundingClientRect().height
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
-  await page.getByRole("heading", { name: /Manufacturing overview/i }).waitFor({ timeout: 15000 });
+  await page.getByRole("heading", { name: /Production desk/i }).waitFor({ timeout: 15000 });
   const dashboardHero=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
     const box=element.getBoundingClientRect();
     const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
     const title=element.querySelector("h1")?.textContent?.trim();
     return {height:box.height,width:box.width,commandHeight:command?.height||0,title,
       duplicateBrand:!!element.querySelector(".axdash-eyebrow"),
-      redundantDescription:!!element.querySelector(".axdash-simple-heading p"),
+      deck:element.querySelector(".axdash-header-deck")?.textContent?.trim()||"",
       background:getComputedStyle(element).backgroundColor};
   });
-  if(dashboardHero.height>130||dashboardHero.commandHeight<44||dashboardHero.title!=="Manufacturing overview"||
-    dashboardHero.duplicateBrand||dashboardHero.redundantDescription){
+  if(dashboardHero.height>130||dashboardHero.commandHeight<44||dashboardHero.title!=="Production desk"||
+    dashboardHero.duplicateBrand||dashboardHero.deck!=="Job routes, saved work and exceptions."){
     throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
   }
   const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
-    const node=root.querySelector(".axdash-signal-state");
+    const node=root.querySelector(".oa-stage");
     const style=node?getComputedStyle(node):null;
     const durations=(style?.transitionDuration||"0s").split(",").map(value=>Number.parseFloat(value.trim()));
     return {transition:style?.transitionDuration,hasInteractiveTransition:durations.some(value=>Number.isFinite(value)&&value>0)};
   });
   if(!dashboardMotionStyle.hasInteractiveTransition){
-    throw new Error("Dashboard production-signal actions should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
+    throw new Error("Dashboard job-traveller stages should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
   }
   console.log("PASS usability-first dashboard: compact masthead, bounded interaction motion and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
@@ -511,14 +511,16 @@ try {
     modeCount: element.querySelectorAll(".axdash-mode").length,
     metricTiles: element.querySelectorAll(".axdash-view[data-view='command'] .axdash-metric").length,
     filterOptions: element.querySelectorAll(".axdash-filterbar button").length,
-    directActions: element.querySelectorAll(".axdash-quick-actions button").length
+    directActions: element.querySelectorAll(".axdash-quick-actions button").length,
+    routeAnchor: element.querySelectorAll(".oa-atlas").length,
+    routeStageCount: element.querySelectorAll(".oa-atlas [data-testid='operations-atlas-node']").length
   }));
   if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 4 ||
       redesignedDashboard.metricTiles !== 0 || redesignedDashboard.filterOptions !== 5 ||
-      redesignedDashboard.directActions !== 6) {
-    throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
+      redesignedDashboard.directActions !== 0 || redesignedDashboard.routeAnchor !== 1 || redesignedDashboard.routeStageCount < 1) {
+    throw new Error("Route-first dashboard composition or navigation failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
-  console.log("PASS four dashboard perspectives, production signal, operation search/filter/select, selected route, 22-node network and module directory");
+  console.log("PASS route-first dashboard, four perspectives, operation ledger, 22-node network and module directory");
 
   await page.locator(".axdash-simple-heading .dashboard-cockpit-command").click();
   const commandCentre=page.locator("[data-testid='command-centre-workspace']");
