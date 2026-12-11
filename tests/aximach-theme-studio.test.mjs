@@ -67,8 +67,11 @@ test("Manufacturing KPI numbers animate only on real value changes and respect r
   assert.ok(dashboard.includes("function MetricNumber({ value }: { value: number })"));
   assert.ok(dashboard.includes("useSpring(value, { stiffness: 190, damping: 28, mass: 0.55 })"));
   assert.ok(dashboard.includes("spring.set(value)"));
-  assert.ok(dashboard.includes("if (prefersReducedMotion) return <>{value.toLocaleString"));
+  assert.ok(dashboard.includes("if (prefersReducedMotion) spring.jump(value)"));
+  assert.ok(dashboard.includes("aria-hidden=\"true\""));
+  assert.ok(dashboard.includes("className=\"axdash-sr-only\""));
   assert.ok(dashboard.includes("aria-live=\"polite\" aria-atomic=\"true\""));
+  assert.ok(dashboard.includes(".axdash-sr-only"));
   assert.ok(dashboard.includes("nolly-studio/cult-ui/blob/d71b1428b811c2779d46ea41b7ef8c9f9c9991c2"));
 });
 
