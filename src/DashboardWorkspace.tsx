@@ -11,7 +11,6 @@ type DashboardNavigationContext = {
 
 type Props = {
   onSelectModule: (id: string, context?: DashboardNavigationContext) => void;
-  onOpenCommandCentre: () => void;
   onOpenModules: () => void;
   moduleCount: number;
   designStyleId: string;
