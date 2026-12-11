@@ -16,7 +16,13 @@ export const CATALOGS = Object.freeze({
   ux: { file: "ux-guidelines.csv", label: "UX guidelines", expected: 141 },
   styles: { file: "styles.csv", label: "Design styles", expected: 89 },
   motion: { file: "motion.csv", label: "Motion presets", expected: 20 },
-  charts: { file: "charts.csv", label: "Chart types", expected: 25 }
+  charts: { file: "charts.csv", label: "Chart types", expected: 25 },
+  colors: { file: "colors.csv", label: "Product colour palettes", expected: 194 },
+  typography: { file: "typography.csv", label: "Typography pairings", expected: 74 },
+  reactPerformance: { file: "react-performance.csv", label: "React performance guidelines", expected: 44 },
+  appInterface: { file: "app-interface.csv", label: "App interface guidelines", expected: 32 },
+  react: { file: "react.csv", label: "React stack guidelines", expected: 66 },
+  icons: { file: "icons.csv", label: "Curated icon records", expected: 105 }
 });
 
 const MANUFACTURING_CONTEXT = [
