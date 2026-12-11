@@ -67,7 +67,7 @@ The exact governing source was recovered from `docs/MASTER_UI_UX_VFX_MOTION_CREA
 - `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md` preserves the original A–K register, source evidence, licence decisions and compatibility decisions.
 - `data/design-intelligence/source-repository-status.csv` tracks all 157 source entries: 26 VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL and 118 NOT_INVESTIGATED.
 - `data/design-intelligence/aximach-master-spec-index.csv` indexes all 521 explicit design/motion/VFX/visualisation/AI/responsive/device/performance/accessibility/security entries with source-line provenance.
-- The standalone 400+ list file was not recovered; no 400-entry list has been fabricated. The indexed 521 entries come from the actual master spec and include principles, requirements and constraints as well as techniques.
+- The earlier recovered GitHub design/component catalogue is now found and imported: 460 source occurrences from four supplied repositories, deduplicated to 441 unique names. See `data/design-intelligence/recovered-github-techniques-441.csv` and `docs/RECOVERED_GITHUB_DESIGN_TECHNIQUE_CATALOG.md`. It is a source-derived catalogue of named components/effects/patterns, not 441 separate academic principles.
 - UI/UX Pro Max MIT catalogues have been imported and are searchable; its 984 records are separate from the original AXIMACH prompt.
 - The actual AXIMACH stack is React 19, TypeScript, Vite, Motion, ECharts, XYFlow, Capacitor and Electron. Tailwind and Three/R3F/Drei are not dependencies in the current package manifest.
 
