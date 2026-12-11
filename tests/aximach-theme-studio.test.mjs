@@ -62,17 +62,19 @@ test("ECharts and Manufacturing Universe use theme-aware saved visual palettes",
 
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "../src/visualExperience.mjs";
 
-test("Manufacturing KPI numbers animate only on real value changes and respect reduced motion", () => {
+test("Manufacturing KPI tiles reuse the existing accessible Magic UI NumberTicker", () => {
   const dashboard = read("src/InteractiveDashboard.tsx");
-  assert.ok(dashboard.includes("function MetricNumber({ value }: { value: number })"));
-  assert.ok(dashboard.includes("useSpring(value, { stiffness: 190, damping: 28, mass: 0.55 })"));
-  assert.ok(dashboard.includes("spring.set(value)"));
-  assert.ok(dashboard.includes("if (prefersReducedMotion) spring.jump(value)"));
-  assert.ok(dashboard.includes("aria-hidden=\"true\""));
-  assert.ok(dashboard.includes("className=\"axdash-sr-only\""));
-  assert.ok(dashboard.includes("aria-live=\"polite\" aria-atomic=\"true\""));
-  assert.ok(dashboard.includes(".axdash-sr-only"));
-  assert.ok(dashboard.includes("nolly-studio/cult-ui/blob/d71b1428b811c2779d46ea41b7ef8c9f9c9991c2"));
+  const ticker = read("src/visuals/NumberTicker.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"'));
+  assert.ok(dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'));
+  assert.ok(dashboard.includes('className="axdash-sr-only"'));
+  assert.ok(dashboard.includes('aria-live="polite" aria-atomic="true"'));
+  assert.ok(dashboardCss.includes(".axdash .axdash-sr-only"));
+  assert.ok(ticker.includes("useInView(ref, { once: true"));
+  assert.ok(ticker.includes("springValue.jump(value)"));
+  assert.ok(ticker.includes("prefersReducedMotion"));
+  assert.ok(ticker.includes("github.com/magicuidesign/magicui"));
 });
 
 test("Visual Experience Engine exposes 25 distinct design languages with complete adaptive tokens", () => {
