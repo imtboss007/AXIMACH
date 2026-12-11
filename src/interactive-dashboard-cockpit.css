@@ -946,9 +946,10 @@
     padding:10px 1px 12px!important;
   }
   .axdash.dashboard-cockpit-redesign .axdash-simple-heading{
+    flex-direction:column;
     align-items:flex-start;
-    flex-wrap:wrap;
-    gap:10px;
+    flex-wrap:nowrap;
+    gap:9px;
   }
   .axdash.dashboard-cockpit-redesign .axdash-heading-copy h1{font-size:24px!important}
   .axdash.dashboard-cockpit-redesign .axdash-header-actions{width:auto;justify-content:flex-start}
