@@ -42,3 +42,9 @@ The new shared toolbar is mounted in the App shell for all 22 module routes. It 
 An intermediate browser axe run identified label-content-name-mismatch on the toolbar's summary, because its explicit accessible name replaced the visible text. The component now uses the native visible summary text without an overriding aria-label. The latest full-head accessibility/browser run is pending; this fix is not yet reported as a passed scan.
 
 The 44px touch preference is applied through scoped CSS. It does not certify every legacy control or graph handle at 44px under every profile. Screen-reader, keyboard-only, zoom/reflow, 400% scaling and physical TalkBack/VoiceOver testing remain open.
+
+## 11 Dec 2026 — Touch-target source alignment
+
+The imported UX catalogue specifies 48dp targets on Android and 44pt on iOS, plus at least 8px between adjacent touch controls. The dashboard now applies 48px minimum targets to the mobile masthead actions, view controls, filters, operation rows and related action controls, with 8px spacing in the phone layout. Playwright checks the 412×660 Android-sized viewport for target size, horizontal and row spacing, overlap, clipping and horizontal overflow.
+
+A previous browser run failed because the test calculated row spacing by DOM order while the 3D workspace button visually appeared in a different row. The test was corrected to group controls by measured top coordinate and inspect actual visual row gaps. The corrected latest run must pass before the mobile geometry check is marked verified.
