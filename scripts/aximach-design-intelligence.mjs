@@ -25,7 +25,8 @@ export const CATALOGS = Object.freeze({
   icons: { file: "icons.csv", label: "Curated icon records", expected: 105 },
   masterSpec: { file: "../aximach-master-spec-index.csv", label: "Original AXIMACH master-spec design and QA entries", expected: 521 },
   sourceRegister: { file: "../source-repository-status.csv", label: "Original A-K repository verification status", expected: 157 },
-  recoveredTechniques: { file: "../recovered-github-techniques-441.csv", label: "Recovered 441-name GitHub design-technique catalogue", expected: 441 }
+  recoveredTechniques: { file: "../recovered-github-techniques-441.csv", label: "Recovered 441-name GitHub design-technique catalogue", expected: 441 },
+  recoveredAdoption: { file: "../recovered-technique-adoption-matrix.csv", label: "441-name AXIMACH adoption and workflow-fit decisions", expected: 441 }
 });
 
 const MANUFACTURING_CONTEXT = [
