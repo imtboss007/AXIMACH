@@ -1242,3 +1242,19 @@
     transition:none!important;
   }
 }
+
+
+@media(max-width:680px){
+  .axdash.dashboard-cockpit-redesign .axdash-simple-heading{
+    align-items:flex-start;
+    flex-wrap:wrap;
+    row-gap:9px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-heading-brand{
+    flex:1 1 100%;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-header-actions{
+    width:100%;
+    justify-content:flex-start;
+  }
+}
