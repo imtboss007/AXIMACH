@@ -995,7 +995,11 @@ test("main dashboard is a concise static manufacturing overview with clear navig
   assert.ok(dashboard.includes('label: "Overview"')&&dashboard.includes('label: "Business network"')&&dashboard.includes('label: "Reports"'),
     "Dashboard destinations must use plain-language names.");
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The application shell already carries AXIMACH branding.");
-  assert.ok(!dashboard.includes("<motion")&&!dashboard.includes("RollingMetricValue"),"Dashboard must not animate its counters or navigation.");
+  assert.ok(dashboard.includes("function MetricNumber")&&dashboard.includes("useSpring(value")&&dashboard.includes("if (prefersReducedMotion) return"),"Only real KPI changes may use spring motion, with a static reduced-motion fallback.");
+  const navStart=dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd=dashboard.indexOf("</nav>",navStart);
+  assert.ok(navStart>=0&&navEnd>navStart,"Dashboard view navigation must remain present.");
+  assert.doesNotMatch(dashboard.slice(navStart,navEnd),/<motion/,"Dashboard navigation must remain static and immediately responsive.");
   assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
   assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
 });
