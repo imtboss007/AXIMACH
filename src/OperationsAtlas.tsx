@@ -100,9 +100,9 @@ export default function OperationsAtlas({
   return <section className="oa-atlas" data-testid="operations-atlas" data-lens={lens}>
     <header className="oa-header">
       <div className="oa-heading-copy">
-        <span className="oa-eyebrow"><GitBranch size={13} /> OPERATIONS ATLAS / RECORD-LINKED</span>
+        <span className="oa-eyebrow"><GitBranch size={13} /> JOB TRAVELLER / SAVED ROUTE</span>
         <h2>Trace one job across the shop</h2>
-        <p>Route, schedule and resources stay focused on the same selected operation.</p>
+        <p>Select a stage to inspect its route, schedule and assigned resources.</p>
       </div>
       <div className="oa-job-ref">
         <span>FOCUSED JOB LINE</span>
