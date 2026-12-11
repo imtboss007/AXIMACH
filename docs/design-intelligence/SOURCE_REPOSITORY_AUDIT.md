@@ -114,7 +114,24 @@ There are 519 distinct text strings in those 521 list entries. The index include
 
 The five original AXIMACH creative sections and the wider requirements sections are preserved exactly from the governing source. The CLI now searches both the 521-entry master-spec index and the imported UI/UX Pro Max datasets.
 
-**Combined searchable inventory:** 521 AXIMACH source entries + 984 imported UI/UX Pro Max records = **1,505 structured records**. This is a mixed, provenance-tagged knowledge inventory, not 1,505 distinct techniques.
+### Recovered 441-name GitHub component and technique catalogue
+
+The earlier AXIMACH source recovery document and CSV were located and carried into the active PR branch:
+
+- `data/design-intelligence/recovered-github-techniques-441.csv` — 441 distinct normalized names, with source repository and pinned source URL columns.
+- 460 source records were scanned from four repositories; 19 repeated name occurrences were retained as secondary references, not double-counted.
+- Categories: 39 motion/animation; 68 backgrounds/shaders/procedural visuals; 48 composed visual components; 35 micro-interactions/controls; 33 typography effects; 78 documented visual/component patterns; 48 AI-native interface patterns; 6 motion-oriented components; 51 UI/interaction primitives; 21 visual/interaction building blocks; 33 reusable motion primitives.
+
+| Source repository | Scanned entries | Source revision | Licence boundary |
+|---|---:|---|---|
+| [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) | 223 | `c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3` | MIT + Commons Clause; preserve restrictions |
+| [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | 78 | `2ef6969696aa8ddea19dbaf9a77536285e318694` | GitHub metadata reports MIT |
+| [nolly-studio/cult-ui](https://github.com/nolly-studio/cult-ui) | 126 | `d71b1428b811c2779d46ea41b7ef8c9f9c9991c2` | GitHub metadata reports MIT |
+| [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives) | 33 | `120f64f6ca60348e251f929e9c81f11ccbe45eda` | GitHub metadata reports MIT; root licence file not retrieved in the current check |
+
+The full source-level detail and duplicate resolution remain in `docs/RECOVERED_GITHUB_DESIGN_TECHNIQUE_CATALOG.md`. The CLI indexes this 441-name catalogue independently as `recoveredTechniques`. It does not imply every component is adopted.
+
+**Combined searchable inventory:** 521 original AXIMACH master-spec entries + 984 UI/UX Pro Max records + 157 A–K source-status rows + 441 recovered GitHub technique names = **2,103 structured records**. Categories and sources overlap conceptually, so this is not 2,103 unique techniques.
 
 ### Other inspected design and anti-slop sources
 
