@@ -344,6 +344,23 @@ try {
   }
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("The complete module directory must have exactly one dashboard entry point.");
+  const productionSignal=page.getByTestId("dashboard-production-signal");
+  await productionSignal.waitFor({state:"visible",timeout:10000});
+  if(await productionSignal.locator(".axdash-record-node").count()!==5)
+    throw new Error("Production signal must expose five connected saved-record workspaces.");
+  if(await productionSignal.locator(".axdash-signal-state").count()!==4)
+    throw new Error("Production signal must expose four operational status filters.");
+  const signalRingLabel=await productionSignal.locator(".axdash-signal-ring").getAttribute("aria-label");
+  if(!signalRingLabel||!signalRingLabel.includes("percent of planned operation quantity completed"))
+    throw new Error("Production pulse must announce quantity completion accessibly.");
+  if(!(await productionSignal.innerText()).includes("No machine telemetry or estimated OEE is inferred."))
+    throw new Error("Production signal must distinguish saved quantities from inferred machine telemetry.");
+  await productionSignal.getByRole("button",{name:/Filter work queue by Attention/}).click();
+  const signalExceptionFilter=page.locator("[data-testid='dashboard-cockpit-operations'] .axdash-filterbar button").filter({hasText:"Exceptions"}).first();
+  if(await signalExceptionFilter.getAttribute("aria-pressed")!=="true")
+    throw new Error("Production signal Attention action did not filter the saved work queue.");
+  await page.locator("[data-testid='dashboard-cockpit-operations'] .axdash-filterbar button").filter({hasText:"All work"}).first().click();
+  console.log("PASS Manufacturing signal: saved-quantity ring, four status actions, five workspace links and truthful data labels");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
   const atlasToggle=page.getByTestId("dashboard-process-flow-toggle");
   if(await atlasToggle.getAttribute("aria-expanded")!=="false"||
