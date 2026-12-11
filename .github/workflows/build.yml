@@ -73,6 +73,16 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Install axe-core accessibility audit engine
         run: npm install --no-save --no-audit --no-fund axe-core
+      - name: Run Impeccable deterministic UI anti-slop audit
+        run: |
+          set +e
+          npm run design:slop-audit
+          result=$?
+          if [ "$result" -eq 2 ]; then
+            echo "::warning title=Impeccable design findings::The source detector found design-pattern issues. Review the file annotations and correct applicable findings."
+            exit 0
+          fi
+          exit "$result"
       - name: Build application
         run: npm run build
       - name: Verify packaged frontend entrypoint
