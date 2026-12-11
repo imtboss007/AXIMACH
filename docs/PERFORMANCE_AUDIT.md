@@ -27,3 +27,9 @@ No controlled before/after performance trace, memory profile, GPU frame-time ben
 5. Compare reduced-motion, VFX Off and Showcase modes.
 6. Ensure animation does not delay form submission, saving, inspection or dispatch actions.
 7. Set measurable performance budgets before promoting planned GPU effects into active registry state.
+
+## 11 Dec 2026 — Source catalogue performance and anti-slop gate
+
+The UI/UX Pro Max React stack/performance catalogue and Impeccable anti-slop detector are now available to the project. `npx impeccable@4.13.8 detect --github src/` is invoked by the frontend CI workflow. The step emits source annotations for design findings; detector execution errors fail the step. It is a source-pattern audit only; contrast, text size and rendered-page rules still require the browser URL scan described by Impeccable's own README.
+
+The new catalogue search CLI parses vendored CSV/JSON without adding a runtime dependency. No additional animation or UI framework was installed. Controlled performance traces, low-memory device tests and GPU profiling are still outstanding.
