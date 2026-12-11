@@ -43,3 +43,13 @@ Feature PR [#33](https://github.com/imtboss007/AXIMACH/pull/33) adds a cross-mod
 - Visual-diff screenshots for every design language across every module, actual phone/desktop manual visual acceptance, complete source-by-source re-verification and the broader particle/shader/3D/AI showcase are not complete.
 
 **Program status: PARTIALLY IMPLEMENTED — do not merge or deploy.** PR #32 remains unchanged and open/draft; PR #33 is draft.
+
+## 11 Dec 2026 — Source recovery and latest-head acceptance boundary
+
+The source-recovery and searchable-catalogue work is implemented on the existing PR #34 feature branch. It is not yet final acceptance.
+
+**Source counts:** 521 original master-spec entries (519 distinct text strings) + 984 UI/UX Pro Max records + 157 A–K source-status rows = 1,662 structured searchable records. These are mixed record types, not 1,662 techniques. All 157 source rows have a status: 26 VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL, 118 NOT_INVESTIGATED.
+
+**Verified test evidence:** run #48699305015 passed 632 manufacturing/module tests and 346 server tests. The Vite build and Impeccable source scan completed. Its browser smoke failed at a mobile geometry assertion whose calculation incorrectly assumed DOM order equals visual row order. The measured screen showed 48px controls and 8px visual gaps. The test is corrected to group by visual row and awaits the next CI run.
+
+Windows/Android packaging and emulator results must be read from a run on the exact latest head before final acceptance. No PR merge, deployment or release has occurred.
