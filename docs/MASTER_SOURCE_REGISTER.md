@@ -55,7 +55,8 @@ The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the sour
 - Machine-readable status: `data/design-intelligence/source-repository-status.csv`.
 - Machine-readable original UI/UX/VFX/design/QA index: `data/design-intelligence/aximach-master-spec-index.csv` — 521 list entries, 519 distinct strings, each preserving section, heading and source line.
 - UI/UX Pro Max source catalogues are copied under `data/design-intelligence/ui-ux-pro-max/` with the upstream MIT licence.
-- Combined searchable inventory is 1,662 structured records: 521 original AXIMACH master-spec entries + 984 UI/UX Pro Max records + 157 source-status entries. This is a mixed, provenance-tagged knowledge inventory, not 1,662 unique techniques.
+- Recovered GitHub design-technique catalogue: 441 distinct names from 460 source occurrences in React Bits, Magic UI, Cult UI and Motion Primitives; imported at `data/design-intelligence/recovered-github-techniques-441.csv`.
+- Combined searchable inventory is now 2,103 structured records: 521 original AXIMACH master-spec entries + 984 UI/UX Pro Max records + 157 A–K status entries + 441 recovered GitHub technique names. The inventory is mixed and overlapping, not 2,103 unique techniques.
 - Search CLI: `scripts/aximach-design-intelligence.mjs`. Commands: `npm run design:intelligence:summary`, `npm run design:intelligence:manufacturing`, and `npm run test:design-intelligence`.
 
 Current source statuses: 26 VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL, 118 NOT_INVESTIGATED. These statuses describe the original 157 register rows, including tools/APIs/services that are not necessarily GitHub repositories. See `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md` for the evidence and individual decisions.
