@@ -94,6 +94,28 @@ node scripts/aximach-design-intelligence.mjs search "quality inspection manufact
 
 The CLI surfaces recommendations with their originating dataset and source fields. It does not automatically apply a visual treatment to production screens.
 
+### Original 400+ source material: indexed, not approximated
+
+The AXIMACH master specification itself has now been indexed as a searchable CSV at `data/design-intelligence/aximach-master-spec-index.csv`. It contains **521 explicit list entries** from Sections 3–10, with original text, section, subsection and source-line provenance:
+
+| Source section | Indexed entries |
+|---|---:|
+| UI/UX design intelligence | 95 |
+| Motion graphics and VFX | 96 |
+| Design style library | 25 |
+| Visualisation and data interfaces | 35 |
+| AI-native and generative interfaces | 19 |
+| Responsive PC/tablet/mobile engineering | 28 |
+| Virtualisation and device test lab | 21 |
+| Performance, accessibility and security | 202 |
+| **Total** | **521** |
+
+There are 519 distinct text strings in those 521 list entries. The index includes techniques, principles, acceptance rules and engineering constraints; it must not be described as 521 unique visual effects.
+
+The five original AXIMACH creative sections and the wider requirements sections are preserved exactly from the governing source. The CLI now searches both the 521-entry master-spec index and the imported UI/UX Pro Max datasets.
+
+**Combined searchable inventory:** 521 AXIMACH source entries + 984 imported UI/UX Pro Max records = **1,505 structured records**. This is a mixed, provenance-tagged knowledge inventory, not 1,505 distinct techniques.
+
 ### Other inspected design and anti-slop sources
 
 | Source | Reusable capability | AXIMACH decision |
