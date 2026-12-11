@@ -183,9 +183,10 @@ test("saved touch-target preference is reflected on the document root and reacts
 });
 
 test("motion principle helpers are bounded, origin-aware and reduced-motion safe", async () => {
-  const [principles, dashboard, css] = await Promise.all([
+  const [principles, dashboard, ticker, css] = await Promise.all([
     read("../src/experience/motionPrinciples.ts"),
     read("../src/InteractiveDashboard.tsx"),
+    read("../src/visuals/NumberTicker.tsx"),
     read("../src/interactive-dashboard.css")
   ]);
   assert.match(principles, /resolveAxStaggerDelay/);
@@ -194,9 +195,11 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(dashboard, /Manufacturing overview/);
   assert.match(dashboard, /axdash-simple-header/);
   assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue/);
-  assert.match(dashboard, /function MetricNumber/);
-  assert.match(dashboard, /useSpring\(value/);
-  assert.match(dashboard, /if \(prefersReducedMotion\) return/);
+  assert.match(dashboard, /import NumberTicker from "\.\/visuals\/NumberTicker"/);
+  assert.match(dashboard, /<NumberTicker value=\{value\} startValue=\{value\} aria-hidden="true" \/>/);
+  assert.match(ticker, /useSpring\(motionValue, \{ damping: 60, stiffness: 100 \}\)/);
+  assert.match(ticker, /springValue\.jump\(value\)/);
+  assert.match(ticker, /prefersReducedMotion/);
   const navStart = dashboard.indexOf('<nav className="axdash-modebar"');
   const navEnd = dashboard.indexOf("</nav>", navStart);
   assert.ok(navStart >= 0 && navEnd > navStart);
