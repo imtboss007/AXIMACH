@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  CATALOGS,
+  manufacturingRecommendations,
+  parseCsv,
+  searchCatalogs,
+  summarizeCatalogs
+} from "../scripts/aximach-design-intelligence.mjs";
+
+test("CSV parser preserves commas, escaped quotes, line breaks and empty columns", () => {
+  const source = 'Name,Description,Note\r\n"Chart, line","Line one\nLine two","A ""quoted"" phrase"\r\nPlain,,End\r\n';
+  const parsed = parseCsv(source);
+  assert.deepEqual(parsed.headers, ["Name", "Description", "Note"]);
+  assert.equal(parsed.records.length, 2);
+  assert.equal(parsed.records[0].Name, "Chart, line");
+  assert.equal(parsed.records[0].Description, "Line one\nLine two");
+  assert.equal(parsed.records[0].Note, 'A "quoted" phrase');
+  assert.equal(parsed.records[1].Description, "");
+});
+
+test("vendored source catalogues match the upstream verified snapshot counts", async () => {
+  const summary = await summarizeCatalogs();
+  assert.deepEqual(
+    summary.map(item => [item.name, item.records]),
+    [
+      ["reasoning", 194],
+      ["ux", 141],
+      ["styles", 89],
+      ["motion", 20],
+      ["charts", 25]
+    ]
+  );
+  assert.ok(CATALOGS.reasoning.file.endsWith("ui-reasoning.csv"));
+});
+
+test("search returns evidence-bearing manufacturing-relevant recommendations", async () => {
+  const results = await searchCatalogs("manufacturing quality inspection process map", {
+    limit: 15
+  });
+  assert.ok(results.length > 0);
+  assert.ok(results.every(item => item.record && item.catalog && item.score > 0));
+  assert.ok(results.some(item => item.catalog === "reasoning" || item.catalog === "ux" || item.catalog === "charts"));
+});
+
+test("manufacturing shortlist spans the existing dashboard's relevant design domains", async () => {
+  const results = await manufacturingRecommendations({ limit: 30 });
+  const catalogs = new Set(results.map(item => item.catalog));
+  assert.ok(results.length > 0);
+  assert.ok(catalogs.size >= 3, "Manufacturing guidance should not collapse to a single catalogue.");
+  assert.ok([...catalogs].every(name => Object.hasOwn(CATALOGS, name)));
+});
+
+test("unknown catalogues fail explicitly instead of silently falling back", async () => {
+  await assert.rejects(
+    () => searchCatalogs("dashboard", { catalogs: ["not-a-catalogue"] }),
+    /Unknown catalogue/
+  );
+});
