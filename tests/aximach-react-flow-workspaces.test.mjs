@@ -985,6 +985,7 @@ test("phone graph and route export contract uses measured cards and paper-aware 
 
 test("main dashboard is a concise static manufacturing overview with clear navigation",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
+  const ticker=source("src/visuals/NumberTicker.tsx");
   const main=source("src/main.tsx");
   const visual=source("src/interactive-dashboard.css");
   assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
@@ -995,7 +996,8 @@ test("main dashboard is a concise static manufacturing overview with clear navig
   assert.ok(dashboard.includes('label: "Overview"')&&dashboard.includes('label: "Business network"')&&dashboard.includes('label: "Reports"'),
     "Dashboard destinations must use plain-language names.");
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The application shell already carries AXIMACH branding.");
-  assert.ok(dashboard.includes("function MetricNumber")&&dashboard.includes("useSpring(value")&&dashboard.includes("if (prefersReducedMotion) return"),"Only real KPI changes may use spring motion, with a static reduced-motion fallback.");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"')&&dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'),"KPI updates must reuse the existing visual NumberTicker instead of adding a duplicate counter.");
+  assert.ok(ticker.includes("useSpring(motionValue, { damping: 60, stiffness: 100 })")&&ticker.includes("springValue.jump(value)")&&ticker.includes("prefersReducedMotion"),"The shared KPI ticker must use a bounded spring and stop immediately for reduced motion.");
   const navStart=dashboard.indexOf('<nav className="axdash-modebar"');
   const navEnd=dashboard.indexOf("</nav>",navStart);
   assert.ok(navStart>=0&&navEnd>navStart,"Dashboard view navigation must remain present.");
