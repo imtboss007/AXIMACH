@@ -43,6 +43,17 @@ test("vendored source catalogues match the upstream verified snapshot counts", a
   assert.ok(CATALOGS.reasoning.file.endsWith("ui-reasoning.csv"));
 });
 
+test("the original recovered 441-name component and effect catalogue is searchable with pinned source paths", async () => {
+  const results = await searchCatalogs("AnimatedList", {
+    catalogs: ["recoveredTechniques"],
+    limit: 10
+  });
+  assert.ok(results.length > 0);
+  assert.ok(results.some(item => item.record.name === "AnimatedList"));
+  assert.ok(results.every(item => item.record.source_urls?.startsWith("https://github.com/")));
+  assert.ok(results.some(item => /DavidHDev\/react-bits/.test(item.record.source_repositories)));
+});
+
 test("search returns evidence-bearing manufacturing-relevant recommendations", async () => {
   const results = await searchCatalogs("manufacturing quality inspection process map", {
     limit: 15
