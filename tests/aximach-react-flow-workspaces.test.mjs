@@ -1005,7 +1005,10 @@ test("main dashboard is the AXIMACH Fieldbook with complete navigation and commo
   assert.ok(navStart>=0&&navEnd>navStart,"Dashboard view navigation must remain present.");
   assert.doesNotMatch(dashboard.slice(navStart,navEnd),/<motion/,"Dashboard navigation must remain static and immediately responsive.");
   assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
-  assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
+  const fieldbookVisual=source("src/interactive-dashboard-cockpit.css");
+  assert.ok(fieldbookVisual.includes(".axdash-workspace-index-grid"));
+  assert.ok(fieldbookVisual.includes(".axdash.dashboard-cockpit-redesign .axdash-modebar"));
+  assert.ok(fieldbookVisual.includes("prefers-reduced-motion:reduce"));
 });
 
 test("Operations Atlas uses compact fieldbook rows and contains long multi-stage lanes",()=>{
