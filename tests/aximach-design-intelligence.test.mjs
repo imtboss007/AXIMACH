@@ -75,11 +75,11 @@ test("search can retrieve the original 521 user-supplied AXIMACH design and QA e
 });
 
 test("the 441-entry adoption matrix distinguishes implemented, existing, showcase and deferred patterns", async () => {
-  const animatedNumber = await searchCatalogs("animated-number implemented adapted", {
+  const numberTicker = await searchCatalogs("number-ticker implemented reused existing", {
     catalogs: ["recoveredAdoption"], limit: 10
   });
-  assert.ok(animatedNumber.some(item => item.record.name === "animated-number" &&
-    item.record.review_status === "IMPLEMENTED_ADAPTED"));
+  assert.ok(numberTicker.some(item => item.record.name === "number-ticker" &&
+    item.record.review_status === "IMPLEMENTED_REUSED_EXISTING"));
   const modelViewer = await searchCatalogs("ModelViewer real CAD asset", {
     catalogs: ["recoveredAdoption"], limit: 10
   });
