@@ -18,6 +18,7 @@ type Props = {
   plannedQuantity: number;
   completionPercent: number;
   openCount: number;
+  plannedCount: number;
   runningCount: number;
   completedCount: number;
   exceptionCount: number;
@@ -34,7 +35,7 @@ type Props = {
 const formatCount = (value: number) => Math.max(0, Number(value || 0)).toLocaleString("en-IN");
 
 export default function DashboardSignalPanel({
-  completedQuantity, plannedQuantity, completionPercent, openCount, runningCount,
+  completedQuantity, plannedQuantity, completionPercent, openCount, plannedCount, runningCount,
   completedCount, exceptionCount, companyCount, orderCount, componentCount,
   operationCount, activeTransportCount, onFilter, onOpenShopFloor, onSelectModule
 }: Props) {
@@ -44,7 +45,7 @@ export default function DashboardSignalPanel({
   const denominator = Math.max(openCount + completedCount, 1);
   const statuses: Array<{ id: DashboardFilter; label: string; value: number; detail: string; tone: string; icon: LucideIcon }> = [
     { id: "running", label: "Running", value: runningCount, detail: "In execution", tone: "running", icon: Activity },
-    { id: "planned", label: "Queued", value: Math.max(0, openCount - runningCount - exceptionCount), detail: "Awaiting start", tone: "queued", icon: ClipboardList },
+    { id: "planned", label: "Queued", value: plannedCount, detail: "Awaiting start", tone: "queued", icon: ClipboardList },
     { id: "complete", label: "Complete", value: completedCount, detail: "Closed operations", tone: "complete", icon: CheckCircle2 },
     { id: "exceptions", label: "Attention", value: exceptionCount, detail: "Holds or overdue", tone: "attention", icon: CircleAlert }
   ];
@@ -95,7 +96,7 @@ export default function DashboardSignalPanel({
           <div className="axdash-signal-state-grid" aria-label="Operation status filters">
             {statuses.map(status => {
               const Icon = status.icon;
-              const count = status.id === "planned" ? Math.max(0, openCount - runningCount - exceptionCount) : status.value;
+              const count = status.value;
               const width = Math.min(100, count / denominator * 100);
               return (
                 <button type="button" key={status.id} className={"axdash-signal-state is-" + status.tone}
