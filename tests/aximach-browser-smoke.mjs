@@ -268,7 +268,7 @@ try {
   if(!dashboardMotionStyle.hasInteractiveTransition){
     throw new Error("Dashboard job-traveller stages should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
   }
-  console.log("PASS usability-first dashboard: compact masthead, bounded interaction motion and touch-safe controls");
+  console.log("PASS production desk: editorial masthead, route-stage feedback and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
     throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
@@ -712,7 +712,7 @@ try {
       title:title?.textContent?.trim(),commandHeight:commandRect?.height||0};
   });
   if(dashboardMastheadLayout.missing||dashboardMastheadLayout.height>180||
-    dashboardMastheadLayout.title!=="Manufacturing overview"||dashboardMastheadLayout.commandHeight<44){
+    dashboardMastheadLayout.title!=="Production desk"||dashboardMastheadLayout.commandHeight<44){
     throw new Error("Dashboard should use a compact, readable, touch-safe heading: "+JSON.stringify(dashboardMastheadLayout));
   }
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
