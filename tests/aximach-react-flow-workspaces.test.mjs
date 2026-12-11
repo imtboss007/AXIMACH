@@ -204,7 +204,7 @@ test("short-landscape graph canvases adapt to the available viewport and hide se
 
 
 test("premium dashboard command layer is computed exclusively from saved operation and transport records", () => {
-  const dashboard = source("src/DashboardWorkspace.tsx");
+  const dashboard = source("src/InteractiveDashboard.tsx");
   const command = source("src/DashboardCommandLayer.tsx");
   assert.ok(dashboard.includes("<DashboardCommandLayer operations={ops}"));
   for (const field of ["completedQuantity={completion}", "plannedQuantity={planned}", "qualityHolds={holds.length}", "overdue={overdue.length}", "activeTransport={activeLegs.length}"]) assert.ok(dashboard.includes(field));
@@ -257,7 +257,11 @@ test("Phone Process Map opens the compact PO-line graph and preserves the collap
 test("Route Flow applies the selected layout to the live graph, preserves explicit transport endpoints and enables pinch zoom",()=>{
   const flow=source("src/RouteFlowWorkspace.tsx");
   assert.ok(flow.includes('import { buildRouteFlowOperationPositions, selectRouteFlowPhoneFocusNodeIds } from "./routeFlowLayout.js"'));
-  assert.ok(flow.includes('buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait)'));
+  assert.ok(flow.includes('buildRouteFlowOperationPositions(primaryLineOperations,portrait?"vertical":routeLayout,portrait)'));
+  assert.ok(flow.includes('const lineOperations=routeOperations.filter(operation=>!operation.deletedAt)'),
+    "The graph must retain every non-deleted PO-line operation, including saved subprocess stages.");
+  assert.ok(flow.includes('const primaryLineOperations=lineOperations.filter(operation=>operation.relationType!=="subprocess")'),
+    "Only primary stages participate in automatic sequential layout; subprocesses use their saved parent link.");
   assert.ok(flow.includes('window.addEventListener("orientationchange",syncViewport)'),"Phone rotation must recompute compact graph geometry.");
   assert.ok(flow.includes("workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"),"Viewport changes and saved positions must invalidate the live layout memo.");
   assert.ok(flow.includes("},[routeNodes,routeMaterials,routeLegs,routeOperations,routeMaterialProcessLinks,data.bomLines,relationships,branch,vendors,routeLayout,workspaceTheme,compactGraphViewport,routeGraphSavedPositions])"));
@@ -271,7 +275,8 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(!flow.includes('node.id+"@"+node.position.x'),"Dragging must not retrigger camera auto-fit.");
   assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
   assert.ok(flow.includes("const sourceLane=sourceFanoutCounts.get(source)||0")&&flow.includes("const targetLane=targetFaninCounts.get(target)||0"),"Route Flow must fan out connectors by both source and destination degree.");
-  assert.ok(flow.includes("denseMarkers:portrait")&&flow.includes("const edgeLabel=portrait?undefined:label"),"Compact Route Flow must keep arrows readable without overlapping inline captions.");
+  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const edgeLabel=denseGraph?undefined:label"),"Dense Route Flow graphs must keep directional paths readable without colliding inline captions.");
+  assert.ok(flow.includes("primaryLineOperations.length>12"),"Dense route detection must cover large multi-stage manufacturing jobs.");
   assert.ok(flow.includes("type:geometry.edgeType,label:edgeLabel,animated"),"The edge path type must be selected per relationship.");
   assert.ok(flow.includes("pathOptions:geometry.pathOptions"),"Per-edge routing geometry must be carried in edge data.");
   assert.ok(flow.includes("zoomOnScroll") && flow.includes("zoomOnPinch"),"Route Flow must support wheel and pinch zoom through the shared graph.");
@@ -420,16 +425,29 @@ test("Route Flow Showcase includes responsive cards and contrast-aware styling",
   assert.ok(visual.includes("var(--ax-theme-text"));
 });
 
-test("manufacturing relationship arrows use visible HTML endpoint tips and viewport-safe semantic glyphs",()=>{
+test("manufacturing relationship arrows are endpoint-local SVG shapes with viewport-safe semantic glyphs",()=>{
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
-  assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship glyphs must use React Flow's transformed HTML overlay.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-tip"'),"Each edge must render a separate visible directional arrow tip.");
-  assert.ok(edge.includes('clipPath:"polygon(0 0,100% 50%,0 100%)"'),"The endpoint tip must be a filled directional triangle, not a symbol inside a circle.");
-  assert.ok(edge.includes("targetDirection.rotation"),"Arrow orientation must follow the actual target handle side.");
-  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Arrow tips and relationship glyphs must remain screen-readable without unbounded inverse zoom.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Semantic relationship glyphs must remain in React Flow's transformed HTML overlay.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"Each rendered edge must remain observable for endpoint and graph acceptance checks.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'),"The arrowhead must be a real SVG shape in the same edge viewport as its path.");
+  for(const position of ["Position.Left","Position.Right","Position.Top","Position.Bottom"])
+    assert.ok(edge.includes(position),"Arrow orientation is missing for target handle "+position);
+  assert.ok(edge.includes("props.targetPosition")&&edge.includes("const arrowheadPath="),"The arrowhead direction must be derived from its actual target handle.");
+  assert.ok(edge.includes("fill={pulseColour}"),"Arrowheads must inherit the visible relationship colour.");
+  assert.ok(!edge.includes("useId")&&!edge.includes("<marker"),"Arrowheads must not depend on cross-SVG fragment marker lookups.");
+  assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Semantic glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its distinct registered glyph.");
-  assert.ok(edge.includes("markerEnd={undefined}"),"Only the HTML endpoint triangle should draw the destination arrowhead, avoiding duplicate SVG/HTML tips.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse graphs may still show a separate semantic relationship glyph.");
+});
+test("connected manufacturing nodes render only their individually allocated graph ports",()=>{
+  const ports=source("src/ManufacturingGraphPorts.tsx");
+  assert.ok(ports.includes("const renderedPorts=ports.length?ports:fallback"),"A node with saved edge ports must not render generic overlapping fallback handles.");
+  assert.ok(ports.includes("{renderedPorts.map(port=>"),"Selected per-edge and fallback ports must remain available for linking.");
+});
+test("shared React Flow connector paint order keeps cards above paths",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.match(visual,/\.react-flow__edges\{\s*z-index:0!important/,"Connector paths must stay behind node cards.");
+  assert.match(visual,/\.react-flow__nodes\{\s*z-index:3!important/,"Operation cards must paint above connector paths.");
 });
 test("compact Route Flow phone cards leave space for their connector arrows",()=>{
   const visual=source("src/aximach-visual-fixes.css");
@@ -490,10 +508,10 @@ test("one shared graph canvas renders every route type, material movement and ve
     "Route Flow must maintain separate saved process sequences for component parts.");
   assert.ok(map.includes("const exportGraphBranches=")&&map.includes("graphOperations.filter(op=>(op.poLineId||op.componentId)+\"::\"+op.partId+\"::\"+(op.branch||\"Main route\")===key)"),
     "Process Map must keep each BOM-linked part's branch and process sequence independent.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-tip"'),"The shared edge renderer must expose a directionally oriented HTML arrow tip.");
-  assert.ok(edge.includes("EdgeLabelRenderer"),"Arrow tips and relationship type symbols must render in the viewport-aware edge-label layer.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"')&&!edge.includes("<marker"),"The shared edge renderer must draw a visible endpoint shape in each edge's own SVG viewport.");
+  assert.ok(edge.includes("EdgeLabelRenderer"),"Relationship type symbols must render in the viewport-aware edge-label layer.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead"'),"The actual edge must remain observable in browser acceptance.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Each relationship type must keep its unique registered symbol.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse relationship types must retain their semantic glyph.");
   assert.ok(route.includes('markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18}'),
     "Every route relationship must carry a closed, colour-matched destination arrow marker.");
   assert.ok(map.includes('markerEnd:{type:MarkerType.ArrowClosed,color,width:18,height:18}'),
@@ -620,7 +638,7 @@ test("manufacturing route connectors show animated directional pulses without ov
   const css=source("src/aximach-visual-fixes.css");
   assert.ok(edge.includes("flowMotion?:boolean"));
   assert.ok(edge.includes("<animateMotion dur="));
-  assert.ok(route.includes('flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"'));
+  assert.ok(route.includes('flowMotion:!denseGraph&&type!=="dependency"&&type!=="queue-waiting"'));
   assert.ok(universe.includes('flowMotion:routeType&&!["dependency","queue-waiting"].includes(link.kind)||["feeds operation","allocated to"].includes(link.kind)'));
   assert.ok(demo.includes('flowMotion:["main","alternate","rework","transport","material"].includes(row.type)'));
   assert.ok(css.includes(".ax-manufacturing-edge-pulse"));
@@ -821,17 +839,19 @@ test("mobile React Flow vehicle buttons remain 44px touch targets after graph zo
   assert.ok(visual.includes("width:68px!important;height:68px!important"),"Mobile vehicle icon buttons must remain large enough for touch.");
 });
 
-test("browser and Android graph acceptance inspect visible HTML arrow tips",()=>{
+test("browser and Android graph acceptance inspect rendered endpoint-local SVG arrowheads",()=>{
   const browser=source("tests/aximach-browser-smoke.mjs");
   const android=source("scripts/aximach-android-webview-probe.mjs");
+  const edge=source("src/ManufacturingRelationshipEdge.tsx");
   for(const script of [browser,android]) {
-    assert.ok(script.includes("manufacturing-edge-arrowhead-tip"),"Graph acceptance must inspect the visible endpoint triangles rendered in the HTML overlay.");
-    assert.ok(!script.includes(".react-flow__edge-path[marker-end]"),"Graph acceptance must not rely on Android WebView SVG marker rendering.");
-    assert.ok(!script.includes("manufacturing-explicit-arrowhead"),"Graph acceptance must not depend on the removed manually positioned SVG polygon.");
+    assert.ok(script.includes("manufacturing-edge-arrowhead-shape"),"Graph acceptance must inspect the rendered SVG arrowhead shape.");
+    assert.ok(!script.includes("manufacturing-edge-marker-symbol"),"Graph acceptance must not depend on cross-SVG marker IDs.");
   }
-  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional endpoint triangles.");
-  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require at least one visible focused-route endpoint triangle.");
-  assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify that at least one actual connector path is visible.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'));
+  assert.ok(edge.includes("props.targetPosition")&&edge.includes("const arrowheadPath="));
+  assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional arrowheads.");
+  assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require a visible focused-route arrowhead.");
+  assert.ok(android.includes("processMetrics.visibleStrokedEdgePathCount<1"),"Android Process Map must verify actual visible connector paths.");
   assert.ok(android.includes("processMetrics.offFocusEdgeCount!==0"),"Android Process Map must reject detached off-focus connectors.");
 });
 
@@ -961,3 +981,94 @@ test("phone graph and route export contract uses measured cards and paper-aware 
   assert.ok(visual.includes(".vehicle-type-picker-overlay")&&visual.includes("align-items:flex-end"),"Vehicle selector is a viewport-safe phone bottom sheet.");
   assert.ok(visual.includes(".route-flow-editor-grid>label")&&visual.includes("grid-template-columns:minmax(0,1fr)!important"),"Phone transport forms stack fields vertically.");
 });
+
+
+test("main dashboard is a concise static manufacturing overview with clear navigation",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const main=source("src/main.tsx");
+  const visual=source("src/interactive-dashboard.css");
+  assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
+  assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Business network should show six common tasks, not the complete module catalogue.");
+  assert.ok(dashboard.includes('className="axdash-all-modules"')&&dashboard.includes("onOpenModules"),
+    "The complete module directory must remain accessible through one clear action.");
+  assert.ok(dashboard.includes('label: "Overview"')&&dashboard.includes('label: "Business network"')&&dashboard.includes('label: "Reports"'),
+    "Dashboard destinations must use plain-language names.");
+  assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The application shell already carries AXIMACH branding.");
+  assert.ok(!dashboard.includes("<motion")&&!dashboard.includes("RollingMetricValue"),"Dashboard must not animate its counters or navigation.");
+  assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
+  assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
+});
+
+test("Operations Atlas lanes shrink to their saved stages and scroll only when required",()=>{
+  const atlas=source("src/operations-atlas.css");
+  assert.match(atlas,/\.oa-lanes\{[^}]*justify-items:start/);
+  assert.match(atlas,/\.oa-lane\{[^}]*width:fit-content;max-width:100%/);
+  assert.match(atlas,/\.oa-lane-stages\{[^}]*width:max-content;min-width:0/);
+});
+test("3D Command Centre has a dedicated responsive production control-room surface",()=>{
+  const app=source("src/App.tsx");
+  const visual=source("src/aximach-visual-fixes.css");
+  assert.ok(app.includes('className="command-centre-workspace" data-testid="command-centre-workspace"'),
+    "The actual Command Centre route must have its own workspace scope.");
+  assert.ok(visual.includes(".command-centre-workspace > .hero-command")&&
+    visual.includes(".command-centre-workspace .ax-orb-stage")&&
+    visual.includes("@media(max-width:760px)"),
+    "The existing interactive 3D orb and operational panels must have dedicated desktop and mobile layout rules.");
+});
+
+test("main dashboard masthead is compact, responsive and touch-safe",()=>{
+  const visual=source("src/interactive-dashboard.css");
+  assert.ok(visual.includes(".axdash.axdash .axdash-simple-header"));
+  assert.ok(visual.includes(".axdash .axdash-simple-heading"));
+  assert.ok(visual.includes("min-height:44px!important"));
+  assert.ok(visual.includes("@media(max-width:600px)"));
+  assert.ok(visual.includes("animation:none!important;transition:none!important"));
+});
+
+test("dashboard disables decorative hero scene treatments",()=>{
+  const visual=source("src/interactive-dashboard.css");
+  assert.ok(visual.includes(".axdash .axdash-simple-header::before,.axdash .axdash-simple-header::after"));
+  assert.ok(visual.includes("display:none!important"));
+});
+
+test("manufacturing SVG edges always paint a visible relationship stroke and zoom-stable arrow",()=>{
+  const edge=source("src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(edge.includes("invisibleStroke?connector.color:requestedStroke"),
+    "Transparent or missing per-edge styles must fall back to the canonical relationship colour.");
+  assert.ok(edge.includes("stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:\"none\""),
+    "The actual SVG path must receive explicit visible stroke paint, not just a marker.");
+  assert.ok(edge.includes("arrowLength=11*screenScale")&&edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'),
+    "The endpoint-local SVG arrowhead must remain visible at all supported zoom levels.");
+  const probe=source("scripts/aximach-android-webview-probe.mjs");
+  assert.ok(probe.includes("const edgePathDiagnostics=")&&probe.includes("edgePathDiagnostics,"),
+    "Android acceptance must inspect the actual SVG path paint and visibility.");
+  assert.ok(probe.includes("paintAlpha(item.stroke)")&&probe.includes("item.edgeOpacity"),
+    "Android acceptance must reject invisible strokes and ancestor opacity.");
+});
+
+test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors",()=>{
+  const visual=source("src/aximach-visual-fixes.css");
+  const probe=source("scripts/aximach-android-webview-probe.mjs");
+  assert.ok(visual.includes(".route-flow-graph-canvas .react-flow__edge svg")&&
+    visual.includes(".process-map-graph-canvas .react-flow__edge svg"),
+    "Both manufacturing graph canvases must release per-edge SVG overflow clipping.");
+  assert.ok(visual.includes("overflow:visible!important"),
+    "Connector SVGs must paint outside their individual viewport bounds.");
+  assert.ok(probe.includes("svgOverflow===\"visible\"")&&probe.includes("svgParentOverflow"),
+    "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
+});
+
+test("main dashboard masthead uses the compact theme-aware text layout",()=>{
+  const visual=source("src/interactive-dashboard.css");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-simple-heading"'));
+  assert.ok(dashboard.includes("<h1>Manufacturing overview</h1>"));
+  assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
+  assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
+  assert.ok(visual.includes(".axdash .axdash-simple-heading h1"));
+  assert.ok(visual.includes("color:var(--axdash-text)"));
+  assert.ok(visual.includes("color:var(--axdash-muted)"));
+  assert.ok(visual.includes("background:var(--axdash-panel)!important"));
+  assert.ok(visual.includes("animation:none!important;transition:none!important"));
+});;

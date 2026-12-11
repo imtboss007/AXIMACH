@@ -1,4 +1,4 @@
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, useViewport } from "@xyflow/react";
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, Position, useViewport } from "@xyflow/react";
 import type { Edge, EdgeProps } from "@xyflow/react";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 
@@ -21,9 +21,8 @@ type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"ma
 
 /**
  * Shared manufacturing connector.
- * The SVG path is drawn by React Flow. Its endpoint arrowhead and semantic
- * relationship glyph are drawn in EdgeLabelRenderer, which stays in the same
- * transformed HTML overlay on Android WebView and desktop browsers.
+ * React Flow owns the SVG path and native endpoint arrowhead; the semantic
+ * relationship glyph remains in EdgeLabelRenderer as a separate path overlay.
  */
 export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelationshipEdgeModel>) {
   const {zoom}=useViewport();
@@ -42,49 +41,43 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       });
   const relationshipType=String(props.data?.relationshipType||"main").toLowerCase();
   const connector=getRelationshipConnectorStyle(relationshipType);
-  const pulseColour=typeof props.style?.stroke==="string"?props.style.stroke:connector.color;
+  const requestedStroke=typeof props.style?.stroke==="string"?props.style.stroke.trim():"";
+  const normalizedStroke=requestedStroke.toLowerCase().replace(/\s+/g,"");
+  const invisibleStroke=!requestedStroke||["none","transparent","rgba(0,0,0,0)","#0000","#00000000"].includes(normalizedStroke)||
+    /rgba\([^)]*,0(?:\.0+)?\)$/.test(normalizedStroke);
+  const pulseColour=invisibleStroke?connector.color:requestedStroke;
+  const arrowAngle=props.targetPosition===Position.Right?0:
+    props.targetPosition===Position.Left?Math.PI:
+    props.targetPosition===Position.Top?-Math.PI/2:
+    props.targetPosition===Position.Bottom?Math.PI/2:0;
+  const arrowLength=11*screenScale;
+  const arrowHalfWidth=5*screenScale;
+  const arrowBaseX=props.targetX-Math.cos(arrowAngle)*arrowLength;
+  const arrowBaseY=props.targetY-Math.sin(arrowAngle)*arrowLength;
+  const arrowPerpendicularX=-Math.sin(arrowAngle)*arrowHalfWidth;
+  const arrowPerpendicularY=Math.cos(arrowAngle)*arrowHalfWidth;
+  const arrowheadPath=`M ${props.targetX} ${props.targetY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
+  const requestedStrokeWidth=Number(props.style?.strokeWidth);
+  const edgeStrokeWidth=Math.max(2.5,Number.isFinite(requestedStrokeWidth)?requestedStrokeWidth:2.8);
   const denseMarkers=Boolean(props.data?.denseMarkers);
   const markerSize=(denseMarkers?13:22)*screenScale;
   const markerFontSize=(denseMarkers?7.5:12)*screenScale;
-  // Compact mobile graphs have many parallel inbound/outbound links. Keep
-  // destination tips smaller than the minimum allocated port spacing so they
-  // remain visually distinct instead of merging into a single arrow cluster.
-  const arrowWidth=(denseMarkers?4:16)*screenScale;
-  const arrowHeight=(denseMarkers?3:12)*screenScale;
-  const targetDirections:Record<string,{x:number;y:number;rotation:number}>={
-    left:{x:1,y:0,rotation:0},
-    right:{x:-1,y:0,rotation:180},
-    top:{x:0,y:1,rotation:90},
-    bottom:{x:0,y:-1,rotation:270}
-  };
-  const targetDirection=targetDirections[String(props.targetPosition)]||targetDirections.left;
-  // Keep dense mobile arrowheads distinct at high fan-in/fan-out junctions.
-  // The same per-edge lane used to allocate physical node ports adds a small
-  // perpendicular separation, preserving the destination direction while
-  // preventing neighbouring HTML arrowheads from occupying the same pixels.
-  const markerLane=Math.max(0,Number(props.data?.routingLaneIndex??props.data?.parallelIndex)||0);
-  const markerLaneOffset=denseMarkers?((markerLane%5)-2)*3*screenScale:0;
-  const arrowCenterX=props.targetX-targetDirection.x*(arrowWidth/2+2*screenScale)+(targetDirection.x===0?markerLaneOffset:0);
-  const arrowCenterY=props.targetY-targetDirection.y*(arrowHeight/2+2*screenScale)+(targetDirection.y===0?markerLaneOffset:0);
+  // React Flow 13 can isolate individual edges in separate SVG viewports.
+  // Draw the directional arrowhead in the same edge group as its path so it
+  // cannot lose a fragment reference when SVGs are independently mounted.
+  // This is more reliable than positioning an HTML triangle over the canvas.
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
-    <BaseEdge id={props.id} path={path} markerStart={props.markerStart} markerEnd={undefined}
-      style={{...props.style,vectorEffect:"non-scaling-stroke"}}
+    <BaseEdge id={props.id} path={path} markerStart={props.markerStart}
+      style={{...props.style,stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:"none",vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
+    <path data-testid="manufacturing-edge-arrowhead-shape" data-edge-id={props.id}
+      data-target-position={props.targetPosition} d={arrowheadPath}
+      fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
-      <div data-testid="manufacturing-edge-arrowhead-tip"
-        className="manufacturing-edge-arrowhead-html nodrag nopan"
-        data-direction={String(props.targetPosition)}
-        data-edge-id={props.id}
-        aria-hidden="true"
-        style={{
-          position:"absolute",left:0,top:0,width:arrowWidth,height:arrowHeight,
-          transform:`translate(-50%,-50%) translate(${arrowCenterX}px,${arrowCenterY}px) rotate(${targetDirection.rotation}deg)`,
-          background:pulseColour,clipPath:"polygon(0 0,100% 50%,0 100%)",
-          pointerEvents:"none"
-        }}/>
+
       {!denseMarkers&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
@@ -92,7 +85,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
           transform:`translate(-50%,-50%) translate(${labelX}px,${labelY}px)`,
           borderColor:pulseColour,color:pulseColour,fontSize:markerFontSize,pointerEvents:"none"
         }}>
-        <span data-testid="manufacturing-edge-marker-symbol">{connector.symbol}</span>
+        <span data-testid="manufacturing-edge-relationship-glyph">{connector.symbol}</span>
       </div>}
     </EdgeLabelRenderer>
     {props.data?.flowMotion&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>

@@ -45,3 +45,17 @@ The additional reference collection is now mounted in Theme Studio through `Addi
 - 20 component demonstrations: bottom sheet, drawer, modal, toast, mega menu, popover, tooltip, hamburger navigation, accordion, stepper, segmented control, toggle, carousel, slider, chips, breadcrumbs, skeleton, pagination, badges and empty state.
 
 The 20 component previews run on local React state, expose keyboard/touch-operable controls and do not write to manufacturing records. These previews establish tested reference components; they are not a claim that every legacy module has already been migrated to every component variant. Shared production migrations remain gated on each module's actual data and workflow semantics.
+
+
+## Spatial Manufacturing Universe — production navigation surface
+
+The Workspaces view now reuses the existing AXIMACH WebGL/Motion orb as its primary navigation canvas rather than presenting a static directory. The spatial constellation exposes the existing 22 module satellites; pointer/touch drag rotates the 3D shell, selecting a satellite opens the existing module route, and the Visual Experience Studio exposes all 12 existing core geometries (sphere, cube, vortex, molecular, orbit, mesh, holographic, radial, particle, industrial, kinetic and multi-core). Fresh Workspaces sessions default to the existing holographic geometry; a previously saved geometry preference remains authoritative.
+
+The orb's satellite, ring, studio and process accents inherit the active Theme Studio colour tokens. The 15 Dashboard Studio scene treatments are applied to the spatial backdrop. The hero headline uses a mask-rise reveal; the journey rail uses line-draw and staggered stage reveals; changes between orb shape modes use bounded CSS geometry transitions. The existing Motion/OS reduced-motion settings remain authoritative. The hero light sweep runs only when the existing VFX runtime enables the registered effect.
+
+The 12 quick-launch process links remain as an editorial six-stage sequence beneath the spatial universe. No manufacturing records, IDs, APIs or permissions are added or changed. Orb shape preferences remain in the existing local visual-preference key, separate from manufacturing data.
+
+
+### Orbital scene polish and Android first-screen hierarchy
+
+The Workspaces-only hero title is now carried by the orbital composition, so the global dashboard hero collapses to a compact utility strip in that view. The orbit's backdrop consumes all 15 existing Dashboard Studio scene treatments; scene patterns remain subtle and are layered behind the WebGL canvas. The process-stage diamond uses a clip-path rather than rotating its numeric label. Browser tests assert the reduced phone hero height and that the selected backdrop is actually painted into the orbital canvas.

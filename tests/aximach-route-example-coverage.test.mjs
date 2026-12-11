@@ -35,7 +35,14 @@ test("removable manufacturing demo seeds all 21 persisted Route Flow relationshi
 });
 
 test("Route Flow graph contains all PO-line operations and renders saved relationship edges", () => {
-  assert.ok(route.includes('const lineOperations=routeOperations.filter'));
+  assert.ok(route.includes('const lineOperations=routeOperations.filter(operation=>!operation.deletedAt)'));
+  assert.ok(route.includes('const primaryLineOperations=lineOperations.filter(operation=>operation.relationType!=="subprocess")'));
+  assert.ok(route.includes('lineOperations.filter(operation=>operation.relationType==="subprocess"&&operation.parentId)'));
+  assert.ok(route.includes("primaryBottom+220+childIndex*190"),"Subprocess cards need a separate band below the primary route to avoid overlapping sequential stages.");
+  assert.ok(route.includes('"SUB-PROCESS"'));
+  assert.ok(!route.includes("zIndex:4,"),"Route connector strokes must not be elevated above operation cards.");
+  assert.ok(visual.includes(".route-flow-graph-canvas .react-flow__edges"));
+  assert.ok(visual.includes(".route-flow-graph-canvas .react-flow__nodes"));
   assert.ok(route.includes('relationships.filter(link=>link.status!=="Disabled")'));
   assert.ok(route.includes('addEdge(link.fromOperationId,link.toOperationId,link.relationshipType'));
   assert.ok(route.includes('const existing=rows.findIndex(row=>row.fromId===fromId&&row.toId===toId&&row.type===type)'));

@@ -2489,17 +2489,6 @@ body{background:#f1f5fa!important;color:#12263f!important}
 }
 .manufacturing-edge-marker-html>span {display:block!important;line-height:1!important}
 
-/* Explicit HTML arrow tips remain visible in Android WebView; these are
-   anchored to React Flow's transformed edge-label layer, not SVG markers. */
-.manufacturing-edge-arrowhead-html {
-  display:block!important;min-width:0!important;min-height:0!important;
-  border:0!important;border-radius:1px!important;opacity:1!important;
-  visibility:visible!important;filter:drop-shadow(0 1px 1px rgba(8,28,46,.45));
-  transform-origin:center center!important;z-index:7!important;
-  -webkit-transform-style:preserve-3d!important;
-}
-
-
 /* Process Map controls: real selectable part scope + layout dropdowns. */
 .process-map-graph-shell{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
 .process-map-graph-toolbar{
@@ -2977,4 +2966,657 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-graph-canvas .react-flow__node .react-flow__handle-bottom {
   bottom:0!important;top:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
   transform:translate(-50%,50%)!important;
+}
+
+
+/* AXIMACH main dashboard — refined industrial command experience.
+   Keeps every existing module destination and data action; reduces repeated visual noise. */
+.dashboard-cockpit-redesign{
+  --dash-ink:#edf6ff;
+  --dash-muted:#91a9bf;
+  --dash-line:rgba(113,164,198,.19);
+  --dash-panel:rgba(10,31,52,.88);
+  --dash-accent:#65c8e8;
+  position:relative;
+  isolation:isolate;
+  gap:clamp(12px,1.25vw,18px)!important;
+  padding:clamp(12px,1.55vw,22px)!important;
+  border:1px solid rgba(105,173,213,.24)!important;
+  border-radius:20px!important;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(39,128,177,.20),transparent 48%),
+    radial-gradient(ellipse at 100% 42%,rgba(18,92,133,.10),transparent 34%),
+    linear-gradient(145deg,#071626 0%,#091b2d 52%,#071526 100%)!important;
+  box-shadow:0 22px 60px rgba(1,10,22,.24),inset 0 1px rgba(210,236,255,.035)!important;
+}
+.dashboard-cockpit-redesign:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.19;
+  background-image:linear-gradient(rgba(113,164,198,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(113,164,198,.12) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(180deg,black,transparent 70%);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-header{
+  grid-template-columns:minmax(175px,.8fr) minmax(320px,1.45fr) minmax(205px,.9fr);
+  gap:clamp(10px,1.5vw,22px);
+  padding:3px 2px 16px;
+  border-color:var(--dash-line);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-title{text-align:left}
+.dashboard-cockpit-redesign .dashboard-cockpit-title h1{
+  font-size:clamp(23px,2.4vw,34px);
+  letter-spacing:-1.15px;
+  line-height:1.08;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-title p{
+  max-width:580px;
+  margin-top:6px;
+  color:#9bb2c6;
+  font-size:11px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-mark{
+  border-radius:12px;
+  background:linear-gradient(145deg,#2382b8,#12395b 75%);
+  box-shadow:0 8px 22px rgba(18,105,159,.2),inset 0 1px rgba(255,255,255,.16);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-command{
+  min-height:40px;
+  padding:0 13px;
+  border-radius:10px;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-command:hover{
+  transform:translateY(-1px);
+}
+.dashboard-cockpit-redesign .dashboard-execution-command{
+  border-radius:15px;
+  border-color:rgba(112,174,210,.24);
+  background:linear-gradient(112deg,rgba(12,34,56,.96),rgba(13,43,65,.91));
+  box-shadow:0 14px 34px rgba(1,11,23,.15),inset 0 1px rgba(217,240,255,.04);
+}
+.dashboard-cockpit-redesign .dashboard-execution-heading h2{
+  font-size:clamp(19px,2vw,25px);
+  letter-spacing:-.55px;
+}
+.dashboard-cockpit-redesign .dashboard-execution-progress,
+.dashboard-cockpit-redesign .dashboard-execution-panel,
+.dashboard-cockpit-redesign .dashboard-execution-metric{
+  border-color:rgba(112,174,210,.19);
+  border-radius:12px;
+}
+.dashboard-cockpit-redesign .dashboard-execution-metric{
+  min-height:88px;
+  padding:12px;
+  background:rgba(9,30,49,.66);
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.dashboard-cockpit-redesign .dashboard-execution-metric:hover{
+  transform:translateY(-2px);
+  border-color:rgba(101,200,232,.56);
+  background:rgba(15,51,75,.84);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-main{
+  grid-template-columns:minmax(190px,.76fr) minmax(350px,1.52fr) minmax(270px,1.02fr);
+  gap:12px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-panel{
+  border-color:rgba(112,174,210,.21);
+  border-radius:14px;
+  background:linear-gradient(155deg,rgba(11,36,58,.94),rgba(7,25,43,.96));
+  box-shadow:inset 0 1px rgba(210,236,255,.035),0 10px 26px rgba(1,10,22,.13);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-summary{
+  padding:13px 12px 10px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-summary-line{
+  min-height:37px;
+  border-color:rgba(112,164,196,.13);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-summary-label{font-size:10px}
+.dashboard-cockpit-redesign .dashboard-cockpit-summary-line strong{
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-universe{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(22,104,151,.20),transparent 62%),
+    linear-gradient(160deg,rgba(8,33,55,.98),rgba(5,21,37,.98));
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-orb{min-height:360px}
+.dashboard-cockpit-redesign .dashboard-cockpit-universe .ax-orb-drag-zone{
+  height:295px;
+  margin:0 auto 6px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-universe .ax-orb-core{
+  width:clamp(176px,17vw,210px);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-right{gap:12px}
+.dashboard-cockpit-redesign .dashboard-cockpit-operations,
+.dashboard-cockpit-redesign .dashboard-cockpit-kpis{padding:13px}
+.dashboard-cockpit-redesign .dashboard-cockpit-operation{
+  min-height:66px;
+  padding:10px 0;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-operation-copy>strong{font-size:10px}
+.dashboard-cockpit-redesign .dashboard-cockpit-kpi-grid>div{
+  border-color:rgba(112,174,210,.19);
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(16,57,83,.60),rgba(7,31,51,.78));
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-route{
+  padding:13px 14px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-route-node{
+  width:184px;
+  min-height:126px;
+  border-radius:11px;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-route-node:hover{
+  transform:translateY(-2px);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-secondary{
+  gap:14px;
+  padding-top:3px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-secondary-heading{
+  padding:3px 2px 0;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-secondary-heading h2{
+  font-size:clamp(20px,2vw,25px);
+  letter-spacing:-.5px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-analytics-grid{
+  gap:12px;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-analytics-grid>.surface-panel{
+  border:1px solid rgba(112,174,210,.20);
+  border-radius:14px;
+  background:linear-gradient(155deg,rgba(11,36,58,.92),rgba(7,25,43,.94));
+  box-shadow:0 10px 25px rgba(1,10,22,.12);
+}
+.dashboard-cockpit-redesign .dashboard-shortcuts{
+  padding:14px;
+  border:1px solid rgba(112,174,210,.20);
+  border-radius:14px;
+  background:rgba(8,29,48,.72);
+}
+.dashboard-cockpit-redesign .dashboard-shortcuts .shortcut-grid{
+  gap:8px;
+}
+.dashboard-cockpit-redesign .dashboard-shortcuts .shortcut-card{
+  min-height:62px;
+  border:1px solid rgba(112,174,210,.19);
+  border-radius:11px;
+  background:linear-gradient(145deg,rgba(14,46,70,.84),rgba(8,29,48,.9));
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.dashboard-cockpit-redesign .dashboard-shortcuts .shortcut-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(101,200,232,.55);
+  background:rgba(17,59,84,.94);
+}
+.dashboard-cockpit-redesign :is(button,a):focus-visible{
+  outline:2px solid #7bd8f0!important;
+  outline-offset:3px!important;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-data-note{
+  border-color:rgba(112,174,210,.17);
+  border-radius:10px;
+  background:rgba(7,25,42,.72);
+  color:#91a9bd;
+}
+@media(max-width:1120px){
+  .dashboard-cockpit-redesign .dashboard-cockpit-header{
+    grid-template-columns:minmax(150px,.75fr) minmax(250px,1.25fr) minmax(180px,.8fr);
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-main{
+    grid-template-columns:minmax(175px,.78fr) minmax(300px,1.32fr);
+    grid-template-areas:"universe universe" "summary right";
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-orb{min-height:345px}
+  .dashboard-cockpit-redesign .dashboard-cockpit-universe .ax-orb-drag-zone{height:285px}
+}
+@media(max-width:700px){
+  .dashboard-cockpit-redesign{
+    padding:10px!important;
+    border-radius:15px!important;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-header{
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+    padding-bottom:12px;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-brand{display:flex}
+  .dashboard-cockpit-redesign .dashboard-cockpit-title{text-align:left}
+  .dashboard-cockpit-redesign .dashboard-cockpit-title h1{font-size:23px}
+  .dashboard-cockpit-redesign .dashboard-cockpit-header-actions{
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-main{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"universe" "summary" "right";
+    gap:10px;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-orb{
+    min-height:330px;
+    overflow:hidden;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-universe .ax-orb-stage{
+    transform:scale(.84);
+    transform-origin:top center;
+    margin-bottom:-48px;
+  }
+  .dashboard-cockpit-redesign .dashboard-cockpit-universe .ax-orb-drag-zone{
+    height:270px;
+  }
+  .dashboard-cockpit-redesign .dashboard-execution-command{padding:12px}
+  .dashboard-cockpit-redesign .dashboard-execution-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard-cockpit-redesign .dashboard-execution-metric{min-height:78px}
+  .dashboard-cockpit-redesign .dashboard-cockpit-route{padding:11px}
+  .dashboard-cockpit-redesign .dashboard-cockpit-analytics-grid{grid-template-columns:minmax(0,1fr)}
+  .dashboard-cockpit-redesign .dashboard-shortcuts{padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dashboard-cockpit-redesign *,
+  .dashboard-cockpit-redesign *:before,
+  .dashboard-cockpit-redesign *:after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+
+/* Retain the five data spheres as real, navigable views while giving them a calmer responsive grid. */
+.dashboard-cockpit-redesign .dashboard-data-orb-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:0;
+}
+.dashboard-cockpit-redesign .dashboard-data-orb-card{
+  min-height:270px;
+  padding:13px;
+  border-color:rgba(112,174,210,.22);
+  border-radius:14px;
+  background:linear-gradient(155deg,rgba(12,39,62,.96),rgba(7,25,43,.98));
+  box-shadow:inset 0 1px rgba(210,236,255,.035),0 10px 24px rgba(1,10,22,.13);
+}
+.dashboard-cockpit-redesign .dashboard-data-orb-scene{min-height:178px}
+.dashboard-cockpit-redesign .dashboard-data-orb-core{width:94px;height:94px}
+.dashboard-cockpit-redesign .dashboard-data-orb-node{
+  width:82px;
+  min-height:40px;
+  border-radius:9px;
+  background:linear-gradient(145deg,rgba(22,65,93,.97),rgba(6,27,46,.99));
+  transition:border-color .18s,box-shadow .18s;
+}
+.dashboard-cockpit-redesign .dashboard-data-orb-node:hover,
+.dashboard-cockpit-redesign .dashboard-data-orb-node:focus-visible{
+  border-color:#a0e7f6;
+  box-shadow:0 0 0 2px rgba(100,204,232,.16),0 7px 18px rgba(0,0,0,.28);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-ribbon{
+  border-color:rgba(112,174,210,.21);
+  border-radius:12px;
+  background:rgba(8,29,48,.82);
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-ribbon button{
+  min-height:58px;
+  transition:background .18s;
+}
+.dashboard-cockpit-redesign .dashboard-cockpit-ribbon button:hover{
+  background:rgba(31,105,145,.20);
+}
+@media(max-width:1120px){
+  .dashboard-cockpit-redesign .dashboard-data-orb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .dashboard-cockpit-redesign .dashboard-data-orb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .dashboard-cockpit-redesign .dashboard-data-orb-card{min-height:250px;padding:10px}
+  .dashboard-cockpit-redesign .dashboard-data-orb-scene{min-height:165px}
+}
+@media(max-width:460px){
+  .dashboard-cockpit-redesign .dashboard-data-orb-grid{grid-template-columns:minmax(0,1fr)}
+  .dashboard-cockpit-redesign .dashboard-data-orb-card{min-height:246px}
+  .dashboard-cockpit-redesign .dashboard-data-orb-scene{min-height:165px}
+}
+
+
+/* Edge strokes stay behind process cards; SVG arrow markers stay attached to
+   the actual path so they do not vanish when the HTML overlay is clipped. */
+.route-flow-shared-graph-layer .react-flow__edges,
+.route-flow-graph-canvas .react-flow__edges,
+.process-map-graph-canvas .react-flow__edges{
+  z-index:0!important;
+}
+.route-flow-shared-graph-layer .react-flow__edgelabel-renderer,
+.route-flow-graph-canvas .react-flow__edgelabel-renderer,
+.process-map-graph-canvas .react-flow__edgelabel-renderer{
+  z-index:1!important;
+}
+.route-flow-shared-graph-layer .react-flow__nodes,
+.route-flow-graph-canvas .react-flow__nodes,
+.process-map-graph-canvas .react-flow__nodes{
+  z-index:2!important;
+}
+
+
+/* Manufacturing graph paint order: connector paths behind cards, labels above paths. */
+.route-flow-shared-graph-layer .react-flow__edges,
+.route-flow-graph-canvas .react-flow__edges,
+.process-map-graph-canvas .react-flow__edges{
+  z-index:0!important;
+  overflow:visible!important;
+}
+.route-flow-shared-graph-layer .react-flow__edgelabel-renderer,
+.route-flow-graph-canvas .react-flow__edgelabel-renderer,
+.process-map-graph-canvas .react-flow__edgelabel-renderer{
+  z-index:2!important;
+}
+.route-flow-shared-graph-layer .react-flow__nodes,
+.route-flow-graph-canvas .react-flow__nodes,
+.process-map-graph-canvas .react-flow__nodes{
+  z-index:3!important;
+}
+.route-flow-shared-graph-layer .react-flow__node,
+.route-flow-graph-canvas .react-flow__node,
+.process-map-graph-canvas .react-flow__node{
+  z-index:3!important;
+}
+
+/* The command action remains a 44px target in compact and workspace views. */
+.dashboard-cockpit-redesign .dashboard-cockpit-command,
+.axdash .axdash-hero-actions .dashboard-cockpit-command,
+.axdash[data-dashboard-view="workspaces"] .dashboard-cockpit-command{
+  min-height:44px!important;
+}
+
+
+/* Dedicated 3D Command Centre — industrial command surface, not a landing-page hero. */
+.command-centre-workspace{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  min-width:0;
+}
+.command-centre-workspace > .hero-command{
+  min-height:350px;
+  display:grid;
+  grid-template-columns:minmax(285px,.9fr) minmax(0,1.1fr);
+  align-items:center;
+  gap:clamp(12px,2vw,28px);
+  padding:23px clamp(18px,3vw,36px);
+  border:1px solid #29475c;
+  border-left:3px solid #55c3df;
+  border-radius:12px;
+  background:
+    radial-gradient(ellipse at 78% 45%,rgba(38,135,166,.16),transparent 43%),
+    linear-gradient(112deg,#091a29 0%,#10283a 58%,#0b2030 100%);
+  box-shadow:0 16px 34px rgba(3,15,25,.19),inset 0 1px rgba(221,244,255,.055);
+}
+.command-centre-workspace > .hero-command::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:.23;
+  background-image:
+    linear-gradient(rgba(125,178,197,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(125,178,197,.10) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.25),#000 72%);
+}
+.command-centre-workspace .hero-copy{
+  max-width:610px;
+  padding:8px 0;
+}
+.command-centre-workspace .hero-copy .eyebrow{
+  color:#8bd9ed;
+  font-size:9px;
+  letter-spacing:1.35px;
+}
+.command-centre-workspace .hero-copy .eyebrow-mark{
+  background:#5bc6e1;
+  box-shadow:0 0 9px rgba(91,198,225,.32);
+}
+.command-centre-workspace .hero-copy h1{
+  max-width:560px;
+  margin:16px 0 13px;
+  color:#f1f7fa;
+  font-size:clamp(31px,3.3vw,45px);
+  line-height:1.04;
+  letter-spacing:-1.7px;
+  font-weight:670;
+}
+.command-centre-workspace .hero-copy h1 em{
+  background:none;
+  color:#79d3ea;
+  -webkit-text-fill-color:#79d3ea;
+  font-style:normal;
+}
+.command-centre-workspace .hero-copy>p{
+  max-width:490px;
+  margin:0;
+  color:#b6c8d3;
+  font-size:12px;
+  line-height:1.65;
+}
+.command-centre-workspace .hero-actions{
+  gap:8px;
+  margin-top:19px;
+}
+.command-centre-workspace .hero-actions .button-primary,
+.command-centre-workspace .hero-actions .button-quiet{
+  min-height:44px;
+  border-radius:7px;
+  padding:0 13px;
+  font-size:10px;
+}
+.command-centre-workspace .hero-actions .button-primary{
+  border-color:#2994b7;
+  background:#147a9c;
+  box-shadow:0 5px 14px rgba(9,107,143,.22);
+  color:#fff;
+}
+.command-centre-workspace .hero-actions .button-primary:hover{
+  background:#1789ad;
+  box-shadow:0 7px 18px rgba(9,107,143,.28);
+}
+.command-centre-workspace .hero-actions .button-quiet{
+  border-color:rgba(142,185,205,.34);
+  background:rgba(9,27,42,.48);
+  color:#d1e3eb;
+}
+.command-centre-workspace .hero-actions .button-quiet svg{
+  color:#8bd9ed;
+}
+.command-centre-workspace .hero-graphic{
+  min-width:0;
+  min-height:340px;
+}
+.command-centre-workspace .ax-orb-stage{
+  min-height:340px;
+}
+.command-centre-workspace .ax-orb-stage-grid{
+  opacity:.62;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(69,170,205,.18),transparent 58%),
+    linear-gradient(rgba(125,178,197,.09) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(125,178,197,.09) 1px,transparent 1px);
+  background-size:auto,26px 26px,26px 26px;
+}
+.command-centre-workspace .ax-orb-status{
+  color:#9ab9c9;
+}
+.command-centre-workspace .ax-orb-status-bottom i{
+  background:#62c8dc;
+}
+.command-centre-workspace .ax-orb-studio-actions{
+  gap:6px;
+}
+.command-centre-workspace .ax-orb-studio-actions button{
+  min-height:38px;
+  border-radius:7px;
+}
+.command-centre-workspace .pulse-heading{
+  align-items:flex-end;
+  margin:23px 1px 12px;
+}
+.command-centre-workspace .pulse-heading h2{
+  color:var(--ink,#14243b);
+  font-size:21px;
+  letter-spacing:-.55px;
+}
+.command-centre-workspace .pulse-heading p{
+  max-width:740px;
+  font-size:10px;
+  line-height:1.55;
+}
+.command-centre-workspace > .metric-grid{
+  gap:9px;
+}
+.command-centre-workspace .metric-card{
+  padding:13px 15px 12px;
+  border:1px solid var(--line,#dce4eb);
+  border-top:2px solid #a8c5d5;
+  border-radius:8px;
+  background:var(--panel,#fff);
+  box-shadow:none;
+}
+.command-centre-workspace .metric-card-top{
+  color:var(--muted,#607286);
+  font-size:10px;
+}
+.command-centre-workspace .metric-number{
+  margin:8px 0 5px;
+  color:var(--ink,#14243b);
+  font-size:27px;
+  font-variant-numeric:tabular-nums;
+}
+.command-centre-workspace .metric-card-bottom>span:last-child{
+  color:var(--muted2,#8593a2);
+}
+.command-centre-workspace .metric-flare{
+  display:none;
+}
+.command-centre-workspace > .dashboard-grid{
+  gap:11px;
+  margin-top:12px;
+}
+.command-centre-workspace .surface-panel{
+  border:1px solid var(--line,#dce4eb);
+  border-radius:9px;
+  background:var(--panel,#fff);
+  box-shadow:none;
+}
+.command-centre-workspace .flow-preview,
+.command-centre-workspace .jobs-panel,
+.command-centre-workspace .attention-panel{
+  padding:15px 16px;
+}
+.command-centre-workspace .panel-heading h3{
+  color:var(--ink,#14243b);
+  font-size:15px;
+}
+.command-centre-workspace .setup-steps-compact>button{
+  min-height:82px;
+  border-radius:7px;
+}
+.command-centre-workspace .module-shortcuts{
+  margin-top:24px;
+}
+.command-centre-workspace .shortcut-card{
+  border-radius:8px;
+  box-shadow:none;
+}
+.command-centre-workspace .shortcut-card:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(20,47,74,.07);
+}
+@media(max-width:960px){
+  .command-centre-workspace > .hero-command{
+    grid-template-columns:minmax(250px,.85fr) minmax(310px,1.15fr);
+    padding:20px;
+  }
+  .command-centre-workspace .hero-copy h1{
+    font-size:clamp(28px,3.6vw,38px);
+  }
+}
+@media(max-width:760px){
+  .command-centre-workspace > .hero-command{
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+    padding:19px 16px 14px;
+  }
+  .command-centre-workspace .hero-copy{
+    padding:3px 0 4px;
+  }
+  .command-centre-workspace .hero-copy h1{
+    font-size:clamp(29px,7vw,38px);
+  }
+  .command-centre-workspace .hero-graphic,
+  .command-centre-workspace .ax-orb-stage{
+    min-height:328px;
+  }
+  .command-centre-workspace .pulse-heading{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .command-centre-workspace > .metric-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .command-centre-workspace > .dashboard-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:440px){
+  .command-centre-workspace > .hero-command{
+    padding:16px 12px 10px;
+  }
+  .command-centre-workspace .hero-actions{
+    align-items:stretch;
+  }
+  .command-centre-workspace .hero-actions button{
+    flex:1 1 100%;
+    justify-content:center;
+  }
+  .command-centre-workspace > .metric-grid{
+    gap:7px;
+  }
+  .command-centre-workspace .metric-card{
+    padding:11px;
+  }
+}
+
+
+/* React Flow 13 renders per-edge SVG viewports. Their default overflow clips
+   paths positioned in graph/world coordinates after the viewport pan.
+   Keep each edge SVG's paint overflow visible inside the clipped graph canvas. */
+.route-flow-graph-canvas .react-flow__edges,
+.route-flow-graph-canvas .react-flow__edge,
+.route-flow-graph-canvas .react-flow__edge svg,
+.route-flow-graph-canvas svg.react-flow__edge,
+.process-map-graph-canvas .react-flow__edges,
+.process-map-graph-canvas .react-flow__edge,
+.process-map-graph-canvas .react-flow__edge svg,
+.process-map-graph-canvas svg.react-flow__edge{
+  overflow:visible!important;
+}
+.route-flow-graph-canvas .react-flow__edges svg,
+.route-flow-graph-canvas .react-flow__edge > svg,
+.process-map-graph-canvas .react-flow__edges svg,
+.process-map-graph-canvas .react-flow__edge > svg{
+  overflow:visible!important;
 }

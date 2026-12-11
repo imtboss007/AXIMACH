@@ -33,3 +33,12 @@
 - Maintain status meaning without colour alone.
 - Respect reduced-motion preferences and provide static alternatives.
 - Validate contrast and text zoom in actual rendered themes.
+
+
+## Workspace View cross-module controls
+
+The new shared toolbar is mounted in the App shell for all 22 module routes. It offers density, workspace width, touch target sizing, reset and direct Theme Studio access. The presentation preference key is separate from manufacturing data; Playwright verifies the data blob remains unchanged after selections.
+
+An intermediate browser axe run identified label-content-name-mismatch on the toolbar's summary, because its explicit accessible name replaced the visible text. The component now uses the native visible summary text without an overriding aria-label. The latest full-head accessibility/browser run is pending; this fix is not yet reported as a passed scan.
+
+The 44px touch preference is applied through scoped CSS. It does not certify every legacy control or graph handle at 44px under every profile. Screen-reader, keyboard-only, zoom/reflow, 400% scaling and physical TalkBack/VoiceOver testing remain open.

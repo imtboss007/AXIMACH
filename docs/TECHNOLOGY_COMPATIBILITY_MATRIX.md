@@ -31,3 +31,14 @@ Do not install a library just because it appears in the reference list. Check fr
 - Android: Capacitor WebView, debug APK build, emulator acceptance.
 - Windows: Electron packaging and independent launch/accessibility inspection.
 - Safari/iOS and physical hardware checks require separate environments and are not inferred from Chromium or emulator success.
+
+
+## Additional source compatibility — 9 December 2026
+
+| Source | Runtime / environment requirement verified | AXIMACH fit | Decision |
+|---|---|---|---|
+| VoiceStudio (`debpalash/VoiceStudio`) | Bun workspace; Electron shell; local speech models / inference engines. Root and Electron manifests declare AGPL-3.0-only. | Voice workflows are not a current AXIMACH product requirement; model/runtime footprint and copyleft make in-process integration unjustified. | Study only; no integration. A separate user-launched voice tool would require model, hardware and licence evaluation. |
+| HyperFrames | Node.js `>=22.19` in README; monorepo uses Bun workspaces and packages for rendering, CLI, Studio, SDK and deployment. | AXIMACH currently declares Node.js `>=20.18.0`; a shared runtime upgrade would affect Electron, CI and Android workflows. | Optional out-of-process media workspace only. Do not import its packages into the main dependency graph until a separately versioned renderer is tested. |
+| Hallmark | Node.js 18+ for its zero-dependency static linter; browser render audit additionally requires Puppeteer Core + Chrome. | Hallmark is a coding-agent skill rather than a React component/runtime. AXIMACH already has Playwright for browser acceptance. | Reuse review criteria selectively; keep Playwright as the sole browser automation stack. |
+
+No new dependencies were installed. Current AXIMACH dependencies—Motion, ECharts, React Flow, Zod, Playwright and custom WebGL—remain the preferred foundations for this implementation.

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/screen-orientation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
   Box, Boxes, CalendarClock, Check, ChevronDown, CircleDollarSign, CircleHelp,
@@ -7,18 +8,21 @@ import {
   HardDrive, LayoutGrid, Handshake, Layers3, Menu, MessageCircle,
   Package, Pause, Play, Plug, Plus, RotateCcw, ScanLine, Search, Settings2,
   ShieldAlert, ShieldCheck, SlidersHorizontal, Sparkles, Target, Trash2, Truck, Users,
-  Wallet, Workflow, Wrench, X, Zap, Palette
+  Wallet, Workflow, Wrench, X, Zap
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
 import { Contact360Workspace, VendorNetworkWorkspace } from "./RelationshipWorkspaces";
 import ThemeStudio from "./ThemeStudio";
-import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, type ThemePreference } from "./aximachThemeStudio";
+import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, THEME_PRESETS, type ThemePreference } from "./aximachThemeStudio";
 import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerCredentials, readServerSession, saveServerSession, setServerAuthMode, type ServerSession } from "./serverAuth";
 import FollowUpAssignmentsLauncher from "./FollowUpAssignments";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import SearchablePicker from "./SearchablePicker";
 import { closeAllFloatingMenus } from "./useExclusiveFloatingMenu";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
+import { resolveAxMotionPreset } from "./experience/motionPresets";
+import { MODULE_EXPERIENCE_CHANGE_EVENT, MODULE_EXPERIENCE_STORAGE_KEY, readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 
 // Lazy module workspaces keep the initial dashboard bundle small on mobile.
 const AXIMACHOrb = lazy(() => import("./AXIMACHOrb"));
@@ -26,6 +30,7 @@ const IconStudio = lazy(() => import("./IconStudio"));
 const ManufacturingMasterWorkspace = lazy(() => import("./ManufacturingMasterWorkspace"));
 const CustomerDirectoryWorkspace = lazy(() => import("./CustomerDirectoryWorkspace"));
 const DashboardWorkspace = lazy(() => import("./DashboardWorkspace"));
+const SettingsWorkspace = lazy(() => import("./SettingsWorkspace"));
 const SpecializedDirectoryWorkspace = lazy(() => import("./SpecializedDirectoryWorkspace"));
 const TransportDirectoryWorkspace = lazy(() => import("./TransportDirectoryWorkspace"));
 const ProductionPlanWorkspace = lazy(() => import("./OperationsWorkspaces").then(module => ({ default: module.ProductionPlanWorkspace })));
@@ -234,6 +239,25 @@ type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: s
 const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPLE_IDS.company, poId: ASTER_EXAMPLE_IDS.purchaseOrder, poLineId: ASTER_EXAMPLE_IDS.poLine, componentId: ASTER_EXAMPLE_IDS.component };
 
 function App() {
+  const { effectiveMotion, preferences: experiencePreferences } = useAximachExperience();
+  const moduleOverlayMotion = resolveAxMotionPreset("overlay", effectiveMotion, experiencePreferences.motionScale);
+  const moduleDialogMotion = resolveAxMotionPreset("dialog", effectiveMotion, experiencePreferences.motionScale);
+  const commandPaletteMotion = resolveAxMotionPreset("popover", effectiveMotion, experiencePreferences.motionScale);
+  useEffect(() => {
+    const applyControlPreference = () => {
+      document.documentElement.dataset.axControlSize = readModuleExperiencePreferences().controls;
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === MODULE_EXPERIENCE_STORAGE_KEY || event.key === null) applyControlPreference();
+    };
+    applyControlPreference();
+    window.addEventListener(MODULE_EXPERIENCE_CHANGE_EVENT, applyControlPreference);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(MODULE_EXPERIENCE_CHANGE_EVENT, applyControlPreference);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
   useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
   // Run after each workspace commit: React reuses the fixed-height main scroll
@@ -369,6 +393,7 @@ function App() {
   };
 
   const activeModule = modules.find((item) => item.id === activeModuleId) ?? modules[0];
+  const activeModuleTitle = activeModuleId === "settings" ? "Settings" : activeModule.title;
   const globalRecords = getAllModuleRecords();
   const globalManufacturingData = readManufacturingData();
   const globalVendorContacts = activeRows(globalManufacturingData.vendors);
@@ -558,9 +583,9 @@ function App() {
   return (
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
-        <button className="brand-lockup" onClick={() => selectModule("dashboard")}>
+        <button className="brand-lockup" onClick={() => selectModule("dashboard")} title="AXIMACH — Manufacturing OS">
           <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
-          <span className="brand-copy"><strong>Machining Flow Control</strong><small>Multi-Company Manufacturing OS</small></span>
+          <span className="brand-copy"><strong>AXIMACH</strong>{" "}<small>Manufacturing OS</small></span>
         </button>
 
         <button type="button" className="mobile-nav-trigger" aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="aximach-navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={19} /></button>
@@ -578,19 +603,24 @@ function App() {
         </button>
         <button className="deck-action" onClick={openModuleExplorer}><LayoutGrid size={17} /><span>Modules</span><b>{modules.length}</b></button>
         <button className="deck-action" onClick={() => setIconStudioOpen(true)}><Sparkles size={16}/><span>Logo Studio</span></button>
-        <button type="button" className="theme-studio-trigger" onClick={openThemeStudio} aria-label="Open Theme Studio"><Palette size={15}/><span>Theme Studio</span></button>
         {needsLandscapeOrientation && isTouchViewport && <button type="button" className="ax-orientation-toggle" aria-pressed={landscapeCanvasOpen} aria-label={landscapeCanvasOpen ? "Return to portrait layout" : "Open landscape canvas"} title={landscapeCanvasOpen ? "Return to portrait layout" : "Open landscape canvas"} onClick={() => void toggleLandscapeCanvas()}><RotateCcw size={15}/><span>{landscapeCanvasOpen ? "Portrait" : "Landscape"}</span></button>}
         <button className="deck-icon alert-trigger" aria-label="Notifications" onClick={() => setNotice("AXIMACH shows alerts only when actual operation, quality or delivery records produce them.")}><Bell size={18} /><i /></button>
         <button className="profile-trigger" onClick={() => setNotice("Profile and role management are not connected in this prototype.")}><span className="profile-mark">AX</span><span className="profile-name">Workspace</span><ChevronDown size={13} /></button>
       </header>
 
-      <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModule.title}`}>
+      <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModuleTitle}`}>
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
         </div>}
         <Suspense fallback={<div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
-        {activeModuleId === "dashboard" ? (
+        {activeModuleId === "settings" ? (
+          <SettingsWorkspace
+            themeLabel={THEME_PRESETS.find(item => item.id === activeThemePreference.preset)?.label ?? activeThemePreference.preset}
+            designStyleId={activeThemePreference.designStyle ?? "industrial-engineering"}
+            onOpenThemeStudio={openThemeStudio}
+          />
+        ) : activeModuleId === "dashboard" ? (
           <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} />
         ) : activeModuleId === "command-centre" ? (
           <CommandCentre
@@ -650,7 +680,7 @@ function App() {
         </Suspense>
       </main>
 
-      {activeModuleId !== "dashboard" && activeModuleId !== "command-centre" && !needsLandscapeOrientation && (
+      {activeModuleId !== "dashboard" && activeModuleId !== "command-centre" && activeModuleId !== "settings" && !needsLandscapeOrientation && (
         <FollowUpAssignmentsLauncher
           moduleId={activeModuleId}
           moduleTitle={activeModuleId === "process-map" ? "Process Plan" : activeModule.title}
@@ -668,13 +698,20 @@ function App() {
         {modules.map((item) => { const ItemIcon = item.icon; return <button key={item.id} type="button" title={item.title} data-module-id={item.id} aria-current={activeModuleId === item.id ? "page" : undefined} className={activeModuleId === item.id ? "rail-active" : ""}><ItemIcon size={16} /><span>{item.title}</span></button>; })}
         <div className="rail-section-label">WORKSPACE TOOLS</div>
         <button title="Logo Studio" onClick={() => { setIconStudioOpen(true); setMobileNavOpen(false); }}><Sparkles size={16}/><span>Logo Studio</span></button>
-        <button type="button" className="rail-theme-studio-trigger" title="Theme Studio" onClick={()=>{openThemeStudio();setMobileNavOpen(false);}}><Palette size={16}/><span>Theme Studio</span></button>
         <button className="rail-all" onClick={openModuleExplorer}><LayoutGrid size={16} /><span>Module explorer</span></button>
+        <div className="rail-section-label">SYSTEM</div>
+        <button type="button" title="Settings" data-module-id="settings" aria-current={activeModuleId === "settings" ? "page" : undefined} className={activeModuleId === "settings" ? "rail-active" : ""}><Settings2 size={16}/><span>Settings</span></button>
       </nav>
 
+      <AnimatePresence initial={false}>
       {moduleExplorerOpen && (
-        <div className="overlay-shell" onMouseDown={(event) => { if (event.target === event.currentTarget) setModuleExplorerOpen(false); }}>
-          <section className="module-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title">
+        <motion.div className="overlay-shell"
+          initial={moduleOverlayMotion.initial} animate={moduleOverlayMotion.animate}
+          exit={moduleOverlayMotion.exit} transition={moduleOverlayMotion.transition}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setModuleExplorerOpen(false); }}>
+          <motion.section className="module-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title"
+            initial={moduleDialogMotion.initial} animate={moduleDialogMotion.animate}
+            exit={moduleDialogMotion.exit} transition={moduleDialogMotion.transition}>
             <div className="universe-header">
               <div>
                 <div className="eyebrow"><span className="eyebrow-mark" /> AXIMACH NAVIGATION SYSTEM</div>
@@ -704,14 +741,35 @@ function App() {
               {filteredModules.length === 0 && <div className="no-modules"><Search size={24} /><strong>No modules found</strong><span>Try another search or choose a different domain.</span><button onClick={() => { setQuery(""); setDomain("All domains"); }}>Clear filters</button></div>}
             </div>
             <div className="universe-footer"><span><LayoutGrid size={14} /> {filteredModules.length} of {modules.length} modules</span><span>Tip: press <kbd>Ctrl/⌘ K</kbd> to search from anywhere</span></div>
-          </section>
-        </div>
+          </motion.section>
+        </motion.div>
       )}
+      </AnimatePresence>
 
+      <AnimatePresence initial={false}>
       {commandOpen && (
-        <div className="overlay-shell command-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
-          <section className="command-palette" role="dialog" aria-modal="true" aria-label="Command search">
-            <div className="palette-search"><Command size={19} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules, vendors, contacts, jobs, references…" /><button className="close-round compact" onClick={() => setCommandOpen(false)} aria-label="Close search"><X size={17} /></button></div>
+        <motion.div className="overlay-shell command-overlay"
+          initial={moduleOverlayMotion.initial} animate={moduleOverlayMotion.animate}
+          exit={moduleOverlayMotion.exit} transition={moduleOverlayMotion.transition}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
+          <motion.section className="command-palette" role="dialog" aria-modal="true" aria-label="Command search" aria-describedby="command-palette-help"
+            initial={commandPaletteMotion.initial} animate={commandPaletteMotion.animate}
+            exit={commandPaletteMotion.exit} transition={commandPaletteMotion.transition}
+            onKeyDown={(event) => {
+              const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".palette-results button:not(:disabled)"));
+              if (!options.length) return;
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                const activeIndex = options.indexOf(document.activeElement as HTMLButtonElement);
+                const delta = event.key === "ArrowDown" ? 1 : -1;
+                const nextIndex = activeIndex < 0 ? (delta > 0 ? 0 : options.length - 1) : (activeIndex + delta + options.length) % options.length;
+                event.preventDefault();
+                options[nextIndex].focus();
+              } else if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+                event.preventDefault();
+                options[0].click();
+              }
+            }}>
+            <div className="palette-search"><Command size={19} /><input autoFocus aria-label="Search AXIMACH modules and records" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules, vendors, contacts, jobs, references…" /><button className="close-round compact" onClick={() => setCommandOpen(false)} aria-label="Close search"><X size={17} /></button></div>
             {normalizedGlobalQuery && <>
               <div className="palette-label">MANUFACTURING RECORDS · LIVE MASTER DATA</div>
               <div className="palette-results">{globalManufacturingResults.map((record) => { const Icon = record.icon; return <button key={record.moduleId+":"+record.id} onClick={() => selectModule(record.moduleId,record.context)}><span className="palette-icon"><Icon size={17}/></span><span><strong>{record.title}</strong><small>{record.subtitle}</small></span><ArrowUpRight size={15}/></button>; })}{globalManufacturingResults.length===0&&<div className="palette-empty">No manufacturing master or operational record matches.</div>}</div>
@@ -720,16 +778,20 @@ function App() {
             </>}
             <div className="palette-label">MODULES & WORKSPACES</div>
             <div className="palette-results">
+              <button onClick={() => selectModule("settings")}><span className="palette-icon"><Settings2 size={17}/></span><span><strong>Settings</strong><small>Appearance, workspace, dashboard, 3D and motion preferences</small></span><ArrowUpRight size={15}/></button>
+            </div>
+            <div className="palette-results">
               {modules.filter((item) => (item.title + " " + item.group + " " + item.description).toLowerCase().includes(query.toLowerCase().trim())).slice(0, 10).map((item) => {
                 const Icon = item.icon;
                 return <button key={item.id} onClick={() => selectModule(item.id)}><span className="palette-icon"><Icon size={17} /></span><span><strong>{item.title}</strong><small>{item.group}</small></span><ArrowUpRight size={15} /></button>;
               })}
               {modules.filter((item) => (item.title + " " + item.group + " " + item.description).toLowerCase().includes(query.toLowerCase().trim())).length === 0 && <div className="palette-empty">No matching module. Try “quality”, “cost” or “process”.</div>}
             </div>
-            <div className="palette-footer"><span><kbd>↵</kbd> Open module</span><span><kbd>Esc</kbd> Close</span></div>
-          </section>
-        </div>
+            <div className="palette-footer" id="command-palette-help"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
+          </motion.section>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <ThemeStudio open={themeStudioOpen} preference={themeDraft??themePreference} systemDark={systemDark} onChange={setThemeDraft} onApply={applyTheme} onCancel={cancelThemePreview} onReset={resetThemeColours} />
 
@@ -748,13 +810,13 @@ function CommandCentre(props: {
   const { aiPrompt, aiResponse, notice, onAiPromptChange, onRunCommand, onNotice, onSelectModule, onOpenModules } = props;
   const { data: actualData } = useManufacturingData();
   return (
-    <>
+    <div className="command-centre-workspace" data-testid="command-centre-workspace">
       {notice && <div className="notice-banner"><ShieldCheck size={16} /><span>{notice}</span><button onClick={() => onNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
       <section className="hero-command">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-mark" /> 3D COMMAND CENTRE / 02</div>
-          <h1>One sphere.<br /><em>Every command.</em></h1>
-          <p>An interactive manufacturing command surface. Rotate the sphere, open workspaces and control the connected operating flow.</p>
+          <h1>Your whole shop.<br /><em>One operating view.</em></h1>
+          <p>Move between production planning, process routes, quality, costing and supplier workflows. Each module opens its saved AXIMACH records.</p>
           <div className="hero-actions"><button className="button-primary" onClick={() => onSelectModule("process-map")}><Workflow size={17} /> Open process universe <ArrowRight size={15} /></button><button className="button-quiet" onClick={onOpenModules}><LayoutGrid size={16} /> Explore all {modules.length} modules</button></div>
         </div>
         <div className="hero-graphic axim-hero-graphic" aria-label="Interactive AXIMACH 3D operations sphere">
@@ -815,7 +877,7 @@ function CommandCentre(props: {
           {modules.filter((item) => ["process-map", "production", "vendors", "quality", "costing", "inventory"].includes(item.id)).map((item) => <ModuleShortcut key={item.id} module={item} onClick={() => onSelectModule(item.id)} />)}
         </div>
       </section>
-    </>
+    </div>
   );
 }
 

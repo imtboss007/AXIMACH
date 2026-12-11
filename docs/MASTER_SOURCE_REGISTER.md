@@ -28,3 +28,21 @@ The exact metadata snapshot is also in [supplemental-virtualization-sources.csv]
 ## Current AXIMACH foundation
 
 Verified from the current branch: React 19, TypeScript, Vite, Capacitor, Electron, custom CSS, Motion, Lucide/Tabler, custom WebGL shader canvas, React Flow, ECharts, Zod and Playwright. The 111-entry register remains the main index for the rest of the supplied list. Fresh per-repository verification is still outstanding for candidates not directly inspected in this initiative.
+
+
+## Added creative engineering sources — 9 Dec 2026
+
+| Supplied source | Verified location / pinned snapshot | Capability class | Primary status | AXIMACH decision |
+|---|---|---|---|---|
+| [VoiceStudio-Labs/VoiceStudio](https://github.com/VoiceStudio-Labs/VoiceStudio) | The supplied repository README says development moved to [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio), commit `b6a1a54f5fe9dbc297c1f9efc47ba06079491657` | Standalone local AI voice studio: voice cloning/design, dubbing, dictation, transcription and narration | VERIFIED (supplied URL redirects development to canonical repository) | Study only; do not embed its AGPL-3.0-only application code in AXIMACH. Revisit only as a separately licensed/isolated tool if voice workflows are approved. |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes), commit `55aaaf237bf8a57efadd7b56dea463fe4dc67b93` | Main branch; README + root package manifest + LICENSE inspected | HTML/CSS/JS/media to deterministic MP4 rendering; CLI, Studio and SDK workflows | VERIFIED | Reuse selectively as an optional, separate media-production workflow. Do not add to the AXIMACH app bundle or main Node runtime. |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark), commit `04977e15f3dfd6ee4b74c887dac3eb52665d6c92` | Main branch; README, `skills/hallmark/SKILL.md`, `scripts/sloplint.mjs` and LICENSE inspected | AI design skill, project-aware direction, theme references, responsive browser audit and preservation checks | VERIFIED REFERENCE COLLECTION | Study selected QA principles and use them as review prompts. Do not install it as an AXIMACH runtime package or let its opinionated style rules override manufacturing usability. |
+
+### Compatibility notes
+
+- VoiceStudio's canonical root and Electron workspace declare `AGPL-3.0-only`; its monorepo uses Bun workspaces. The supplied VoiceStudio-Labs URL is not the current development home.
+- HyperFrames' README advertises Node.js `>=22.19`; AXIMACH's package currently declares `>=20.18.0`. Keep rendering in a separate tool/process until a supported isolated workflow is validated.
+- Hallmark's skill targets coding-agent harnesses; its browser render checks need Puppeteer Core and Chrome. AXIMACH already uses Playwright. Do not add another browser automation stack merely to run the skill.
+- No source code from these three repositories has been copied into AXIMACH. No runtime dependencies were added for them.
+
+The original supplied inventory and the recovered source-derived 441-name catalogue remain separate records; these three repositories are additional source-register entries, not additions to the 441 count.

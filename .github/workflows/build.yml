@@ -16,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Dashboard browser acceptance covers interactive view modes, operation filters and the optional mobile 3D network.
   functional-tests:
     name: Manufacturing and module regression suite
     runs-on: ubuntu-latest
@@ -428,3 +429,34 @@ jobs:
           path: artifacts/package-verification/
           if-no-files-found: ignore
           retention-days: 14
+
+  pages-preview:
+    name: Publish demo-only web preview
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download the verified frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: aximach-web-dist
+          path: dist
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Deploy demo preview
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -6390,8 +6390,8 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   }
   .app-shell .brand-lockup{display:flex!important;flex:1 1 auto!important;align-items:center!important;gap:8px!important;min-width:0!important;max-width:none!important;padding:0!important;border:0!important;background:transparent!important}
   .app-shell .brand-symbol{flex:0 0 36px!important;width:36px!important;height:36px!important}
-  .app-shell .brand-copy{min-width:0!important;max-width:125px!important}
-  .app-shell .brand-copy strong{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important}
+  .app-shell .brand-copy{min-width:0!important;max-width:84px!important}
+  .app-shell .brand-copy strong{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important;letter-spacing:.01em!important}
   .app-shell .brand-copy small,.app-shell .deck-divider,.app-shell .factory-switcher,.app-shell .deck-spacer,
   .app-shell .appearance-picker,.app-shell .profile-trigger{display:none!important}
   .app-shell .mobile-nav-trigger{
@@ -6414,6 +6414,12 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   .app-shell .deck-action b{font-size:8px!important}
   .app-shell .ax-orientation-toggle{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:38px!important;padding:0!important}
   .app-shell .ax-orientation-toggle>span{display:none!important}
+  .app-shell .theme-studio-trigger{
+    display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;
+    height:38px!important;margin:0!important;padding:0!important;overflow:hidden!important;
+    border:1px solid #29475f!important;border-radius:10px!important;background:#10283c!important;color:#e2f2ff!important
+  }
+  .app-shell .theme-studio-trigger>span{display:none!important}
   .app-shell .deck-icon.alert-trigger{
     display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;
     height:38px!important;margin:0!important;padding:0!important;border:1px solid #29475f!important;border-radius:10px!important;

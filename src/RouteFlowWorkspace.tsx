@@ -386,10 +386,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const ids=[...(operationPartIds.get(operationId)||[])];
       return ids.length===1?ids[0]:ids.length>1?"__shared__":"__component__";
     };
-    const lineOperations=routeOperations.filter(operation=>operation.relationType!=="subprocess"&&!operation.deletedAt)
+    const lineOperations=routeOperations.filter(operation=>!operation.deletedAt)
       .map(operation=>({...operation,partId:operationPartId(operation.id)}));
-    const mainOperations=lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence);
-    const mainOperationsForPart=(partId?:string)=>lineOperations.filter(operation=>(operation.branch||"Main route")==="Main route"&&(operation.partId===partId||operation.partId==="__component__"||operation.partId==="__shared__")).sort((a,b)=>a.sequence-b.sequence);
+    const primaryLineOperations=lineOperations.filter(operation=>operation.relationType!=="subprocess");
+    const mainOperations=primaryLineOperations.filter(operation=>(operation.branch||"Main route")==="Main route").sort((a,b)=>a.sequence-b.sequence);
+    const mainOperationsForPart=(partId?:string)=>primaryLineOperations.filter(operation=>(operation.branch||"Main route")==="Main route"&&(operation.partId===partId||operation.partId==="__component__"||operation.partId==="__shared__")).sort((a,b)=>a.sequence-b.sequence);
     const targetOperationsForMaterial=(entry:any)=>{
       const matchingBomIds=new Set((data.bomLines||[]).filter(bom=>
         bom.componentId===entry.componentId&&bom.materialId===entry.materialId&&
@@ -407,12 +408,38 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       return fallback?[fallback]:[];
     };
     const portrait=compactGraphViewport;
+    const denseGraph=portrait||primaryLineOperations.length>12||relationships.filter(link=>link.status!=="Disabled").length>18;
     // Phones use one vertical column per part + branch. Desktop keeps the
     // selected layout, with each part path placed in its own lane.
-    const operationPositions=buildRouteFlowOperationPositions(lineOperations,portrait?"vertical":routeLayout,portrait);
-    const operationPoint=(operation:OperationRecord)=>{
+    const operationPositions=buildRouteFlowOperationPositions(primaryLineOperations,portrait?"vertical":routeLayout,portrait);
+    const primaryOperationPoint=(operation:OperationRecord)=>{
       const point=operationPositions[operation.id]||{x:130,y:145};
       return portrait?{x:point.x+380,y:point.y}:point;
+    };
+    // Sub-process records are real PO-line stages too. Keep them out of the
+    // primary sequence sorter, but place each child beside its recorded parent
+    // and draw its persisted parentId as an explicit dependency edge below.
+    const subprocessIndex=(operation:OperationRecord)=>{
+      if(!operation.parentId)return 0;
+      return lineOperations.filter(row=>row.relationType==="subprocess"&&row.parentId===operation.parentId)
+        .slice().sort((a,b)=>a.sequence-b.sequence).findIndex(row=>row.id===operation.id);
+    };
+    const operationPoint=(operation:OperationRecord)=>{
+      if(operation.relationType!=="subprocess")return primaryOperationPoint(operation);
+      const parent=primaryLineOperations.find(row=>row.id===operation.parentId);
+      if(parent){
+        const parentPoint=primaryOperationPoint(parent);
+        const childIndex=Math.max(0,subprocessIndex(operation));
+        const primaryBottom=Math.max(145,...Object.values(operationPositions).map(point=>point.y));
+        // Reserve a dedicated child-stage band below the entire primary route.
+        // The parent remains the real graph endpoint; this avoids cards covering
+        // the next operation in a vertical phone route or horizontal desktop lane.
+        return {x:parentPoint.x,y:primaryBottom+220+childIndex*190};
+      }
+      const orphanIndex=lineOperations.filter(row=>row.relationType==="subprocess"&&!primaryLineOperations.some(parentRow=>parentRow.id===row.parentId))
+        .slice().sort((a,b)=>a.sequence-b.sequence).findIndex(row=>row.id===operation.id);
+      const primaryBottom=Math.max(145,...Object.values(operationPositions).map(point=>point.y));
+      return {x:portrait?442:130,y:primaryBottom+220+Math.max(0,orphanIndex)*190};
     };
     const graphSource:FlowNode[]=[
       ...(routeMaterials.length?[]:[{kind:"missing-material" as const,id:"missing-material"}]),
@@ -579,17 +606,16 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const geometry=routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex);
       const handles={source:geometry.sourceHandle,target:geometry.targetHandle};
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
-      // On phones the connector palette/semantic symbols carry the relationship
-      // type; omitting inline captions prevents labels from colliding at low zoom.
-      const edgeLabel=portrait?undefined:label;
+      // The relationship legend carries the complete type vocabulary. Dense
+      // routes omit repeated inline captions so paths, nodes and labels stay clear.
+      const edgeLabel=denseGraph?undefined:label;
       edges.push({
         id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label:edgeLabel,animated,
-        data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:portrait,pathOptions:geometry.pathOptions,flowMotion:!portrait&&type!=="dependency"&&type!=="queue-waiting"},
+        data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:denseGraph,pathOptions:geometry.pathOptions,flowMotion:!denseGraph&&type!=="dependency"&&type!=="queue-waiting"},
         labelStyle:{fill:darkGraph?"#f4f8ff":"#142b43",fontSize:10,fontWeight:800},
         labelBgStyle:{fill:darkGraph?"#10243a":"#ffffff",fillOpacity:.98},
         labelBgPadding:[7,4],
         className:"route-flow-edge route-flow-edge-"+type,
-        zIndex:4,
         style:{stroke:style.color,strokeWidth:portrait?(type==="transport"?1.8:2.2):(type==="transport"?3.4:3.8),...(style.dash?{strokeDasharray:style.dash}:{})},
         markerEnd:{type:MarkerType.ArrowClosed,color:style.color,width:18,height:18},
         focusable:true,selectable:true
@@ -597,8 +623,8 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     };
     // Draw each part + branch as an independent sequence. Two parts may both
     // have a Main route; their processes must never be joined together.
-    const groups=new Map<string,typeof lineOperations>();
-    lineOperations.forEach(operation=>{
+    const groups=new Map<string,typeof primaryLineOperations>();
+    primaryLineOperations.forEach(operation=>{
       const key=(operation.partId||"__component__")+"::"+(operation.branch||"Main route");
       const bucket=groups.get(key)||[];bucket.push(operation);groups.set(key,bucket);
     });
@@ -611,6 +637,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         addEdge(operation.id,next.id,type,"branch:"+operation.id+":"+next.id,relationLabel(type));
       });
     }
+    // A sub-process is represented only through its recorded parentId. It
+    // remains a distinct node and does not silently join the primary sequence.
+    lineOperations.filter(operation=>operation.relationType==="subprocess"&&operation.parentId)
+      .forEach(operation=>addEdge(operation.parentId,operation.id,"dependency","subprocess:"+operation.parentId+":"+operation.id,"SUB-PROCESS"));
     // Explicit saved alternate and rework parent links.
     lineOperations.filter(operation=>(operation.relationType==="alternate"||operation.relationType==="rework")&&operation.parentId)
       .forEach(operation=>addEdge(operation.parentId!,operation.id,operation.relationType==="rework"?"rework":"alternate","parent:"+operation.parentId+":"+operation.id,relationLabel(operation.relationType==="rework"?"rework":"alternate")));

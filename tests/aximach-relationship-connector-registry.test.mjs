@@ -51,13 +51,18 @@ test("every saved route type has geometry and is accepted by all saved-operation
   }
 });
 
-test("the rendered edge component uses each relationship's unique registered marker symbol",()=>{
+test("the rendered edge component uses registered relationship glyphs and endpoint-local SVG arrowheads",()=>{
   const edge=read("src/ManufacturingRelationshipEdge.tsx");
   assert.ok(edge.includes('getRelationshipConnectorStyle(relationshipType)'),"The edge renderer must resolve the canonical connector definition.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-marker-symbol"'),"Every edge must expose its visible semantic marker.");
-  assert.ok(edge.includes('data-symbol={connector.symbol}'),"The marker must expose the registered symbol used for rendering.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Every edge must expose its visible semantic relationship glyph.");
+  assert.ok(edge.includes("connector.symbol"),"The semantic glyph must use the registered relationship symbol.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'),"Every edge must draw its arrowhead in its own SVG viewport.");
+  assert.ok(edge.includes("props.targetPosition")&&edge.includes("const arrowheadPath="),"The arrowhead must point into the destination handle.");
+  assert.ok(edge.includes("fill={pulseColour}")&&!edge.includes("<marker"),"The SVG arrowhead must inherit the path colour without relying on a marker URL.");
+  for(const position of ["Position.Left","Position.Right","Position.Top","Position.Bottom"])
+    assert.ok(edge.includes(position),"Arrow orientation is missing for "+position);
   for(const item of RELATIONSHIP_CONNECTOR_DEFINITIONS){
-    assert.ok(edge.includes("connector.symbol"),"Registered marker symbols must be rendered for "+item.id);
+    assert.ok(edge.includes("connector.symbol"),"Registered glyphs must be rendered for "+item.id);
     assert.ok(item.symbol,"Connector symbol is missing for "+item.id);
   }
 });

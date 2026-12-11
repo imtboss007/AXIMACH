@@ -453,21 +453,21 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 @media(prefers-reduced-motion:reduce){.ax-visual-style-card{transition:none!important;transform:none!important}}
 
 
-/* Fixed dark Manufacturing Universe masthead: global Light-theme heading tokens
-   must not turn its light typography dark against the cockpit's navy gradient. */
+/* Manufacturing Universe masthead foregrounds follow the active theme,
+   paired with the theme-aware cockpit surface in interactive-dashboard-cockpit.css. */
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1{
-  color:#f2f8ff!important;
-  -webkit-text-fill-color:#f2f8ff!important;
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
   opacity:1!important;
 }
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title h1 em{
-  color:#63c4e7!important;
-  -webkit-text-fill-color:#63c4e7!important;
+  color:var(--ax-theme-active,var(--ax-theme-accent))!important;
+  -webkit-text-fill-color:var(--ax-theme-active,var(--ax-theme-accent))!important;
   opacity:1!important;
 }
 .app-shell[data-theme] .page-content .dashboard-cockpit-header .dashboard-cockpit-title p{
-  color:#b4c9dc!important;
-  -webkit-text-fill-color:#b4c9dc!important;
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
   opacity:1!important;
 }
 
@@ -529,4 +529,308 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 }
 :root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(.dashboard-cockpit-panel,.dashboard-production-chart-panel,.dashboard-metric-card,.module-record-card,.mechanical-icon-card,.public-api-directory-card,.integration-directory-card,.route-flow-stage-card,.route-flow-editor-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,.process-map-graph-card,.process-route-flow-card,.linked-cost-card,.linked-timeline-card){
   border-radius:4px!important
+}
+
+
+/* Broader production-module coverage, using real selectors from the current
+   directory, relationships, operations, analytics and integration workspaces. */
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .process-directory-filter-panel,.planned-cost-filter-panel,.planned-cost-process-row,
+  .contact360-filter-panel,.contact360-row,.vendor-network-filter-panel,.vendor-network-table,
+  .production-plan-filter-panel,.process-table-bulkbar,.linked-cost-row,.linked-route-actions,
+  .integration-metrics,.integration-chart-panel,.integration-governance-panel,
+  .integration-governance-item,.public-api-directory-card,.integration-directory-card,
+  .integration-directory-panel,.integration-filters,.attention-row,.shortcut-card,
+  .dashboard-cockpit-route,.dashboard-cockpit-route-item,.dashboard-cockpit-route-empty,
+  .manufacturing-universe-live-panel,.manufacturing-universe-stat-grid
+) {
+  border-radius: var(--ax-style-radius-md,var(--ax-style-radius-lg,10px));
+  border-color: var(--ax-theme-border);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .process-directory-filter-panel,.planned-cost-filter-panel,.contact360-filter-panel,
+  .vendor-network-filter-panel,.production-plan-filter-panel,.integration-chart-panel,
+  .integration-governance-panel,.integration-directory-panel,.dashboard-cockpit-route,
+  .manufacturing-universe-live-panel
+) {
+  box-shadow: var(--ax-style-shadow,none);
+}
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .page-content :is(
+  .process-directory-filter-panel,.planned-cost-filter-panel,.contact360-filter-panel,
+  .vendor-network-filter-panel,.production-plan-filter-panel,.integration-chart-panel,
+  .integration-governance-panel,.integration-directory-panel,.dashboard-cockpit-route,
+  .manufacturing-universe-live-panel
+) {
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb,var(--ax-theme-panel) 88%,transparent)!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(
+  .process-directory-filter-panel,.planned-cost-filter-panel,.planned-cost-process-row,
+  .contact360-filter-panel,.contact360-row,.vendor-network-filter-panel,.vendor-network-table,
+  .production-plan-filter-panel,.linked-cost-row,.integration-chart-panel,.integration-governance-panel,
+  .integration-governance-item,.public-api-directory-card,.integration-directory-card,
+  .attention-row,.shortcut-card,.dashboard-cockpit-route,.dashboard-cockpit-route-item
+) {
+  border-width: 2px!important;
+  box-shadow: none!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(
+  .planned-cost-process-row,.contact360-row,.vendor-network-table,.linked-cost-row,
+  .integration-governance-item,.integration-directory-card,.attention-row,.dashboard-cockpit-route-item
+) {
+  border-radius: 4px!important;
+}
+:root[data-visual-style="bento-grid"] .app-shell[data-theme] .page-content :is(
+  .integration-chart-panel,.integration-governance-panel,.integration-directory-card,
+  .dashboard-cockpit-route,.manufacturing-universe-live-panel
+) {
+  background: linear-gradient(145deg,
+    color-mix(in srgb,var(--ax-theme-panel) 94%,var(--ax-theme-accent)),
+    var(--ax-theme-panel))!important;
+}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content :is(
+  .planned-cost-process-row,.vendor-network-table,.linked-cost-row,.integration-metrics,
+  .manufacturing-universe-stat-grid
+) {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content :is(
+  .contact360-row,.integration-directory-card,.dashboard-cockpit-route-item
+) {
+  min-height: 44px;
+}
+@media (hover:hover) and (pointer:fine) {
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .planned-cost-process-row,.contact360-row,.linked-cost-row,.integration-directory-card,
+    .dashboard-cockpit-route-item,.shortcut-card
+  ):hover {
+    border-color: color-mix(in srgb,var(--ax-theme-accent) 42%,var(--ax-theme-border));
+    transition: border-color var(--ax-style-motion-duration,150ms) ease,
+      box-shadow var(--ax-style-motion-duration,150ms) ease;
+  }
+}
+
+
+/* Universal empty-state surface: keep instructional states readable in every theme. */
+.app-shell[data-theme] .page-content .module-empty-state{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:clamp(22px,3vw,34px) 20px;
+  border:1px dashed var(--ax-theme-border)!important;
+  border-radius:14px;
+  background:var(--ax-theme-panel)!important;
+  color:var(--ax-theme-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.app-shell[data-theme] .page-content .module-empty-state>svg{
+  box-sizing:border-box;
+  width:44px!important;
+  height:44px!important;
+  flex:0 0 44px;
+  padding:10px;
+  border:1px solid var(--ax-theme-border);
+  border-radius:12px;
+  background:var(--ax-theme-surface);
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .module-empty-state>:is(strong,h3){
+  max-width:42rem;
+  margin:2px 0 0;
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+  font-weight:700;
+  line-height:1.35;
+}
+.app-shell[data-theme] .page-content .module-empty-state>p{
+  max-width: min(560px,100%);
+  margin:0;
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
+  font-size:11px;
+  line-height:1.65;
+}
+.app-shell[data-theme] .page-content .module-empty-state>button{
+  margin-top:4px;
+  border-color:var(--ax-theme-border);
+}
+@media(hover:hover) and (pointer:fine){
+  .app-shell[data-theme] .page-content .module-empty-state{
+    transition:border-color .16s ease,box-shadow .16s ease;
+  }
+  .app-shell[data-theme] .page-content .module-empty-state:hover{
+    border-color:var(--ax-theme-accent)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 8px 24px rgba(12,32,52,.08);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell[data-theme] .page-content .module-empty-state{transition:none!important}
+}
+
+
+/* Consistent keyboard focus for workspaces, dialogs and command navigation. */
+.app-shell[data-theme] .page-content :is(button,a,[role="button"],input,select,textarea):focus-visible,
+.app-shell[data-theme] :is(.command-palette,.module-universe,.ax-theme-studio) :is(button,input,select,textarea):focus-visible{
+  outline:2px solid var(--ax-theme-text)!important;
+  outline-offset:2px;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--ax-theme-accent) 48%,transparent)!important;
+}
+.app-shell[data-theme] .command-palette .palette-results button:focus-visible{
+  border-color:var(--ax-theme-accent)!important;
+  background:var(--ax-theme-selected)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .command-palette .palette-results button:focus-visible strong,
+.app-shell[data-theme] .command-palette .palette-results button:focus-visible small{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .command-palette .palette-results button{
+  scroll-margin-block:6px;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell[data-theme] .command-palette .palette-results button{scroll-behavior:auto!important}
+}
+
+
+/* Extend the visual system to customer, asset-care, production and transport
+   surfaces verified in their live workspace components. */
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.customer-tabs,.customer-row,.customer-avatar,
+  .machine-maintenance-metrics article,.machine-maintenance-tabs,.machine-maintenance-selector,
+  .machine-maintenance-section-heading,.transport-filter-panel,.transport-filter-groups,
+  .transport-filter-result,.production-plan-bulkbar,.po-bulk-actions,.transport-trip-progress,
+  .component-record-identity,.vendor-network-actions,.relationship-actions
+){
+  border-color:var(--ax-theme-border);
+  border-radius:var(--ax-style-radius-md,var(--ax-style-radius-lg,10px));
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.machine-maintenance-selector,
+  .machine-maintenance-tabs,.transport-filter-panel,.transport-filter-groups,
+  .production-plan-bulkbar,.po-bulk-actions
+){
+  box-shadow:var(--ax-style-shadow,none);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content :is(
+  .customer-row,.customer-avatar,.machine-maintenance-metrics article,
+  .transport-filter-result,.transport-trip-progress
+){
+  background:var(--ax-theme-surface);
+  color:var(--ax-theme-text);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .customer-row{
+  border-bottom:1px solid var(--ax-theme-border);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .customer-avatar{
+  background:var(--ax-theme-selected);
+  color:var(--ax-theme-active);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-tabs{
+  background:var(--ax-theme-surface);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-tabs button{
+  border-color:transparent;
+  color:var(--ax-theme-muted);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-tabs button.is-active{
+  background:var(--ax-theme-selected);
+  border-color:var(--ax-theme-border);
+  color:var(--ax-theme-text);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ax-theme-accent) 24%,transparent);
+}
+:root[data-visual-style] .app-shell[data-theme] .page-content .machine-maintenance-overdue{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  padding:4px 7px;
+  border:1px solid color-mix(in srgb,#d3a24d 65%,var(--ax-theme-border));
+  border-radius:6px;
+  background:var(--ax-theme-selected);
+  color:var(--ax-theme-text)!important;
+  font-weight:750;
+}
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.machine-maintenance-selector,
+  .machine-maintenance-tabs,.transport-filter-panel,.transport-filter-groups
+){
+  backdrop-filter:blur(10px);
+  background:color-mix(in srgb,var(--ax-theme-panel) 88%,transparent)!important;
+}
+:root[data-visual-style="bento-grid"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.machine-maintenance-metrics article,
+  .machine-maintenance-tabs,.transport-filter-panel,.production-plan-bulkbar
+){
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--ax-theme-panel) 94%,var(--ax-theme-accent)),
+    var(--ax-theme-panel))!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.customer-toolbar,.customer-tabs,.customer-row,
+  .machine-maintenance-metrics article,.machine-maintenance-tabs,.machine-maintenance-selector,
+  .transport-filter-panel,.transport-filter-groups,.production-plan-bulkbar,.po-bulk-actions
+){
+  border-width:2px!important;
+  box-shadow:none!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(
+  .customer-form,.customer-list,.machine-maintenance-selector,.transport-filter-panel
+){
+  padding:10px!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content :is(
+  .customer-row,.machine-maintenance-metrics article,.transport-filter-result
+){
+  border-radius:4px!important;
+  padding-top:7px;
+  padding-bottom:7px;
+}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content :is(
+  .customer-commercial,.machine-maintenance-metrics,.transport-filter-result,
+  .production-plan-bulkbar,.transport-trip-progress
+){
+  font-variant-numeric:tabular-nums lining-nums;
+}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content :is(
+  .customer-actions button,.machine-maintenance-tabs button,.production-plan-bulkbar button,
+  .po-bulk-actions button,.vendor-network-actions button,.relationship-actions button
+){
+  min-height:44px;
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
+  ){
+    transition:border-color var(--ax-style-motion-duration,150ms) ease,
+      box-shadow var(--ax-style-motion-duration,150ms) ease,
+      background-color var(--ax-style-motion-duration,150ms) ease;
+  }
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
+  ):hover{
+    border-color:color-mix(in srgb,var(--ax-theme-accent) 48%,var(--ax-theme-border));
+    box-shadow:0 6px 18px rgba(8,28,48,.09);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-visual-style] .app-shell[data-theme] .page-content :is(
+    .customer-row,.machine-maintenance-metrics article,.module-record-card,.transport-filter-result
+  ){transition:none!important}
+}
+
+
+/* Customer row content has legacy fixed --text colours; route it through the active theme. */
+.app-shell[data-theme] .page-content .customer-main>strong,
+.app-shell[data-theme] .page-content .customer-commercial>strong{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .customer-main>small,
+.app-shell[data-theme] .page-content .customer-main>span,
+.app-shell[data-theme] .page-content .customer-commercial>small,
+.app-shell[data-theme] .page-content .customer-commercial>span{
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
 }

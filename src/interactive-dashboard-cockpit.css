@@ -1,0 +1,615 @@
+/* AXIMACH main dashboard — industrial command surface */
+.axdash.dashboard-cockpit-redesign{
+  --dash-ink:var(--ax-theme-text,var(--axdash-text));
+  --dash-muted:var(--ax-theme-muted,var(--axdash-muted));
+  --dash-line:var(--ax-theme-border,var(--axdash-line));
+  --dash-panel:var(--ax-theme-panel,var(--axdash-panel));
+  --dash-raised:var(--ax-theme-surface,var(--axdash-raised));
+  --dash-accent:var(--ax-theme-accent,var(--axdash-lime));
+  --dash-cyan:var(--axdash-cyan);
+  gap:12px;
+  max-width:1760px;
+  padding:clamp(9px,1.25vw,17px);
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-header{
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  min-height:0;
+  padding:15px clamp(15px,2vw,25px) 17px;
+  overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--dash-accent) 25%,var(--dash-line));
+  border-left:3px solid var(--dash-accent);
+  border-radius:11px;
+  background-color:var(--dash-panel);
+  background-image:
+    radial-gradient(ellipse at 82% 30%,color-mix(in srgb,var(--dash-accent) 6%,transparent),transparent 38%),
+    linear-gradient(112deg,var(--dash-panel),var(--dash-raised));
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.13);
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-header:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  opacity:.2;
+  background-image:linear-gradient(color-mix(in srgb,var(--dash-cyan) 12%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--dash-cyan) 12%,transparent) 1px,transparent 1px);
+  background-size:28px 28px;
+  mask-image:linear-gradient(90deg,transparent 4%,#000 72%);
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-header:after{
+  right:-58px;
+  top:-120px;
+  width:320px;
+  height:320px;
+  border-color:color-mix(in srgb,var(--dash-accent) 16%,transparent);
+  box-shadow:0 0 0 35px color-mix(in srgb,var(--dash-accent) 3%,transparent),
+    0 0 0 76px color-mix(in srgb,var(--dash-accent) 2%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-top{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-context{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-stamp{
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  border:1px solid color-mix(in srgb,var(--dash-accent) 68%,var(--dash-line));
+  border-radius:9px 3px 9px 3px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--dash-accent) 94%,white),color-mix(in srgb,var(--dash-cyan) 68%,var(--dash-accent)));
+  color:#08150f;
+  font:800 22px/1 "Space Grotesk",Inter,sans-serif;
+  box-shadow:0 5px 18px color-mix(in srgb,var(--dash-accent) 15%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-meta{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-meta strong{
+  color:var(--dash-ink);
+  font:800 12px/1.1 "Space Grotesk",Inter,sans-serif;
+  letter-spacing:.15em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-meta>small{
+  color:var(--dash-muted);
+  font:8px/1.2 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.17em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-meta .axdash-sync{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:3px;
+  color:var(--dash-muted);
+  font:8px/1.3 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.09em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-meta .axdash-sync i{
+  width:6px;
+  height:6px;
+  flex:0 0 6px;
+  border-radius:50%;
+  background:var(--dash-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--dash-accent) 12%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-brand-meta .axdash-sync.is-synced i{
+  background:#67d69b;
+  box-shadow:0 0 0 3px rgba(103,214,155,.12);
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-date{
+  color:var(--dash-muted);
+  font:8px/1.4 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.08em;
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-command{
+  min-height:42px;
+  padding:0 13px;
+  border:1px solid color-mix(in srgb,var(--dash-accent) 38%,var(--dash-line));
+  border-radius:6px;
+  background:color-mix(in srgb,var(--dash-accent) 10%,var(--dash-raised));
+  color:var(--dash-ink);
+  font-size:10px;
+  font-weight:760;
+  letter-spacing:.015em;
+  box-shadow:none;
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-command:hover{
+  transform:translateY(-1px);
+  border-color:var(--dash-accent);
+  background:color-mix(in srgb,var(--dash-accent) 16%,var(--dash-raised));
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-main{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr);
+  align-items:center;
+  gap:clamp(16px,2.5vw,34px);
+  min-width:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-copy.dashboard-cockpit-title{
+  min-width:0;
+  margin:0;
+  padding:2px 0;
+  text-align:left;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-copy .axdash-eyebrow{
+  display:block;
+  margin:0 0 8px;
+  color:var(--dash-cyan);
+  font:800 8px/1.4 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.16em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-copy h1{
+  margin:0;
+  color:var(--dash-ink);
+  font:760 clamp(30px,3.45vw,47px)/1.02 "Space Grotesk",Inter,sans-serif;
+  letter-spacing:-.06em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-copy h1 em{
+  color:var(--dash-accent);
+  font-style:normal;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-copy p{
+  max-width:620px;
+  margin:8px 0 0;
+  color:var(--dash-muted);
+  font-size:11px;
+  line-height:1.55;
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-instrument{
+  position:relative;
+  min-width:0;
+  padding:11px 13px 10px;
+  overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--dash-cyan) 22%,var(--dash-line));
+  border-radius:8px;
+  background:
+    radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--dash-cyan) 10%,transparent),transparent 72%),
+    color-mix(in srgb,var(--dash-panel) 65%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-hero-instrument:after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:-30%;
+  width:18%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--dash-cyan) 9%,transparent),transparent);
+  transform:skewX(-17deg);
+  animation:axdash-signal-sweep 7s ease-in-out infinite;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--dash-muted);
+  font:8px/1.3 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.12em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-head>span{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--dash-cyan);
+  font-weight:800;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-head>span i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--dash-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--dash-accent) 13%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-flow{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:2px;
+  margin:16px 0 13px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  text-align:center;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage:not(:last-child):after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:6px;
+  left:calc(50% + 7px);
+  width:calc(100% - 12px);
+  height:1px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--dash-accent) 75%,transparent),color-mix(in srgb,var(--dash-cyan) 28%,transparent));
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage>i{
+  position:relative;
+  z-index:1;
+  width:13px;
+  height:13px;
+  border:2px solid var(--dash-cyan);
+  border-radius:50%;
+  background:var(--dash-panel);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--dash-cyan) 9%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage:first-child>i,
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage:last-child>i{
+  border-color:var(--dash-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--dash-accent) 12%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage>b{
+  color:var(--dash-muted);
+  font:700 8px/1 "DM Mono",ui-monospace,monospace;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-stage>small{
+  color:var(--dash-muted);
+  font-size:7px;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-readouts{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  border-top:1px solid var(--dash-line);
+  padding-top:9px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-readouts>span{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding:0 10px;
+  border-left:1px solid var(--dash-line);
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-readouts>span:first-child{
+  padding-left:0;
+  border-left:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-readouts strong{
+  color:var(--dash-ink);
+  font:700 18px/1 "Space Grotesk",Inter,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.axdash.dashboard-cockpit-redesign .axdash-instrument-readouts small{
+  color:var(--dash-muted);
+  font:7px/1.3 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.09em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-modebar{
+  align-items:stretch;
+  gap:0;
+  padding:0;
+  border-bottom:1px solid var(--dash-line);
+  scrollbar-width:thin;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode{
+  display:flex;
+  flex:1 1 0;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  min-height:55px;
+  padding:9px 13px;
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:var(--dash-muted);
+  box-shadow:none;
+  scroll-snap-align:start;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode>svg{
+  flex:0 0 auto;
+  color:var(--dash-cyan);
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode span{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode strong{
+  color:var(--dash-ink);
+  font-size:10px;
+  line-height:1.1;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode small{
+  color:var(--dash-muted);
+  font-size:8px;
+  line-height:1.2;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode.is-active{
+  border-bottom-color:var(--dash-accent);
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--dash-accent) 7%,transparent));
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode.is-active strong{
+  color:var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode>i{
+  display:none;
+}
+.axdash.dashboard-cockpit-redesign .axdash-all-modules{
+  align-self:stretch;
+  min-height:55px;
+  margin-left:10px;
+  border:1px solid var(--dash-line);
+  border-radius:6px;
+  background:transparent;
+  color:var(--dash-ink);
+  font-size:9px;
+  white-space:nowrap;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;
+  padding:3px;
+  overflow:hidden;
+  border:1px solid var(--dash-line);
+  border-radius:9px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--dash-panel) 94%,transparent),color-mix(in srgb,var(--dash-raised) 52%,transparent));
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric{
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-width:0;
+  min-height:79px;
+  padding:11px clamp(9px,1.4vw,17px);
+  border:0;
+  border-right:1px solid var(--dash-line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric:last-child{
+  border-right:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric:hover{
+  transform:none;
+  border-color:var(--dash-line);
+  background:color-mix(in srgb,var(--dash-accent) 6%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-icon{
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  border-radius:7px 2px 7px 2px;
+  background:color-mix(in srgb,var(--dash-cyan) 9%,transparent);
+  color:var(--dash-cyan);
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-copy small{
+  color:var(--dash-muted);
+  font:8px/1.3 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.04em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-copy strong{
+  color:var(--dash-ink);
+  font:700 clamp(20px,2.3vw,27px)/1 "Space Grotesk",Inter,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-copy em{
+  color:var(--dash-muted);
+  font-size:8px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-metric-arrow{
+  color:var(--dash-muted);
+}
+.axdash.dashboard-cockpit-redesign .axdash-command-grid{
+  gap:12px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel{
+  border:1px solid var(--dash-line);
+  border-radius:9px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--dash-panel) 95%,transparent),color-mix(in srgb,var(--dash-raised) 54%,transparent));
+  box-shadow:0 8px 20px rgba(0,0,0,.1),inset 0 1px rgba(255,255,255,.025);
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading h2{
+  color:var(--dash-ink);
+  font:700 17px/1.15 "Space Grotesk",Inter,sans-serif;
+  letter-spacing:-.035em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading p{
+  color:var(--dash-muted);
+  font-size:9px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-kicker{
+  color:var(--dash-cyan);
+  font:800 8px/1.35 "DM Mono",ui-monospace,monospace;
+  letter-spacing:.13em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row{
+  border-bottom-color:var(--dash-line);
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row strong{
+  color:var(--dash-ink);
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row small,
+.axdash.dashboard-cockpit-redesign .axdash-operation-meta{
+  color:var(--dash-muted);
+}
+.axdash.dashboard-cockpit-redesign .axdash-quick-actions{
+  display:grid;
+  grid-template-columns:minmax(180px,1.2fr) repeat(6,minmax(0,1fr));
+  gap:8px;
+  align-items:center;
+}
+.axdash.dashboard-cockpit-redesign .axdash-quick-actions>button{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  min-height:42px;
+  padding:7px 8px;
+  border:0;
+  border-bottom:1px solid var(--dash-line);
+  border-radius:0;
+  background:transparent;
+  color:var(--dash-muted);
+  text-align:left;
+  font-size:9px;
+  transition:color .16s ease,border-color .16s ease,transform .16s ease;
+}
+.axdash.dashboard-cockpit-redesign .axdash-quick-actions>button:hover{
+  transform:translateY(-2px);
+  border-bottom-color:var(--dash-accent);
+  color:var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-quick-actions>button svg:last-child{
+  margin-left:auto;
+}
+.axdash.dashboard-cockpit-redesign .axdash-quick-actions>div:first-child h2{
+  color:var(--dash-ink);
+  font:700 16px/1.1 "Space Grotesk",Inter,sans-serif;
+}
+@keyframes axdash-signal-sweep{
+  0%,68%{left:-30%;opacity:0}
+  72%{opacity:.7}
+  100%{left:110%;opacity:0}
+}
+@media(max-width:1120px){
+  .axdash.dashboard-cockpit-redesign .axdash-hero-main{
+    grid-template-columns:minmax(0,1fr) minmax(320px,.95fr);
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-mode{
+    padding-inline:9px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-quick-actions{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-quick-actions>div:first-child{
+    grid-column:1/-1;
+  }
+}
+@media(max-width:860px){
+  .axdash.dashboard-cockpit-redesign .axdash-hero-main{
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-hero-instrument{
+    max-width:none;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-metric-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-metric:nth-child(2){
+    border-right:0;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-metric:nth-child(-n+2){
+    border-bottom:1px solid var(--dash-line);
+  }
+}
+@media(max-width:680px){
+  .axdash.dashboard-cockpit-redesign{
+    gap:10px;
+    padding:8px;
+  }
+  .axdash.dashboard-cockpit-redesign .dashboard-cockpit-header{
+    gap:12px;
+    padding:12px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-hero-top{
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-hero-actions{
+    justify-content:flex-start;
+    width:100%;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-hero-actions .dashboard-cockpit-command{
+    min-height:44px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-hero-copy h1{
+    font-size:clamp(28px,7vw,37px);
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-instrument-head{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:5px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-instrument-flow{
+    overflow-x:auto;
+    grid-template-columns:repeat(6,minmax(50px,1fr));
+    padding-bottom:5px;
+    scrollbar-width:thin;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-instrument-stage>small{
+    font-size:7px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-metric{
+    min-height:74px;
+    padding:9px 8px;
+    gap:7px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-metric-icon{
+    flex-basis:29px;
+    width:29px;
+    height:29px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-metric-arrow{
+    display:none;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-mode{
+    flex:0 0 124px;
+    min-width:124px;
+    min-height:52px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-mode small{
+    display:none;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-all-modules{
+    min-height:52px;
+    padding:0 9px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-command-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-quick-actions{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash.dashboard-cockpit-redesign .axdash-hero-instrument:after{
+    animation:none;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-mode,
+  .axdash.dashboard-cockpit-redesign .axdash-metric,
+  .axdash.dashboard-cockpit-redesign .axdash-quick-actions>button{
+    transition:none;
+  }
+}

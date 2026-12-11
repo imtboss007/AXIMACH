@@ -63,7 +63,7 @@ test("immersive workspace command header stays above the raised navigation rail"
 
 
 test("Dashboard has five separate live 3D data shells with real module navigation", async () => {
-  const dashboard = await readSource("src/DashboardWorkspace.tsx");
+  const dashboard = await readSource("src/InteractiveDashboard.tsx");
   const orb = await readSource("src/DashboardDataOrb.tsx");
   const styles = await readSource("src/aximach-ui.css");
   for (const title of ["Recent Operations","Records","Exceptions","Master Records","Production Status"]) {

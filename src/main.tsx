@@ -10,6 +10,8 @@ import "./aximach-visual-fixes.css";
 import "./aximach-theme-studio.css";
 import "./experience/experience.css";
 import "./experience/showcase.css";
+import "./experience/moduleExperience.css";
+import "./interactive-dashboard-cockpit.css";
 
 type StartupBoundaryState = { error: Error | null };
 

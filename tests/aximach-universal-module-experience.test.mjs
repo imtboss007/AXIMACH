@@ -1,0 +1,200 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = relative => readFile(new URL(relative, import.meta.url), "utf8");
+
+test("workspace presentation preferences are bounded, persistent and separate from manufacturing data", async () => {
+  const source = await read("../src/experience/moduleExperiencePreferences.ts");
+  assert.match(source, /type AxWorkspaceDensity/);
+  assert.match(source, /type AxWorkspaceWidth/);
+  assert.match(source, /type AxWorkspaceControls/);
+  for (const value of ["comfortable","balanced","compact","standard","wide","touch"]) {
+    assert.ok(source.includes('"'+value+'"'), "Missing workspace preference value: " + value);
+  }
+  assert.match(source, /aximach\.module\.experience\.v1/);
+  assert.match(source, /normalizeModuleExperiencePreferences/);
+  assert.match(source, /localStorage\.setItem\(MODULE_EXPERIENCE_STORAGE_KEY/);
+  assert.match(source, /manufacturing records/i);
+});
+
+test("system presentation preferences live in Settings, not in dashboard or module chrome", async () => {
+  const [app, settings, theme, main] = await Promise.all([
+    read("../src/App.tsx"),
+    read("../src/SettingsWorkspace.tsx"),
+    read("../src/ThemeStudio.tsx"),
+    read("../src/main.tsx")
+  ]);
+  assert.match(app, /const SettingsWorkspace = lazy\(\(\) => import\("\.\/SettingsWorkspace"\)\)/);
+  assert.match(app, /activeModuleId === "settings"/);
+  assert.match(app, /<SettingsWorkspace[\s\S]*?onOpenThemeStudio=\{openThemeStudio\}/);
+  assert.match(app, /title="Settings"/);
+  assert.doesNotMatch(app, /<ModuleExperienceToolbar/);
+  assert.doesNotMatch(app, /className="theme-studio-trigger"/);
+  assert.doesNotMatch(app, /className="rail-theme-studio-trigger"/);
+  for (const section of ["Appearance","Workspace","Dashboard","3D workspace","Motion & effects"]) {
+    assert.ok(settings.includes('title: "' + section + '"'), "Missing Settings section: " + section);
+  }
+  assert.match(settings, /readModuleExperiencePreferences/);
+  assert.match(settings, /saveModuleExperiencePreferences/);
+  assert.match(settings, /aximach\.dashboard\.experience\.v2/);
+  assert.match(settings, /aximach\.command-centre\.orb\.preferences\.v1/);
+  assert.match(settings, /aximach\.orb\.preferences\.v1/);
+  assert.match(settings, /<ExperienceControls\/>/);
+  assert.doesNotMatch(theme, /ExperienceControls/);
+  assert.match(main, /experience\/moduleExperience\.css/);
+});
+
+test("workspace preferences have responsive density, width and touch-target behaviour", async () => {
+  const css = await read("../src/experience/moduleExperience.css");
+  assert.match(css, /data-ax-density="compact"/);
+  assert.match(css, /data-ax-density="comfortable"/);
+  assert.match(css, /data-ax-workspace-width="wide"/);
+  assert.match(css, /\.app-shell > main\.page-content/);
+  assert.match(css, /data-ax-control-size="touch"/);
+  assert.match(css, /min-height: 44px/);
+  assert.match(css, /axdash-hero-actions[\s\S]*?dashboard-cockpit-command[\s\S]*?min-height: 44px !important/);
+  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /focus-visible/);
+});
+
+test("new workspace VFX are active, low-cost, opt-in and rendered by scoped CSS", async () => {
+  const [registry, css, controls] = await Promise.all([
+    read("../src/experience/vfxRegistry.ts"),
+    read("../src/experience/experience.css"),
+    read("../src/experience/ExperienceControls.tsx")
+  ]);
+  assert.match(registry, /workspace-surface-hover[\s\S]*minimumMode: "ambient"[\s\S]*cost: "low"[\s\S]*status: "active"/);
+  assert.match(registry, /operational-status-glow[\s\S]*minimumMode: "ambient"[\s\S]*cost: "low"[\s\S]*status: "active"/);
+  assert.match(css, /data-ax-vfx-effects~="workspace-surface-hover"/);
+  assert.match(css, /data-ax-vfx-effects~="operational-status-glow"/);
+  assert.match(css, /\.record-state/);
+  assert.doesNotMatch(css, /data-ax-vfx-effects~="operational-status-glow"[^}]*\[role="status"\]/);
+  assert.match(controls, /activeEffects = AXIMACH_VFX_REGISTRY\.filter\(effect => effect\.status === "active"\)/);
+});
+
+test("motion engine provides reusable drawer, toast, tab, expand and page transitions", async () => {
+  const source = await read("../src/experience/motionPresets.ts");
+  for (const preset of ["drawer", "toast", "tab", "expand", "page"]) {
+    assert.ok(source.includes('case "' + preset + '"'), "Missing motion preset: " + preset);
+  }
+  assert.match(source, /mode === "reduced"/);
+  assert.match(source, /duration: 0\.01/);
+});
+
+test("visual presets reach production surfaces across directory, relationships, operations and intelligence modules", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  for (const selector of [
+    ".process-directory-filter-panel", ".planned-cost-process-row", ".contact360-row",
+    ".vendor-network-table", ".production-plan-filter-panel", ".linked-cost-row",
+    ".integration-chart-panel", ".integration-governance-panel", ".integration-directory-card",
+    ".dashboard-cockpit-route-item", ".manufacturing-universe-live-panel"
+  ]) {
+    assert.ok(css.includes(selector), "Missing style mapping for module surface: " + selector);
+  }
+  assert.match(css, /data-visual-style="glassmorphism"/);
+  assert.match(css, /data-visual-style="high-contrast"/);
+  assert.match(css, /data-visual-style="data-dense"/);
+  assert.match(css, /data-visual-style="mobile-first"/);
+});
+
+test("global module explorer and command palette use shared reduced-motion-aware presets", async () => {
+  const app = await read("../src/App.tsx");
+  assert.match(app, /import \{ AnimatePresence, motion \} from "motion\/react"/);
+  assert.match(app, /useAximachExperience\(\)/);
+  assert.match(app, /resolveAxMotionPreset\("overlay"/);
+  assert.match(app, /resolveAxMotionPreset\("dialog"/);
+  assert.match(app, /resolveAxMotionPreset\("popover"/);
+  assert.match(app, /<AnimatePresence initial=\{false\}>[\s\S]*?moduleExplorerOpen/);
+  assert.match(app, /<AnimatePresence initial=\{false\}>[\s\S]*?commandOpen/);
+  assert.equal((app.match(/<motion\.section/g) || []).length, 2);
+});
+
+test("empty states remain theme-aware, legible and reduced-motion-safe across modules", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(css, /\.page-content \.module-empty-state\{[\s\S]*?background:var\(--ax-theme-panel\)!important/);
+  assert.match(css, /\.module-empty-state>svg\{[\s\S]*?background:var\(--ax-theme-surface\)/);
+  assert.match(css, /\.module-empty-state>:is\(strong,h3\)[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /\.module-empty-state>p\{[\s\S]*?color:var\(--ax-theme-muted\)!important/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?module-empty-state\{transition:none!important/);
+});
+
+test("global command palette supports keyboard movement, Enter activation and announced shortcuts", async () => {
+  const app = await read("../src/App.tsx");
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(app, /aria-describedby="command-palette-help"/);
+  assert.match(app, /aria-label="Search AXIMACH modules and records"/);
+  assert.match(app, /querySelectorAll<HTMLButtonElement>\("\.palette-results button:not\(:disabled\)"\)/);
+  assert.match(app, /event\.key === "ArrowDown" \|\| event\.key === "ArrowUp"/);
+  assert.match(app, /event\.key === "Enter" && event\.target instanceof HTMLInputElement/);
+  assert.match(app, /id="command-palette-help"/);
+  assert.match(css, /\.command-palette \.palette-results button:focus-visible/);
+  assert.match(css, /outline:2px solid var\(--ax-theme-text\)!important/);
+});
+
+test("visual language reaches customer, maintenance, production and transport workspaces", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  for (const selector of [
+    ".customer-form", ".customer-list", ".customer-toolbar", ".customer-tabs", ".customer-row",
+    ".machine-maintenance-metrics article", ".machine-maintenance-tabs", ".machine-maintenance-selector",
+    ".machine-maintenance-overdue", ".transport-filter-panel", ".transport-filter-groups",
+    ".transport-filter-result", ".production-plan-bulkbar", ".po-bulk-actions",
+    ".transport-trip-progress", ".component-record-identity", ".vendor-network-actions",
+    ".relationship-actions"
+  ]) {
+    assert.ok(css.includes(selector), "Missing theme treatment for real workspace surface: " + selector);
+  }
+  assert.match(css, /data-visual-style="glassmorphism"[\s\S]*?customer-form/);
+  assert.match(css, /data-visual-style="high-contrast"[\s\S]*?machine-maintenance-metrics/);
+  assert.match(css, /data-visual-style="data-dense"[\s\S]*?customer-row/);
+  assert.match(css, /data-visual-style="mobile-first"[\s\S]*?customer-actions button/);
+  assert.match(css, /machine-maintenance-overdue[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?customer-row[\s\S]*?transition:none!important/);
+});
+
+test("customer list typography follows active theme tokens rather than legacy fixed text colours", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(css, /\.customer-main>strong,[\s\S]*?\.customer-commercial>strong\{[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /\.customer-main>small,[\s\S]*?\.customer-commercial>span\{[\s\S]*?color:var\(--ax-theme-muted\)!important/);
+});
+
+test("mobile brand accessible name comes from its complete visible text", async () => {
+  const app = await read("../src/App.tsx");
+  const brandButton = app.split("\n").find(line => line.includes('className="brand-lockup"'));
+  assert.ok(brandButton, "brand button must exist");
+  assert.doesNotMatch(brandButton, /aria-label=/, "do not override the accessible name with text that can drift from the visible label");
+  assert.match(app, /<span className="brand-copy"><strong>AXIMACH<\/strong>\{" "\}<small>Manufacturing OS<\/small><\/span>/);
+});
+
+
+test("saved touch-target preference is reflected on the document root and reacts to Settings updates", async () => {
+  const [app, settings, css] = await Promise.all([
+    read("../src/App.tsx"),
+    read("../src/SettingsWorkspace.tsx"),
+    read("../src/experience/moduleExperience.css")
+  ]);
+  assert.match(settings, /value="touch">Larger 44px touch targets/);
+  assert.match(app, /readModuleExperiencePreferences\(\)\.controls/);
+  assert.match(app, /dataset\.axControlSize/);
+  assert.match(app, /MODULE_EXPERIENCE_CHANGE_EVENT/);
+  assert.match(app, /MODULE_EXPERIENCE_STORAGE_KEY/);
+  assert.match(css, /data-ax-control-size="touch"/);
+  assert.match(css, /min-height:\s*44px\s*!important/);
+});
+
+test("motion principle helpers are bounded, origin-aware and reduced-motion safe", async () => {
+  const [principles, dashboard, css] = await Promise.all([
+    read("../src/experience/motionPrinciples.ts"),
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/interactive-dashboard.css")
+  ]);
+  assert.match(principles, /resolveAxStaggerDelay/);
+  assert.match(principles, /resolveAxRollingNumberTransition/);
+  assert.match(principles, /resolveAxPointerOrigin/);
+  assert.match(dashboard, /Manufacturing overview/);
+  assert.match(dashboard, /axdash-simple-header/);
+  assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue|<motion/);
+  assert.match(css, /animation:none!important;transition:none!important/);
+  assert.match(css, /scroll-snap-type:x proximity/);
+  assert.match(css, /scroll-snap-align:start/);
+});

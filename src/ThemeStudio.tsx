@@ -8,7 +8,6 @@ import {
   type AppearanceMode, type ThemePreference, type ThemeTokens
 } from "./aximachThemeStudio";
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens, type DesignStyleId } from "./visualExperience.mjs";
-import ExperienceControls from "./experience/ExperienceControls";
 import ExperienceShowcase from "./experience/ExperienceShowcase";
 import AdditionalDesignLab from "./experience/AdditionalDesignLab";
 import ComponentGallery from "./experience/ComponentGallery";
@@ -227,7 +226,6 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
             </div>
           </section>
 
-          <ExperienceControls />
 
           <ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={tokens.accent} />
 

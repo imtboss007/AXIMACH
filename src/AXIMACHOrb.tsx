@@ -5,7 +5,7 @@ import { activeRows, useManufacturingData } from "./manufacturingData";
 import NumberTicker from "./visuals/NumberTicker";
 import AXIMACHWebGLSphere from "./AXIMACHWebGLSphere";
 
-type Props = { onSelectModule: (id: string) => void; surface: "dashboard" | "command-centre" };
+type Props = { onSelectModule: (id: string) => void; surface: "dashboard" | "command-centre"; defaultVisualMode?: OrbVisualMode };
 
 type OrbVisualMode = "sphere" | "cube" | "vortex" | "molecular" | "orbit" | "mesh" | "holographic" | "radial" | "particle" | "industrial" | "kinetic" | "multi-core";
 type OrbSpeed = "Slow" | "Normal" | "Fast";
@@ -39,7 +39,7 @@ const satellites = [
   { id: "integrations", label: "Integrations & API", Icon: Plug },
 ];
 
-export default function AXIMACHOrb({ onSelectModule, surface }: Props) {
+export default function AXIMACHOrb({ onSelectModule, surface, defaultVisualMode = "sphere" }: Props) {
   const preferenceKey = surface === "command-centre" ? "aximach.command-centre.orb.preferences.v1" : "aximach.orb.preferences.v1";
   const saved = useRef(readOrbPreferences(preferenceKey));
   const { data } = useManufacturingData();
@@ -51,7 +51,7 @@ export default function AXIMACHOrb({ onSelectModule, surface }: Props) {
     { id: "vendors", label: "Vendors", value: activeRows(data.vendors).length, Icon: Users },
     { id: "production", label: "Open operations", value: activeRows(data.operations).filter(operation => operation.status !== "Complete").length, Icon: Activity }
   ];
-  const [visualMode, setVisualMode] = useState<OrbVisualMode>(() => ["sphere","cube","vortex","molecular","orbit","mesh","holographic","radial","particle","industrial","kinetic","multi-core"].includes(String(saved.current.mode)) ? saved.current.mode as OrbVisualMode : "sphere");
+  const [visualMode, setVisualMode] = useState<OrbVisualMode>(() => ["sphere","cube","vortex","molecular","orbit","mesh","holographic","radial","particle","industrial","kinetic","multi-core"].includes(String(saved.current.mode)) ? saved.current.mode as OrbVisualMode : defaultVisualMode);
   const [speed, setSpeed] = useState<OrbSpeed>(() => ["Slow","Normal","Fast"].includes(String(saved.current.speed)) ? saved.current.speed as OrbSpeed : "Normal");
   const [sphereSize, setSphereSize] = useState(() => Number.isFinite(Number(saved.current.sphereSize)) ? Math.max(.60,Math.min(1.12,Number(saved.current.sphereSize))) : 1);
   const [orbitIntensity, setOrbitIntensity] = useState(() => Number.isFinite(Number(saved.current.orbitIntensity)) ? Math.max(0,Math.min(1,Number(saved.current.orbitIntensity))) : 1);
@@ -252,7 +252,7 @@ export default function AXIMACHOrb({ onSelectModule, surface }: Props) {
         <label>Sphere size<input type="range" min=".60" max="1.12" step=".01" value={sphereSize} onChange={event=>setSphereSize(Number(event.target.value))}/><small>{Math.round(sphereSize*100)}%</small></label>
         <label>Orbit intensity<input type="range" min="0" max="1" step=".05" value={orbitIntensity} onChange={event=>setOrbitIntensity(Number(event.target.value))}/><small>{Math.round(orbitIntensity*100)}%</small></label>
         <label className="ax-orb-motion-setting"><input type="checkbox" checked={reduceMotion} onChange={event=>setReduceMotion(event.target.checked)}/> Reduce motion</label>
-        <button type="button" className="ax-orb-reset" onClick={()=>{setVisualMode("sphere");setSpeed("Normal");setSphereSize(1);setOrbitIntensity(1);setReduceMotion(false);setAutoRotate(true);setModuleRotationEnabled(true);setRecordRotationEnabled(true);setZoomed(false);}}>Reset preferences</button>
+        <button type="button" className="ax-orb-reset" onClick={()=>{setVisualMode(defaultVisualMode);setSpeed("Normal");setSphereSize(1);setOrbitIntensity(1);setReduceMotion(false);setAutoRotate(true);setModuleRotationEnabled(true);setRecordRotationEnabled(true);setZoomed(false);}}>Reset preferences</button>
       </div>}
       <motion.div className="ax-orb-coordinate" animate={reducedMotion || reduceMotion ? undefined : { opacity: [0.45, 1, 0.45] }} transition={{ duration: 4.5, repeat: Infinity }}>AX / 360° / LIVE DATA SURFACE</motion.div>
     </div>

@@ -46,6 +46,26 @@ export const AXIMACH_VFX_REGISTRY: readonly VfxEffectDefinition[] = [
     status: "active"
   },
   {
+    id: "workspace-surface-hover",
+    label: "Workspace surface depth",
+    description: "A restrained hover/focus lift for cards and panels across the operational workspaces",
+    minimumMode: "ambient",
+    cost: "low",
+    surfaces: ["workspaces"],
+    requiresWebGL: false,
+    status: "active"
+  },
+  {
+    id: "operational-status-glow",
+    label: "Operational status emphasis",
+    description: "Adds a subtle non-colour-only outline to focused operational status controls",
+    minimumMode: "ambient",
+    cost: "low",
+    surfaces: ["controls", "workspaces"],
+    requiresWebGL: false,
+    status: "active"
+  },
+  {
     id: "hero-light-sweep",
     label: "Hero surface light sweep",
     description: "A restrained material highlight limited to the AXIMACH hero sphere",

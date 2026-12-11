@@ -93,7 +93,7 @@ try {
     'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
     'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
     'const styleOf=e=>{if(!e)return null;const s=getComputedStyle(e);return {color:s.color,textFill:s.webkitTextFillColor,fontFamily:s.fontFamily};};' +
-    'const dashboardTitle=root&&root.querySelector(".dashboard-cockpit-title h1"); const dashboardAccent=dashboardTitle&&dashboardTitle.querySelector("em"); const dashboardSubtitle=root&&root.querySelector(".dashboard-cockpit-title p");' +
+    'const dashboardHeader=root&&root.querySelector(".dashboard-cockpit-header"); const dashboardTitle=root&&root.querySelector(".axdash-simple-heading h1"); const dashboardAccent=null; const dashboardSubtitle=root&&root.querySelector(".axdash-simple-heading p");' +
     'const stylesheets=[...document.styleSheets].map(sheet=>{let ruleCount=-1;try{ruleCount=sheet.cssRules?sheet.cssRules.length:0;}catch(_){}return {href:sheet.href||"",rel:sheet.ownerNode&&sheet.ownerNode.rel||"",ruleCount};});' +
     'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||\'\').replace(/\\s+/g," ").slice(0,1800),' +
     'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
@@ -101,7 +101,7 @@ try {
     'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||\'\').replace(/\\s+/g," ").slice(0,1200):"",'+
     'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
     'boot:rect(boot),bootText:boot?boot.innerText:"",'+
-    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent),subtitle:styleOf(dashboardSubtitle)},styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
+    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent)||styleOf(dashboardTitle),subtitle:styleOf(dashboardSubtitle)},dashboardHeaderBackgroundColor:dashboardHeader?getComputedStyle(dashboardHeader).backgroundColor:null,styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
     'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
     'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
     '})()';
@@ -120,7 +120,12 @@ let graphAcceptanceError = null;
 try {
   async function evaluate(expression) {
     const response = await send("Runtime.evaluate", {expression,returnByValue:true,awaitPromise:true});
-    if (response.exceptionDetails) throw new Error(response.exceptionDetails.text || "Android WebView expression failed.");
+    if (response.exceptionDetails) {
+      const details=response.exceptionDetails;
+      const exception=details.exception||{};
+      const detail=exception.description||exception.value||details.text||"Android WebView expression failed.";
+      throw new Error(typeof detail==="string"?detail:JSON.stringify(detail));
+    }
     return response.result && response.result.value !== undefined ? response.result.value : null;
   }
   async function waitFor(expression, label, timeout=20000) {
@@ -199,8 +204,7 @@ try {
       const mainBounds = main ? rect(main) : {left:0,right:innerWidth,top:0,bottom:innerHeight,width:innerWidth,height:innerHeight};
       const viewportBounds = {left:0,right:innerWidth,top:Math.max(0,mainBounds.top),bottom:Math.min(innerHeight,mainBounds.bottom),width:innerWidth,height:innerHeight};
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
-      const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-tip]')];
-      const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker-symbol]')];
+      const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-shape]')];
       const visible = (items,clip=bounds) => items.filter(item => {
         const r = rect(item);
         return r.width > 0 && r.height > 0 &&
@@ -229,11 +233,52 @@ try {
       const offFocusEdgeCount=edgeEndpoints.filter(edge=>!focusSet.has(edge.source)||!focusSet.has(edge.target)).length;
       const totalEdgeCount=Number(canvas.getAttribute('data-total-edge-count')||edges.length);
       const focusOnly=canvas.getAttribute('data-focus-only')==='true';
-      const visibleStrokedEdgePathCount=[...canvas.querySelectorAll('.react-flow__edge-path')].filter(path=>{
-        const r=rect(path),style=getComputedStyle(path);let b=null;
-        try{b=path.getBBox();}catch{}
-        return Boolean(b&&(b.width>0||b.height>0))&&style.stroke!=='none'&&Number.parseFloat(style.strokeWidth)>0&&Number.parseFloat(style.strokeOpacity||'1')>0&&
-          r.right>=bounds.left&&r.left<=bounds.right&&r.bottom>=bounds.top&&r.top<=bounds.bottom;
+      const edgePathElements=[...canvas.querySelectorAll('.react-flow__edge-path')];
+      const paintAlpha=value=>{
+        const text=String(value||"").trim().toLowerCase();
+        if(!text||text==="none"||text==="transparent")return 0;
+        const match=text.match(/rgba?\(([^)]+)\)/);
+        if(!match)return 1;
+        const channels=match[1].split(",");
+        return channels.length>=4?Math.max(0,Math.min(1,Number.parseFloat(channels[3])||0)):1;
+      };
+      const edgePathDiagnostics=edgePathElements.slice(0,18).map(path=>{
+        const r=rect(path),style=getComputedStyle(path),edge=path.closest(".react-flow__edge");
+        const edgeStyle=edge?getComputedStyle(edge):null,svg=path.ownerSVGElement;
+        const svgStyle=svg?getComputedStyle(svg):null;
+        let bbox=null,totalLength=0,midpoint=null;
+        try{const b=path.getBBox();bbox={x:b.x,y:b.y,width:b.width,height:b.height};}catch{}
+        try{
+          totalLength=path.getTotalLength();
+          const point=path.getPointAtLength(totalLength*.5),matrix=path.getScreenCTM();
+          if(matrix&&svg){const p=svg.createSVGPoint();p.x=point.x;p.y=point.y;const q=p.matrixTransform(matrix);midpoint={x:q.x,y:q.y};}
+        }catch{}
+        const svgParent=svg?.parentElement||null;
+        const svgParentStyle=svgParent?getComputedStyle(svgParent):null;
+        const stack=midpoint?document.elementsFromPoint(midpoint.x,midpoint.y).slice(0,7).map(item=>({
+          tag:item.tagName,className:typeof item.className==="string"?item.className:"",
+          testId:item.getAttribute?.("data-testid")||""
+        })): [];
+        return {
+          rect:r,bbox,totalLength,midpoint,d:path.getAttribute("d")||"",
+          stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,
+          opacity:style.opacity,visibility:style.visibility,display:style.display,
+          edgeOpacity:edgeStyle?.opacity||"1",edgeVisibility:edgeStyle?.visibility||"visible",
+          svgRect:svg?rect(svg):null,svgOverflow:svgStyle?.overflow||"",
+          svgClass:svg?.getAttribute("class")||"",svgInlineStyle:svg?.getAttribute("style")||"",
+          svgParentTag:svgParent?.tagName||"",svgParentClass:svgParent?.getAttribute("class")||"",
+          svgParentOverflow:svgParentStyle?.overflow||"",
+          midpointStack:stack
+        };
+      });
+      const visibleStrokedEdgePathCount=edgePathDiagnostics.filter(item=>{
+        const r=item.rect,b=item.bbox;
+        const alpha=paintAlpha(item.stroke)*Number.parseFloat(item.strokeOpacity||"1")*
+          Number.parseFloat(item.opacity||"1")*Number.parseFloat(item.edgeOpacity||"1");
+        return Boolean(b&&(b.width>0||b.height>0)&&item.totalLength>10)&&
+          paintAlpha(item.stroke)>0&&Number.parseFloat(item.strokeWidth)>0&&alpha>.05&&
+          item.visibility==="visible"&&item.display!=="none"&&item.edgeVisibility==="visible"&&
+          item.svgOverflow==="visible"&&r.right>bounds.left&&r.left<bounds.right&&r.bottom>bounds.top&&r.top<bounds.bottom;
       }).length;
       const allGraphNodes = [...canvas.querySelectorAll('.react-flow__node')];
       const visibleGraphNodes = visible(allGraphNodes);
@@ -292,13 +337,24 @@ try {
       });
       const visibleTransportNodes = visible(transportNodes).length;
       const describe = item => {
-        const r=rect(item),style=getComputedStyle(item),svg=item.ownerSVGElement;
+        // Arrow endpoint diagnostics may be synthetic hit-box objects rather
+        // than DOM nodes. Only call Element APIs on actual SVG/HTML elements.
+        const element=item&&item.nodeType===1?item:null;
+        const r=rect(element||item);
+        const style=element?getComputedStyle(element):null;
+        const svg=element?.ownerSVGElement||null;
         let bbox=null;
-        try { const b=item.getBBox(); bbox={x:b.x,y:b.y,width:b.width,height:b.height}; } catch {}
+        if(element&&typeof element.getBBox==="function"){
+          try { const b=element.getBBox(); bbox={x:b.x,y:b.y,width:b.width,height:b.height}; } catch {}
+        }
         return {
-          rect:r,bbox,svgRect:svg?rect(svg):null,display:style.display,
-          visibility:style.visibility,opacity:style.opacity,fill:style.fill,
-          stroke:style.stroke,parentClass:item.parentElement?.getAttribute('class') || ''
+          rect:r,bbox,svgRect:svg?rect(svg):null,
+          display:style?style.display:"synthetic-endpoint",
+          visibility:style?style.visibility:"visible",
+          opacity:style?style.opacity:"1",
+          fill:style?style.fill:"none",
+          stroke:style?style.stroke:"none",
+          parentClass:element?.parentElement?.getAttribute('class') || ""
         };
       };
       const flowViewport = canvas.querySelector('.react-flow__viewport');
@@ -328,6 +384,7 @@ try {
         focusOnly,
         offFocusEdgeCount,
         visibleStrokedEdgePathCount,
+        edgePathDiagnostics,
         handleCount:allHandles.length,
         nonAbsoluteHandleCount,
         graphCardCount:graphCards.length,
@@ -335,8 +392,6 @@ try {
         cardContentDiagnostics,
         arrowheadCount:arrows.length,
         visibleArrowheads:visible(arrows).length,
-        markerCount:markers.length,
-        visibleMarkers:visible(markers).length,
         distinctRelationshipTypes:new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.includes("-edge-")&&name!=="route-flow-edge"&&name!=="process-map-edge"))).size,
         arrowheadOverlapPairs:arrows.reduce((count,item,index)=>count+arrows.slice(index+1).filter(other=>{const a=rect(item),b=rect(other);return a.width>0&&a.height>0&&b.width>0&&b.height>0&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;}).length,0),
         transportNodeCount:transportNodes.length,
@@ -413,7 +468,7 @@ try {
      routeMetrics.offFocusEdgeCount!==0||routeMetrics.arrowheadCount!==routeMetrics.edgeCount||
      routeMetrics.visibleArrowheads<2||routeMetrics.visibleStrokedEdgePathCount<1||
      routeMetrics.nonAbsoluteHandleCount>0||routeMetrics.displacedCardHeadingCount>0||
-     routeMetrics.markerCount!==0||routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
+     routeMetrics.distinctRelationshipTypes<1||routeMetrics.arrowheadOverlapPairs>0||
      routeMetrics.baseLayout.containerPosition!=="absolute"||routeMetrics.baseLayout.nodesPosition!=="absolute"||routeMetrics.baseLayout.edgesPosition!=="absolute"||
      (routeMetrics.focusNodeIds.length>0&&(routeMetrics.focusNodeCount!==routeMetrics.focusNodeIds.length||routeMetrics.visibleFocusNodes<2))||
      (routeMetrics.transportNodeCount>0&&(routeMetrics.visibleTransportNodes<1||routeMetrics.squareTransportButtons!==routeMetrics.transportButtonCount))){
@@ -489,7 +544,7 @@ try {
      processMetrics.offFocusEdgeCount!==0||processMetrics.arrowheadCount!==processMetrics.edgeCount||
      processMetrics.visibleArrowheads<1||processMetrics.visibleStrokedEdgePathCount<1||
      processMetrics.nonAbsoluteHandleCount>0||processMetrics.displacedCardHeadingCount>0||
-     processMetrics.markerCount!==0||processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
+     processMetrics.distinctRelationshipTypes<1||processMetrics.arrowheadOverlapPairs>0||
      processMetrics.visibleProcessCards<2||
      processMetrics.focusNodeIds.length<2||processMetrics.focusNodeCount!==processMetrics.focusNodeIds.length||processMetrics.visibleFocusNodes<2||
      processMetrics.viewportVisibleFocusNodes<2||processMetrics.viewportVisibleProcessCards<2||
@@ -611,15 +666,15 @@ else {
   const parseRgb=value=>{const match=String(value||"").match(/rgba?\(([^)]+)\)/);return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;};
   const linearLuminance=rgb=>rgb.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);}).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
   const contrastRatio=(first,second)=>{const a=linearLuminance(first),b=linearLuminance(second);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
-  const cockpitBackgrounds=["#061426","#081b31","#071326"].map(hex=>[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16)));
+  const headerSurface=parseRgb(snapshot.dashboardHeaderBackgroundColor);
   const mastheadContrast=Object.fromEntries(["title","accent","subtitle"].map(key=>{
     const style=snapshot.dashboardTitleStyles&&snapshot.dashboardTitleStyles[key];
     const foreground=parseRgb(style&&(style.textFill||style.color));
-    const minimum=foreground?Math.min(...cockpitBackgrounds.map(background=>contrastRatio(foreground,background))):0;
-    return [key,{style,minimumContrast:minimum}];
+    const minimum=foreground&&headerSurface?contrastRatio(foreground,headerSurface):0;
+    return [key,{style,background:snapshot.dashboardHeaderBackgroundColor,minimumContrast:minimum}];
   }));
   if(Object.values(mastheadContrast).some(item=>item.minimumContrast<4.5)){
-    failures.push("Android dashboard masthead text fails WCAG AA against its fixed dark gradient: "+JSON.stringify(mastheadContrast));
+    failures.push("Android dashboard masthead text fails WCAG AA against its active theme surface: "+JSON.stringify(mastheadContrast));
   }
   if (snapshot.loadingVisible) failures.push("AXIMACH remained on its workspace loading fallback.");
   if ((snapshot.mainText || "").trim().length < 20) failures.push("AXIMACH workspace rendered no readable module content.");

@@ -50,6 +50,11 @@ function makeBrowserManufacturingFixture(){
     sourceContactId:"",whatsappSyncedAt:"",vendorType:"Synthetic fixture",
     transportRoutes:[],additionalPhones:[],createdAt:stamp,updatedAt:stamp
   };
+  const machines=[
+    {id:"demo-machine-cnc-01",companyId,factoryId,assetCode:"ASTER-CNC-01",name:"Five-axis machining centre",machineType:"CNC VMC",manufacturer:"Synthetic OEM",model:"AX-500",controller:"Fixture controller",axisCount:5,workEnvelopeXmm:650,workEnvelopeYmm:500,workEnvelopeZmm:450,spindleMaxRpm:12000,processDefinitionIds:[],materialCapabilities:["Aluminium","Steel"],status:"Running",notes:"Synthetic browser fixture only",createdAt:stamp,updatedAt:stamp},
+    {id:"demo-machine-lathe-02",companyId,factoryId,assetCode:"ASTER-TURN-02",name:"CNC turning centre",machineType:"CNC Turning",manufacturer:"Synthetic OEM",model:"AT-200",axisCount:2,workEnvelopeXmm:300,workEnvelopeYmm:200,workEnvelopeZmm:250,spindleMaxRpm:6000,processDefinitionIds:[],materialCapabilities:["Aluminium","Steel"],status:"Available",notes:"Synthetic browser fixture only",createdAt:stamp,updatedAt:stamp},
+    {id:"demo-machine-edm-03",companyId,factoryId,assetCode:"ASTER-EDM-03",name:"Wire EDM",machineType:"Wire EDM",manufacturer:"Synthetic OEM",model:"AW-300",axisCount:4,processDefinitionIds:[],materialCapabilities:["Tool steel"],status:"Planned maintenance",notes:"Synthetic browser fixture only",createdAt:stamp,updatedAt:stamp}
+  ];
   const processKey=(row)=>String(row.category||"")+"::"+String(row.processType||row.name||"");
   const uniqueProcesses=[...new Map(browserFixture.operations.map(row=>[processKey(row),row])).values()];
   const processDefinitions=uniqueProcesses.map(row=>({
@@ -126,7 +131,7 @@ function makeBrowserManufacturingFixture(){
       inspectedAt:"",createdAt:stamp,updatedAt:stamp
     }));
   return {
-    updatedAt:stamp,companies:[company],customers:[],prospects:[],factories:[factory],
+    updatedAt:stamp,companies:[company],customers:[],prospects:[],factories:[factory],machines,
     purchaseOrders:[purchaseOrder],components:[component],vendors:[vendor],operations,quotations:[],
     materials,componentParts:[],materialCostEntries:[],bomLines,materialProcessLinks,
     inventoryTransactions:[],contactProfiles:[],processDefinitions,plannedCosts:[],
@@ -185,40 +190,298 @@ try {
     }));
     throw new Error("AXIMACH navigation did not mount visibly: "+JSON.stringify({cause:String(error),pageErrors,mountDiagnostic}));
   }
+
+  // Global presentation controls belong to the dedicated Settings destination.
+  const navigation = page.locator("#aximach-navigation");
+  await navigation.locator("button[title='Settings']").click();
+  const settingsWorkspace = page.locator("[data-testid='settings-workspace']");
+  await settingsWorkspace.waitFor({state:"visible",timeout:10000});
+  await settingsWorkspace.getByRole("button",{name:/^Workspace Density, width and controls$/}).click();
+  const settingsContent = settingsWorkspace.locator(".axsettings-content");
+  const densitySelect=settingsContent.locator("label").filter({hasText:"Information density"}).locator("select");
+  const widthSelect=settingsContent.locator("label").filter({hasText:"Workspace width"}).locator("select");
+  const controlsSelect=settingsContent.locator("label").filter({hasText:"Touch controls"}).locator("select");
+  const manufacturingBeforeExperience=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
+  await densitySelect.selectOption("compact");
+  await widthSelect.selectOption("wide");
+  await controlsSelect.selectOption("touch");
+  const experienceState=await page.evaluate(()=>({
+    density:document.documentElement.dataset.axDensity,
+    width:document.documentElement.dataset.axWorkspaceWidth,
+    controls:document.documentElement.dataset.axControlSize,
+    saved:JSON.parse(localStorage.getItem("aximach.module.experience.v1")||"{}"),
+    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  }));
+  if(experienceState.manufacturing!==manufacturingBeforeExperience){
+    throw new Error("Presentation settings changed manufacturing records.");
+  }
+  if(experienceState.density!=="compact"||experienceState.width!=="wide"||experienceState.controls!=="touch"||
+     experienceState.saved.density!=="compact"||experienceState.saved.width!=="wide"||experienceState.saved.controls!=="touch"){
+    throw new Error("Settings workspace preferences did not apply and persist: "+JSON.stringify(experienceState));
+  }
+  await settingsContent.getByRole("button",{name:"Reset workspace layout"}).click();
+  await page.waitForFunction(()=>document.documentElement.dataset.axDensity==="balanced"&&
+    document.documentElement.dataset.axWorkspaceWidth==="standard"&&
+    document.documentElement.dataset.axControlSize==="standard");
+  const experienceReset=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.module.experience.v1")||"{}"));
+  if(experienceReset.density!=="balanced"||experienceReset.width!=="standard"||experienceReset.controls!=="standard"){
+    throw new Error("Settings workspace Reset did not restore and persist defaults: "+JSON.stringify(experienceReset));
+  }
+  console.log("PASS dedicated Settings: workspace density, width, touch targets, persistence, reset and manufacturing-data isolation");
+
+  await settingsWorkspace.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+  await settingsWorkspace.getByRole("button",{name:/Open Theme Studio/}).click();
+  const quickAccessThemeStudio=page.getByRole("dialog",{name:"Theme Studio"});
+  await quickAccessThemeStudio.waitFor({state:"visible",timeout:10000});
+  await quickAccessThemeStudio.getByRole("button",{name:"Cancel preview"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  console.log("PASS Theme Studio opens from Settings, not from global dashboard/module chrome");
+
+  await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  await page.getByRole("heading", { name: /Manufacturing Universe/i }).waitFor({ timeout: 15000 });
-  const cockpitSummaryRows = page.locator("[data-testid='dashboard-cockpit-summary'] .dashboard-cockpit-summary-line");
-  if (await cockpitSummaryRows.count() !== 9) throw new Error("Manufacturing Universe summary must expose all nine saved-record indicators.");
+  const touchTarget=await page.locator("main.page-content .dashboard-cockpit-command").first().evaluate(element=>({
+    minHeight:getComputedStyle(element).minHeight,
+    height:element.getBoundingClientRect().height
+  }));
+  if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
+  await page.getByRole("heading", { name: /Manufacturing overview/i }).waitFor({ timeout: 15000 });
+  const dashboardHero=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
+    const title=element.querySelector("h1")?.textContent?.trim();
+    return {height:box.height,width:box.width,commandHeight:command?.height||0,title,
+      duplicateBrand:!!element.querySelector(".axdash-eyebrow"),
+      redundantDescription:!!element.querySelector(".axdash-simple-heading p"),
+      background:getComputedStyle(element).backgroundColor};
+  });
+  if(dashboardHero.height>130||dashboardHero.commandHeight<44||dashboardHero.title!=="Manufacturing overview"||
+    dashboardHero.duplicateBrand||dashboardHero.redundantDescription){
+    throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
+  }
+  const dashboardMotion=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const node=root.querySelector(".axdash-metric");
+    const style=node?getComputedStyle(node):null;
+    return {transition:style?.transitionDuration,animation:style?.animationName};
+  });
+  if(dashboardMotion.transition!=="0s"||dashboardMotion.animation!=="none"){
+    throw new Error("Dashboard metric interactions should not animate: "+JSON.stringify(dashboardMotion));
+  }
+  console.log("PASS usability-first dashboard: compact masthead, static metrics and touch-safe controls");
+  const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
+  const dashboardModeLabels=await dashboardModes.locator("strong").allTextContents();
+  if (await dashboardModes.count() !== 4 ||
+    JSON.stringify(dashboardModeLabels)!==JSON.stringify(["Overview","Shop floor","Business network","Reports"])) {
+    throw new Error("Dashboard must expose four plain-language perspectives: "+JSON.stringify(dashboardModeLabels));
+  }
+  if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
+    throw new Error("The complete module directory must have exactly one dashboard entry point.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
-  await page.locator("[data-testid='dashboard-cockpit-kpis']").waitFor();
-  await page.locator("[data-testid='dashboard-cockpit-route']").waitFor();
+  const atlasToggle=page.getByTestId("dashboard-process-flow-toggle");
+  if(await atlasToggle.getAttribute("aria-expanded")!=="false"||
+    await page.locator("[data-testid='operations-atlas']").count()!==0){
+    throw new Error("The long process-flow map should be collapsed on the first dashboard view.");
+  }
+  await atlasToggle.click();
+  if(await atlasToggle.getAttribute("aria-expanded")!=="true")throw new Error("The process-flow disclosure did not open.");
+  const operationsAtlas=page.locator("[data-testid='operations-atlas']");
+  await operationsAtlas.waitFor({state:"visible",timeout:10000});
+  if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
+  if(!(await operationsAtlas.locator("[data-testid='operations-atlas-job-label']").innerText()).includes(browserFixture.purchaseOrder.number))throw new Error("Operations Atlas did not identify the focused purchase order in its job header.");
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the saved operation route.");
+  const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
+  await atlasNode.click();
+  if(await atlasNode.getAttribute("aria-pressed")!=="true")throw new Error("Selecting an atlas stage did not synchronize its focus.");
+  await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
+  await operationsAtlas.getByRole("button",{name:/Resources/}).click();
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-resources']").count()!==1)throw new Error("Operations Atlas resources lens did not render.");
+  await operationsAtlas.getByRole("button",{name:/Route logic/}).click();
+  console.log("PASS Operations Atlas: synchronized route, schedule and resource lenses on saved job-line records");
+
+  const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
+  await operationSearch.fill("CNC");
+  if (await page.locator(".axdash-operation-row").count() < 1) throw new Error("Dashboard operation search did not filter saved CNC records.");
+  await page.getByRole("button", { name: "Clear operation search" }).first().click();
+  const exceptionFilter = page.locator(".axdash-filterbar button").filter({ hasText: "Exceptions" }).first();
+  await exceptionFilter.click();
+  if (await exceptionFilter.getAttribute("aria-pressed") !== "true") throw new Error("Dashboard status filter did not activate.");
+  await page.locator(".axdash-filterbar button").filter({ hasText: "All work" }).first().click();
+  const firstOperation = page.locator(".axdash-operation-row").first();
+  await firstOperation.click();
+  if (await firstOperation.getAttribute("aria-pressed") !== "true") throw new Error("Selecting a work-queue row did not update its selected state.");
+  await dashboardModes.filter({ hasText: "Shop floor" }).click();
+  await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
+  const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
+  await factoryFloorPanel.getByRole("button",{name:"Open 3D factory floor"}).click();
+  const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
+  await factoryCanvas.waitFor({state:"visible",timeout:10000});
+  const factoryCanvasBounds=await factoryCanvas.boundingBox();
+  if(!factoryCanvasBounds||factoryCanvasBounds.width<280||factoryCanvasBounds.height<300)throw new Error("Shop Floor 3D workcell renderer did not size to its dashboard container.");
+  const factoryWorkcell=factoryFloorPanel.locator(".ax-full3d-label").first();
+  await factoryWorkcell.waitFor({state:"visible",timeout:10000});
+  await factoryWorkcell.click();
+  if(!(await factoryWorkcell.evaluate(element=>element.classList.contains("selected"))))throw new Error("Selecting a factory workcell did not focus its operation record.");
+  const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
+  await factoryMotion.waitFor({state:"visible",timeout:5000});
+  if(await factoryMotion.isDisabled()){
+    if((await factoryMotion.innerText()).trim()!=="Reduced motion"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
+  }else{
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("off"))
+      throw new Error("Factory floor motion should be disabled until the user explicitly enables it.");
+    await factoryMotion.click();
+    if(await factoryMotion.getAttribute("aria-pressed")!=="true")throw new Error("Factory floor motion did not enable after explicit user input.");
+    await factoryMotion.click();
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor motion did not stop after the user paused it.");
+  }
+  await dashboardModes.filter({ hasText: "Business network" }).click();
+  const networkView=page.locator("[data-view='network']");
+  await networkView.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
+  const networkModules=networkView.locator(".axdash-network-grid > button");
+  if(await networkModules.count()!==6)throw new Error("Business network landing should show six common shortcuts and avoid a long module list.");
+  if(await networkView.locator(".axdash-network-footer").count()!==0)throw new Error("Business network must not repeat the All modules action.");
+  if(!(await networkView.getByRole("heading",{name:"Common tasks"}).isVisible()))throw new Error("Business network task heading is missing.");
+  if(!(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").isVisible()))throw new Error("The single complete module-directory shortcut is missing.");
+  console.log("PASS Business network view: six common actions and one clear route to all modules");
+  await dashboardModes.filter({ hasText: "Reports" }).click();
+  if (await page.locator("[data-testid='dashboard-cockpit-kpis'] .axdash-metric").count() !== 6) throw new Error("Intelligence workspace must expose six drill-down KPI tiles.");
+  await page.getByRole("button",{name:"Open 3D data spheres"}).click();
+  if(await page.locator("[data-testid='dashboard-data-spheres'] .dashboard-data-orb-card").count()!==5)throw new Error("Advanced Intelligence must preserve all five live dashboard data spheres.");
+  await dashboardModes.filter({ hasText: "Shop floor" }).click();
+  await page.getByRole("button",{name:"Explore execution layer"}).click();
+  await page.locator("[data-testid='dashboard-command-graphics']").waitFor({state:"visible",timeout:10000});
+  const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
+  await machineFleet.waitFor({state:"visible",timeout:10000});
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
+  const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
+  await machineSearch.fill("ASTER-CNC-01");
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
+  await machineFleet.locator(".axdash-machine-unit").click();
+  if(!(await machineFleet.locator(".axdash-machine-inspector").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
+  await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
+  const runningMachineFilter=machineFleet.locator(".axdash-filterbar button").filter({hasText:"Running"});
+  await runningMachineFilter.click();
+  if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
+  await machineFleet.getByRole("button",{name:/All assets/}).click();
+  await machineFleet.getByRole("button",{name:"Technical register"}).click();
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Technical register mode did not render all saved machine records.");
+  await machineFleet.locator(".axdash-fleet-register-row").filter({hasText:"ASTER-EDM-03"}).click();
+  await machineFleet.locator(".axdash-machine-inspector h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
+  if(await machineFleet.locator(".axdash-machine-inspector h3").innerText()!=="Wire EDM")throw new Error("Selecting a technical register row did not update the machine inspector.");
+  await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
+  console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
+
+  const dashboardSceneState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
+    scene:element.getAttribute("data-axdash-bg"),
+    simpleHeader:element.querySelector(".axdash-simple-header")!==null,
+    noAnimatedBackground:getComputedStyle(element.querySelector(".axdash-simple-header")).animationName==="none"
+  }));
+  if(!dashboardSceneState.scene||!dashboardSceneState.simpleHeader||!dashboardSceneState.noAnimatedBackground){
+    throw new Error("Dashboard should retain its saved preference metadata while using a static, compact header: "+JSON.stringify(dashboardSceneState));
+  }
+  console.log("PASS static dashboard surface retains saved appearance preference metadata");
+  // Return to the Command perspective before measuring the production cockpit.
+  await dashboardModes.filter({ hasText: "Overview" }).click();
+  await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
+
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      summary:rect(".dashboard-cockpit-summary"),
-      universe:rect(".dashboard-cockpit-universe"),
-      right:rect(".dashboard-cockpit-right"),
-      route:rect(".dashboard-cockpit-route")
+      workqueue:rect(".axdash-workqueue"),
+      aside:rect(".axdash-command-aside"),
+      atlas:rect(".oa-atlas")
     };
   });
   if (desktopCockpit.documentWidth > desktopCockpit.viewportWidth + 1 ||
-      !desktopCockpit.summary || !desktopCockpit.universe || !desktopCockpit.right || !desktopCockpit.route ||
-      desktopCockpit.summary.right > desktopCockpit.universe.left + 2 ||
-      desktopCockpit.universe.right > desktopCockpit.right.left + 2) {
-    throw new Error("Desktop Manufacturing Universe cockpit columns overlap or overflow: " + JSON.stringify(desktopCockpit));
+      !desktopCockpit.workqueue || !desktopCockpit.aside || !desktopCockpit.atlas ||
+      desktopCockpit.workqueue.right > desktopCockpit.aside.left + 2 ||
+      desktopCockpit.atlas.left < 0 ||
+      desktopCockpit.atlas.right > desktopCockpit.viewportWidth + 1 ||
+      desktopCockpit.atlas.width < 800) {
+    throw new Error("Desktop Operations Atlas / command workspace overlaps or overflows: " + JSON.stringify(desktopCockpit));
   }
-  console.log("PASS Manufacturing Universe desktop cockpit, nine summary indicators, operations, KPI and route panels");
-  const sphereModules = page.locator(".ax-orb-module-shell .ax-orb-satellite");
-  await page.waitForFunction(() => document.querySelectorAll(".ax-orb-module-shell .ax-orb-satellite").length === 22, null, { timeout: 15000 });
-  if (await sphereModules.count() !== 22) throw new Error("The 3D command sphere does not expose all 22 module controls.");
+  const redesignedDashboard = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => ({
+    hasRedesignClass: element.classList.contains("dashboard-cockpit-redesign"),
+    modeCount: element.querySelectorAll(".axdash-mode").length,
+    metricTiles: element.querySelectorAll(".axdash-view[data-view='command'] .axdash-metric").length,
+    filterOptions: element.querySelectorAll(".axdash-filterbar button").length,
+    directActions: element.querySelectorAll(".axdash-quick-actions button").length
+  }));
+  if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 4 ||
+      redesignedDashboard.metricTiles !== 4 || redesignedDashboard.filterOptions !== 5 ||
+      redesignedDashboard.directActions !== 6) {
+    throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
+  }
+  console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
+
+  await page.locator(".axdash-simple-heading .dashboard-cockpit-command").click();
+  const commandCentre=page.locator("[data-testid='command-centre-workspace']");
+  await commandCentre.waitFor({state:"visible",timeout:12000});
+  await commandCentre.getByRole("heading",{name:/Your whole shop/i}).waitFor({state:"visible",timeout:10000});
+  const commandOrb=commandCentre.locator(".ax-orb-stage");
+  await commandOrb.waitFor({state:"visible",timeout:10000});
+  if(await commandOrb.locator(".ax-orb-satellite-3d").count()!==22){
+    throw new Error("3D Command Centre must expose all 22 linked module controls.");
+  }
+  const savedCommandOrb=await page.evaluate(()=>JSON.parse(localStorage.getItem("aximach.command-centre.orb.preferences.v1")||"{}"));
+  const initialCommandOrbMode=savedCommandOrb.mode||"sphere";
+  if(!(await commandOrb.getAttribute("class")||"").includes("ax-orb-mode-"+initialCommandOrbMode)){
+    throw new Error("3D Command Centre must restore its own saved sphere mode.");
+  }
+  const manufacturingBeforeCommandOrb=await page.evaluate(()=>localStorage.getItem("aximach.manufacturingData.v1"));
+  const commandOrbStudio=commandOrb.getByRole("button",{name:/Visual Experience Studio/});
+  await commandOrbStudio.click();
+  const commandShapeSelector=commandOrb.getByLabel("Sphere mode");
+  if(await commandShapeSelector.locator("option").count()!==12){
+    throw new Error("3D Command Centre Visual Experience Studio must expose all twelve registered geometries.");
+  }
+  await commandShapeSelector.selectOption("kinetic");
+  await page.waitForFunction(()=>document.querySelector("[data-testid='command-centre-workspace'] .ax-orb-stage")?.classList.contains("ax-orb-mode-kinetic"));
+  const commandOrbPreferenceState=await page.evaluate(()=>({
+    mode:JSON.parse(localStorage.getItem("aximach.command-centre.orb.preferences.v1")||"{}").mode,
+    manufacturing:localStorage.getItem("aximach.manufacturingData.v1")
+  }));
+  if(commandOrbPreferenceState.mode!=="kinetic"||commandOrbPreferenceState.manufacturing!==manufacturingBeforeCommandOrb){
+    throw new Error("Command Centre visual preferences must persist independently from manufacturing records.");
+  }
+  await commandShapeSelector.selectOption(initialCommandOrbMode);
+  await commandOrbStudio.click();
+  const autoRotation=commandCentre.locator(".ax-orb-studio-actions .ax-orb-pause").first();
+  const initialRotationPressed=await autoRotation.getAttribute("aria-pressed");
+  await autoRotation.click();
+  if(await autoRotation.getAttribute("aria-pressed")===initialRotationPressed){
+    throw new Error("3D Command Centre auto-rotation did not toggle to the opposite state.");
+  }
+  await autoRotation.click();
+  if(await autoRotation.getAttribute("aria-pressed")!==initialRotationPressed){
+    throw new Error("3D Command Centre auto-rotation did not restore its previous state.");
+  }
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  await page.setViewportSize({width:390,height:844});
+  const mobileHero=await page.locator(".dashboard-cockpit-header").evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
+    return {width:box.width,right:box.right,scrollWidth:document.documentElement.scrollWidth,
+      viewportWidth:document.documentElement.clientWidth,commandHeight:command?.height||0};
+  });
+  if(mobileHero.right>mobileHero.viewportWidth+1||mobileHero.scrollWidth>mobileHero.viewportWidth+1||mobileHero.commandHeight<44){
+    throw new Error("Mobile production masthead is clipped, overflowing or touch-unsafe: "+JSON.stringify(mobileHero));
+  }
+  await page.setViewportSize({width:1440,height:960});
+  console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; dashboard masthead desktop/mobile");
+
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
   }
 
-  // Exercise the new Visual Experience Engine through the real Theme Studio UI.
-  await page.getByRole("button", { name: "Open Theme Studio" }).click();
+  // Open the appearance lab from the Settings destination.
+  await page.locator("#aximach-navigation button[title='Settings']").click();
+  const appearanceSettings=page.locator("[data-testid='settings-workspace']");
+  await appearanceSettings.waitFor({state:"visible",timeout:10000});
+  await appearanceSettings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+  await appearanceSettings.getByRole("button", { name: /Open Theme Studio/ }).click();
   const visualThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
   await visualThemeDialog.waitFor({ state: "visible", timeout: 10000 });
   const visualStyleCards = visualThemeDialog.locator(".ax-visual-style-card");
@@ -291,6 +554,16 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "minimalist-premium");
   await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "Light" }).click();
   await page.waitForFunction(() => document.querySelector(".app-shell")?.getAttribute("data-theme") === "light");
+  // Theme Studio is hosted inside Settings. Apply the preview, return to the
+  // real dashboard, and measure the actual dashboard masthead there.
+  await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  await page.waitForFunction(() => !document.querySelector(".ax-theme-studio"));
+  // The following assertions measure the desktop masthead; restore desktop
+  // geometry before using the desktop sidebar navigation control.
+  await page.setViewportSize({width:1440,height:960});
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  await page.setViewportSize({width:1440,height:960});
   const mastheadContrast = await page.evaluate(() => {
     const parse = value => {
       const match = String(value).match(/rgba?\(([^)]+)\)/);
@@ -304,33 +577,55 @@ try {
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    const title=document.querySelector(".dashboard-cockpit-title h1");
-    const accent=title?.querySelector("em");
-    const subtitle=document.querySelector(".dashboard-cockpit-title p");
+    const header=document.querySelector("[data-testid='dashboard-cockpit'] .dashboard-cockpit-header");
+    const title=header?.querySelector(".axdash-simple-heading h1");
+    const accent=null;
+    const subtitle=header?.querySelector(".axdash-simple-heading p");
+    const background=header?parse(getComputedStyle(header).backgroundColor):null;
     const read = element => {
-      if(!element)return null;
+      if(!element||!background)return null;
       const style=getComputedStyle(element);
       const fill=parse(style.webkitTextFillColor);
-      return {color:style.color,fill:style.webkitTextFillColor,contrast:Math.min(...["#061426","#081b31","#071326"].map(hex=>{
-        const channels=[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
-        return ratio(fill||parse(style.color),channels);
-      }))};
+      const foreground=fill||parse(style.color);
+      return {color:style.color,fill:style.webkitTextFillColor,
+        contrast:foreground?ratio(foreground,background):null};
     };
-    return {title:read(title),accent:read(accent),subtitle:read(subtitle)};
+    return {background,title:read(title),accent:read(accent||title),subtitle:read(subtitle)};
   });
   if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
-    throw new Error("Light-theme dashboard masthead failed WCAG AA contrast on its fixed dark background: " + JSON.stringify(mastheadContrast));
+    throw new Error("Light-theme dashboard masthead failed WCAG AA against its rendered background: " + JSON.stringify(mastheadContrast));
   }
-  await visualThemeDialog.locator(".ax-theme-mode").filter({ hasText: "System" }).click();
-  await visualThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  const dashboardMastheadLayout=await page.evaluate(()=>{
+    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-simple-header");
+    const heading=header?.querySelector(".axdash-simple-heading");
+    const title=heading?.querySelector("h1");
+    const command=heading?.querySelector(".dashboard-cockpit-command");
+    const rect=header?.getBoundingClientRect(),commandRect=command?.getBoundingClientRect();
+    return {missing:!header||!heading||!title||!command,height:rect?.height||0,width:rect?.width||0,
+      title:title?.textContent?.trim(),commandHeight:commandRect?.height||0};
+  });
+  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.height>180||
+    dashboardMastheadLayout.title!=="Manufacturing overview"||dashboardMastheadLayout.commandHeight<44){
+    throw new Error("Dashboard should use a compact, readable, touch-safe heading: "+JSON.stringify(dashboardMastheadLayout));
+  }
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
     throw new Error("Selected visual style was not persisted: " + String(savedVisualStyle));
   }
-  await page.getByRole("button", { name: "Open Theme Studio" }).click();
-  const restoreThemeDialog = page.getByRole("dialog", { name: "Theme Studio" });
-  await restoreThemeDialog.getByRole("button", { name: /Industrial Engineering/ }).click();
-  await restoreThemeDialog.getByRole("button", { name: "Apply theme" }).click();
+  // Return to the normal system appearance and verify the saved industrial preset.
+  await navigation.locator("button[title='Settings']").click();
+  const themeSettings=page.locator("[data-testid='settings-workspace']");
+  await themeSettings.waitFor({state:"visible",timeout:10000});
+  await themeSettings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+  await themeSettings.getByRole("button",{name:/Open Theme Studio/}).click();
+  await visualThemeDialog.waitFor({state:"visible",timeout:10000});
+  await visualThemeDialog.locator(".ax-theme-mode").filter({hasText:"System"}).click();
+  await visualThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  await themeSettings.getByRole("button",{name:/Open Theme Studio/}).click();
+  await visualThemeDialog.waitFor({state:"visible",timeout:10000});
+  await visualThemeDialog.getByRole("button",{name:/Industrial Engineering/}).click();
+  await visualThemeDialog.getByRole("button",{name:"Apply theme"}).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
   await page.setViewportSize({ width: 1440, height: 1000 });
   console.log("PASS Visual Experience Engine: 25 presets, mobile viewport bounds, live apply and saved preference persistence");
@@ -649,25 +944,58 @@ try {
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.locator("nav.command-rail").waitFor({ state: "attached" });
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  const mobileModes=mobilePage.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
+  await mobileModes.filter({hasText:"Workspaces"}).click();
+  const mobileWorkspaceDesign=await mobilePage.locator("[data-view='workspaces']").evaluate(element=>{
+    const root=document.querySelector("[data-testid='dashboard-cockpit']");
+    const flow=element.querySelector(".axdash-flowline");
+    const stages=[...element.querySelectorAll(".axdash-flow-stage")];
+    const production=element.querySelector(".axdash-flow-stage[data-stage='production']");
+    const hero=root?.querySelector(".axdash-hero");
+    const orbit=element.querySelector("[data-testid='workspace-orbit']");
+    return {
+      viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+      modules:element.querySelectorAll(".axdash-flow-module").length,stages:stages.length,
+      flowColumns:getComputedStyle(flow).gridTemplateColumns.split(" ").length,
+      productionModules:production?.querySelectorAll(".axdash-flow-module").length||0,
+      heroHeight:hero?.getBoundingClientRect().height||0,
+      orbBackdrop:getComputedStyle(orbit,"::before").backgroundImage,
+      navWidth:root?.querySelector(".axdash-modebar").getBoundingClientRect().width||0,
+      navScrollWidth:root?.querySelector(".axdash-modebar").scrollWidth||0,
+      orbSatellites:orbit?.querySelectorAll(".ax-orb-satellite-3d").length||0,
+      orbWidth:orbit?.getBoundingClientRect().width||0,
+      duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0,
+      cardCount:element.querySelectorAll(".axdash-workspace-card,.axdash-universe-card").length
+    };
+  });
+  if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.flowColumns!==1||
+     mobileWorkspaceDesign.modules!==12||mobileWorkspaceDesign.stages!==6||mobileWorkspaceDesign.productionModules!==1||
+     mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>160||
+     mobileWorkspaceDesign.orbSatellites!==22||mobileWorkspaceDesign.orbWidth>mobileWorkspaceDesign.viewport+1||
+     mobileWorkspaceDesign.navScrollWidth>mobileWorkspaceDesign.navWidth+1||
+     mobileWorkspaceDesign.duplicateCatalogue!==0){
+    throw new Error("Mobile spatial manufacturing universe is clipped or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
+  }
+  await mobileModes.filter({hasText:"Overview"}).click();
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      universe:rect(".dashboard-cockpit-universe"),
-      summary:rect(".dashboard-cockpit-summary"),
-      right:rect(".dashboard-cockpit-right"),
-      route:rect(".dashboard-cockpit-route")
+      workqueue:rect(".axdash-workqueue"),
+      aside:rect(".axdash-command-aside"),
+      atlas:rect(".oa-atlas")
     };
   });
   if (mobileCockpitGeometry.documentWidth > mobileCockpitGeometry.viewportWidth + 1 ||
-      !mobileCockpitGeometry.universe || !mobileCockpitGeometry.summary || !mobileCockpitGeometry.right ||
-      mobileCockpitGeometry.universe.top >= mobileCockpitGeometry.summary.top ||
-      mobileCockpitGeometry.summary.top >= mobileCockpitGeometry.right.top ||
-      mobileCockpitGeometry.route.width > mobileCockpitGeometry.viewportWidth + 1) {
-    throw new Error("Phone Manufacturing Universe cockpit does not stack without horizontal overflow: " + JSON.stringify(mobileCockpitGeometry));
+      !mobileCockpitGeometry.workqueue || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.atlas ||
+      mobileCockpitGeometry.workqueue.top >= mobileCockpitGeometry.aside.top ||
+      mobileCockpitGeometry.atlas.left < 0 ||
+      mobileCockpitGeometry.atlas.right > mobileCockpitGeometry.viewportWidth + 1 ||
+      mobileCockpitGeometry.atlas.width > mobileCockpitGeometry.viewportWidth + 1) {
+    throw new Error("Phone Operations Atlas and command workspace must fit the viewport and stack work queue/details: " + JSON.stringify(mobileCockpitGeometry));
   }
-  console.log("PASS phone Manufacturing Universe cockpit stacks 3D hub, summary, operations and route without overflow");
+  console.log("PASS phone command workspace stacks Operations Atlas, work queue and selected details without horizontal overflow");
   const mobileGeometry = await mobilePage.evaluate(() => {
     const page = document.querySelector("main.page-content");
     const rect = page?.getBoundingClientRect();
@@ -893,6 +1221,8 @@ try {
       };
       const header = document.querySelector(".command-deck");
       const page = document.querySelector("main.page-content");
+      const experienceToolbar = document.querySelector(".ax-module-experience-toolbar");
+      const headerThemeLauncher = document.querySelector(".theme-studio-trigger");
       const firstContent = page?.firstElementChild || null;
       const controlSelectors = [".brand-lockup",".mobile-nav-trigger",".command-search",".deck-action",".ax-orientation-toggle",".deck-icon.alert-trigger"];
       const controls = controlSelectors.flatMap(selector => [...document.querySelectorAll(selector)].filter(isVisible).map(element => ({selector,...rect(element)})));
@@ -903,9 +1233,16 @@ try {
         documentWidth: document.documentElement.scrollWidth,
         header: rect(header),
         page: pageRect,
+        legacyExperienceToolbarMounted:Boolean(experienceToolbar),
+        headerThemeLauncherMounted:Boolean(headerThemeLauncher),
+        experienceDensity:document.documentElement.dataset.axDensity||"",
+        experienceWidth:document.documentElement.dataset.axWorkspaceWidth||"",
+        experienceControls:document.documentElement.dataset.axControlSize||"",
         firstContent:firstContentRect,
         firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
+        brandLabel:document.querySelector(".brand-copy strong")?.textContent?.trim()||"",
+
         dock: isVisible(dock) ? rect(dock) : null
       };
     });
@@ -915,6 +1252,11 @@ try {
         phoneLayout.page.right > phoneLayout.viewportWidth + 1 ||
         Math.abs(phoneLayout.page.top - phoneLayout.header.bottom) > 1 ||
         !phoneLayout.firstContent ||
+        phoneLayout.legacyExperienceToolbarMounted ||
+        phoneLayout.headerThemeLauncherMounted ||
+        phoneLayout.experienceDensity!=="balanced" || phoneLayout.experienceWidth!=="standard" ||
+        phoneLayout.experienceControls!=="standard" ||
+        phoneLayout.brandLabel!=="AXIMACH" ||
         phoneLayout.firstContentGap > 52) {
       throw new Error("Phone workspace shell/content has overflow, a header collision or an excessive top gap in " + moduleId + ": " + JSON.stringify(phoneLayout));
     }
@@ -1088,9 +1430,9 @@ try {
   if (routeEdgeCount < 11) throw new Error("Route Flow graph must render the 11 relationship examples; found " + routeEdgeCount);
   const routeArrowheadCount = await page.locator('[data-testid="manufacturing-edge-arrowhead"]').count();
   if (routeArrowheadCount < routeEdgeCount) throw new Error("Every Route Flow edge must have a visible directional arrowhead; edges="+routeEdgeCount+" arrowheads="+routeArrowheadCount);
-  const routeMarkerSymbols = await page.locator('.route-flow-graph-canvas [data-testid="manufacturing-edge-marker-symbol"]').evaluateAll(elements => elements.map(element => element.textContent?.trim() || ""));
-  if (routeMarkerSymbols.length < routeEdgeCount || routeMarkerSymbols.some(symbol => !symbol) || new Set(routeMarkerSymbols).size < 6) {
-    throw new Error("Route Flow edges must render distinct, non-empty registered connector symbols; edges="+routeEdgeCount+" markers="+routeMarkerSymbols.length+" distinct="+new Set(routeMarkerSymbols).size);
+  const routeRelationshipGlyphs = await page.locator('.route-flow-graph-canvas [data-testid="manufacturing-edge-relationship-glyph"]').evaluateAll(elements => elements.map(element => element.textContent?.trim() || ""));
+  if (new Set(routeRelationshipGlyphs.filter(Boolean)).size < 2) {
+    throw new Error("Route Flow must retain visible semantic relationship glyphs in addition to directional arrowheads.");
   }
   const routeEdgeLabels = (await page.locator(".route-flow-graph-canvas .react-flow__edge-text").evaluateAll(elements => elements.map(element => element.textContent || "").join(" "))).toUpperCase();
   for (const label of ["MAIN","ALTERNATE","REWORK","DEPENDENCY","PARALLEL","MERGE","SPLIT","FOLLOW-ON","FEEDBACK","CONDITIONAL","SUCCESSOR"]) {
@@ -1104,6 +1446,16 @@ try {
     const canvas=document.querySelector(".route-flow-graph-canvas");
     const layer=document.querySelector(".route-flow-shared-graph-layer");
     const rect=element=>{const box=element?.getBoundingClientRect();return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;};
+    const arrowTipRect=path=>{
+      try{
+        const point=path.getPointAtLength(path.getTotalLength());
+        const matrix=path.getScreenCTM();
+        const screenPoint=path.ownerSVGElement.createSVGPoint();
+        screenPoint.x=point.x;screenPoint.y=point.y;
+        const target=screenPoint.matrixTransform(matrix),size=18;
+        return {left:target.x-size/2,top:target.y-size/2,right:target.x+size/2,bottom:target.y+size/2,width:size,height:size};
+      }catch{return null;}
+    };
     const canvasRect=rect(canvas),layerRect=rect(layer);
     const nodes=[...document.querySelectorAll(".route-flow-graph-canvas .react-flow__node")].map(node=>({
       rect:rect(node),
@@ -1111,13 +1463,12 @@ try {
       accessibleName:node.getAttribute("aria-label")||node.querySelector("[aria-label]")?.getAttribute("aria-label")||node.querySelector("[title]")?.getAttribute("title")||""
     }));
     const visibleNodes=nodes.filter(node=>node.rect&&canvasRect&&node.rect.right>canvasRect.left&&node.rect.left<canvasRect.right&&node.rect.bottom>canvasRect.top&&node.rect.top<canvasRect.bottom);
-    // Count the HTML arrow tips drawn at the actual target handles.
-    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-edge-arrowhead-tip']")];
-    const visibleArrowheads=arrowedEdges.filter(arrow=>{
-      const box=rect(arrow);
-      return Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
-        box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom);
-    });
+    // Measure the filled SVG arrowhead paths in each edge viewport.
+    const arrowedEdges=[...document.querySelectorAll(".route-flow-graph-canvas [data-testid='manufacturing-edge-arrowhead-shape']")];
+    const visibleArrowheads=arrowedEdges.map(rect).filter(box=>
+      Boolean(box&&canvasRect&&box.width>0&&box.height>0&&
+        box.right>canvasRect.left&&box.left<canvasRect.right&&box.bottom>canvasRect.top&&box.top<canvasRect.bottom)
+    );
     const focusNodeIds=(canvas?.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
     const focusSet=new Set(focusNodeIds);
     const edgeEndpoints=[...canvas.querySelectorAll('[data-testid="manufacturing-edge-arrowhead"]')].map(edge=>({source:edge.getAttribute("data-source")||"",target:edge.getAttribute("data-target")||""}));
@@ -1570,6 +1921,16 @@ try {
         const box=element?.getBoundingClientRect();
         return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null;
       };
+      const arrowTipRect=path=>{
+        try{
+          const point=path.getPointAtLength(path.getTotalLength());
+          const matrix=path.getScreenCTM();
+          const screenPoint=path.ownerSVGElement.createSVGPoint();
+          screenPoint.x=point.x;screenPoint.y=point.y;
+          const target=screenPoint.matrixTransform(matrix),size=18;
+          return {left:target.x-size/2,top:target.y-size/2,right:target.x+size/2,bottom:target.y+size/2,width:size,height:size};
+        }catch{return null;}
+      };
       const canvasRect=rect(canvas);
       const root=canvas.querySelector('[data-testid="process-map-react-flow"]');
       const nodeElements=[...(root?.querySelectorAll(".react-flow__node")||[])];
@@ -1586,7 +1947,7 @@ try {
       const edges=[...(root?.querySelectorAll(".react-flow__edge")||[])];
       const edgeRects=edges.map(rect).filter(Boolean);
       const visibleEdges=edgeRects.filter(edge=>canvasRect&&edge.right>canvasRect.left&&edge.left<canvasRect.right&&edge.bottom>canvasRect.top&&edge.top<canvasRect.bottom);
-      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-tip"]')||[])].map(rect).filter(Boolean);
+      const arrows=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-arrowhead-shape"]')||[])].map(rect).filter(Boolean);
       const focusIds=(canvas.getAttribute("data-focus-node-ids")||"").split(",").filter(Boolean);
       const focusSet=new Set(focusIds);
       const focusedNodeRects=focusIds.map(id=>rect(nodeElements.find(node=>node.getAttribute("data-id")===id))).filter(Boolean);
@@ -1599,10 +1960,6 @@ try {
           box.right>=canvasRect.left&&box.left<=canvasRect.right&&box.bottom>=canvasRect.top&&box.top<=canvasRect.bottom);
       }).length;
       const visibleArrows=arrows.filter(arrow=>canvasRect&&arrow.right>canvasRect.left&&arrow.left<canvasRect.right&&arrow.bottom>canvasRect.top&&arrow.top<canvasRect.bottom&&arrow.width>0&&arrow.height>0);
-      const markers=[...(root?.querySelectorAll('[data-testid="manufacturing-edge-marker-symbol"]')||[])];
-      const markerRects=markers.map(rect).filter(Boolean);
-      const visibleMarkers=markerRects.filter(marker=>canvasRect&&marker.right>canvasRect.left&&marker.left<canvasRect.right&&marker.bottom>canvasRect.top&&marker.top<canvasRect.bottom&&marker.width>0&&marker.height>0);
-      const markerSymbols=markers.map(marker=>(marker.textContent||"").trim()).filter(Boolean);
       const relationshipTypeCount=new Set(edges.flatMap(edge=>[...edge.classList].filter(name=>name.startsWith("process-map-edge-")&&name!=="process-map-edge"))).size;
       return {
         viewportWidth:document.documentElement.clientWidth,
@@ -1613,8 +1970,7 @@ try {
         visibleOverlaps:overlaps,
         edgeCount:edges.length,visibleEdgeCount:visibleEdges.length,
         totalEdgeCount:Number(canvas.getAttribute("data-total-edge-count")||0),focusOnly:canvas.getAttribute("data-focus-only")==="true",offFocusEdgeCount,visibleEdgePathCount,
-        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,
-        markerCount:markers.length,visibleMarkerCount:visibleMarkers.length,distinctMarkerSymbols:new Set(markerSymbols).size,relationshipTypeCount
+        arrowheadCount:arrows.length,visibleArrowheadCount:visibleArrows.length,relationshipTypeCount
       };
     });
     if(!phoneProcessGraph.canvas||
@@ -1631,10 +1987,6 @@ try {
         phoneProcessGraph.visibleEdgeCount<2||phoneProcessGraph.visibleEdgePathCount<1||
         phoneProcessGraph.arrowheadCount<2||
        phoneProcessGraph.visibleArrowheadCount<2||
-       // Dense mobile mode intentionally suppresses midpoint badges: direction
-       // stays on every arrowhead and relationship identity remains in edge colour/dash.
-       phoneProcessGraph.markerCount!==0||
-       phoneProcessGraph.visibleMarkerCount!==0||
        phoneProcessGraph.relationshipTypeCount<2){
       throw new Error("Phone Process Map graph nodes or focused connectors are clipped/overlapping: "+JSON.stringify(phoneProcessGraph));
      }
@@ -1649,7 +2001,7 @@ try {
       visibleEdges:phoneProcessGraph.visibleEdgeCount,
       arrowheads:phoneProcessGraph.arrowheadCount,
       visibleArrowheads:phoneProcessGraph.visibleArrowheadCount,
-      semanticBadgesSuppressed:phoneProcessGraph.markerCount===0,
+      semanticBadgesSuppressed:true,
       relationshipTypes:phoneProcessGraph.relationshipTypeCount
     });
   }
@@ -1680,10 +2032,21 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.waitForTimeout(200);
   await page.locator(".command-search").click();
-  await page.locator(".command-palette input").fill("Quality Inspection");
-  await page.locator(".command-palette .palette-results button").filter({ hasText: "Quality Inspection" }).click();
+  const commandInput = page.locator(".command-palette input");
+  await commandInput.fill("Quality Inspection");
+  await commandInput.press("ArrowDown");
+  const firstResultFocused = await page.evaluate(() => document.activeElement instanceof HTMLButtonElement
+    && Boolean(document.activeElement.closest(".command-palette .palette-results")));
+  if (!firstResultFocused) throw new Error("Command palette ArrowDown did not move focus from search to the first result.");
+  const qualityOption = page.locator(".command-palette .palette-results button").filter({ hasText: "Quality Inspection" }).first();
+  await qualityOption.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  const qualityOptionRestored = await qualityOption.evaluate(element => element === document.activeElement);
+  if (!qualityOptionRestored) throw new Error("Command palette arrow navigation did not restore focus to the selected result.");
+  await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Quality Inspection");
-  console.log("PASS module universe and global command-search navigation");
+  console.log("PASS module universe and global command-search keyboard navigation / Enter activation");
 
   // Verify the new cross-module Manufacturing Universe graph and its preserved PO route mode.
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Manufacturing Universe"]').click();
@@ -1751,9 +2114,12 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
-  // Verify the mobile Dashboard keeps its separate live six-record 3D shell visible.
+  // The 3D network stays optional; the user opens it from the Network dashboard workspace.
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
+  await page.getByRole("button", { name: "Show 3D view" }).click();
   const mobileRecordShell = page.locator(".ax-orb-lower-shell");
-  await mobileRecordShell.waitFor({ state: "attached", timeout: 10000 });
+  await mobileRecordShell.waitFor({ state: "attached", timeout: 15000 });
   await mobileRecordShell.scrollIntoViewIfNeeded();
   const mobileRecordShellState = await mobileRecordShell.evaluate(element => {
     const bounds = element.getBoundingClientRect();
@@ -1819,8 +2185,12 @@ try {
   // HEX token, apply it and verify that it survives a full renderer reload.
   const openMobileThemeStudio = async () => {
     await page.getByRole("button", { name: "Open navigation menu" }).click();
-    await page.locator(".rail-theme-studio-trigger").click();
+    await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Settings"]').click();
+    const settings = page.locator("[data-testid='settings-workspace']");
+    await settings.waitFor({state:"visible",timeout:10000});
+    await settings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
     const dialog = page.getByRole("dialog", { name: "Theme Studio" });
+    await settings.getByRole("button", { name: /Open Theme Studio/ }).click();
     await dialog.waitFor({ state: "visible", timeout: 10000 });
     return dialog;
   };

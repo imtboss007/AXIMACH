@@ -48,3 +48,14 @@ Do not infer current maintenance, licence, commercial use rights or actual capab
 ## Current verification boundary
 
 This report directly confirms AXIMACH's current source and feature files. It does not claim a complete fresh 2026 inspection of every external candidate. The CI workflow is the authority for tests on each commit; a pending run is not a pass. Physical-device, iOS/Safari and deployed-production checks remain separate evidence requirements.
+
+
+## Additional source verification — VoiceStudio, HyperFrames and Hallmark
+
+**Verification date:** 9 December 2026. Exact upstream branches and commits are pinned in the Master Source Register.
+
+- **VoiceStudio:** the user-supplied `VoiceStudio-Labs/VoiceStudio` README explicitly states development moved to `debpalash/VoiceStudio`. The canonical repository is a local AI voice studio with voice cloning, voice design, dubbing, dictation, transcription and narration. Its root and Electron workspace identify `AGPL-3.0-only`; its package manager is Bun. Decision: research reference only; no AXIMACH code reuse or embedded dependency.
+- **HyperFrames:** the repository describes an HTML/CSS/JavaScript/media-to-MP4 rendering framework with CLI/Studio/SDK workflows. GitHub metadata reports Apache-2.0. The README advertises Node.js `>=22.19`, while AXIMACH declares `>=20.18.0`; decision: separate optional media tool, not a production app dependency.
+- **Hallmark:** a MIT-licensed design skill for coding-agent environments. Its inspected skill describes project pre-flight, 50 visual themes, Floor/Reflex/Finish review gates, content/wiring preservation and a responsive `sloplint` browser audit. The render audit needs Puppeteer Core and Chrome; AXIMACH already has Playwright. Decision: reference and selective QA checklist only, not runtime installation.
+
+No application code was copied from these sources. The 441-name repository-derived catalogue remains a pinned name/path index, not an adoption record.
