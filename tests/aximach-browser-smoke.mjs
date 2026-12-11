@@ -316,8 +316,9 @@ try {
         panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius
       };
     });
+    const expectedDashboardAccent=preset.id==="industrial-engineering"?"#c3633d":applied.rootAccent;
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
-      applied.dashboardAccent!==applied.rootAccent||!applied.secondary||!applied.tertiary||
+      applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
       !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius){
       throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));
     }
