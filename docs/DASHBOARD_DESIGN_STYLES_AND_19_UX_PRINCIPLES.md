@@ -76,36 +76,58 @@ Heavy effects such as particle fields, liquid distortion, shader effects, volume
 Source-level regression assertions and Playwright browser acceptance are committed. The latest GitHub Actions result is the authority for build/browser/package status. Until it completes, the build, browser, Windows package, Android package and real-device checks are **pending**, not passed.
 
 
-## Main dashboard creative composition
+## Main dashboard creative composition — Job Traveller
 
-The main overview uses a manufacturing command composition rather than a generic SaaS card wall:
+The main Overview is a **manufacturing job-traveller board**, not a generic KPI cockpit.
 
-- **AXIMACH command masthead** — a compact operational title, saved-data sync state, date context and the existing 3D workspace action.
-- **Production pulse** — SVG progress ring computed from completed operation quantity divided by planned operation quantity. The displayed numerator and denominator are the saved quantities used by the calculation.
-- **Operational state actions** — Running, Queued, Complete and Attention controls are live filters into the existing work queue. Queued follows the same rule as the work-queue Planned filter; Attention uses recorded overdue and quality-hold operations.
-- **Connected record pathway** — Companies, Orders, Parts, Operations and Active legs are navigation nodes showing counts of existing records. These are record-coverage touchpoints, not simulated process stages or inferred hand-offs.
-- **Truthful data boundary** — the signal panel states that it is calculated from saved AXIMACH records and does not infer machine telemetry or estimated OEE.
+- **Production desk masthead:** compact title, current sync state, date context and the existing 3D workspace action. The 3D action remains a secondary tool, not the page's hero.
+- **Primary visual anchor — Operations Atlas:** shown immediately on the Overview. It visualises the selected job line's actual saved operation sequence, named branches, explicit route relationships, planned/actual schedule windows and assigned resources. It is not collapsed behind a secondary button.
+- **Traveller focus:** selecting a stage updates the same focus panel and job context. The job line remains explicit; the Atlas does not flatten all operations from unrelated PO lines into one route.
+- **Intervention list:** only recorded overdue, quality-hold and due-today operations receive the strongest attention treatment. The list leads to the same saved operation record.
+- **Operations ledger:** searchable saved operations remain available below the route. Status filters live with the ledger, not as a second row of large dashboard KPI tiles.
+- **Single inspector:** the Atlas focus panel owns selected-operation detail. A second selected-operation card is not repeated elsewhere on the Overview.
+- **No duplicate shortcuts:** All Modules remains the complete directory route; the separate six-button quick-action grid is removed from the Overview.
 
-The ring and counts are derived presentation only. No new manufacturing record, schema, business calculation, or data persistence key is created by this composition.
+There is no circular completion gauge, no four-tile status strip and no Companies → Orders → Parts → Operations → Dispatch pseudo-process path on the Overview. Those patterns were removed because they duplicated or obscured the actual shop-floor route.
+
+No operation dependency is inferred from visual proximity. Saved stage order, branch names and explicit RouteRelationshipRecord links remain distinct. Planned and actual windows stay separate; missing dates remain missing. All counts, quantities, statuses, machine and vendor assignments come from saved AXIMACH records. No telemetry or OEE is invented.
 
 ## Creative engineering choices
 
-The dashboard combines a radial progress anchor, compact status decision tiles, a connected record path, layered technical surfaces, tabular numeric typography, restrained accent colour, and mobile horizontal overflow containment. This uses progressive disclosure: the full Operations Atlas and 3D factory surface remain explicitly opened rather than competing with the first-screen operating signal. Controls navigate or filter existing records; the decorative layers never block an action. The 44px touch target and OS reduced-motion constraints continue to apply.
+The composition applies design principles to actual manufacturing tasks rather than decorating a generic dashboard:
 
-
-### Source-register technique selection for the main dashboard
-
-These are the selected techniques with a direct job in this view; they are not a claim that every catalogue item belongs on the dashboard.
-
-| Selected technique / principle | Dashboard application | Source decision |
+| Principle / technique | Actual implementation | Design consequence |
 |---|---|---|
-| Visual hierarchy and responsive grids | One production-signal anchor; work queue and selected operation follow beneath it | AXIMACH master-spec entries AXD-0001 and AXD-0008 |
-| Tabular numbers and contrast/readability | Aligned operation quantities, percent and record counts; raised supporting-text sizes | AXD-0011 and AXD-0012 |
-| Progressive disclosure | The full Operations Atlas remains collapsed until requested | AXD-0019 |
-| Contextual navigation | Status actions filter the existing queue; record nodes open existing modules | AXD-0020 |
-| Accessible progress visualisation | SVG quantity ring with a semantic text equivalent and exact saved quantity values | Magic UI `animated-circular-progress-bar` / Cult UI `progress`: `EXISTING_EQUIVALENT`; no extra dependency |
-| Touch and keyboard parity | Semantic buttons, visible focus and minimum 44px primary controls | AXD-0014, AXD-0280, AXD-0345 |
-| StatusMark / semantic state | Running, queued, complete and attention labels use text, icons and restrained state colour | Recovered register `StatusMark`: `CONTROL_REVIEW`; use current AXIMACH controls |
-| AnimatedList / CountUp | Existing bounded row treatment and shared NumberTicker are reused where they already fit | Recovered register: `EXISTING_EQUIVALENT`; no duplicate motion/counter framework |
+| Hick's Law | One job line is in focus; the traveller offers three concise lenses: Route logic, Schedule and Resources | Reduces simultaneous competing choices while retaining depth |
+| Gestalt continuity / connectedness | The traveller connects actual sequential stages and labels explicit relationships separately | The user can follow a real job route without mistaking a generic entity path for production |
+| Visual hierarchy / figure-ground | The job traveller leads; intervention list is the one salient warning; ledger follows | The first viewport answers “what job, what stage, what needs attention?” |
+| Von Restorff Effect | Recorded hold/overdue states use the strongest warning treatment; routine stages stay quiet | The exceptional item stands out without colouring every metric |
+| Fitts's Law | Stage buttons and mobile lens controls keep touch-safe hit areas; keyboard focus remains visible | The route is usable on touch and desktop, not just visually compact |
+| Jakob's Law | Familiar tabs, search, filters, ordered work rows and detail inspection remain | The interaction model stays learnable while the visual language is manufacturing-specific |
+| Progressive disclosure | Schedule and resource detail are lenses inside the traveller; no second inspector or quick-action grid | Depth is available without filling the first screen with panels |
+| Doherty Threshold | Stage selection and work filters respond immediately; no artificial loading delay is introduced | Interaction feels direct and preserves operational rhythm |
+| Shared Element Transitions / Interruptible Motion | Existing selected-operation transition is used only where supported; reduced-motion mode bypasses it | Focus continuity without blocking the next action |
+| Tabular numerals / optical alignment | Quantities, percentages and stage numbers align consistently | Numeric comparison is faster and less error-prone |
 
-The connected-record pathway is a navigation aid and a record-count overview. It deliberately does not depict manufacturing sequence, dependencies, or a live factory signal. The actual saved route remains the Operations Atlas. The production quantity ring is derived from recorded operation quantities; it is not OEE.
+The 19 tracked UX/animation principles remain a source register, not a requirement to force all 19 effects into one view. The route uses only patterns that improve route reading, focus, attention and touch interaction.
+
+## Source-register technique selection for the main dashboard
+
+These selections retain provenance and adoption status:
+
+| Selected technique / source | Dashboard use | Source decision |
+|---|---|---|
+| Responsive layout, typography hierarchy, tabular numerals | Job header, stage labels, quantities, date fields and ledger rows | AXD-0001, AXD-0008, AXD-0011, AXD-0012 |
+| Branch-aware route topology | Actual OperationsAtlas process lanes and explicit saved relationship links | Existing AXIMACH capability; preserve the data model and IDs |
+| Schedule visualisation | Planned and actual windows rendered separately from saved dates | Existing AXIMACH capability; do not estimate missing dates |
+| Resource inspection | Assigned machine, vendor and transport records in the same traveller context | Existing AXIMACH capability; no inferred capability or telemetry |
+| Accessible stage selection | Semantic buttons, selected state, visible focus, keyboard support and mobile touch sizing | AXD-0014, AXD-0280, AXD-0345 |
+| Progressive disclosure / contextual navigation | Three traveller lenses and direct record opening | AXD-0019, AXD-0020 |
+| AnimatedList / CountUp references | Retain only existing equivalent behaviour where it improves list reading or a numeric state change | Recovered register: EXISTING_EQUIVALENT; do not add a duplicate framework |
+| Portfolio/VFX catalogue | Not used as ambient decoration on the operational Overview | Defer to optional Experience Lab, explainers or 3D workspaces |
+
+The 441-name recovered GitHub catalogue is a source of candidates—not a quota. A candidate is adopted only when its job, data, interaction, accessibility and performance case are clear. The first screen's creative character comes from AXIMACH's real production topology and a designed reading order, not from accumulating effects.
+
+## Validation boundary
+
+The route-first composition is committed to the feature branch. Browser acceptance, exact-head CI, 25-theme screenshot review and mobile/desktop validation must pass before it is accepted. CI success on a previous commit does not certify this design, and a successful build alone is not a visual acceptance.
