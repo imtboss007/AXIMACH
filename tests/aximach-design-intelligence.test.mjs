@@ -34,7 +34,8 @@ test("vendored source catalogues match the upstream verified snapshot counts", a
       ["reactPerformance", 44],
       ["appInterface", 32],
       ["react", 66],
-      ["icons", 105]
+      ["icons", 105],
+      ["masterSpec", 521]
     ]
   );
   assert.ok(CATALOGS.reasoning.file.endsWith("ui-reasoning.csv"));
@@ -47,6 +48,16 @@ test("search returns evidence-bearing manufacturing-relevant recommendations", a
   assert.ok(results.length > 0);
   assert.ok(results.every(item => item.record && item.catalog && item.score > 0));
   assert.ok(results.some(item => item.catalog === "reasoning" || item.catalog === "ux" || item.catalog === "charts"));
+});
+
+test("search can retrieve the original 521 user-supplied AXIMACH design and QA entries", async () => {
+  const results = await searchCatalogs("visual hierarchy keyboard navigation reduced motion", {
+    catalogs: ["masterSpec"],
+    limit: 20
+  });
+  assert.ok(results.length > 0);
+  assert.ok(results.every(item => item.catalog === "masterSpec"));
+  assert.ok(results.some(item => /visual hierarchy|keyboard navigation|reduced.motion/i.test(item.record.source_entry)));
 });
 
 test("manufacturing shortlist spans the existing dashboard's relevant design domains", async () => {
