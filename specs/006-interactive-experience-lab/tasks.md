@@ -24,3 +24,12 @@
 - [ ] T013 [US2] Verify no Lab interaction mutates manufacturing records or live preferences accidentally.
 - [ ] T014 [US2/US3] Verify lazy-load and hidden-scene pause behavior.
 - [ ] T015 [US1/US2/US3] Run convergence against every requirement.
+
+## Phase 5: Owner-supplied navigation and website references
+
+- [ ] T016 [P] [US4] Audit the existing command rail, mobile drawer, module explorer and menu surfaces; map each of the ten owner-supplied navigation patterns to an existing equivalent or a justified gap.
+- [ ] T017 [US4] Give all ten navigation patterns an IMPLEMENT / REFERENCE-ONLY / DEFER / REJECT decision and define keyboard, touch, focus, Escape/back, safe-area and reduced-motion behaviour.
+- [ ] T018 [US4] Build working Lab previews for selected patterns only; keep existing production navigation and all 22 module routes intact.
+- [ ] T019 [P] [US5] Inspect the ten website/service-section references and record the exact page URL, capture date, observed pattern and source status; leave Grail unresolved until its identity is confirmed.
+- [ ] T020 [US5] Extract attributable service taxonomy, storytelling, proof, hierarchy and responsive patterns; record adaptation decisions without copying protected assets or site code.
+- [ ] T021 [US4/US5] Verify reference-only items are clearly distinguished from working examples and add responsive/keyboard/reduced-motion regression coverage for each active preview.
