@@ -259,7 +259,7 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
     "The generic quantity ring, status tile strip and hidden process-flow toggle must not return.");
   assert.doesNotMatch(overview, /axdash-selected-card|axdash-quick-actions/,
     "Selected-operation detail must not be duplicated and quick module shortcuts must not repeat All Modules.");
-  assert.match(atlas, /JOB TRAVELLER \/ SAVED ROUTE/);
+  assert.match(atlas, /ORDER ROUTE \/ SELECTED LINE/);
   assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
   assert.match(atlas, /branchNames\.map\(branch/);
   assert.doesNotMatch(dashboard, /import DashboardSignalPanel/);
