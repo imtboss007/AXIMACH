@@ -240,3 +240,27 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
   assert.match(atlas, /label: \"Resources\"/);
   assert.match(dashboard, /aria-live=\"polite\" aria-atomic=\"true\"/, "Data-sync changes should be announced to assistive technology.");
 });
+
+
+test("Main dashboard leads with the real job traveller instead of a generic KPI cockpit", async () => {
+  const [dashboard, atlas, signal] = await Promise.all([
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/OperationsAtlas.tsx"),
+    read("../src/DashboardSignalPanel.tsx")
+  ]);
+  const overviewStart = dashboard.indexOf('{view === "command" &&');
+  const overviewEnd = dashboard.indexOf('{view === "production" &&', overviewStart);
+  assert.ok(overviewStart >= 0 && overviewEnd > overviewStart, "Overview surface must exist.");
+  const overview = dashboard.slice(overviewStart, overviewEnd);
+  assert.ok(overview.indexOf("{renderRoute()}") >= 0 &&
+    overview.indexOf("{renderRoute()}") < overview.indexOf('data-testid="dashboard-cockpit-operations"'),
+    "The saved job route must lead the Overview before the operation ledger.");
+  assert.doesNotMatch(overview, /DashboardSignalPanel|axdash-signal-panel|dashboard-process-flow-toggle/,
+    "The generic quantity ring, status tile strip and hidden process-flow toggle must not return.");
+  assert.doesNotMatch(overview, /axdash-selected-card|axdash-quick-actions/,
+    "Selected-operation detail must not be duplicated and quick module shortcuts must not repeat All Modules.");
+  assert.match(atlas, /JOB TRAVELLER \/ SAVED ROUTE/);
+  assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
+  assert.match(atlas, /branchNames\.map\(branch/);
+  assert.match(signal, /CONNECTED RECORDS/);
+});
