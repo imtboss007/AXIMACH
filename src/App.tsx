@@ -624,7 +624,7 @@ function App() {
             onOpenThemeStudio={openThemeStudio}
           />
         ) : activeModuleId === "dashboard" ? (
-          <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} designStyleId={activeThemePreference.designStyle ?? "industrial-engineering"} onOpenThemeStudio={openThemeStudio} />
+          <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} designStyleId={activeThemePreference.designStyle ?? "industrial-engineering"} />
         ) : activeModuleId === "command-centre" ? (
           <CommandCentre
             activeModule={activeModule}
