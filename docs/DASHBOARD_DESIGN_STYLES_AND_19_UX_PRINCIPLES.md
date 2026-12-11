@@ -74,3 +74,20 @@ Heavy effects such as particle fields, liquid distortion, shader effects, volume
 ## Validation boundary
 
 Source-level regression assertions and Playwright browser acceptance are committed. The latest GitHub Actions result is the authority for build/browser/package status. Until it completes, the build, browser, Windows package, Android package and real-device checks are **pending**, not passed.
+
+
+## Main dashboard creative composition
+
+The main overview uses a manufacturing command composition rather than a generic SaaS card wall:
+
+- **AXIMACH command masthead** — brand lockup, operating context, saved-data sync state and the existing Theme Studio / motion / 3D workspace controls.
+- **Production pulse** — SVG progress ring computed from completed operation quantity divided by planned operation quantity. The displayed numerator and denominator are the saved quantities used by the calculation.
+- **Operational state actions** — Running, Queued, Complete and Attention controls are live filters into the existing work queue. Queued follows the same rule as the work-queue Planned filter; Attention uses recorded overdue and quality-hold operations.
+- **Connected record pathway** — Companies, Orders, Parts, Operations and In transit are navigation nodes showing counts of existing records. These are record-coverage touchpoints, not simulated process stages or inferred hand-offs.
+- **Truthful data boundary** — the signal panel states that it is calculated from saved AXIMACH records and does not infer machine telemetry or estimated OEE.
+
+The ring and counts are derived presentation only. No new manufacturing record, schema, business calculation, or data persistence key is created by this composition.
+
+## Creative engineering choices
+
+The dashboard combines a radial progress anchor, compact status decision tiles, a connected record path, layered technical surfaces, tabular numeric typography, restrained accent colour, and mobile horizontal overflow containment. This uses progressive disclosure: the full Operations Atlas and 3D factory surface remain explicitly opened rather than competing with the first-screen operating signal. Controls navigate or filter existing records; the decorative layers never block an action. The 44px touch target and OS reduced-motion constraints continue to apply.
