@@ -25,6 +25,12 @@ A manufacturing user can inspect relevant process, machine, component or route r
 
 **Independent Test**: Open the existing 3D Command Centre, Process Scene and manufacturing graph workspaces; verify selection context and relationship data.
 
+### User Story 4 — Evaluate the six owner-supplied website effects (Priority: P2)
+
+The owner expects the platform to assess Action spiral, Dynamic hand, Infinite gallery, Zero gravity, 3D environment and Dust hologram. The exact visual behaviour must be inspected and defined; names alone do not imply implementation. Suitable effects can be added as optional Experience Lab capabilities after performance, accessibility, licensing and device review.
+
+**Independent Test**: Each effect has a recorded interpretation, source/capture evidence, suitability decision, capability contract or an explicit deferred/rejected decision. Any active preview is real, controllable and safely degradable.
+
 ## Requirements
 
 - **FR-001**: Motion, transitions, micro-interactions and effects MUST be exposed through a reusable capability registry or equivalent existing abstraction.
@@ -37,6 +43,10 @@ A manufacturing user can inspect relevant process, machine, component or route r
 - **FR-008**: Any 3D object, machine state, position, route or telemetry shown as factual MUST come from actual saved data or supplied geometry.
 - **FR-009**: Effects MUST fall back safely if WebGL, WebGPU, GPU memory or required browser APIs are unavailable.
 - **FR-010**: Third-party copied code MUST pass licence and security review.
+- **FR-011**: The six owner-supplied effects (Action spiral, Dynamic hand, Infinite gallery, Zero gravity, 3D environment and Dust hologram) MUST each receive an evidence-backed behaviour definition and an implement/defer/reject decision.
+- **FR-012**: Effect names MUST NOT be treated as sufficient implementation specifications; inspect the source reference or capture and document the actual trigger, motion, content and fallback before implementation.
+- **FR-013**: Experimental effects MUST remain optional and isolated from normal data-entry, quality, costing, production and dispatch workflows.
+- **FR-014**: Active effects MUST have bounded resource use, a real reset/disable path, pause/cleanup lifecycle and reduced-motion/static fallback.
 
 ## Success Criteria
 
@@ -45,6 +55,7 @@ A manufacturing user can inspect relevant process, machine, component or route r
 - **SC-003**: No continuous background render loop runs when the effect is hidden or disabled.
 - **SC-004**: Existing manufacturing 3D and graph workflows remain functional.
 - **SC-005**: Every active effect has a real preview, configuration contract, reset and test.
+- **SC-006**: All six owner-supplied effects have traceable source/interpretation and suitability decisions; none is presented as implemented based on a catalogue entry alone.
 
 ## Assumptions
 
