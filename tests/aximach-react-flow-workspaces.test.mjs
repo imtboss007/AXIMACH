@@ -991,7 +991,7 @@ test("main dashboard is the AXIMACH Fieldbook with complete navigation and commo
   const main=source("src/main.tsx");
   assert.ok(dashboard.includes('<nav className="axdash-modebar"')&&!dashboard.includes("Production desk")&&!dashboard.includes("3D workspace"));
   assert.ok(dashboard.includes('className="axdash-workspace-index"')&&dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six direct manufacturing workspaces.");
-  assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
+  assert.ok(dashboard.includes("<h2>Manufacturing workspaces</h2>"));
   assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six common tasks without replacing the complete module catalogue.");
   assert.ok(dashboard.includes('className="axdash-all-modules"')&&dashboard.includes("onOpenModules"),
     "The complete module directory must remain accessible through one clear action.");
