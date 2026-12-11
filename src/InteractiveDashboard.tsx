@@ -317,8 +317,8 @@ export default function DashboardWorkspace({
     {view === "command" && <div className="axdash-view" data-view="command">
       <section className="axdash-workspace-index" data-testid="dashboard-common-workspaces" aria-label="Common workspaces">
         <div className="axdash-workspace-index-heading">
-          <span>WORKSPACE INDEX / 06</span>
-          <h2>Common tasks</h2>
+          <span>DIRECT RECORD ROUTES / 06</span>
+          <h2>Manufacturing workspaces</h2>
         </div>
         <div className="axdash-workspace-index-grid">
           {QUICK_MODULES.slice(0,6).map((item,index) => {
