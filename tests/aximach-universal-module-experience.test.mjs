@@ -194,9 +194,9 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(principles, /resolveAxStaggerDelay/);
   assert.match(principles, /resolveAxRollingNumberTransition/);
   assert.match(principles, /resolveAxPointerOrigin/);
-  assert.match(dashboard, /Manufacturing overview/);
+  assert.match(dashboard, /Production desk/);
   assert.match(dashboard, /axdash-simple-header/);
-  assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue/);
+  assert.doesNotMatch(dashboard, /useMotionValue|RollingMetricValue/);
   assert.match(dashboard, /import NumberTicker from "\.\/visuals\/NumberTicker"/);
   assert.match(dashboard, /<NumberTicker value=\{value\} startValue=\{value\} aria-hidden="true" \/>/);
   assert.match(ticker, /useSpring\(motionValue, \{ damping: 60, stiffness: 100 \}\)/);
