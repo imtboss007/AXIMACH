@@ -83,7 +83,7 @@ The main overview uses a manufacturing command composition rather than a generic
 - **AXIMACH command masthead** — a compact operational title, saved-data sync state, date context and the existing 3D workspace action.
 - **Production pulse** — SVG progress ring computed from completed operation quantity divided by planned operation quantity. The displayed numerator and denominator are the saved quantities used by the calculation.
 - **Operational state actions** — Running, Queued, Complete and Attention controls are live filters into the existing work queue. Queued follows the same rule as the work-queue Planned filter; Attention uses recorded overdue and quality-hold operations.
-- **Connected record pathway** — Companies, Orders, Parts, Operations and In transit are navigation nodes showing counts of existing records. These are record-coverage touchpoints, not simulated process stages or inferred hand-offs.
+- **Connected record pathway** — Companies, Orders, Parts, Operations and Active legs are navigation nodes showing counts of existing records. These are record-coverage touchpoints, not simulated process stages or inferred hand-offs.
 - **Truthful data boundary** — the signal panel states that it is calculated from saved AXIMACH records and does not infer machine telemetry or estimated OEE.
 
 The ring and counts are derived presentation only. No new manufacturing record, schema, business calculation, or data persistence key is created by this composition.
@@ -91,3 +91,21 @@ The ring and counts are derived presentation only. No new manufacturing record, 
 ## Creative engineering choices
 
 The dashboard combines a radial progress anchor, compact status decision tiles, a connected record path, layered technical surfaces, tabular numeric typography, restrained accent colour, and mobile horizontal overflow containment. This uses progressive disclosure: the full Operations Atlas and 3D factory surface remain explicitly opened rather than competing with the first-screen operating signal. Controls navigate or filter existing records; the decorative layers never block an action. The 44px touch target and OS reduced-motion constraints continue to apply.
+
+
+### Source-register technique selection for the main dashboard
+
+These are the selected techniques with a direct job in this view; they are not a claim that every catalogue item belongs on the dashboard.
+
+| Selected technique / principle | Dashboard application | Source decision |
+|---|---|---|
+| Visual hierarchy and responsive grids | One production-signal anchor; work queue and selected operation follow beneath it | AXIMACH master-spec entries AXD-0001 and AXD-0008 |
+| Tabular numbers and contrast/readability | Aligned operation quantities, percent and record counts; raised supporting-text sizes | AXD-0011 and AXD-0012 |
+| Progressive disclosure | The full Operations Atlas remains collapsed until requested | AXD-0019 |
+| Contextual navigation | Status actions filter the existing queue; record nodes open existing modules | AXD-0020 |
+| Accessible progress visualisation | SVG quantity ring with a semantic text equivalent and exact saved quantity values | Magic UI `animated-circular-progress-bar` / Cult UI `progress`: `EXISTING_EQUIVALENT`; no extra dependency |
+| Touch and keyboard parity | Semantic buttons, visible focus and minimum 44px primary controls | AXD-0014, AXD-0280, AXD-0345 |
+| StatusMark / semantic state | Running, queued, complete and attention labels use text, icons and restrained state colour | Recovered register `StatusMark`: `CONTROL_REVIEW`; use current AXIMACH controls |
+| AnimatedList / CountUp | Existing bounded row treatment and shared NumberTicker are reused where they already fit | Recovered register: `EXISTING_EQUIVALENT`; no duplicate motion/counter framework |
+
+The connected-record pathway is a navigation aid and a record-count overview. It deliberately does not depict manufacturing sequence, dependencies, or a live factory signal. The actual saved route remains the Operations Atlas. The production quantity ring is derived from recorded operation quantities; it is not OEE.
