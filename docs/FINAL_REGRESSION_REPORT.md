@@ -53,3 +53,11 @@ The source-recovery and searchable-catalogue work is implemented on the existing
 **Verified test evidence:** run #48699305015 passed 632 manufacturing/module tests and 346 server tests. The Vite build and Impeccable source scan completed. Its browser smoke failed at a mobile geometry assertion whose calculation incorrectly assumed DOM order equals visual row order. The measured screen showed 48px controls and 8px visual gaps. The test is corrected to group by visual row and awaits the next CI run.
 
 Windows/Android packaging and emulator results must be read from a run on the exact latest head before final acceptance. No PR merge, deployment or release has occurred.
+
+## 11 Dec 2026 — 441-name catalogue integration and KPI motion
+
+The recovered 441-name GitHub catalogue and its adoption matrix are now imported into PR #34. The technique search covers 2,103 structured records across the original AXIMACH master-spec index (521), UI/UX Pro Max catalogues (984), A–K source-status register (157) and recovered GitHub component/technique catalogue (441). These are mixed and overlapping record types, not unique techniques.
+
+The dashboard KPI count uses spring-based interpolation only when its real saved-record value changes; reduced-motion preference shows static numbers. This is adapted from the source AnimatedNumber pattern using AXIMACH's existing Motion runtime.
+
+Current exact-head CI is run #48700907626. The earlier 632+346 test evidence was before the latest recovered-catalogue and KPI changes. Do not reuse it as a pass for the current head. No merge or deploy.
