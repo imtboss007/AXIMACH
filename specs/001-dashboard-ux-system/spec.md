@@ -80,6 +80,8 @@ The dashboard remains a concise overview of actual AXIMACH data and navigates to
 - **FR-008**: Primary mobile controls MUST meet the existing 44px touch-target requirement.
 - **FR-009**: The dashboard MUST retain existing manufacturing data calculations, navigation callbacks and selected-operation context.
 - **FR-010**: All implementation and acceptance code MUST reuse the existing project toolchain unless research justifies a new dependency and the owner approves it.
+- **FR-011**: The dashboard MUST expose a production pulse derived exclusively from saved operation quantities and must state when machine telemetry/OEE is not available or inferred.
+- **FR-012**: The dashboard MUST provide live status-filter actions and navigable record-coverage nodes using existing work-queue filters, module routes and saved-record counts; these must not imply a fabricated process state.
 
 ### Key Entities
 
@@ -96,6 +98,8 @@ The dashboard remains a concise overview of actual AXIMACH data and navigates to
 - **SC-004**: Keyboard, screen-reader announcement and reduced-motion checks pass for changed controls.
 - **SC-005**: Existing manufacturing regression tests pass; no manufacturing data schema or stable identifier changes are introduced.
 - **SC-006**: Latest-head web build, browser acceptance and relevant package workflows complete successfully before the slice is declared validated.
+- **SC-007**: The production pulse reflects the exact saved quantity calculation and its four status controls filter the existing work queue.
+- **SC-008**: The five connected-record nodes navigate to their existing modules and display counts from active saved records.
 
 ## Assumptions
 
