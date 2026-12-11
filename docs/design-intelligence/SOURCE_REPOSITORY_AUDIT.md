@@ -129,6 +129,32 @@ The five original AXIMACH creative sections and the wider requirements sections 
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML-based video/composition engine | Optional product-demo output; Apache 2.0 |
 | [VoiceStudio](https://github.com/VoiceStudio-Labs/VoiceStudio) | Local voice production | Separate AGPL-3.0 product; no code transplant without copyleft review |
 
+### Additional GitHub alternatives discovered from the source names
+
+| Source | What its own repository says | Licence / stack | AXIMACH decision |
+|---|---|---|---|
+| [SmoothUI](https://github.com/educlopez/smoothui) | Reusable animated React UI components | MIT; React + Tailwind CSS + Motion | Reference and selectively adapt; do not add Tailwind or a second motion layer |
+| [ThreeUI Community](https://github.com/MengTo/threeui) | 50 Community parent components, 141 free variant records and 23 singleton components; 3D component catalogue | MIT; optional 3D/Three.js integration | Strong optional source for product/model viewers; adapt only relevant 3D components and verify asset/runtime cost |
+| [Cult UI](https://github.com/nolly-studio/cult-ui) | 150+ animated components; copy-and-paste source | MIT; Tailwind CSS v4 + shadcn tokens + Motion | Good component reference; adapt selected source to AXIMACH tokens instead of installing its Tailwind/shadcn stack |
+| [Origin UI](https://github.com/shadcn/originui) | Hundreds of React components; shadcn-style copy/paste registry | MIT; Tailwind CSS + React | Useful layout/form/component reference; no wholesale import because AXIMACH has no Tailwind |
+| [React Bits](https://github.com/DavidHDev/react-bits) | 215+ animated components/backgrounds across text, animation, components, micro-interactions and backgrounds | MIT + Commons Clause; CSS/Tailwind variants | Restricted-use source. Its own licence permits inclusion in an application but restricts selling/redistributing components or a substantially similar hosted tool. Not treated as plain MIT |
+| [Animate UI](https://github.com/imskyleen/animate-ui) | Animated drop-in primitives for Radix UI, Base UI and React Aria | MIT + Commons Clause; Motion | Similar restriction; useful for pattern references, but not a new dependency unless a concrete gap remains |
+| [AutoAnimate](https://github.com/formkit/auto-animate) | Zero-configuration DOM transition utility for React and other frameworks | MIT | Do not add; AXIMACH already uses Motion, so this would duplicate the animation runtime |
+| [Unlumen UI docs](https://github.com/leovvx/unlumen-ui-docs) | Documentation repository surfaced by GitHub search | Exact component source/owner needs confirmation | Not yet verified as the named component library |
+| [Skiper UI search result](https://github.com/nischayhq/skiper-ui) | A clone/project inspired by Skiper UI, not verified as the official source | Licence not found in the inspected root | Do not treat the clone as the official source |
+| [Animmaster library search result](https://github.com/manaogabs/animmaster-library) | Repository name found; root README/licence could not be retrieved from the inspected ref | NOT FOUND/NEEDS VERIFICATION | No code reuse until source and licence are confirmed |
+
+### AI-native protocol and component choices
+
+| Source | Verified capability | AXIMACH decision |
+|---|---|---|
+| [CopilotKit](https://github.com/CopilotKit/CopilotKit) | MIT; React agent UI, generative UI, shared state and human-in-the-loop | Candidate for a future agent panel; no provider or paid service added |
+| [A2UI](https://github.com/a2ui-project/a2ui) | Apache 2.0; schema-validated UI-as-data, renderer/component catalogue and agent SDKs | Strong future option for safe dynamic manufacturing forms; do not permit arbitrary executable UI |
+| [AG-UI](https://github.com/ag-ui-protocol/ag-ui) | MIT; event-stream protocol for agent ↔ user-app interaction | Strong protocol candidate if/when AXIMACH adds a real agent workflow |
+| [Vercel AI SDK](https://github.com/vercel/ai) | Apache 2.0 | Provider abstraction only; no provider key or paid API authorised, so no runtime integration yet |
+
+**Compatibility baseline:** AXIMACH uses React 19, Motion, ECharts and XYFlow; the audited package does not include Tailwind. The source decision is therefore selective source adaptation, not wholesale framework migration.
+
 ## Original A–K register (preserved)
 
 ## 2. Complete source repository register
