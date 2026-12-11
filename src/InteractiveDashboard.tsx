@@ -304,7 +304,6 @@ export default function DashboardWorkspace({
       <div className="axdash-simple-heading">
         <div className="axdash-heading-copy">
           <h1>Manufacturing overview</h1>
-          <p>Orders, operations and factory activity</p>
         </div>
         <div className="axdash-header-actions">
           <button type="button" className="axdash-style-trigger" onClick={onOpenThemeStudio} aria-label={"Change visual style. Current style: " + styleLabel}>
