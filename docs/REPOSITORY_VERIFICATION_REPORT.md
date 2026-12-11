@@ -59,3 +59,16 @@ This report directly confirms AXIMACH's current source and feature files. It doe
 - **Hallmark:** a MIT-licensed design skill for coding-agent environments. Its inspected skill describes project pre-flight, 50 visual themes, Floor/Reflex/Finish review gates, content/wiring preservation and a responsive `sloplint` browser audit. The render audit needs Puppeteer Core and Chrome; AXIMACH already has Playwright. Decision: reference and selective QA checklist only, not runtime installation.
 
 No application code was copied from these sources. The 441-name repository-derived catalogue remains a pinned name/path index, not an adoption record.
+
+## 11 Dec 2026 — Original prompt recovery and source audit extension
+
+The exact governing source was recovered from `docs/MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md`, not reconstructed from a shortened prompt. Its Section 2 contains the user's original A–K register (157 entries) and Sections 3–10 contain 521 explicit list entries.
+
+- `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md` preserves the original A–K register, source evidence, licence decisions and compatibility decisions.
+- `data/design-intelligence/source-repository-status.csv` tracks all 157 source entries: 26 VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL and 118 NOT_INVESTIGATED.
+- `data/design-intelligence/aximach-master-spec-index.csv` indexes all 521 explicit design/motion/VFX/visualisation/AI/responsive/device/performance/accessibility/security entries with source-line provenance.
+- The standalone 400+ list file was not recovered; no 400-entry list has been fabricated. The indexed 521 entries come from the actual master spec and include principles, requirements and constraints as well as techniques.
+- UI/UX Pro Max MIT catalogues have been imported and are searchable; its 984 records are separate from the original AXIMACH prompt.
+- The actual AXIMACH stack is React 19, TypeScript, Vite, Motion, ECharts, XYFlow, Capacitor and Electron. Tailwind and Three/R3F/Drei are not dependencies in the current package manifest.
+
+Not all 157 A–K entries have been individually investigated. The machine-readable status file is the current audit boundary.
