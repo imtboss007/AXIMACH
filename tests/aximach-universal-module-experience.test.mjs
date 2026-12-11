@@ -193,7 +193,15 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(principles, /resolveAxPointerOrigin/);
   assert.match(dashboard, /Manufacturing overview/);
   assert.match(dashboard, /axdash-simple-header/);
-  assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue|<motion/);
+  assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue/);
+  assert.match(dashboard, /function MetricNumber/);
+  assert.match(dashboard, /useSpring\(value/);
+  assert.match(dashboard, /if \(prefersReducedMotion\) return/);
+  const navStart = dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd = dashboard.indexOf("</nav>", navStart);
+  assert.ok(navStart >= 0 && navEnd > navStart);
+  assert.doesNotMatch(dashboard.slice(navStart, navEnd), /<motion/,
+    "Only KPI changes use bounded animation; dashboard navigation remains static.");
   assert.match(css, /animation:none!important;transition:none!important/);
   assert.match(css, /scroll-snap-type:x proximity/);
   assert.match(css, /scroll-snap-align:start/);
