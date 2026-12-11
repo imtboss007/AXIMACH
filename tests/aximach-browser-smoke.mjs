@@ -1005,18 +1005,28 @@ try {
     const heading = header.querySelector(".axdash-simple-heading h1");
     const actions = header.querySelector(".axdash-header-actions");
     const controls = [...(actions?.querySelectorAll("button") || [])].map(rect);
-    const horizontalGap = controls.length >= 2 ? controls[1].left - controls[0].right : 0;
-    const previousRowBottom = controls.length >= 2 ? Math.max(controls[0].bottom, controls[1].bottom) : 0;
-    const nextRowGap = controls.length >= 3 ? controls[2].top - previousRowBottom : 0;
+    const rows = [];
+    for (const control of [...controls].sort((a,b)=>a.top-b.top||a.left-b.left)) {
+      let row = rows.find(candidate => Math.abs(candidate.top-control.top) <= 2);
+      if (!row) { row = { top: control.top, controls: [] }; rows.push(row); }
+      row.controls.push(control);
+    }
+    const rowGaps = rows.slice(1).map((row,index) =>
+      row.top - Math.max(...rows[index].controls.map(control=>control.bottom))
+    );
+    const horizontalGaps = rows.flatMap(row=>row.controls.slice(1).map((control,index)=>
+      control.left-row.controls[index].right
+    ));
     return { viewport: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth,
-      header: rect(header), heading: rect(heading), actions: rect(actions), controls, horizontalGap, nextRowGap };
+      header: rect(header), heading: rect(heading), actions: rect(actions), controls, rows,
+      horizontalGaps, rowGaps };
   });
   if (mobileMasthead.documentWidth > mobileMasthead.viewport + 1 || !mobileMasthead.heading || !mobileMasthead.actions ||
       mobileMasthead.heading.bottom > mobileMasthead.actions.top + 1 || mobileMasthead.controls.length !== 3 ||
       mobileMasthead.controls.some(control => !control || control.width < 48 || control.height < 48 ||
         control.left < mobileMasthead.header.left - 1 || control.right > mobileMasthead.header.right + 1 ||
         control.top < mobileMasthead.header.top - 1 || control.bottom > mobileMasthead.header.bottom + 1) ||
-      mobileMasthead.horizontalGap < 8 || mobileMasthead.nextRowGap < 8) {
+      mobileMasthead.horizontalGaps.some(gap=>gap < 8) || mobileMasthead.rowGaps.some(gap=>gap < 8)) {
     throw new Error("Android-sized dashboard masthead must retain 48px touch targets, 8px spacing and no clipping: " + JSON.stringify(mobileMasthead));
   }
   console.log("PASS 412x660 Android dashboard masthead: stacked title, three 48px touch actions, 8px spacing and no overflow");
