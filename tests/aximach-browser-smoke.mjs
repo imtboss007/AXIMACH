@@ -478,15 +478,21 @@ try {
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
-  const dashboardSceneState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
+  const dashboardSurfaceState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
     scene:element.getAttribute("data-axdash-bg"),
-    simpleHeader:element.querySelector(".axdash-simple-header")!==null,
-    noAnimatedBackground:getComputedStyle(element.querySelector(".axdash-simple-header")).animationName==="none"
+    visualStyle:element.getAttribute("data-visual-style"),
+    commonWorkspaces:element.querySelectorAll(".axdash-workspace-index-grid button").length,
+    perspectives:element.querySelectorAll(".axdash-mode").length,
+    statusMeta:!!element.querySelector(".axdash-data-meta"),
+    noGenericHeader:!element.querySelector(".axdash-simple-header"),
+    noDashboard3dCta:!element.querySelector(".dashboard-cockpit-command")
   }));
-  if(!dashboardSceneState.scene||!dashboardSceneState.simpleHeader||!dashboardSceneState.noAnimatedBackground){
-    throw new Error("Dashboard should retain its saved preference metadata while using a static, compact header: "+JSON.stringify(dashboardSceneState));
+  if(!dashboardSurfaceState.scene||!dashboardSurfaceState.visualStyle||
+    dashboardSurfaceState.commonWorkspaces!==6||dashboardSurfaceState.perspectives!==4||
+    !dashboardSurfaceState.statusMeta||!dashboardSurfaceState.noGenericHeader||!dashboardSurfaceState.noDashboard3dCta){
+    throw new Error("Fieldbook dashboard must retain preferences, common workspaces and four perspectives without a generic masthead: "+JSON.stringify(dashboardSurfaceState));
   }
-  console.log("PASS static dashboard surface retains saved appearance preference metadata");
+  console.log("PASS Fieldbook overview retains saved appearance preferences, four perspectives and six common workspaces");
   // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Overview" }).click();
   await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
@@ -523,9 +529,9 @@ try {
       redesignedDashboard.directActions !== 0 || redesignedDashboard.routeAnchor !== 1 || redesignedDashboard.routeStageCount < 1) {
     throw new Error("Route-first dashboard composition or navigation failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
-  console.log("PASS route-first dashboard, four perspectives, operation ledger, 22-node network and module directory");
+  console.log("PASS Fieldbook dashboard, four perspectives, six common workspaces, operation ledger and module directory");
 
-  await page.locator(".axdash-simple-heading .dashboard-cockpit-command").click();
+  await page.locator('nav.command-rail button[title="3D Command Centre"]').click();
   const commandCentre=page.locator("[data-testid='command-centre-workspace']");
   await commandCentre.waitFor({state:"visible",timeout:12000});
   await commandCentre.getByRole("heading",{name:/Your whole shop/i}).waitFor({state:"visible",timeout:10000});
@@ -570,17 +576,27 @@ try {
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:390,height:844});
-  const mobileHero=await page.locator(".dashboard-cockpit-header").evaluate(element=>{
-    const box=element.getBoundingClientRect();
-    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
-    return {width:box.width,right:box.right,scrollWidth:document.documentElement.scrollWidth,
-      viewportWidth:document.documentElement.clientWidth,commandHeight:command?.height||0};
+  const mobileFieldbook=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>{
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,width:box.width,height:box.height}:null;};
+    const shortcuts=[...element.querySelectorAll(".axdash-workspace-index-grid button")].map(rect);
+    const tabs=[...element.querySelectorAll(".axdash-mode")].map(rect);
+    return {viewportWidth:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+      dashboard:rect(element),atlas:rect(element.querySelector(".oa-atlas")),
+      commonWorkspaces:shortcuts,perspectives:tabs.length,
+      allModules:rect(element.querySelector(".axdash-all-modules")),
+      hasGenericHeader:!!element.querySelector(".axdash-simple-header"),
+      has3dCta:!!element.querySelector(".dashboard-cockpit-command")};
   });
-  if(mobileHero.right>mobileHero.viewportWidth+1||mobileHero.scrollWidth>mobileHero.viewportWidth+1||mobileHero.commandHeight<44){
-    throw new Error("Mobile production masthead is clipped, overflowing or touch-unsafe: "+JSON.stringify(mobileHero));
+  if(mobileFieldbook.documentWidth>mobileFieldbook.viewportWidth+1||
+    mobileFieldbook.dashboard?.right>mobileFieldbook.viewportWidth+1||
+    !mobileFieldbook.atlas||mobileFieldbook.atlas.right>mobileFieldbook.viewportWidth+1||
+    mobileFieldbook.commonWorkspaces.length!==6||mobileFieldbook.perspectives!==4||
+    !mobileFieldbook.allModules||mobileFieldbook.commonWorkspaces.some(box=>box.height<44)||
+    mobileFieldbook.perspectives!==4||mobileFieldbook.hasGenericHeader||mobileFieldbook.has3dCta){
+    throw new Error("Mobile Fieldbook must keep its real manufacturing choices, order route and touch targets inside the viewport: "+JSON.stringify(mobileFieldbook));
   }
   await page.setViewportSize({width:1440,height:960});
-  console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; dashboard masthead desktop/mobile");
+  console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; Fieldbook remains touch-safe on mobile");
 
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
@@ -674,49 +690,45 @@ try {
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:1440,height:960});
-  const mastheadContrast = await page.evaluate(() => {
-    const parse = value => {
-      const match = String(value).match(/rgba?\(([^)]+)\)/);
-      return match ? match[1].split(",").slice(0,3).map(channel => Number.parseFloat(channel.trim())) : null;
+  const fieldbookContrast=await page.evaluate(()=>{
+    const root=document.querySelector("[data-testid='dashboard-cockpit']");
+    const sample=root?.querySelector(".axdash-workspace-index-grid button strong");
+    if(!root||!sample)return null;
+    const parse=value=>{
+      const match=String(value).match(/rgba?\(([^)]+)\)/);
+      return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
     };
-    const luminance = rgb => rgb.map(value => {
+    const luminance=rgb=>rgb.map(value=>{
       const channel=value/255;
       return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
     }).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
-    const ratio = (first,second) => {
+    const ratio=(first,second)=>{
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    const header=document.querySelector("[data-testid='dashboard-cockpit'] .dashboard-cockpit-header");
-    const title=header?.querySelector(".axdash-simple-heading h1");
-    const accent=null;
-    const subtitle=header?.querySelector(".axdash-simple-heading p");
-    const background=header?parse(getComputedStyle(header).backgroundColor):null;
-    const read = element => {
-      if(!element||!background)return null;
-      const style=getComputedStyle(element);
-      const fill=parse(style.webkitTextFillColor);
-      const foreground=fill||parse(style.color);
-      return {color:style.color,fill:style.webkitTextFillColor,
-        contrast:foreground?ratio(foreground,background):null};
-    };
-    return {background,title:read(title),accent:read(accent||title),subtitle:read(subtitle)};
+    const background=parse(getComputedStyle(root).backgroundColor);
+    const foreground=parse(getComputedStyle(sample).color);
+    return {background,foreground,contrast:background&&foreground?ratio(foreground,background):null};
   });
-  if ([mastheadContrast.title,mastheadContrast.accent].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
-    throw new Error("Light-theme dashboard masthead failed WCAG AA against its rendered background: " + JSON.stringify(mastheadContrast));
+  if(!fieldbookContrast||!Number.isFinite(fieldbookContrast.contrast)||fieldbookContrast.contrast<4.5){
+    throw new Error("Fieldbook workspace labels must retain readable contrast against the rendered surface: "+JSON.stringify(fieldbookContrast));
   }
-  const dashboardMastheadLayout=await page.evaluate(()=>{
-    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-simple-header");
-    const heading=header?.querySelector(".axdash-simple-heading");
-    const title=heading?.querySelector("h1");
-    const command=heading?.querySelector(".dashboard-cockpit-command");
-    const rect=header?.getBoundingClientRect(),commandRect=command?.getBoundingClientRect();
-    return {missing:!header||!heading||!title||!command,height:rect?.height||0,width:rect?.width||0,
-      title:title?.textContent?.trim(),commandHeight:commandRect?.height||0};
+  const fieldbookLayout=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const shortcuts=[...root.querySelectorAll(".axdash-workspace-index-grid button")];
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,height:box.height}:null;};
+    const boxes=shortcuts.map(rect);
+    return {hasIndex:!!root.querySelector(".axdash-workspace-index"),
+      count:shortcuts.length,boxes,
+      visualStyle:root.getAttribute("data-visual-style"),
+      noGenericTitle:!root.querySelector(".axdash-simple-header"),
+      noDashboard3d:!root.querySelector(".dashboard-cockpit-command"),
+      documentWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
   });
-  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.height>180||
-    dashboardMastheadLayout.title!=="Production desk"||dashboardMastheadLayout.commandHeight<44){
-    throw new Error("Dashboard should use a compact, readable, touch-safe heading: "+JSON.stringify(dashboardMastheadLayout));
+  if(!fieldbookLayout.hasIndex||fieldbookLayout.count!==6||fieldbookLayout.visualStyle!=="minimalist-premium"||
+    !fieldbookLayout.noGenericTitle||!fieldbookLayout.noDashboard3d||
+    fieldbookLayout.documentWidth>fieldbookLayout.viewportWidth+1||
+    fieldbookLayout.boxes.some(box=>!box||box.height<44||box.left<0||box.right>fieldbookLayout.viewportWidth+1)){
+    throw new Error("The light-theme Fieldbook variant must preserve six navigable workspaces, its design preset and viewport fit: "+JSON.stringify(fieldbookLayout));
   }
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
