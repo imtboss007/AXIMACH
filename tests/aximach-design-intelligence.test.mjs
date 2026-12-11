@@ -37,7 +37,8 @@ test("vendored source catalogues match the upstream verified snapshot counts", a
       ["icons", 105],
       ["masterSpec", 521],
       ["sourceRegister", 157],
-      ["recoveredTechniques", 441]
+      ["recoveredTechniques", 441],
+      ["recoveredAdoption", 441]
     ]
   );
   assert.ok(CATALOGS.reasoning.file.endsWith("ui-reasoning.csv"));
