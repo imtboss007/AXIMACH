@@ -155,6 +155,24 @@ The five original AXIMACH creative sections and the wider requirements sections 
 
 **Compatibility baseline:** AXIMACH uses React 19, Motion, ECharts and XYFlow; the audited package does not include Tailwind. The source decision is therefore selective source adaptation, not wholesale framework migration.
 
+### Machine-readable investigation status for every A–K entry
+
+`data/design-intelligence/source-repository-status.csv` preserves all **157 original list entries**, including repeats and entries that are products/APIs rather than GitHub repositories.
+
+| Status | Entries | Meaning |
+|---|---:|---|
+| VERIFIED | 26 | Repository/source and key licence or capability reviewed |
+| REPO_FOUND_ONLY | 12 | A likely repository was found; full source/licence audit remains |
+| NOT_VERIFIED_OFFICIAL | 1 | Search surfaced a clone, not a confirmed official source |
+| NOT_INVESTIGATED | 118 | Retained in the backlog; existence/licence/compatibility not yet claimed |
+
+The status list is also searchable through:
+
+```bash
+node scripts/aximach-design-intelligence.mjs search "license MIT" --catalog sourceRegister
+node scripts/aximach-design-intelligence.mjs search "needs compatibility" --catalog sourceRegister
+```
+
 ## Original A–K register (preserved)
 
 ## 2. Complete source repository register
