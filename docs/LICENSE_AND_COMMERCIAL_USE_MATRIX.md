@@ -54,3 +54,30 @@ No external source was newly copied into the application in this implementation.
 React Bits' inspected `LICENSE.md` is **MIT + Commons Clause**, not unrestricted MIT. It permits use inside an application/product under its terms but restricts selling, sublicensing or redistributing the component/tools themselves. Do not copy its catalogue assets or component packs into a separately sold asset pack or hosted component service. The catalogue links are research references; no component source was copied into AXIMACH.
 
 This matrix records engineering intake only and is not legal advice or a global commercial-use opinion.
+
+## 11 Dec 2026 — Design intelligence licence decisions
+
+| Source | Verified licence | Decision |
+|---|---|---|
+| UI/UX Pro Max | MIT | Data catalogues copied with upstream LICENSE retained in `data/design-intelligence/ui-ux-pro-max/LICENSE`. |
+| Impeccable | Apache-2.0 | Pinned CLI detector is invoked in CI; no source code copied into runtime. |
+| Unslop | CC BY 4.0 | Reference workflow and rules only; attribution retained in audit. |
+| gstack | MIT | Review/motion methodology only; agent harness not installed. |
+| Hallmark | MIT | Quality gate concepts only. |
+| Huashu Design | MIT | Style/motion reference material; selective reuse. |
+| Huashu Motion | MIT | Motion craft/rhythm reference; no application code transplanted. |
+| HyperFrames | Apache-2.0 | Optional video/VFX production candidate, not a dashboard runtime. |
+| VoiceStudio | AGPL-3.0 | Separate application; no code transplant without copyleft review. |
+| SmoothUI | MIT | Tailwind/Motion component reference; adapt selectively. |
+| ThreeUI Community | MIT | 3D community package; package requires Three.js peer dependency not present in AXIMACH. |
+| Cult UI | MIT | Tailwind v4/shadcn/Motion source reference; no framework migration. |
+| Origin UI | MIT | Tailwind/shadcn source reference. |
+| React Bits | MIT + Commons Clause | Application use is permitted subject to its restrictions; not plain MIT. Do not sell or redistribute components/tools or a substantially similar hosted service. |
+| Animate UI | MIT + Commons Clause | Same redistribution restriction; no new Motion dependency. |
+| AutoAnimate | MIT | Not added; duplicates existing Motion capability. |
+| A2UI | Apache-2.0 | Protocol candidate only; no dynamic UI runtime added. |
+| AG-UI | MIT | Protocol candidate only; no agent integration added. |
+| CopilotKit | MIT | Candidate; no provider/agent service configured. |
+| Vercel AI SDK | Apache-2.0 | Candidate only; no paid AI provider/key authorised. |
+
+Only vendored UI/UX Pro Max data and its MIT notice are included as copied external catalogue files. The Impeccable CLI is pinned as a dev-time CI tool, not a runtime dependency.
