@@ -240,25 +240,22 @@ try {
 
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  const touchTarget=await page.locator("main.page-content .dashboard-cockpit-command").first().evaluate(element=>({
+  const touchTarget=await page.locator("[data-testid='dashboard-common-workspaces'] button").first().evaluate(element=>({
     minHeight:getComputedStyle(element).minHeight,
     height:element.getBoundingClientRect().height
   }));
-  if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
-  await page.getByRole("heading", { name: /Production desk/i }).waitFor({ timeout: 15000 });
-  const dashboardHero=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
-    const box=element.getBoundingClientRect();
-    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
-    const title=element.querySelector("h1")?.textContent?.trim();
-    return {height:box.height,width:box.width,commandHeight:command?.height||0,title,
-      duplicateBrand:!!element.querySelector(".axdash-eyebrow"),
-      deck:element.querySelector(".axdash-header-deck")?.textContent?.trim()||"",
-      background:getComputedStyle(element).backgroundColor};
-  });
-  if(dashboardHero.height>130||dashboardHero.commandHeight<44||dashboardHero.title!=="Production desk"||
-    dashboardHero.duplicateBrand||dashboardHero.deck!=="Job routes, saved work and exceptions."){
-    throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
-  }
+  if(Number.parseFloat(touchTarget.minHeight)<44||touchTarget.height<44)
+    throw new Error("Common workspace shortcuts must retain 44px minimum targets: "+JSON.stringify(touchTarget));
+  const commonWorkspaceButtons=page.locator("[data-testid='dashboard-common-workspaces'] button");
+  if(await commonWorkspaceButtons.count()!==6)
+    throw new Error("The Overview must restore all six common manufacturing workspace shortcuts.");
+  if(await page.getByRole("heading",{name:/Production desk/i}).count()!==0||
+    await page.getByRole("button",{name:/3D workspace/i}).count()!==0||
+    await page.locator(".dashboard-cockpit-command").count()!==0)
+    throw new Error("The generic Production desk masthead and dashboard-only 3D CTA must be removed.");
+  const workspaceLabels=await commonWorkspaceButtons.locator("strong").allTextContents();
+  if(JSON.stringify(workspaceLabels)!==JSON.stringify(["Companies","Purchase orders","Components","Vendor network","Production","Process routes"]))
+    throw new Error("Common workspace shortcuts must retain their six named manufacturing destinations: "+JSON.stringify(workspaceLabels));
   const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
     const node=root.querySelector(".oa-stage");
     const style=node?getComputedStyle(node):null;
@@ -268,7 +265,7 @@ try {
   if(!dashboardMotionStyle.hasInteractiveTransition){
     throw new Error("Dashboard job-traveller stages should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
   }
-  console.log("PASS production desk: editorial masthead, route-stage feedback and touch-safe controls");
+  console.log("PASS Fieldbook overview: no generic masthead, six common workspaces and bounded route-stage feedback");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
     throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
@@ -1059,42 +1056,25 @@ try {
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   // Match the captured Android 12 phone viewport as well as the later 390px layout.
   await mobilePage.setViewportSize({ width: 412, height: 660 });
-  const mobileMasthead = await mobilePage.locator("[data-testid='dashboard-cockpit'] .axdash-simple-header").evaluate(header => {
-    const rect = element => {
-      const box = element?.getBoundingClientRect();
-      return box ? { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height } : null;
-    };
-    const heading = header.querySelector(".axdash-simple-heading h1");
-    const actions = header.querySelector(".axdash-header-actions");
-    const controls = [...(actions?.querySelectorAll("button") || [])].map(rect);
-    const rows = [];
-    for (const control of [...controls].sort((a,b)=>a.top-b.top||a.left-b.left)) {
-      let row = rows.find(candidate => Math.abs(candidate.top-control.top) <= 2);
-      if (!row) { row = { top: control.top, controls: [] }; rows.push(row); }
-      row.controls.push(control);
-    }
-    const rowGaps = rows.slice(1).map((row,index) =>
-      row.top - Math.max(...rows[index].controls.map(control=>control.bottom))
-    );
-    const horizontalGaps = rows.flatMap(row=>row.controls.slice(1).map((control,index)=>
-      control.left-row.controls[index].right
-    ));
-    return { viewport: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth,
-      header: rect(header), heading: rect(heading), actions: rect(actions), controls, rows,
-      horizontalGaps, rowGaps };
+  const mobileDashboardLayout=await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,width:box.width,height:box.height}:null;};
+    const tabs=[...root.querySelectorAll(".axdash-mode")].map(node=>rect(node));
+    const shortcuts=[...root.querySelectorAll(".axdash-workspace-index-grid button")].map(node=>rect(node));
+    return {viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+      tabs,shortcuts,allModules:rect(root.querySelector(".axdash-all-modules")),
+      visibleText:root.querySelectorAll(".axdash-mode strong").length};
   });
-  if (mobileMasthead.documentWidth > mobileMasthead.viewport + 1 || !mobileMasthead.heading || !mobileMasthead.actions ||
-      mobileMasthead.heading.bottom > mobileMasthead.actions.top + 1 || mobileMasthead.controls.length !== 1 ||
-      mobileMasthead.controls.some(control => !control || control.width < 48 || control.height < 48 ||
-        control.left < mobileMasthead.header.left - 1 || control.right > mobileMasthead.header.right + 1 ||
-        control.top < mobileMasthead.header.top - 1 || control.bottom > mobileMasthead.header.bottom + 1) ||
-      mobileMasthead.horizontalGaps.some(gap=>gap < 8) || mobileMasthead.rowGaps.some(gap=>gap < 8)) {
-    throw new Error("Android-sized dashboard masthead must retain 48px touch targets, 8px spacing and no clipping: " + JSON.stringify(mobileMasthead));
+  if(mobileDashboardLayout.documentWidth>mobileDashboardLayout.viewport+1||
+    mobileDashboardLayout.tabs.length!==4||mobileDashboardLayout.visibleText!==4||
+    mobileDashboardLayout.shortcuts.length!==6||
+    mobileDashboardLayout.tabs.some(item=>!item||item.height<44||item.left<0||item.right>mobileDashboardLayout.viewport+1)||
+    mobileDashboardLayout.shortcuts.some(item=>!item||item.height<44||item.left<0||item.right>mobileDashboardLayout.viewport+1)||
+    !mobileDashboardLayout.allModules||mobileDashboardLayout.allModules.height<44){
+    throw new Error("Android-sized Fieldbook navigation and workspace index must keep all options visible and touch-safe: "+JSON.stringify(mobileDashboardLayout));
   }
-  console.log("PASS 412x660 Android dashboard masthead: stacked title, one 48px primary action and no overflow");
+  console.log("PASS 412x660 Android Fieldbook navigation: four perspectives, six common workspaces and no overflow");
   await mobilePage.setViewportSize({ width: 390, height: 844 });
-  // The former "Workspaces" dashboard tab was removed. The current mobile
-  // information architecture exposes the separate 3D Command Centre in its drawer.
+  // The dashboard retains its four perspectives and six common workspaces; the 3D Command Centre stays in app navigation.
   await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
   const mobileCommandNavigation=mobilePage.locator("nav.command-rail");
   await mobileCommandNavigation.locator('button[title="3D Command Centre"]').click();
