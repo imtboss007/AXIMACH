@@ -76,58 +76,44 @@ Heavy effects such as particle fields, liquid distortion, shader effects, volume
 Source-level regression assertions and Playwright browser acceptance are committed. The latest GitHub Actions result is the authority for build/browser/package status. Until it completes, the build, browser, Windows package, Android package and real-device checks are **pending**, not passed.
 
 
-## Main dashboard creative composition — Job Traveller
+## Main dashboard creative composition — AXIMACH Fieldbook
 
-The main Overview is a **manufacturing job-traveller board**, not a generic KPI cockpit.
+The Overview uses an **industrial fieldbook / order-routing register** art direction. It is not a generic SaaS dashboard and it is not an immersive 3D landing screen.
 
-- **Production desk masthead:** compact title, current sync state, date context and the existing 3D workspace action. The 3D action remains a secondary tool, not the page's hero.
-- **Primary visual anchor — Operations Atlas:** shown immediately on the Overview. It visualises the selected job line's actual saved operation sequence, named branches, explicit route relationships, planned/actual schedule windows and assigned resources. It is not collapsed behind a secondary button.
-- **Traveller focus:** selecting a stage updates the same focus panel and job context. The job line remains explicit; the Atlas does not flatten all operations from unrelated PO lines into one route.
-- **Intervention list:** only recorded overdue, quality-hold and due-today operations receive the strongest attention treatment. The list leads to the same saved operation record.
-- **Operations ledger:** searchable saved operations remain available below the route. Status filters live with the ledger, not as a second row of large dashboard KPI tiles.
-- **Single inspector:** the Atlas focus panel owns selected-operation detail. A second selected-operation card is not repeated elsewhere on the Overview.
-- **No duplicate shortcuts:** All Modules remains the complete directory route; the separate six-button quick-action grid is removed from the Overview.
+- **No generic hero:** the Overview does not say “Production desk” and does not place a dashboard-only “3D workspace” action in its header. The Command Centre remains available through the application's normal navigation.
+- **Navigation first:** four clear perspectives—Overview, Shop floor, Business network and Reports—remain visible, with All Modules retained as the complete directory route. Current sync state and date sit in a compact data-meta line.
+- **Common workspaces restored:** six direct destinations (Companies, Purchase orders, Components, Vendor network, Production and Process routes) appear as a numbered index above the route. These are shortcuts, not a replacement for the other 22 module routes.
+- **Real order identity:** the selected purchase-order line itself is the route heading. The small route stamp identifies the selected stage and its saved status. The page does not introduce generic “trace one job” marketing copy.
+- **Compact route drawing:** saved operation branches form an engineering register. A single-stage branch uses a compact horizontal operation row; multi-stage branches remain in a contained horizontal route lane. Explicit relationships remain listed separately from visual lane order.
+- **One inspector:** selecting a stage updates one focus panel. Schedule and resource lenses remain available against the same PO line; planned/actual date windows are distinct and missing values remain missing.
+- **Work ledger and interventions:** the searchable operation ledger and recorded overdue/quality-hold/due-today interventions remain after the route. No operation, navigation route or workflow has been removed to create visual space.
 
-There is no circular completion gauge, no four-tile status strip and no Companies → Orders → Parts → Operations → Dispatch pseudo-process path on the Overview. Those patterns were removed because they duplicated or obscured the actual shop-floor route.
+The industrial-engineering preset uses warm drafting stock (#E9E5DC), dark slate ink (#172C39), blueprint blue (#365C78) and safety orange (#C3633D). The composition uses hard rules, restrained surfaces, compact table-like alignment and tabular values—not glass cards, ambient gradients, glowing KPI tiles or decorative shader effects. The other 24 saved styles remain available through Theme Studio and retain their own style selectors.
 
-No operation dependency is inferred from visual proximity. Saved stage order, branch names and explicit RouteRelationshipRecord links remain distinct. Planned and actual windows stay separate; missing dates remain missing. All counts, quantities, statuses, machine and vendor assignments come from saved AXIMACH records. No telemetry or OEE is invented.
+No operation dependency is inferred from visual proximity. Saved stage sequence, branch names and explicit RouteRelationshipRecord links remain distinct. All operations, quantities, status, assignments and date windows come from saved AXIMACH records. No machine telemetry or OEE is invented.
 
-## Creative engineering choices
+## Creative engineering choices and source provenance
 
-The composition applies design principles to actual manufacturing tasks rather than decorating a generic dashboard:
+The design decisions below come from the actual imported source catalogues in this repository. The selected patterns solve a manufacturing navigation or information problem; decorative components are not forced into the operational screen.
 
-| Principle / technique | Actual implementation | Design consequence |
-|---|---|---|
-| Hick's Law | One job line is in focus; the traveller offers three concise lenses: Route logic, Schedule and Resources | Reduces simultaneous competing choices while retaining depth |
-| Gestalt continuity / connectedness | The traveller connects actual sequential stages and labels explicit relationships separately | The user can follow a real job route without mistaking a generic entity path for production |
-| Visual hierarchy / figure-ground | The job traveller leads; intervention list is the one salient warning; ledger follows | The first viewport answers “what job, what stage, what needs attention?” |
-| Von Restorff Effect | Recorded hold/overdue states use the strongest warning treatment; routine stages stay quiet | The exceptional item stands out without colouring every metric |
-| Fitts's Law | Stage buttons and mobile lens controls keep touch-safe hit areas; keyboard focus remains visible | The route is usable on touch and desktop, not just visually compact |
-| Jakob's Law | Familiar tabs, search, filters, ordered work rows and detail inspection remain | The interaction model stays learnable while the visual language is manufacturing-specific |
-| Progressive disclosure | Schedule and resource detail are lenses inside the traveller; no second inspector or quick-action grid | Depth is available without filling the first screen with panels |
-| Doherty Threshold | Stage selection and work filters respond immediately; no artificial loading delay is introduced | Interaction feels direct and preserves operational rhythm |
-| Shared Element Transitions / Interruptible Motion | Existing selected-operation transition is used only where supported; reduced-motion mode bypasses it | Focus continuity without blocking the next action |
-| Tabular numerals / optical alignment | Quantities, percentages and stage numbers align consistently | Numeric comparison is faster and less error-prone |
+| Source / entry | Principle or pattern | Fieldbook implementation | Adoption boundary |
+|---|---|---|---|
+| UI/UX Pro Max styles.csv row 1 | Minimalism & Swiss Style | Grid alignment, high-contrast text, essential content, warm neutral stock and no decorative shadow | Adapted for information clarity; not copied as a full theme pack |
+| UI/UX Pro Max colors.csv row 51 | Construction / Architecture palette | Industrial grey + safety orange for the core industrial identity | Safety/exception colours retain semantic use; route data colours are separate |
+| UI/UX Pro Max typography.csv row 42 | Dashboard Data | Fira-style mono/data hierarchy as a reference for compact values and technical labels | Existing Space Grotesk / DM Mono stack retained; no font or dependency added |
+| UI/UX Pro Max ux-guidelines.csv row 3 | Navigation active state | Active perspective shown with a clear underline and state | Implemented in current perspective navigation |
+| UI/UX Pro Max ux-guidelines.csv row 23 | Touch spacing | 8px separation and 44px+ interactive targets on mobile | Implemented and covered by mobile geometry checks |
+| UI/UX Pro Max ux-guidelines.csv rows 36, 37, 41 | Contrast, non-colour status, keyboard access | Warm-stock text contrast, status labels, visible focus and semantic buttons | Must be rechecked for every theme and input mode |
+| UI/UX Pro Max ux-guidelines.csv rows 64–66 | Mobile-first / breakpoint / touch review | Four perspective choices and six workspaces remain reachable at 412×660 and 390×844 | Playwright viewport tests; physical device review remains separate |
+| React Bits / Magic UI AnimatedList | Staggered list arrival | Existing work-queue row-entry behaviour is retained | EXISTING_EQUIVALENT; no duplicate component installed |
+| React Bits Counter / CountUp; Magic UI number-ticker | Numeric state feedback | Existing shared NumberTicker remains available on supporting data views | Existing equivalent; no circular Overview KPI strip or new animation runtime |
+| React Flow / XYFlow | Relationship and route topology | Existing Operations Atlas keeps saved branches and explicit dependency links | Existing stack; no new graph framework |
+| Hallmark reference collection | Anti-generic design review / content-and-wiring preservation | Review gate rejects generic hero copy, template card stacks, fake data and lost module actions | Reference/QA prompts only; no runtime package or browser stack installed |
 
-The 19 tracked UX/animation principles remain a source register, not a requirement to force all 19 effects into one view. The route uses only patterns that improve route reading, focus, attention and touch interaction.
+The recovered 441-name React Bits, Magic UI, Cult UI and Motion Primitives catalogue is a candidate library, not 441 academic design laws and not 441 implemented effects. Its adoption matrix records existing equivalents, showcase-only items, candidates and rejected touch patterns. For example, Magnet, SplashCursor, GlareHover and DotGrid are not added to manufacturing data-entry screens. AnimatedList and CountUp are recorded as existing equivalents where AXIMACH already has the suitable behaviour.
 
-## Source-register technique selection for the main dashboard
-
-These selections retain provenance and adoption status:
-
-| Selected technique / source | Dashboard use | Source decision |
-|---|---|---|
-| Responsive layout, typography hierarchy, tabular numerals | Job header, stage labels, quantities, date fields and ledger rows | AXD-0001, AXD-0008, AXD-0011, AXD-0012 |
-| Branch-aware route topology | Actual OperationsAtlas process lanes and explicit saved relationship links | Existing AXIMACH capability; preserve the data model and IDs |
-| Schedule visualisation | Planned and actual windows rendered separately from saved dates | Existing AXIMACH capability; do not estimate missing dates |
-| Resource inspection | Assigned machine, vendor and transport records in the same traveller context | Existing AXIMACH capability; no inferred capability or telemetry |
-| Accessible stage selection | Semantic buttons, selected state, visible focus, keyboard support and mobile touch sizing | AXD-0014, AXD-0280, AXD-0345 |
-| Progressive disclosure / contextual navigation | Three traveller lenses and direct record opening | AXD-0019, AXD-0020 |
-| AnimatedList / CountUp references | Retain only existing equivalent behaviour where it improves list reading or a numeric state change | Recovered register: EXISTING_EQUIVALENT; do not add a duplicate framework |
-| Portfolio/VFX catalogue | Not used as ambient decoration on the operational Overview | Defer to optional Experience Lab, explainers or 3D workspaces |
-
-The 441-name recovered GitHub catalogue is a source of candidates—not a quota. A candidate is adopted only when its job, data, interaction, accessibility and performance case are clear. The first screen's creative character comes from AXIMACH's real production topology and a designed reading order, not from accumulating effects.
+The master A–K source register contains 157 source entries, but only 26 are marked VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL and 118 NOT_INVESTIGATED in the current audit. It would be inaccurate to claim that every supplied source repository has been verified or used. The source register and per-technique adoption matrix remain the evidence of what has actually been investigated and adopted.
 
 ## Validation boundary
 
-The route-first composition is committed to the feature branch. Browser acceptance, exact-head CI, 25-theme screenshot review and mobile/desktop validation must pass before it is accepted. CI success on a previous commit does not certify this design, and a successful build alone is not a visual acceptance.
+The Fieldbook composition and its no-generic-hero requirements are committed to the feature branch. Browser acceptance, desktop/mobile screenshots, all 25 theme treatments, exact-head CI and relevant package checks must pass before this slice is accepted. A successful build alone is not visual acceptance; screenshots must be inspected at the actual latest head.
