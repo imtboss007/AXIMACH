@@ -199,6 +199,8 @@ The implementation uses the already-installed `motion` package and CSS; it adds 
 
 The original master spec has a source-line index of 521 explicit list entries (519 distinct strings). UI/UX Pro Max adds 984 structured records across 11 MIT-licensed catalogues. The recovered GitHub catalogue adds 441 distinct named components/effects/patterns from 460 source occurrences across React Bits, Magic UI, Cult UI and Motion Primitives. The 157-row A–K source status register tracks the wider research inventory. The CLI searches 2,103 mixed structured records; this is not a claim of 2,103 unique techniques.
 
+The recovered catalogue's AXIMACH fit status is separately recorded for all 441 entries. Two key production adaptations are now evidenced: spring-based number feedback on real dashboard KPI changes, and the existing staggered work queue for list-arrival feedback. Background shaders, cursor effects and typography distortions remain showcase-only; AI-native patterns require an approved agent and data model; model viewers require actual CAD assets and a licensed compatible runtime.
+
 **Manufacturing-context source decisions extracted from the imported reasoning catalogue:**
 
 - Inventory/stock screens: functional neutral surfaces, restrained status colours, fast feedback, no gratuitous shadows or 3D effects.
