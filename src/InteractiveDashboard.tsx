@@ -10,6 +10,7 @@ import {
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
+import DashboardSignalPanel from "./DashboardSignalPanel";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
@@ -234,11 +235,12 @@ export default function DashboardWorkspace({
   const syncLabel = syncStatus === "synced" ? "SHARED DATA SYNCED"
     : syncStatus === "syncing" ? "SYNCING"
       : syncStatus === "error" ? "SYNC ERROR · LOCAL COPY RETAINED" : "LOCAL DATA";
+  const plannedOperationsCount = operations.filter(op =>
+    op.status !== "Complete" && op.status !== "Running" && op.status !== "Quality hold").length;
   const filterOptions: { id: OperationFilter; label: string; count: number }[] = [
     { id: "all", label: "All work", count: operations.length },
     { id: "running", label: "Running", count: runningOperations.length },
-    { id: "planned", label: "Planned", count: operations.filter(op =>
-      op.status !== "Complete" && op.status !== "Running" && op.status !== "Quality hold").length },
+    { id: "planned", label: "Planned", count: plannedOperationsCount },
     { id: "exceptions", label: "Exceptions", count: exceptions.length },
     { id: "complete", label: "Complete", count: completedOperations.length }
   ];
@@ -303,8 +305,13 @@ export default function DashboardWorkspace({
     data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
     <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
-        <div className="axdash-heading-copy">
-          <h1>Manufacturing overview</h1>
+        <div className="axdash-heading-brand">
+          <span className="axdash-command-mark" aria-hidden="true"><Factory size={20}/></span>
+          <div className="axdash-heading-copy">
+            <span className="axdash-kicker">AXIMACH / MANUFACTURING INTELLIGENCE</span>
+            <h1>Manufacturing overview</h1>
+            <p>Production, operations and supply-chain signals in one place.</p>
+          </div>
         </div>
         <div className="axdash-header-actions">
           <button type="button" className="axdash-style-trigger" onClick={onOpenThemeStudio} aria-label={"Change visual style. Current style: " + styleLabel}>
@@ -350,6 +357,24 @@ export default function DashboardWorkspace({
         <MetricTile label="Attention required" order={3} value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
           tone={exceptions.length ? "red" : "green"} onClick={() => { setView("production"); setFilter("exceptions"); }} />
       </div>
+      <DashboardSignalPanel
+        completedQuantity={completedQuantity}
+        plannedQuantity={plannedQuantity}
+        completionPercent={completionPercent}
+        openCount={openOperations.length}
+        plannedCount={plannedOperationsCount}
+        runningCount={runningOperations.length}
+        completedCount={completedOperations.length}
+        exceptionCount={exceptions.length}
+        companyCount={companies.length}
+        orderCount={purchaseOrders.length}
+        componentCount={components.length}
+        operationCount={operations.length}
+        activeTransportCount={activeTransport.length}
+        onFilter={nextFilter => { setFilter(nextFilter); setView("command"); }}
+        onOpenShopFloor={() => setView("production")}
+        onSelectModule={onSelectModule}
+      />
       <button type="button" className="axdash-process-flow-toggle" data-testid="dashboard-process-flow-toggle"
         aria-expanded={operationsAtlasOpen} onClick={() => setOperationsAtlasOpen(value => !value)}>
         {operationsAtlasOpen ? "Hide process flow" : "Show process flow"} <ArrowRight size={14} />
