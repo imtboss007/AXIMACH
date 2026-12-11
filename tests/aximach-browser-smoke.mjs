@@ -715,9 +715,22 @@ try {
     while(surface&&getComputedStyle(surface).backgroundColor==="rgba(0, 0, 0, 0)")surface=surface.parentElement;
     const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
     const foreground=parse(getComputedStyle(sample).color);
-    return {surface:surface?.className||surface?.tagName,background,foreground,
-      contrast:background&&foreground?ratio(foreground,background):null};
+    const appShell=document.querySelector(".app-shell");
+    return {
+      surface:surface?.className||surface?.tagName,
+      background,foreground,
+      contrast:background&&foreground?ratio(foreground,background):null,
+      appearance:document.documentElement.dataset.theme,
+      rootThemeText:getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-text").trim(),
+      shellThemeText:appShell?getComputedStyle(appShell).getPropertyValue("--ax-theme-text").trim():"",
+      dashboardText:getComputedStyle(root).getPropertyValue("--axdash-text").trim(),
+      dashboardMuted:getComputedStyle(root).getPropertyValue("--axdash-muted").trim(),
+      pageBackground:appShell?getComputedStyle(appShell).backgroundColor:"",
+      titleColor:root.querySelector(".oa-heading-copy h2")?getComputedStyle(root.querySelector(".oa-heading-copy h2")).color:"",
+      workspaceHeadingColor:root.querySelector(".axdash-workspace-index-heading h2")?getComputedStyle(root.querySelector(".axdash-workspace-index-heading h2")).color:""
+    };
   });
+  console.log("FIELD BOOK CONTRAST "+JSON.stringify(fieldbookContrast));
   if(!fieldbookContrast||!Number.isFinite(fieldbookContrast.contrast)||fieldbookContrast.contrast<4.5){
     throw new Error("Fieldbook workspace labels must retain readable contrast against the rendered surface: "+JSON.stringify(fieldbookContrast));
   }
@@ -2296,6 +2309,7 @@ try {
     throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
   console.log("PASS mobile job traveller: saved route stages remain touch-safe and scroll within the route lane");
+  await mobilePage.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-390.png"});
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   const mobileBusinessNetwork=page.locator("[data-view='network']");
   await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
