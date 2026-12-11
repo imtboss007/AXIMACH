@@ -243,10 +243,9 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
 
 
 test("Main dashboard leads with the real job traveller instead of a generic KPI cockpit", async () => {
-  const [dashboard, atlas, signal] = await Promise.all([
+  const [dashboard, atlas] = await Promise.all([
     read("../src/InteractiveDashboard.tsx"),
-    read("../src/OperationsAtlas.tsx"),
-    read("../src/DashboardSignalPanel.tsx")
+    read("../src/OperationsAtlas.tsx")
   ]);
   const overviewStart = dashboard.indexOf('{view === "command" &&');
   const overviewEnd = dashboard.indexOf('{view === "production" &&', overviewStart);
@@ -262,5 +261,5 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
   assert.match(atlas, /JOB TRAVELLER \/ SAVED ROUTE/);
   assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
   assert.match(atlas, /branchNames\.map\(branch/);
-  assert.match(signal, /CONNECTED RECORDS/);
+  assert.doesNotMatch(dashboard, /import DashboardSignalPanel/);
 });
