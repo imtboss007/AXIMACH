@@ -1031,39 +1031,44 @@ try {
   }
   console.log("PASS 412x660 Android dashboard masthead: stacked title, three 48px touch actions, 8px spacing and no overflow");
   await mobilePage.setViewportSize({ width: 390, height: 844 });
-  const mobileModes=mobilePage.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
-  await mobileModes.filter({hasText:"Workspaces"}).click();
-  const mobileWorkspaceDesign=await mobilePage.locator("[data-view='workspaces']").evaluate(element=>{
-    const root=document.querySelector("[data-testid='dashboard-cockpit']");
-    const flow=element.querySelector(".axdash-flowline");
-    const stages=[...element.querySelectorAll(".axdash-flow-stage")];
-    const production=element.querySelector(".axdash-flow-stage[data-stage='production']");
-    const hero=root?.querySelector(".axdash-hero");
-    const orbit=element.querySelector("[data-testid='workspace-orbit']");
+  // The former "Workspaces" dashboard tab was removed. The current mobile
+  // information architecture exposes the separate 3D Command Centre instead.
+  await mobilePage.locator("button[aria-label='Open 3D command centre']").click();
+  const mobileCommandCentre=mobilePage.locator("[data-testid='command-centre-workspace']");
+  await mobileCommandCentre.waitFor({state:"visible",timeout:12000});
+  const mobileCommandOrb=mobileCommandCentre.locator(".ax-orb-stage");
+  await mobileCommandOrb.waitFor({state:"visible",timeout:10000});
+  const mobileCommandCentreGeometry=await mobileCommandCentre.evaluate(element=>{
+    const rect=node=>{const r=node?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+    const graphic=element.querySelector(".hero-graphic");
+    const orb=element.querySelector(".ax-orb-stage");
     return {
-      viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
-      modules:element.querySelectorAll(".axdash-flow-module").length,stages:stages.length,
-      flowColumns:getComputedStyle(flow).gridTemplateColumns.split(" ").length,
-      productionModules:production?.querySelectorAll(".axdash-flow-module").length||0,
-      heroHeight:hero?.getBoundingClientRect().height||0,
-      orbBackdrop:getComputedStyle(orbit,"::before").backgroundImage,
-      navWidth:root?.querySelector(".axdash-modebar").getBoundingClientRect().width||0,
-      navScrollWidth:root?.querySelector(".axdash-modebar").scrollWidth||0,
-      orbSatellites:orbit?.querySelectorAll(".ax-orb-satellite-3d").length||0,
-      orbWidth:orbit?.getBoundingClientRect().width||0,
-      duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0,
-      cardCount:element.querySelectorAll(".axdash-workspace-card,.axdash-universe-card").length
+      viewportWidth:document.documentElement.clientWidth,
+      documentWidth:document.documentElement.scrollWidth,
+      page:rect(element),
+      graphic:rect(graphic),
+      orb:rect(orb),
+      moduleCount:element.querySelectorAll(".ax-orb-satellite-3d").length,
+      recordShellCount:element.querySelectorAll(".ax-orb-lower-node").length,
+      liveRecordCards:element.querySelectorAll(".ax-orb-lower-summary-card").length
     };
   });
-  if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.flowColumns!==1||
-     mobileWorkspaceDesign.modules!==12||mobileWorkspaceDesign.stages!==6||mobileWorkspaceDesign.productionModules!==1||
-     mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>160||
-     mobileWorkspaceDesign.orbSatellites!==22||mobileWorkspaceDesign.orbWidth>mobileWorkspaceDesign.viewport+1||
-     mobileWorkspaceDesign.navScrollWidth>mobileWorkspaceDesign.navWidth+1||
-     mobileWorkspaceDesign.duplicateCatalogue!==0){
-    throw new Error("Mobile spatial manufacturing universe is clipped or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
+  if(mobileCommandCentreGeometry.documentWidth>mobileCommandCentreGeometry.viewportWidth+1||
+     !mobileCommandCentreGeometry.graphic||!mobileCommandCentreGeometry.orb||
+     mobileCommandCentreGeometry.graphic.left < -1||
+     mobileCommandCentreGeometry.graphic.right > mobileCommandCentreGeometry.viewportWidth+1||
+     mobileCommandCentreGeometry.moduleCount!==22||
+     mobileCommandCentreGeometry.recordShellCount!==6||
+     mobileCommandCentreGeometry.liveRecordCards!==6){
+    throw new Error("Phone 3D Command Centre must preserve 22 module satellites and six live record controls without viewport overflow: "+JSON.stringify(mobileCommandCentreGeometry));
   }
-  await mobileModes.filter({hasText:"Overview"}).click();
+  console.log("PASS phone 3D Command Centre: 22 module satellites, six live record controls and no horizontal overflow");
+  await mobilePage.locator("button[aria-label='Open main dashboard']").click();
+  await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  const processFlowToggle=mobilePage.locator("[data-testid='dashboard-process-flow-toggle']");
+  await processFlowToggle.click();
+  await mobilePage.locator(".oa-atlas").waitFor({state:"visible",timeout:12000});
+
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
