@@ -706,9 +706,12 @@ try {
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    const background=parse(getComputedStyle(root).backgroundColor);
+    let surface=root;
+    while(surface&&getComputedStyle(surface).backgroundColor==="rgba(0, 0, 0, 0)")surface=surface.parentElement;
+    const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
     const foreground=parse(getComputedStyle(sample).color);
-    return {background,foreground,contrast:background&&foreground?ratio(foreground,background):null};
+    return {surface:surface?.className||surface?.tagName,background,foreground,
+      contrast:background&&foreground?ratio(foreground,background):null};
   });
   if(!fieldbookContrast||!Number.isFinite(fieldbookContrast.contrast)||fieldbookContrast.contrast<4.5){
     throw new Error("Fieldbook workspace labels must retain readable contrast against the rendered surface: "+JSON.stringify(fieldbookContrast));
