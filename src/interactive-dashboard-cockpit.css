@@ -969,3 +969,62 @@
   .axdash.dashboard-cockpit-redesign .dashboard-cockpit-command,
   .axdash.dashboard-cockpit-redesign .axdash-priority-list button{transition:none!important}
 }
+
+
+/* The legacy compact-header grid is intentionally superseded on this page. */
+.axdash.dashboard-cockpit-redesign .axdash-simple-header{
+  display:flex!important;
+  flex-direction:column!important;
+  grid-template-columns:none!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  padding:12px 3px 13px!important;
+  border:0!important;
+  border-bottom:1px solid var(--dash-line)!important;
+  border-left:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-simple-header .axdash-simple-heading{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:18px!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-simple-header .axdash-heading-copy{
+  flex:1 1 auto!important;
+  width:auto!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-simple-header .dashboard-cockpit-command{
+  min-height:44px!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workqueue,
+.axdash.dashboard-cockpit-redesign .axdash-priority-card{
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workqueue{
+  background:transparent!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-priority-card{
+  background:color-mix(in srgb,var(--dash-panel) 38%,transparent)!important;
+}
+@media(max-width:680px){
+  .axdash.dashboard-cockpit-redesign .axdash-simple-header{
+    display:flex!important;
+    flex-direction:column!important;
+    grid-template-columns:none!important;
+    gap:9px!important;
+    padding:10px 1px 12px!important;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-simple-header .axdash-simple-heading{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:flex-start!important;
+    gap:9px!important;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-simple-header .axdash-heading-copy{width:100%!important}
+  .axdash.dashboard-cockpit-redesign .axdash-simple-header .dashboard-cockpit-command{min-height:48px!important}
+}
