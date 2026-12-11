@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
@@ -74,6 +74,25 @@ const QUICK_MODULES: { id: string; label: string; detail: string; icon: LucideIc
 
 
 
+/**
+ * Numeric KPI feedback adapted from the MIT-licensed Cult UI AnimatedNumber pattern.
+ * Source: https://github.com/nolly-studio/cult-ui/blob/d71b1428b811c2779d46ea41b7ef8c9f9c9991c2/apps/www/components/animate/animated-number.tsx
+ * Uses AXIMACH's existing Motion runtime only; no extra animation or UI dependency.
+ * The first value renders immediately. Only subsequent saved-record changes interpolate.
+ */
+function MetricNumber({ value }: { value: number }) {
+  const prefersReducedMotion = useReducedMotion();
+  const spring = useSpring(value, { stiffness: 190, damping: 28, mass: 0.55 });
+  const display = useTransform(spring, current => Math.round(current).toLocaleString("en-IN"));
+
+  useEffect(() => {
+    spring.set(value);
+  }, [spring, value]);
+
+  if (prefersReducedMotion) return <>{value.toLocaleString("en-IN")}</>;
+  return <motion.span aria-hidden="true">{display}</motion.span>;
+}
+
 function MetricTile({
   label, value, detail, icon: Icon, tone = "default", onClick
 }: {
@@ -82,7 +101,7 @@ function MetricTile({
 }) {
   return <button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong aria-live="polite" aria-atomic="true">{typeof value === "number" ? value.toLocaleString("en-IN") : value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong aria-live="polite" aria-atomic="true">{typeof value === "number" ? <MetricNumber value={value} /> : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
   </button>;
 }
