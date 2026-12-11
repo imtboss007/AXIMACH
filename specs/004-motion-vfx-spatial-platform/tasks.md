@@ -28,3 +28,11 @@
 - [ ] T013 [P] [US2] Measure representative low-end and high-end viewport performance and record the method.
 - [ ] T014 [US3] Re-run 3D Command Centre, process scene and manufacturing graph browser/Android acceptance.
 - [ ] T015 [US1/US2/US3] Converge remaining tasks against all feature requirements and success criteria.
+
+
+## Phase 5: Owner-supplied effect references
+
+- [ ] T016 [P] [US2] Inspect and define the actual visual behaviour of Action spiral, Dynamic hand, Infinite gallery, Zero gravity, 3D environment and Dust hologram from the owner screenshots and identifiable source references; record uncertainty where a label is ambiguous.
+- [ ] T017 [US2] Record one evidence-backed IMPLEMENT / DEFER / REJECT decision for each of the six effects in the capability/source register; do not claim catalogue presence as implementation.
+- [ ] T018 [US2] Add working, opt-in Experience Lab previews only for effects approved by T017; connect real intensity/quality/reset controls and reduced-motion/static fallback.
+- [ ] T019 [US2] Validate mobile GPU/CPU cost, pause-on-hidden, interruption, cleanup and WebGL-unavailable behaviour for each active preview.
