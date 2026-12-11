@@ -24,7 +24,8 @@
     "test:visual-experience": "node --test tests/aximach-visual-experience-engine.test.mjs",
     "design:intelligence:summary": "node scripts/aximach-design-intelligence.mjs summary",
     "design:intelligence:manufacturing": "node scripts/aximach-design-intelligence.mjs manufacturing --limit 30",
-    "test:design-intelligence": "node --test tests/aximach-design-intelligence.test.mjs"
+    "test:design-intelligence": "node --test tests/aximach-design-intelligence.test.mjs",
+    "design:slop-audit": "npx --yes impeccable@4.13.8 detect --github src/"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
