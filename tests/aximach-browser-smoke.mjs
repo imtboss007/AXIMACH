@@ -313,13 +313,42 @@ try {
         iconTreatment:element.getAttribute("data-icon-treatment"),
         componentVariant:element.getAttribute("data-component-variant"),
         font:dashboardStyle.fontFamily,
-        panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius
+        panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius,
+        contrast:(()=>{
+          const parse=value=>{
+            const match=String(value).match(/rgba?\(([^)]+)\)/);
+            return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
+          };
+          const luminance=rgb=>rgb.map(value=>{
+            const channel=value/255;
+            return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
+          }).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
+          const ratio=(first,second)=>{
+            if(!first||!second)return null;
+            const a=luminance(first),b=luminance(second);
+            return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+          };
+          let surface=element;
+          while(surface&&getComputedStyle(surface).backgroundColor==="rgba(0, 0, 0, 0)")surface=surface.parentElement;
+          const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
+          const selectors=[
+            ".axdash-workspace-index-heading h2",
+            ".axdash-workspace-index-grid button strong",
+            ".oa-heading-copy h2",
+            ".oa-focus h3"
+          ];
+          return Object.fromEntries(selectors.map(selector=>{
+            const node=element.querySelector(selector);
+            return [selector,node?ratio(parse(getComputedStyle(node).color),background):null];
+          }));
+        })()
       };
     });
     const expectedDashboardAccent=preset.id==="industrial-engineering"?"#c3633d":applied.rootAccent;
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
       applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
-      !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius){
+      !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
+      Object.values(applied.contrast||{}).some(value=>!Number.isFinite(value)||value<4.5)){
       throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));
     }
     dashboardStyleAccents.add(applied.rootAccent);
