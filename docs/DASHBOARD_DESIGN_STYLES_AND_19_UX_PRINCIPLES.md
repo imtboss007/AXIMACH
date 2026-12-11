@@ -80,7 +80,7 @@ Source-level regression assertions and Playwright browser acceptance are committ
 
 The main overview uses a manufacturing command composition rather than a generic SaaS card wall:
 
-- **AXIMACH command masthead** — brand lockup, operating context, saved-data sync state and the existing saved-data sync state and the existing 3D workspace action.
+- **AXIMACH command masthead** — a compact operational title, saved-data sync state, date context and the existing 3D workspace action.
 - **Production pulse** — SVG progress ring computed from completed operation quantity divided by planned operation quantity. The displayed numerator and denominator are the saved quantities used by the calculation.
 - **Operational state actions** — Running, Queued, Complete and Attention controls are live filters into the existing work queue. Queued follows the same rule as the work-queue Planned filter; Attention uses recorded overdue and quality-hold operations.
 - **Connected record pathway** — Companies, Orders, Parts, Operations and In transit are navigation nodes showing counts of existing records. These are record-coverage touchpoints, not simulated process stages or inferred hand-offs.
