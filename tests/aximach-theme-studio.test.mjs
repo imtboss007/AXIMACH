@@ -148,8 +148,14 @@ test("Manufacturing overview uses theme-aware readable text and a static surface
   assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
   assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
     "An obsolete outer two-column grid must not constrain the compact dashboard layout.");
-  assert.ok(!dashboard.includes("<motion") && !dashboard.includes("RollingMetricValue"),
-    "Dashboard counters and navigation must not animate.");
+  assert.ok(dashboard.includes("function MetricNumber") && dashboard.includes("useSpring(value") &&
+    dashboard.includes("if (prefersReducedMotion) return"),
+    "Real KPI value changes may use spring motion with a static reduced-motion fallback.");
+  const navStart = dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd = dashboard.indexOf("</nav>", navStart);
+  assert.ok(navStart >= 0 && navEnd > navStart);
+  assert.doesNotMatch(dashboard.slice(navStart, navEnd), /<motion/,
+    "Dashboard view navigation remains static.");
 });
 
 
