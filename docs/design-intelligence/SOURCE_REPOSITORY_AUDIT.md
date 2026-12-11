@@ -49,6 +49,64 @@ The governing source contains **157 named entries across 11 groups**. After de-d
 - Treat VFX/video engines as optional content-production tools, not default dashboard dependencies.
 - Prioritise sources that materially improve manufacturing workflows, mobile usability, accessibility, responsive behaviour, visual quality and automated verification.
 
+## UI/UX Pro Max catalogue imported into the feature branch
+
+**Source:** [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)  
+**Licence:** MIT; exact upstream `LICENSE` is retained at `data/design-intelligence/ui-ux-pro-max/LICENSE`.  
+**Snapshot date in upstream catalogue summary:** 26 November 2026.
+
+The following source data files are now vendored and searchable from AXIMACH:
+
+| Dataset | Records | Meaning |
+|---|---:|---|
+| `ui-reasoning.csv` | 194 | Interface decision profiles |
+| `ux-guidelines.csv` | 141 | UX and accessibility guidelines |
+| `styles.csv` | 89 | 80 searchable style records plus 9 deprecated records |
+| `motion.csv` | 20 | Motion presets |
+| `charts.csv` | 25 | Chart-type recommendations |
+| `colors.csv` | 194 | Product colour palettes |
+| `typography.csv` | 74 | Typography pairings |
+| `react-performance.csv` | 44 | React performance guidelines |
+| `app-interface.csv` | 32 | App-interface patterns and UX guidance |
+| `react.csv` | 66 | React stack-specific guidelines |
+| `icons.csv` | 105 | Curated icon records |
+| **Total** | **984** | **Mixed catalogue records—not 984 unique techniques** |
+
+The source summary separately reports 1,934 Google Font records, 1,512 upstream Phosphor icon records and 1,346 stack guidelines across 23 stacks; those large indexes are not all imported. The React stack slice was selected because AXIMACH is a React application.
+
+### AXIMACH search and validation
+
+The feature branch now contains:
+
+- `scripts/aximach-design-intelligence.mjs` — zero-dependency CSV search CLI with catalogue and manufacturing-context queries.
+- `tests/aximach-design-intelligence.test.mjs` — CSV parser, source-count, search and manufacturing-shortlist regression tests.
+- `package.json` commands: `design:intelligence:summary`, `design:intelligence:manufacturing`, `test:design-intelligence`.
+- The regression test is included in `test:functional`, so CI checks the vendored catalogue.
+
+Examples:
+
+```bash
+npm run design:intelligence:summary
+npm run design:intelligence:manufacturing
+node scripts/aximach-design-intelligence.mjs search "process map mobile accessibility" --limit 20
+node scripts/aximach-design-intelligence.mjs search "quality inspection manufacturing" --catalog reasoning,ux,charts
+```
+
+The CLI surfaces recommendations with their originating dataset and source fields. It does not automatically apply a visual treatment to production screens.
+
+### Other inspected design and anti-slop sources
+
+| Source | Reusable capability | AXIMACH decision |
+|---|---|---|
+| [Unslop](https://github.com/heydamir/unslop) | Screen redline sequence, anti-slop signs, spacing/type/colour/motion tokens | Adapt audit sequence and rules; retain CC BY 4.0 attribution |
+| [gstack](https://github.com/garrytan/gstack) | Design review, motion doctrine, measured design-taste workflow | Reuse principles and review gates; do not install the whole agent harness |
+| [Hallmark](https://github.com/Nutlope/hallmark) | Fifty material themes, non-negotiable quality floor, rendered lint gates | Adopt relevant quality gates; do not replace the existing industrial product design |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Twenty-four design commands and 62 deterministic anti-slop rules | Evaluate its free CLI detector for CI; avoid runtime dependencies |
+| [Huashu Design](https://github.com/alchaincyf/huashu-design) | Ninety-two style directions, design critique, animation and web references | Use selective style/motion recipes; its 430+ claim is a reference/assets/scripts collection, not 430 distinct techniques |
+| [Huashu Motion](https://github.com/alchaincyf/huashu-motion) | Motion craft, rhythm, camera and composition guidance | Adapt optional demo/experience motion, not perpetual dashboard motion |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML-based video/composition engine | Optional product-demo output; Apache 2.0 |
+| [VoiceStudio](https://github.com/VoiceStudio-Labs/VoiceStudio) | Local voice production | Separate AGPL-3.0 product; no code transplant without copyleft review |
+
 ## Original A–K register (preserved)
 
 ## 2. Complete source repository register
