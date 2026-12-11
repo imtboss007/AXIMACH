@@ -137,3 +137,12 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - Audited Unslop, gstack, Ruflo, Hallmark, Impeccable, Huashu Design/Motion, HyperFrames, VoiceStudio and component/agent-protocol alternatives. Exact statuses/licences/compatibility are in `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md`.
 - Extended mobile dashboard touch targets to 48px with 8px spacing; added a Playwright check. The first test failure was a DOM-order assumption, corrected in commit `3e2bb4c`.
 - No Tailwind, GSAP, Three.js/R3F/Drei, CopilotKit, Vercel AI SDK or paid service was added. Nothing was merged or deployed.
+
+## 11 Dec 2026 — Recovered 441-name technique library and KPI interaction
+
+- Imported the recovered 441-name GitHub component/technique catalogue (460 source occurrences across React Bits, Magic UI, Cult UI and Motion Primitives) into `data/design-intelligence/recovered-github-techniques-441.csv`.
+- Added `data/design-intelligence/recovered-technique-adoption-matrix.csv` with a decision and rationale for every item; preserved source repositories and pinned URLs.
+- Extended the local catalogue search CLI and regression tests to cover all 441 names and the adoption matrix.
+- Integrated spring-based animated numeric feedback into dashboard KPI tiles for actual saved-record count changes, adapting the Cult UI AnimatedNumber technique to AXIMACH's existing Motion runtime. Respects reduced motion; no additional runtime dependency.
+- Kept current work-queue stagger, record-based progress and existing dialog/gallery patterns as existing equivalents instead of duplicating them. Decorative VFX remain showcase-only; AI-native and model/map patterns remain deferred pending secure backend or real asset/data evidence.
+- The new catalogue raises the mixed searchable inventory to 2,103 structured records (521 original master-spec entries +984 UI/UX Pro Max +157 A–K register rows +441 recovered GitHub technique names). This is not 2,103 unique techniques.
