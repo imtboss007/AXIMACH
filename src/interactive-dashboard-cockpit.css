@@ -1242,3 +1242,277 @@
     justify-content:flex-start;
   }
 }
+
+
+/* Production desk — industrial editorial hierarchy, not an AI metric cockpit. */
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-header{
+  position:relative;
+  min-height:0;
+  padding:12px 3px 13px!important;
+  border:0!important;
+  border-bottom:1px solid var(--dash-line)!important;
+  border-left:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-header:before,
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-header:after{
+  display:none!important;
+  content:none!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-simple-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-heading-copy h1{
+  margin:0;
+  color:var(--dash-ink);
+  font:720 clamp(23px,2.5vw,31px)/1.02 "Space Grotesk",Inter,sans-serif;
+  letter-spacing:-.045em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-header-deck{
+  margin:5px 0 0;
+  color:var(--dash-muted);
+  font-size:11px;
+  line-height:1.35;
+}
+.axdash.dashboard-cockpit-redesign .axdash-header-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-command{
+  min-height:44px;
+  border:1px solid var(--dash-line);
+  border-radius:3px;
+  background:transparent;
+  color:var(--dash-ink);
+  font-size:11px;
+  box-shadow:none;
+}
+.axdash.dashboard-cockpit-redesign .dashboard-cockpit-command:hover{
+  transform:none;
+  border-color:var(--dash-accent);
+  background:color-mix(in srgb,var(--dash-accent) 6%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-simple-status{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:14px;
+  color:var(--dash-muted);
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-simple-status .axdash-sync{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-command-grid{
+  grid-template-columns:minmax(0,1.65fr) minmax(245px,.7fr);
+  gap:clamp(16px,2.2vw,28px);
+  align-items:start;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel{
+  border:0;
+  border-top:1px solid var(--dash-line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workqueue{
+  padding:15px 0 12px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-priority-card{
+  padding:15px 0 12px 15px;
+  border-left:2px solid color-mix(in srgb,var(--axdash-red) 72%,var(--dash-line));
+  border-top:1px solid var(--dash-line);
+  background:color-mix(in srgb,var(--dash-panel) 40%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading{
+  margin-bottom:13px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading h2{
+  font-size:17px;
+  letter-spacing:-.025em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-heading p{
+  max-width:58ch;
+  font-size:11px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-search{
+  min-height:42px;
+  padding:0 2px;
+  border:0;
+  border-bottom:1px solid var(--dash-line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.axdash.dashboard-cockpit-redesign .axdash-search:focus-within{
+  border-color:var(--dash-accent);
+  box-shadow:inset 0 -1px var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-filterbar{
+  gap:0;
+  margin:10px 0 5px;
+  border-bottom:1px solid var(--dash-line);
+}
+.axdash.dashboard-cockpit-redesign .axdash-filterbar button{
+  min-height:38px;
+  padding:0 11px 0 0;
+  margin-right:15px;
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:var(--dash-muted);
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-filterbar button b{
+  color:inherit;
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+}
+.axdash.dashboard-cockpit-redesign .axdash-filterbar button.is-active{
+  border-bottom-color:var(--dash-accent);
+  background:transparent;
+  color:var(--dash-ink);
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row{
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:14px;
+  min-height:68px;
+  padding:12px 3px;
+  border-bottom:1px solid color-mix(in srgb,var(--dash-line) 75%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row:hover,
+.axdash.dashboard-cockpit-redesign .axdash-operation-row.is-selected{
+  background:color-mix(in srgb,var(--dash-accent) 4%,transparent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-row.is-selected{
+  padding-left:10px;
+  box-shadow:inset 2px 0 0 var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-symbol{display:none}
+.axdash.dashboard-cockpit-redesign .axdash-operation-main{gap:4px}
+.axdash.dashboard-cockpit-redesign .axdash-operation-main strong{
+  color:var(--dash-ink);
+  font-size:12px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-main small,
+.axdash.dashboard-cockpit-redesign .axdash-operation-meta{
+  color:var(--dash-muted);
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-progress-track{
+  height:2px;
+  margin-top:5px;
+  border-radius:0;
+  background:var(--dash-line);
+}
+.axdash.dashboard-cockpit-redesign .axdash-progress-track b{
+  border-radius:0;
+  background:var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign .axdash-status{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  font-size:9px;
+  font-weight:650;
+}
+.axdash.dashboard-cockpit-redesign .axdash-operation-end>b{
+  color:var(--dash-muted);
+  font-variant-numeric:tabular-nums;
+}
+.axdash.dashboard-cockpit-redesign .axdash-priority-count{
+  border:0;
+  border-radius:0;
+  background:transparent;
+  font-size:18px;
+  font-variant-numeric:tabular-nums;
+}
+.axdash.dashboard-cockpit-redesign .axdash-priority-list button{
+  min-height:54px;
+  padding:9px 0;
+  border-bottom:1px solid var(--dash-line);
+}
+.axdash.dashboard-cockpit-redesign .axdash-priority-list strong{
+  color:var(--dash-ink);
+  font-size:11px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-priority-list small{
+  color:var(--dash-muted);
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-link{
+  justify-content:flex-start;
+  min-height:42px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--dash-accent);
+  font-size:11px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-top:9px;
+  border-top:1px solid var(--dash-line);
+  color:var(--dash-muted);
+  font-size:10px;
+}
+.axdash.dashboard-cockpit-redesign .axdash-panel-footer button{
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--dash-accent);
+  font-size:10px;
+}
+@media(max-width:920px){
+  .axdash.dashboard-cockpit-redesign .axdash-command-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-priority-card{
+    padding:14px 0;
+    border-left:0;
+    border-top:1px solid color-mix(in srgb,var(--axdash-red) 65%,var(--dash-line));
+  }
+}
+@media(max-width:680px){
+  .axdash.dashboard-cockpit-redesign .dashboard-cockpit-header{
+    padding:10px 1px 12px!important;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-simple-heading{
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-heading-copy h1{font-size:24px!important}
+  .axdash.dashboard-cockpit-redesign .axdash-header-actions{width:auto;justify-content:flex-start}
+  .axdash.dashboard-cockpit-redesign .axdash-header-actions button{min-height:48px}
+  .axdash.dashboard-cockpit-redesign .axdash-simple-status{
+    justify-content:flex-start;
+    flex-wrap:wrap;
+    gap:7px 12px;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-panel-footer{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash.dashboard-cockpit-redesign .axdash-operation-row,
+  .axdash.dashboard-cockpit-redesign .dashboard-cockpit-command,
+  .axdash.dashboard-cockpit-redesign .axdash-priority-list button{transition:none!important}
+}
