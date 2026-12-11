@@ -1,13 +1,13 @@
 import { flushSync } from "react-dom";
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
   Layers3, Network, Package, Route, Search, ShieldCheck, Truck, Users,
-  Workflow, Wrench, Zap, Palette, type LucideIcon
+  Workflow, Wrench, Zap, type LucideIcon
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
 import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 import DashboardSignalPanel from "./DashboardSignalPanel";
@@ -38,7 +38,6 @@ type Props = {
   onOpenModules: () => void;
   moduleCount: number;
   designStyleId: string;
-  onOpenThemeStudio: () => void;
 };
 type DashboardView = "command" | "production" | "network" | "insights";
 type OperationFilter = "all" | "running" | "planned" | "complete" | "exceptions";
@@ -95,7 +94,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export default function DashboardWorkspace({
-  onSelectModule, onOpenCommandCentre, onOpenModules, moduleCount, designStyleId, onOpenThemeStudio
+  onSelectModule, onOpenCommandCentre, onOpenModules, moduleCount, designStyleId
 }: Props) {
   const { data, syncStatus } = useManufacturingData();
   const companies = activeRows(data.companies);
@@ -145,7 +144,7 @@ export default function DashboardWorkspace({
   const recentOperations = sortedOperations.slice(0, 20);
 
   const [initialPreferences] = useState(() => {
-    const defaults = { view: "command" as DashboardView, density: "balanced" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground, motionMode: "balanced" as "reduced" | "balanced" | "expressive" };
+    const defaults = { view: "command" as DashboardView, density: "balanced" as Density, showPriority: true, showRoute: true, background: "mat" as DashboardBackground };
     try {
       const raw = typeof window !== "undefined" ? window.localStorage.getItem("aximach.dashboard.experience.v2") : null;
       const saved = raw ? JSON.parse(raw) : {};
@@ -154,8 +153,7 @@ export default function DashboardWorkspace({
         density: saved.density === "comfortable" || saved.density === "compact" || saved.density === "balanced" ? saved.density as Density : defaults.density,
         showPriority: typeof saved.showPriority === "boolean" ? saved.showPriority : defaults.showPriority,
         showRoute: typeof saved.showRoute === "boolean" ? saved.showRoute : defaults.showRoute,
-        background: DASHBOARD_BACKGROUNDS.some(item=>item.id===saved.background) ? saved.background as DashboardBackground : defaults.background,
-        motionMode: saved.motionMode === "reduced" || saved.motionMode === "expressive" || saved.motionMode === "balanced" ? saved.motionMode : defaults.motionMode
+        background: DASHBOARD_BACKGROUNDS.some(item=>item.id===saved.background) ? saved.background as DashboardBackground : defaults.background
       };
     } catch { return defaults; }
   });
@@ -168,16 +166,15 @@ export default function DashboardWorkspace({
   const [showPriority] = useState<boolean>(initialPreferences.showPriority);
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
   const [background] = useState<DashboardBackground>(initialPreferences.background);
-  const [motionMode,setMotionMode] = useState<"reduced"|"balanced"|"expressive">(initialPreferences.motionMode);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const activeMotionMode = prefersReducedMotion ? "reduced" : motionMode;
+  const { effectiveMotion } = useAximachExperience();
+  const activeMotionMode = effectiveMotion;
+  const prefersReducedMotion = activeMotionMode === "reduced";
   const styleTokens = resolveDesignStyleTokens(designStyleId);
   const styleLabel = DESIGN_STYLE_PRESETS.find(item=>item.id===designStyleId)?.label ?? "Industrial Engineering";
-  const cycleMotionMode = () => setMotionMode(current => current === "balanced" ? "expressive" : current === "expressive" ? "reduced" : "balanced");
   const selectOperationWithTransition = (id: string) => {
     const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
     if (activeMotionMode === "reduced" || !transitionDocument.startViewTransition) {
@@ -194,10 +191,10 @@ export default function DashboardWorkspace({
   useEffect(() => {
     try {
       localStorage.setItem("aximach.dashboard.experience.v2", JSON.stringify({
-        view, density, showPriority, showRoute, background, motionMode
+        view, density, showPriority, showRoute, background
       }));
     } catch { /* Dashboard remains usable when browser storage is unavailable. */ }
-  }, [view, density, showPriority, showRoute, background, motionMode]);
+  }, [view, density, showPriority, showRoute, background]);
 
   const operationMatchesFilter = (op: typeof operations[number]) => {
     if (filter === "running") return op.status === "Running";
@@ -305,21 +302,10 @@ export default function DashboardWorkspace({
     data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
     <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
       <div className="axdash-simple-heading">
-        <div className="axdash-heading-brand">
-          <span className="axdash-command-mark" aria-hidden="true"><Factory size={20}/></span>
-          <div className="axdash-heading-copy">
-            <span className="axdash-kicker">AXIMACH / MANUFACTURING INTELLIGENCE</span>
-            <h1>Manufacturing overview</h1>
-            <p>Production, operations and supply-chain signals in one place.</p>
-          </div>
+        <div className="axdash-heading-copy">
+          <h1>Manufacturing overview</h1>
         </div>
         <div className="axdash-header-actions">
-          <button type="button" className="axdash-style-trigger" onClick={onOpenThemeStudio} aria-label={"Change visual style. Current style: " + styleLabel}>
-            <Palette size={14}/> <span>{styleLabel}</span>
-          </button>
-          <button type="button" className="axdash-motion-trigger" onClick={cycleMotionMode} aria-label={"Motion mode: " + activeMotionMode + ". Change motion mode"}>
-            <Gauge size={14}/> <span>{activeMotionMode === "reduced" ? "Motion off" : activeMotionMode === "expressive" ? "Motion +" : "Motion"}</span>
-          </button>
           <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
             <Command size={15} /> 3D workspace
           </button>
@@ -347,16 +333,6 @@ export default function DashboardWorkspace({
     </nav>
 
     {view === "command" && <div className="axdash-view" data-view="command">
-      <div className="axdash-metric-grid">
-        <MetricTile label="Open operations" order={0} value={openOperations.length} detail="Not marked complete" icon={Activity}
-          onClick={() => { setView("production"); setFilter("all"); }} />
-        <MetricTile label="Running now" order={1} value={runningOperations.length} detail="Saved running status" icon={Zap} tone="green"
-          onClick={() => { setView("production"); setFilter("running"); }} />
-        <MetricTile label="Quantity completion" order={2} value={completionPercent + "%"} detail={completedQuantity.toLocaleString("en-IN") + " / " + plannedQuantity.toLocaleString("en-IN") + " pcs"} icon={Gauge}
-          onClick={() => setView("insights")} />
-        <MetricTile label="Attention required" order={3} value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
-          tone={exceptions.length ? "red" : "green"} onClick={() => { setView("production"); setFilter("exceptions"); }} />
-      </div>
       <DashboardSignalPanel
         completedQuantity={completedQuantity}
         plannedQuantity={plannedQuantity}
