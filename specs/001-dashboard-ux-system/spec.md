@@ -82,6 +82,7 @@ The dashboard remains a concise overview of actual AXIMACH data and navigates to
 - **FR-010**: All implementation and acceptance code MUST reuse the existing project toolchain unless research justifies a new dependency and the owner approves it.
 - **FR-011**: The Main Dashboard Overview MUST lead with the existing branch-aware Operations Atlas for the selected saved purchase-order line. Only saved operation stages, branches and explicit route relationships may be shown; visual order MUST NOT imply an unsaved dependency.
 - **FR-012**: Selecting an operation from the traveller or work ledger MUST synchronize one focus inspector for that same saved job line. Route logic, schedule and resource lenses MUST preserve source records, planned/actual date distinction and missing-data states; duplicate selected-operation cards, generic KPI strips and pseudo-process navigation paths MUST NOT be reintroduced.
+- **FR-013**: The Overview MUST retain four perspectives, the All Modules directory route and six direct common-workspace routes. It MUST NOT add a generic hero masthead or a duplicate dashboard-only 3D Command Centre action; the 3D workspace remains available through application navigation.
 
 ### Key Entities
 
@@ -100,6 +101,7 @@ The dashboard remains a concise overview of actual AXIMACH data and navigates to
 - **SC-006**: Latest-head web build, browser acceptance and relevant package workflows complete successfully before the slice is declared validated.
 - **SC-007**: The Overview traveller shows only the selected PO line's saved operations, branch names and explicit relationship records, with no invented dependency links.
 - **SC-008**: Selecting any visible traveller stage updates the same operation inspector; planned and actual schedule windows remain separate, missing dates remain missing and mobile route scrolling does not expand the page width.
+- **SC-009**: The Overview presents four perspectives, six common workspace shortcuts and All Modules at desktop and 412×660 / 390×844 phone sizes; every primary shortcut remains at least 44px high, without a repeated dashboard hero or 3D CTA.
 
 ## Assumptions
 
