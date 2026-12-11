@@ -985,12 +985,12 @@ test("phone graph and route export contract uses measured cards and paper-aware 
 });
 
 
-test("main dashboard is a concise static manufacturing overview with clear navigation",()=>{
+test("main dashboard is a concise production desk with clear navigation",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const ticker=source("src/visuals/NumberTicker.tsx");
   const main=source("src/main.tsx");
   const visual=source("src/interactive-dashboard.css");
-  assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
+  assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Production desk"));
   assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
   assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Business network should show six common tasks, not the complete module catalogue.");
   assert.ok(dashboard.includes('className="axdash-all-modules"')&&dashboard.includes("onOpenModules"),
@@ -1067,11 +1067,11 @@ test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors"
     "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
 });
 
-test("main dashboard masthead uses the compact theme-aware text layout",()=>{
+test("production desk masthead uses the compact theme-aware text layout",()=>{
   const visual=source("src/interactive-dashboard.css");
   const dashboard=source("src/InteractiveDashboard.tsx");
   assert.ok(dashboard.includes('className="axdash-simple-heading"'));
-  assert.ok(dashboard.includes("<h1>Manufacturing overview</h1>"));
+  assert.ok(dashboard.includes("<h1>Production desk</h1>"));
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
   assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
   assert.ok(visual.includes(".axdash .axdash-simple-heading h1"));
