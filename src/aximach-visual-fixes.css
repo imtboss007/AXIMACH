@@ -3620,3 +3620,20 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-graph-canvas .react-flow__edge > svg{
   overflow:visible!important;
 }
+
+/* Touch-first mobile command deck: preserve the 44px control target without
+   sacrificing the AXIMACH lockup or allowing the header to overflow. */
+@media(max-width:760px) and (pointer:coarse){
+  .app-shell .command-deck{gap:4px!important;padding-inline:9px!important}
+  .app-shell .brand-lockup{flex:1 1 auto!important;min-width:0!important}
+  .app-shell .mobile-nav-trigger,
+  .app-shell .command-search,
+  .app-shell .deck-action,
+  .app-shell .ax-orientation-toggle,
+  .app-shell .theme-studio-trigger,
+  .app-shell .deck-icon.alert-trigger{
+    flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+    height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+  }
+  .app-shell .ax-followup-assignment-trigger{min-height:44px!important;box-sizing:border-box!important}
+}
