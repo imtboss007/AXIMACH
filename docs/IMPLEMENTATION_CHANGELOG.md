@@ -126,3 +126,14 @@ Verification: CI run #6275 was pending when this entry was written. Do not treat
 - Reused the already-imported Lucide `Gauge` icon for the dashboard motion-mode control instead of relying on an additional icon export.
 - No visual behaviour, data or runtime dependency changed.
 - Latest source commit: `248307c630994f953d5ec900ac34b19ed2d8be62`.
+
+## 11 Dec 2026 — Original design-source recovery and searchable catalogue
+
+- Recovered the complete A–K source register from the governing master prompt (157 rows) and indexed it in `data/design-intelligence/source-repository-status.csv`.
+- Indexed all 521 explicit UI/UX, motion/VFX, style, visualisation, AI, responsive, virtualization, performance, accessibility and security list entries in `data/design-intelligence/aximach-master-spec-index.csv`; 519 strings are distinct. These are mixed techniques/principles/requirements, not 521 unique techniques.
+- Vendored 984 MIT-licensed UI/UX Pro Max catalogue records in `data/design-intelligence/ui-ux-pro-max/` (11 datasets).
+- Added `scripts/aximach-design-intelligence.mjs`, a zero-dependency searchable catalogue CLI, and regression tests included in `test:functional`.
+- Added the pinned Impeccable 4.13.8 deterministic anti-slop detector to frontend CI.
+- Audited Unslop, gstack, Ruflo, Hallmark, Impeccable, Huashu Design/Motion, HyperFrames, VoiceStudio and component/agent-protocol alternatives. Exact statuses/licences/compatibility are in `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md`.
+- Extended mobile dashboard touch targets to 48px with 8px spacing; added a Playwright check. The first test failure was a DOM-order assumption, corrected in commit `3e2bb4c`.
+- No Tailwind, GSAP, Three.js/R3F/Drei, CopilotKit, Vercel AI SDK or paid service was added. Nothing was merged or deployed.
