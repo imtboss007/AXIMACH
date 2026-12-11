@@ -1040,10 +1040,18 @@ test("Fieldbook navigation and common workspaces are responsive and touch-safe",
   assert.ok(fieldbook.includes("prefers-reduced-motion:reduce"));
 });
 
-test("dashboard disables decorative hero scene treatments",()=>{
-  const visual=source("src/interactive-dashboard.css");
-  assert.ok(visual.includes(".axdash .axdash-simple-header::before,.axdash .axdash-simple-header::after"));
-  assert.ok(visual.includes("display:none!important"));
+test("Fieldbook dashboard art direction uses measured paper, ink and safety-accent tokens",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/interactive-dashboard-cockpit.css");
+  const route=source("src/operations-atlas.css");
+  assert.ok(dashboard.includes('data-testid="dashboard-common-workspaces"'));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"));
+  assert.ok(visual.includes("--axdash-bg:#e9e5dc"));
+  assert.ok(visual.includes("--axdash-text:#172c39"));
+  assert.ok(visual.includes("--axdash-accent:#c3633d"));
+  assert.ok(visual.includes(".axdash-workspace-index-grid"));
+  assert.ok(route.includes(".oa-lane-single .oa-stage"));
+  assert.ok(route.includes(".oa-route-stamp"));
 });
 
 test("manufacturing SVG edges always paint a visible relationship stroke and zoom-stable arrow",()=>{
