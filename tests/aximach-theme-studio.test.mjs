@@ -62,6 +62,16 @@ test("ECharts and Manufacturing Universe use theme-aware saved visual palettes",
 
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "../src/visualExperience.mjs";
 
+test("Manufacturing KPI numbers animate only on real value changes and respect reduced motion", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes("function MetricNumber({ value }: { value: number })"));
+  assert.ok(dashboard.includes("useSpring(value, { stiffness: 190, damping: 28, mass: 0.55 })"));
+  assert.ok(dashboard.includes("spring.set(value)"));
+  assert.ok(dashboard.includes("if (prefersReducedMotion) return <>{value.toLocaleString"));
+  assert.ok(dashboard.includes("aria-live=\"polite\" aria-atomic=\"true\""));
+  assert.ok(dashboard.includes("nolly-studio/cult-ui/blob/d71b1428b811c2779d46ea41b7ef8c9f9c9991c2"));
+});
+
 test("Visual Experience Engine exposes 25 distinct design languages with complete adaptive tokens", () => {
   const expected = [
     "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
