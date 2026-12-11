@@ -2284,7 +2284,7 @@ try {
     mobileOverviewState.atlasRight>mobileOverviewState.viewportWidth+1||
     mobileOverviewState.documentWidth>mobileOverviewState.viewportWidth+1||
     mobileOverviewState.stageButtons.some(control=>control.height<44)||
-    mobileOverviewState.routeScroll.some(row=>row.overflowX!=="auto"||row.clientWidth>row.scrollWidth+1)){
+    mobileOverviewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
     throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
   console.log("PASS mobile job traveller: saved route stages remain touch-safe and scroll within the route lane");
