@@ -410,3 +410,27 @@
   .axdash .axdash-heading-copy{width:100%;gap:3px}
   .axdash .axdash-simple-heading .axdash-heading-copy p{font-size:9px;line-height:1.3}
 }
+
+/* Android-oriented touch ergonomics from the sourced UX catalogues:
+   48px targets and at least 8px between adjacent controls on narrow screens. */
+@media(max-width:600px){
+  .axdash .axdash-style-trigger,
+  .axdash .axdash-motion-trigger,
+  .axdash .axdash-simple-heading .dashboard-cockpit-command,
+  .axdash .axdash-mode,
+  .axdash .axdash-all-modules,
+  .axdash .axdash-filterbar button,
+  .axdash .axdash-text-action,
+  .axdash .axdash-panel-footer button,
+  .axdash .axdash-panel-link,
+  .axdash .axdash-customizer-group button,
+  .axdash .axdash-reset,
+  .axdash .axdash-quick-actions>button,
+  .axdash .axdash-operation-row,
+  .axdash .axdash-network-grid-short button{
+    min-height:48px!important;
+  }
+  .axdash .axdash-header-actions{gap:8px!important}
+  .axdash .axdash-modebar{gap:8px!important}
+  .axdash .axdash-filterbar{gap:8px!important}
+}
