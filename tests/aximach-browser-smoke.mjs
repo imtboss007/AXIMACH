@@ -328,8 +328,8 @@ try {
             const a=luminance(first),b=luminance(second);
             return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
           };
-          let surface=element;
-          while(surface&&getComputedStyle(surface).backgroundColor==="rgba(0, 0, 0, 0)")surface=surface.parentElement;
+          const appShell=document.querySelector(".app-shell");
+          const surface=element.getAttribute("data-visual-style")==="industrial-engineering"?element:appShell;
           const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
           const selectors=[
             ".axdash-workspace-index-heading h2",
@@ -740,8 +740,8 @@ try {
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    let surface=root;
-    while(surface&&getComputedStyle(surface).backgroundColor==="rgba(0, 0, 0, 0)")surface=surface.parentElement;
+    const appShell=document.querySelector(".app-shell");
+    const surface=root.getAttribute("data-visual-style")==="industrial-engineering"?root:appShell;
     const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
     const foreground=parse(getComputedStyle(sample).color);
     const appShell=document.querySelector(".app-shell");
