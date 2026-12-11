@@ -194,13 +194,16 @@ Do not mark a capability implemented merely because it appears in a catalogue or
 
 ## 7. Count and provenance integrity
 
-- The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the source of truth. Its Sections 3–10 now have a source-line-indexed catalogue of **521 explicit list entries** (519 distinct text strings) in `data/design-intelligence/aximach-master-spec-index.csv`.
+- The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the source of truth. Its Sections 3–10 have a source-line-indexed catalogue of **521 explicit list entries** (519 distinct text strings) in `data/design-intelligence/aximach-master-spec-index.csv`.
 - The 521 entries are mixed: design techniques, motion/VFX techniques, 25 design styles, chart/visualisation options, AI-interface capabilities, responsive/device requirements, performance, accessibility and security rules. Do not claim they are all unique techniques.
 - UI/UX Pro Max contributes **984 records across 11 datasets**: reasoning, UX guidelines, styles, motion, charts, palettes, typography, React performance, App interface, React stack and curated icons. These records are also mixed catalogue types, not 984 unique techniques.
+- The recovered GitHub source catalogue contributes **441 distinct names from 460 source occurrences** across React Bits, Magic UI, Cult UI and Motion Primitives. The pinned paths are preserved in `data/design-intelligence/recovered-github-techniques-441.csv`; AXIMACH fit decisions for every entry are in `data/design-intelligence/recovered-technique-adoption-matrix.csv`.
+- Current source-level integration: KPI count changes use a spring-based numeric transition adapted from Cult UI's MIT AnimatedNumber pattern; dashboard work-queue stagger is an existing equivalent of AnimatedList; real quantity progress and completion-ring visuals already exist. Showcase-only and deferred entries are not claimed as production implementation.
 - Combined searchable inventory: **2,103 structured records** across four source classes — 521 original AXIMACH master-spec entries, 984 UI/UX Pro Max records, 157 A–K source-status rows and 441 recovered GitHub technique names. These are mixed record types and may overlap conceptually; do not call them 2,103 unique techniques. Keep source, category, record type and provenance on every result.
 - The 19 dashboard UX/animation principles and 25 dashboard design presets remain separately tracked. Do not silently add them to a technique total.
 - Tools, frameworks, repositories, design styles, UX laws, effects, acceptance rules and interaction patterns are different record types. Aggregate counts must remain auditable.
 - The Huashu Design project describes 430+ references/assets/scripts/recipes and 92 visual styles. Those are not 430+ unique techniques; preserve that distinction.
+- The separate 441-name recovered GitHub catalogue is now explicitly available and searchable; do not confuse it with the 521 master-spec list entries, 984 UI/UX Pro Max records or 157 A–K source-register rows.
 - The recovered 400+ source collection is now identified: 460 source records from React Bits, Magic UI, Cult UI and Motion Primitives were deduplicated to 441 distinct names. The exact catalogue is `data/design-intelligence/recovered-github-techniques-441.csv`, preserving source repository and pinned source URLs.
 
 ## 8. Completion reporting
