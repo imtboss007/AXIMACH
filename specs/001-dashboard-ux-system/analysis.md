@@ -35,3 +35,10 @@ The residual work is represented by unchecked tasks T009–T019 in [tasks.md](./
 ## Analysis result
 
 **Status: CONSISTENT WITH OPEN VALIDATION GATES.** The artifact set is coherent enough to guide implementation. The feature is not complete: latest-head CI, screenshots for all 25 styles, 19-principle behavior checks, manufacturing regression and convergence are still required.
+
+## Follow-up CI state — 11 Dec 2026
+
+- The stale touch-target preference assertion was corrected in `tests/aximach-universal-module-experience.test.mjs` at commit `c0a255b0f756397f0367d4991950a820f534b017`. It now verifies all three document-root attributes: density, workspace width and control size.
+- That code/test commit was followed by documentation-only Spec Kit package and MIT-attribution commits. The latest branch head at this update is `f54b4eba0cc27f8b0acb12f08ca9b99da0f1d185`.
+- The latest retrieved GitHub Actions push run for that head is #6694 (run ID `48773631128`), currently pending with no jobs reported. It is not a successful validation result.
+- The earlier #6692 run was also pending; do not treat the earlier #6689 regression failure as fixed until a later workflow actually executes the updated test and completes.
