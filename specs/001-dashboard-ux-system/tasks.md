@@ -17,15 +17,15 @@
 ## Phase 1B: Main Dashboard Creative Composition
 
 - [X] T020 [US1/US2] Put the existing branch-aware `OperationsAtlas` on the Main Dashboard Overview and keep it scoped to the selected saved purchase-order line.
-- [X] T021 [US1/US3] Replace the KPI cockpit with the Production desk masthead, editorial job-traveller surface, single route inspector, searchable operation ledger and recorded-intervention rail.
+- [X] T021 [US1/US3] Replace the KPI cockpit with the AXIMACH Fieldbook: four perspective destinations, six common workspace links, All Modules, compact selected-order route, one focus inspector, searchable operation ledger and recorded interventions. No generic title hero or dashboard-only 3D action.
 - [X] T022 [US2/US4] Add Playwright coverage for first-viewport route visibility, job-line identity, explicit route links, stage focus, route lenses, responsive contained scrolling and touch sizing in `tests/aximach-browser-smoke.mjs`.
-- [X] T023 [US1/US4] Record the creative direction, applicable UX laws, saved-record boundaries and rejected generic dashboard patterns in `docs/DASHBOARD_DESIGN_STYLES_AND_19_UX_PRINCIPLES.md`.
+- [X] T023 [US1/US4] Record the Fieldbook art direction, source-derived UX laws, saved-record boundaries, retained navigation options and rejected generic dashboard patterns in `docs/DASHBOARD_DESIGN_STYLES_AND_19_UX_PRINCIPLES.md`.
 
 ## Phase 2: Current-Head Validation
 
 - [ ] T009 [P] [US1] Run `npm run test:visual-experience` and verify all 25 styles and unique primary accents.
 - [ ] T010 [P] [US2] Run targeted regression tests for dashboard/theme/motion behavior and ensure no obsolete `MetricNumber` assertion remains.
-- [ ] T011 [US3] Run `npm run test:browser`; verify the mobile Production desk masthead, job traveller, Command Centre and navigation geometry at the required viewport sizes.
+- [ ] T011 [US3] Run `npm run test:browser`; verify the mobile Fieldbook navigation, six common workspaces, compact order route, Command Centre and viewport geometry at the required viewport sizes.
 - [ ] T012 [US4] Run `npm run test:functional` and diagnose every remaining manufacturing/module regression without weakening assertions.
 - [ ] T013 [US1] Capture and inspect screenshots for all 25 dashboard style states; correct indistinguishable, missing or over-red treatments.
 - [ ] T014 [US2] Verify the 19 principles against their actual behavior, keyboard/touch interaction and reduced-motion behavior.
