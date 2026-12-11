@@ -174,8 +174,10 @@ test("saved touch-target preference is reflected on the document root and reacts
     read("../src/experience/moduleExperience.css")
   ]);
   assert.match(settings, /value="touch">Larger 44px touch targets/);
-  assert.match(app, /readModuleExperiencePreferences\(\)\.controls/);
-  assert.match(app, /dataset\.axControlSize/);
+  assert.match(app, /const preferences = readModuleExperiencePreferences\(\)/);
+  assert.match(app, /dataset\.axDensity = preferences\.density/);
+  assert.match(app, /dataset\.axWorkspaceWidth = preferences\.width/);
+  assert.match(app, /dataset\.axControlSize = preferences\.controls/);
   assert.match(app, /MODULE_EXPERIENCE_CHANGE_EVENT/);
   assert.match(app, /MODULE_EXPERIENCE_STORAGE_KEY/);
   assert.match(css, /data-ax-control-size="touch"/);
