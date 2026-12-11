@@ -21,6 +21,16 @@ A user can switch responsive previews and accessibility settings to understand h
 
 **Independent Test**: Every visible control changes a real preview/configuration or is removed; no inert controls or static mockups are labelled interactive.
 
+### User Story 4 — Explore expressive navigation patterns (Priority: P2)
+
+A user can inspect accessible, responsive examples of the ten owner-supplied navigation patterns: Morphing navigation, Top morphing navigation, Layered drawer, Right side drawer, Bottom morphing navigation, Serif side drawer, Diagonal full screen, Minimal top morph, Page drop navigation and Push-down drawer. Each is a real preview or explicitly labelled reference candidate, not an inert card.
+
+### User Story 5 — Review service-section design references (Priority: P2)
+
+A user can review the ten named website references in the permanent visual-reference extension and compare attributable service taxonomy, layout, storytelling, navigation, proof and responsive patterns without copying protected assets or assuming an ambiguous site identity.
+
+**Independent Test**: Every reference has a URL/identity status and page-level evidence; ambiguous identities remain unresolved. Each implemented navigation example supports keyboard/touch, focus restoration, Escape/back, reduced motion and mobile safe areas.
+
 ## Requirements
 
 - **FR-001**: The Lab MUST live inside the existing AXIMACH application and navigation architecture.
@@ -31,6 +41,11 @@ A user can switch responsive previews and accessibility settings to understand h
 - **FR-006**: Heavy scenes MUST be lazy-loaded and paused when not visible.
 - **FR-007**: Unimplemented catalogue entries MUST be labelled as candidates/reference, not presented as working demos.
 - **FR-008**: The Lab MUST NOT replace existing module pages or block operational workflows.
+- **FR-009**: The ten owner-supplied navigation patterns MUST be inventoried and receive an IMPLEMENT / REFERENCE-ONLY / DEFER / REJECT decision.
+- **FR-010**: Any navigation pattern shown as interactive MUST have a real, accessible interaction, close/back behaviour, focus management, responsive geometry and reduced-motion fallback.
+- **FR-011**: The ten owner-supplied website references MUST be preserved with identity/URL verification status; ambiguous names MUST NOT be silently mapped to unrelated websites.
+- **FR-012**: Website inspiration MUST be extracted as attributable design patterns and not copied wholesale; no protected images, copy, fonts, code or branding may be reused without rights review.
+- **FR-013**: Navigation previews MUST NOT replace or interfere with existing AXIMACH routes, command rail, mobile navigation, module state or manufacturing record context.
 
 ## Success Criteria
 
@@ -38,6 +53,9 @@ A user can switch responsive previews and accessibility settings to understand h
 - **SC-002**: Every demo links to its actual component or source provenance.
 - **SC-003**: Disabled/reduced-motion and low-capability states work.
 - **SC-004**: The Lab can be opened/closed without changing manufacturing data or losing module navigation.
+- **SC-005**: All ten navigation patterns have a documented suitability decision and every active preview passes keyboard, touch, screen-reader, reduced-motion and responsive checks.
+- **SC-006**: All ten website names are preserved with evidence-backed identity status; ambiguity is explicit and no unverified reference is described as inspected.
+- **SC-007**: The Lab keeps reference-only/unimplemented entries visibly distinct from working demonstrations.
 
 ## Assumptions
 
