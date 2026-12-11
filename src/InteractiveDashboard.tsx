@@ -33,7 +33,6 @@ type DashboardNavigationContext = {
 };
 type Props = {
   onSelectModule: (id: string, context?: DashboardNavigationContext) => void;
-  onOpenCommandCentre: () => void;
   onOpenModules: () => void;
   moduleCount: number;
   designStyleId: string;
@@ -93,7 +92,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export default function DashboardWorkspace({
-  onSelectModule, onOpenCommandCentre, onOpenModules, moduleCount, designStyleId
+  onSelectModule, onOpenModules, moduleCount, designStyleId
 }: Props) {
   const { data, syncStatus } = useManufacturingData();
   const companies = activeRows(data.companies);
@@ -297,25 +296,6 @@ export default function DashboardWorkspace({
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view} data-visual-style={designStyleId} data-motion-mode={activeMotionMode}
     data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
-    <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
-      <div className="axdash-simple-heading">
-        <div className="axdash-heading-copy">
-          <h1>Production desk</h1>
-          <p className="axdash-header-deck">Job routes, saved work and exceptions.</p>
-        </div>
-        <div className="axdash-header-actions">
-          <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
-            <Command size={15} /> 3D workspace
-          </button>
-        </div>
-      </div>
-      <div className="axdash-simple-status">
-        <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")} role="status" aria-live="polite" aria-atomic="true"><i aria-hidden="true" />{syncLabel}</span>
-        <span>{dateLabel}</span>
-      </div>
-    </header>
-
-
     <nav className="axdash-modebar" aria-label="Dashboard views">
       {VIEW_TABS.map(tab => {
         const Icon = tab.icon;
@@ -329,8 +309,29 @@ export default function DashboardWorkspace({
         All {moduleCount} modules <ArrowRight size={15} />
       </button>
     </nav>
+    <div className="axdash-data-meta" role="status" aria-live="polite" aria-atomic="true">
+      <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i aria-hidden="true" />{syncLabel}</span>
+      <span>{dateLabel}</span>
+    </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
+      <section className="axdash-workspace-index" data-testid="dashboard-common-workspaces" aria-label="Common workspaces">
+        <div className="axdash-workspace-index-heading">
+          <span>WORKSPACE INDEX / 06</span>
+          <h2>Common tasks</h2>
+        </div>
+        <div className="axdash-workspace-index-grid">
+          {QUICK_MODULES.slice(0,6).map((item,index) => {
+            const Icon=item.icon;
+            return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
+              <span className="axdash-workspace-code">{String(index+1).padStart(2,"0")}</span>
+              <Icon size={16} aria-hidden="true" />
+              <strong>{item.label}</strong>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </button>;
+          })}
+        </div>
+      </section>
       {renderRoute()}
 
       <div className="axdash-command-grid">
