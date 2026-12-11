@@ -45,3 +45,14 @@ Run #6295 on the feature branch (47831327235) provides the following results at 
 The same browser suite also identified a serious axe rule mismatch on the Workspace View disclosure when an explicit accessible name replaced its visible text. The component now uses the native summary visible text as the accessible name. The latest code adds browser tests for settings persistence/reset, no manufacturing-data mutation, 44px targets, direct Theme Studio access and the 22-module mobile shell.
 
 Latest complete-head run #6306 (workflow run ID 47832473546) is PENDING at this report revision. Do not mark the feature fully verified until all jobs pass and latest browser/Android artifacts are inspected.
+
+## 11 Dec 2026 — Design-intelligence and anti-slop gates
+
+- Vendored catalogue regression tests verify the original 521 AXIMACH source entries and the 157-row A–K status register, plus the imported UI/UX Pro Max datasets.
+- On run [48699305015](https://github.com/imtboss007/AXIMACH/actions/runs/48699305015), the manufacturing/module job passed **632 tests, 0 failures**; the separate server suite passed **346 tests, 0 failures**.
+- The frontend production build and the Impeccable detector step completed in that run. Browser smoke then stopped at the 412×660 mobile masthead geometry check. The rendered screen showed all controls at 48px height, 8px horizontal gap and 8px row gap, but the first assertion calculated the row gap from DOM order rather than rendered order.
+- The Playwright test now groups controls by measured visual row; verification is pending on the latest workflow.
+- Windows installer and Android APK jobs were still progressing in the recorded run; they are not marked PASS here.
+- The earlier 5f4e402 run passed Windows install/FlaUI, Android APK packaging/Androguard and Android 12 emulator acceptance, but those results predate the 11 December catalogue and mobile-spacing changes and must not be substituted for the latest-head result.
+
+Never claim the overall task is complete based only on source-level tests or an intermediate commit.
