@@ -194,8 +194,9 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   assert.match(principles, /resolveAxStaggerDelay/);
   assert.match(principles, /resolveAxRollingNumberTransition/);
   assert.match(principles, /resolveAxPointerOrigin/);
-  assert.match(dashboard, /Production desk/);
-  assert.match(dashboard, /axdash-simple-header/);
+  assert.match(dashboard, /axdash-workspace-index/);
+  assert.match(dashboard, /QUICK_MODULES\.slice\(0,6\)/);
+  assert.doesNotMatch(dashboard, /Production desk|3D workspace|dashboard-command-masthead/);
   assert.doesNotMatch(dashboard, /useMotionValue|RollingMetricValue/);
   assert.match(dashboard, /import NumberTicker from "\.\/visuals\/NumberTicker"/);
   assert.match(dashboard, /<NumberTicker value=\{value\} startValue=\{value\} aria-hidden="true" \/>/);
@@ -206,7 +207,7 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
   const navEnd = dashboard.indexOf("</nav>", navStart);
   assert.ok(navStart >= 0 && navEnd > navStart);
   assert.doesNotMatch(dashboard.slice(navStart, navEnd), /<motion/,
-    "Only KPI changes use bounded animation; dashboard navigation remains static.");
+    "Dashboard navigation remains static and immediately responsive.");
   assert.match(css, /animation:none!important;transition:none!important/);
   assert.match(css, /scroll-snap-type:x proximity/);
   assert.match(css, /scroll-snap-align:start/);
