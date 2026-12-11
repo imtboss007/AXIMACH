@@ -275,7 +275,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(!flow.includes('node.id+"@"+node.position.x'),"Dragging must not retrigger camera auto-fit.");
   assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
   assert.ok(flow.includes("const sourceLane=sourceFanoutCounts.get(source)||0")&&flow.includes("const targetLane=targetFaninCounts.get(target)||0"),"Route Flow must fan out connectors by both source and destination degree.");
-  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const edgeLabel=denseGraph?undefined:label"),"Dense Route Flow graphs must keep directional paths readable without colliding inline captions.");
+  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const showDenseLabel=!denseGraph||!labelledRelationshipTypes.has(type)")&&flow.includes("const edgeLabel=label&&showDenseLabel?label:undefined")&&flow.includes("if(label&&showDenseLabel)labelledRelationshipTypes.add(type)"),"Dense Route Flow graphs must keep one representative semantic caption per relationship type while avoiding repeated labels on every edge.");
   assert.ok(flow.includes("primaryLineOperations.length>12"),"Dense route detection must cover large multi-stage manufacturing jobs.");
   assert.ok(flow.includes("type:geometry.edgeType,label:edgeLabel,animated"),"The edge path type must be selected per relationship.");
   assert.ok(flow.includes("pathOptions:geometry.pathOptions"),"Per-edge routing geometry must be carried in edge data.");
