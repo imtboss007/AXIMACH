@@ -54,7 +54,7 @@ export default function DashboardSignalPanel({
     { id: "orders", label: "Orders", value: orderCount, moduleId: "purchasing", icon: ClipboardList },
     { id: "components", label: "Parts", value: componentCount, moduleId: "components", icon: Boxes },
     { id: "operations", label: "Operations", value: operationCount, moduleId: "production", icon: Activity },
-    { id: "dispatch", label: "In transit", value: activeTransportCount, moduleId: "dispatch", icon: Truck }
+    { id: "dispatch", label: "Active legs", value: activeTransportCount, moduleId: "dispatch", icon: Truck }
   ];
 
   return (
