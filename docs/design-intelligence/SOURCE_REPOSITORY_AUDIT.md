@@ -131,6 +131,8 @@ The earlier AXIMACH source recovery document and CSV were located and carried in
 
 The full source-level detail and duplicate resolution remain in `docs/RECOVERED_GITHUB_DESIGN_TECHNIQUE_CATALOG.md`. The CLI indexes this 441-name catalogue independently as `recoveredTechniques`. It does not imply every component is adopted.
 
+**Adoption decisions:** `data/design-intelligence/recovered-technique-adoption-matrix.csv` contains one row per each of the 441 recovered entries. Selected mapping includes: AnimatedNumber/CountUp = IMPLEMENTED_ADAPTED; AnimatedList/animated-group = EXISTING_EQUIVALENT via operation-row stagger; progress/animated-circular-progress-bar = EXISTING_EQUIVALENT using saved quantities; ModelViewer = DEFER_REAL_CAD_ASSET; dotted-map = DEFER_GEO_PROVENANCE; Dock = DEFER_DUPLICATE_NAVIGATION; decorative shaders/backgrounds = SHOWCASE_ONLY; AI-native elements = DEFER_AGENT_APPROVAL. Remaining patterns receive category-based review decisions instead of being marked as implemented.
+
 **Combined searchable inventory:** 521 original AXIMACH master-spec entries + 984 UI/UX Pro Max records + 157 A–K source-status rows + 441 recovered GitHub technique names = **2,103 structured records**. Categories and sources overlap conceptually, so this is not 2,103 unique techniques.
 
 ### Other inspected design and anti-slop sources
