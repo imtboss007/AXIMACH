@@ -17,7 +17,7 @@ import OperationsAtlas from "./OperationsAtlas";
 import ProcessScene3D from "./ProcessScene3D";
 import NumberTicker from "./visuals/NumberTicker";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
-import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "./visualExperience.mjs";
+import { resolveDesignStyleTokens } from "./visualExperience.mjs";
 
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
@@ -174,7 +174,6 @@ export default function DashboardWorkspace({
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
   const styleTokens = resolveDesignStyleTokens(designStyleId);
-  const styleLabel = DESIGN_STYLE_PRESETS.find(item=>item.id===designStyleId)?.label ?? "Industrial Engineering";
   const selectOperationWithTransition = (id: string) => {
     const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
     if (activeMotionMode === "reduced" || !transitionDocument.startViewTransition) {
