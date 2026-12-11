@@ -701,9 +701,7 @@
 .axdash.dashboard-cockpit-redesign .axdash-simple-header{
   padding:14px 17px!important;
   border-left-width:3px!important;
-  background:
-    radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--axdash-accent) 8%,transparent),transparent 52%),
-    linear-gradient(110deg,var(--dash-panel),color-mix(in srgb,var(--dash-panel) 76%,var(--dash-raised)))!important;
+  background:var(--dash-panel)!important;
 }
 .axdash.dashboard-cockpit-redesign .axdash-heading-brand{
   display:flex;
@@ -762,23 +760,9 @@
   gap:17px;
   padding:clamp(15px,1.6vw,22px);
   border-color:color-mix(in srgb,var(--axdash-accent) 24%,var(--axdash-line));
-  background:
-    radial-gradient(ellipse at 4% 100%,color-mix(in srgb,var(--axdash-accent) 8%,transparent),transparent 38%),
-    linear-gradient(115deg,color-mix(in srgb,var(--axdash-panel) 96%,transparent),color-mix(in srgb,var(--axdash-raised) 55%,var(--axdash-panel)));
+  background:var(--dash-panel);
 }
-.axdash.dashboard-cockpit-redesign .axdash-signal-panel:after{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  top:-105px;
-  right:-85px;
-  width:250px;
-  height:250px;
-  border:1px solid color-mix(in srgb,var(--axdash-accent) 12%,transparent);
-  border-radius:50%;
-  box-shadow:0 0 0 28px color-mix(in srgb,var(--axdash-accent) 3%,transparent),0 0 0 58px color-mix(in srgb,var(--axdash-accent) 2%,transparent);
-  pointer-events:none;
-}
+.axdash.dashboard-cockpit-redesign .axdash-signal-panel:after{display:none;content:none}
 .axdash.dashboard-cockpit-redesign .axdash-signal-heading{
   display:flex;
   align-items:flex-start;
@@ -860,7 +844,7 @@
   stroke:var(--axdash-accent);
   stroke-linecap:round;
   transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1);
-  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--axdash-accent) 22%,transparent));
+
 }
 .axdash.dashboard-cockpit-redesign .axdash-signal-ring-copy{
   display:flex;
@@ -965,7 +949,7 @@
   border:1px solid var(--axdash-line);
   border-radius:6px;
   color:var(--axdash-text);
-  background:color-mix(in srgb,var(--axdash-panel) 70%,transparent);
+  background:var(--axdash-panel);
   text-align:left;
   cursor:pointer;
   transition:border-color .16s ease,background .16s ease,transform .16s ease;
