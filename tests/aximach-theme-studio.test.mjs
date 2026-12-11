@@ -141,14 +141,17 @@ test("Visual Experience Engine safely falls back for unknown style IDs and respe
 });
 
 
-test("Production desk uses theme-aware readable text and a static surface", () => {
+test("AXIMACH Fieldbook uses a readable technical surface and common workspace index", () => {
   const dashboard = read("src/InteractiveDashboard.tsx");
   const dashboardCss = read("src/interactive-dashboard.css");
-  assert.ok(dashboard.includes("axdash-simple-heading"), "Dashboard must use the concise functional heading.");
-  assert.ok(dashboard.includes("Production desk"), "Dashboard title must use clear user-facing language.");
+  assert.ok(dashboard.includes("axdash-workspace-index"), "Overview must expose the common workspace index.");
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"), "Overview must retain the six direct workspace routes.");
+  assert.ok(!dashboard.includes("Production desk") && !dashboard.includes("3D workspace"), "Generic dashboard masthead and 3D CTA must stay removed.");
   assert.ok(dashboardCss.includes(".axdash .axdash-simple-heading h1"));
-  assert.ok(dashboardCss.includes("color:var(--axdash-text)"));
-  assert.ok(dashboardCss.includes("color:var(--axdash-muted)"));
+  const fieldbookCss=read("src/interactive-dashboard-cockpit.css");
+  assert.ok(fieldbookCss.includes("--axdash-bg:#e9e5dc"));
+  assert.ok(fieldbookCss.includes("--axdash-accent:#c3633d"));
+  assert.ok(fieldbookCss.includes(".axdash-workspace-index-grid"));
   assert.ok(dashboardCss.includes("animation:none!important;transition:none!important"));
   assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
   assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
