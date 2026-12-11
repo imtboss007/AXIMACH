@@ -100,14 +100,14 @@ export default function OperationsAtlas({
   return <section className="oa-atlas" data-testid="operations-atlas" data-lens={lens}>
     <header className="oa-header">
       <div className="oa-heading-copy">
-        <span className="oa-eyebrow"><GitBranch size={13} /> JOB TRAVELLER / SAVED ROUTE</span>
-        <h2>Trace one job across the shop</h2>
-        <p>Select a stage to inspect its route, schedule and assigned resources.</p>
+        <span className="oa-eyebrow"><GitBranch size={13} /> ORDER ROUTE / SELECTED LINE</span>
+        <h2 data-testid="operations-atlas-job-label" title={jobLabel || poLineLabel}>{jobLabel || poLineLabel}</h2>
+        <p>{lineOperations.length} saved operations · {branchNames.length} route lanes · {lineRelationships.length} explicit links</p>
       </div>
-      <div className="oa-job-ref">
-        <span>FOCUSED JOB LINE</span>
-        <strong data-testid="operations-atlas-job-label" title={jobLabel || poLineLabel}>{jobLabel || poLineLabel}</strong>
-        <small>{lineOperations.length} saved stages · {branchNames.length} route lanes</small>
+      <div className="oa-route-stamp" aria-label="Current route selection">
+        <span>SELECTED STAGE</span>
+        <strong>{String(selected.sequence).padStart(2,"0")}</strong>
+        <small>{selected.status}</small>
       </div>
     </header>
 
@@ -122,11 +122,11 @@ export default function OperationsAtlas({
     <div className="oa-workspace">
       <div className="oa-main">
         {lens === "flow" && <div className="oa-flow-view" data-testid="operations-atlas-flow">
-          <div className="oa-view-caption"><span>PROCESS TOPOLOGY</span><small>Choose any stage to synchronize the focus panel and job context</small></div>
+          <div className="oa-view-caption"><span>ROUTE LANES / SAVED SEQUENCE</span><small>Choose a stage to inspect its operation record.</small></div>
           {branchNames.length ? <div className="oa-lanes">
             {branchNames.map(branch => {
               const branchOperations = lineOperations.filter(operation => (operation.branch?.trim() || "Main route") === branch);
-              return <div className="oa-lane" key={branch}>
+              return <div className={"oa-lane" + (branchOperations.length === 1 ? " oa-lane-single" : " oa-lane-multiple")} key={branch}>
                 <div className="oa-lane-label"><span>{branch === "Main route" ? "PRIMARY" : "BRANCH"}</span><strong>{branch}</strong><small>{branchOperations.length} stages</small></div>
                 <div className="oa-lane-scroll"><div className="oa-lane-stages">
                   {branchOperations.map((operation, index) => <div className="oa-stage-wrap" key={operation.id}>
