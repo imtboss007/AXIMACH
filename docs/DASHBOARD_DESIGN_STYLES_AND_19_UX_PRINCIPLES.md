@@ -41,20 +41,20 @@ All styles remain selectable through the existing Theme Studio in Settings. The 
 |---|---|---|
 | 1 | Rolling Numbers | Numeric KPI values receive short, cancelable change/entry feedback; live region announces value changes. This is a lightweight roll-in treatment, not a full odometer digit-wheel. |
 | 2 | Staggering | Work-queue rows enter in a short, capped sequence. |
-| 3 | Exaggeration | Attention/exception KPI receives stronger red emphasis than neutral metrics. |
-| 4 | Shared Element Transitions | Selected operation card has a shared view-transition name; selection uses the native View Transitions API where available. |
+| 3 | Exaggeration | Recorded holds and overdue items receive stronger emphasis than routine route stages; no exception KPI tile is used on the Overview. |
+| 4 | Shared Element Transitions | Selecting a route stage preserves focus continuity through the existing native View Transitions API where available. |
 | 5 | Origin Awareness | Dashboard view tabs capture pointer origin for local feedback. |
-| 6 | Morph | Process-flow disclosure arrow rotates between collapsed and expanded states. |
+| 6 | Morph | No forced morph is used on the primary traveller; the route remains directly visible and stage focus changes without a decorative shape morph. |
 | 7 | Scroll Snap | Dashboard view strip uses snap points on mobile. |
 | 8 | Squash and Stretch | Restrained press-scale feedback on actionable metrics and operation rows. |
 | 9 | Rubber Banding | Native touch momentum and contained horizontal overscroll are used; no custom physics loop is added. |
 | 10 | Labor Illusion | Existing operation completion/progress is shown from saved manufacturing quantities; no artificial wait is introduced. |
 | 11 | Doherty Threshold | Pressed/focus feedback is immediate; actions are not delayed for animation. |
 | 12 | Anticipation | Hover/focus states reveal the target and next action before activation. |
-| 13 | Skeleton Screens | Dashboard-specific skeleton preserves header, tabs, KPI and panel geometry while the lazy dashboard workspace loads. |
+| 13 | Skeleton Screens | Dashboard skeleton preserves the production desk masthead, route traveller and work-ledger geometry while the lazy workspace loads. |
 | 14 | Fitts's Law | Dashboard navigation and primary actions keep 44px minimum touch height; global experience settings remain in Settings. |
-| 15 | Von Restorff Effect | Exceptions are deliberately more visually distinct than normal operating metrics. |
-| 16 | Change Blindness | KPI values and manufacturing sync status use polite live announcements. |
+| 15 | Von Restorff Effect | Recorded holds and overdue operations are more visually distinct than routine route stages. |
+| 16 | Change Blindness | Manufacturing sync status and actual data updates use polite live announcements; the Overview no longer leads with KPI tiles. |
 | 17 | Interruptible Motion | Native view transitions are skipped in reduced mode; CSS transitions can be superseded by new input. OS reduced-motion always wins. |
 | 18 | Peak-End Rule | Completed operation states receive clear positive completion treatment; success is communicated by text and icon, not colour alone. |
 | 19 | Fling | Mobile view strip uses native touch momentum scrolling; no custom gesture physics dependency is introduced. |
