@@ -56,3 +56,11 @@ Latest complete-head run #6306 (workflow run ID 47832473546) is PENDING at this 
 - The earlier 5f4e402 run passed Windows install/FlaUI, Android APK packaging/Androguard and Android 12 emulator acceptance, but those results predate the 11 December catalogue and mobile-spacing changes and must not be substituted for the latest-head result.
 
 Never claim the overall task is complete based only on source-level tests or an intermediate commit.
+
+## 11 Dec 2026 — 441-name catalogue and KPI motion regression
+
+The recovered 441-name GitHub technique catalogue is now imported at `data/design-intelligence/recovered-github-techniques-441.csv`; its 441-entry adoption matrix is at `data/design-intelligence/recovered-technique-adoption-matrix.csv`. Both are searched by the local catalogue CLI.
+
+The dashboard now uses a spring-based numeric transition for actual KPI count changes, adapted from the MIT Cult UI AnimatedNumber pattern and using the existing Motion runtime. Initial count is rendered immediately; subsequent saved-record count changes interpolate; reduced-motion users receive a static formatted number. The new source-level regression test verifies this contract. This is not a simulated timer or synthetic KPI.
+
+The previous 632 manufacturing/module + 346 server test run predated the new 441 catalogue and KPI adaptation. The current exact-head workflow is [#48700907626](https://github.com/imtboss007/AXIMACH/actions/runs/48700907626); its latest status must be checked before final acceptance.
