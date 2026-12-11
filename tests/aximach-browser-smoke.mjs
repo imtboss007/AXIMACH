@@ -365,31 +365,7 @@ try {
   }
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("The complete module directory must have exactly one dashboard entry point.");
-  const productionSignal=page.getByTestId("dashboard-production-signal");
-  await productionSignal.waitFor({state:"visible",timeout:10000});
-  if(await productionSignal.locator(".axdash-record-node").count()!==5)
-    throw new Error("Production signal must expose five connected saved-record workspaces.");
-  if(await productionSignal.locator(".axdash-signal-state").count()!==4)
-    throw new Error("Production signal must expose four operational status filters.");
-  const signalRingLabel=await productionSignal.locator(".axdash-signal-ring").getAttribute("aria-label");
-  if(!signalRingLabel||!signalRingLabel.includes("percent of planned operation quantity completed"))
-    throw new Error("Production pulse must announce quantity completion accessibly.");
-  if(!(await productionSignal.innerText()).includes("No machine telemetry or estimated OEE is inferred."))
-    throw new Error("Production signal must distinguish saved quantities from inferred machine telemetry.");
-  await productionSignal.getByRole("button",{name:/Filter work queue by Attention/}).click();
-  const signalExceptionFilter=page.locator("[data-testid='dashboard-cockpit-operations'] .axdash-filterbar button").filter({hasText:"Exceptions"}).first();
-  if(await signalExceptionFilter.getAttribute("aria-pressed")!=="true")
-    throw new Error("Production signal Attention action did not filter the saved work queue.");
-  await page.locator("[data-testid='dashboard-cockpit-operations'] .axdash-filterbar button").filter({hasText:"All work"}).first().click();
-  console.log("PASS Manufacturing signal: saved-quantity ring, four status actions, five workspace links and truthful data labels");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
-  const atlasToggle=page.getByTestId("dashboard-process-flow-toggle");
-  if(await atlasToggle.getAttribute("aria-expanded")!=="false"||
-    await page.locator("[data-testid='operations-atlas']").count()!==0){
-    throw new Error("The long process-flow map should be collapsed on the first dashboard view.");
-  }
-  await atlasToggle.click();
-  if(await atlasToggle.getAttribute("aria-expanded")!=="true")throw new Error("The process-flow disclosure did not open.");
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
@@ -1100,14 +1076,14 @@ try {
       horizontalGaps, rowGaps };
   });
   if (mobileMasthead.documentWidth > mobileMasthead.viewport + 1 || !mobileMasthead.heading || !mobileMasthead.actions ||
-      mobileMasthead.heading.bottom > mobileMasthead.actions.top + 1 || mobileMasthead.controls.length !== 3 ||
+      mobileMasthead.heading.bottom > mobileMasthead.actions.top + 1 || mobileMasthead.controls.length !== 1 ||
       mobileMasthead.controls.some(control => !control || control.width < 48 || control.height < 48 ||
         control.left < mobileMasthead.header.left - 1 || control.right > mobileMasthead.header.right + 1 ||
         control.top < mobileMasthead.header.top - 1 || control.bottom > mobileMasthead.header.bottom + 1) ||
       mobileMasthead.horizontalGaps.some(gap=>gap < 8) || mobileMasthead.rowGaps.some(gap=>gap < 8)) {
     throw new Error("Android-sized dashboard masthead must retain 48px touch targets, 8px spacing and no clipping: " + JSON.stringify(mobileMasthead));
   }
-  console.log("PASS 412x660 Android dashboard masthead: stacked title, three 48px touch actions, 8px spacing and no overflow");
+  console.log("PASS 412x660 Android dashboard masthead: stacked title, one 48px primary action and no overflow");
   await mobilePage.setViewportSize({ width: 390, height: 844 });
   // The former "Workspaces" dashboard tab was removed. The current mobile
   // information architecture exposes the separate 3D Command Centre in its drawer.
@@ -1146,8 +1122,6 @@ try {
   await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
   await mobilePage.locator('nav.command-rail button[title="Main Dashboard"]').click();
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
-  const processFlowToggle=mobilePage.locator("[data-testid='dashboard-process-flow-toggle']");
-  await processFlowToggle.click();
   await mobilePage.locator(".oa-atlas").waitFor({state:"visible",timeout:12000});
 
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
@@ -2290,35 +2264,30 @@ try {
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Overview" }).click();
   const mobileOverview=page.locator("[data-view='command']");
-  await mobileOverview.getByTestId("dashboard-production-signal").waitFor({state:"visible",timeout:10000});
+  const mobileAtlas=mobileOverview.locator(".oa-atlas");
+  await mobileAtlas.waitFor({state:"visible",timeout:10000});
   const mobileOverviewState=await mobileOverview.evaluate(element=>{
-    const box=element.getBoundingClientRect();
-    const signal=element.querySelector("[data-testid='dashboard-production-signal']");
-    const signalBox=signal?.getBoundingClientRect();
-    const recordMap=element.querySelector(".axdash-record-map");
-    const recordBox=recordMap?.getBoundingClientRect();
-    const statusControls=[...(element.querySelectorAll(".axdash-signal-state"))].map(node=>{
+    const atlas=element.querySelector(".oa-atlas");
+    const atlasBox=atlas?.getBoundingClientRect();
+    const stageButtons=[...(atlas?.querySelectorAll("[data-testid='operations-atlas-node']")||[])].map(node=>{
       const rect=node.getBoundingClientRect();
       return {left:rect.left,right:rect.right,height:rect.height};
     });
-    const recordNodes=[...(recordMap?.querySelectorAll(".axdash-record-node")||[])].map(node=>node.getBoundingClientRect().height);
-    return {left:box.left,right:box.right,width:box.width,
-      signalRight:signalBox?.right||0,recordMapRight:recordBox?.right||0,
-      recordMapOverflowX:recordMap?getComputedStyle(recordMap).overflowX:"none",
-      recordNodeCount:recordNodes.length,recordNodeHeights:recordNodes,
-      documentWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth,
-      statusControls};
+    const routeScroll=[...(atlas?.querySelectorAll(".oa-lane-scroll")||[])].map(node=>({
+      clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:getComputedStyle(node).overflowX
+    }));
+    return {atlasLeft:atlasBox?.left||0,atlasRight:atlasBox?.right||0,atlasWidth:atlasBox?.width||0,
+      stageButtons,routeScroll,documentWidth:document.documentElement.scrollWidth,
+      viewportWidth:document.documentElement.clientWidth};
   });
-  if(mobileOverviewState.right>mobileOverviewState.viewportWidth+1||
-    mobileOverviewState.signalRight>mobileOverviewState.viewportWidth+1||
-    mobileOverviewState.recordMapRight>mobileOverviewState.viewportWidth+1||
+  if(mobileOverviewState.atlasLeft<0||
+    mobileOverviewState.atlasRight>mobileOverviewState.viewportWidth+1||
     mobileOverviewState.documentWidth>mobileOverviewState.viewportWidth+1||
-    mobileOverviewState.recordMapOverflowX!=="auto"||mobileOverviewState.recordNodeCount!==5||
-    mobileOverviewState.recordNodeHeights.some(height=>height<44)||
-    mobileOverviewState.statusControls.some(control=>control.left<0||control.right>mobileOverviewState.viewportWidth+1||control.height<44)){
-    throw new Error("Mobile manufacturing overview must contain the production signal, scroll its record path internally and keep status actions touch-safe: "+JSON.stringify(mobileOverviewState));
+    mobileOverviewState.stageButtons.some(control=>control.height<44)||
+    mobileOverviewState.routeScroll.some(row=>row.overflowX!=="auto"||row.clientWidth>row.scrollWidth+1)){
+    throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
-  console.log("PASS mobile manufacturing overview: production pulse, status actions and connected records stay inside viewport");
+  console.log("PASS mobile job traveller: saved route stages remain touch-safe and scroll within the route lane");
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   const mobileBusinessNetwork=page.locator("[data-view='network']");
   await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
