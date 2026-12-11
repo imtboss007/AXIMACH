@@ -194,11 +194,14 @@ Do not mark a capability implemented merely because it appears in a catalogue or
 
 ## 7. Count and provenance integrity
 
-- This register preserves the technique families explicitly named in the accessible AXIMACH master prompt.
-- The source prompt refers to a separate 400+ collection but does not itself enumerate 400 unique named techniques.
-- The 19 UX principles and 25 design presets are separate taxonomies; do not silently add them to a “400 techniques” count.
-- Tools, frameworks, repositories, design styles, UX laws, effects and interaction patterns are different record types. Keep type labels so aggregate counts remain auditable.
-- If the user supplies the separate 400+ list, ingest the exact source, preserve original names/categories, deduplicate transparently and append provenance. Never invent missing entries to reach a target.
+- The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the source of truth. Its Sections 3–10 now have a source-line-indexed catalogue of **521 explicit list entries** (519 distinct text strings) in `data/design-intelligence/aximach-master-spec-index.csv`.
+- The 521 entries are mixed: design techniques, motion/VFX techniques, 25 design styles, chart/visualisation options, AI-interface capabilities, responsive/device requirements, performance, accessibility and security rules. Do not claim they are all unique techniques.
+- UI/UX Pro Max contributes **984 records across 11 datasets**: reasoning, UX guidelines, styles, motion, charts, palettes, typography, React performance, App interface, React stack and curated icons. These records are also mixed catalogue types, not 984 unique techniques.
+- Combined searchable inventory: **1,505 structured records** from the original AXIMACH specification and the MIT-licensed UI/UX Pro Max source. Keep source, category, record type and provenance on every result.
+- The 19 dashboard UX/animation principles and 25 dashboard design presets remain separately tracked. Do not silently add them to a technique total.
+- Tools, frameworks, repositories, design styles, UX laws, effects, acceptance rules and interaction patterns are different record types. Aggregate counts must remain auditable.
+- The Huashu Design project describes 430+ references/assets/scripts/recipes and 92 visual styles. Those are not 430+ unique techniques; preserve that distinction.
+- The original separate 400+ user source was not found as a standalone file in the accessible Library/repository. The indexed 521 list entries above come from the actual version-controlled AXIMACH master specification, not an invented replacement.
 
 ## 8. Completion reporting
 
