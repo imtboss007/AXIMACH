@@ -915,6 +915,7 @@ Create and maintain these documents in the project:
 16. `VISUAL_REGRESSION_REPORT.md`
 17. `IMPLEMENTATION_CHANGELOG.md`
 18. `FINAL_REGRESSION_REPORT.md`
+19. `AXIMACH_VISUAL_REFERENCE_EXTENSION.md` — permanent owner-supplied website, navigation and VFX references.
 
 Documentation must describe the actual implemented state, not intended or imaginary functionality.
 
@@ -987,3 +988,25 @@ At every stage, report:
 - This specification is not evidence that the source register has been fully investigated or that every capability is already implemented.
 - Maintain the distinction between **source named**, **source verified**, **selected**, **implemented**, **tested**, **merged** and **deployed**.
 - Preserve the existing AXIMACH creative technique register alongside this master specification. The two documents complement each other: this file is the governing all-in-one mandate; the companion register provides technique taxonomy, manufacturing-workflow mapping and decision-record guidance.
+
+
+---
+
+## 19. Permanent owner-supplied navigation, website and VFX references
+
+The additive companion document `docs/AXIMACH_VISUAL_REFERENCE_EXTENSION.md` is part of this governing specification and must be preserved for all future AXIMACH work.
+
+It records:
+- The ten website/service-section references supplied by the owner, including identity-verification notes for ambiguous entries.
+- The exact ten navigation patterns from the supplied screenshots.
+- The exact six “EPIC website effects” from the supplied screenshots.
+- A selective AXIMACH placement map, accessibility/performance guardrails, source/licence verification rules and implementation/test expectations.
+
+This section is additive. It does not replace Sections 1–18, the original A–K source register, the 441-name recovered GitHub technique catalogue, the 521-entry master-spec index, the 984 UI/UX Pro Max records or any existing AXIMACH implementation requirement.
+
+All references are permanent review inputs, not a mandate to install every tool or force decorative effects into production workflows. Inspect the existing navigation, design, Motion, VFX, 3D and Experience Lab systems first. Implement only capabilities that are useful, accessible, responsive, performant, legally reusable and compatible with manufacturing operations.
+
+Preserve this distinction for each item: **named → identity verified → inspected → licence reviewed → selected → implemented → tested**. No item may be reported as implemented or tested merely because it appears in a screenshot, source list or documentation.
+
+The five owner-supplied screenshots are provenance for this extension. Duplicate captures of the navigation and VFX lists do not create additional unique patterns.
+
