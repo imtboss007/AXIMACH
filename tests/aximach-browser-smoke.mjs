@@ -538,11 +538,11 @@ try {
     directActions: element.querySelectorAll(".axdash-quick-actions button").length
   }));
   if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 4 ||
-      redesignedDashboard.metricTiles !== 4 || redesignedDashboard.filterOptions !== 5 ||
+      redesignedDashboard.metricTiles !== 0 || redesignedDashboard.filterOptions !== 5 ||
       redesignedDashboard.directActions !== 6) {
     throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
-  console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
+  console.log("PASS four dashboard perspectives, production signal, operation search/filter/select, selected route, 22-node network and module directory");
 
   await page.locator(".axdash-simple-heading .dashboard-cockpit-command").click();
   const commandCentre=page.locator("[data-testid='command-centre-workspace']");
