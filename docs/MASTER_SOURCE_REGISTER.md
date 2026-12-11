@@ -61,3 +61,14 @@ The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the sour
 - Search CLI: `scripts/aximach-design-intelligence.mjs`. Commands: `npm run design:intelligence:summary`, `npm run design:intelligence:manufacturing`, and `npm run test:design-intelligence`.
 
 Current source statuses: 26 VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL, 118 NOT_INVESTIGATED. These statuses describe the original 157 register rows, including tools/APIs/services that are not necessarily GitHub repositories. See `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md` for the evidence and individual decisions.
+
+
+## 11 Dec 2026 — Permanent owner-supplied visual reference extension
+
+- Governing companion: [AXIMACH_VISUAL_REFERENCE_EXTENSION.md](AXIMACH_VISUAL_REFERENCE_EXTENSION.md).
+- Ten named service-section website references, ten navigation patterns and six website effects were extracted from five owner-supplied screenshots.
+- The screenshot lists are preserved verbatim and in order. Duplicate screenshots are recorded as provenance, not double-counted.
+- Website identities have separate verification states. In particular, **Grail** remains unresolved; DHK Architects requires geography/identity confirmation. Do not guess or silently substitute a similarly named business.
+- The reference register supplies AXIMACH placement guidance, accessibility/performance requirements and source/licence guardrails.
+- This addition is permanent and additive to the existing 111-entry, 157-row A–K, 521-entry master-spec, 984-record UI/UX Pro Max and 441-name recovered GitHub technique inventories. It does not change those counts.
+- All listed patterns are review inputs, not claims of implementation. Track source verification, adoption, implementation and test evidence separately.
