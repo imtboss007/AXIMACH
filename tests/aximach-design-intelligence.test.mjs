@@ -28,7 +28,13 @@ test("vendored source catalogues match the upstream verified snapshot counts", a
       ["ux", 141],
       ["styles", 89],
       ["motion", 20],
-      ["charts", 25]
+      ["charts", 25],
+      ["colors", 194],
+      ["typography", 74],
+      ["reactPerformance", 44],
+      ["appInterface", 32],
+      ["react", 66],
+      ["icons", 105]
     ]
   );
   assert.ok(CATALOGS.reasoning.file.endsWith("ui-reasoning.csv"));
