@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { DESIGN_STYLE_PRESETS } from "../src/visualExperience.mjs";
 import { chromium } from "playwright";
 
 const baseUrl = "http://127.0.0.1:4173";
@@ -276,16 +277,55 @@ try {
   await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
   if(await dashboardThemeDialog.locator(".ax-visual-style-card").count()!==25)
     throw new Error("Dashboard Theme Studio entry point must expose all 25 design styles.");
-  await dashboardThemeDialog.getByRole("button",{name:/Cyberpunk/}).click();
-  await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
-  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
-  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-visual-style")!=="cyberpunk")
-    throw new Error("Dashboard did not apply the selected Cyberpunk design language to its live surface.");
-  await page.getByRole("button",{name:/Change visual style/}).click();
-  await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
-  await dashboardThemeDialog.getByRole("button",{name:/Industrial Engineering/}).click();
-  await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
-  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  if(await dashboardThemeDialog.locator(".ax-visual-style-card").count()!==DESIGN_STYLE_PRESETS.length)
+    throw new Error("Dashboard Theme Studio must expose all 25 design styles.");
+  const dashboardStyleCaptureDir=resolve("artifacts/dashboard-visual-regression");
+  mkdirSync(dashboardStyleCaptureDir,{recursive:true});
+  const dashboardStyleAccents=new Set();
+  const dashboardStyleOrder=[
+    ...DESIGN_STYLE_PRESETS.filter(item=>item.id!=="industrial-engineering"),
+    ...DESIGN_STYLE_PRESETS.filter(item=>item.id==="industrial-engineering")
+  ];
+  for(let index=0;index<dashboardStyleOrder.length;index++){
+    const preset=dashboardStyleOrder[index];
+    const card=dashboardThemeDialog.locator(".ax-visual-style-card").filter({hasText:preset.label});
+    await card.click();
+    await page.waitForFunction(expected=>document.documentElement.dataset.visualStyle===expected,preset.id,{timeout:5000});
+    const applied=await page.getByTestId("dashboard-cockpit").evaluate(element=>{
+      const dashboardStyle=getComputedStyle(element);
+      const rootStyle=getComputedStyle(document.documentElement);
+      return {
+        id:element.getAttribute("data-visual-style"),
+        rootAccent:rootStyle.getPropertyValue("--ax-style-accent").trim().toLowerCase(),
+        dashboardAccent:dashboardStyle.getPropertyValue("--axdash-accent").trim().toLowerCase(),
+        secondary:dashboardStyle.getPropertyValue("--axdash-cyan").trim(),
+        tertiary:dashboardStyle.getPropertyValue("--axdash-lime").trim(),
+        iconTreatment:element.getAttribute("data-icon-treatment"),
+        componentVariant:element.getAttribute("data-component-variant"),
+        font:dashboardStyle.fontFamily,
+        panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius
+      };
+    });
+    if(applied.id!==preset.id||!applied.rootAccent||applied.dashboardAccent!==applied.rootAccent||
+      !applied.secondary||!applied.tertiary||!applied.iconTreatment||!applied.componentVariant||
+      !applied.font||!applied.panelRadius){
+      throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));
+    }
+    dashboardStyleAccents.add(applied.rootAccent);
+    await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+    await page.waitForFunction(expected=>document.documentElement.dataset.visualStyle===expected,preset.id,{timeout:5000});
+    await page.locator("[data-testid='dashboard-cockpit']").screenshot({
+      path:resolve(dashboardStyleCaptureDir,preset.id+".png"),
+      animations:"disabled"
+    });
+    if(index<dashboardStyleOrder.length-1){
+      await page.getByRole("button",{name:/Change visual style/}).click();
+      await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
+    }
+  }
+  if(dashboardStyleAccents.size!==25)
+    throw new Error("All 25 dashboard presets must apply 25 distinct live accent tokens; found "+dashboardStyleAccents.size+".");
+  console.log("PASS Dashboard visual regression: all 25 styles applied, live tokens verified and desktop screenshots captured");
   const dashboardMotion=page.getByRole("button",{name:/Motion mode:/});
   await dashboardMotion.click();
   if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="expressive")
@@ -2209,28 +2249,27 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
-  // The 3D network stays optional; the user opens it from the Network dashboard workspace.
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
-  await page.getByRole("button", { name: "Show 3D view" }).click();
-  const mobileRecordShell = page.locator(".ax-orb-lower-shell");
-  await mobileRecordShell.waitFor({ state: "attached", timeout: 15000 });
-  await mobileRecordShell.scrollIntoViewIfNeeded();
-  const mobileRecordShellState = await mobileRecordShell.evaluate(element => {
-    const bounds = element.getBoundingClientRect();
-    const style = window.getComputedStyle(element);
-    return {
-      display: style.display,
-      width: bounds.width,
-      height: bounds.height,
-      bottomGap: window.innerHeight - bounds.bottom,
-      nodeCount: element.querySelectorAll(".ax-orb-lower-node").length
-    };
+  const mobileBusinessNetwork=page.locator("[data-view='network']");
+  await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
+  const mobileNetworkState=await mobileBusinessNetwork.evaluate(element=>{
+    const rect=element.getBoundingClientRect();
+    const grid=element.querySelector(".axdash-network-grid");
+    const buttons=[...(grid?.querySelectorAll("button")||[])].map(button=>{
+      const box=button.getBoundingClientRect();
+      return {left:box.left,right:box.right,width:box.width,height:box.height};
+    });
+    return {left:rect.left,right:rect.right,width:rect.width,buttonCount:buttons.length,buttons,
+      documentWidth:document.documentElement.scrollWidth,viewportWidth:window.innerWidth};
   });
-  if (mobileRecordShellState.display === "none" || mobileRecordShellState.width <= 0 || mobileRecordShellState.height <= 0 || mobileRecordShellState.nodeCount !== 6 || mobileRecordShellState.bottomGap < 0) {
-    throw new Error("Mobile live 3D record shell is not visible or does not expose all six nodes: " + JSON.stringify(mobileRecordShellState));
+  if(mobileNetworkState.buttonCount!==6||mobileNetworkState.documentWidth>mobileNetworkState.viewportWidth+1||
+    mobileNetworkState.buttons.some(button=>button.left<0||button.right>mobileNetworkState.viewportWidth+1||button.height<44)){
+    throw new Error("Mobile Business Network must show six touch-safe shortcuts without horizontal overflow: "+JSON.stringify(mobileNetworkState));
   }
-  console.log("PASS mobile live 3D record shell:", JSON.stringify(mobileRecordShellState));
+  if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
+    throw new Error("Mobile Business Network must retain one route to all modules.");
+  console.log("PASS mobile Business Network: six touch-safe shortcuts, all-modules route and no horizontal overflow");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   // Let the intentional drawer slide transition finish before measuring its bounds.
