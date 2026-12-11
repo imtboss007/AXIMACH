@@ -194,3 +194,19 @@ Current implementation boundary: the dashboard exposes four perspectives—Comma
 The mandatory principles are mapped to actual AXIMACH surfaces in [UX_19_PRINCIPLES_IMPLEMENTATION.md](UX_19_PRINCIPLES_IMPLEMENTATION.md). The first implemented slice targets record-derived dashboard KPIs and the four operational perspectives: rolling numeric values, capped stagger, pointer origin, restrained press feedback, shared-layout marker morph and native scroll snap. Existing coverage remains in the Motion runtime, 44 px touch preference and Experience Lab. Custom rubber-band physics, custom fling/velocity physics and a global skeleton migration remain deferred.
 
 The implementation uses the already-installed `motion` package and CSS; it adds no UI, animation, chart or 3D dependency.
+
+## 11 Dec 2026 — Original source index and manufacturing-specific application
+
+The original master spec now has a searchable source-line index of 521 explicit list entries (519 distinct strings) across UI/UX, motion/VFX, 25 style families, visualisation, AI-native UI, responsive/device requirements, performance, accessibility and security. UI/UX Pro Max adds 984 structured records across 11 MIT-licensed catalogues. Combined with the 157-row A–K repository status register, the CLI indexes 1,662 mixed records; this is not a claim of 1,662 unique techniques.
+
+**Manufacturing-context source decisions extracted from the imported reasoning catalogue:**
+
+- Inventory/stock screens: functional neutral surfaces, restrained status colours, fast feedback, no gratuitous shadows or 3D effects.
+- Operations/automation views: explicit state matrix, queue depth, process flow and exception visibility; virtualise long lists.
+- Analytics views: filtering, drill-down, export, and chart types selected for the actual data shape.
+- GIS/map surfaces: quiet basemap, visible legend/attribution, colour-safe encodings, keyboard navigation and mobile bottom sheet.
+- 3D product/fixture viewers: use only when real source geometry/assets exist and a clear user task requires it.
+
+**Implemented from the source review:** distinct per-style accent/secondary/tertiary palettes and icon/component tokens for all 25 styles; Theme Studio swatches and live showcases use the selected style palette; mobile dashboard header actions have 48px targets and 8px gaps, guarded by a Playwright geometry check.
+
+The catalogues and original source text can be searched with `node scripts/aximach-design-intelligence.mjs search "..."`. Recommendations are not automatically applied to production screens; a change must pass relevance, manufacturing integrity, accessibility and performance review.
