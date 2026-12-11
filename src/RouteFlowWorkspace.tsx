@@ -583,6 +583,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     };
     const edges:Edge[]=[];
     const edgeKeys=new Set<string>();
+    // Keep one readable caption for each relationship type in a dense graph.
+    // The full legend remains available, while a representative edge label
+    // preserves semantic meaning without repeating dozens of captions.
+    const labelledRelationshipTypes=new Set<string>();
     const parallelEdgeCounts=new Map<string,number>();
     const sourceFanoutCounts=new Map<string,number>();
     const targetFaninCounts=new Map<string,number>();
@@ -606,9 +610,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const geometry=routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex);
       const handles={source:geometry.sourceHandle,target:geometry.targetHandle};
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
-      // The relationship legend carries the complete type vocabulary. Dense
-      // routes omit repeated inline captions so paths, nodes and labels stay clear.
-      const edgeLabel=denseGraph?undefined:label;
+      // Dense graphs keep one representative inline caption per relationship
+      // type. This preserves semantic visibility without labelling every edge.
+      const showDenseLabel=!denseGraph||!labelledRelationshipTypes.has(type);
+      const edgeLabel=label&&showDenseLabel?label:undefined;
+      if(label&&showDenseLabel)labelledRelationshipTypes.add(type);
       edges.push({
         id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label:edgeLabel,animated,
         data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:denseGraph,pathOptions:geometry.pathOptions,flowMotion:!denseGraph&&type!=="dependency"&&type!=="queue-waiting"},
