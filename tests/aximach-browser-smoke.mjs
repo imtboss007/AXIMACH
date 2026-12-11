@@ -479,6 +479,10 @@ try {
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
+  // Shop Floor and Business Network tests above deliberately change dashboard perspective.
+  // Return to Overview before asserting its six common-workspace links.
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({hasText:"Overview"}).click();
+  await page.locator("[data-testid='dashboard-common-workspaces']").waitFor({state:"visible",timeout:10000});
   const dashboardSurfaceState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
     scene:element.getAttribute("data-axdash-bg"),
     visualStyle:element.getAttribute("data-visual-style"),
