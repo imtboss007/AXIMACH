@@ -260,25 +260,31 @@ try {
     throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
   }
   const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
-    const node=root.querySelector(".axdash-metric");
+    const node=root.querySelector(".axdash-signal-state");
     const style=node?getComputedStyle(node):null;
     const durations=(style?.transitionDuration||"0s").split(",").map(value=>Number.parseFloat(value.trim()));
     return {transition:style?.transitionDuration,hasInteractiveTransition:durations.some(value=>Number.isFinite(value)&&value>0)};
   });
   if(!dashboardMotionStyle.hasInteractiveTransition){
-    throw new Error("Dashboard metric interactions should retain bounded motion feedback: "+JSON.stringify(dashboardMotionStyle));
+    throw new Error("Dashboard production-signal actions should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
   }
   console.log("PASS usability-first dashboard: compact masthead, bounded interaction motion and touch-safe controls");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
-  const dashboardStyleButton=page.getByRole("button",{name:/Change visual style/});
-  await dashboardStyleButton.waitFor({state:"visible",timeout:10000});
-  await dashboardStyleButton.click();
-  const dashboardThemeDialog=page.getByRole("dialog",{name:"Theme Studio"});
-  await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
-  if(await dashboardThemeDialog.locator(".ax-visual-style-card").count()!==25)
-    throw new Error("Dashboard Theme Studio entry point must expose all 25 design styles.");
+  if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
+    throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
+  const openThemeStudioFromSettings=async()=>{
+    await navigation.locator("button[title='Settings']").click();
+    const settings=page.locator("[data-testid='settings-workspace']");
+    await settings.waitFor({state:"visible",timeout:10000});
+    await settings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+    const dialog=page.getByRole("dialog",{name:"Theme Studio"});
+    await settings.getByRole("button",{name:/Open Theme Studio/}).click();
+    await dialog.waitFor({state:"visible",timeout:10000});
+    return dialog;
+  };
+  let dashboardThemeDialog=await openThemeStudioFromSettings();
   if(await dashboardThemeDialog.locator(".ax-visual-style-card").count()!==DESIGN_STYLE_PRESETS.length)
-    throw new Error("Dashboard Theme Studio must expose all 25 design styles.");
+    throw new Error("Settings Theme Studio must expose all 25 design styles.");
   const dashboardStyleCaptureDir=resolve("artifacts/dashboard-visual-regression");
   mkdirSync(dashboardStyleCaptureDir,{recursive:true});
   const dashboardStyleAccents=new Set();
@@ -291,7 +297,14 @@ try {
     const card=dashboardThemeDialog.locator(".ax-visual-style-card").filter({hasText:preset.label});
     await card.click();
     await page.waitForFunction(expected=>document.documentElement.dataset.visualStyle===expected,preset.id,{timeout:5000});
-    const applied=await page.getByTestId("dashboard-cockpit").evaluate(element=>{
+    const previewAccent=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--ax-style-accent").trim().toLowerCase());
+    if(!previewAccent)throw new Error("Theme Studio preview did not expose a primary accent for "+preset.id);
+    await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+    await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+    await navigation.locator("button[title='Main Dashboard']").click();
+    const liveDashboard=page.getByTestId("dashboard-cockpit");
+    await liveDashboard.waitFor({state:"visible",timeout:12000});
+    const applied=await liveDashboard.evaluate(element=>{
       const dashboardStyle=getComputedStyle(element);
       const rootStyle=getComputedStyle(document.documentElement);
       return {
@@ -306,37 +319,45 @@ try {
         panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius
       };
     });
-    if(applied.id!==preset.id||!applied.rootAccent||applied.dashboardAccent!==applied.rootAccent||
-      !applied.secondary||!applied.tertiary||!applied.iconTreatment||!applied.componentVariant||
-      !applied.font||!applied.panelRadius){
+    if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
+      applied.dashboardAccent!==applied.rootAccent||!applied.secondary||!applied.tertiary||
+      !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius){
       throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));
     }
     dashboardStyleAccents.add(applied.rootAccent);
-    await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
-    await page.waitForFunction(expected=>document.documentElement.dataset.visualStyle===expected,preset.id,{timeout:5000});
-    await page.locator("[data-testid='dashboard-cockpit']").screenshot({
+    await liveDashboard.screenshot({
       path:resolve(dashboardStyleCaptureDir,preset.id+".png"),
       animations:"disabled"
     });
     if(index<dashboardStyleOrder.length-1){
-      await page.getByRole("button",{name:/Change visual style/}).click();
-      await dashboardThemeDialog.waitFor({state:"visible",timeout:10000});
+      dashboardThemeDialog=await openThemeStudioFromSettings();
     }
   }
   if(dashboardStyleAccents.size!==25)
     throw new Error("All 25 dashboard presets must apply 25 distinct live accent tokens; found "+dashboardStyleAccents.size+".");
-  console.log("PASS Dashboard visual regression: all 25 styles applied, live tokens verified and desktop screenshots captured");
-  const dashboardMotion=page.getByRole("button",{name:/Motion mode:/});
-  await dashboardMotion.click();
-  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="expressive")
-    throw new Error("Dashboard expressive motion mode did not activate.");
-  await dashboardMotion.click();
-  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="reduced")
-    throw new Error("Dashboard reduced motion mode did not activate.");
-  await dashboardMotion.click();
-  if(await page.getByTestId("dashboard-cockpit").getAttribute("data-motion-mode")!=="balanced")
-    throw new Error("Dashboard balanced motion mode did not restore.");
-  console.log("PASS Dashboard creative controls: live 25-style Theme Studio application and persistent motion-mode switching");
+  console.log("PASS Dashboard visual regression: all 25 Settings presets applied, live tokens verified and desktop screenshots captured");
+
+  // Motion is an application-level preference in Settings; OS reduced motion wins.
+  await navigation.locator("button[title='Settings']").click();
+  const motionSettings=page.locator("[data-testid='settings-workspace']");
+  await motionSettings.waitFor({state:"visible",timeout:10000});
+  await motionSettings.locator(".axsettings-nav button").filter({hasText:"Motion & effects"}).click();
+  const motionBehaviour=motionSettings.getByLabel("Motion behaviour");
+  await motionBehaviour.selectOption("expressive");
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.getByTestId("dashboard-cockpit").waitFor({state:"visible",timeout:12000});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-motion-mode")==="expressive");
+  await navigation.locator("button[title='Settings']").click();
+  await motionSettings.waitFor({state:"visible",timeout:10000});
+  await motionSettings.locator(".axsettings-nav button").filter({hasText:"Motion & effects"}).click();
+  await motionSettings.getByLabel("Motion behaviour").selectOption("system");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.getByTestId("dashboard-cockpit").waitFor({state:"visible",timeout:12000});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-motion-mode")==="reduced");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-motion-mode")==="balanced");
+  console.log("PASS Application motion setting and OS reduced-motion override are respected by the dashboard");
   const dashboardModeLabels=await dashboardModes.locator("strong").allTextContents();
   if (await dashboardModes.count() !== 4 ||
     JSON.stringify(dashboardModeLabels)!==JSON.stringify(["Overview","Shop floor","Business network","Reports"])) {
