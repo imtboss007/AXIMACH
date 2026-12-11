@@ -74,6 +74,24 @@ test("search can retrieve the original 521 user-supplied AXIMACH design and QA e
   assert.ok(results.some(item => /visual hierarchy|keyboard navigation|reduced.motion/i.test(item.record.source_entry)));
 });
 
+test("the 441-entry adoption matrix distinguishes implemented, existing, showcase and deferred patterns", async () => {
+  const animatedNumber = await searchCatalogs("animated-number implemented adapted", {
+    catalogs: ["recoveredAdoption"], limit: 10
+  });
+  assert.ok(animatedNumber.some(item => item.record.name === "animated-number" &&
+    item.record.review_status === "IMPLEMENTED_ADAPTED"));
+  const modelViewer = await searchCatalogs("ModelViewer real CAD asset", {
+    catalogs: ["recoveredAdoption"], limit: 10
+  });
+  assert.ok(modelViewer.some(item => item.record.name === "ModelViewer" &&
+    item.record.review_status === "DEFER_REAL_CAD_ASSET"));
+  const effects = await searchCatalogs("SplashCursor showcase only", {
+    catalogs: ["recoveredAdoption"], limit: 10
+  });
+  assert.ok(effects.some(item => item.record.name === "SplashCursor" &&
+    item.record.review_status === "SHOWCASE_ONLY"));
+});
+
 test("manufacturing shortlist spans the existing dashboard's relevant design domains", async () => {
   const results = await manufacturingRecommendations({ limit: 30 });
   const catalogs = new Set(results.map(item => item.catalog));
