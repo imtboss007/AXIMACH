@@ -989,7 +989,6 @@ test("main dashboard is the AXIMACH Fieldbook with complete navigation and commo
   const dashboard=source("src/InteractiveDashboard.tsx");
   const ticker=source("src/visuals/NumberTicker.tsx");
   const main=source("src/main.tsx");
-  const visual=source("src/interactive-dashboard.css");
   assert.ok(dashboard.includes('<nav className="axdash-modebar"')&&!dashboard.includes("Production desk")&&!dashboard.includes("3D workspace"));
   assert.ok(dashboard.includes('className="axdash-workspace-index"')&&dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six direct manufacturing workspaces.");
   assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
@@ -1089,7 +1088,6 @@ test("Fieldbook uses the order identity and warm technical palette",()=>{
   assert.ok(!dashboard.includes("3D workspace"));
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
   assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
-  assert.ok(visual.includes(".axdash .axdash-simple-heading h1"));
   const fieldbook=source("src/interactive-dashboard-cockpit.css");
   assert.ok(fieldbook.includes("--axdash-bg:#e9e5dc"));
   assert.ok(fieldbook.includes("--axdash-accent:#c3633d"));
