@@ -289,7 +289,7 @@ export default function DashboardWorkspace({
       vendors={vendors}
       jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")}
       selectedOperationId={selectedOperation?.id || ""}
-      onSelectOperation={selectOperationWithTransition}
+      onSelectOperation={setSelectedOperationId}
       onOpenOperation={operation => onSelectModule("production", operationContext(operation))}
     />
   </div>;
