@@ -15,7 +15,6 @@ type Props = {
   onOpenModules: () => void;
   moduleCount: number;
   designStyleId: string;
-  onOpenThemeStudio: () => void;
 };
 
 /** Dashboard entry point. All manufacturing records and existing module routes are owned by the shared app data layer. */
