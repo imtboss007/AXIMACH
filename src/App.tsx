@@ -245,7 +245,10 @@ function App() {
   const commandPaletteMotion = resolveAxMotionPreset("popover", effectiveMotion, experiencePreferences.motionScale);
   useEffect(() => {
     const applyControlPreference = () => {
-      document.documentElement.dataset.axControlSize = readModuleExperiencePreferences().controls;
+      const preferences = readModuleExperiencePreferences();
+      document.documentElement.dataset.axDensity = preferences.density;
+      document.documentElement.dataset.axWorkspaceWidth = preferences.width;
+      document.documentElement.dataset.axControlSize = preferences.controls;
     };
     const onStorage = (event: StorageEvent) => {
       if (event.key === MODULE_EXPERIENCE_STORAGE_KEY || event.key === null) applyControlPreference();
