@@ -14,6 +14,13 @@
 - [X] T007 [US3] Raise touch-first mobile command-deck actions to a 44px target in `src/aximach-visual-fixes.css`.
 - [X] T008 [US1/US2] Update KPI motion regression assertions to validate the shared NumberTicker in `tests/aximach-react-flow-workspaces.test.mjs`, `tests/aximach-theme-studio.test.mjs` and `tests/aximach-universal-module-experience.test.mjs`.
 
+## Phase 1B: Main Dashboard Creative Composition
+
+- [X] T020 [US1/US2] Add the saved-quantity Production Pulse, four existing work-queue status actions and five connected-record navigation nodes in `src/DashboardSignalPanel.tsx`.
+- [X] T021 [US1/US3] Add the responsive command masthead and dashboard signal composition in `src/InteractiveDashboard.tsx` and `src/interactive-dashboard-cockpit.css`.
+- [X] T022 [US2/US4] Add Playwright coverage for signal data labels, status filtering, record-node count and accessible quantity progress in `tests/aximach-browser-smoke.mjs`.
+- [X] T023 [US1/US4] Record the composition, record sources and non-telemetry data boundary in `docs/DASHBOARD_DESIGN_STYLES_AND_19_UX_PRINCIPLES.md`.
+
 ## Phase 2: Current-Head Validation
 
 - [ ] T009 [P] [US1] Run `npm run test:visual-experience` and verify all 25 styles and unique primary accents.
