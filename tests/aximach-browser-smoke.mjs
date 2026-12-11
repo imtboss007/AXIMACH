@@ -2288,6 +2288,32 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Overview" }).click();
+  const mobileOverview=page.locator("[data-view='command']");
+  await mobileOverview.getByTestId("dashboard-production-signal").waitFor({state:"visible",timeout:10000});
+  const mobileOverviewState=await mobileOverview.evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    const signal=element.querySelector("[data-testid='dashboard-production-signal']");
+    const signalBox=signal?.getBoundingClientRect();
+    const recordMap=element.querySelector(".axdash-record-map");
+    const recordBox=recordMap?.getBoundingClientRect();
+    const touchControls=[...element.querySelectorAll(".axdash-signal-state,.axdash-record-node")].map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,height:rect.height};
+    });
+    return {left:box.left,right:box.right,width:box.width,
+      signalRight:signalBox?.right||0,recordMapRight:recordBox?.right||0,
+      documentWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth,
+      touchControls};
+  });
+  if(mobileOverviewState.right>mobileOverviewState.viewportWidth+1||
+    mobileOverviewState.signalRight>mobileOverviewState.viewportWidth+1||
+    mobileOverviewState.recordMapRight>mobileOverviewState.viewportWidth+1||
+    mobileOverviewState.documentWidth>mobileOverviewState.viewportWidth+1||
+    mobileOverviewState.touchControls.some(control=>control.left<0||control.right>mobileOverviewState.viewportWidth+1||control.height<44)){
+    throw new Error("Mobile manufacturing overview must contain the production signal and keep actions touch-safe: "+JSON.stringify(mobileOverviewState));
+  }
+  console.log("PASS mobile manufacturing overview: production pulse, status actions and connected records stay inside viewport");
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   const mobileBusinessNetwork=page.locator("[data-view='network']");
   await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
