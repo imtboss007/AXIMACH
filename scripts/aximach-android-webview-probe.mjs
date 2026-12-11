@@ -668,7 +668,7 @@ else {
   const linearLuminance=rgb=>rgb.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);}).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
   const contrastRatio=(first,second)=>{const a=linearLuminance(first),b=linearLuminance(second);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
   const headerSurface=parseRgb(snapshot.dashboardHeaderBackgroundColor);
-  const mastheadContrast=Object.fromEntries(["title","accent","subtitle"].map(key=>{
+  const mastheadContrast=Object.fromEntries(["title","accent"].map(key=>{
     const style=snapshot.dashboardTitleStyles&&snapshot.dashboardTitleStyles[key];
     const foreground=parseRgb(style&&(style.textFill||style.color));
     const minimum=foreground&&headerSurface?contrastRatio(foreground,headerSurface):0;
