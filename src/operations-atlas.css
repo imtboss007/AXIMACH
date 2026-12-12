@@ -822,3 +822,73 @@
 .oa-atlas .oa-lens-button.is-active strong{
   color:var(--oa-text)!important;-webkit-text-fill-color:var(--oa-text)!important;
 }
+
+
+/* Shared-scale planned/actual stage timeline. Every chip uses the same saved
+   line date range, so horizontal bars are comparable without estimating dates. */
+.oa-schedule-timeline{min-width:0}
+.oa-schedule-axis{
+  display:flex;flex-direction:column;gap:6px;margin:0 0 6px;
+  padding:8px 10px;border:1px solid var(--oa-line);border-radius:7px;
+  background:color-mix(in srgb,var(--oa-raised) 52%,transparent);
+}
+.oa-schedule-axis>span{
+  color:var(--oa-muted);font:800 8px/1.2 "DM Mono",ui-monospace,monospace;letter-spacing:.1em;
+}
+.oa-schedule-axis>div{
+  display:flex;justify-content:space-between;gap:8px;min-width:0;
+}
+.oa-schedule-axis small{
+  overflow:hidden;color:var(--oa-muted);font-size:8px;font-variant-numeric:tabular-nums;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.oa-schedule-stage-rail{padding-top:5px}
+.oa-schedule-chip{
+  display:grid;grid-template-columns:23px minmax(0,1fr) 7px;
+  grid-template-rows:auto auto auto;gap:6px 7px;
+  flex:0 0 210px;min-height:100px;padding:9px 10px;
+}
+.oa-schedule-chip>small{grid-column:1;grid-row:1}
+.oa-schedule-chip-name{
+  grid-column:2;grid-row:1;min-width:0;overflow:hidden;
+  color:var(--oa-text);font-size:10px;font-weight:750;line-height:1.25;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.oa-schedule-chip>i{grid-column:3;grid-row:1;width:7px;height:7px;border-radius:50%;background:#53b995}
+.oa-schedule-chip>i.is-alert{background:#e1a14e}
+.oa-schedule-windows{
+  grid-column:1/-1;grid-row:2;display:grid;gap:6px;min-width:0;
+}
+.oa-schedule-window{
+  display:grid;grid-template-columns:10px minmax(0,1fr);grid-template-rows:7px auto;
+  align-items:center;gap:3px 6px;min-width:0;
+}
+.oa-schedule-window>b{
+  grid-column:1;grid-row:1/3;color:var(--oa-muted);
+  font:800 8px/1 "DM Mono",ui-monospace,monospace;
+}
+.oa-schedule-window-track{
+  position:relative;grid-column:2;grid-row:1;display:block;height:6px;
+  overflow:hidden;border:1px solid var(--oa-line);border-radius:5px;
+  background:color-mix(in srgb,var(--oa-raised) 72%,transparent);
+}
+.oa-schedule-window-track>i{
+  position:absolute;top:0;bottom:0;min-width:2px;border-radius:4px;
+  background:#d7a34e;
+}
+.oa-window-actual .oa-schedule-window-track>i{background:#58c4bd}
+.oa-schedule-window.is-point .oa-schedule-window-track>i{min-width:3px}
+.oa-schedule-window>em{
+  grid-column:2;grid-row:2;overflow:hidden;min-width:0;
+  color:var(--oa-muted);font-size:7px;font-style:normal;line-height:1.25;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.oa-schedule-window.is-missing .oa-schedule-window-track{border-style:dashed;background:transparent}
+.oa-schedule-window.is-missing>em{color:var(--oa-muted)}
+.oa-schedule-window.is-invalid .oa-schedule-window-track{border-color:#d99a5d;background:color-mix(in srgb,#d99a5d 10%,transparent)}
+.oa-schedule-window.is-invalid>em{color:#d99a5d}
+.oa-schedule-chip-progress{
+  grid-column:2/4;grid-row:3;justify-self:end;
+  color:var(--oa-accent);font:800 8px/1 "DM Mono",ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
