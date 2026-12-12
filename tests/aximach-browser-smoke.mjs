@@ -472,8 +472,18 @@ try {
   await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
   const scheduleRail=operationsAtlas.locator("[data-testid='schedule-stage-rail']");
-  if(await scheduleRail.locator("button").count()<2||await operationsAtlas.locator(".oa-time-row").count()!==0)
-    throw new Error("Schedule must use a horizontal stage explorer, not a long vertical operation ledger.");
+  const scheduleTimeline=operationsAtlas.locator("[data-testid='schedule-timeline']");
+  if(await scheduleRail.locator(".oa-schedule-chip").count()<2||
+    await operationsAtlas.locator(".oa-time-row").count()!==0||
+    await scheduleTimeline.locator(".oa-schedule-window").count()<4){
+    throw new Error("Schedule must show planned/actual windows within horizontal stage cards, not a vertical operation ledger.");
+  }
+  const firstScheduleChip=scheduleRail.locator(".oa-schedule-chip").first();
+  if(await firstScheduleChip.locator(".oa-window-planned.is-range").count()!==1||
+    await firstScheduleChip.locator(".oa-window-actual.is-missing").count()!==1||
+    await firstScheduleChip.locator(".oa-window-actual .oa-schedule-window-track i").count()!==0){
+    throw new Error("Schedule must draw only recorded planned dates and leave absent actual dates explicitly missing.");
+  }
   await scheduleRail.locator("button").nth(1).click();
   if(!(await operationsAtlas.locator(".oa-selected-window h3").innerText()))
     throw new Error("Schedule stage selection did not update the focused execution window.");
@@ -2568,7 +2578,7 @@ try {
         return !!routeRect&&rect.left>=routeRect.left-1&&rect.right<=routeRect.right+1;
       }).length;
       const controls=[
-        ...root.querySelectorAll(".oa-stage,.oa-stage-chip,.oa-lens-button"),
+        ...root.querySelectorAll(".oa-stage,.oa-stage-chip,.oa-lens-button,.oa-full-route-link,.oa-branch-field select"),
         ...(window.innerWidth<=760&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
       ];
       const targets=[...controls].filter(node=>getComputedStyle(node).display!=="none")
