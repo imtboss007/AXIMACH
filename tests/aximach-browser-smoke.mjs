@@ -309,6 +309,11 @@ try {
         const hex=text.match(/^#([0-9a-f]{6})$/i);
         if(hex)return [0,2,4].map(index=>parseInt(hex[1].slice(index,index+2),16));
         const open=text.indexOf("("),close=text.indexOf(")");
+        if(text.startsWith("rgba")&&open>=0&&close>open){
+          const channels=text.slice(open+1,close).split(",").map(channel=>channel.trim());
+          if(Number.parseFloat(channels[3]??"1")===0)return null;
+          return channels.slice(0,3).map(channel=>Number.parseFloat(channel));
+        }
         if(text.startsWith("rgb")&&open>=0&&close>open)return text.slice(open+1,close).split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim()));
         return null;
       };
@@ -346,9 +351,16 @@ try {
       ];
       const contrast=Object.fromEntries(selectors.map(selector=>{
         const node=element.querySelector(selector);
-        const foreground=node?parse(getComputedStyle(node).color):null;
-        const surface=selector.startsWith(".oa-focus")?atlasRaised:
+        const modeLabel=selector===".axdash-mode"?(node?.querySelector("strong")||node):node;
+        const foreground=modeLabel?parse(getComputedStyle(modeLabel).color):null;
+        let surface=selector.startsWith(".oa-focus")?atlasRaised:
           selector.startsWith(".oa-")?atlasPanel:renderedDashboardSurface;
+        if(selector===".axdash-mode"){
+          const buttonSurface=node?parse(getComputedStyle(node).backgroundColor):null;
+          const bar=element.querySelector(".axdash-modebar");
+          const barSurface=bar?parse(getComputedStyle(bar).backgroundColor):null;
+          surface=buttonSurface||barSurface||renderedDashboardSurface;
+        }
         return [selector,ratio(foreground,surface)];
       }));
       const rootContrast=ratio(renderedDashboardForeground,renderedDashboardSurface);
