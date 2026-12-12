@@ -2461,6 +2461,45 @@ try {
   console.log("PASS mobile job traveller: contained route rail, swipe-stage explorers and collapsible live-focus drawer");
   // The active main page is the one resized to 390×844 immediately above; capture it here.
   await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-390.png"});
+  const dashboardViewportMatrix=[
+    {width:360,height:800},{width:390,height:844},{width:412,height:915},
+    {width:768,height:900},{width:1440,height:960}
+  ];
+  for(const viewport of dashboardViewportMatrix){
+    await page.setViewportSize(viewport);
+    const audit=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+      const atlas=root.querySelector(".oa-atlas");
+      const focus=atlas?.querySelector(".oa-focus");
+      const atlasRect=atlas?.getBoundingClientRect();
+      const focusRect=focus?.getBoundingClientRect();
+      const routeScroller=atlas?.querySelector(".oa-route-scroll");
+      const targets=[...root.querySelectorAll(".oa-stage,.oa-lens-button,.oa-focus-toggle")]
+        .filter(node=>getComputedStyle(node).display!=="none")
+        .map(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
+      return {
+        viewportWidth:document.documentElement.clientWidth,
+        documentWidth:document.documentElement.scrollWidth,
+        atlasLeft:atlasRect?.left??-1,atlasRight:atlasRect?.right??-1,
+        focusPosition:focus?getComputedStyle(focus).position:"missing",
+        focusRight:focusRect?.right??-1,
+        routeScrollWidth:routeScroller?.scrollWidth??0,
+        routeClientWidth:routeScroller?.clientWidth??0,
+        routeOverflowX:routeScroller?getComputedStyle(routeScroller).overflowX:"visible",
+        smallestTarget:targets.reduce((smallest,target)=>Math.min(smallest,target.height),Infinity)
+      };
+    });
+    if(audit.documentWidth>audit.viewportWidth+1||
+      audit.atlasLeft<0||audit.atlasRight>audit.viewportWidth+1||
+      audit.routeScrollWidth>audit.routeClientWidth+1&&audit.routeOverflowX!=="auto"||
+      audit.smallestTarget<44||
+      (viewport.width<=760&&audit.focusPosition!=="fixed")||
+      (viewport.width>760&&audit.focusPosition==="fixed")||
+      (viewport.width<=760&&audit.focusRight>audit.viewportWidth+1)){
+      throw new Error("Dashboard responsive acceptance failed at "+viewport.width+"px: "+JSON.stringify(audit));
+    }
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log("PASS dashboard responsive matrix: 360 / 390 / 412 / 768 / 1440px; contained route rail, usable touch targets and viewport-safe Live Focus");
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   const mobileBusinessNetwork=page.locator("[data-view='network']");
   await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
