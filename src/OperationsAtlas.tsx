@@ -144,6 +144,19 @@ export default function OperationsAtlas({
 
   const focusMachine = selected?.machineId ? machines.find(machine => machine.id === selected.machineId) : undefined;
   const focusVendor = selected?.vendorId ? vendors.find(vendor => vendor.id === selected.vendorId) : undefined;
+  const machineStageAssignments = focusMachine
+    ? lineOperations.filter(operation => operation.machineId === focusMachine.id).length
+    : 0;
+  const vendorStageAssignments = selected?.vendorId
+    ? lineOperations.filter(operation => operation.vendorId === selected.vendorId).length
+    : 0;
+  const machineTechnicalSummary = focusMachine ? [
+    focusMachine.axisCount ? focusMachine.axisCount + "-axis" : "",
+    focusMachine.workEnvelopeXmm && focusMachine.workEnvelopeYmm && focusMachine.workEnvelopeZmm
+      ? focusMachine.workEnvelopeXmm + " × " + focusMachine.workEnvelopeYmm + " × " + focusMachine.workEnvelopeZmm + " mm"
+      : "",
+    focusMachine.spindleMaxRpm ? focusMachine.spindleMaxRpm.toLocaleString("en-IN") + " rpm" : ""
+  ].filter(Boolean).join(" · ") : "";
   const poLineLabel = selected ? selected.poLineId : "No purchase-order line selected";
   const lensOptions: Array<{ id: Lens; label: string; detail: string }> = [
     { id: "flow", label: "Route logic", detail: "Branches, stages and saved dependencies" },
@@ -408,19 +421,26 @@ export default function OperationsAtlas({
               <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div><b>{selected.status}</b>
             </div>
             <div className="oa-resource-pair">
-              <div className="oa-resource-card"><Gauge size={19}/><span>MACHINE</span>
+              <div className="oa-resource-card"><Gauge size={19}/><span>MACHINE / LINKED ASSET</span>
                 <strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong>
                 <small>{focusMachine
                   ? [focusMachine.manufacturer,focusMachine.model].filter(Boolean).join(" · ") || focusMachine.machineType
                   : selected.machine ? "Machine name saved; no linked asset record" : "No machine assignment recorded"}</small>
+                {machineTechnicalSummary && <small className="oa-resource-specs">{machineTechnicalSummary}</small>}
                 <em className="oa-resource-state">{focusMachine?.status || (selected.machine ? "Asset status unavailable" : "Not assigned")}</em>
+                {selected.machineId && <small className="oa-resource-assignments" data-testid="machine-allocation-count">
+                  {machineStageAssignments} saved operation{machineStageAssignments===1?"":"s"} on this PO line reference this asset
+                </small>}
               </div>
-              <div className="oa-resource-card"><Package size={19}/><span>VENDOR</span>
+              <div className="oa-resource-card"><Package size={19}/><span>OPERATION VENDOR</span>
                 <strong>{focusVendor?.company || "Not assigned"}</strong>
                 <small>{focusVendor?.role || selected.executionType || "No vendor role recorded"}</small>
                 <em className="oa-resource-state">{focusVendor
                   ? focusVendor.status || "Vendor status not recorded"
                   : selected.vendorId ? "Vendor record unavailable" : "No vendor assignment recorded"}</em>
+                {selected.vendorId && <small className="oa-resource-assignments" data-testid="vendor-allocation-count">
+                  {vendorStageAssignments} saved operation{vendorStageAssignments===1?"":"s"} on this PO line reference this vendor ID
+                </small>}
               </div>
             </div>
             <div className="oa-resource-transport">
