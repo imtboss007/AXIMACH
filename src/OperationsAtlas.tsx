@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
@@ -49,7 +50,14 @@ export default function OperationsAtlas({
 }: Props) {
   const [lens, setLens] = useState<Lens>("flow");
   const [focusExpanded, setFocusExpanded] = useState(false);
+  const [focusPortalHost, setFocusPortalHost] = useState<HTMLElement | null>(null);
   const selected = operations.find(operation => operation.id === selectedOperationId) || operations[0];
+
+  useEffect(() => {
+    // Keep the mobile inspector outside the Atlas overflow-clipping surface,
+    // while retaining the dashboard root so its active design tokens inherit.
+    setFocusPortalHost(document.querySelector<HTMLElement>("[data-testid='dashboard-cockpit']"));
+  }, []);
 
   const lineOperations = useMemo(() => selected
     ? operations.filter(operation => operation.poLineId === selected.poLineId)
@@ -122,6 +130,44 @@ export default function OperationsAtlas({
   const sourceName = (id: string) => lineOperations.find(operation => operation.id === id)?.name || "Operation not found";
   const relationTarget = (relationship: RouteRelationshipRecord) =>
     relationship.fromOperationId === selected.id ? relationship.toOperationId : relationship.fromOperationId;
+
+  const renderFocus = (surface: "desktop" | "mobile") => (
+    <aside className={"oa-focus oa-focus-" + surface}
+      aria-label="Selected operation focus"
+      data-testid={"operations-live-focus-" + surface}
+      data-expanded={focusExpanded}>
+      <button type="button" className="oa-focus-toggle" aria-expanded={focusExpanded}
+        onClick={() => setFocusExpanded(value => !value)}>
+        <span><small>LIVE FOCUS / SAVED RECORD</small><strong>#{selected.sequence} · {selected.name}</strong></span>
+        <b>{focusExpanded ? "Hide details" : "Inspect stage"} <ArrowUpRight size={13}/></b>
+      </button>
+      <div className={"oa-focus-details" + (focusExpanded ? " is-expanded" : "")}>
+        <div className="oa-focus-head"><span>LIVE FOCUS / SAVED RECORD</span><small>#{selected.sequence}</small></div>
+        <h3>{selected.name}</h3>
+        <p>{selected.category || "Process"}{selected.subcategory ? " · " + selected.subcategory : ""}</p>
+        <div className="oa-focus-status"><i className={"oa-status-dot" + (isAttention(selected.status) ? " is-alert" : "")} /><strong>{selected.status}</strong><b>{percentComplete(selected)}%</b></div>
+        <div className="oa-focus-progress"><i style={{ width: percentComplete(selected) + "%" }} /></div>
+        <div className="oa-focus-quantities"><div><small>COMPLETED</small><strong>{selected.completed.toLocaleString("en-IN")}</strong></div><div><small>PLANNED</small><strong>{selected.quantity.toLocaleString("en-IN")}</strong></div></div>
+        <div className="oa-focus-fields">
+          <div><small>PURCHASE ORDER LINE</small><strong title={selected.poLineId}>{selected.poLineId}</strong></div>
+          <div><small>MACHINE</small><strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong></div>
+          <div><small>VENDOR</small><strong>{focusVendor?.company || "Not assigned"}</strong></div>
+          <div><small>PLANNED END</small><strong>{dateLabel(selected.plannedEnd)}</strong></div>
+        </div>
+        <button type="button" className="oa-open-record" onClick={() => onOpenOperation(selected)}>Open operation record <ArrowUpRight size={14} /></button>
+        <div className="oa-related">
+          <span className="oa-view-kicker"><Link2 size={12} /> CONNECTED LOGIC</span>
+          {related.length ? related.map(relationship => {
+            const target = relationTarget(relationship);
+            return <button type="button" key={relationship.id} onClick={() => selectStage(target)}>
+              <small>{relationship.relationshipType}</small><b>{sourceName(target)}</b><ArrowUpRight size={12} />
+            </button>;
+          }) : <p>No explicit dependency link is saved for this stage.</p>}
+        </div>
+        <div className="oa-provenance"><CalendarDays size={13} /><span>Values are read from saved AXIMACH records. Missing dates, assignments and telemetry are not inferred.</span></div>
+      </div>
+    </aside>
+  );
 
   return <section className="oa-atlas" data-testid="operations-atlas" data-lens={lens}>
     <header className="oa-header">
@@ -319,38 +365,8 @@ export default function OperationsAtlas({
         </div>}
       </div>
 
-      <aside className="oa-focus" aria-label="Selected operation focus" data-expanded={focusExpanded}>
-        <button type="button" className="oa-focus-toggle" aria-expanded={focusExpanded}
-          onClick={() => setFocusExpanded(value => !value)}>
-          <span><small>LIVE FOCUS / SAVED RECORD</small><strong>#{selected.sequence} · {selected.name}</strong></span>
-          <b>{focusExpanded ? "Hide details" : "Inspect stage"} <ArrowUpRight size={13}/></b>
-        </button>
-        <div className={"oa-focus-details" + (focusExpanded ? " is-expanded" : "")}>
-          <div className="oa-focus-head"><span>LIVE FOCUS / SAVED RECORD</span><small>#{selected.sequence}</small></div>
-          <h3>{selected.name}</h3>
-          <p>{selected.category || "Process"}{selected.subcategory ? " · " + selected.subcategory : ""}</p>
-          <div className="oa-focus-status"><i className={"oa-status-dot" + (isAttention(selected.status) ? " is-alert" : "")} /><strong>{selected.status}</strong><b>{percentComplete(selected)}%</b></div>
-          <div className="oa-focus-progress"><i style={{ width: percentComplete(selected) + "%" }} /></div>
-          <div className="oa-focus-quantities"><div><small>COMPLETED</small><strong>{selected.completed.toLocaleString("en-IN")}</strong></div><div><small>PLANNED</small><strong>{selected.quantity.toLocaleString("en-IN")}</strong></div></div>
-          <div className="oa-focus-fields">
-            <div><small>PURCHASE ORDER LINE</small><strong title={selected.poLineId}>{selected.poLineId}</strong></div>
-            <div><small>MACHINE</small><strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong></div>
-            <div><small>VENDOR</small><strong>{focusVendor?.company || "Not assigned"}</strong></div>
-            <div><small>PLANNED END</small><strong>{dateLabel(selected.plannedEnd)}</strong></div>
-          </div>
-          <button type="button" className="oa-open-record" onClick={() => onOpenOperation(selected)}>Open operation record <ArrowUpRight size={14} /></button>
-          <div className="oa-related">
-            <span className="oa-view-kicker"><Link2 size={12} /> CONNECTED LOGIC</span>
-            {related.length ? related.map(relationship => {
-              const target = relationTarget(relationship);
-              return <button type="button" key={relationship.id} onClick={() => selectStage(target)}>
-                <small>{relationship.relationshipType}</small><b>{sourceName(target)}</b><ArrowUpRight size={12} />
-              </button>;
-            }) : <p>No explicit dependency link is saved for this stage.</p>}
-          </div>
-          <div className="oa-provenance"><CalendarDays size={13} /><span>Values are read from saved AXIMACH records. Missing dates, assignments and telemetry are not inferred.</span></div>
-        </div>
-      </aside>
+      {renderFocus("desktop")}
     </div>
+    {focusPortalHost ? createPortal(renderFocus("mobile"), focusPortalHost) : null}
   </section>;
 }
