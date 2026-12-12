@@ -867,7 +867,7 @@
   }
   .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-mode:nth-child(2n){border-right:0!important}
   .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-all-modules{
-    grid-column:1/-1!important;justify-content:flex-start!important;min-height:42px!important;
+    grid-column:1/-1!important;justify-content:flex-start!important;min-height:48px!important;
     margin:0!important;border-top:1px solid var(--axdash-line)!important;border-left:0!important;
   }
   .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-data-meta{
@@ -1206,17 +1206,4 @@
 ){
   color:#5e6b72!important;
   -webkit-text-fill-color:#5e6b72!important;
-}
-
-/* Android 12 touch-target correction:
-   A later industrial-style override reduced the All Modules link to 42px.
-   Keep the compact visual treatment, but restore a reliable 48px hit area. */
-@media(max-width:600px){
-  .axdash.dashboard-cockpit-redesign .axdash-all-modules{
-    min-height:48px!important;
-    height:auto!important;
-    box-sizing:border-box!important;
-    padding-top:10px!important;
-    padding-bottom:10px!important;
-  }
 }
