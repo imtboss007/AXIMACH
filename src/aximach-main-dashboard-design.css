@@ -1146,7 +1146,7 @@
 
 /* Mobile inspector portal: rendered under the dashboard root so the Atlas
    overflow mask cannot clip the fixed bottom sheet. */
-@media(max-width:760px){
+@media(max-width:820px){
   .axdash .oa-focus-desktop{display:none!important}
   .axdash .oa-focus-mobile{
     --oa-line:var(--axdash-control-line,var(--axdash-line,#355160));
@@ -1198,7 +1198,7 @@
   }
   .axdash .oa-focus-mobile .oa-focus-details .oa-focus-head{display:none}
 }
-@media(min-width:761px){
+@media(min-width:821px){
   .axdash .oa-focus-mobile{display:none!important}
   .axdash .oa-focus-desktop{display:flex}
 }
@@ -1243,6 +1243,16 @@
 }
 
 
+
+@media(max-width:820px){
+  /* Tablet widths keep the route rail full-width and move the inspector out
+     of the cramped two-column layout without changing other module breakpoints. */
+  .axdash .oa-workspace{grid-template-columns:minmax(0,1fr)!important}
+  .axdash .oa-main{min-width:0}
+  .axdash .oa-lens-button{min-height:48px}
+  .axdash .oa-stage-chip{min-height:48px}
+  .axdash .oa-full-route-link{min-height:48px}
+}
 /* A clear handoff to the full React Flow canvas keeps parallel/alternate
    topology accessible without expanding the phone command surface. */
 .axdash .oa-route-actions{
