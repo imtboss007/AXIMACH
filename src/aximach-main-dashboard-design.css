@@ -1272,3 +1272,13 @@
 @media(prefers-reduced-motion:reduce){
   .axdash .oa-full-route-link{transition:none!important}
 }
+
+
+/* Timeline chips carry two independently labelled windows and need more room
+   than the compact resource/schedule stage selectors. */
+.axdash .oa-stage-chip.oa-schedule-chip{
+  flex:0 0 210px;min-height:100px;
+}
+@media(max-width:420px){
+  .axdash .oa-stage-chip.oa-schedule-chip{flex-basis:196px;min-height:100px}
+}
