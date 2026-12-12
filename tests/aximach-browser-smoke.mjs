@@ -449,6 +449,17 @@ try {
     !["sequence-only","saved-relationship"].includes(link.state))){
     throw new Error("Route traveller must distinguish saved relationships from sequence-only adjacency: "+JSON.stringify(routeLinkSemantics));
   }
+  const relationshipRegister=operationsAtlas.locator("[data-testid='saved-relationship-register']");
+  const relationshipRegisterTitle=await relationshipRegister.locator("summary").innerText();
+  const explicitLinkCount=Number(relationshipRegisterTitle.match(/(\d+)\s+explicit links/i)?.[1]||0);
+  if(!relationshipRegisterTitle.includes("SAVED RELATIONSHIP REGISTER")||explicitLinkCount<1)
+    throw new Error("The route register must expose the saved relationship count.");
+  await relationshipRegister.locator("summary").click();
+  const linkTypeCounts=await relationshipRegister.locator(".oa-relationship-types > span").evaluateAll(nodes=>
+    nodes.map(node=>Number(node.querySelector("b")?.textContent||0)));
+  if(linkTypeCounts.reduce((sum,count)=>sum+count,0)!==explicitLinkCount)
+    throw new Error("The collapsed relationship register must expose a type-count breakdown that reconciles to the saved link total: "+JSON.stringify({explicitLinkCount,linkTypeCounts}));
+  await relationshipRegister.locator("summary").click();
   const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
   const selectedStageName=await atlasNode.locator(":scope > strong").innerText();
   await atlasNode.click();
@@ -2432,9 +2443,10 @@ try {
     mobileOverviewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
     throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
-  const mobileFocus=mobileAtlas.locator(".oa-focus");
+  const mobileFocus=page.locator("[data-testid='operations-live-focus-mobile']");
   if(await mobileFocus.getAttribute("data-expanded")!=="false")
     throw new Error("Mobile live-focus details should start collapsed to prevent an endless page.");
+  const documentHeightBeforeDrawer=await page.evaluate(()=>document.documentElement.scrollHeight);
   await mobileAtlas.locator("[data-testid='operations-atlas-node']").first().click();
   if(await mobileFocus.getAttribute("data-expanded")!=="true")
     throw new Error("Selecting a mobile route stage should open its animated live-focus drawer.");
@@ -2449,7 +2461,8 @@ try {
       detailsHeight:detailsRect?.height||0,
       detailsMaxHeight:style?Number.parseFloat(style.maxHeight):0,
       detailsOverflowY:style?.overflowY||"visible",
-      viewportHeight:window.innerHeight
+      viewportHeight:window.innerHeight,
+      documentHeight:document.documentElement.scrollHeight
     };
   });
   if(mobileDrawerMetrics.position!=="fixed"||
@@ -2457,8 +2470,9 @@ try {
     mobileDrawerMetrics.bottom>mobileDrawerMetrics.viewportHeight+1||
     mobileDrawerMetrics.detailsOverflowY!=="auto"||
     mobileDrawerMetrics.detailsMaxHeight>mobileDrawerMetrics.viewportHeight*.45+1||
-    mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2){
-    throw new Error("Mobile Live Focus must be a bounded, internally scrollable bottom drawer: "+JSON.stringify(mobileDrawerMetrics));
+    mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2||
+    mobileDrawerMetrics.documentHeight>documentHeightBeforeDrawer+1){
+    throw new Error("Mobile Live Focus must be a bounded overlay that does not extend page height: "+JSON.stringify({...mobileDrawerMetrics,documentHeightBeforeDrawer}));
   }
   await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-focus-drawer-390.png"});
   await mobileFocus.getByRole("button",{name:/Hide details/}).click();
@@ -2475,12 +2489,17 @@ try {
     await page.setViewportSize(viewport);
     const audit=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
       const atlas=root.querySelector(".oa-atlas");
-      const focus=atlas?.querySelector(".oa-focus");
+      const desktopFocus=atlas?.querySelector(".oa-focus-desktop");
+      const mobileFocus=document.querySelector("[data-testid='operations-live-focus-mobile']");
+      const focus=window.innerWidth<=760?mobileFocus:desktopFocus;
       const atlasRect=atlas?.getBoundingClientRect();
       const focusRect=focus?.getBoundingClientRect();
       const routeScroller=atlas?.querySelector(".oa-route-scroll");
-      const targets=[...root.querySelectorAll(".oa-stage,.oa-lens-button,.oa-focus-toggle")]
-        .filter(node=>getComputedStyle(node).display!=="none")
+      const controls=[
+        ...root.querySelectorAll(".oa-stage,.oa-stage-chip,.oa-lens-button"),
+        ...(window.innerWidth<=760&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
+      ];
+      const targets=[...controls].filter(node=>getComputedStyle(node).display!=="none")
         .map(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
       return {
         viewportWidth:document.documentElement.clientWidth,
@@ -2488,6 +2507,7 @@ try {
         atlasLeft:atlasRect?.left??-1,atlasRight:atlasRect?.right??-1,
         focusPosition:focus?getComputedStyle(focus).position:"missing",
         focusRight:focusRect?.right??-1,
+        focusBottom:focusRect?.bottom??-1,
         routeScrollWidth:routeScroller?.scrollWidth??0,
         routeClientWidth:routeScroller?.clientWidth??0,
         routeOverflowX:routeScroller?getComputedStyle(routeScroller).overflowX:"visible",
