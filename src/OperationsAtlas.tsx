@@ -176,8 +176,34 @@ export default function OperationsAtlas({
               {activeBranchOperations.map((operation, index) => {
                 const isSelected = selected.id === operation.id;
                 const StageIcon = operationIcon(operation);
+                const previousOperation = index > 0 ? activeBranchOperations[index - 1] : undefined;
+                const adjacentRelationships = previousOperation ? lineRelationships.filter(relationship =>
+                  (relationship.fromOperationId === previousOperation.id && relationship.toOperationId === operation.id) ||
+                  (relationship.fromOperationId === operation.id && relationship.toOperationId === previousOperation.id)
+                ) : [];
+                const savedRelationship = adjacentRelationships[0];
+                const isReverseRelationship = Boolean(savedRelationship && savedRelationship.fromOperationId === operation.id);
+                const relationshipLabel = adjacentRelationships.map(relationship => relationship.relationshipType).join(", ");
                 return <div className="oa-route-stop" key={operation.id}>
-                  {index > 0 && <motion.span className="oa-route-connector" aria-hidden="true" initial={reducedMotion ? false : {opacity:0,scaleX:.35}} animate={{opacity:1,scaleX:1}} transition={reducedMotion ? {duration:0} : {duration:.32,delay:Math.min(index*.04,.2)}}><i/><ArrowRight size={14}/></motion.span>}
+                  {previousOperation && <motion.span
+                    className={"oa-route-connector" + (savedRelationship ? " is-linked" : " is-sequence-only")}
+                    data-testid="operations-atlas-link"
+                    data-link-state={savedRelationship ? "saved-relationship" : "sequence-only"}
+                    data-link-type={relationshipLabel}
+                    title={savedRelationship
+                      ? "Saved relationship: " + relationshipLabel
+                      : "Saved sequence only; no direct relationship is recorded"}
+                    aria-label={savedRelationship
+                      ? "Saved relationship: " + relationshipLabel
+                      : "Sequence order only; no direct relationship recorded"}
+                    role="img"
+                    initial={reducedMotion ? false : {opacity:0,scaleX:.35}}
+                    animate={{opacity:1,scaleX:1}}
+                    transition={reducedMotion ? {duration:0} : {duration:.32,delay:Math.min(index*.04,.2)}}>
+                    {savedRelationship
+                      ? <><i/><ArrowRight className={isReverseRelationship ? "is-reverse" : ""} size={14}/>{adjacentRelationships.length > 1 && <small>{adjacentRelationships.length}</small>}</>
+                      : <span className="oa-route-sequence-mark" aria-hidden="true"/>}
+                  </motion.span>}
                   <motion.button type="button" className={"oa-stage" + (isSelected ? " is-selected" : "")}
                     data-testid="operations-atlas-node" aria-pressed={isSelected}
                     aria-label={"Stage " + operation.sequence + ": " + operation.name + ", " + operation.status + ", " + percentComplete(operation) + " percent complete"}
@@ -202,7 +228,7 @@ export default function OperationsAtlas({
               })}
             </motion.div>
           </div> : <div className="oa-empty"><Package size={20} /><strong>No route stages saved</strong><span>This branch has no operation records for the selected purchase-order line.</span></div>}
-          <p className="oa-route-note">Stages are ordered by their saved sequence within this branch. The sequence rail does not invent dependencies; only saved route relationships are counted and shown in the selected-stage inspector.</p>
+          <p className="oa-route-note">Stages retain their saved sequence. Directional arrows appear only where an explicit saved relationship connects adjacent stages; sequence alone is not a dependency.</p>
 
           <div className="oa-link-logic">
             <div><span className="oa-view-kicker">SAVED RELATIONSHIP REGISTER</span><strong>{lineRelationships.length} explicit links</strong></div>
@@ -266,11 +292,17 @@ export default function OperationsAtlas({
             <div className="oa-resource-pair">
               <div className="oa-resource-card"><Gauge size={19}/><span>MACHINE</span>
                 <strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong>
-                <small>{focusMachine ? [focusMachine.manufacturer,focusMachine.model].filter(Boolean).join(" · ") : "No linked machine record"}</small>
+                <small>{focusMachine
+                  ? [focusMachine.manufacturer,focusMachine.model].filter(Boolean).join(" · ") || focusMachine.machineType
+                  : selected.machine ? "Machine name saved; no linked asset record" : "No machine assignment recorded"}</small>
+                <em className="oa-resource-state">{focusMachine?.status || (selected.machine ? "Asset status unavailable" : "Not assigned")}</em>
               </div>
               <div className="oa-resource-card"><Package size={19}/><span>VENDOR</span>
                 <strong>{focusVendor?.company || "Not assigned"}</strong>
                 <small>{focusVendor?.role || selected.executionType || "No vendor role recorded"}</small>
+                <em className="oa-resource-state">{focusVendor
+                  ? focusVendor.status || "Vendor status not recorded"
+                  : selected.vendorId ? "Vendor record unavailable" : "No vendor assignment recorded"}</em>
               </div>
             </div>
             <div className="oa-resource-transport">
