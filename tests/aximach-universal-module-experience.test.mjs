@@ -236,6 +236,15 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
   assert.doesNotMatch(routeSurface, /axdash-route-track|routeOperations/, "Do not render every saved operation as one fabricated linear route.");
   assert.match(atlas, /aria-label="Route branch"/);
   assert.match(atlas, /activeBranchOperations/);
+  assert.match(atlas, /data-testid="schedule-stage-rail"/);
+  assert.match(atlas, /data-testid="resource-stage-rail"/);
+  assert.match(atlas, /oa-selected-window/);
+  assert.match(atlas, /oa-selected-resources/);
+  assert.match(atlas, /oa-focus-toggle/);
+  assert.doesNotMatch(atlas, /oa-time-row|oa-resource-rows/);
+  assert.match(atlas, /whileHover=\{reducedMotion \? undefined : \{ y:-5/);
+  assert.match(atlas, /oa-route-flow/);
+
   assert.match(dashboard, /renderOperationRows\(showAllWorklist \? undefined : 8\)/);
   assert.match(dashboard, /setShowAllWorklist/);
   const shopFloorStart = dashboard.indexOf('{view === "production"');
