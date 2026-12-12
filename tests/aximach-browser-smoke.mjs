@@ -340,8 +340,10 @@ try {
       const atlasRaised=parse(atlasStyle?.getPropertyValue("--oa-raised"));
       const selectors=[
         ".axdash-mode",
+        ".axdash-workspace-index-heading>span",
         ".axdash-workspace-index-heading h2",
         ".axdash-workspace-index-grid button strong",
+        ".axdash-data-meta .axdash-sync",
         ".oa-heading-copy h2",
         ".oa-lens-button strong",
         ".oa-stage-resource",
@@ -349,18 +351,21 @@ try {
         ".oa-focus-desktop h3",
         ".oa-focus-fields small"
       ];
+      const nearestOpaqueSurface=(node,fallback)=>{
+        let current=node;
+        while(current&&current!==element.parentElement){
+          const color=parse(getComputedStyle(current).backgroundColor);
+          if(color)return color;
+          current=current.parentElement;
+        }
+        return fallback;
+      };
       const contrast=Object.fromEntries(selectors.map(selector=>{
         const node=element.querySelector(selector);
-        const modeLabel=selector===".axdash-mode"?(node?.querySelector("strong")||node):node;
-        const foreground=modeLabel?parse(getComputedStyle(modeLabel).color):null;
-        let surface=selector.startsWith(".oa-focus")?atlasRaised:
-          selector.startsWith(".oa-")?atlasPanel:renderedDashboardSurface;
-        if(selector===".axdash-mode"){
-          const buttonSurface=node?parse(getComputedStyle(node).backgroundColor):null;
-          const bar=element.querySelector(".axdash-modebar");
-          const barSurface=bar?parse(getComputedStyle(bar).backgroundColor):null;
-          surface=buttonSurface||barSurface||renderedDashboardSurface;
-        }
+        const labelNode=selector===".axdash-mode"?(node?.querySelector("strong")||node):node;
+        const foreground=labelNode?parse(getComputedStyle(labelNode).color):null;
+        const surface=selector.startsWith(".oa-focus")?atlasRaised:
+          selector.startsWith(".oa-")?atlasPanel:nearestOpaqueSurface(node,renderedDashboardSurface);
         return [selector,ratio(foreground,surface)];
       }));
       const rootContrast=ratio(renderedDashboardForeground,renderedDashboardSurface);

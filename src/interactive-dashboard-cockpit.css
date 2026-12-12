@@ -1234,3 +1234,51 @@
   background-color:var(--ax-theme-background,#111820)!important;
   color:var(--ax-theme-text,#edf4f8)!important;
 }
+
+
+/* Give the workspace heading and local-sync metadata their own theme-aware
+   surfaces. They sit on the darker application shell, not on the dashboard
+   canvas, so relying on light-theme muted text left them visually faint. */
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading{
+  margin:0;
+  padding:10px 14px;
+  border:1px solid var(--dash-line);
+  border-bottom:0;
+  border-radius:var(--ax-style-radius-lg,10px) var(--ax-style-radius-lg,10px) 0 0;
+  background:var(--dash-panel);
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading h2,
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading>span{
+  color:var(--dash-ink)!important;
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading>span::before{
+  content:"";
+  display:inline-block;
+  width:6px;
+  height:6px;
+  margin:0 8px 1px 0;
+  border-radius:50%;
+  background:var(--dash-accent);
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-grid{
+  border-top:0;
+  border-radius:0 0 var(--ax-style-radius-lg,10px) var(--ax-style-radius-lg,10px);
+  overflow:hidden;
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-data-meta{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  align-self:flex-end;
+  width:max-content;
+  max-width:100%;
+  margin:0 0 8px auto;
+  padding:5px 10px;
+  border:1px solid var(--dash-line);
+  border-radius:var(--ax-style-radius-sm,7px);
+  background:var(--dash-panel);
+  color:var(--dash-muted)!important;
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-data-meta>span{
+  color:var(--dash-muted)!important;
+}
