@@ -57,3 +57,15 @@ A successful build is not visual acceptance. Inspect the generated desktop and p
 - The Industrial Engineering dark surface explicitly resets legacy paper-theme `-webkit-text-fill-color` rules and the inactive/active perspective text colors to preserve readable contrast.
 - Shop Floor now leads with actual execution totals, uses a compact saved-asset register and starts with eight worklist rows. An explicit control exposes all matching rows and can return to the compact view.
 - Browser tests cover route selection, the shorter worklist, full-list expansion, and shared mobile layout; Android WebView acceptance checks the rendered text fill as well as CSS text colour.
+
+
+## 12 Dec 2026 — Route semantics, resources and mobile focus refinement
+
+The supplied phone screenshots highlighted two remaining interaction defects after the first horizontal-explorer pass. The current implementation now makes the following distinctions explicit:
+
+- The route traveller still orders stage cards by the saved operation sequence, but a directional animated arrow is rendered only when a saved relationship directly connects the adjacent operations. A neutral sequence marker is used otherwise. Reverse-direction records reverse the arrow; multiple direct records are identified by their saved relationship types and count. The full relationship register and connected-operation inspector remain the source for non-adjacent, alternate, parallel and other saved links.
+- The Resources lens shows the status of a linked machine or vendor record when one exists. Free-text machine names, missing linked assets, missing vendor records and unrecorded assignments are labelled separately. No utilisation percentage, capacity or availability is inferred.
+- On phones, Live Focus is a fixed bottom drawer with a bounded internal scroll area. Opening its detail no longer appends the entire inspector to the document and pushes the route traveller farther down the page. Desktop retains the side inspector.
+- Playwright now checks that sequence-only route markers do not render arrows, explicit relationships include their recorded type, and the phone inspector is fixed, bounded and internally scrollable. Dashboard viewport-fit and touch-target checks cover 360, 390, 412, 768 and 1440 CSS pixels.
+
+These changes use the existing Motion and Lucide dependencies. They do not alter manufacturing records, relationship data, schedule fields, APIs or module navigation. The checks on the new branch head remain pending until the corresponding GitHub Actions run completes; no result is inferred from an earlier commit.
