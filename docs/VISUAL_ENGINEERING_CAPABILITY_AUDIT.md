@@ -181,3 +181,37 @@ A queued, failed or still-running job is not a pass. Visual screenshots must be 
 A row being named, catalogued or discovered is not an implementation. A source being marked VERIFIED in the register is not proof of legal clearance for every source file. A visual style being present in Theme Studio is not proof that every component is readable under it. A test written is not a test passed. An APK or installer from an earlier commit is not an artifact from the current head.
 
 Maintain these distinct statuses: **named → identity verified → licence reviewed → selected → implemented → rendered → tested → passed**.
+
+
+## 9. Additional implementation: full-graph handoff and traceability
+
+The compact Atlas intentionally shows the chosen branch in saved sequence order. It must not pretend to be the complete dependency graph. A contextual **Open full route map** action now passes the selected saved operation's company, PO, PO-line, component and operation IDs into the existing `route-flow` module. The Route Flow React Flow canvas is the place to inspect the full saved graph, including alternate/rework paths, parallel lanes, materials, BOM links and transport nodes. The Atlas-to-Route-Flow handoff is now covered by a browser check that the full canvas opens on the exact same PO-line ID and renders saved graph nodes. That check remains pending until the latest GitHub run executes.
+
+### Requirements traceability for the current batch
+
+| Requirement ID | Requirement / evidence | Implementation location | Status before latest-head CI |
+|---|---|---|---|
+| AXD-VIS-001 | Industrial Engineering headings/metadata readable on dark instrument surfaces in both shell appearances | `src/interactive-dashboard-cockpit.css`; `src/aximach-main-dashboard-design.css` | Implemented; explicit browser check added |
+| AXD-VIS-002 | Restrained technical-grid route surface and compact stage geometry | `src/aximach-main-dashboard-design.css` | Implemented; two-card phone assertion added |
+| AXD-REL-001 | Distinguish saved relationship arrows from sequence-only adjacency | `src/OperationsAtlas.tsx`, `src/operations-atlas.css` | Implemented; browser assertion added |
+| AXD-REL-002 | Collapsible relationship register with counts by actual saved relationship type | `src/OperationsAtlas.tsx`, `src/aximach-main-dashboard-design.css` | Implemented; count-reconciliation browser assertion added |
+| AXD-ROUTE-001 | Open the existing full Route Flow graph with selected PO-line context intact | `src/OperationsAtlas.tsx`, `src/InteractiveDashboard.tsx` | Implemented; browser handoff assertion added |
+| AXD-MOB-001 | Mobile Live Focus outside Atlas overflow clipping, bounded and internally scrollable | `src/OperationsAtlas.tsx`, `src/aximach-main-dashboard-design.css` | Implemented; browser geometry/page-height assertion added |
+| AXD-MOB-002 | Touch-safe Atlas controls and two complete route stages on narrow phones | `src/aximach-main-dashboard-design.css` | Implemented; 360/390/412px assertion added |
+| AXD-RES-001 | Separate linked resources, unlinked labels, missing records and unassigned values | `src/OperationsAtlas.tsx` | Implemented; existing resource-lens smoke check retained |
+| AXD-SCHED-001 | Show only recorded planned/actual dates and keep missing values missing | Existing Atlas Schedule lens | Existing capability; Gantt/timeline expansion remains open |
+| AXD-MOT-001 | Honour reduced-motion preferences for transitions | Existing Motion/`useReducedMotion` code and CSS | Existing capability; new drawer/route changes include reduced-motion fallback |
+| AXD-VFX-001 | Do not put heavy particle/3D showcase effects on operational views | Audit decision and existing lazy/optional scene surfaces | Deferred by product-fit/performance decision |
+
+### Current acceptance state
+
+The most recent Actions run associated with the branch head before the additional full-route handoff was still pending when this report was updated. The latest code/test commits then queued a new exact-head run. Therefore the implementation rows above mean **code committed and tests authored**, not that those checks have passed. The latest PR head, run IDs and conclusions must be refreshed from GitHub before a release statement.
+
+## 10. Next implementation priorities
+
+1. Execute the newest browser suite and correct actual contrast, stage-framing, portal, relationship-register or Route Flow handoff failures it reports.
+2. Inspect the captured phone screenshots after the new layout; do not infer visual quality from CSS alone.
+3. Refine Route Flow graph navigation at phone landscape/portrait and tablet dimensions, preserving saved edges, relationship types, branch origins and transport records.
+4. Replace or augment the Atlas Schedule selected-window view with an actual scaled timeline only after reviewing saved date/quantity semantics and testing missing, partial and actual-only date cases.
+5. Audit all 22 modules for theme cascade/visual state regressions before any application-wide style changes.
+6. Continue source identity/licence work on the 118 rows marked NOT_INVESTIGATED. Do not install extra libraries merely to increase the source count.
