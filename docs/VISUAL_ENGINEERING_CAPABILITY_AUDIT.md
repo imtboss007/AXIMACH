@@ -226,3 +226,29 @@ The most recent Actions run associated with the branch head before the additiona
 - The Atlas has a route to the existing full React Flow Route Flow workspace, preserving selected context; the mobile command surface remains a compact branch/sequence navigator.
 
 These are source changes and newly authored tests. They remain unverified on the latest exact head until GitHub Actions finishes.
+
+
+## 11. Final evidence-driven exit and contrast corrections
+
+The visual-regression artifacts from the run on `e9766ade` were inspected, not just counted:
+
+- The Android 12 API 31 artifact confirms a signed `com.aximach.manufacturingos` debug APK, launcher activity and visible application content. Its captured mobile Live Focus bar still showed dark title/action text against the dark instrument surface.
+- The browser job confirmed the Route Flow handoff loaded the actual saved graph (53 nodes, 83 of 83 connections) and then failed its exit-control assertion at a 1440px viewport because the control was still in the normal header flow. That assertion had incorrectly required a fixed control on desktop.
+
+Corrections now committed:
+
+- Desktop Route Flow keeps a touch-sized return action in the workspace header.
+- Mobile Route Flow uses a separate `document.body` portal control, with a fixed viewport position, safe-area-aware bottom spacing, and a z-index above the global command rail. The in-header action is hidden on phones to avoid duplicate controls.
+- Industrial mobile Live Focus now explicitly paints the small label, selected operation name and action with high-contrast instrument colours, including `-webkit-text-fill-color`, rather than relying on inherited button text paint.
+- Playwright now checks the desktop header action separately, then switches to a 390×844 phone viewport and verifies the portal action is fixed, touch-safe, above the command rail and actually returns to the dashboard.
+- Playwright also computes WCAG contrast from the rendered mobile drawer text colours and panel background for all three visible text roles.
+
+Requirement traceability additions:
+
+| Requirement ID | Requirement | Implementation location | Status before new exact-head CI |
+|---|---|---|---|
+| AXD-NAV-001 | Desktop Route Flow return remains a visible 44px+ header action | `src/RouteFlowWorkspace.tsx`, `src/aximach-visual-fixes.css` | Implemented; new desktop browser assertion added |
+| AXD-NAV-002 | Phone Route Flow return is a portal-level fixed action above command rail | `src/RouteFlowWorkspace.tsx`, `src/aximach-visual-fixes.css` | Implemented; new phone browser assertion added |
+| AXD-MOB-003 | Mobile Live Focus text and action remain readable against instrument surface | `src/aximach-main-dashboard-design.css` | Implemented; rendered-colour/text-fill contrast assertion added |
+
+These changes are not marked passed until the Actions run for the latest PR head completes and its browser screenshots are reviewed.
