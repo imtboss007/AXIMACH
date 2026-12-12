@@ -2460,6 +2460,7 @@ try {
     mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2){
     throw new Error("Mobile Live Focus must be a bounded, internally scrollable bottom drawer: "+JSON.stringify(mobileDrawerMetrics));
   }
+  await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-focus-drawer-390.png"});
   await mobileFocus.getByRole("button",{name:/Hide details/}).click();
   if(await mobileFocus.getAttribute("data-expanded")!=="false")
     throw new Error("Mobile live-focus drawer did not collapse on request.");
