@@ -2349,6 +2349,24 @@ try {
   const mobileOverview=page.locator("[data-view='command']");
   const mobileAtlas=mobileOverview.locator(".oa-atlas");
   await mobileAtlas.waitFor({state:"visible",timeout:10000});
+  const mobileNavigationLayout=await page.locator("[aria-label='Dashboard views']").evaluate(nav=>{
+    const group=nav.querySelector(".axdash-mode-group");
+    const tabs=[...(group?.querySelectorAll(".axdash-mode")||[])].map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {top:rect.top,left:rect.left,right:rect.right,width:rect.width,height:rect.height};
+    });
+    const allModules=nav.querySelector(".axdash-all-modules")?.getBoundingClientRect();
+    return {tabs,allModules:allModules?{top:allModules.top,height:allModules.height,left:allModules.left,right:allModules.right}:null,
+      groupHeight:group?.getBoundingClientRect().height||0,viewport:document.documentElement.clientWidth};
+  });
+  if(mobileNavigationLayout.tabs.length!==4||
+    Math.max(...mobileNavigationLayout.tabs.map(tab=>tab.top))-Math.min(...mobileNavigationLayout.tabs.map(tab=>tab.top))>2||
+    mobileNavigationLayout.groupHeight>62||
+    mobileNavigationLayout.tabs.some(tab=>tab.height<48||tab.width<38)||
+    !mobileNavigationLayout.allModules||mobileNavigationLayout.allModules.height<48||
+    mobileNavigationLayout.allModules.right>mobileNavigationLayout.viewport+1){
+    throw new Error("Mobile dashboard perspectives must fit one compact row with a separate accessible All Modules route: "+JSON.stringify(mobileNavigationLayout));
+  }
   const mobileOverviewState=await mobileOverview.evaluate(element=>{
     const atlas=element.querySelector(".oa-atlas");
     const atlasBox=atlas?.getBoundingClientRect();
