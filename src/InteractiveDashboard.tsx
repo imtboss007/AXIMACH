@@ -257,6 +257,13 @@ export default function DashboardWorkspace({
         const po = purchaseOrders.find(row => row.id === op.poId);
         const component = components.find(row => row.id === op.componentId);
         const vendor = vendors.find(row => row.id === op.vendorId);
+        const operationText = [op.name, op.category, op.subcategory].filter(Boolean).join(" ").toLowerCase();
+        const OperationSymbol: LucideIcon = /quality|inspection|metrology|testing/.test(operationText) ? ShieldCheck
+          : /transport|dispatch|delivery|logistics/.test(operationText) ? Truck
+          : /weld|fabricat|laser|cutting|forming/.test(operationText) ? Factory
+          : /assembly|installation|fit-up/.test(operationText) ? Boxes
+          : /cnc|machin|turning|milling|drilling|grinding|edm/.test(operationText) ? Gauge
+          : /material|finish|coating|heat treat/.test(operationText) ? Layers3 : Wrench;
         const ratio = op.quantity > 0
           ? Math.round(Math.max(0, Math.min(op.quantity, op.completed)) / op.quantity * 100) : 0;
         const isSelected = selectedOperation?.id === op.id;
@@ -264,7 +271,7 @@ export default function DashboardWorkspace({
           className={"axdash-operation-row" + (isSelected ? " is-selected" : "")}
           aria-pressed={isSelected} data-operation-id={op.id}
           onClick={() => selectOperationWithTransition(op.id)}>
-          <span className="axdash-operation-symbol"><Wrench size={17} /></span>
+          <span className="axdash-operation-symbol"><OperationSymbol size={18} strokeWidth={1.8} /></span>
           <span className="axdash-operation-main">
             <strong>{op.name}</strong>
             <small>{component?.partNumber || component?.name || "Component"} · {po?.number || "Purchase order"}</small>
