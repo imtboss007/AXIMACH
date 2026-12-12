@@ -215,9 +215,10 @@ test("motion principle helpers are bounded, origin-aware and reduced-motion safe
 
 
 test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of flattening a job into one sequence", async () => {
-  const [dashboard, atlas] = await Promise.all([
+  const [dashboard, atlas, atlasCss] = await Promise.all([
     read("../src/InteractiveDashboard.tsx"),
-    read("../src/OperationsAtlas.tsx")
+    read("../src/OperationsAtlas.tsx"),
+    read("../src/operations-atlas.css")
   ]);
   const start = dashboard.indexOf("const renderRoute = () =>");
   const end = dashboard.indexOf("  return <section className={", start);
@@ -243,7 +244,7 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
   assert.match(atlas, /oa-focus-toggle/);
   assert.doesNotMatch(atlas, /oa-time-row|oa-resource-rows/);
   assert.match(atlas, /whileHover=\{reducedMotion \? undefined : \{ y:-5/);
-  assert.match(atlas, /oa-route-flow/);
+  assert.match(atlasCss, /@keyframes oa-route-flow/);
 
   assert.match(dashboard, /renderOperationRows\(showAllWorklist \? undefined : 8\)/);
   assert.match(dashboard, /setShowAllWorklist/);
