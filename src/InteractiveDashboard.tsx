@@ -164,6 +164,7 @@ export default function DashboardWorkspace({
   const [showPriority] = useState<boolean>(initialPreferences.showPriority);
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
   const [background] = useState<DashboardBackground>(initialPreferences.background);
+  const [showAllWorklist, setShowAllWorklist] = useState(false);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
@@ -192,6 +193,8 @@ export default function DashboardWorkspace({
       }));
     } catch { /* Dashboard remains usable when browser storage is unavailable. */ }
   }, [view, density, showPriority, showRoute, background]);
+
+  useEffect(() => { setShowAllWorklist(false); }, [filter, search]);
 
   const operationMatchesFilter = (op: typeof operations[number]) => {
     if (filter === "running") return op.status === "Running";
@@ -428,6 +431,12 @@ export default function DashboardWorkspace({
         <div className="axdash-completion-ring" style={{ background: "conic-gradient(var(--axdash-lime) " + completionPercent + "%, rgba(255,255,255,.09) 0)" }}>
           <span><strong>{completionPercent}%</strong><small>complete</small></span></div>
       </div>
+      <div className="axdash-metric-grid axdash-production-metrics" data-testid="dashboard-production-metrics">
+        <MetricTile label="Open work" value={openOperations.length} detail="All not-complete operations" icon={ClipboardList} />
+        <MetricTile label="Running" value={runningOperations.length} detail="Marked as running" icon={Activity} tone="green" onClick={() => setFilter("running")} />
+        <MetricTile label="Completed" value={completedOperations.length} detail="Marked complete" icon={CheckCircle2} tone="green" onClick={() => setFilter("complete")} />
+        <MetricTile label="Holds / overdue" value={exceptions.length} detail="Recorded attention items" icon={CircleAlert} tone={exceptions.length ? "red" : "default"} onClick={() => setFilter("exceptions")} />
+      </div>
       <section className="axdash-panel axdash-factory-panel" data-testid="dashboard-factory-floor">
         <div className="axdash-panel-heading">
           <div><span className="axdash-kicker">SPATIAL OPERATIONS / EXISTING WEBGL RENDERER</span>
@@ -452,12 +461,7 @@ export default function DashboardWorkspace({
         <div className="axdash-factory-data-note"><ShieldCheck size={13}/><span>Not an as-built factory floor plan. Machine locations are not inferred; workcells are arranged schematically from saved operation data. No live machine telemetry is simulated.</span></div>
       </section>
       <MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>
-      <div className="axdash-metric-grid axdash-production-metrics">
-        <MetricTile label="Open work" value={openOperations.length} detail="All not-complete operations" icon={ClipboardList} />
-        <MetricTile label="Running" value={runningOperations.length} detail="Marked as running" icon={Activity} tone="green" onClick={() => setFilter("running")} />
-        <MetricTile label="Completed" value={completedOperations.length} detail="Marked complete" icon={CheckCircle2} tone="green" onClick={() => setFilter("complete")} />
-        <MetricTile label="Holds / overdue" value={exceptions.length} detail="Recorded attention items" icon={CircleAlert} tone={exceptions.length ? "red" : "default"} onClick={() => setFilter("exceptions")} />
-      </div>
+
       <section className="axdash-panel axdash-execution-layer-toggle">
         <div><span className="axdash-kicker">ADVANCED EXECUTION VISUALIZATION</span>
           <strong>Shop-floor signal layer</strong>
@@ -480,7 +484,15 @@ export default function DashboardWorkspace({
           {filterOptions.map(option => <button type="button" key={option.id} className={filter === option.id ? "is-active" : ""}
             aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>{option.label}<b>{option.count}</b></button>)}
         </div>
-        {renderOperationRows()}
+        {renderOperationRows(showAllWorklist ? undefined : 8)}
+        <div className="axdash-panel-footer axdash-worklist-footer">
+          <span>Showing {Math.min(filteredOperations.length, showAllWorklist ? filteredOperations.length : 8)} of {filteredOperations.length} matching operations</span>
+          {filteredOperations.length > 8 && <button type="button" aria-expanded={showAllWorklist}
+            onClick={() => setShowAllWorklist(value => !value)}>
+            {showAllWorklist ? "Show compact worklist" : "Show all " + filteredOperations.length + " operations"}
+            <ArrowRight size={13}/>
+          </button>}
+        </div>
       </section>
     </div>}
 
