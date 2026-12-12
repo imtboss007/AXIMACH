@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
@@ -48,6 +48,7 @@ export default function OperationsAtlas({
   selectedOperationId, onSelectOperation, onOpenOperation
 }: Props) {
   const [lens, setLens] = useState<Lens>("flow");
+  const [focusExpanded, setFocusExpanded] = useState(false);
   const selected = operations.find(operation => operation.id === selectedOperationId) || operations[0];
 
   const lineOperations = useMemo(() => selected
@@ -75,6 +76,7 @@ export default function OperationsAtlas({
 
   const [activeBranch, setActiveBranch] = useState("");
   const reducedMotion = useReducedMotion();
+  const selectStage = (id: string) => { onSelectOperation(id); setFocusExpanded(true); };
   const selectedBranchName = selected?.branch?.trim() || "Main route";
   const activeBranchName = branchNames.includes(activeBranch)
     ? activeBranch
@@ -153,7 +155,7 @@ export default function OperationsAtlas({
                 const nextBranch = event.target.value;
                 setActiveBranch(nextBranch);
                 const firstStage = lineOperations.find(operation => (operation.branch?.trim() || "Main route") === nextBranch);
-                if (firstStage) onSelectOperation(firstStage.id);
+                if (firstStage) selectStage(firstStage.id);
               }}>
                 {branchNames.map(branch => {
                   const count = lineOperations.filter(operation => (operation.branch?.trim() || "Main route") === branch).length;
@@ -175,16 +177,17 @@ export default function OperationsAtlas({
                 const isSelected = selected.id === operation.id;
                 const StageIcon = operationIcon(operation);
                 return <div className="oa-route-stop" key={operation.id}>
-                  {index > 0 && <span className="oa-route-connector" aria-hidden="true"><i/><ArrowRight size={14}/></span>}
+                  {index > 0 && <motion.span className="oa-route-connector" aria-hidden="true" initial={reducedMotion ? false : {opacity:0,scaleX:.35}} animate={{opacity:1,scaleX:1}} transition={reducedMotion ? {duration:0} : {duration:.32,delay:Math.min(index*.04,.2)}}><i/><ArrowRight size={14}/></motion.span>}
                   <motion.button type="button" className={"oa-stage" + (isSelected ? " is-selected" : "")}
                     data-testid="operations-atlas-node" aria-pressed={isSelected}
                     aria-label={"Stage " + operation.sequence + ": " + operation.name + ", " + operation.status + ", " + percentComplete(operation) + " percent complete"}
                     layout="position"
                     initial={reducedMotion ? false : { opacity: 0, y: 9 }}
                     animate={{ opacity: 1, y: 0 }}
+                    whileHover={reducedMotion ? undefined : { y:-5, scale:1.018, rotateX:-1.2 }}
                     whileTap={reducedMotion ? undefined : { scale: .975 }}
                     transition={reducedMotion ? { duration: 0 } : { duration: .2, delay: Math.min(index * .035, .175) }}
-                    onClick={() => onSelectOperation(operation.id)}>
+                    onClick={() => selectStage(operation.id)}>
                     <span className="oa-stage-top"><small>STAGE {String(operation.sequence).padStart(2, "0")}</small>
                       <span className="oa-stage-icon" aria-hidden="true"><StageIcon size={15} strokeWidth={1.8}/></span>
                       <i className={"oa-status-dot" + (isAttention(operation.status) ? " is-alert" : "")} /></span>
@@ -208,31 +211,40 @@ export default function OperationsAtlas({
         </div>}
 
         {lens === "schedule" && <div className="oa-schedule-view" data-testid="operations-atlas-schedule">
-          <div className="oa-view-caption"><span>RECORDED EXECUTION WINDOWS</span><small>Planned bars and actual bars are shown separately; missing dates remain missing</small></div>
-          <div className="oa-time-axis"><span>STAGE / OPERATION</span><span>PLANNED WINDOW · ACTUAL WINDOW</span></div>
-          <div className="oa-time-scale"><span></span><div>{scheduleAxis.map((label, index) => <small key={index}>{label}</small>)}</div><span></span></div>
-          {lineOperations.map(operation => {
-            const start = dateNumber(operation.plannedStart);
-            const end = dateNumber(operation.plannedEnd);
-            const actualStart = dateNumber(operation.actualStart);
-            const actualEnd = dateNumber(operation.actualEnd);
-            const left = start === null ? 0 : Math.max(0, Math.min(100, (start - scheduleMin) / scheduleSpan * 100));
-            const width = start === null || end === null ? 0 : Math.max(1.8, Math.min(100 - left, (end - start) / scheduleSpan * 100));
-            const actualLeft = actualStart === null ? 0 : Math.max(0, Math.min(100, (actualStart - scheduleMin) / scheduleSpan * 100));
-            const actualWidth = actualStart === null || actualEnd === null ? 0 : Math.max(1.8, Math.min(100 - actualLeft, (actualEnd - actualStart) / scheduleSpan * 100));
-            return <div className={"oa-time-row" + (selected.id === operation.id ? " is-selected" : "")} key={operation.id}>
-              <button type="button" className="oa-time-name" onClick={() => onSelectOperation(operation.id)}>
-                <strong>{operation.name}</strong><small>#{operation.sequence} · {operation.status}</small></button>
-              <div className="oa-time-track">
-                {start !== null && end !== null
-                  ? <span className="oa-time-bar oa-time-planned" style={{ left: left + "%", width: width + "%" }} title={"Planned: " + dateLabel(operation.plannedStart) + " to " + dateLabel(operation.plannedEnd)} />
-                  : <span className="oa-time-missing">No planned window recorded</span>}
-                {actualStart !== null && actualEnd !== null && <span className="oa-time-bar oa-time-actual" style={{ left: actualLeft + "%", width: actualWidth + "%" }} title={"Actual: " + dateLabel(operation.actualStart) + " to " + dateLabel(operation.actualEnd)} />}
+          <div className="oa-view-caption"><span>EXECUTION WINDOW / STAGE SELECTOR</span><small>Choose a stage to inspect its recorded plan and actual dates</small></div>
+          <div className="oa-stage-rail" role="group" aria-label="Schedule stage selector" data-testid="schedule-stage-rail">
+            {lineOperations.map((operation,index) => <motion.button key={operation.id} type="button"
+              className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
+              aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
+              whileTap={reducedMotion ? undefined : {scale:.96}}
+              layout="position">
+              <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
+              <i className={isAttention(operation.status) ? "is-alert" : ""}/>
+            </motion.button>)}
+          </div>
+          <motion.article key={selected.id} className="oa-selected-window"
+            initial={reducedMotion ? false : {opacity:0,y:10}}
+            animate={{opacity:1,y:0}}
+            transition={reducedMotion ? {duration:0} : {type:"spring",stiffness:360,damping:30}}>
+            <div className="oa-selected-window-head">
+              <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div>
+              <b>{selected.status}</b>
+            </div>
+            <div className="oa-window-pair">
+              <div className="oa-window-card"><span>PLANNED WINDOW</span>
+                <strong>{selected.plannedStart || selected.plannedEnd ? dateLabel(selected.plannedStart) + " — " + dateLabel(selected.plannedEnd) : "No planned window recorded"}</strong>
+                <small>{selected.plannedStart || "Start not recorded"}{selected.plannedEnd ? " → " + selected.plannedEnd : ""}</small>
               </div>
-              <div className="oa-time-dates"><small>{dateLabel(operation.plannedStart)}</small><small>{dateLabel(operation.plannedEnd)}</small></div>
-            </div>;
-          })}
-          <div className="oa-time-legend"><span><i className="is-planned" /> Planned window</span><span><i className="is-actual" /> Actual window</span></div>
+              <div className="oa-window-card is-actual"><span>ACTUAL WINDOW</span>
+                <strong>{selected.actualStart || selected.actualEnd ? dateLabel(selected.actualStart) + " — " + dateLabel(selected.actualEnd) : "No actual window recorded"}</strong>
+                <small>{selected.actualStart || "Start not recorded"}{selected.actualEnd ? " → " + selected.actualEnd : ""}</small>
+              </div>
+            </div>
+            <div className="oa-window-progress"><span>QUANTITY COMPLETION</span><strong>{percentComplete(selected)}%</strong>
+              <i><b style={{width:percentComplete(selected)+"%"}}/></i>
+            </div>
+            <p className="oa-window-note">Dates are displayed only when recorded in this operation. No missing schedule values are estimated.</p>
+          </motion.article>
         </div>}
 
         {lens === "resources" && <div className="oa-resource-view" data-testid="operations-atlas-resources">
@@ -253,7 +265,7 @@ export default function OperationsAtlas({
           <div className="oa-transport-strip">
             <div><span className="oa-view-kicker"><Truck size={13} /> TRANSPORT HANDOFFS</span><strong>{lineTransport.length} saved legs</strong></div>
             {lineTransport.length ? lineTransport.map(leg => <button type="button" key={leg.id}
-              onClick={() => onSelectOperation(leg.anchorOperationId || leg.targetOperationId || selected.id)}>
+              onClick={() => selectStage(leg.anchorOperationId || leg.targetOperationId || selected.id)}>
               <span><b>{leg.fromLocation || "Origin not recorded"}</b><ArrowRight size={13} /><b>{leg.toLocation || "Destination not recorded"}</b></span>
               <small>{leg.vehicleType || "Vehicle not recorded"} · {leg.status || "Status not recorded"}</small>
             </button>) : <p>No transport leg is recorded for this job line.</p>}
@@ -261,30 +273,80 @@ export default function OperationsAtlas({
         </div>}
       </div>
 
-      <aside className="oa-focus" aria-label="Selected operation focus">
-        <div className="oa-focus-head"><span>LIVE FOCUS / SAVED RECORD</span><small>#{selected.sequence}</small></div>
-        <h3>{selected.name}</h3>
-        <p>{selected.category || "Process"}{selected.subcategory ? " · " + selected.subcategory : ""}</p>
-        <div className="oa-focus-status"><i className={"oa-status-dot" + (isAttention(selected.status) ? " is-alert" : "")} /><strong>{selected.status}</strong><b>{percentComplete(selected)}%</b></div>
-        <div className="oa-focus-progress"><i style={{ width: percentComplete(selected) + "%" }} /></div>
-        <div className="oa-focus-quantities"><div><small>COMPLETED</small><strong>{selected.completed.toLocaleString("en-IN")}</strong></div><div><small>PLANNED</small><strong>{selected.quantity.toLocaleString("en-IN")}</strong></div></div>
-        <div className="oa-focus-fields">
-          <div><small>PURCHASE ORDER LINE</small><strong title={selected.poLineId}>{selected.poLineId}</strong></div>
-          <div><small>MACHINE</small><strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong></div>
-          <div><small>VENDOR</small><strong>{focusVendor?.company || "Not assigned"}</strong></div>
-          <div><small>PLANNED END</small><strong>{dateLabel(selected.plannedEnd)}</strong></div>
+      <        {lens === "resources" && <div className="oa-resource-view" data-testid="operations-atlas-resources">
+          <div className="oa-view-caption"><span>RESOURCE EXPLORER / STAGE SELECTOR</span><small>Inspect the machine and vendor assigned to one stage</small></div>
+          <div className="oa-stage-rail" role="group" aria-label="Resource stage selector" data-testid="resource-stage-rail">
+            {lineOperations.map((operation,index) => <motion.button key={operation.id} type="button"
+              className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
+              aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
+              whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
+              <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
+              <i className={isAttention(operation.status) ? "is-alert" : ""}/>
+            </motion.button>)}
+          </div>
+          <motion.div key={selected.id} className="oa-selected-resources"
+            initial={reducedMotion ? false : {opacity:0,y:10}}
+            animate={{opacity:1,y:0}}
+            transition={reducedMotion ? {duration:0} : {type:"spring",stiffness:360,damping:30}}>
+            <div className="oa-selected-window-head">
+              <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div>
+              <b>{selected.status}</b>
+            </div>
+            <div className="oa-resource-pair">
+              <div className="oa-resource-card"><Gauge size={19}/><span>MACHINE</span>
+                <strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong>
+                <small>{focusMachine ? [focusMachine.manufacturer,focusMachine.model].filter(Boolean).join(" · ") : "No linked machine record"}</small>
+              </div>
+              <div className="oa-resource-card"><Package size={19}/><span>VENDOR</span>
+                <strong>{focusVendor?.company || "Not assigned"}</strong>
+                <small>{focusVendor?.role || selected.executionType || "No vendor role recorded"}</small>
+              </div>
+            </div>
+            <div className="oa-resource-transport">
+              <div><span className="oa-view-kicker"><Truck size={13}/> TRANSPORT HANDOFFS</span><strong>{lineTransport.length} saved legs</strong></div>
+              <div className="oa-transport-rail">
+                {lineTransport.length ? lineTransport.map(leg => <button type="button" key={leg.id}
+                  onClick={() => selectStage(leg.anchorOperationId || leg.targetOperationId || selected.id)}>
+                  <span>{leg.fromLocation || "Origin not recorded"} <ArrowRight size={12}/> {leg.toLocation || "Destination not recorded"}</span>
+                  <small>{leg.vehicleType || "Vehicle not recorded"} · {leg.status || "Status not recorded"}</small>
+                </button>) : <p>No transport handoff is recorded for this order line.</p>}
+              </div>
+            </div>
+          </motion.div>
+        </div>}
+      </div>
+
+      <aside className="oa-focus" aria-label="Selected operation focus" data-expanded={focusExpanded}>
+        <button type="button" className="oa-focus-toggle" aria-expanded={focusExpanded}
+          onClick={() => setFocusExpanded(value => !value)}>
+          <span><small>LIVE FOCUS / SAVED RECORD</small><strong>#{selected.sequence} · {selected.name}</strong></span>
+          <b>{focusExpanded ? "Hide details" : "Inspect stage"} <ArrowUpRight size={13}/></b>
+        </button>
+        <div className={"oa-focus-details" + (focusExpanded ? " is-expanded" : "")}>
+          <div className="oa-focus-head"><span>LIVE FOCUS / SAVED RECORD</span><small>#{selected.sequence}</small></div>
+          <h3>{selected.name}</h3>
+          <p>{selected.category || "Process"}{selected.subcategory ? " · " + selected.subcategory : ""}</p>
+          <div className="oa-focus-status"><i className={"oa-status-dot" + (isAttention(selected.status) ? " is-alert" : "")} /><strong>{selected.status}</strong><b>{percentComplete(selected)}%</b></div>
+          <div className="oa-focus-progress"><i style={{ width: percentComplete(selected) + "%" }} /></div>
+          <div className="oa-focus-quantities"><div><small>COMPLETED</small><strong>{selected.completed.toLocaleString("en-IN")}</strong></div><div><small>PLANNED</small><strong>{selected.quantity.toLocaleString("en-IN")}</strong></div></div>
+          <div className="oa-focus-fields">
+            <div><small>PURCHASE ORDER LINE</small><strong title={selected.poLineId}>{selected.poLineId}</strong></div>
+            <div><small>MACHINE</small><strong>{focusMachine?.name || selected.machine || "Not assigned"}</strong></div>
+            <div><small>VENDOR</small><strong>{focusVendor?.company || "Not assigned"}</strong></div>
+            <div><small>PLANNED END</small><strong>{dateLabel(selected.plannedEnd)}</strong></div>
+          </div>
+          <button type="button" className="oa-open-record" onClick={() => onOpenOperation(selected)}>Open operation record <ArrowUpRight size={14} /></button>
+          <div className="oa-related">
+            <span className="oa-view-kicker"><Link2 size={12} /> CONNECTED LOGIC</span>
+            {related.length ? related.map(relationship => {
+              const target = relationTarget(relationship);
+              return <button type="button" key={relationship.id} onClick={() => selectStage(target)}>
+                <small>{relationship.relationshipType}</small><b>{sourceName(target)}</b><ArrowUpRight size={12} />
+              </button>;
+            }) : <p>No explicit dependency link is saved for this stage.</p>}
+          </div>
+          <div className="oa-provenance"><CalendarDays size={13} /><span>Values are read from saved AXIMACH records. Missing dates, assignments and telemetry are not inferred.</span></div>
         </div>
-        <button type="button" className="oa-open-record" onClick={() => onOpenOperation(selected)}>Open operation record <ArrowUpRight size={14} /></button>
-        <div className="oa-related">
-          <span className="oa-view-kicker"><Link2 size={12} /> CONNECTED LOGIC</span>
-          {related.length ? related.map(relationship => {
-            const target = relationTarget(relationship);
-            return <button type="button" key={relationship.id} onClick={() => onSelectOperation(target)}>
-              <small>{relationship.relationshipType}</small><b>{sourceName(target)}</b><ArrowUpRight size={12} />
-            </button>;
-          }) : <p>No explicit dependency link is saved for this stage.</p>}
-        </div>
-        <div className="oa-provenance"><CalendarDays size={13} /><span>Values are read from saved AXIMACH records. Missing dates, assignments and telemetry are not inferred.</span></div>
       </aside>
     </div>
   </section>;
