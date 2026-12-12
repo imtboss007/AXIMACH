@@ -744,7 +744,6 @@ try {
     const surface=root.getAttribute("data-visual-style")==="industrial-engineering"?root:appShell;
     const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
     const foreground=parse(getComputedStyle(sample).color);
-    const appShell=document.querySelector(".app-shell");
     return {
       surface:surface?.className||surface?.tagName,
       background,foreground,
