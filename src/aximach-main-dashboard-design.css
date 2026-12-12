@@ -1057,3 +1057,60 @@
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode.is-active>svg{
   color:var(--axdash-control-accent)!important;
 }
+
+/* Layout invariants shared by all 25 visual presets. Theme changes may alter
+   palette, type, radius and surface treatment, but not navigation geometry. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 112px!important;
+  grid-template-rows:1fr!important;align-items:stretch!important;
+  gap:7px!important;overflow:visible!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+  display:grid!important;grid-column:1!important;grid-row:1!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+  display:flex!important;flex:initial!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;min-height:50px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode>svg{
+  display:block!important;flex:0 0 auto!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+  white-space:normal!important;text-align:center!important;line-height:1.15!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+  display:flex!important;grid-column:2!important;grid-row:1!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  flex:initial!important;align-self:stretch!important;justify-self:stretch!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid button{
+  display:grid!important;grid-template-columns:20px 22px minmax(0,1fr) 14px!important;
+  align-items:center!important;min-width:0!important;min-height:52px!important;
+}
+@media(max-width:680px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 76px!important;grid-template-rows:1fr!important;gap:4px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    flex-direction:column!important;gap:3px!important;min-height:54px!important;padding:5px 2px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+    font-size:8px!important;white-space:normal!important;line-height:1.05!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    flex-direction:column!important;gap:2px!important;min-height:54px!important;padding:4px!important;
+    font-size:7px!important;white-space:normal!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid button{
+    grid-template-columns:17px 19px minmax(0,1fr) 12px!important;min-height:50px!important;
+  }
+}
