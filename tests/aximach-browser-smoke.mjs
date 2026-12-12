@@ -2660,7 +2660,7 @@ try {
       const atlas=root.querySelector(".oa-atlas");
       const desktopFocus=atlas?.querySelector(".oa-focus-desktop");
       const mobileFocus=document.querySelector("[data-testid='operations-live-focus-mobile']");
-      const focus=window.innerWidth<=760?mobileFocus:desktopFocus;
+      const focus=window.innerWidth<=820?mobileFocus:desktopFocus;
       const atlasRect=atlas?.getBoundingClientRect();
       const focusRect=focus?.getBoundingClientRect();
       const routeScroller=atlas?.querySelector(".oa-route-scroll");
@@ -2671,7 +2671,7 @@ try {
       }).length;
       const controls=[
         ...root.querySelectorAll(".oa-stage,.oa-stage-chip,.oa-lens-button,.oa-full-route-link,.oa-branch-field select"),
-        ...(window.innerWidth<=760&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
+        ...(window.innerWidth<=820&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
       ];
       const targets=[...controls].filter(node=>getComputedStyle(node).display!=="none")
         .map(node=>({
@@ -2700,9 +2700,9 @@ try {
       audit.routeScrollWidth>audit.routeClientWidth+1&&audit.routeOverflowX!=="auto"||
       audit.smallestTarget<44||
       (viewport.width<=412&&audit.visibleStageCards<2)||
-      (viewport.width<=760&&audit.focusPosition!=="fixed")||
-      (viewport.width>760&&audit.focusPosition==="fixed")||
-      (viewport.width<=760&&audit.focusRight>audit.viewportWidth+1)){
+      (viewport.width<=820&&audit.focusPosition!=="fixed")||
+      (viewport.width>820&&audit.focusPosition==="fixed")||
+      (viewport.width<=820&&audit.focusRight>audit.viewportWidth+1)){
       throw new Error("Dashboard responsive acceptance failed at "+viewport.width+"px: "+JSON.stringify(audit));
     }
   }
