@@ -13,15 +13,20 @@ function readChartTheme() {
   const shell = getComputedStyle(document.documentElement);
   const get = (name:string,fallback:string) => style.getPropertyValue(name).trim() || fallback;
   const shellValue = (name:string,fallback:string) => shell.getPropertyValue(name).trim() || fallback;
+  const chartTokenPrefix = "--ax-theme-chart-";
+  const savedChartColours = Array.from({length:7},(_,index)=>shellValue(
+    chartTokenPrefix+(index+1),
+    ["#2b80d8","#55a6bd","#8799ae","#c58a2d","#c65d66","#8f5365","#249875"][index]
+  ));
   return {
     colours: [
-      get("--axdash-cyan",shellValue("--ax-theme-chart-1","#58c4d2")),
-      get("--axdash-accent",shellValue("--ax-theme-chart-2","#6e9fbd")),
-      get("--axdash-muted",shellValue("--ax-theme-chart-3","#8d9ca6")),
-      get("--axdash-amber",shellValue("--ax-theme-chart-4","#f3ab58")),
-      get("--axdash-red",shellValue("--ax-theme-chart-5","#e4756d")),
-      shellValue("--ax-theme-chart-6","#a47b9d"),
-      "#57bd98"
+      get("--axdash-cyan",savedChartColours[0]),
+      get("--axdash-accent",savedChartColours[1]),
+      get("--axdash-muted",savedChartColours[2]),
+      get("--axdash-amber",savedChartColours[3]),
+      get("--axdash-red",savedChartColours[4]),
+      savedChartColours[5],
+      savedChartColours[6]
     ],
     text:get("--axdash-text",shellValue("--ax-theme-text","#edf5f7")),
     muted:get("--axdash-muted",shellValue("--ax-theme-muted","#b7c7cf")),
