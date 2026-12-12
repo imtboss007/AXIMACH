@@ -1205,3 +1205,39 @@
 @media(prefers-reduced-motion:reduce){
   .axdash .oa-focus-mobile .oa-focus-details{transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* The route-register disclosure exposes the saved graph semantics without
+   adding another always-open block to the mobile route journey. */
+.axdash .oa-link-logic{
+  display:block;margin:0;padding:0;border-top:1px solid var(--oa-line);
+}
+.axdash .oa-link-logic>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:44px;padding:8px 5px;list-style:none;cursor:pointer;
+}
+.axdash .oa-link-logic>summary::-webkit-details-marker{display:none}
+.axdash .oa-link-summary-title{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;min-width:0;
+}
+.axdash .oa-link-summary-title .oa-view-kicker{font-size:8px}
+.axdash .oa-link-summary-title>strong{color:var(--oa-text);font-size:10px}
+.axdash .oa-link-logic>summary>svg{
+  flex:0 0 auto;color:var(--oa-muted);transition:transform .18s ease;
+}
+.axdash .oa-link-logic[open]>summary>svg{transform:rotate(180deg)}
+.axdash .oa-link-summary-content{padding:0 5px 10px}
+.axdash .oa-relationship-types{
+  display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px;
+}
+.axdash .oa-relationship-types>span{
+  display:inline-flex;align-items:center;gap:5px;min-height:24px;
+  padding:3px 7px;border:1px solid var(--oa-line);border-radius:4px;
+  color:var(--oa-muted);font-size:8px;line-height:1.2;
+}
+.axdash .oa-relationship-types>span>b{
+  color:var(--oa-accent);font-size:9px;font-variant-numeric:tabular-nums;
+}
+.axdash .oa-link-summary-content>p{
+  max-width:none;margin:0;color:var(--oa-muted)!important;font-size:9px;line-height:1.45;
+}
