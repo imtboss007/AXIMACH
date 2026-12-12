@@ -980,15 +980,20 @@ try {
         return parts.length>=3&&parts.slice(0,3).every(Number.isFinite)
           ?{channels:parts.slice(0,3),alpha:Number.isFinite(parts[3])?parts[3]:1}:null;
       };
-      const colorOnOpaqueSurface=element=>{
-        let cursor=element;
-        while(cursor){
+      const colorOnCanvas=element=>{
+        // Composite transparent component surfaces through their full ancestor
+        // chain over the browser canvas. CSS modules often use transparent
+        // surfaces over a theme-owned page background.
+        const layers=[];
+        for(let cursor=element;cursor;cursor=cursor.parentElement){
           const parsed=rgb(getComputedStyle(cursor).backgroundColor);
-          if(parsed&&parsed.alpha>=.98)return parsed.channels;
-          cursor=cursor.parentElement;
+          if(parsed&&parsed.alpha>0)layers.push(parsed);
         }
-        const fallback=rgb(getComputedStyle(document.body).backgroundColor);
-        return fallback&&fallback.alpha>=.98?fallback.channels:null;
+        let result=[255,255,255]; // default browser canvas when the document is transparent
+        for(const layer of layers.reverse()){
+          result=layer.channels.map((channel,index)=>channel*layer.alpha+result[index]*(1-layer.alpha));
+        }
+        return result;
       };
       const lum=channels=>channels.map(value=>{
         const n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);
@@ -1008,7 +1013,7 @@ try {
       return Object.fromEntries(samples.map(([selector,surface])=>{
         const node=root.querySelector(selector);
         if(!node||!surface)return [selector,null];
-        return [selector,ratio(rgb(getComputedStyle(node).color)?.channels,colorOnOpaqueSurface(surface))];
+        return [selector,ratio(rgb(getComputedStyle(node).color)?.channels,colorOnCanvas(surface))];
       }));
     });
     if(Object.values(industrialContrast).some(value=>!Number.isFinite(value)||value<4.5)){
