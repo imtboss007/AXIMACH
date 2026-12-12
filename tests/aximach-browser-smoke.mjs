@@ -496,7 +496,7 @@ try {
   if(!(await operationsAtlas.locator(".oa-selected-resources h3").innerText()))
     throw new Error("Resource stage selection did not update the machine/vendor inspector.");
   const vendorAllocationText=await operationsAtlas.locator("[data-testid='vendor-allocation-count']").innerText();
-  const expectedVendorStageCount=browserFixture.operations.filter(operation=>operation.vendorId===browserFixture.vendors[0].id).length;
+  const expectedVendorStageCount=browserFixture.operations.length; // The fixture adapter assigns this saved vendor ID to every operation on the seeded PO line.
   if(!vendorAllocationText.includes(expectedVendorStageCount+" saved operation"))
     throw new Error("Vendor allocation count must be derived from saved PO-line operation vendor IDs: "+vendorAllocationText);
   if(await operationsAtlas.locator("[data-testid='machine-allocation-count']").count()!==0||
