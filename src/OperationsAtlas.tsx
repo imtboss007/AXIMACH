@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUpRight, CalendarDays, GitBranch, Link2, Package, Truck, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
   RouteRelationshipRecord, VendorRecord
@@ -33,6 +33,15 @@ const dateNumber = (value?: string) => {
 const dateLabel = (value?: string) => value ? value.slice(0, 10) : "Not recorded";
 const statusClass = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const isAttention = (value: string) => /hold|delay|fail|blocked|overdue/i.test(value);
+
+const operationIcon = (operation: OperationRecord): LucideIcon => {
+  const label = [operation.name, operation.category, operation.subcategory].filter(Boolean).join(" ").toLowerCase();
+  if (/quality|inspection|metrology|test|acceptance/.test(label)) return ShieldCheck;
+  if (/assembly|installation|fit-up|subassembly/.test(label)) return Boxes;
+  if (/weld|fabricat|laser|cutting|forming|coating/.test(label)) return Factory;
+  if (/cnc|machin|turning|milling|drilling|grinding|edm|boring/.test(label)) return Gauge;
+  return Wrench;
+};
 
 export default function OperationsAtlas({
   operations, relationships, transportLegs, machines, vendors, jobLabel,
@@ -164,6 +173,7 @@ export default function OperationsAtlas({
               transition={reducedMotion ? { duration: 0 } : { duration: .22 }}>
               {activeBranchOperations.map((operation, index) => {
                 const isSelected = selected.id === operation.id;
+                const StageIcon = operationIcon(operation);
                 return <div className="oa-route-stop" key={operation.id}>
                   {index > 0 && <span className="oa-route-connector" aria-hidden="true"><i/><ArrowRight size={14}/></span>}
                   <motion.button type="button" className={"oa-stage" + (isSelected ? " is-selected" : "")}
@@ -176,6 +186,7 @@ export default function OperationsAtlas({
                     transition={reducedMotion ? { duration: 0 } : { duration: .2, delay: Math.min(index * .035, .175) }}
                     onClick={() => onSelectOperation(operation.id)}>
                     <span className="oa-stage-top"><small>STAGE {String(operation.sequence).padStart(2, "0")}</small>
+                      <span className="oa-stage-icon" aria-hidden="true"><StageIcon size={15} strokeWidth={1.8}/></span>
                       <i className={"oa-status-dot" + (isAttention(operation.status) ? " is-alert" : "")} /></span>
                     <strong>{operation.name}</strong>
                     <span className="oa-stage-resource">{operation.machine || operation.category || "Process not recorded"}</span>
