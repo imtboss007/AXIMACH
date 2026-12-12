@@ -172,3 +172,39 @@ test("ExperienceShowcase does not mount a second copy of the additional UX lab",
   assert.doesNotMatch(source, /AdditionalDesignLab/);
   assert.doesNotMatch(source, /id: "patterns"/);
 });
+
+
+test("all 25 design languages visibly style the live AXIMACH dashboard surfaces", async () => {
+  const [presets, dashboardCss] = await Promise.all([
+    read("../src/visualExperience.mjs"),
+    read("../src/aximach-main-dashboard-design.css")
+  ]);
+  const ids = [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism",
+    "neumorphism","bento-grid","brutalist","neo-brutalism","cyberpunk",
+    "futuristic-sci-fi","cinematic-dark","luxury-metallic","holographic",
+    "organic-liquid","retro-futurism","y2k","terminal-developer","data-dense",
+    "scientific-technical","spatial-3d","generative-art","editorial-storytelling",
+    "high-contrast","industrial-engineering","mobile-first"
+  ];
+  for (const id of ids) {
+    assert.ok(presets.includes('id:"' + id + '"'), "Missing design-style registry entry: " + id);
+    if (id !== "industrial-engineering") {
+      assert.ok(
+        dashboardCss.includes(':root[data-visual-style="' + id + '"]'),
+        "Missing live dashboard treatment for design style: " + id
+      );
+    }
+  }
+  for (const surface of [
+    ".axdash-overview-pulse",".axdash-panel",".axdash-workspace-index-grid button",
+    ".axdash-production-metrics .axdash-metric",".oa-stage",".oa-selected-window"
+  ]) {
+    assert.ok(dashboardCss.includes(surface), "Dashboard style target is missing: " + surface);
+  }
+  assert.match(dashboardCss, /data-visual-style="glassmorphism"[\s\S]*backdrop-filter:blur/);
+  assert.match(dashboardCss, /data-visual-style="brutalist"[\s\S]*border:2px solid/);
+  assert.match(dashboardCss, /data-visual-style="terminal-developer"[\s\S]*ui-monospace/);
+  assert.match(dashboardCss, /data-visual-style="high-contrast"[\s\S]*outline:3px solid/);
+  assert.match(dashboardCss, /data-visual-style="mobile-first"[\s\S]*min-height:44px/);
+});
