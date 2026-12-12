@@ -426,7 +426,9 @@ try {
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
   if(!(await operationsAtlas.locator("[data-testid='operations-atlas-job-label']").innerText()).includes(browserFixture.purchaseOrder.number))throw new Error("Operations Atlas did not identify the focused purchase order in its job header.");
-  if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the saved operation route.");
+  const branchPicker=operationsAtlas.getByRole("combobox",{name:"Route branch"});
+  await branchPicker.selectOption({label:/Shaft subassembly/});
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the selected saved route branch.");
   const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
   const selectedStageName=await atlasNode.locator(":scope > strong").innerText();
   await atlasNode.click();
@@ -2351,7 +2353,7 @@ try {
       const rect=node.getBoundingClientRect();
       return {left:rect.left,right:rect.right,height:rect.height};
     });
-    const routeScroll=[...(atlas?.querySelectorAll(".oa-lane-scroll")||[])].map(node=>({
+    const routeScroll=[...(atlas?.querySelectorAll(".oa-route-scroll")||[])].map(node=>({
       clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:getComputedStyle(node).overflowX
     }));
     return {atlasLeft:atlasBox?.left||0,atlasRight:atlasBox?.right||0,atlasWidth:atlasBox?.width||0,
