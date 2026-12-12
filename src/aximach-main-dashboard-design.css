@@ -1020,3 +1020,15 @@
     display:none!important;
   }
 }
+
+/* Feed the Atlas its own dashboard-local art-direction tokens; the global
+   Theme Studio tokens remain untouched for the 25-preset parity contract. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas{
+  --oa-line:var(--axdash-control-line)!important;
+  --oa-muted:var(--axdash-control-muted)!important;
+  --oa-text:var(--axdash-control-text)!important;
+  --oa-panel:var(--axdash-control-panel)!important;
+  --oa-raised:var(--axdash-control-raised)!important;
+  --oa-accent:var(--axdash-control-accent)!important;
+  background:var(--axdash-control-panel)!important;
+}
