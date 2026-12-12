@@ -747,3 +747,70 @@
   background:#0c1720!important;
   background-color:#0c1720!important;
 }
+
+/* Final composition authority for the industrial preset. These selectors outrank
+   the older Fieldbook layout rules that hard-coded six columns and paper panels. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  border-top:1px solid var(--axdash-line)!important;
+  border-left:1px solid var(--axdash-line)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
+  display:grid!important;
+  grid-template-columns:20px 22px minmax(0,1fr) 14px!important;
+  align-items:center!important;min-width:0!important;min-height:55px!important;
+  padding:8px 11px!important;
+  border:0!important;border-right:1px solid var(--axdash-line)!important;
+  border-bottom:1px solid var(--axdash-line)!important;
+  border-radius:0!important;background:var(--axdash-panel)!important;
+  color:var(--axdash-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(3n){
+  border-right:0!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:hover{
+  background:var(--axdash-raised)!important;color:var(--axdash-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
+  display:block!important;width:17px!important;height:17px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-overview-pulse{
+  border:1px solid var(--axdash-line)!important;
+  border-top:3px solid var(--axdash-accent)!important;
+  border-radius:9px!important;
+  background:var(--axdash-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-panel{
+  border:1px solid var(--axdash-line)!important;
+  border-radius:9px!important;
+  background:var(--axdash-panel)!important;
+  box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-metric{
+  border:1px solid var(--axdash-line)!important;
+  border-radius:7px!important;
+  background:var(--axdash-panel)!important;
+  box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-insights-kpis .axdash-metric{
+  min-height:76px!important;
+}
+@media(max-width:1120px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:680px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
+    grid-template-columns:17px 19px minmax(0,1fr) 12px!important;
+    min-height:50px!important;padding:7px 8px!important;
+    border-right:1px solid var(--axdash-line)!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(2n){
+    border-right:0!important;
+  }
+}
