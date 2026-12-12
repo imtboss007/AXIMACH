@@ -2692,7 +2692,8 @@ try {
         routeClientWidth:routeScroller?.clientWidth??0,
         routeOverflowX:routeScroller?getComputedStyle(routeScroller).overflowX:"visible",
         visibleStageCards,
-        smallestTarget:targets.reduce((smallest,target)=>Math.min(smallest,target.height),Infinity)
+        smallestTarget:targets.reduce((smallest,target)=>Math.min(smallest,target.height),Infinity),
+        smallestTargetDetails:targets.slice().sort((a,b)=>a.height-b.height)[0]??null
       };
     });
     if(audit.documentWidth>audit.viewportWidth+1||
