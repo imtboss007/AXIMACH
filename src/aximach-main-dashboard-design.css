@@ -727,3 +727,23 @@
     min-height:54px!important;gap:2px!important;
   }
 }
+
+/* Final theme authority for the live dashboard root. This selector outranks
+   legacy visual-style and theme bridge rules regardless of import order. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"]{
+  --axdash-bg:#0c1720!important;
+  --axdash-panel:#142633!important;
+  --axdash-raised:#1d3442!important;
+  --axdash-line:#355160!important;
+  --axdash-muted:#b7c7cf!important;
+  --axdash-text:#edf5f7!important;
+  --axdash-accent:#58c4d2!important;
+  --axdash-cyan:#58c4d2!important;
+  --axdash-lime:#f3ab58!important;
+  --axdash-amber:#f3ab58!important;
+  --axdash-red:#e4756d!important;
+  color-scheme:dark!important;
+  color:#edf5f7!important;
+  background:#0c1720!important;
+  background-color:#0c1720!important;
+}
