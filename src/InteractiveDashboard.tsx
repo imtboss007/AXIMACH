@@ -214,7 +214,20 @@ export default function DashboardWorkspace({
     return matchesStatus && matchesSearch;
   }), [sortedOperations, filter, search, purchaseOrders, components, vendors]);
 
-  const selectedOperation = operations.find(op => op.id === selectedOperationId) || recentOperations[0];
+  const recentAnchor = recentOperations[0];
+  const selectedLineOperations = recentAnchor
+    ? operations.filter(op => op.poLineId === recentAnchor.poLineId) : [];
+  const branchStageCounts = new Map<string, number>();
+  selectedLineOperations.forEach(op => {
+    const branch = op.branch?.trim() || "Main route";
+    branchStageCounts.set(branch, (branchStageCounts.get(branch) || 0) + 1);
+  });
+  const preferredBranch = [...branchStageCounts.entries()]
+    .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  const defaultRouteOperation = selectedLineOperations
+    .filter(op => (op.branch?.trim() || "Main route") === preferredBranch)
+    .sort((a,b) => a.sequence - b.sequence)[0] || recentAnchor;
+  const selectedOperation = operations.find(op => op.id === selectedOperationId) || defaultRouteOperation;
   const selectedPo = selectedOperation ? purchaseOrders.find(po => po.id === selectedOperation.poId) : undefined;
   const selectedComponent = selectedOperation ? components.find(row => row.id === selectedOperation.componentId) : undefined;
   const selectedVendor = selectedOperation ? vendors.find(row => row.id === selectedOperation.vendorId) : undefined;
