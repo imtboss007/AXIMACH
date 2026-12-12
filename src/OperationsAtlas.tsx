@@ -139,17 +139,19 @@ export default function OperationsAtlas({
   const relationTarget = (relationship: RouteRelationshipRecord) =>
     relationship.fromOperationId === selected.id ? relationship.toOperationId : relationship.fromOperationId;
 
-  const renderFocus = (surface: "desktop" | "mobile") => (
-    <aside className={"oa-focus oa-focus-" + surface}
-      aria-label="Selected operation focus"
+  const renderFocus = (surface: "desktop" | "mobile") => {
+    const detailsId = "operations-live-focus-details-" + surface;
+    return <aside className={"oa-focus oa-focus-" + surface}
+      aria-label={surface === "mobile" ? "Selected operation focus bottom sheet" : "Selected operation focus"}
       data-testid={"operations-live-focus-" + surface}
       data-expanded={focusExpanded}>
       <button type="button" className="oa-focus-toggle" aria-expanded={focusExpanded}
+        aria-controls={detailsId}
         onClick={() => setFocusExpanded(value => !value)}>
         <span><small>LIVE FOCUS / SAVED RECORD</small><strong>#{selected.sequence} · {selected.name}</strong></span>
         <b>{focusExpanded ? "Hide details" : "Inspect stage"} <ArrowUpRight size={13}/></b>
       </button>
-      <div className={"oa-focus-details" + (focusExpanded ? " is-expanded" : "")}>
+      <div id={detailsId} className={"oa-focus-details" + (focusExpanded ? " is-expanded" : "")}>
         <div className="oa-focus-head"><span>LIVE FOCUS / SAVED RECORD</span><small>#{selected.sequence}</small></div>
         <h3>{selected.name}</h3>
         <p>{selected.category || "Process"}{selected.subcategory ? " · " + selected.subcategory : ""}</p>
@@ -174,8 +176,8 @@ export default function OperationsAtlas({
         </div>
         <div className="oa-provenance"><CalendarDays size={13} /><span>Values are read from saved AXIMACH records. Missing dates, assignments and telemetry are not inferred.</span></div>
       </div>
-    </aside>
-  );
+    </aside>;
+  };
 
   return <section className="oa-atlas" data-testid="operations-atlas" data-lens={lens}>
     <header className="oa-header">
