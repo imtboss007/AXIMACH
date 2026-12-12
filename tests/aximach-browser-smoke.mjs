@@ -2495,6 +2495,11 @@ try {
       const atlasRect=atlas?.getBoundingClientRect();
       const focusRect=focus?.getBoundingClientRect();
       const routeScroller=atlas?.querySelector(".oa-route-scroll");
+      const routeRect=routeScroller?.getBoundingClientRect();
+      const visibleStageCards=[...(atlas?.querySelectorAll(".oa-stage")||[])].filter(node=>{
+        const rect=node.getBoundingClientRect();
+        return !!routeRect&&rect.left>=routeRect.left-1&&rect.right<=routeRect.right+1;
+      }).length;
       const controls=[
         ...root.querySelectorAll(".oa-stage,.oa-stage-chip,.oa-lens-button"),
         ...(window.innerWidth<=760&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
@@ -2511,6 +2516,7 @@ try {
         routeScrollWidth:routeScroller?.scrollWidth??0,
         routeClientWidth:routeScroller?.clientWidth??0,
         routeOverflowX:routeScroller?getComputedStyle(routeScroller).overflowX:"visible",
+        visibleStageCards,
         smallestTarget:targets.reduce((smallest,target)=>Math.min(smallest,target.height),Infinity)
       };
     });
@@ -2518,6 +2524,7 @@ try {
       audit.atlasLeft<0||audit.atlasRight>audit.viewportWidth+1||
       audit.routeScrollWidth>audit.routeClientWidth+1&&audit.routeOverflowX!=="auto"||
       audit.smallestTarget<44||
+      (viewport.width<=412&&audit.visibleStageCards<2)||
       (viewport.width<=760&&audit.focusPosition!=="fixed")||
       (viewport.width>760&&audit.focusPosition==="fixed")||
       (viewport.width<=760&&audit.focusRight>audit.viewportWidth+1)){
@@ -2525,7 +2532,7 @@ try {
     }
   }
   await page.setViewportSize({width:390,height:844});
-  console.log("PASS dashboard responsive matrix: 360 / 390 / 412 / 768 / 1440px; contained route rail, usable touch targets and viewport-safe Live Focus");
+  console.log("PASS dashboard responsive matrix: 360 / 390 / 412 / 768 / 1440px; two route stages visible on phones, touch-safe controls and viewport-safe Live Focus");
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   const mobileBusinessNetwork=page.locator("[data-view='network']");
   await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
