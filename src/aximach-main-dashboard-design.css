@@ -1114,3 +1114,18 @@
     grid-template-columns:17px 19px minmax(0,1fr) 12px!important;min-height:50px!important;
   }
 }
+
+
+/* Lens labels sit on a dark instrument panel even when the shell appearance is
+   light. Give the selected label high-contrast text; keep the accent on its
+   underline so the active state never depends on low-contrast coloured copy. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-lens-button strong{
+  color:var(--axdash-control-muted)!important;
+  -webkit-text-fill-color:var(--axdash-control-muted)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-lens-button.is-active strong{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  opacity:1!important;
+}
