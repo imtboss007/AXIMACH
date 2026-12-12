@@ -21,6 +21,7 @@ import { resolveDesignStyleTokens } from "./visualExperience.mjs";
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
+import "./aximach-main-dashboard-design.css";
 
 type DashboardNavigationContext = {
   companyId?: string;
@@ -297,16 +298,18 @@ export default function DashboardWorkspace({
     data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view} data-visual-style={designStyleId} data-motion-mode={activeMotionMode}
     data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
     <nav className="axdash-modebar" aria-label="Dashboard views">
-      {VIEW_TABS.map(tab => {
-        const Icon = tab.icon;
-        return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
-          aria-pressed={view === tab.id} onPointerDown={event => { const rect=event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--axdash-origin", ((event.clientX-rect.left)/Math.max(1,rect.width)*100)+"% "+((event.clientY-rect.top)/Math.max(1,rect.height)*100)+"%"); }} onClick={() => setView(tab.id)}>
-          <Icon size={16} /><span><strong>{tab.label}</strong></span>
-          {view === tab.id && <i aria-hidden="true" />}
-        </button>;
-      })}
+      <div className="axdash-mode-group">
+        {VIEW_TABS.map(tab => {
+          const Icon = tab.icon;
+          return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
+            aria-pressed={view === tab.id} onPointerDown={event => { const rect=event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--axdash-origin", ((event.clientX-rect.left)/Math.max(1,rect.width)*100)+"% "+((event.clientY-rect.top)/Math.max(1,rect.height)*100)+"%"); }} onClick={() => setView(tab.id)}>
+            <Icon size={17} strokeWidth={1.8} /><span><strong>{tab.label}</strong></span>
+            {view === tab.id && <i aria-hidden="true" />}
+          </button>;
+        })}
+      </div>
       <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
-        All {moduleCount} modules <ArrowRight size={15} />
+        <span>ALL {moduleCount} MODULES</span><ArrowRight size={15} />
       </button>
     </nav>
     <div className="axdash-data-meta" role="status" aria-live="polite" aria-atomic="true">
@@ -315,9 +318,34 @@ export default function DashboardWorkspace({
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
+      <section className="axdash-overview-pulse" data-testid="dashboard-operating-pulse">
+        <div className="axdash-overview-heading">
+          <span>OPERATIONS CONTROL / SAVED RECORDS</span>
+          <h1>Shop-floor pulse</h1>
+          <p>Production status and route intelligence from your AXIMACH records.</p>
+        </div>
+        <div className="axdash-overview-total">
+          <strong>{operations.length.toLocaleString("en-IN")}</strong>
+          <span>SAVED OPERATIONS</span>
+        </div>
+        <div className="axdash-overview-stats" aria-label="Operational status totals">
+          <button type="button" onClick={() => { setFilter("running"); setView("production"); }}>
+            <Activity size={17}/><span>RUNNING</span><b>{runningOperations.length}</b>
+          </button>
+          <button type="button" onClick={() => { setFilter("all"); setView("production"); }}>
+            <Gauge size={17}/><span>OPEN</span><b>{openOperations.length}</b>
+          </button>
+          <button type="button" onClick={() => { setFilter("complete"); setView("production"); }}>
+            <CheckCircle2 size={17}/><span>COMPLETE</span><b>{completedOperations.length}</b>
+          </button>
+          <button type="button" onClick={() => { setFilter("exceptions"); setView("production"); }}>
+            <CircleAlert size={17}/><span>ATTENTION</span><b>{exceptions.length}</b>
+          </button>
+        </div>
+      </section>
       <section className="axdash-workspace-index" data-testid="dashboard-common-workspaces" aria-label="Common workspaces">
         <div className="axdash-workspace-index-heading">
-          <span>DIRECT RECORD ROUTES / 06</span>
+          <span>QUICK ACCESS / COMMON WORKFLOWS</span>
           <h2>Manufacturing workspaces</h2>
         </div>
         <div className="axdash-workspace-index-grid">
