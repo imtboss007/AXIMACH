@@ -338,12 +338,17 @@ try {
         ".axdash-workspace-index-heading h2",
         ".axdash-workspace-index-grid button strong",
         ".oa-heading-copy h2",
-        ".oa-focus h3"
+        ".oa-lens-button strong",
+        ".oa-stage-resource",
+        ".oa-stage-bottom em",
+        ".oa-focus h3",
+        ".oa-focus-fields small"
       ];
       const contrast=Object.fromEntries(selectors.map(selector=>{
         const node=element.querySelector(selector);
         const foreground=node?parse(getComputedStyle(node).color):null;
-        const surface=selector.startsWith(".oa-")?(selector===".oa-focus h3"?atlasRaised:atlasPanel):renderedDashboardSurface;
+        const surface=selector.startsWith(".oa-focus")?atlasRaised:
+          selector.startsWith(".oa-")?atlasPanel:renderedDashboardSurface;
         return [selector,ratio(foreground,surface)];
       }));
       const rootContrast=ratio(renderedDashboardForeground,renderedDashboardSurface);
