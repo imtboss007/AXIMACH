@@ -1282,3 +1282,48 @@
 .axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-data-meta>span{
   color:var(--dash-muted)!important;
 }
+
+
+/* Use dashboard preset control tokens, not app-shell tokens: the shell may be
+   dark while a selected dashboard preset uses light control surfaces. */
+.axdash.dashboard-cockpit-redesign .axdash-modebar{
+  border-color:var(--axdash-control-line);
+  background:var(--axdash-control-panel);
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode{
+  border-color:var(--axdash-control-line);
+  background:var(--axdash-control-raised);
+  color:var(--axdash-control-text);
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode strong,
+.axdash.dashboard-cockpit-redesign .axdash-mode.is-active strong{
+  color:var(--axdash-control-text)!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode small{
+  color:var(--axdash-control-muted)!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-mode.is-active{
+  border-color:color-mix(in srgb,var(--axdash-control-accent) 58%,var(--axdash-control-line));
+  border-bottom-color:var(--axdash-control-accent);
+  background:color-mix(in srgb,var(--axdash-control-accent) 10%,var(--axdash-control-raised));
+  color:var(--axdash-control-text);
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading{
+  border-color:var(--axdash-control-line);
+  background:var(--axdash-control-panel);
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading h2,
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading>span{
+  color:var(--axdash-control-text)!important;
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading>span::before{
+  background:var(--axdash-control-accent);
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-data-meta{
+  border-color:var(--axdash-control-line);
+  background:var(--axdash-control-panel);
+  color:var(--axdash-control-muted)!important;
+}
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-data-meta>span{
+  color:var(--axdash-control-muted)!important;
+}
