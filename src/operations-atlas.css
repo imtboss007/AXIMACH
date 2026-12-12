@@ -920,3 +920,6 @@
 
 /* Keep the route branch selector touch-safe on desktop as well as tablet. */
 .oa-atlas .oa-branch-field select{min-height:44px!important}
+
+/* WCAG touch target correction: Route Logic and the other Atlas view controls stay at least 44px on every viewport. */
+.oa-atlas .oa-lens-button{min-height:44px!important;}
