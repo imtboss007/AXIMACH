@@ -427,7 +427,10 @@ try {
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
   if(!(await operationsAtlas.locator("[data-testid='operations-atlas-job-label']").innerText()).includes(browserFixture.purchaseOrder.number))throw new Error("Operations Atlas did not identify the focused purchase order in its job header.");
   const branchPicker=operationsAtlas.getByRole("combobox",{name:"Route branch"});
-  await branchPicker.selectOption({label:/Shaft subassembly/});
+  const shaftBranchValue=await branchPicker.locator("option").evaluateAll(options=>
+    options.find(option=>option.textContent?.includes("Shaft subassembly"))?.value||"");
+  if(!shaftBranchValue)throw new Error("Operations Atlas fixture is missing the Shaft subassembly branch.");
+  await branchPicker.selectOption(shaftBranchValue);
   if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the selected saved route branch.");
   const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
   const selectedStageName=await atlasNode.locator(":scope > strong").innerText();
