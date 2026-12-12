@@ -341,7 +341,7 @@ try {
         ".oa-lens-button strong",
         ".oa-stage-resource",
         ".oa-stage-bottom em",
-        ".oa-focus h3",
+        ".oa-focus-desktop h3",
         ".oa-focus-fields small"
       ];
       const contrast=Object.fromEntries(selectors.map(selector=>{
@@ -2554,7 +2554,13 @@ try {
         ...(window.innerWidth<=760&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
       ];
       const targets=[...controls].filter(node=>getComputedStyle(node).display!=="none")
-        .map(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height}));
+        .map(node=>({
+          label:node.getAttribute("aria-label")||node.innerText?.trim().slice(0,36)||node.className,
+          className:typeof node.className==="string"?node.className:"",
+          width:node.getBoundingClientRect().width,
+          height:node.getBoundingClientRect().height,
+          minHeight:getComputedStyle(node).minHeight
+        }));
       return {
         viewportWidth:document.documentElement.clientWidth,
         documentWidth:document.documentElement.scrollWidth,
