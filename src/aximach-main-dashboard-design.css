@@ -1241,3 +1241,34 @@
 .axdash .oa-link-summary-content>p{
   max-width:none;margin:0;color:var(--oa-muted)!important;font-size:9px;line-height:1.45;
 }
+
+
+/* A clear handoff to the full React Flow canvas keeps parallel/alternate
+   topology accessible without expanding the phone command surface. */
+.axdash .oa-route-actions{
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;
+}
+.axdash .oa-full-route-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:0 0 auto;min-height:44px;padding:7px 10px;
+  border:1px solid var(--oa-line);border-radius:6px;
+  background:color-mix(in srgb,var(--oa-accent) 7%,var(--oa-panel));
+  color:var(--oa-text);font-size:9px;font-weight:750;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.axdash .oa-full-route-link>svg{color:var(--oa-accent)}
+.axdash .oa-full-route-link:hover{
+  border-color:var(--oa-accent);
+  background:color-mix(in srgb,var(--oa-accent) 13%,var(--oa-panel));
+}
+.axdash .oa-full-route-link:active{transform:translateY(1px)}
+@media(max-width:760px){
+  .axdash .oa-route-actions{
+    display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;
+    width:100%;gap:7px;
+  }
+  .axdash .oa-full-route-link{width:100%;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash .oa-full-route-link{transition:none!important}
+}
