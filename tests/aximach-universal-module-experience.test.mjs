@@ -261,6 +261,7 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
     "Selected-operation detail must not be duplicated and quick module shortcuts must not repeat All Modules.");
   assert.match(atlas, /ORDER ROUTE \/ SELECTED LINE/);
   assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
-  assert.match(atlas, /branchNames\.map\(branch/);
+  assert.match(atlas, /activeBranchOperations/);
+  assert.match(atlas, /aria-label="Route branch"/);
   assert.doesNotMatch(dashboard, /import DashboardSignalPanel/);
 });
