@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, ChevronDown, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, ChevronDown, Factory, Gauge, GitBranch, Link2, Network, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
   RouteRelationshipRecord, VendorRecord
@@ -19,6 +19,7 @@ type Props = {
   selectedOperationId: string;
   onSelectOperation: (id: string) => void;
   onOpenOperation: (operation: OperationRecord) => void;
+  onOpenRouteFlow: (operation: OperationRecord) => void;
 };
 
 const percentComplete = (operation: OperationRecord) => operation.quantity > 0
@@ -46,7 +47,7 @@ const operationIcon = (operation: OperationRecord): LucideIcon => {
 
 export default function OperationsAtlas({
   operations, relationships, transportLegs, machines, vendors, jobLabel,
-  selectedOperationId, onSelectOperation, onOpenOperation
+  selectedOperationId, onSelectOperation, onOpenOperation, onOpenRouteFlow
 }: Props) {
   const [lens, setLens] = useState<Lens>("flow");
   const [focusExpanded, setFocusExpanded] = useState(false);
@@ -219,9 +220,15 @@ export default function OperationsAtlas({
                 })}
               </select>
             </label>
-            <div className="oa-route-readout" aria-live="polite" aria-atomic="true">
-              <span><b>{activeBranchOperations.length}</b> stages in view</span>
-              <span><b>{lineRelationships.length}</b> saved links on this line</span>
+            <div className="oa-route-actions">
+              <div className="oa-route-readout" aria-live="polite" aria-atomic="true">
+                <span><b>{activeBranchOperations.length}</b> stages in view</span>
+                <span><b>{lineRelationships.length}</b> saved links on this line</span>
+              </div>
+              <button type="button" className="oa-full-route-link" data-testid="operations-atlas-open-full-route"
+                onClick={() => onOpenRouteFlow(selected)}>
+                <Network size={14} aria-hidden="true"/> Open full route map <ArrowUpRight size={13} aria-hidden="true"/>
+              </button>
             </div>
           </div>
           {activeBranchOperations.length ? <div className="oa-route-scroll" role="region" aria-label={activeBranchName + " route stages"} tabIndex={0}>
