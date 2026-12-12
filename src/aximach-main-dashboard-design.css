@@ -1,24 +1,40 @@
+/* The art-direction layer is isolated from shared Theme Studio tokens.
+   Non-industrial presets inherit their active palette; Industrial Engineering
+   overrides only these local dashboard presentation aliases. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]{
+  --axdash-control-bg:var(--axdash-bg,var(--ax-theme-background,#111820));
+  --axdash-control-panel:var(--axdash-panel,var(--ax-theme-panel,#202c36));
+  --axdash-control-raised:var(--axdash-raised,var(--ax-theme-surface,#1b2630));
+  --axdash-control-line:var(--axdash-line,var(--ax-theme-border,#344451));
+  --axdash-control-muted:var(--axdash-muted,var(--ax-theme-muted,#a9bac5));
+  --axdash-control-text:var(--axdash-text,var(--ax-theme-text,#edf4f8));
+  --axdash-control-accent:var(--axdash-accent,var(--ax-theme-accent,#54a8f4));
+  --axdash-control-cyan:var(--axdash-cyan,var(--ax-theme-accent-2,#62c9df));
+  --axdash-control-lime:var(--axdash-lime,var(--ax-theme-accent,#54a8f4));
+  --axdash-control-amber:#d7a34e;
+  --axdash-control-red:#d87578;
+}
 /* AXIMACH Main Dashboard — Precision Control Room
    A restrained instrument-panel language: clear hierarchy, strong contrast,
    measured grids, route-led interaction and no decorative card farm. */
 
 .axdash[data-visual-style="industrial-engineering"]{
-  --axdash-bg:#0c1720;
-  --axdash-panel:#142633;
-  --axdash-raised:#1d3442;
-  --axdash-line:#355160;
-  --axdash-muted:#b7c7cf;
-  --axdash-text:#edf5f7;
-  --axdash-accent:#58c4d2;
-  --axdash-cyan:#58c4d2;
-  --axdash-lime:#f3ab58;
-  --axdash-amber:#f3ab58;
-  --axdash-red:#e4756d;
+  --axdash-control-bg:#0c1720;
+  --axdash-control-panel:#142633;
+  --axdash-control-raised:#1d3442;
+  --axdash-control-line:#355160;
+  --axdash-control-muted:#b7c7cf;
+  --axdash-control-text:#edf5f7;
+  --axdash-control-accent:#58c4d2;
+  --axdash-control-cyan:#58c4d2;
+  --axdash-control-lime:#f3ab58;
+  --axdash-control-amber:#f3ab58;
+  --axdash-control-red:#e4756d;
   color-scheme:dark;
-  background-color:var(--axdash-bg);
+  background-color:var(--axdash-control-bg);
 }
 .axdash[data-visual-style="industrial-engineering"] .axdash-view{
-  color:var(--axdash-text);
+  color:var(--axdash-control-text);
 }
 .axdash .axdash-modebar{
   display:grid!important;
@@ -46,14 +62,14 @@
   min-width:0!important;
   min-height:50px;
   padding:8px 10px;
-  border:1px solid var(--axdash-line);
+  border:1px solid var(--axdash-control-line);
   border-radius:8px;
-  background:var(--axdash-panel);
-  color:var(--axdash-muted);
+  background:var(--axdash-control-panel);
+  color:var(--axdash-control-muted);
   text-align:center;
   transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,transform 160ms ease;
 }
-.axdash .axdash-mode>svg{flex:0 0 auto;color:var(--axdash-cyan)}
+.axdash .axdash-mode>svg{flex:0 0 auto;color:var(--axdash-control-cyan)}
 .axdash .axdash-mode strong{
   color:inherit;
   font-size:11px;
@@ -61,14 +77,14 @@
   line-height:1.2;
   white-space:normal;
 }
-.axdash .axdash-mode:hover{border-color:var(--axdash-accent);background:var(--axdash-raised);color:var(--axdash-text)}
+.axdash .axdash-mode:hover{border-color:var(--axdash-control-accent);background:var(--axdash-control-raised);color:var(--axdash-control-text)}
 .axdash .axdash-mode.is-active{
-  border-color:var(--axdash-accent);
-  background:color-mix(in srgb,var(--axdash-accent) 12%,var(--axdash-panel));
-  color:var(--axdash-text);
-  box-shadow:inset 0 -2px 0 var(--axdash-accent);
+  border-color:var(--axdash-control-accent);
+  background:color-mix(in srgb,var(--axdash-control-accent) 12%,var(--axdash-control-panel));
+  color:var(--axdash-control-text);
+  box-shadow:inset 0 -2px 0 var(--axdash-control-accent);
 }
-.axdash .axdash-mode.is-active>svg{color:var(--axdash-accent)}
+.axdash .axdash-mode.is-active>svg{color:var(--axdash-control-accent)}
 .axdash .axdash-mode.is-active>i{display:none}
 .axdash .axdash-all-modules{
   display:flex;
@@ -78,16 +94,16 @@
   min-width:112px;
   min-height:50px;
   padding:8px 12px;
-  border:1px solid var(--axdash-accent);
+  border:1px solid var(--axdash-control-accent);
   border-radius:8px;
-  background:color-mix(in srgb,var(--axdash-accent) 10%,var(--axdash-panel));
-  color:var(--axdash-text);
+  background:color-mix(in srgb,var(--axdash-control-accent) 10%,var(--axdash-control-panel));
+  color:var(--axdash-control-text);
   font-size:9px;
   font-weight:800;
   letter-spacing:.055em;
   white-space:nowrap;
 }
-.axdash .axdash-all-modules svg{color:var(--axdash-accent)}
+.axdash .axdash-all-modules svg{color:var(--axdash-control-accent)}
 .axdash .axdash-data-meta{
   display:flex;
   justify-content:space-between;
@@ -95,12 +111,12 @@
   gap:10px;
   min-height:30px;
   padding:0 2px 7px;
-  border-bottom:1px solid var(--axdash-line);
-  color:var(--axdash-muted)!important;
+  border-bottom:1px solid var(--axdash-control-line);
+  color:var(--axdash-control-muted)!important;
   font-size:10px;
   letter-spacing:.035em;
 }
-.axdash .axdash-data-meta span{color:var(--axdash-muted)!important;opacity:1!important}
+.axdash .axdash-data-meta span{color:var(--axdash-control-muted)!important;opacity:1!important}
 .axdash .axdash-sync{font-weight:700}
 .axdash .axdash-sync i{width:7px;height:7px;background:#57bd98;box-shadow:0 0 0 3px rgba(87,189,152,.14)}
 .axdash .axdash-view{gap:16px}
@@ -112,10 +128,10 @@
   align-items:center;
   overflow:hidden;
   padding:21px 22px 17px;
-  border:1px solid var(--axdash-line);
-  border-top:3px solid var(--axdash-accent);
+  border:1px solid var(--axdash-control-line);
+  border-top:3px solid var(--axdash-control-accent);
   border-radius:9px;
-  background:var(--axdash-panel);
+  background:var(--axdash-control-panel);
   box-shadow:none;
 }
 .axdash .axdash-overview-pulse:after{
@@ -123,21 +139,21 @@
   position:absolute;
   top:-50px;right:-38px;
   width:190px;height:190px;
-  border:1px solid color-mix(in srgb,var(--axdash-accent) 25%,transparent);
+  border:1px solid color-mix(in srgb,var(--axdash-control-accent) 25%,transparent);
   border-radius:50%;
-  box-shadow:0 0 0 22px color-mix(in srgb,var(--axdash-accent) 5%,transparent),0 0 0 45px color-mix(in srgb,var(--axdash-accent) 3%,transparent);
+  box-shadow:0 0 0 22px color-mix(in srgb,var(--axdash-control-accent) 5%,transparent),0 0 0 45px color-mix(in srgb,var(--axdash-control-accent) 3%,transparent);
   pointer-events:none;
 }
 .axdash .axdash-overview-heading{position:relative;z-index:1;min-width:0}
 .axdash .axdash-overview-heading>span{
   display:block;
-  color:var(--axdash-accent)!important;
+  color:var(--axdash-control-accent)!important;
   font:800 9px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.14em;
 }
 .axdash .axdash-overview-heading h1{
   margin:8px 0 4px;
-  color:var(--axdash-text)!important;
+  color:var(--axdash-control-text)!important;
   font-size:clamp(23px,3vw,33px);
   font-weight:750;
   line-height:1.04;
@@ -146,23 +162,23 @@
 .axdash .axdash-overview-heading p{
   max-width:54ch;
   margin:0;
-  color:var(--axdash-muted)!important;
+  color:var(--axdash-control-muted)!important;
   font-size:12px;
   line-height:1.45;
 }
 .axdash .axdash-overview-total{
   position:relative;z-index:1;
   display:flex;flex-direction:column;align-items:flex-end;justify-content:center;
-  min-width:135px;padding-left:18px;border-left:1px solid var(--axdash-line);
+  min-width:135px;padding-left:18px;border-left:1px solid var(--axdash-control-line);
 }
 .axdash .axdash-overview-total strong{
-  color:var(--axdash-text);
+  color:var(--axdash-control-text);
   font:750 clamp(34px,5vw,48px)/.95 "Space Grotesk",Inter,sans-serif;
   letter-spacing:-.06em;
   font-variant-numeric:tabular-nums;
 }
 .axdash .axdash-overview-total span{
-  margin-top:7px;color:var(--axdash-muted)!important;
+  margin-top:7px;color:var(--axdash-control-muted)!important;
   font:800 8px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.12em;
 }
@@ -170,26 +186,26 @@
   position:relative;z-index:1;
   display:grid;grid-column:1/-1;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  border-top:1px solid var(--axdash-line);
+  border-top:1px solid var(--axdash-control-line);
 }
 .axdash .axdash-overview-stats button{
   display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;
   min-width:0;min-height:45px;padding:7px 13px;
-  border:0;border-right:1px solid var(--axdash-line);
+  border:0;border-right:1px solid var(--axdash-control-line);
   border-radius:0;background:transparent;text-align:left;cursor:pointer;
   transition:background-color 150ms ease;
 }
 .axdash .axdash-overview-stats button:first-child{padding-left:0}
 .axdash .axdash-overview-stats button:last-child{border-right:0;padding-right:0}
-.axdash .axdash-overview-stats button:hover{background:color-mix(in srgb,var(--axdash-accent) 8%,transparent)}
-.axdash .axdash-overview-stats svg{color:var(--axdash-accent)}
+.axdash .axdash-overview-stats button:hover{background:color-mix(in srgb,var(--axdash-control-accent) 8%,transparent)}
+.axdash .axdash-overview-stats svg{color:var(--axdash-control-accent)}
 .axdash .axdash-overview-stats span{
-  min-width:0;overflow:hidden;color:var(--axdash-muted)!important;
+  min-width:0;overflow:hidden;color:var(--axdash-control-muted)!important;
   font:800 8px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.065em;text-overflow:ellipsis;white-space:nowrap;
 }
 .axdash .axdash-overview-stats b{
-  color:var(--axdash-text);font:750 17px/1 "Space Grotesk",Inter,sans-serif;
+  color:var(--axdash-control-text);font:750 17px/1 "Space Grotesk",Inter,sans-serif;
   font-variant-numeric:tabular-nums;
 }
 .axdash .axdash-workspace-index{
@@ -200,163 +216,163 @@
 }
 .axdash .axdash-workspace-index-heading{
   display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-  margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--axdash-line);
+  margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--axdash-control-line);
 }
 .axdash .axdash-workspace-index-heading>span{
-  color:var(--axdash-accent)!important;
+  color:var(--axdash-control-accent)!important;
   font:800 8px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.13em;
 }
 .axdash .axdash-workspace-index-heading h2{
-  margin:0;color:var(--axdash-text)!important;font-size:15px;font-weight:700;letter-spacing:-.02em;
+  margin:0;color:var(--axdash-control-text)!important;font-size:15px;font-weight:700;letter-spacing:-.02em;
 }
 .axdash .axdash-workspace-index-grid{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
-  border-top:1px solid var(--axdash-line);border-left:1px solid var(--axdash-line);
+  border-top:1px solid var(--axdash-control-line);border-left:1px solid var(--axdash-control-line);
 }
 .axdash .axdash-workspace-index-grid button{
   display:grid;grid-template-columns:20px 22px minmax(0,1fr) 14px;
   align-items:center;gap:8px;min-width:0;min-height:55px;
-  padding:8px 11px;border:0;border-right:1px solid var(--axdash-line);
-  border-bottom:1px solid var(--axdash-line);border-radius:0;
-  background:var(--axdash-panel);color:var(--axdash-text);
+  padding:8px 11px;border:0;border-right:1px solid var(--axdash-control-line);
+  border-bottom:1px solid var(--axdash-control-line);border-radius:0;
+  background:var(--axdash-control-panel);color:var(--axdash-control-text);
   text-align:left;cursor:pointer;
   transition:background-color 150ms ease,color 150ms ease;
 }
 .axdash .axdash-workspace-index-grid button:hover{
-  background:var(--axdash-raised);color:var(--axdash-text);
+  background:var(--axdash-control-raised);color:var(--axdash-control-text);
 }
 .axdash .axdash-workspace-code{
-  color:var(--axdash-muted)!important;
+  color:var(--axdash-control-muted)!important;
   font:700 8px/1 ui-monospace,SFMono-Regular,Consolas,monospace;
 }
 .axdash .axdash-workspace-index-grid button>svg:first-of-type{
-  color:var(--axdash-accent);width:18px;height:18px;
+  color:var(--axdash-control-accent);width:18px;height:18px;
 }
-.axdash .axdash-workspace-index-grid button>svg:last-of-type{color:var(--axdash-muted);width:13px;height:13px}
+.axdash .axdash-workspace-index-grid button>svg:last-of-type{color:var(--axdash-control-muted);width:13px;height:13px}
 .axdash .axdash-workspace-index-grid button strong{
-  min-width:0;overflow-wrap:anywhere;color:var(--axdash-text)!important;
+  min-width:0;overflow-wrap:anywhere;color:var(--axdash-control-text)!important;
   font-size:11px;font-weight:700;line-height:1.2;
 }
 .axdash .axdash-workspace-index-grid button:focus-visible,
 .axdash .axdash-overview-stats button:focus-visible{
-  outline:2px solid var(--axdash-accent);outline-offset:-3px;
+  outline:2px solid var(--axdash-control-accent);outline-offset:-3px;
 }
 .axdash .axdash-panel{
   padding:17px 18px;
-  border:1px solid var(--axdash-line);
+  border:1px solid var(--axdash-control-line);
   border-radius:9px;
-  background:var(--axdash-panel);
+  background:var(--axdash-control-panel);
   box-shadow:none;
 }
 .axdash .axdash-panel-heading{gap:12px;margin-bottom:11px}
 .axdash .axdash-kicker{
-  color:var(--axdash-accent)!important;
+  color:var(--axdash-control-accent)!important;
   font:800 9px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.12em;
 }
 .axdash .axdash-panel-heading h2{
-  margin:5px 0 0;color:var(--axdash-text)!important;
+  margin:5px 0 0;color:var(--axdash-control-text)!important;
   font-size:17px;font-weight:720;letter-spacing:-.03em;line-height:1.2;
 }
 .axdash .axdash-panel-heading p{
-  margin:5px 0 0;color:var(--axdash-muted)!important;
+  margin:5px 0 0;color:var(--axdash-control-muted)!important;
   font-size:11px;line-height:1.5;
 }
 .axdash .axdash-text-action,.axdash .axdash-panel-link,.axdash .axdash-panel-footer button{
-  min-height:40px;border:1px solid var(--axdash-line);border-radius:7px;
-  background:var(--axdash-raised);color:var(--axdash-accent)!important;
+  min-height:40px;border:1px solid var(--axdash-control-line);border-radius:7px;
+  background:var(--axdash-control-raised);color:var(--axdash-control-accent)!important;
   font-size:10px;font-weight:750;
 }
 .axdash .axdash-search{
-  min-height:46px;border-color:var(--axdash-line);
-  border-radius:7px;background:var(--axdash-bg);color:var(--axdash-muted);
+  min-height:46px;border-color:var(--axdash-control-line);
+  border-radius:7px;background:var(--axdash-control-bg);color:var(--axdash-control-muted);
 }
-.axdash .axdash-search input{color:var(--axdash-text)!important;font-size:12px}
-.axdash .axdash-search input::placeholder{color:var(--axdash-muted)!important;opacity:1}
+.axdash .axdash-search input{color:var(--axdash-control-text)!important;font-size:12px}
+.axdash .axdash-search input::placeholder{color:var(--axdash-control-muted)!important;opacity:1}
 .axdash .axdash-filterbar button{
-  min-height:36px;padding:0 11px;border:1px solid var(--axdash-line);
-  border-radius:6px;background:var(--axdash-raised);
-  color:var(--axdash-muted)!important;font-size:10px;font-weight:650;
+  min-height:36px;padding:0 11px;border:1px solid var(--axdash-control-line);
+  border-radius:6px;background:var(--axdash-control-raised);
+  color:var(--axdash-control-muted)!important;font-size:10px;font-weight:650;
 }
-.axdash .axdash-filterbar button b{color:var(--axdash-text)!important}
+.axdash .axdash-filterbar button b{color:var(--axdash-control-text)!important}
 .axdash .axdash-filterbar button.is-active{
-  border-color:var(--axdash-accent);background:color-mix(in srgb,var(--axdash-accent) 13%,var(--axdash-panel));
-  color:var(--axdash-text)!important;
+  border-color:var(--axdash-control-accent);background:color-mix(in srgb,var(--axdash-control-accent) 13%,var(--axdash-control-panel));
+  color:var(--axdash-control-text)!important;
 }
 .axdash .axdash-operation-row{
-  min-height:66px;padding:10px 5px;border-bottom-color:var(--axdash-line);
+  min-height:66px;padding:10px 5px;border-bottom-color:var(--axdash-control-line);
 }
 .axdash .axdash-operation-symbol{
-  width:36px;height:36px;border:1px solid var(--axdash-line);
-  border-radius:7px;background:var(--axdash-raised);color:var(--axdash-accent);
+  width:36px;height:36px;border:1px solid var(--axdash-control-line);
+  border-radius:7px;background:var(--axdash-control-raised);color:var(--axdash-control-accent);
 }
-.axdash .axdash-operation-main strong{color:var(--axdash-text)!important;font-size:12px;font-weight:700}
+.axdash .axdash-operation-main strong{color:var(--axdash-control-text)!important;font-size:12px;font-weight:700}
 .axdash .axdash-operation-main small,.axdash .axdash-operation-meta{
-  color:var(--axdash-muted)!important;font-size:10px;opacity:1!important;
+  color:var(--axdash-control-muted)!important;font-size:10px;opacity:1!important;
 }
-.axdash .axdash-operation-end>b{color:var(--axdash-text)!important;font-size:11px}
+.axdash .axdash-operation-end>b{color:var(--axdash-control-text)!important;font-size:11px}
 .axdash .axdash-status{
   max-width:140px;padding:4px 8px;border-radius:5px;
-  color:var(--axdash-text)!important;font-size:9px;font-weight:700;
+  color:var(--axdash-control-text)!important;font-size:9px;font-weight:700;
 }
 .axdash .axdash-status-running{color:#ffd18f!important}
 .axdash .axdash-status-complete{color:#8fe0bb!important}
 .axdash .axdash-status-quality-hold,.axdash .axdash-status-delayed{color:#ffaaa3!important}
-.axdash .axdash-priority-list strong{color:var(--axdash-text)!important;font-size:11px}
-.axdash .axdash-priority-list small{color:var(--axdash-muted)!important;font-size:10px;opacity:1!important}
-.axdash .axdash-all-clear{color:var(--axdash-muted)!important;font-size:11px}
+.axdash .axdash-priority-list strong{color:var(--axdash-control-text)!important;font-size:11px}
+.axdash .axdash-priority-list small{color:var(--axdash-control-muted)!important;font-size:10px;opacity:1!important}
+.axdash .axdash-all-clear{color:var(--axdash-control-muted)!important;font-size:11px}
 .axdash .axdash-all-clear svg{color:#79d8ad}
-.axdash .axdash-panel-footer{color:var(--axdash-muted)!important;font-size:10px}
+.axdash .axdash-panel-footer{color:var(--axdash-control-muted)!important;font-size:10px}
 .axdash .axdash-production-banner{
-  border-top:2px solid var(--axdash-accent);
-  background:var(--axdash-panel);
+  border-top:2px solid var(--axdash-control-accent);
+  background:var(--axdash-control-panel);
 }
-.axdash .axdash-production-banner h2{color:var(--axdash-text)!important;font-size:20px}
-.axdash .axdash-production-banner p{color:var(--axdash-muted)!important;font-size:11px}
+.axdash .axdash-production-banner h2{color:var(--axdash-control-text)!important;font-size:20px}
+.axdash .axdash-production-banner p{color:var(--axdash-control-muted)!important;font-size:11px}
 .axdash .axdash-completion-ring{width:82px;height:82px;flex-basis:82px}
-.axdash .axdash-completion-ring>span{background:var(--axdash-panel)}
-.axdash .axdash-completion-ring strong{color:var(--axdash-text)}
+.axdash .axdash-completion-ring>span{background:var(--axdash-control-panel)}
+.axdash .axdash-completion-ring strong{color:var(--axdash-control-text)}
 .axdash .axdash-factory-data-note,
 .axdash .axdash-factory-caption,
 .axdash .axdash-fleet-scene-caption{
-  color:var(--axdash-muted)!important;font-size:10px;line-height:1.5;
+  color:var(--axdash-control-muted)!important;font-size:10px;line-height:1.5;
 }
 .axdash .axdash-factory-panel h2,
-.axdash .axdash-fleet-panel h2{color:var(--axdash-text)!important}
+.axdash .axdash-fleet-panel h2{color:var(--axdash-control-text)!important}
 .axdash .axdash-factory-panel p,
-.axdash .axdash-fleet-panel p{color:var(--axdash-muted)!important;font-size:11px;opacity:1!important}
+.axdash .axdash-fleet-panel p{color:var(--axdash-control-muted)!important;font-size:11px;opacity:1!important}
 .axdash .axdash-machine-unit,
 .axdash .axdash-fleet-register-row{
-  border-color:var(--axdash-line)!important;border-radius:7px!important;
-  background:var(--axdash-raised)!important;color:var(--axdash-text)!important;
+  border-color:var(--axdash-control-line)!important;border-radius:7px!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-text)!important;
 }
 .axdash .axdash-machine-unit :is(strong,small),
-.axdash .axdash-fleet-register-row :is(strong,small){color:var(--axdash-text)!important;opacity:1!important}
+.axdash .axdash-fleet-register-row :is(strong,small){color:var(--axdash-control-text)!important;opacity:1!important}
 .axdash .axdash-insights-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .axdash .axdash-insights-kpis .axdash-metric{
   min-height:76px;padding:10px;border-radius:7px;
-  border-color:var(--axdash-line);background:var(--axdash-panel);box-shadow:none;
+  border-color:var(--axdash-control-line);background:var(--axdash-control-panel);box-shadow:none;
 }
 .axdash .axdash-metric-icon{
   width:34px;height:34px;flex-basis:34px;
-  border:1px solid var(--axdash-line);border-radius:7px;
-  background:var(--axdash-raised);color:var(--axdash-accent);
+  border:1px solid var(--axdash-control-line);border-radius:7px;
+  background:var(--axdash-control-raised);color:var(--axdash-control-accent);
 }
-.axdash .axdash-metric-copy small{color:var(--axdash-muted)!important;font-size:10px;opacity:1!important}
-.axdash .axdash-metric-copy strong{color:var(--axdash-text)!important;font-size:22px}
-.axdash .axdash-metric-copy em{color:var(--axdash-muted)!important;font-size:9px;opacity:1!important}
+.axdash .axdash-metric-copy small{color:var(--axdash-control-muted)!important;font-size:10px;opacity:1!important}
+.axdash .axdash-metric-copy strong{color:var(--axdash-control-text)!important;font-size:22px}
+.axdash .axdash-metric-copy em{color:var(--axdash-control-muted)!important;font-size:9px;opacity:1!important}
 .axdash .axdash-insights-grid{gap:12px}
 .axdash .axdash-insights-grid>.axdash-panel,
-.axdash .axdash-insight-footer{background:var(--axdash-panel)}
-.axdash .axdash-insight-footer h2{color:var(--axdash-text)!important}
-.axdash .axdash-insight-footer p{color:var(--axdash-muted)!important;font-size:11px;line-height:1.55}
-.axdash .axdash-priority-count{color:var(--axdash-text)!important}
+.axdash .axdash-insight-footer{background:var(--axdash-control-panel)}
+.axdash .axdash-insight-footer h2{color:var(--axdash-control-text)!important}
+.axdash .axdash-insight-footer p{color:var(--axdash-control-muted)!important;font-size:11px;line-height:1.55}
+.axdash .axdash-priority-count{color:var(--axdash-control-text)!important}
 .axdash .axdash-footer{
-  border:0;border-top:1px solid var(--axdash-line);border-radius:0;
-  background:transparent;color:var(--axdash-muted)!important;
+  border:0;border-top:1px solid var(--axdash-control-line);border-radius:0;
+  background:transparent;color:var(--axdash-control-muted)!important;
 }
-.axdash .axdash-footer span{color:var(--axdash-muted)!important;font-size:10px}
+.axdash .axdash-footer span{color:var(--axdash-control-muted)!important;font-size:10px}
 
 /* Atlas becomes a branch navigator and one horizontal traveller, not a list
    of every branch at once. The selected-stage inspector remains synchronized. */
@@ -520,7 +536,7 @@
 
 /* Contrast guard: the global theme bridge must not fade dashboard copy. */
 .app-shell[data-theme] .page-content .axdash :is(p,small,label,dt,dd,.eyebrow,.axdash-kicker,.axdash-operation-meta,.axdash-operation-main small,.axdash-metric-copy small,.axdash-metric-copy em,.oa-view-caption,.oa-focus-fields small){
-  color:var(--axdash-muted)!important;
+  color:var(--axdash-control-muted)!important;
   opacity:1!important;
 }
 .app-shell[data-theme] .page-content .axdash :is(h1,h2,h3,h4,strong,b){
@@ -531,16 +547,16 @@
 .app-shell[data-theme] .page-content .axdash .axdash-panel-heading h2,
 .app-shell[data-theme] .page-content .axdash .oa-heading-copy h2,
 .app-shell[data-theme] .page-content .axdash .oa-focus h3{
-  color:var(--axdash-text)!important;
+  color:var(--axdash-control-text)!important;
 }
 .app-shell[data-theme] .page-content .axdash .axdash-workspace-index-heading h2,
 .app-shell[data-theme] .page-content .axdash .axdash-workspace-index-grid button strong{
-  color:var(--axdash-text)!important;
+  color:var(--axdash-control-text)!important;
 }
 .app-shell[data-theme] .page-content .axdash .axdash-overview-stats b,
 .app-shell[data-theme] .page-content .axdash .axdash-metric-copy strong,
 .app-shell[data-theme] .page-content .axdash .oa-stage>strong{
-  color:var(--axdash-text)!important;
+  color:var(--axdash-control-text)!important;
 }
 
 @media(max-width:760px){
@@ -643,12 +659,12 @@
 /* Precision surfaces: remove the old repeated accent rail and finish operation glyphs. */
 .axdash[data-component-variant="industrial"] .axdash-panel,
 .axdash[data-component-variant="industrial"] .axdash-metric{
-  border-left:1px solid var(--axdash-line)!important;
+  border-left:1px solid var(--axdash-control-line)!important;
 }
 .axdash .axdash-operation-symbol{position:relative;overflow:hidden}
 .axdash .axdash-operation-symbol:after{
   content:"";position:absolute;inset:auto 3px 3px auto;width:6px;height:6px;
-  border-right:1px solid var(--axdash-accent);border-bottom:1px solid var(--axdash-accent);
+  border-right:1px solid var(--axdash-control-accent);border-bottom:1px solid var(--axdash-control-accent);
   opacity:.8;pointer-events:none;
 }
 .axdash .axdash-operation-symbol svg{position:relative;z-index:1}
@@ -664,18 +680,18 @@
 
 /* Override the global theme bridge on dashboard-owned form controls. */
 .app-shell[data-theme] .page-content .axdash .oa-branch-field select{
-  background:var(--axdash-raised)!important;
-  border-color:var(--axdash-line)!important;
-  color:var(--axdash-text)!important;
-  caret-color:var(--axdash-accent)!important;
+  background:var(--axdash-control-raised)!important;
+  border-color:var(--axdash-control-line)!important;
+  color:var(--axdash-control-text)!important;
+  caret-color:var(--axdash-control-accent)!important;
 }
 .app-shell[data-theme] .page-content .axdash .axdash-search input{
   background:transparent!important;
-  color:var(--axdash-text)!important;
-  caret-color:var(--axdash-accent)!important;
+  color:var(--axdash-control-text)!important;
+  caret-color:var(--axdash-control-accent)!important;
 }
 .app-shell[data-theme] .page-content .axdash .axdash-search input::placeholder{
-  color:var(--axdash-muted)!important;opacity:1!important;
+  color:var(--axdash-control-muted)!important;opacity:1!important;
 }
 @media(max-width:430px){
   .axdash .axdash-all-modules{flex-direction:column;gap:2px}
@@ -731,17 +747,17 @@
 /* Final theme authority for the live dashboard root. This selector outranks
    legacy visual-style and theme bridge rules regardless of import order. */
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"]{
-  --axdash-bg:#0c1720!important;
-  --axdash-panel:#142633!important;
-  --axdash-raised:#1d3442!important;
-  --axdash-line:#355160!important;
-  --axdash-muted:#b7c7cf!important;
-  --axdash-text:#edf5f7!important;
-  --axdash-accent:#58c4d2!important;
-  --axdash-cyan:#58c4d2!important;
-  --axdash-lime:#f3ab58!important;
-  --axdash-amber:#f3ab58!important;
-  --axdash-red:#e4756d!important;
+  --axdash-control-bg:#0c1720!important;
+  --axdash-control-panel:#142633!important;
+  --axdash-control-raised:#1d3442!important;
+  --axdash-control-line:#355160!important;
+  --axdash-control-muted:#b7c7cf!important;
+  --axdash-control-text:#edf5f7!important;
+  --axdash-control-accent:#58c4d2!important;
+  --axdash-control-cyan:#58c4d2!important;
+  --axdash-control-lime:#f3ab58!important;
+  --axdash-control-amber:#f3ab58!important;
+  --axdash-control-red:#e4756d!important;
   color-scheme:dark!important;
   color:#edf5f7!important;
   background:#0c1720!important;
@@ -753,44 +769,44 @@
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
   display:grid!important;
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  border-top:1px solid var(--axdash-line)!important;
-  border-left:1px solid var(--axdash-line)!important;
+  border-top:1px solid var(--axdash-control-line)!important;
+  border-left:1px solid var(--axdash-control-line)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
   display:grid!important;
   grid-template-columns:20px 22px minmax(0,1fr) 14px!important;
   align-items:center!important;min-width:0!important;min-height:55px!important;
   padding:8px 11px!important;
-  border:0!important;border-right:1px solid var(--axdash-line)!important;
-  border-bottom:1px solid var(--axdash-line)!important;
-  border-radius:0!important;background:var(--axdash-panel)!important;
-  color:var(--axdash-text)!important;
+  border:0!important;border-right:1px solid var(--axdash-control-line)!important;
+  border-bottom:1px solid var(--axdash-control-line)!important;
+  border-radius:0!important;background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(3n){
   border-right:0!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:hover{
-  background:var(--axdash-raised)!important;color:var(--axdash-text)!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-text)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
   display:block!important;width:17px!important;height:17px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-overview-pulse{
-  border:1px solid var(--axdash-line)!important;
-  border-top:3px solid var(--axdash-accent)!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-top:3px solid var(--axdash-control-accent)!important;
   border-radius:9px!important;
-  background:var(--axdash-panel)!important;
+  background:var(--axdash-control-panel)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-panel{
-  border:1px solid var(--axdash-line)!important;
+  border:1px solid var(--axdash-control-line)!important;
   border-radius:9px!important;
-  background:var(--axdash-panel)!important;
+  background:var(--axdash-control-panel)!important;
   box-shadow:none!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-metric{
-  border:1px solid var(--axdash-line)!important;
+  border:1px solid var(--axdash-control-line)!important;
   border-radius:7px!important;
-  background:var(--axdash-panel)!important;
+  background:var(--axdash-control-panel)!important;
   box-shadow:none!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-insights-kpis .axdash-metric{
@@ -808,7 +824,7 @@
   .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
     grid-template-columns:17px 19px minmax(0,1fr) 12px!important;
     min-height:50px!important;padding:7px 8px!important;
-    border-right:1px solid var(--axdash-line)!important;
+    border-right:1px solid var(--axdash-control-line)!important;
   }
   .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(2n){
     border-right:0!important;
@@ -871,41 +887,41 @@
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner{
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   min-height:80px!important;padding:12px 15px!important;
-  border:1px solid var(--axdash-line)!important;border-top:2px solid var(--axdash-accent)!important;
-  border-radius:8px!important;background:var(--axdash-panel)!important;
+  border:1px solid var(--axdash-control-line)!important;border-top:2px solid var(--axdash-control-accent)!important;
+  border-radius:8px!important;background:var(--axdash-control-panel)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner h2{
-  margin:4px 0!important;font-size:18px!important;color:var(--axdash-text)!important;
+  margin:4px 0!important;font-size:18px!important;color:var(--axdash-control-text)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner p{
-  margin:4px 0 0!important;font-size:10px!important;color:var(--axdash-muted)!important;
+  margin:4px 0 0!important;font-size:10px!important;color:var(--axdash-control-muted)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring{
   width:70px!important;height:70px!important;flex-basis:70px!important;padding:5px!important;
-  background:conic-gradient(var(--axdash-accent) var(--completion,0%),var(--axdash-raised) 0);
+  background:conic-gradient(var(--axdash-control-accent) var(--completion,0%),var(--axdash-control-raised) 0);
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring>span{
-  border:0!important;background:var(--axdash-panel)!important;
+  border:0!important;background:var(--axdash-control-panel)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring strong{
-  font-size:17px!important;color:var(--axdash-text)!important;
+  font-size:17px!important;color:var(--axdash-control-text)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics{
   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric{
   min-height:66px!important;padding:8px 9px!important;gap:8px!important;
-  border:1px solid var(--axdash-line)!important;border-radius:7px!important;
-  background:var(--axdash-panel)!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:7px!important;
+  background:var(--axdash-control-panel)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-icon{
   width:29px!important;height:29px!important;flex-basis:29px!important;border-radius:6px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy small{
-  font-size:9px!important;color:var(--axdash-muted)!important;
+  font-size:9px!important;color:var(--axdash-control-muted)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy strong{
-  margin-top:1px!important;font-size:19px!important;color:var(--axdash-text)!important;
+  margin-top:1px!important;font-size:19px!important;color:var(--axdash-control-text)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy em{
   display:none!important;
@@ -917,10 +933,10 @@
   margin-bottom:5px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel .axdash-panel-heading p{
-  font-size:10px!important;color:var(--axdash-muted)!important;
+  font-size:10px!important;color:var(--axdash-control-muted)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-data-note{
-  padding-top:8px!important;font-size:9px!important;color:var(--axdash-muted)!important;
+  padding-top:8px!important;font-size:9px!important;color:var(--axdash-control-muted)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-panel{
   padding:13px 15px!important;
@@ -929,8 +945,8 @@
   grid-template-columns:minmax(0,1.4fr) minmax(235px,.8fr)!important;gap:10px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene{
-  min-height:0!important;padding:11px!important;border:1px solid var(--axdash-line)!important;
-  border-radius:7px!important;background:var(--axdash-bg)!important;
+  min-height:0!important;padding:11px!important;border:1px solid var(--axdash-control-line)!important;
+  border-radius:7px!important;background:var(--axdash-control-bg)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene:before{
   opacity:.12!important;
@@ -940,49 +956,49 @@
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-unit{
   min-height:116px!important;padding:8px!important;gap:5px!important;
-  border:1px solid var(--axdash-line)!important;border-radius:6px!important;
-  background:var(--axdash-panel)!important;box-shadow:none!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:6px!important;
+  background:var(--axdash-control-panel)!important;box-shadow:none!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-visual{
   width:30px!important;height:28px!important;border-radius:5px!important;
-  background:var(--axdash-raised)!important;color:var(--axdash-accent)!important;box-shadow:none!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-accent)!important;box-shadow:none!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector{
-  min-width:0!important;padding:11px!important;border:1px solid var(--axdash-line)!important;
-  border-radius:7px!important;background:var(--axdash-panel)!important;
+  min-width:0!important;padding:11px!important;border:1px solid var(--axdash-control-line)!important;
+  border-radius:7px!important;background:var(--axdash-control-panel)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector-art{
   width:43px!important;height:39px!important;margin:7px 0!important;
-  border:1px solid var(--axdash-line)!important;background:var(--axdash-raised)!important;
+  border:1px solid var(--axdash-control-line)!important;background:var(--axdash-control-raised)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector h3{
-  margin:5px 0 2px!important;color:var(--axdash-text)!important;font-size:14px!important;
+  margin:5px 0 2px!important;color:var(--axdash-control-text)!important;font-size:14px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector p{
-  margin:2px 0 7px!important;color:var(--axdash-muted)!important;font-size:9px!important;
+  margin:2px 0 7px!important;color:var(--axdash-control-muted)!important;font-size:9px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid{
   gap:5px!important;margin-bottom:8px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid div{
-  padding:6px!important;border:1px solid var(--axdash-line)!important;border-radius:5px!important;
-  background:var(--axdash-bg)!important;
+  padding:6px!important;border:1px solid var(--axdash-control-line)!important;border-radius:5px!important;
+  background:var(--axdash-control-bg)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid dt{
-  color:var(--axdash-muted)!important;font-size:8px!important;
+  color:var(--axdash-control-muted)!important;font-size:8px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid dd{
-  margin-top:3px!important;color:var(--axdash-text)!important;font-size:9px!important;
+  margin-top:3px!important;color:var(--axdash-control-text)!important;font-size:9px!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-worklist-footer{
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   gap:10px!important;margin-top:9px!important;padding-top:9px!important;
-  border-top:1px solid var(--axdash-line)!important;color:var(--axdash-muted)!important;
+  border-top:1px solid var(--axdash-control-line)!important;color:var(--axdash-control-muted)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-worklist-footer button{
   min-height:38px!important;padding:6px 10px!important;
-  border:1px solid var(--axdash-line)!important;border-radius:6px!important;
-  background:var(--axdash-raised)!important;color:var(--axdash-accent)!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:6px!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-accent)!important;
 }
 @media(max-width:680px){
   .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics{
