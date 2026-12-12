@@ -1207,3 +1207,18 @@
   color:#5e6b72!important;
   -webkit-text-fill-color:#5e6b72!important;
 }
+
+/* Theme-coherent Fieldbook canvas for every non-Industrial preset.
+   The Industrial Engineering preset owns its separate drafting-paper surface. */
+.axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]){
+  --axdash-bg:var(--ax-theme-background,#111820)!important;
+  --axdash-panel:var(--ax-theme-panel,#202c36)!important;
+  --axdash-raised:var(--ax-theme-surface,#1b2630)!important;
+  --axdash-line:var(--ax-theme-border,#344451)!important;
+  --axdash-text:var(--ax-theme-text,#edf4f8)!important;
+  --axdash-muted:var(--ax-theme-muted,#a9bac5)!important;
+  --dash-ink:var(--ax-theme-text,#edf4f8)!important;
+  --dash-muted:var(--ax-theme-muted,#a9bac5)!important;
+  background-color:var(--ax-theme-background,#111820)!important;
+  color:var(--ax-theme-text,#edf4f8)!important;
+}
