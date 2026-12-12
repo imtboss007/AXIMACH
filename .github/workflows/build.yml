@@ -450,8 +450,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Optional hosting smoke test. GitHub Pages availability is repository configuration,
+  # not an application build or release-acceptance requirement.
   pages-preview:
-    name: Publish demo-only web preview
+    name: Optional demo-only GitHub Pages preview
+    continue-on-error: true
     needs: frontend
     runs-on: ubuntu-latest
     timeout-minutes: 10
