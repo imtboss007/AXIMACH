@@ -888,7 +888,54 @@ try {
   await visualThemeDialog.getByRole("button",{name:"Apply theme"}).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
   await page.setViewportSize({ width: 1440, height: 1000 });
-  console.log("PASS Visual Experience Engine: 25 presets, mobile viewport bounds, live apply and saved preference persistence");
+
+  // Industrial Engineering owns a dark instrument surface in either shell mode.
+  // Verify the actual rendered headings and metadata against their own surfaces.
+  let industrialAppearanceDialog=await openThemeStudioFromSettings();
+  for(const mode of ["Light","Dark"]){
+    await industrialAppearanceDialog.getByRole("button",{name:/Industrial Engineering/}).click();
+    await industrialAppearanceDialog.locator(".ax-theme-mode").filter({hasText:mode}).click();
+    const expectedMode=mode.toLowerCase();
+    await page.waitForFunction(expected=>document.querySelector(".app-shell")?.getAttribute("data-theme")===expected,expectedMode);
+    await industrialAppearanceDialog.getByRole("button",{name:"Apply theme"}).click();
+    await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+    await navigation.locator("button[title='Main Dashboard']").click();
+    const industrialContrast=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+      const rgb=value=>{
+        const match=String(value||"").match(/rgba?\\(([^)]+)\\)/);
+        return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
+      };
+      const lum=channels=>channels.map(value=>{
+        const n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);
+      }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+      const ratio=(foreground,background)=>{
+        const a=lum(foreground),b=lum(background);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      };
+      const samples=[
+        [".axdash-workspace-index-heading h2",root],
+        [".oa-heading-copy h2",root.querySelector(".oa-atlas")],
+        [".oa-lens-button.is-active strong",root.querySelector(".oa-atlas")],
+        [".oa-stage-resource",root.querySelector(".oa-stage")],
+        [".oa-stage-bottom em",root.querySelector(".oa-stage")],
+        [".oa-focus-fields small",root.querySelector(".oa-focus-desktop")]
+      ];
+      return Object.fromEntries(samples.map(([selector,surface])=>{
+        const node=root.querySelector(selector);
+        return [selector,node&&surface?ratio(rgb(getComputedStyle(node).color),rgb(getComputedStyle(surface).backgroundColor)):null];
+      }));
+    });
+    if(Object.values(industrialContrast).some(value=>!Number.isFinite(value)||value<4.5)){
+      throw new Error("Industrial Engineering contrast must hold in "+mode+" shell appearance: "+JSON.stringify(industrialContrast));
+    }
+    console.log("PASS Industrial Engineering text contrast in "+mode+" shell appearance: "+JSON.stringify(industrialContrast));
+    industrialAppearanceDialog=await openThemeStudioFromSettings();
+  }
+  await industrialAppearanceDialog.locator(".ax-theme-mode").filter({hasText:"System"}).click();
+  await industrialAppearanceDialog.getByRole("button",{name:"Apply theme"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
+  console.log("PASS Visual Experience Engine: 25 presets plus Industrial Engineering contrast in both shell appearances");
 
   const modules = [
     ["Company Directory", "companies"],
