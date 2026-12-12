@@ -20,18 +20,18 @@ function readChartTheme() {
   ));
   return {
     colours: [
-      get("--axdash-cyan",savedChartColours[0]),
-      get("--axdash-accent",savedChartColours[1]),
-      get("--axdash-muted",savedChartColours[2]),
+      get("--axdash-control-cyan",savedChartColours[0]),
+      get("--axdash-control-accent",savedChartColours[1]),
+      get("--axdash-control-muted",savedChartColours[2]),
       get("--axdash-amber",savedChartColours[3]),
       get("--axdash-red",savedChartColours[4]),
       savedChartColours[5],
       savedChartColours[6]
     ],
-    text:get("--axdash-text",shellValue("--ax-theme-text","#edf5f7")),
-    muted:get("--axdash-muted",shellValue("--ax-theme-muted","#b7c7cf")),
-    border:get("--axdash-line",shellValue("--ax-theme-border","rgba(133,157,187,.32)")),
-    panel:get("--axdash-raised",shellValue("--ax-theme-panel","rgba(129,153,181,.10)"))
+    text:get("--axdash-control-text",shellValue("--ax-theme-text","#edf5f7")),
+    muted:get("--axdash-control-muted",shellValue("--ax-theme-muted","#b7c7cf")),
+    border:get("--axdash-control-line",shellValue("--ax-theme-border","rgba(133,157,187,.32)")),
+    panel:get("--axdash-control-raised",shellValue("--ax-theme-panel","rgba(129,153,181,.10)"))
   };
 }
 
