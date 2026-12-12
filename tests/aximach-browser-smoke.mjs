@@ -2355,7 +2355,8 @@ try {
     throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
   console.log("PASS mobile job traveller: saved route stages remain touch-safe and scroll within the route lane");
-  await mobilePage.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-390.png"});
+  // The active main page is the one resized to 390×844 immediately above; capture it here.
+  await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-390.png"});
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
   const mobileBusinessNetwork=page.locator("[data-view='network']");
   await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
