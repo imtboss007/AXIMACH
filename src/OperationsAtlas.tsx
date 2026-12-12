@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, ChevronDown, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
   RouteRelationshipRecord, VendorRecord
@@ -72,6 +72,14 @@ export default function OperationsAtlas({
       lineIds.has(relationship.fromOperationId) &&
       lineIds.has(relationship.toOperationId))
     : [], [relationships, selected?.poLineId, lineIds]);
+
+  const relationshipTypeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    lineRelationships.forEach(relationship => {
+      counts.set(relationship.relationshipType, (counts.get(relationship.relationshipType) || 0) + 1);
+    });
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [lineRelationships]);
 
   const lineTransport = useMemo(() => selected
     ? transportLegs.filter(leg => leg.poLineId === selected.poLineId).slice().sort((a, b) => a.sequence - b.sequence)
@@ -276,10 +284,21 @@ export default function OperationsAtlas({
           </div> : <div className="oa-empty"><Package size={20} /><strong>No route stages saved</strong><span>This branch has no operation records for the selected purchase-order line.</span></div>}
           <p className="oa-route-note">Stages retain their saved sequence. Directional arrows appear only where an explicit saved relationship connects adjacent stages; sequence alone is not a dependency.</p>
 
-          <div className="oa-link-logic">
-            <div><span className="oa-view-kicker">SAVED RELATIONSHIP REGISTER</span><strong>{lineRelationships.length} explicit links</strong></div>
-            <p>Only recorded dependencies are treated as links. Select a route stage to inspect its own connected operations.</p>
-          </div>
+          <details className="oa-link-logic" data-testid="saved-relationship-register">
+            <summary>
+              <span className="oa-link-summary-title">
+                <span className="oa-view-kicker">SAVED RELATIONSHIP REGISTER</span>
+                <strong>{lineRelationships.length} explicit links</strong>
+              </span>
+              <ChevronDown size={15} aria-hidden="true"/>
+            </summary>
+            <div className="oa-link-summary-content">
+              {relationshipTypeCounts.length > 0 && <div className="oa-relationship-types" aria-label="Saved relationship types">
+                {relationshipTypeCounts.map(([type, count]) => <span key={type}><b>{count}</b>{type}</span>)}
+              </div>}
+              <p>Only saved relationship records are treated as dependencies. Select a stage to inspect its connected operations. Non-adjacent, parallel and alternate links remain in this register; the stage rail itself preserves saved sequence.</p>
+            </div>
+          </details>
         </div>}
 
         {lens === "schedule" && <div className="oa-schedule-view" data-testid="operations-atlas-schedule">
