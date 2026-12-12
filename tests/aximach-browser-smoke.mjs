@@ -520,6 +520,24 @@ try {
   if(fullGraphState.nodeCount<2||!fullGraphState.aria?.includes("Route Flow graph"))
     throw new Error("The Atlas handoff must open the existing saved relationship graph, not a placeholder: "+JSON.stringify(fullGraphState));
   console.log("PASS Atlas handoff opens full saved Route Flow graph with exact selected PO-line context: "+JSON.stringify(fullGraphState));
+  const routeBackMetrics=await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    const style=getComputedStyle(node);
+    const rail=document.querySelector("#aximach-navigation");
+    return {
+      position:style.position,zIndex:Number.parseInt(style.zIndex||"0",10),
+      left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+      width:rect.width,height:rect.height,
+      viewportWidth:document.documentElement.clientWidth,viewportHeight:document.documentElement.clientHeight,
+      railZIndex:rail?Number.parseInt(getComputedStyle(rail).zIndex||"0",10):0
+    };
+  });
+  if(routeBackMetrics.position!=="fixed"||routeBackMetrics.zIndex<=routeBackMetrics.railZIndex||
+    routeBackMetrics.left<0||routeBackMetrics.right>routeBackMetrics.viewportWidth+1||
+    routeBackMetrics.top<0||routeBackMetrics.bottom>routeBackMetrics.viewportHeight+1||
+    routeBackMetrics.height<44){
+    throw new Error("Route Flow return action must remain visible and above the global command rail: "+JSON.stringify(routeBackMetrics));
+  }
   await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
 
