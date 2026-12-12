@@ -1010,3 +1010,51 @@ Preserve this distinction for each item: **named → identity verified → inspe
 
 The five owner-supplied screenshots are provenance for this extension. Duplicate captures of the navigation and VFX lists do not create additional unique patterns.
 
+
+
+---
+
+## 25. Advanced visual engineering extension — owner prompt, 12 Dec 2026
+
+This section is additive to all earlier requirements. Preserve all preceding sections and their terminology. The new owner prompt extends the visual-engineering scope to the complete construction of the interface: backgrounds, geometry, surfaces, interactive shapes, icons, colour, composition, motion, VFX and their combined rendered result.
+
+### 25.1 Required investigation areas
+
+Investigate the actual target implementation and verified sources for:
+
+- Backgrounds: colour, gradients, mesh, geometric patterns, organic fields, atmospheric and dimensional layers, animated and shader-driven backgrounds.
+- Geometry and surfaces: rounded and asymmetric shapes, superellipses, clipped polygons, SVG paths, layered/split/overlapping/floating surfaces, matte, glass, metallic, textured and reflective treatments.
+- Interactive visual elements: icons, shapes, navigation markers, status symbols, chart points, data nodes, badges and visual filters. Every apparent control must have an explicit accessible action; inert decoration must not imply clickability.
+- Colour engineering: semantic palettes, neutral/surface scales, perceptual colour spaces, transparency, blend modes, focus/hover/pressed/disabled/error/loading states and contrast.
+- Graphic design: editorial/asymmetric/spatial composition, patterns, technical drawings, blueprint graphics, image framing/masking and typographic composition.
+- Motion and VFX: background motion, card/shape/icon states, spring and gesture feedback, lighting/material effects, particles, procedural textures, shaders, distortion and post-processing.
+- Responsive and component completeness: inspect default, hover, focus, active, pressed, selected, expanded, collapsed, dragging, resizing, loading, success, warning, error, disabled, empty and overflow states where relevant.
+
+Treat this as an evidence-based investigation list, not a requirement to put every effect into the manufacturing dashboard. Preserve accessibility, operating speed, reduced motion, responsiveness, memory/GPU limits and semantic meaning.
+
+### 25.2 Ten additional visual concepts
+
+Preserve these names from the owner prompt and use the decision/status register in `docs/VISUAL_ENGINEERING_CAPABILITY_AUDIT.md`:
+
+1. Particle scatter — a statue formed from 90,000 dots.
+2. Blueprint reveal — blueprint transforms into finished architecture.
+3. Gravity page — entire page falls when clicked.
+4. Exploded view — product components separate on scroll.
+5. Jelly scroll — cards bend elastically.
+6. Page road — 3D driving experience through a webpage.
+7. Flavor spin — bottle, label and colours change on scroll.
+8. Photo tunnel — fly through a collection of photographs.
+9. Spiral gallery — photos wrap around a spinning spiral.
+10. Letter portal — scroll through a giant letter.
+
+The names are inspiration references, not proof of verified upstream implementations. Do not install or simulate them wholesale. For AXIMACH, use a concept only where it serves a real industrial workflow and has real source data/assets. A real exploded view requires genuine assembly geometry and part relationships. Heavy particle, road, gallery and typography effects belong, at most, in a separately loaded optional experience demonstration; they are not default shop-floor controls.
+
+### 25.3 Combined visual decision and acceptance gate
+
+Evaluate background + foreground + geometry + surfaces + typography + icons + colour + graphics + depth + lighting + motion + VFX + interaction + responsive behaviour as one composition. An effect that is individually impressive but makes operational information less readable or slower to use is not an improvement.
+
+For every selected implementation record the requirement, source or local reference, affected screen/component, reason, files, data dependencies, interaction, responsive/reduced-motion behaviour, performance implications and actual test evidence. Inspect the rendered screen. Do not mark code-only changes as visually complete.
+
+### 25.4 Current AXIMACH implementation authority
+
+`docs/VISUAL_ENGINEERING_CAPABILITY_AUDIT.md` is the current evidence ledger for the owner-supplied three dashboard captures, source/technique inventories, visual decisions, screenshot-derived defects, selected implementation work, and outstanding validation. It supplements (and does not replace) the source register, technique matrix, 25 Theme Studio presets, existing Motion/React Flow/ECharts/3D systems or any previous section of this governing specification.
