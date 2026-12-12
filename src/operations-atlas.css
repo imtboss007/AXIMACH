@@ -916,3 +916,7 @@
     min-height:44px!important;
   }
 }
+
+
+/* Keep the route branch selector touch-safe on desktop as well as tablet. */
+.oa-atlas .oa-branch-field select{min-height:44px!important}
