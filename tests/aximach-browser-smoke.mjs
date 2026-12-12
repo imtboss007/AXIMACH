@@ -488,6 +488,24 @@ try {
   await operationsAtlas.getByRole("button",{name:/Route logic/}).click();
   console.log("PASS Operations Atlas: synchronized route, schedule and resource lenses on saved job-line records");
 
+  await operationsAtlas.getByTestId("operations-atlas-open-full-route").click();
+  const fullRouteWorkspace=page.locator(".route-flow-workspace");
+  await fullRouteWorkspace.waitFor({state:"visible",timeout:12000});
+  await fullRouteWorkspace.locator("[data-testid='route-flow-react-canvas']").waitFor({state:"visible",timeout:12000});
+  const inheritedRouteLine=await fullRouteWorkspace.getByLabel("Component / PO line").inputValue();
+  if(inheritedRouteLine!==browserFixture.component.poLineId)
+    throw new Error("Opening the full route graph must preserve the selected saved PO-line context: "+JSON.stringify({expected:browserFixture.component.poLineId,actual:inheritedRouteLine}));
+  const fullGraphState=await fullRouteWorkspace.locator("[data-testid='route-flow-react-canvas']").evaluate(node=>({
+    nodeCount:node.querySelectorAll(".react-flow__node").length,
+    edgeCount:Number(node.getAttribute("data-total-edge-count")||0),
+    aria:node.getAttribute("aria-label")
+  }));
+  if(fullGraphState.nodeCount<2||!fullGraphState.aria?.includes("Route Flow graph"))
+    throw new Error("The Atlas handoff must open the existing saved relationship graph, not a placeholder: "+JSON.stringify(fullGraphState));
+  console.log("PASS Atlas handoff opens full saved Route Flow graph with exact selected PO-line context: "+JSON.stringify(fullGraphState));
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
+
   const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
   await operationSearch.fill("CNC");
   if (await page.locator(".axdash-operation-row").count() < 1) throw new Error("Dashboard operation search did not filter saved CNC records.");
