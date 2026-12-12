@@ -149,7 +149,7 @@ test("AXIMACH Fieldbook uses a readable technical surface and common workspace i
   assert.ok(!dashboard.includes("Production desk") && !dashboard.includes("3D workspace"), "Generic dashboard masthead and 3D CTA must stay removed.");
   const fieldbookCss=read("src/interactive-dashboard-cockpit.css");
   const dashboardDesignCss=read("src/aximach-main-dashboard-design.css");
-  assert.ok(dashboardDesignCss.includes("--axdash-bg:#0c1720"));
+  assert.ok(dashboardDesignCss.includes("--axdash-control-bg:#0c1720"));
   assert.ok(dashboardDesignCss.includes(".axdash-overview-pulse"));
   assert.ok(dashboardDesignCss.includes(".oa-route-scroll"));
   assert.ok(dashboardDesignCss.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
