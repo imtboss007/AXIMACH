@@ -119,6 +119,28 @@ export default function OperationsAtlas({
   const scheduleAxis = scheduleEvents.length
     ? [scheduleMin, scheduleMin + scheduleSpan / 2, scheduleMax].map(value => new Date(value).toISOString().slice(0, 10))
     : ["No dates recorded", "No dates recorded", "No dates recorded"];
+  const schedulePosition = (value: number) =>
+    Math.max(0, Math.min(100, (value - scheduleMin) / scheduleSpan * 100));
+  const scheduleWindow = (start?: string, end?: string) => {
+    const startValue = dateNumber(start);
+    const endValue = dateNumber(end);
+    if (startValue === null && endValue === null) {
+      return { state: "missing" as const, left: 0, width: 0, label: "No dates recorded" };
+    }
+    if (startValue !== null && endValue !== null && endValue < startValue) {
+      return { state: "invalid" as const, left: 0, width: 0, label: "Date order needs review" };
+    }
+    const first = startValue ?? endValue!;
+    const last = endValue ?? startValue!;
+    const left = schedulePosition(first);
+    const width = startValue !== null && endValue !== null
+      ? Math.max(1.2, schedulePosition(last) - left)
+      : 2.4;
+    const label = startValue !== null && endValue !== null
+      ? dateLabel(start) + " → " + dateLabel(end)
+      : dateLabel(start || end);
+    return { state: startValue !== null && endValue !== null ? "range" as const : "point" as const, left: startValue === null ? Math.max(0, left - 1.2) : left, width, label };
+  };
 
   const focusMachine = selected?.machineId ? machines.find(machine => machine.id === selected.machineId) : undefined;
   const focusVendor = selected?.vendorId ? vendors.find(vendor => vendor.id === selected.vendorId) : undefined;
@@ -311,16 +333,38 @@ export default function OperationsAtlas({
         </div>}
 
         {lens === "schedule" && <div className="oa-schedule-view" data-testid="operations-atlas-schedule">
-          <div className="oa-view-caption"><span>EXECUTION WINDOW / STAGE SELECTOR</span><small>Choose a stage to inspect its recorded plan and actual dates</small></div>
-          <div className="oa-stage-rail" role="group" aria-label="Schedule stage selector" data-testid="schedule-stage-rail">
-            {lineOperations.map((operation,index) => <motion.button key={operation.id} type="button"
-              className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
-              aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
-              whileHover={reducedMotion ? undefined : {y:-3,scale:1.015}}
-              whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
-              <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
-              <i className={isAttention(operation.status) ? "is-alert" : ""}/>
-            </motion.button>)}
+          <div className="oa-view-caption"><span>PLANNED / ACTUAL TIMELINE</span><small>Select a stage; bars use recorded dates only</small></div>
+          <div className="oa-schedule-timeline" data-testid="schedule-timeline">
+            <div className="oa-schedule-axis">
+              <span>STAGE / OPERATION</span>
+              <div>{scheduleAxis.map((date,index) => <small key={index}>{date}</small>)}</div>
+            </div>
+            <div className="oa-stage-rail oa-schedule-stage-rail" role="group" aria-label="Schedule stage timeline" data-testid="schedule-stage-rail">
+              {lineOperations.map((operation,index) => {
+                const plannedWindow = scheduleWindow(operation.plannedStart,operation.plannedEnd);
+                const actualWindow = scheduleWindow(operation.actualStart,operation.actualEnd);
+                return <motion.button key={operation.id} type="button"
+                  className={"oa-stage-chip oa-schedule-chip" + (selected.id===operation.id ? " is-active" : "")}
+                  aria-pressed={selected.id===operation.id}
+                  aria-label={"Stage "+operation.sequence+": "+operation.name+", planned "+plannedWindow.label+", actual "+actualWindow.label+", "+percentComplete(operation)+" percent complete"}
+                  onClick={() => selectStage(operation.id)}
+                  whileHover={reducedMotion ? undefined : {y:-3,scale:1.012}}
+                  whileTap={reducedMotion ? undefined : {scale:.985}} layout="position">
+                  <small>{String(index+1).padStart(2,"0")}</small>
+                  <span className="oa-schedule-chip-name">{operation.name}</span>
+                  <i className={isAttention(operation.status) ? "is-alert" : ""}/>
+                  <span className="oa-schedule-windows">
+                    <span className={"oa-schedule-window oa-window-planned is-"+plannedWindow.state} title={"Planned: "+plannedWindow.label}>
+                      <b>P</b><span className="oa-schedule-window-track">{(plannedWindow.state==="range"||plannedWindow.state==="point")&&<i style={{left:plannedWindow.left+"%",width:plannedWindow.width+"%"}}/>}</span><em>{plannedWindow.label}</em>
+                    </span>
+                    <span className={"oa-schedule-window oa-window-actual is-"+actualWindow.state} title={"Actual: "+actualWindow.label}>
+                      <b>A</b><span className="oa-schedule-window-track">{(actualWindow.state==="range"||actualWindow.state==="point")&&<i style={{left:actualWindow.left+"%",width:actualWindow.width+"%"}}/>}</span><em>{actualWindow.label}</em>
+                    </span>
+                  </span>
+                  <span className="oa-schedule-chip-progress">{percentComplete(operation)}%</span>
+                </motion.button>;
+              })}
+            </div>
           </div>
           <motion.article key={selected.id} className="oa-selected-window"
             initial={reducedMotion ? false : {opacity:0,y:10}} animate={{opacity:1,y:0}}
