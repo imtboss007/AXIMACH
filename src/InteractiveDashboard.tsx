@@ -314,6 +314,7 @@ export default function DashboardWorkspace({
       selectedOperationId={selectedOperation?.id || ""}
       onSelectOperation={setSelectedOperationId}
       onOpenOperation={operation => onSelectModule("production", operationContext(operation))}
+      onOpenRouteFlow={operation => onSelectModule("route-flow", operationContext(operation))}
     />
   </div>;
 
