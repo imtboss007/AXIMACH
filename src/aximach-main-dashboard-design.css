@@ -680,3 +680,50 @@
 @media(max-width:430px){
   .axdash .axdash-all-modules{flex-direction:column;gap:2px}
 }
+
+/* Higher-specificity navigation override: win against legacy mobile flex rules
+   that otherwise re-expand the four perspectives into a scrollable block. */
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 112px!important;
+  gap:9px!important;
+  overflow:visible!important;
+}
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;
+}
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+  display:flex!important;flex:initial!important;width:auto!important;min-width:0!important;
+  min-height:50px!important;max-width:none!important;
+}
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+  display:flex!important;flex:initial!important;grid-column:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+}
+@media(max-width:760px){
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 88px!important;gap:8px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    flex-direction:column!important;min-height:54px!important;padding:6px 2px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    flex-direction:column!important;min-height:54px!important;padding:5px 4px!important;
+  }
+}
+@media(max-width:430px){
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 76px!important;gap:5px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    min-height:52px!important;padding:5px 1px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    min-height:54px!important;gap:2px!important;
+  }
+}
