@@ -49,3 +49,11 @@ The latest PR head must pass the existing TypeScript/build, manufacturing regres
 - desktop layout, contrast, touch targets and reduced motion remain usable.
 
 A successful build is not visual acceptance. Inspect the generated desktop and phone screenshots from the exact latest head before marking this redesign complete.
+
+## Final visual-system refinements
+
+- The 25 Theme Studio presets remain the source of shared application tokens. Dashboard-local presentation aliases inherit the active preset by default; only the Industrial Engineering treatment sets its own dark control-room surfaces. It does not overwrite the shared `--axdash-*` tokens or saved Theme Studio values.
+- The compact four-perspective navigation and workspace grid are layout invariants across all 25 presets. The Industrial Engineering palette changes the art direction, not the navigation geometry.
+- The Industrial Engineering dark surface explicitly resets legacy paper-theme `-webkit-text-fill-color` rules and the inactive/active perspective text colors to preserve readable contrast.
+- Shop Floor now leads with actual execution totals, uses a compact saved-asset register and starts with eight worklist rows. An explicit control exposes all matching rows and can return to the compact view.
+- Browser tests cover route selection, the shorter worklist, full-list expansion, and shared mobile layout; Android WebView acceptance checks the rendered text fill as well as CSS text colour.
