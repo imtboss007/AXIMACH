@@ -137,3 +137,29 @@ Owner supplied five screenshots on 11 December 2026:
 The repeated screenshots are retained as provenance; they do not double the number of patterns or effects.
 
 **Status:** Permanently catalogued for AXIMACH evaluation. Not all references have been fully inspected, and no implementation/completion claim is made by this document alone.
+
+
+## 6. Additional owner-supplied visual concepts — 12 Dec 2026
+
+Preserve these ten names as visual inspiration references. They are not verified implementations, source-library entries or instructions to place every effect in AXIMACH's operational dashboard:
+
+1. **Particle scatter** — a statue formed from 90,000 dots.
+2. **Blueprint reveal** — blueprint transforms into finished architecture.
+3. **Gravity page** — entire page falls when clicked.
+4. **Exploded view** — product components separate on scroll.
+5. **Jelly scroll** — cards bend elastically.
+6. **Page road** — 3D driving experience through a webpage.
+7. **Flavor spin** — bottle, label and colours change on scroll.
+8. **Photo tunnel** — fly through a collection of photographs.
+9. **Spiral gallery** — photos wrap around a spinning spiral.
+10. **Letter portal** — scroll through a giant letter.
+
+### AXIMACH decision boundary
+
+- **Blueprint reveal:** a restrained technical grid is suitable as context for the route traveller; a blueprint-to-finished-architecture transformation remains deferred until AXIMACH has a verified CAD/model pair and an actual workflow that needs that comparison.
+- **Exploded view:** manufacturing-relevant, but must be driven by genuine assembly geometry, part identity and saved relationships. Do not create fabricated meshes or imply the schematic ProcessScene3D is as-built CAD.
+- **Particle scatter / dust-like effects:** optional showcase-only candidates; no 90,000-particle scene in the shop-floor command interface.
+- **Gravity page / jelly scroll:** rejected for core operational controls because they compromise predictable selection, reading and control placement.
+- **Page road / flavor spin / photo tunnel / spiral gallery / letter portal:** not suitable for the PO-line production command flow; consider only in an optional product-storytelling/Experience Lab context if a real product requirement emerges.
+
+The actual screenshot-derived implementation work and test evidence live in `docs/VISUAL_ENGINEERING_CAPABILITY_AUDIT.md`. No item above is to be reported as implemented merely because it is recorded here.
