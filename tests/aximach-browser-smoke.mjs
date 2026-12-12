@@ -467,7 +467,7 @@ try {
     const node=document.querySelectorAll("[data-testid='operations-atlas-node']")[1];
     return node?.getAttribute("aria-pressed")==="true";
   },{timeout:5000});
-  if(await operationsAtlas.locator(".oa-focus h3").innerText()!==selectedStageName)
+  if(await operationsAtlas.locator(".oa-focus-desktop h3").innerText()!==selectedStageName)
     throw new Error("Selecting an atlas stage did not synchronize the single focus inspector.");
   await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
