@@ -326,12 +326,15 @@ try {
       const dashboardBackground=parse(dashboardStyle.getPropertyValue("--axdash-bg"));
       const dashboardPanel=parse(dashboardStyle.getPropertyValue("--axdash-panel"));
       const dashboardText=parse(dashboardStyle.getPropertyValue("--axdash-text"));
+      const renderedDashboardSurface=parse(dashboardStyle.backgroundColor);
+      const renderedDashboardForeground=parse(dashboardStyle.color);
       const themeBackground=parse(rootStyle.getPropertyValue("--ax-theme-background"));
       const themePanel=parse(rootStyle.getPropertyValue("--ax-theme-panel"));
       const themeText=parse(rootStyle.getPropertyValue("--ax-theme-text"));
       const atlasPanel=parse(atlasStyle?.getPropertyValue("--oa-panel"));
       const atlasRaised=parse(atlasStyle?.getPropertyValue("--oa-raised"));
       const selectors=[
+        ".axdash-mode",
         ".axdash-workspace-index-heading h2",
         ".axdash-workspace-index-grid button strong",
         ".oa-heading-copy h2",
@@ -340,9 +343,10 @@ try {
       const contrast=Object.fromEntries(selectors.map(selector=>{
         const node=element.querySelector(selector);
         const foreground=node?parse(getComputedStyle(node).color):null;
-        const surface=selector.startsWith(".oa-")?(selector===".oa-focus h3"?atlasRaised:atlasPanel):dashboardBackground;
+        const surface=selector.startsWith(".oa-")?(selector===".oa-focus h3"?atlasRaised:atlasPanel):renderedDashboardSurface;
         return [selector,ratio(foreground,surface)];
       }));
+      const rootContrast=ratio(renderedDashboardForeground,renderedDashboardSurface);
       return {
         id:element.getAttribute("data-visual-style"),
         appearance:document.querySelector(".app-shell")?.getAttribute("data-theme"),
@@ -354,18 +358,25 @@ try {
         componentVariant:element.getAttribute("data-component-variant"),
         font:dashboardStyle.fontFamily,
         panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius,
+        renderedDashboardSurface,
+        renderedDashboardForeground,
+        rootContrast,
         contrast,
         themeTokenParity:element.getAttribute("data-visual-style")==="industrial-engineering"||
           (!!dashboardBackground&&!!dashboardPanel&&!!dashboardText&&
+           !!renderedDashboardSurface&&!!renderedDashboardForeground&&
            JSON.stringify(dashboardBackground)===JSON.stringify(themeBackground)&&
            JSON.stringify(dashboardPanel)===JSON.stringify(themePanel)&&
-           JSON.stringify(dashboardText)===JSON.stringify(themeText))
+           JSON.stringify(dashboardText)===JSON.stringify(themeText)&&
+           JSON.stringify(renderedDashboardSurface)===JSON.stringify(themeBackground)&&
+           JSON.stringify(renderedDashboardForeground)===JSON.stringify(themeText))
       };
     });
     const expectedDashboardAccent=preset.id==="industrial-engineering"?"#c3633d":applied.rootAccent;
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
       applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
       !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
+      !Number.isFinite(applied.rootContrast)||applied.rootContrast<4.5||
       Object.values(applied.contrast||{}).some(value=>!Number.isFinite(value)||value<4.5)||!applied.themeTokenParity){
       throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));
     }
