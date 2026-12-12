@@ -1038,3 +1038,22 @@
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] :is(h1,h2,h3,h4,h5,h6,strong,b){
   -webkit-text-fill-color:currentColor!important;
 }
+
+/* Inactive and active perspective labels must both remain readable against
+   the dark instrument surface, outranking the older paper-theme !important. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode{
+  color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode strong{
+  color:inherit!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode.is-active{
+  color:var(--axdash-control-text)!important;
+  border-bottom-color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
+  color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode.is-active>svg{
+  color:var(--axdash-control-accent)!important;
+}
