@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Handle, MarkerType, Position, useNodesInitialized, useReactFlow } from "@xyflow/react";
 import type { Connection, Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import "@xyflow/react/style.css";
@@ -156,6 +157,8 @@ function RouteCurve({type,transport=false,label,vehicleType="",tripCount=0,trans
 
 export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModule,initialContext}:Props) {
   const {data,update,syncStatus}=useManufacturingData();
+  const [mobileExitPortalHost,setMobileExitPortalHost]=useState<HTMLElement|null>(null);
+  useEffect(()=>{setMobileExitPortalHost(document.body);},[]);
   // React Flow publishes nodes when its input arrays change. Keep the underlying
   // source-row collections referentially stable across unrelated component renders.
   const companies=useMemo(()=>activeRows(data.companies),[data.companies]);
@@ -1210,5 +1213,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         </div>
       </div>
     </section>
+    {mobileExitPortalHost ? createPortal(
+      <button type="button" className="route-flow-mobile-back"
+        data-testid="route-flow-mobile-back" aria-label="Back to dashboard"
+        onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true"/> Dashboard
+      </button>,
+      mobileExitPortalHost
+    ) : null}
   </section>;
 }
