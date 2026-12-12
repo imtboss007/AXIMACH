@@ -234,6 +234,8 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
     assert.ok(routeSurface.includes(prop), "Operations Atlas missing source-of-truth prop: " + prop);
   }
   assert.doesNotMatch(routeSurface, /axdash-route-track|routeOperations/, "Do not render every saved operation as one fabricated linear route.");
+  assert.match(atlas, /aria-label="Route branch"/);
+  assert.match(atlas, /activeBranchOperations/);
   assert.match(atlas, /operation\.branch\?\.trim\(\) \|\| \"Main route\"/);
   assert.match(atlas, /relationship\.relationshipType/);
   assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
