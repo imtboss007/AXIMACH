@@ -198,8 +198,10 @@ The compact Atlas intentionally shows the chosen branch in saved sequence order.
 | AXD-ROUTE-001 | Open the existing full Route Flow graph with selected PO-line context intact | `src/OperationsAtlas.tsx`, `src/InteractiveDashboard.tsx` | Implemented; browser handoff assertion added |
 | AXD-MOB-001 | Mobile Live Focus outside Atlas overflow clipping, bounded and internally scrollable | `src/OperationsAtlas.tsx`, `src/aximach-main-dashboard-design.css` | Implemented; browser geometry/page-height assertion added |
 | AXD-MOB-002 | Touch-safe Atlas controls and two complete route stages on narrow phones | `src/aximach-main-dashboard-design.css` | Implemented; 360/390/412px assertion added |
-| AXD-RES-001 | Separate linked resources, unlinked labels, missing records and unassigned values | `src/OperationsAtlas.tsx` | Implemented; existing resource-lens smoke check retained |
-| AXD-SCHED-001 | Show only recorded planned/actual dates and keep missing values missing | Existing Atlas Schedule lens | Existing capability; Gantt/timeline expansion remains open |
+| AXD-RES-001 | Separate linked resources, free-text labels, missing records and unassigned values | `src/OperationsAtlas.tsx` | Implemented; browser test rejects machine allocation claims without a saved machine ID |
+| AXD-RES-002 | Show PO-line stage counts only from saved machine/vendor IDs; expose saved machine technical specs when present | `src/OperationsAtlas.tsx`, `src/operations-atlas.css` | Implemented; latest resource acceptance queued |
+| AXD-SCHED-001 | Show only recorded planned/actual dates and keep missing values missing | `src/OperationsAtlas.tsx`, `src/operations-atlas.css` | Implemented as a horizontal mini-timeline across stage chips plus selected-stage inspector; browser assertions cover missing actual dates |
+| AXD-ROUTE-002 | Full graph handoff from compact Atlas preserves the exact PO-line context | `src/OperationsAtlas.tsx`, `src/InteractiveDashboard.tsx` | Implemented; end-to-end browser assertion queued |
 | AXD-MOT-001 | Honour reduced-motion preferences for transitions | Existing Motion/`useReducedMotion` code and CSS | Existing capability; new drawer/route changes include reduced-motion fallback |
 | AXD-VFX-001 | Do not put heavy particle/3D showcase effects on operational views | Audit decision and existing lazy/optional scene surfaces | Deferred by product-fit/performance decision |
 
@@ -215,3 +217,12 @@ The most recent Actions run associated with the branch head before the additiona
 4. Replace or augment the Atlas Schedule selected-window view with an actual scaled timeline only after reviewing saved date/quantity semantics and testing missing, partial and actual-only date cases.
 5. Audit all 22 modules for theme cascade/visual state regressions before any application-wide style changes.
 6. Continue source identity/licence work on the 118 rows marked NOT_INVESTIGATED. Do not install extra libraries merely to increase the source count.
+
+
+### New selected improvements in this batch
+
+- The Schedule lens now presents every stage in a horizontal selector with a compact two-lane planned/actual timeline. Each card uses the same date extent for that PO line. Single recorded dates render as point markers; missing values show “No dates recorded”; reversed ranges are flagged for review. The focused stage still exposes its full saved start/end fields and quantity completion. This is a mini-timeline, not a zoomable resource Gantt.
+- The Resources lens shows machine technical specifications only when the linked MachineRecord contains them. Machine/vendor stage counts are derived solely from `machineId` / `vendorId` matches inside the selected PO line. The UI labels them as saved operation references, not capacity, utilisation or availability.
+- The Atlas has a route to the existing full React Flow Route Flow workspace, preserving selected context; the mobile command surface remains a compact branch/sequence navigator.
+
+These are source changes and newly authored tests. They remain unverified on the latest exact head until GitHub Actions finishes.
