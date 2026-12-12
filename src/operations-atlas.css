@@ -769,3 +769,48 @@
 
 /* Anchor the spring-selected outline to its own stage card. */
 .oa-atlas .oa-stage{position:relative}
+
+
+/* Route markers carry saved relationship semantics; ordinal sequence is not a dependency. */
+.oa-atlas .oa-route-connector.is-sequence-only{color:var(--oa-muted);opacity:.9}
+.oa-atlas .oa-route-connector.is-sequence-only i,
+.oa-atlas .oa-route-connector.is-sequence-only svg{display:none}
+.oa-atlas .oa-route-sequence-mark{
+  display:block;width:15px;height:1px;border-top:1px dashed var(--oa-muted);opacity:.8;
+}
+.oa-atlas .oa-route-connector.is-linked small{
+  position:absolute;right:-2px;top:-9px;z-index:2;min-width:13px;
+  padding:1px 3px;border-radius:8px;background:var(--oa-raised);
+  color:var(--oa-text);font:700 8px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+  text-align:center;
+}
+.oa-atlas .oa-route-connector svg.is-reverse{transform:rotate(180deg)}
+.oa-atlas .oa-resource-state{
+  display:inline-flex;align-items:center;max-width:100%;padding:3px 6px;
+  border:1px solid var(--oa-line);border-radius:5px;
+  color:var(--oa-muted);font-size:9px;font-style:normal;font-weight:700;line-height:1.3;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  /* The selected-record inspector floats above the mobile viewport instead of
+     becoming another long section in the document flow. */
+  .oa-atlas .oa-focus{
+    position:fixed;left:12px;right:12px;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    z-index:120;margin:0;padding:0;border:0;background:transparent;
+    pointer-events:none;filter:drop-shadow(0 12px 28px rgba(0,0,0,.24));
+  }
+  .oa-atlas .oa-focus-toggle{pointer-events:auto}
+  .oa-atlas .oa-focus[data-expanded="true"] .oa-focus-toggle{
+    border-radius:9px 9px 0 0;
+  }
+  .oa-atlas .oa-focus-details{pointer-events:none}
+  .oa-atlas .oa-focus-details.is-expanded{
+    max-height:min(44vh,420px);overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;scrollbar-width:thin;pointer-events:auto;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .oa-atlas .oa-route-connector.is-linked i{animation:none!important}
+  .oa-atlas .oa-focus-details{scroll-behavior:auto!important}
+}
