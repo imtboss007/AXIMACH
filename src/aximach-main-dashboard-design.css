@@ -1282,3 +1282,19 @@
 @media(max-width:420px){
   .axdash .oa-stage-chip.oa-schedule-chip{flex-basis:196px;min-height:100px}
 }
+
+
+/* Explicit text paint is required on the portaled instrument drawer: do not
+   inherit any light-paper ink or WebKit text-fill from shell-level controls. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle{
+  color:#edf5f7!important;-webkit-text-fill-color:#edf5f7!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle small{
+  color:#b7c7cf!important;-webkit-text-fill-color:#b7c7cf!important;opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle strong{
+  color:#edf5f7!important;-webkit-text-fill-color:#edf5f7!important;opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle>b{
+  color:#58c4d2!important;-webkit-text-fill-color:#58c4d2!important;opacity:1!important;
+}
