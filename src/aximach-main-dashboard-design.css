@@ -540,7 +540,7 @@
   opacity:1!important;
 }
 .app-shell[data-theme] .page-content .axdash :is(h1,h2,h3,h4,strong,b){
-  -webkit-text-fill-color:currentColor;
+  -webkit-text-fill-color:currentColor!important;
 }
 .app-shell[data-theme] .page-content .axdash .axdash-overview-heading h1,
 .app-shell[data-theme] .page-content .axdash .axdash-overview-total strong,
@@ -1031,4 +1031,10 @@
   --oa-raised:var(--axdash-control-raised)!important;
   --oa-accent:var(--axdash-control-accent)!important;
   background:var(--axdash-control-panel)!important;
+}
+
+/* The legacy global paper-theme text-fill rule is !important; explicitly
+   reset its fill colour inside this dark, dashboard-local art direction. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] :is(h1,h2,h3,h4,h5,h6,strong,b){
+  -webkit-text-fill-color:currentColor!important;
 }
