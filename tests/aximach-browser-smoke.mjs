@@ -308,8 +308,9 @@ try {
         const text=String(value||"").trim();
         const hex=text.match(/^#([0-9a-f]{6})$/i);
         if(hex)return [0,2,4].map(index=>parseInt(hex[1].slice(index,index+2),16));
-        const rgb=text.match(/rgba?\\(([^)]+)\\)/i);
-        return rgb?rgb[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
+        const open=text.indexOf("("),close=text.indexOf(")");
+        if(text.startsWith("rgb")&&open>=0&&close>open)return text.slice(open+1,close).split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim()));
+        return null;
       };
       const luminance=rgb=>rgb.map(value=>{
         const channel=value/255;
