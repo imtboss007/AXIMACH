@@ -902,8 +902,10 @@ try {
     await navigation.locator("button[title='Main Dashboard']").click();
     const industrialContrast=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
       const rgb=value=>{
-        const match=String(value||"").match(/rgba?\\(([^)]+)\\)/);
-        return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
+        const text=String(value||"");
+        const body=text.includes("(")?text.slice(text.indexOf("(")+1).split(")")[0]:"";
+        const channels=body?body.split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
+        return channels&&channels.length===3&&channels.every(Number.isFinite)?channels:null;
       };
       const lum=channels=>channels.map(value=>{
         const n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);
