@@ -263,6 +263,7 @@ function App() {
   }, []);
   useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
+  const [routeFlowReturnTarget,setRouteFlowReturnTarget] = useState<{moduleId:string;context:LinkedNavigationContext}|null>(null);
   // Run after each workspace commit: React reuses the fixed-height main scroll
   // container, and browser scroll anchoring can restore the previous module offset.
   useLayoutEffect(() => {
@@ -454,7 +455,18 @@ function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const returnFromRouteFlow = () => {
+    const target = routeFlowReturnTarget || { moduleId: "command-centre", context: {} as LinkedNavigationContext };
+    selectModule(target.moduleId,target.context);
+  };
+
   const selectModule = (id: string, context?: LinkedNavigationContext) => {
+    // Route Flow is a drill-down workspace. Return to the module and saved
+    // context that opened it, rather than sending every exit to the separate
+    // 3D Command Centre. This keeps the Dashboard Atlas return path intact.
+    if (id === "route-flow" && activeModuleId !== "route-flow") {
+      setRouteFlowReturnTarget({ moduleId: activeModuleId, context: moduleContext });
+    }
     // The workspace shell uses a fixed, independently scrolling main region on phones.
     // Reset it on every module switch so the next page always opens at its title/top.
     const pageContent = document.querySelector<HTMLElement>("main.page-content");
@@ -640,7 +652,7 @@ function App() {
         ) : activeModuleId === "manufacturing-universe" ? (
           <ManufacturingUniverseWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "route-flow" ? (
-          <RouteFlowWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
+          <RouteFlowWorkspace initialContext={moduleContext} onBack={returnFromRouteFlow} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "process-map" ? (
           <LinkedProcessWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} onOpenIconStudio={(processDefinitionId)=>{setIconStudioTarget(processDefinitionId?{targetType:"process",targetRecordId:processDefinitionId}:null);setIconStudioOpen(true);}} onScheduleVendor={(vendorId,operationId,processName)=>{const vendor=globalVendorContacts.find(item=>item.id===vendorId);if(vendor)openVendorFollowUp(vendor,operationId,processName);else selectModule("vendors");}} />
         ) : activeModuleId === "customers" ? (
