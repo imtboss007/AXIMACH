@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, CalendarDays, GitBranch, Link2, Package, Truck, Wrench } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
@@ -63,6 +64,20 @@ export default function OperationsAtlas({
     return names.sort((a, b) => a === "Main route" ? -1 : b === "Main route" ? 1 : a.localeCompare(b));
   }, [lineOperations]);
 
+  const [activeBranch, setActiveBranch] = useState("");
+  const reducedMotion = useReducedMotion();
+  const selectedBranchName = selected?.branch?.trim() || "Main route";
+  const activeBranchName = branchNames.includes(activeBranch)
+    ? activeBranch
+    : branchNames.includes(selectedBranchName) ? selectedBranchName : branchNames[0] || "Main route";
+  const activeBranchOperations = useMemo(() => lineOperations.filter(operation =>
+    (operation.branch?.trim() || "Main route") === activeBranchName
+  ), [lineOperations, activeBranchName]);
+
+  useEffect(() => {
+    if (selected) setActiveBranch(selectedBranchName);
+  }, [selected?.id, selectedBranchName]);
+
   const related = selected ? lineRelationships.filter(relationship =>
     relationship.fromOperationId === selected.id || relationship.toOperationId === selected.id) : [];
 
@@ -122,42 +137,62 @@ export default function OperationsAtlas({
     <div className="oa-workspace">
       <div className="oa-main">
         {lens === "flow" && <div className="oa-flow-view" data-testid="operations-atlas-flow">
-          <div className="oa-view-caption"><span>ROUTE LANES / SAVED SEQUENCE</span><small>Choose a stage to inspect its operation record.</small></div>
-          {branchNames.length ? <div className="oa-lanes">
-            {branchNames.map(branch => {
-              const branchOperations = lineOperations.filter(operation => (operation.branch?.trim() || "Main route") === branch);
-              return <div className={"oa-lane" + (branchOperations.length === 1 ? " oa-lane-single" : " oa-lane-multiple")} key={branch}>
-                <div className="oa-lane-label"><span>{branch === "Main route" ? "PRIMARY" : "BRANCH"}</span><strong>{branch}</strong><small>{branchOperations.length} stages</small></div>
-                <div className="oa-lane-scroll"><div className="oa-lane-stages">
-                  {branchOperations.map((operation, index) => <div className="oa-stage-wrap" key={operation.id}>
-                    {index > 0 && <span className="oa-stage-connector" aria-hidden="true"><ArrowRight size={15} /></span>}
-                    <button type="button" className={"oa-stage" + (selected.id === operation.id ? " is-selected" : "")}
-                      data-testid="operations-atlas-node" aria-pressed={selected.id === operation.id}
-                      onClick={() => onSelectOperation(operation.id)}>
-                      <span className="oa-stage-top"><small>STAGE {String(operation.sequence).padStart(2, "0")}</small>
-                        <i className={"oa-status-dot" + (isAttention(operation.status) ? " is-alert" : "")} /></span>
-                      <strong>{operation.name}</strong>
-                      <span className="oa-stage-resource">{operation.machine || "Machine not assigned"}</span>
-                      <span className="oa-stage-bottom"><em className={"oa-status oa-status-" + statusClass(operation.status)}>{operation.status}</em><b>{percentComplete(operation)}%</b></span>
-                      <i className="oa-progress"><b style={{ width: percentComplete(operation) + "%" }} /></i>
-                    </button>
-                  </div>)}
-                </div></div>
-              </div>;
-            })}
-          </div> : <div className="oa-empty"><Package size={20} /><strong>No route stages saved</strong><span>This job line has no operation records yet.</span></div>}
+          <div className="oa-route-toolbar">
+            <label className="oa-branch-field">
+              <span>ROUTE BRANCH</span>
+              <select aria-label="Route branch" value={activeBranchName} onChange={event => {
+                const nextBranch = event.target.value;
+                setActiveBranch(nextBranch);
+                const firstStage = lineOperations.find(operation => (operation.branch?.trim() || "Main route") === nextBranch);
+                if (firstStage) onSelectOperation(firstStage.id);
+              }}>
+                {branchNames.map(branch => {
+                  const count = lineOperations.filter(operation => (operation.branch?.trim() || "Main route") === branch).length;
+                  return <option key={branch} value={branch}>{branch} · {count} {count === 1 ? "stage" : "stages"}</option>;
+                })}
+              </select>
+            </label>
+            <div className="oa-route-readout" aria-live="polite" aria-atomic="true">
+              <span><b>{activeBranchOperations.length}</b> stages in view</span>
+              <span><b>{lineRelationships.length}</b> saved links on this line</span>
+            </div>
+          </div>
+          {activeBranchOperations.length ? <div className="oa-route-scroll" role="region" aria-label={activeBranchName + " route stages"} tabIndex={0}>
+            <motion.div key={activeBranchName} className="oa-route-track"
+              initial={reducedMotion ? false : { opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reducedMotion ? { duration: 0 } : { duration: .22 }}>
+              {activeBranchOperations.map((operation, index) => {
+                const isSelected = selected.id === operation.id;
+                return <div className="oa-route-stop" key={operation.id}>
+                  {index > 0 && <span className="oa-route-connector" aria-hidden="true"><i/><ArrowRight size={14}/></span>}
+                  <motion.button type="button" className={"oa-stage" + (isSelected ? " is-selected" : "")}
+                    data-testid="operations-atlas-node" aria-pressed={isSelected}
+                    aria-label={"Stage " + operation.sequence + ": " + operation.name + ", " + operation.status + ", " + percentComplete(operation) + " percent complete"}
+                    layout="position"
+                    initial={reducedMotion ? false : { opacity: 0, y: 9 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileTap={reducedMotion ? undefined : { scale: .975 }}
+                    transition={reducedMotion ? { duration: 0 } : { duration: .2, delay: Math.min(index * .035, .175) }}
+                    onClick={() => onSelectOperation(operation.id)}>
+                    <span className="oa-stage-top"><small>STAGE {String(operation.sequence).padStart(2, "0")}</small>
+                      <i className={"oa-status-dot" + (isAttention(operation.status) ? " is-alert" : "")} /></span>
+                    <strong>{operation.name}</strong>
+                    <span className="oa-stage-resource">{operation.machine || operation.category || "Process not recorded"}</span>
+                    <span className="oa-stage-bottom"><em className={"oa-status oa-status-" + statusClass(operation.status)}>{operation.status}</em><b>{percentComplete(operation)}%</b></span>
+                    <i className="oa-progress"><b style={{ width: percentComplete(operation) + "%" }} /></i>
+                    {isSelected && <motion.span className="oa-stage-current" layoutId="oa-stage-current"
+                      transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }}/>}
+                  </motion.button>
+                </div>;
+              })}
+            </motion.div>
+          </div> : <div className="oa-empty"><Package size={20} /><strong>No route stages saved</strong><span>This branch has no operation records for the selected purchase-order line.</span></div>}
+          <p className="oa-route-note">Stages are ordered by their saved sequence within this branch. The sequence rail does not invent dependencies; only saved route relationships are counted and shown in the selected-stage inspector.</p>
 
           <div className="oa-link-logic">
-            <div><span className="oa-view-kicker">SAVED ROUTE RELATIONSHIPS</span><strong>{lineRelationships.length} explicit links</strong></div>
-            {lineRelationships.length ? <div className="oa-link-list">
-              {lineRelationships.map(relationship => {
-                const target = relationTarget(relationship);
-                return <button type="button" key={relationship.id} onClick={() => onSelectOperation(target)}>
-                  <span>{relationship.relationshipType}</span><b>{sourceName(relationship.fromOperationId)} <ArrowRight size={12} /> {sourceName(relationship.toOperationId)}</b>
-                  <small>{relationship.status}</small>
-                </button>;
-              })}
-            </div> : <p>No separate dependency or branch link is recorded for this line. The lane order above follows saved operation sequence; no extra dependency is inferred.</p>}
+            <div><span className="oa-view-kicker">SAVED RELATIONSHIP REGISTER</span><strong>{lineRelationships.length} explicit links</strong></div>
+            <p>Only recorded dependencies are treated as links. Select a route stage to inspect its own connected operations.</p>
           </div>
         </div>}
 
