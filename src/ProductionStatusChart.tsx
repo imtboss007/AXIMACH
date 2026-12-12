@@ -8,14 +8,25 @@ const statusOrder: OperationRecord["status"][] = [
   "Running", "Queued", "Planned", "Delayed", "Quality hold", "Rejected", "Complete"
 ];
 function readChartTheme() {
-  const style = getComputedStyle(document.documentElement);
+  const dashboard = document.querySelector(".axdash");
+  const style = getComputedStyle(dashboard || document.documentElement);
+  const shell = getComputedStyle(document.documentElement);
   const get = (name:string,fallback:string) => style.getPropertyValue(name).trim() || fallback;
+  const shellValue = (name:string,fallback:string) => shell.getPropertyValue(name).trim() || fallback;
   return {
-    colours: Array.from({length:7},(_,index)=>get("--ax-theme-chart-"+(index+1),["#2b80d8","#55a6bd","#8799ae","#c58a2d","#c65d66","#8f5365","#249875"][index])),
-    text:get("--ax-theme-text","#526982"),
-    muted:get("--ax-theme-muted","#7c8da4"),
-    border:get("--ax-theme-border","rgba(133,157,187,.18)"),
-    panel:get("--ax-theme-panel","rgba(129,153,181,.10)")
+    colours: [
+      get("--axdash-cyan",shellValue("--ax-theme-chart-1","#58c4d2")),
+      get("--axdash-accent",shellValue("--ax-theme-chart-2","#6e9fbd")),
+      get("--axdash-muted",shellValue("--ax-theme-chart-3","#8d9ca6")),
+      get("--axdash-amber",shellValue("--ax-theme-chart-4","#f3ab58")),
+      get("--axdash-red",shellValue("--ax-theme-chart-5","#e4756d")),
+      shellValue("--ax-theme-chart-6","#a47b9d"),
+      "#57bd98"
+    ],
+    text:get("--axdash-text",shellValue("--ax-theme-text","#edf5f7")),
+    muted:get("--axdash-muted",shellValue("--ax-theme-muted","#b7c7cf")),
+    border:get("--axdash-line",shellValue("--ax-theme-border","rgba(133,157,187,.32)")),
+    panel:get("--axdash-raised",shellValue("--ax-theme-panel","rgba(129,153,181,.10)"))
   };
 }
 
@@ -44,7 +55,7 @@ export default function ProductionStatusChart({ operations }: Props) {
       animation: !prefersReducedMotion,
       animationDuration: 320,
       animationEasing: "cubicOut",
-      grid: { left: 104, right: 28, top: 8, bottom: 24 },
+      grid: { left: 128, right: 30, top: 10, bottom: 27, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -53,7 +64,7 @@ export default function ProductionStatusChart({ operations }: Props) {
       xAxis: {
         type: "value",
         minInterval: 1,
-        axisLabel: { color: theme.muted, fontSize: 10 },
+        axisLabel: { color: theme.muted, fontSize: 11, fontWeight: 600 },
         axisLine: { show: false },
         axisTick: { show: false },
         splitLine: { lineStyle: { color: theme.border, type: "dashed" } }
@@ -62,18 +73,18 @@ export default function ProductionStatusChart({ operations }: Props) {
         type: "category",
         inverse: true,
         data: counts.map(item => item.name),
-        axisLabel: { color: theme.text, fontSize: 10, width: 88, overflow: "truncate" },
+        axisLabel: { color: theme.text, fontSize: 11, fontWeight: 600, width: 108, overflow: "truncate" },
         axisLine: { show: false },
         axisTick: { show: false }
       },
       series: [{
         name: "Saved operations",
         type: "bar",
-        barMaxWidth: 16,
+        barMaxWidth: 19,
         showBackground: true,
         backgroundStyle: { color: theme.panel, borderRadius: 5 },
         itemStyle: { borderRadius: [0, 5, 5, 0] },
-        label: { show: true, position: "right", color: theme.text, fontSize: 10 },
+        label: { show: true, position: "right", color: theme.text, fontSize: 11, fontWeight: 700 },
         data: counts.map(item => ({
           value: item.value,
           itemStyle: { color: theme.colours[statusOrder.indexOf(item.name as OperationRecord["status"])] }
