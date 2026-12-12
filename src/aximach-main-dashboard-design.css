@@ -661,3 +661,22 @@
   color:var(--oa-accent);
 }
 .axdash .oa-stage-icon svg{display:block}
+
+/* Override the global theme bridge on dashboard-owned form controls. */
+.app-shell[data-theme] .page-content .axdash .oa-branch-field select{
+  background:var(--axdash-raised)!important;
+  border-color:var(--axdash-line)!important;
+  color:var(--axdash-text)!important;
+  caret-color:var(--axdash-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-search input{
+  background:transparent!important;
+  color:var(--axdash-text)!important;
+  caret-color:var(--axdash-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-search input::placeholder{
+  color:var(--axdash-muted)!important;opacity:1!important;
+}
+@media(max-width:430px){
+  .axdash .axdash-all-modules{flex-direction:column;gap:2px}
+}
