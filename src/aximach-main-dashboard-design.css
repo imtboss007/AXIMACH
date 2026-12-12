@@ -639,3 +639,16 @@
     transition:none!important;scroll-behavior:auto!important;
   }
 }
+
+/* Precision surfaces: remove the old repeated accent rail and finish operation glyphs. */
+.axdash[data-component-variant="industrial"] .axdash-panel,
+.axdash[data-component-variant="industrial"] .axdash-metric{
+  border-left:1px solid var(--axdash-line)!important;
+}
+.axdash .axdash-operation-symbol{position:relative;overflow:hidden}
+.axdash .axdash-operation-symbol:after{
+  content:"";position:absolute;inset:auto 3px 3px auto;width:6px;height:6px;
+  border-right:1px solid var(--axdash-accent);border-bottom:1px solid var(--axdash-accent);
+  opacity:.8;pointer-events:none;
+}
+.axdash .axdash-operation-symbol svg{position:relative;z-index:1}
