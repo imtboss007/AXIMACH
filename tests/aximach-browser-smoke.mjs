@@ -468,6 +468,21 @@ try {
   console.log("PASS work-queue selection: selected operation state commits and remains addressable by record ID");
   await dashboardModes.filter({ hasText: "Shop floor" }).click();
   await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
+  const shopFloorRows=page.locator("[data-view='production'] .axdash-full-worklist .axdash-operation-row");
+  const initialShopFloorRows=await shopFloorRows.count();
+  if(initialShopFloorRows>8)throw new Error("Shop Floor should open with a compact eight-row worklist, not an endless record dump.");
+  const worklistExpand=page.locator("[data-view='production'] .axdash-worklist-footer button");
+  if(await worklistExpand.count()===1){
+    await worklistExpand.click();
+    const expandedRows=await shopFloorRows.count();
+    if(expandedRows<=8)throw new Error("Show all operations did not expand the Shop Floor worklist.");
+    await page.locator("[data-view='production'] .axdash-worklist-footer button").click();
+    if(await shopFloorRows.count()>8)throw new Error("Compact worklist did not return to eight visible records.");
+  }
+  const productionMetricsBox=await page.locator("[data-view='production'] [data-testid='dashboard-production-metrics']").boundingBox();
+  const factoryPanelBox=await page.locator("[data-view='production'] [data-testid='dashboard-factory-floor']").boundingBox();
+  if(!productionMetricsBox||!factoryPanelBox||productionMetricsBox.y>=factoryPanelBox.y)
+    throw new Error("Shop Floor execution totals must appear before the optional factory floor visual.");
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
   await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
   const atlasNodes=shopFloorAtlas.locator("[data-testid='operations-atlas-node']");
