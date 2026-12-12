@@ -817,3 +817,8 @@
   .oa-atlas .oa-route-connector.is-linked i{animation:none!important}
   .oa-atlas .oa-focus-details{scroll-behavior:auto!important}
 }
+
+/* Keep selected view labels readable; the accent remains on the underline and focus frame. */
+.oa-atlas .oa-lens-button.is-active strong{
+  color:var(--oa-text)!important;-webkit-text-fill-color:var(--oa-text)!important;
+}
