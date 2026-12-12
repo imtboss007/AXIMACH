@@ -455,11 +455,6 @@ function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const returnFromRouteFlow = () => {
-    const target = routeFlowReturnTarget || { moduleId: "command-centre", context: {} as LinkedNavigationContext };
-    selectModule(target.moduleId,target.context);
-  };
-
   const selectModule = (id: string, context?: LinkedNavigationContext) => {
     // Route Flow is a drill-down workspace. Return to the module and saved
     // context that opened it, rather than sending every exit to the separate
@@ -481,6 +476,11 @@ function App() {
     setCommandOpen(false);
     setQuery("");
     setNotice("");
+  };
+
+  const returnFromRouteFlow = () => {
+    const target = routeFlowReturnTarget || { moduleId: "command-centre", context: {} as LinkedNavigationContext };
+    selectModule(target.moduleId,target.context);
   };
 
   // Native document capture runs before React's delegated handlers. Android WebView
