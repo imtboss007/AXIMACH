@@ -626,7 +626,7 @@
   }
   .axdash .oa-route-track{padding:9px 5px 12px}
   .axdash .oa-stage{
-    width:calc(50vw - 52px);min-width:122px;max-width:154px;
+    width:calc(50vw - 56px);min-width:120px;max-width:154px;
     min-height:130px;padding:9px 9px;gap:6px;
   }
   .axdash .oa-stage>strong{font-size:10px;min-height:28px}
