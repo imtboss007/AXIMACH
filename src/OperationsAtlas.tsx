@@ -217,19 +217,16 @@ export default function OperationsAtlas({
               className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
               aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
               whileHover={reducedMotion ? undefined : {y:-3,scale:1.015}}
-              whileTap={reducedMotion ? undefined : {scale:.96}}
-              layout="position">
+              whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
               <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
               <i className={isAttention(operation.status) ? "is-alert" : ""}/>
             </motion.button>)}
           </div>
           <motion.article key={selected.id} className="oa-selected-window"
-            initial={reducedMotion ? false : {opacity:0,y:10}}
-            animate={{opacity:1,y:0}}
+            initial={reducedMotion ? false : {opacity:0,y:10}} animate={{opacity:1,y:0}}
             transition={reducedMotion ? {duration:0} : {type:"spring",stiffness:360,damping:30}}>
             <div className="oa-selected-window-head">
-              <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div>
-              <b>{selected.status}</b>
+              <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div><b>{selected.status}</b>
             </div>
             <div className="oa-window-pair">
               <div className="oa-window-card"><span>PLANNED WINDOW</span>
@@ -249,49 +246,22 @@ export default function OperationsAtlas({
         </div>}
 
         {lens === "resources" && <div className="oa-resource-view" data-testid="operations-atlas-resources">
-          <div className="oa-view-caption"><span>ASSIGNMENT & HANDOFF MAP</span><small>Only saved assignments and transport legs are included</small></div>
-          <div className="oa-resource-rows">
-            {lineOperations.map(operation => {
-              const machine = operation.machineId ? machines.find(item => item.id === operation.machineId) : undefined;
-              const vendor = operation.vendorId ? vendors.find(item => item.id === operation.vendorId) : undefined;
-              const isSelected = selected.id === operation.id;
-              return <button type="button" key={operation.id} className={"oa-resource-row" + (isSelected ? " is-selected" : "")}
-                onClick={() => onSelectOperation(operation.id)}>
-                <span className="oa-resource-stage"><small>STAGE {String(operation.sequence).padStart(2, "0")}</small><strong>{operation.name}</strong><em>{operation.status}</em></span>
-                <span className="oa-resource-cell"><Wrench size={14} /><span><small>MACHINE</small><strong>{machine?.name || operation.machine || "Not assigned"}</strong><em>{machine ? [machine.manufacturer, machine.model].filter(Boolean).join(" · ") : "Asset record not linked"}</em></span></span>
-                <span className="oa-resource-cell"><Package size={14} /><span><small>VENDOR</small><strong>{vendor?.company || "Vendor not assigned"}</strong><em>{vendor?.role || operation.executionType || "No role recorded"}</em></span></span>
-              </button>;
-            })}
-          </div>
-          <div className="oa-transport-strip">
-            <div><span className="oa-view-kicker"><Truck size={13} /> TRANSPORT HANDOFFS</span><strong>{lineTransport.length} saved legs</strong></div>
-            {lineTransport.length ? lineTransport.map(leg => <button type="button" key={leg.id}
-              onClick={() => selectStage(leg.anchorOperationId || leg.targetOperationId || selected.id)}>
-              <span><b>{leg.fromLocation || "Origin not recorded"}</b><ArrowRight size={13} /><b>{leg.toLocation || "Destination not recorded"}</b></span>
-              <small>{leg.vehicleType || "Vehicle not recorded"} · {leg.status || "Status not recorded"}</small>
-            </button>) : <p>No transport leg is recorded for this job line.</p>}
-          </div>
-        </div>}
-      </div>
-
-      <        {lens === "resources" && <div className="oa-resource-view" data-testid="operations-atlas-resources">
           <div className="oa-view-caption"><span>RESOURCE EXPLORER / STAGE SELECTOR</span><small>Inspect the machine and vendor assigned to one stage</small></div>
           <div className="oa-stage-rail" role="group" aria-label="Resource stage selector" data-testid="resource-stage-rail">
             {lineOperations.map((operation,index) => <motion.button key={operation.id} type="button"
               className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
               aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
-              whileHover={reducedMotion ? undefined : {y:-3,scale:1.015}} whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
+              whileHover={reducedMotion ? undefined : {y:-3,scale:1.015}}
+              whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
               <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
               <i className={isAttention(operation.status) ? "is-alert" : ""}/>
             </motion.button>)}
           </div>
           <motion.div key={selected.id} className="oa-selected-resources"
-            initial={reducedMotion ? false : {opacity:0,y:10}}
-            animate={{opacity:1,y:0}}
+            initial={reducedMotion ? false : {opacity:0,y:10}} animate={{opacity:1,y:0}}
             transition={reducedMotion ? {duration:0} : {type:"spring",stiffness:360,damping:30}}>
             <div className="oa-selected-window-head">
-              <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div>
-              <b>{selected.status}</b>
+              <div><span>STAGE {String(selected.sequence).padStart(2,"0")}</span><h3>{selected.name}</h3></div><b>{selected.status}</b>
             </div>
             <div className="oa-resource-pair">
               <div className="oa-resource-card"><Gauge size={19}/><span>MACHINE</span>
