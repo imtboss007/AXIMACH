@@ -1,11 +1,14 @@
 /* Operations Atlas — record-linked spatial and temporal command surface. */
 .oa-atlas{
-  --oa-line:color-mix(in srgb,var(--axdash-line,var(--ax-theme-border,#52606b)) 82%,transparent);
-  --oa-muted:var(--axdash-muted,var(--ax-theme-text-muted,#93a0aa));
-  --oa-text:var(--axdash-text,var(--ax-theme-text,#e8edf0));
-  --oa-panel:var(--axdash-panel,var(--ax-theme-panel,#171d20));
-  --oa-raised:var(--axdash-raised,var(--ax-theme-surface,#20292d));
-  --oa-accent:var(--axdash-accent,var(--ax-theme-accent,#b7d85b));
+  /* Use the dashboard's active theme/control tokens before generic app tokens.
+     This keeps Atlas text and surfaces in the same contrast system as the pulse
+     and workspace index across all 25 Theme Studio presets. */
+  --oa-line:color-mix(in srgb,var(--axdash-control-line,var(--axdash-line,var(--ax-theme-border,#52606b))) 82%,transparent);
+  --oa-muted:var(--axdash-control-muted,var(--axdash-muted,var(--ax-theme-text-muted,#93a0aa)));
+  --oa-text:var(--axdash-control-text,var(--axdash-text,var(--ax-theme-text,#e8edf0)));
+  --oa-panel:var(--axdash-control-panel,var(--axdash-panel,var(--ax-theme-panel,#171d20)));
+  --oa-raised:var(--axdash-control-raised,var(--axdash-raised,var(--ax-theme-surface,#20292d)));
+  --oa-accent:var(--axdash-control-accent,var(--axdash-accent,var(--ax-theme-accent,#b7d85b)));
   position:relative;isolation:isolate;min-width:0;margin:0 0 18px;overflow:hidden;
   border:1px solid var(--oa-line);border-radius:17px;
   background:linear-gradient(145deg,color-mix(in srgb,var(--oa-panel) 96%,transparent),var(--axdash-bg,var(--ax-theme-background,#111719)));
