@@ -117,7 +117,7 @@ export default function OperationsAtlas({
       <div className="oa-heading-copy">
         <span className="oa-eyebrow"><GitBranch size={13} /> ORDER ROUTE / SELECTED LINE</span>
         <h2 data-testid="operations-atlas-job-label" title={jobLabel || poLineLabel}>{jobLabel || poLineLabel}</h2>
-        <p>{lineOperations.length} saved operations · {branchNames.length} route lanes · {lineRelationships.length} explicit links</p>
+        <p>{lineOperations.length} saved operations · {branchNames.length} route branches · {lineRelationships.length} explicit links</p>
       </div>
       <div className="oa-route-stamp" aria-label="Current route selection">
         <span>SELECTED STAGE</span>
