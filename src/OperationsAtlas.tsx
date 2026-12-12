@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, Factory, Gauge, GitBranch, Link2, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
@@ -216,6 +216,7 @@ export default function OperationsAtlas({
             {lineOperations.map((operation,index) => <motion.button key={operation.id} type="button"
               className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
               aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
+              whileHover={reducedMotion ? undefined : {y:-3,scale:1.015}}
               whileTap={reducedMotion ? undefined : {scale:.96}}
               layout="position">
               <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
@@ -279,7 +280,7 @@ export default function OperationsAtlas({
             {lineOperations.map((operation,index) => <motion.button key={operation.id} type="button"
               className={"oa-stage-chip" + (selected.id===operation.id ? " is-active" : "")}
               aria-pressed={selected.id===operation.id} onClick={() => selectStage(operation.id)}
-              whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
+              whileHover={reducedMotion ? undefined : {y:-3,scale:1.015}} whileTap={reducedMotion ? undefined : {scale:.96}} layout="position">
               <small>{String(index+1).padStart(2,"0")}</small><span>{operation.name}</span>
               <i className={isAttention(operation.status) ? "is-alert" : ""}/>
             </motion.button>)}
