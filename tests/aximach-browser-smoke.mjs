@@ -443,8 +443,20 @@ try {
     throw new Error("Selecting an atlas stage did not synchronize the single focus inspector.");
   await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
+  const scheduleRail=operationsAtlas.locator("[data-testid='schedule-stage-rail']");
+  if(await scheduleRail.locator("button").count()<2||await operationsAtlas.locator(".oa-time-row").count()!==0)
+    throw new Error("Schedule must use a horizontal stage explorer, not a long vertical operation ledger.");
+  await scheduleRail.locator("button").nth(1).click();
+  if(!(await operationsAtlas.locator(".oa-selected-window h3").innerText()))
+    throw new Error("Schedule stage selection did not update the focused execution window.");
   await operationsAtlas.getByRole("button",{name:/Resources/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-resources']").count()!==1)throw new Error("Operations Atlas resources lens did not render.");
+  const resourceRail=operationsAtlas.locator("[data-testid='resource-stage-rail']");
+  if(await resourceRail.locator("button").count()<2||await operationsAtlas.locator(".oa-resource-rows").count()!==0)
+    throw new Error("Resources must use a horizontal stage explorer, not a repeated vertical resource ledger.");
+  await resourceRail.locator("button").nth(1).click();
+  if(!(await operationsAtlas.locator(".oa-selected-resources h3").innerText()))
+    throw new Error("Resource stage selection did not update the machine/vendor inspector.");
   await operationsAtlas.getByRole("button",{name:/Route logic/}).click();
   console.log("PASS Operations Atlas: synchronized route, schedule and resource lenses on saved job-line records");
 
@@ -2403,7 +2415,16 @@ try {
     mobileOverviewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
     throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
-  console.log("PASS mobile job traveller: saved route stages remain touch-safe and scroll within the route lane");
+  const mobileFocus=mobileAtlas.locator(".oa-focus");
+  if(await mobileFocus.getAttribute("data-expanded")!=="false")
+    throw new Error("Mobile live-focus details should start collapsed to prevent an endless page.");
+  await mobileAtlas.locator("[data-testid='operations-atlas-node']").first().click();
+  if(await mobileFocus.getAttribute("data-expanded")!=="true")
+    throw new Error("Selecting a mobile route stage should open its animated live-focus drawer.");
+  await mobileFocus.getByRole("button",{name:/Hide details/}).click();
+  if(await mobileFocus.getAttribute("data-expanded")!=="false")
+    throw new Error("Mobile live-focus drawer did not collapse on request.");
+  console.log("PASS mobile job traveller: contained route rail, swipe-stage explorers and collapsible live-focus drawer");
   // The active main page is the one resized to 390×844 immediately above; capture it here.
   await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-390.png"});
   await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
