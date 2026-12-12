@@ -814,3 +814,54 @@
     border-right:0!important;
   }
 }
+
+/* Keep the perspective controls and All Modules on one shared track.
+   Include both root attributes to outrank legacy mobile Fieldbook selectors. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-modebar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 112px!important;
+  grid-template-rows:1fr!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  overflow:visible!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode-group{
+  display:grid!important;grid-column:1!important;grid-row:1!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  min-width:0!important;width:100%!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode{
+  display:flex!important;flex:initial!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  min-width:0!important;width:auto!important;min-height:50px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
+  display:block!important;flex:0 0 auto!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode strong{
+  white-space:normal!important;text-align:center!important;line-height:1.1!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-all-modules{
+  display:flex!important;grid-column:2!important;grid-row:1!important;
+  align-self:stretch!important;justify-self:stretch!important;
+  flex:initial!important;width:auto!important;min-width:0!important;max-width:none!important;
+}
+@media(max-width:680px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 76px!important;
+    grid-template-rows:1fr!important;gap:4px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode{
+    flex-direction:column!important;gap:3px!important;min-height:54px!important;padding:5px 2px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode strong{
+    font-size:8px!important;white-space:normal!important;line-height:1.05!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-all-modules{
+    flex-direction:column!important;gap:2px!important;min-height:54px!important;
+    padding:4px!important;white-space:normal!important;font-size:7px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-all-modules span{
+    max-width:62px!important;white-space:normal!important;line-height:1.1!important;
+  }
+}
