@@ -22,26 +22,47 @@ No manufacturing records, relationship IDs, dates, vendor assignments, machine a
 
 ## 2. Actual source inventory counts
 
-Counts below are computed from the checked-in CSVs on the branch. They describe the register contents, not an external verification campaign.
+Counts below are calculated from the current checked-in CSVs. They describe source-register rows and evidence levels; they are not implementation counts.
 
 ### 2.1 A–K source register
 
 | Measure | Actual count | Meaning |
 |---|---:|---|
-| Source-register rows | 157 | Mixed repositories, frameworks, services, tools, applications and references |
-| Rows with an explicit GitHub URL | 42 | URL-bearing rows, not 42 verified repositories |
-| Distinct owner/repository prefixes among those URLs | 27 | URL-prefix deduplication only; not a verified-repository count |
-| Rows without an explicit GitHub URL | 115 | Names/services/references needing identity resolution |
-| Rows marked VERIFIED | 26 | Existing register status; includes non-repository entries and is not a fresh audit of every upstream source |
-| Rows marked REPO_FOUND_ONLY | 12 | Repository found, but not the full source/licence/compatibility acceptance |
-| Rows marked NOT_VERIFIED_OFFICIAL | 1 | Official identity remains unresolved |
-| Rows marked NOT_INVESTIGATED | 118 | Still outstanding |
+| Source-register rows | 159 | Mixed repositories, frameworks, services, tools, applications and references |
+| Rows with an explicit GitHub URL | 49 | URL-bearing rows, including duplicates and one supplied path that returns 404 |
+| Distinct explicit owner/repository URL targets | 34 | Normalised URL targets, not all verified repositories |
+| Unique GitHub repository targets with VERIFIED rows | 11 | Distinct URL-backed repositories marked VERIFIED in the register |
+| Rows without an explicit GitHub URL | 110 | Names/services/references requiring additional identity resolution |
+| Rows marked VERIFIED | 38 | Includes duplicate source rows and non-repository entries; not a count of 38 unique repositories |
+| Rows marked REPO_FOUND_ONLY | 13 | Repository/package identity found, but licence or full compatibility acceptance remains incomplete |
+| Rows marked NOT_VERIFIED_OFFICIAL | 3 | Exact official source identity unresolved or supplied URL not found |
+| Rows marked NOT_INVESTIGATED | 105 | Still outstanding |
 
-License-status counts in the same 157 rows: **NOT_CHECKED 118**, **UNVERIFIED 13**, **MIT 16**, **Apache-2.0 7**, **MIT + Commons Clause 2**, and **CC BY 4.0 attribution required 1**. These are register labels, not a legal opinion. A GitHub metadata licence field or a repository name alone does not establish every file's licence or commercial-use permission.
+License-status counts in the same 159 rows: **NOT_CHECKED 107**, **UNVERIFIED 14**, **MIT 24**, **Apache-2.0 11**, **MIT + Commons Clause 2**, and **CC BY 4.0 attribution required 1**. These are register labels, not a legal opinion. A repository/package licence does not automatically clear every vendored file, plugin, asset or commercial use case.
 
-The 27 owner/repository prefixes are not reported as 27 unique verified repositories. Separate counts for unique verified Git repositories, unique frameworks, unique libraries, commercial services and reference collections remain outstanding because the current 157-row register is mixed and its identities have not all been normalised.
+The 34 URL targets are not 34 verified repositories. The register includes repeated entries for the same upstream, missing official paths and entries that are tools or reference collections rather than repositories. The 11 URL-backed verified repositories are distinct from the 38 VERIFIED rows, which also include duplicates/non-repository references. Separate fully normalised counts of all unique frameworks, libraries, commercial services and reference collections remain in progress.
 
-### 2.2 Recovered technique/adoption register
+### 2.2 Additional source verification batch
+
+The latest evidence review reconciled the most AXIMACH-relevant frontend sources:
+
+| Source | Verified evidence | AXIMACH decision |
+|---|---|---|
+| xyflow / React Flow | Official `xyflow/xyflow` repo and MIT licence verified; its current `@xyflow/react` package is the node-based editor/flowchart package | Already installed as `@xyflow/react ^13.0.2` and used by Route Flow. Existing equivalent; no new dependency. |
+| React Three Fiber | Official `pmndrs/react-three-fiber`, MIT; current v9.8.1 package peers on React >=19 <19.4 and Three >=0.156 | React 19 is compatible in principle, but AXIMACH does not directly depend on Three/R3F. Defer until verified CAD geometry or a real 3D workflow needs it. |
+| React Three Drei | Official `pmndrs/drei`, MIT; current package peers on R3F ^9, React ^19 and Three >=0.159 | Helper layer without its renderer is not useful. Defer; no install. |
+| GSAP | Official `greensock/GSAP` repo/package found. Package metadata declares a “Standard no-charge” licence rather than an SPDX identifier; README says GSAP and bonus plugins are free | Kept as REPO_FOUND_ONLY / UNVERIFIED for licence review. Existing Motion v14 covers AXIMACH's current animation needs; no duplicate animation engine. |
+| TanStack Table | Official `TanStack/table`, MIT; headless React datagrid package | Potential future datagrid option. Existing table/register UI suffices for the current workflow; not installed. |
+| TanStack Virtual | Official `TanStack/virtual`, MIT; React virtual scrolling package | Defer until measured list size/render pressure requires virtualization; not installed. |
+| Dexie.js | Official `dexie/Dexie.js`, Apache-2.0; IndexedDB wrapper README verified | Suitable IndexedDB abstraction, including browser/Electron/Capacitor. AXIMACH retains its existing local/server data adapter; no storage migration. |
+| Vitest | Official `vitest-dev/vitest`, MIT; Vite-native runner README verified | AXIMACH already uses Node test suites and Playwright in CI; no second test runner added. |
+| PowerSync supplied path | Exact `powersync-ja/powersync` URL returns GitHub 404 | Marked NOT_VERIFIED_OFFICIAL; not silently substituted. |
+| PowerSync official JS SDK successor | `powersync-ja/powersync-js`, Apache-2.0 package; README describes client-side SQLite synchronised with a backend and SDKs for web/React/React Native/Node | Recorded separately as entry 158. Not integrated; would alter the storage/offline-sync architecture and require backend/security review. |
+| PowerSync official Service successor | `powersync-ja/powersync-service`, Apache-2.0 package; README describes the backend sync service and public Docker image | Recorded separately as entry 159. Not integrated; service deployment/database operations are outside this visual change. |
+
+The two PowerSync successor repositories are separate evidence entries, not proof that the originally supplied `powersync-ja/powersync` path exists. PowerSync client/server code has Apache-2.0 package declarations; no PowerSync Cloud service or paid hosted dependency is selected.
+
+### 2.3 Recovered technique/adoption register
 
 | Measure | Actual count |
 |---|---:|
@@ -72,7 +93,7 @@ These 441 entries are source-derived component/effect/pattern names; they are no
 
 The two `IMPLEMENTED_REUSED_EXISTING` rows refer to the same numeric-feedback capability: `number-ticker` and `animated-number` both map to the pre-existing AXIMACH `NumberTicker` implementation. Count that as **one reused capability**, not two separate newly implemented techniques. Its implementation is already wired to saved dashboard values; no fabricated zero-to-value intro is introduced.
 
-### 2.3 Supplied visual-reference material
+### 2.4 Supplied visual-reference material
 
 The existing `AXIMACH_VISUAL_REFERENCE_EXTENSION.md` records the earlier owner-supplied reference collection: ten service-section sites, ten navigation patterns and six named website effects. The current three attachments are separate AXIMACH mobile dashboard evidence. Duplicate screenshots do not increase technique counts.
 
