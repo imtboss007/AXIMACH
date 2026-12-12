@@ -834,3 +834,11 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:var(--ax-theme-muted)!important;
   -webkit-text-fill-color:var(--ax-theme-muted)!important;
 }
+
+/* Every design language previews its own palette, independently of the
+   application-wide Theme Preset selected above. */
+.ax-visual-style-swatch i:nth-child(1){background:var(--ax-style-swatch-primary)!important}
+.ax-visual-style-swatch i:nth-child(2){background:var(--ax-style-swatch-secondary)!important}
+.ax-visual-style-swatch i:nth-child(3){background:var(--ax-style-swatch-tertiary)!important}
+.ax-visual-style-swatch.treatment-neon{box-shadow:0 0 10px color-mix(in srgb,var(--ax-style-swatch-primary) 48%,transparent)}
+.ax-visual-style-swatch.treatment-holographic{background:linear-gradient(135deg,color-mix(in srgb,var(--ax-style-swatch-primary) 38%,#17202c),color-mix(in srgb,var(--ax-style-swatch-secondary) 42%,#17202c),color-mix(in srgb,var(--ax-style-swatch-tertiary) 38%,#17202c))}

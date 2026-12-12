@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Handle, MarkerType, Position, useNodesInitialized, useReactFlow } from "@xyflow/react";
 import type { Connection, Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import "@xyflow/react/style.css";
@@ -156,6 +157,8 @@ function RouteCurve({type,transport=false,label,vehicleType="",tripCount=0,trans
 
 export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModule,initialContext}:Props) {
   const {data,update,syncStatus}=useManufacturingData();
+  const [mobileExitPortalHost,setMobileExitPortalHost]=useState<HTMLElement|null>(null);
+  useEffect(()=>{setMobileExitPortalHost(document.body);},[]);
   // React Flow publishes nodes when its input arrays change. Keep the underlying
   // source-row collections referentially stable across unrelated component renders.
   const companies=useMemo(()=>activeRows(data.companies),[data.companies]);
@@ -583,6 +586,10 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
     };
     const edges:Edge[]=[];
     const edgeKeys=new Set<string>();
+    // Keep one readable caption for each relationship type in a dense graph.
+    // The full legend remains available, while a representative edge label
+    // preserves semantic meaning without repeating dozens of captions.
+    const labelledRelationshipTypes=new Set<string>();
     const parallelEdgeCounts=new Map<string,number>();
     const sourceFanoutCounts=new Map<string,number>();
     const targetFaninCounts=new Map<string,number>();
@@ -606,9 +613,11 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
       const geometry=routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex);
       const handles={source:geometry.sourceHandle,target:geometry.targetHandle};
       const animated=routeOperations.some(operation=>(operation.id===source||operation.id===target)&&operation.status==="Running");
-      // The relationship legend carries the complete type vocabulary. Dense
-      // routes omit repeated inline captions so paths, nodes and labels stay clear.
-      const edgeLabel=denseGraph?undefined:label;
+      // Dense graphs keep one representative inline caption per relationship
+      // type. This preserves semantic visibility without labelling every edge.
+      const showDenseLabel=!denseGraph||!labelledRelationshipTypes.has(type);
+      const edgeLabel=label&&showDenseLabel?label:undefined;
+      if(label&&showDenseLabel)labelledRelationshipTypes.add(type);
       edges.push({
         id,source,target,sourceHandle:handles.source,targetHandle:handles.target,type:geometry.edgeType,label:edgeLabel,animated,
         data:{relationshipType:type,routeLayout,parallelIndex,routingLaneIndex,denseMarkers:denseGraph,pathOptions:geometry.pathOptions,flowMotion:!denseGraph&&type!=="dependency"&&type!=="queue-waiting"},
@@ -1065,7 +1074,7 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
   return <section className="route-flow-workspace" data-workspace-theme={workspaceTheme}>
     <header className="route-flow-workspace-head">
       <div><div className="eyebrow"><span className="eyebrow-mark"/> AXIMACH · LIVE ROUTE EDITOR</div><h1>Route Flow <span>&amp; Relationships</span></h1><p>Open this as a dedicated route canvas. Material, transport, process steps and saved relationship types stay linked to their original PO component line.</p></div>
-      <div className="route-flow-head-actions"><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/><WorkspaceThemePicker value={workspaceTheme} onChange={setWorkspaceTheme}/><span className={"route-flow-sync "+(syncStatus==="synced"?"is-synced":"")}><i/>{syncLabel}</span><div className="route-flow-export-controls" data-testid="route-flow-export-controls"><label>Format<select aria-label="Route export format" value={exportFormat} onChange={e=>setExportFormat(e.target.value as typeof exportFormat)}><option value="svg">SVG vector</option><option value="png">PNG image</option><option value="pdf">PDF / print</option><option value="csv">Excel CSV</option><option value="json">JSON data</option></select></label><label>Paper size<select aria-label="Export paper size" value={exportPaperSize} onChange={event=>setExportPaperSize(event.target.value as RoutePaperSize)}>{(["A0","A1","A2","A3","A4"] as const).map(size=><option key={size} value={size}>{size}</option>)}</select></label><label>Orientation<select aria-label="Export orientation" value={exportOrientation} onChange={event=>setExportOrientation(event.target.value as RoutePaperOrientation)}><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label><button className="button-quiet compact-button" onClick={()=>void exportRouteFile()}><FileDown size={14}/> Download</button></div><button className="button-quiet" onClick={openProcessMap}><Workflow size={15}/> Open Process Plan</button></div>
+      <div className="route-flow-head-actions"><button type="button" className="button-quiet compact-button route-flow-back-to-dashboard" data-testid="route-flow-back-to-dashboard" aria-label="Back to dashboard" onClick={onBack}><ArrowLeft size={14}/> Dashboard</button><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout} compact/><WorkspaceThemePicker value={workspaceTheme} onChange={setWorkspaceTheme}/><span className={"route-flow-sync "+(syncStatus==="synced"?"is-synced":"")}><i/>{syncLabel}</span><div className="route-flow-export-controls" data-testid="route-flow-export-controls"><label>Format<select aria-label="Route export format" value={exportFormat} onChange={e=>setExportFormat(e.target.value as typeof exportFormat)}><option value="svg">SVG vector</option><option value="png">PNG image</option><option value="pdf">PDF / print</option><option value="csv">Excel CSV</option><option value="json">JSON data</option></select></label><label>Paper size<select aria-label="Export paper size" value={exportPaperSize} onChange={event=>setExportPaperSize(event.target.value as RoutePaperSize)}>{(["A0","A1","A2","A3","A4"] as const).map(size=><option key={size} value={size}>{size}</option>)}</select></label><label>Orientation<select aria-label="Export orientation" value={exportOrientation} onChange={event=>setExportOrientation(event.target.value as RoutePaperOrientation)}><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></label><button className="button-quiet compact-button" onClick={()=>void exportRouteFile()}><FileDown size={14}/> Download</button></div><button className="button-quiet" onClick={openProcessMap}><Workflow size={15}/> Open Process Plan</button></div>
     </header>
     {notice&&<div className="notice-banner"><ShieldCheck size={15}/><span>{notice}</span></div>}
     {inspectedMaterialTransportEntry&&<MaterialTransportRecordInspector entry={inspectedMaterialTransportEntry} anchor={transportPopupPoint} vendor={inspectedMaterialTransportVendor} directoryRoute={inspectedMaterialTransportRoute} onClose={()=>setInspectedMaterialTransportId("")} onOpenDirectory={()=>{setInspectedMaterialTransportId("");onSelectModule("transport-master",{companyId,poId,poLineId,componentId});}}/>}
@@ -1204,5 +1213,13 @@ export default function RouteFlowWorkspace({onBack,onNotice,notice,onSelectModul
         </div>
       </div>
     </section>
+    {mobileExitPortalHost ? createPortal(
+      <button type="button" className="route-flow-mobile-back"
+        data-testid="route-flow-mobile-back" aria-label="Back to dashboard"
+        onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true"/> Dashboard
+      </button>,
+      mobileExitPortalHost
+    ) : null}
   </section>;
 }

@@ -3620,3 +3620,53 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-graph-canvas .react-flow__edge > svg{
   overflow:visible!important;
 }
+
+/* Touch-first mobile command deck: preserve the 44px control target without
+   sacrificing the AXIMACH lockup or allowing the header to overflow. */
+@media(max-width:760px) and (pointer:coarse){
+  .app-shell .command-deck{gap:4px!important;padding-inline:9px!important}
+  .app-shell .brand-lockup{flex:1 1 auto!important;min-width:0!important}
+  .app-shell .mobile-nav-trigger,
+  .app-shell .command-search,
+  .app-shell .deck-action,
+  .app-shell .ax-orientation-toggle,
+  .app-shell .theme-studio-trigger,
+  .app-shell .deck-icon.alert-trigger{
+    flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+    height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+  }
+  .app-shell .ax-followup-assignment-trigger{min-height:44px!important;box-sizing:border-box!important}
+}
+
+
+/* Desktop keeps the return action in the Route Flow header. Phones use a
+   document-level portal so the global bottom command rail and workspace
+   stacking contexts cannot cover or clip the exit affordance. */
+.route-flow-workspace-head .route-flow-back-to-dashboard{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:112px!important;min-height:44px!important;padding:9px 13px!important;
+  box-sizing:border-box!important;
+}
+.route-flow-mobile-back{display:none!important}
+@media(max-width:760px){
+  .route-flow-workspace-head .route-flow-back-to-dashboard{display:none!important}
+  .route-flow-mobile-back{
+    position:fixed!important;right:14px!important;
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    z-index:2147483600!important;display:inline-flex!important;
+    align-items:center!important;justify-content:center!important;gap:8px!important;
+    min-width:116px!important;min-height:48px!important;padding:10px 14px!important;
+    border:1px solid #4b8196!important;border-radius:10px!important;
+    background:#112b3b!important;color:#eff8fb!important;
+    -webkit-text-fill-color:#eff8fb!important;
+    box-shadow:0 8px 24px rgba(4,16,25,.36)!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+    font-size:12px!important;font-weight:750!important;
+  }
+  .route-flow-mobile-back svg{flex:0 0 auto!important;color:#65d0db!important}
+  .route-flow-mobile-back:focus-visible{outline:3px solid #65d0db!important;outline-offset:3px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .route-flow-workspace-head .route-flow-back-to-dashboard,
+  .route-flow-mobile-back{transition:none!important}
+}

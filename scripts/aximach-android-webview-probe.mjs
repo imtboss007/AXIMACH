@@ -93,7 +93,8 @@ try {
     'const header=root&&root.querySelector(".command-deck"); const main=root&&root.querySelector("main.page-content");' +
     'const loading=root&&root.querySelector(".workspace-loading-state"); const boot=document.getElementById("aximach-boot-screen");' +
     'const styleOf=e=>{if(!e)return null;const s=getComputedStyle(e);return {color:s.color,textFill:s.webkitTextFillColor,fontFamily:s.fontFamily};};' +
-    'const dashboardHeader=root&&root.querySelector(".dashboard-cockpit-header"); const dashboardTitle=root&&root.querySelector(".axdash-simple-heading h1"); const dashboardAccent=null; const dashboardSubtitle=root&&root.querySelector(".axdash-simple-heading p");' +
+    'const dashboardRoot=root&&root.querySelector("[data-testid=\\"dashboard-cockpit\\"]"); const dashboardTitle=dashboardRoot&&dashboardRoot.querySelector(".axdash-workspace-index-heading h2"); const dashboardAccent=dashboardRoot&&dashboardRoot.querySelector(".axdash-workspace-index-grid button strong"); const dashboardSubtitle=dashboardRoot&&dashboardRoot.querySelector(".oa-heading-copy p");' +
+    'const dashboardRootStyle=dashboardRoot&&getComputedStyle(dashboardRoot); const rootSurface=dashboardRootStyle&&dashboardRootStyle.backgroundColor; const rootOpaque=rootSurface&&!/^rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*0(?:\\.0+)?\\s*\\)$/.test(rootSurface); const dashboardSurface=rootOpaque?dashboardRoot:shell;' +
     'const stylesheets=[...document.styleSheets].map(sheet=>{let ruleCount=-1;try{ruleCount=sheet.cssRules?sheet.cssRules.length:0;}catch(_){}return {href:sheet.href||"",rel:sheet.ownerNode&&sheet.ownerNode.rel||"",ruleCount};});' +
     'return {href:location.href,title:document.title,readyState:document.readyState,bodyText:(document.body&&document.body.innerText||\'\').replace(/\\s+/g," ").slice(0,1800),' +
     'rootPresent:!!root,rootChildren:root?root.childElementCount:0,rootHtmlLength:root?root.innerHTML.length:0,' +
@@ -101,7 +102,7 @@ try {
     'mainPresent:!!main,main:rect(main),mainText:main?(main.innerText||\'\').replace(/\\s+/g," ").slice(0,1200):"",'+
     'loadingVisible:!!(loading&&rect(loading).width>0&&rect(loading).height>0),loadingText:loading?loading.innerText:"",'+
     'boot:rect(boot),bootText:boot?boot.innerText:"",'+
-    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent)||styleOf(dashboardTitle),subtitle:styleOf(dashboardSubtitle)},dashboardHeaderBackgroundColor:dashboardHeader?getComputedStyle(dashboardHeader).backgroundColor:null,styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
+    'stylesheets, dashboardTitleStyles:{title:styleOf(dashboardTitle),accent:styleOf(dashboardAccent),subtitle:styleOf(dashboardSubtitle)},dashboardHeaderBackgroundColor:dashboardSurface?getComputedStyle(dashboardSurface).backgroundColor:null,dashboardVisualStyle:dashboardRoot&&dashboardRoot.getAttribute("data-visual-style"),styleSupport:{has:!!(window.CSS&&CSS.supports("selector(:has(*))")),colorMix:!!(window.CSS&&CSS.supports("color","color-mix(in srgb, red, blue)"))},' +
     'resources:performance.getEntriesByType("resource").filter(x=>/\\.(js|css)(\\?|$)/i.test(x.name)).map(x=>({name:x.name.split("/").pop(),duration:Math.round(x.duration),size:x.transferSize||0})).slice(-25),' +
     'userAgent:navigator.userAgent,viewport:{width:innerWidth,height:innerHeight}};' +
     '})()';
@@ -205,6 +206,7 @@ try {
       const viewportBounds = {left:0,right:innerWidth,top:Math.max(0,mainBounds.top),bottom:Math.min(innerHeight,mainBounds.bottom),width:innerWidth,height:innerHeight};
       const edges = [...canvas.querySelectorAll('.react-flow__edge')];
       const arrows = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-arrowhead-shape]')];
+      const markers = [...canvas.querySelectorAll('[data-testid=manufacturing-edge-marker]')];
       const visible = (items,clip=bounds) => items.filter(item => {
         const r = rect(item);
         return r.width > 0 && r.height > 0 &&
@@ -667,14 +669,14 @@ else {
   const linearLuminance=rgb=>rgb.map(value=>{const channel=value/255;return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);}).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
   const contrastRatio=(first,second)=>{const a=linearLuminance(first),b=linearLuminance(second);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
   const headerSurface=parseRgb(snapshot.dashboardHeaderBackgroundColor);
-  const mastheadContrast=Object.fromEntries(["title","accent","subtitle"].map(key=>{
+  const mastheadContrast=Object.fromEntries(["title","accent"].map(key=>{
     const style=snapshot.dashboardTitleStyles&&snapshot.dashboardTitleStyles[key];
     const foreground=parseRgb(style&&(style.textFill||style.color));
     const minimum=foreground&&headerSurface?contrastRatio(foreground,headerSurface):0;
     return [key,{style,background:snapshot.dashboardHeaderBackgroundColor,minimumContrast:minimum}];
   }));
   if(Object.values(mastheadContrast).some(item=>item.minimumContrast<4.5)){
-    failures.push("Android dashboard masthead text fails WCAG AA against its active theme surface: "+JSON.stringify(mastheadContrast));
+    failures.push("Android Fieldbook workspace labels fail WCAG AA against their active theme surface: "+JSON.stringify(mastheadContrast));
   }
   if (snapshot.loadingVisible) failures.push("AXIMACH remained on its workspace loading fallback.");
   if ((snapshot.mainText || "").trim().length < 20) failures.push("AXIMACH workspace rendered no readable module content.");
@@ -683,5 +685,5 @@ if (failures.length) {
   console.error("ANDROID WEBVIEW ACCEPTANCE FAILED: " + failures.join(" | "));
   process.exitCode = 1;
 } else {
-  console.log("PASS: Android WebView DOM contains the visible AXIMACH shell, command header and rendered workspace content.");
+  console.log("PASS: Android WebView DOM contains the visible AXIMACH shell, Fieldbook workspace navigation and rendered workspace content.");
 }

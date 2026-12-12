@@ -275,7 +275,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(!flow.includes('node.id+"@"+node.position.x'),"Dragging must not retrigger camera auto-fit.");
   assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
   assert.ok(flow.includes("const sourceLane=sourceFanoutCounts.get(source)||0")&&flow.includes("const targetLane=targetFaninCounts.get(target)||0"),"Route Flow must fan out connectors by both source and destination degree.");
-  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const edgeLabel=denseGraph?undefined:label"),"Dense Route Flow graphs must keep directional paths readable without colliding inline captions.");
+  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const showDenseLabel=!denseGraph||!labelledRelationshipTypes.has(type)")&&flow.includes("const edgeLabel=label&&showDenseLabel?label:undefined")&&flow.includes("if(label&&showDenseLabel)labelledRelationshipTypes.add(type)"),"Dense Route Flow graphs must keep one representative semantic caption per relationship type while avoiding repeated labels on every edge.");
   assert.ok(flow.includes("primaryLineOperations.length>12"),"Dense route detection must cover large multi-stage manufacturing jobs.");
   assert.ok(flow.includes("type:geometry.edgeType,label:edgeLabel,animated"),"The edge path type must be selected per relationship.");
   assert.ok(flow.includes("pathOptions:geometry.pathOptions"),"Per-edge routing geometry must be carried in edge data.");
@@ -437,7 +437,9 @@ test("manufacturing relationship arrows are endpoint-local SVG shapes with viewp
   assert.ok(!edge.includes("useId")&&!edge.includes("<marker"),"Arrowheads must not depend on cross-SVG fragment marker lookups.");
   assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Semantic glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse graphs may still show a separate semantic relationship glyph.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Relationship glyphs must render in the transformed HTML overlay.");
+  assert.ok(edge.includes('const showSemanticMarker=!denseMarkers||relationshipType!=="main"'),"Dense graph mode must suppress repeated main-route glyphs but retain typed alternate/rework/material relationship glyphs.");
+  assert.ok(edge.includes('{showSemanticMarker&&<div data-testid="manufacturing-edge-marker"'),"Dense graph markers must be rendered only when the semantic marker policy allows them.");
 });
 test("connected manufacturing nodes render only their individually allocated graph ports",()=>{
   const ports=source("src/ManufacturingGraphPorts.tsx");
@@ -983,27 +985,37 @@ test("phone graph and route export contract uses measured cards and paper-aware 
 });
 
 
-test("main dashboard is a concise static manufacturing overview with clear navigation",()=>{
+test("main dashboard is the AXIMACH Fieldbook with complete navigation and common tasks",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
+  const ticker=source("src/visuals/NumberTicker.tsx");
   const main=source("src/main.tsx");
-  const visual=source("src/interactive-dashboard.css");
-  assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
-  assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
-  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Business network should show six common tasks, not the complete module catalogue.");
+  assert.ok(dashboard.includes('<nav className="axdash-modebar"')&&!dashboard.includes("Production desk")&&!dashboard.includes("3D workspace"));
+  assert.ok(dashboard.includes('className="axdash-workspace-index"')&&dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six direct manufacturing workspaces.");
+  assert.ok(dashboard.includes("<h2>Manufacturing workspaces</h2>"));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six common tasks without replacing the complete module catalogue.");
   assert.ok(dashboard.includes('className="axdash-all-modules"')&&dashboard.includes("onOpenModules"),
     "The complete module directory must remain accessible through one clear action.");
   assert.ok(dashboard.includes('label: "Overview"')&&dashboard.includes('label: "Business network"')&&dashboard.includes('label: "Reports"'),
     "Dashboard destinations must use plain-language names.");
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The application shell already carries AXIMACH branding.");
-  assert.ok(!dashboard.includes("<motion")&&!dashboard.includes("RollingMetricValue"),"Dashboard must not animate its counters or navigation.");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"')&&dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'),"KPI updates must reuse the existing visual NumberTicker instead of adding a duplicate counter.");
+  assert.ok(ticker.includes("useSpring(motionValue, { damping: 60, stiffness: 100 })")&&ticker.includes("springValue.jump(value)")&&ticker.includes("prefersReducedMotion"),"The shared KPI ticker must use a bounded spring and stop immediately for reduced motion.");
+  const navStart=dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd=dashboard.indexOf("</nav>",navStart);
+  assert.ok(navStart>=0&&navEnd>navStart,"Dashboard view navigation must remain present.");
+  assert.doesNotMatch(dashboard.slice(navStart,navEnd),/<motion/,"Dashboard navigation must remain static and immediately responsive.");
   assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
-  assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
+  const fieldbookVisual=source("src/interactive-dashboard-cockpit.css");
+  assert.ok(fieldbookVisual.includes(".axdash-workspace-index-grid"));
+  assert.ok(fieldbookVisual.includes(".axdash.dashboard-cockpit-redesign .axdash-modebar"));
+  assert.ok(fieldbookVisual.includes("prefers-reduced-motion:reduce"));
 });
 
-test("Operations Atlas lanes shrink to their saved stages and scroll only when required",()=>{
+test("Operations Atlas uses compact fieldbook rows and contains long multi-stage lanes",()=>{
   const atlas=source("src/operations-atlas.css");
-  assert.match(atlas,/\.oa-lanes\{[^}]*justify-items:start/);
-  assert.match(atlas,/\.oa-lane\{[^}]*width:fit-content;max-width:100%/);
+  assert.match(atlas,/\.oa-lanes\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(atlas,/\.oa-lane-single \.oa-stage\{[^}]*grid-template-columns:58px minmax\(0,1fr\) auto/);
+  assert.match(atlas,/\.oa-lane-single \.oa-stage\{[^}]*min-height:68px/);
   assert.match(atlas,/\.oa-lane-stages\{[^}]*width:max-content;min-width:0/);
 });
 test("3D Command Centre has a dedicated responsive production control-room surface",()=>{
@@ -1017,19 +1029,31 @@ test("3D Command Centre has a dedicated responsive production control-room surfa
     "The existing interactive 3D orb and operational panels must have dedicated desktop and mobile layout rules.");
 });
 
-test("main dashboard masthead is compact, responsive and touch-safe",()=>{
+test("Fieldbook navigation and common workspaces are responsive and touch-safe",()=>{
   const visual=source("src/interactive-dashboard.css");
-  assert.ok(visual.includes(".axdash.axdash .axdash-simple-header"));
-  assert.ok(visual.includes(".axdash .axdash-simple-heading"));
-  assert.ok(visual.includes("min-height:44px!important"));
-  assert.ok(visual.includes("@media(max-width:600px)"));
-  assert.ok(visual.includes("animation:none!important;transition:none!important"));
+  const fieldbook=source("src/interactive-dashboard-cockpit.css");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"));
+  assert.ok(!dashboard.includes("Production desk")&&!dashboard.includes("3D workspace"));
+  assert.ok(fieldbook.includes(".axdash-workspace-index-grid"));
+  assert.ok(fieldbook.includes("grid-template-columns:repeat(2,minmax(0,1fr))"));
+  assert.ok(fieldbook.includes("min-height:48px"));
+  assert.ok(fieldbook.includes("prefers-reduced-motion:reduce"));
 });
 
-test("dashboard disables decorative hero scene treatments",()=>{
-  const visual=source("src/interactive-dashboard.css");
-  assert.ok(visual.includes(".axdash .axdash-simple-header::before,.axdash .axdash-simple-header::after"));
-  assert.ok(visual.includes("display:none!important"));
+test("Fieldbook dashboard art direction uses measured paper, ink and safety-accent tokens",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/interactive-dashboard-cockpit.css");
+  const route=source("src/operations-atlas.css");
+  assert.ok(dashboard.includes('data-testid="dashboard-common-workspaces"'));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"));
+  assert.ok(visual.includes("--axdash-bg:#e9e5dc"));
+  assert.ok(visual.includes("--axdash-text:#172c39"));
+  assert.ok(visual.includes("--axdash-accent:#c3633d"));
+  assert.ok(visual.includes(".axdash-workspace-index-grid"));
+  assert.ok(route.includes(".oa-lane-single .oa-stage"));
+  assert.ok(route.includes(".oa-route-stamp"));
 });
 
 test("manufacturing SVG edges always paint a visible relationship stroke and zoom-stable arrow",()=>{
@@ -1059,16 +1083,16 @@ test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors"
     "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
 });
 
-test("main dashboard masthead uses the compact theme-aware text layout",()=>{
+test("Fieldbook uses the order identity and warm technical palette",()=>{
   const visual=source("src/interactive-dashboard.css");
   const dashboard=source("src/InteractiveDashboard.tsx");
-  assert.ok(dashboard.includes('className="axdash-simple-heading"'));
-  assert.ok(dashboard.includes("<h1>Manufacturing overview</h1>"));
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(!dashboard.includes("<h1>Production desk</h1>"));
+  assert.ok(!dashboard.includes("3D workspace"));
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
   assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
-  assert.ok(visual.includes(".axdash .axdash-simple-heading h1"));
-  assert.ok(visual.includes("color:var(--axdash-text)"));
-  assert.ok(visual.includes("color:var(--axdash-muted)"));
-  assert.ok(visual.includes("background:var(--axdash-panel)!important"));
-  assert.ok(visual.includes("animation:none!important;transition:none!important"));
+  const fieldbook=source("src/interactive-dashboard-cockpit.css");
+  assert.ok(fieldbook.includes("--axdash-bg:#e9e5dc"));
+  assert.ok(fieldbook.includes("--axdash-accent:#c3633d"));
+  assert.ok(fieldbook.includes(".axdash-workspace-index-grid"));
 });;

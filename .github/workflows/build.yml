@@ -73,6 +73,16 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Install axe-core accessibility audit engine
         run: npm install --no-save --no-audit --no-fund axe-core
+      - name: Run Impeccable deterministic UI anti-slop audit
+        run: |
+          set +e
+          npm run design:slop-audit
+          result=$?
+          if [ "$result" -eq 2 ]; then
+            echo "::warning title=Impeccable design findings::The source detector found design-pattern issues. Review the file annotations and correct applicable findings."
+            exit 0
+          fi
+          exit "$result"
       - name: Build application
         run: npm run build
       - name: Verify packaged frontend entrypoint
@@ -90,10 +100,20 @@ jobs:
           }
           console.log("Verified AXIMACH module entrypoint and JavaScript bundle:", assets.filter(name => name.endsWith(".js")));
           NODE
+      - name: Validate all 25 visual experience presets
+        run: npm run test:visual-experience
       - name: Install Chromium for browser smoke tests
         run: npx playwright install --with-deps chromium
       - name: Smoke-test all module routes and navigation
         run: node tests/aximach-browser-smoke.mjs
+      - name: Upload dashboard visual regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-dashboard-visual-regression
+          path: artifacts/dashboard-visual-regression/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:

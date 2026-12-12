@@ -11,9 +11,9 @@ type DashboardNavigationContext = {
 
 type Props = {
   onSelectModule: (id: string, context?: DashboardNavigationContext) => void;
-  onOpenCommandCentre: () => void;
   onOpenModules: () => void;
   moduleCount: number;
+  designStyleId: string;
 };
 
 /** Dashboard entry point. All manufacturing records and existing module routes are owned by the shared app data layer. */

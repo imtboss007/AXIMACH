@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { DESIGN_STYLE_PRESETS } from "../src/visualExperience.mjs";
 import { chromium } from "playwright";
 
 const baseUrl = "http://127.0.0.1:4173";
@@ -239,35 +240,185 @@ try {
 
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  const touchTarget=await page.locator("main.page-content .dashboard-cockpit-command").first().evaluate(element=>({
+  const touchTarget=await page.locator("[data-testid='dashboard-common-workspaces'] button").first().evaluate(element=>({
     minHeight:getComputedStyle(element).minHeight,
     height:element.getBoundingClientRect().height
   }));
-  if(Number.parseFloat(touchTarget.minHeight)<44) throw new Error("Settings touch-target preference did not affect dashboard controls: "+JSON.stringify(touchTarget));
-  await page.getByRole("heading", { name: /Manufacturing overview/i }).waitFor({ timeout: 15000 });
-  const dashboardHero=await page.locator("[data-testid='dashboard-command-masthead']").evaluate(element=>{
-    const box=element.getBoundingClientRect();
-    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
-    const title=element.querySelector("h1")?.textContent?.trim();
-    return {height:box.height,width:box.width,commandHeight:command?.height||0,title,
-      duplicateBrand:!!element.querySelector(".axdash-eyebrow"),
-      redundantDescription:!!element.querySelector(".axdash-simple-heading p"),
-      background:getComputedStyle(element).backgroundColor};
-  });
-  if(dashboardHero.height>130||dashboardHero.commandHeight<44||dashboardHero.title!=="Manufacturing overview"||
-    dashboardHero.duplicateBrand||dashboardHero.redundantDescription){
-    throw new Error("Dashboard header should be compact, plain, readable and touch-safe: "+JSON.stringify(dashboardHero));
-  }
-  const dashboardMotion=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
-    const node=root.querySelector(".axdash-metric");
+  if(Number.parseFloat(touchTarget.minHeight)<44||touchTarget.height<44)
+    throw new Error("Common workspace shortcuts must retain 44px minimum targets: "+JSON.stringify(touchTarget));
+  const commonWorkspaceButtons=page.locator("[data-testid='dashboard-common-workspaces'] button");
+  if(await commonWorkspaceButtons.count()!==6)
+    throw new Error("The Overview must restore all six common manufacturing workspace shortcuts.");
+  if(await page.getByRole("heading",{name:/Production desk/i}).count()!==0||
+    await page.getByRole("button",{name:/3D workspace/i}).count()!==0||
+    await page.locator(".dashboard-cockpit-command").count()!==0)
+    throw new Error("The generic Production desk masthead and dashboard-only 3D CTA must be removed.");
+  const workspaceLabels=await commonWorkspaceButtons.locator("strong").allTextContents();
+  if(JSON.stringify(workspaceLabels)!==JSON.stringify(["Companies","Purchase orders","Components","Vendor network","Production","Process routes"]))
+    throw new Error("Common workspace shortcuts must retain their six named manufacturing destinations: "+JSON.stringify(workspaceLabels));
+  const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const node=root.querySelector(".oa-stage");
     const style=node?getComputedStyle(node):null;
-    return {transition:style?.transitionDuration,animation:style?.animationName};
+    const durations=(style?.transitionDuration||"0s").split(",").map(value=>Number.parseFloat(value.trim()));
+    return {transition:style?.transitionDuration,hasInteractiveTransition:durations.some(value=>Number.isFinite(value)&&value>0)};
   });
-  if(dashboardMotion.transition!=="0s"||dashboardMotion.animation!=="none"){
-    throw new Error("Dashboard metric interactions should not animate: "+JSON.stringify(dashboardMotion));
+  if(!dashboardMotionStyle.hasInteractiveTransition){
+    throw new Error("Dashboard job-traveller stages should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
   }
-  console.log("PASS usability-first dashboard: compact masthead, static metrics and touch-safe controls");
+  console.log("PASS Fieldbook overview: no generic masthead, six common workspaces and bounded route-stage feedback");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
+  if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
+    throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
+  const openThemeStudioFromSettings=async()=>{
+    await navigation.locator("button[title='Settings']").click();
+    const settings=page.locator("[data-testid='settings-workspace']");
+    await settings.waitFor({state:"visible",timeout:10000});
+    await settings.locator(".axsettings-nav button").filter({hasText:"Appearance"}).click();
+    const dialog=page.getByRole("dialog",{name:"Theme Studio"});
+    await settings.getByRole("button",{name:/Open Theme Studio/}).click();
+    await dialog.waitFor({state:"visible",timeout:10000});
+    return dialog;
+  };
+  let dashboardThemeDialog=await openThemeStudioFromSettings();
+  if(await dashboardThemeDialog.locator(".ax-visual-style-card").count()!==DESIGN_STYLE_PRESETS.length)
+    throw new Error("Settings Theme Studio must expose all 25 design styles.");
+  const dashboardStyleCaptureDir=resolve("artifacts/dashboard-visual-regression");
+  mkdirSync(dashboardStyleCaptureDir,{recursive:true});
+  const dashboardStyleAccents=new Set();
+  const dashboardStyleOrder=[
+    ...DESIGN_STYLE_PRESETS.filter(item=>item.id!=="industrial-engineering"),
+    ...DESIGN_STYLE_PRESETS.filter(item=>item.id==="industrial-engineering")
+  ];
+  for(let index=0;index<dashboardStyleOrder.length;index++){
+    const preset=dashboardStyleOrder[index];
+    const card=dashboardThemeDialog.locator(".ax-visual-style-card").filter({hasText:preset.label});
+    await card.click();
+    await page.waitForFunction(expected=>document.documentElement.dataset.visualStyle===expected,preset.id,{timeout:5000});
+    const previewAccent=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--ax-style-accent").trim().toLowerCase());
+    if(!previewAccent)throw new Error("Theme Studio preview did not expose a primary accent for "+preset.id);
+    await dashboardThemeDialog.getByRole("button",{name:"Apply theme"}).click();
+    await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+    await navigation.locator("button[title='Main Dashboard']").click();
+    const liveDashboard=page.getByTestId("dashboard-cockpit");
+    await liveDashboard.waitFor({state:"visible",timeout:12000});
+    const applied=await liveDashboard.evaluate(element=>{
+      const dashboardStyle=getComputedStyle(element);
+      const rootStyle=getComputedStyle(document.documentElement);
+      const parse=value=>{
+        const text=String(value||"").trim();
+        const hex=text.match(/^#([0-9a-f]{6})$/i);
+        if(hex)return [0,2,4].map(index=>parseInt(hex[1].slice(index,index+2),16));
+        const open=text.indexOf("("),close=text.indexOf(")");
+        if(text.startsWith("rgb")&&open>=0&&close>open)return text.slice(open+1,close).split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim()));
+        return null;
+      };
+      const luminance=rgb=>rgb.map(value=>{
+        const channel=value/255;
+        return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
+      }).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
+      const ratio=(first,second)=>{
+        if(!first||!second)return null;
+        const a=luminance(first),b=luminance(second);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      };
+      const atlas=element.querySelector(".oa-atlas");
+      const atlasStyle=atlas?getComputedStyle(atlas):null;
+      const dashboardBackground=parse(dashboardStyle.getPropertyValue("--axdash-bg"));
+      const dashboardPanel=parse(dashboardStyle.getPropertyValue("--axdash-panel"));
+      const dashboardText=parse(dashboardStyle.getPropertyValue("--axdash-text"));
+      const renderedDashboardSurface=parse(dashboardStyle.backgroundColor);
+      const renderedDashboardForeground=parse(dashboardStyle.color);
+      const themeBackground=parse(rootStyle.getPropertyValue("--ax-theme-background"));
+      const themePanel=parse(rootStyle.getPropertyValue("--ax-theme-panel"));
+      const themeText=parse(rootStyle.getPropertyValue("--ax-theme-text"));
+      const atlasPanel=parse(atlasStyle?.getPropertyValue("--oa-panel"));
+      const atlasRaised=parse(atlasStyle?.getPropertyValue("--oa-raised"));
+      const selectors=[
+        ".axdash-mode",
+        ".axdash-workspace-index-heading h2",
+        ".axdash-workspace-index-grid button strong",
+        ".oa-heading-copy h2",
+        ".oa-lens-button strong",
+        ".oa-stage-resource",
+        ".oa-stage-bottom em",
+        ".oa-focus-desktop h3",
+        ".oa-focus-fields small"
+      ];
+      const contrast=Object.fromEntries(selectors.map(selector=>{
+        const node=element.querySelector(selector);
+        const foreground=node?parse(getComputedStyle(node).color):null;
+        const surface=selector.startsWith(".oa-focus")?atlasRaised:
+          selector.startsWith(".oa-")?atlasPanel:renderedDashboardSurface;
+        return [selector,ratio(foreground,surface)];
+      }));
+      const rootContrast=ratio(renderedDashboardForeground,renderedDashboardSurface);
+      return {
+        id:element.getAttribute("data-visual-style"),
+        appearance:document.querySelector(".app-shell")?.getAttribute("data-theme"),
+        rootAccent:rootStyle.getPropertyValue("--ax-style-accent").trim().toLowerCase(),
+        dashboardAccent:dashboardStyle.getPropertyValue("--axdash-accent").trim().toLowerCase(),
+        secondary:dashboardStyle.getPropertyValue("--axdash-cyan").trim(),
+        tertiary:dashboardStyle.getPropertyValue("--axdash-lime").trim(),
+        iconTreatment:element.getAttribute("data-icon-treatment"),
+        componentVariant:element.getAttribute("data-component-variant"),
+        font:dashboardStyle.fontFamily,
+        panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius,
+        renderedDashboardSurface,
+        renderedDashboardForeground,
+        rootContrast,
+        contrast,
+        themeTokenParity:element.getAttribute("data-visual-style")==="industrial-engineering"||
+          (!!dashboardBackground&&!!dashboardPanel&&!!dashboardText&&
+           !!renderedDashboardSurface&&!!renderedDashboardForeground&&
+           JSON.stringify(dashboardBackground)===JSON.stringify(themeBackground)&&
+           JSON.stringify(dashboardPanel)===JSON.stringify(themePanel)&&
+           JSON.stringify(dashboardText)===JSON.stringify(themeText)&&
+           JSON.stringify(renderedDashboardSurface)===JSON.stringify(themeBackground)&&
+           JSON.stringify(renderedDashboardForeground)===JSON.stringify(themeText))
+      };
+    });
+    const expectedDashboardAccent=preset.id==="industrial-engineering"?"#c3633d":applied.rootAccent;
+    if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
+      applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
+      !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
+      !Number.isFinite(applied.rootContrast)||applied.rootContrast<4.5||
+      Object.values(applied.contrast||{}).some(value=>!Number.isFinite(value)||value<4.5)||!applied.themeTokenParity){
+      throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));
+    }
+    dashboardStyleAccents.add(applied.rootAccent);
+    await liveDashboard.screenshot({
+      path:resolve(dashboardStyleCaptureDir,preset.id+".png"),
+      animations:"disabled"
+    });
+    if(index<dashboardStyleOrder.length-1){
+      dashboardThemeDialog=await openThemeStudioFromSettings();
+    }
+  }
+  if(dashboardStyleAccents.size!==25)
+    throw new Error("All 25 dashboard presets must apply 25 distinct live accent tokens; found "+dashboardStyleAccents.size+".");
+  console.log("PASS Dashboard visual regression: all 25 Settings presets applied, live tokens verified and desktop screenshots captured");
+
+  // Motion is an application-level preference in Settings; OS reduced motion wins.
+  await navigation.locator("button[title='Settings']").click();
+  const motionSettings=page.locator("[data-testid='settings-workspace']");
+  await motionSettings.waitFor({state:"visible",timeout:10000});
+  await motionSettings.locator(".axsettings-nav button").filter({hasText:"Motion & effects"}).click();
+  const motionBehaviour=motionSettings.getByLabel("Motion behaviour");
+  await motionBehaviour.selectOption("expressive");
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.getByTestId("dashboard-cockpit").waitFor({state:"visible",timeout:12000});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-motion-mode")==="expressive");
+  await navigation.locator("button[title='Settings']").click();
+  await motionSettings.waitFor({state:"visible",timeout:10000});
+  await motionSettings.locator(".axsettings-nav button").filter({hasText:"Motion & effects"}).click();
+  await motionSettings.getByLabel("Motion behaviour").selectOption("system");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.getByTestId("dashboard-cockpit").waitFor({state:"visible",timeout:12000});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-motion-mode")==="reduced");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='dashboard-cockpit']")?.getAttribute("data-motion-mode")==="balanced");
+  console.log("PASS Application motion setting and OS reduced-motion override are respected by the dashboard");
   const dashboardModeLabels=await dashboardModes.locator("strong").allTextContents();
   if (await dashboardModes.count() !== 4 ||
     JSON.stringify(dashboardModeLabels)!==JSON.stringify(["Overview","Shop floor","Business network","Reports"])) {
@@ -276,27 +427,138 @@ try {
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("The complete module directory must have exactly one dashboard entry point.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
-  const atlasToggle=page.getByTestId("dashboard-process-flow-toggle");
-  if(await atlasToggle.getAttribute("aria-expanded")!=="false"||
-    await page.locator("[data-testid='operations-atlas']").count()!==0){
-    throw new Error("The long process-flow map should be collapsed on the first dashboard view.");
-  }
-  await atlasToggle.click();
-  if(await atlasToggle.getAttribute("aria-expanded")!=="true")throw new Error("The process-flow disclosure did not open.");
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
   if(!(await operationsAtlas.locator("[data-testid='operations-atlas-job-label']").innerText()).includes(browserFixture.purchaseOrder.number))throw new Error("Operations Atlas did not identify the focused purchase order in its job header.");
-  if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the saved operation route.");
+  const branchPicker=operationsAtlas.getByRole("combobox",{name:"Route branch"});
+  const shaftBranchValue=await branchPicker.locator("option").evaluateAll(options=>
+    options.find(option=>option.textContent?.includes("Shaft subassembly"))?.value||"");
+  if(!shaftBranchValue)throw new Error("Operations Atlas fixture is missing the Shaft subassembly branch.");
+  await branchPicker.selectOption(shaftBranchValue);
+  if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the selected saved route branch.");
+  const routeLinkSemantics=await operationsAtlas.locator("[data-testid='operations-atlas-link']").evaluateAll(nodes=>nodes.map(node=>({
+    state:node.getAttribute("data-link-state"),
+    type:node.getAttribute("data-link-type"),
+    hasArrow:!!node.querySelector("svg"),
+    hasSequenceMarker:!!node.querySelector(".oa-route-sequence-mark")
+  })));
+  if(routeLinkSemantics.some(link=>
+    (link.state==="sequence-only"&&(link.hasArrow||!link.hasSequenceMarker||link.type))||
+    (link.state==="saved-relationship"&&(!link.hasArrow||!link.type))||
+    !["sequence-only","saved-relationship"].includes(link.state))){
+    throw new Error("Route traveller must distinguish saved relationships from sequence-only adjacency: "+JSON.stringify(routeLinkSemantics));
+  }
+  const relationshipRegister=operationsAtlas.locator("[data-testid='saved-relationship-register']");
+  const relationshipRegisterTitle=await relationshipRegister.locator("summary").innerText();
+  const explicitLinkCount=Number(relationshipRegisterTitle.match(/(\d+)\s+explicit links/i)?.[1]||0);
+  if(!relationshipRegisterTitle.includes("SAVED RELATIONSHIP REGISTER")||explicitLinkCount<1)
+    throw new Error("The route register must expose the saved relationship count.");
+  await relationshipRegister.locator("summary").click();
+  const linkTypeCounts=await relationshipRegister.locator(".oa-relationship-types > span").evaluateAll(nodes=>
+    nodes.map(node=>Number(node.querySelector("b")?.textContent||0)));
+  if(linkTypeCounts.reduce((sum,count)=>sum+count,0)!==explicitLinkCount)
+    throw new Error("The collapsed relationship register must expose a type-count breakdown that reconciles to the saved link total: "+JSON.stringify({explicitLinkCount,linkTypeCounts}));
+  await relationshipRegister.locator("summary").click();
   const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
+  const selectedStageName=await atlasNode.locator(":scope > strong").innerText();
   await atlasNode.click();
-  if(await atlasNode.getAttribute("aria-pressed")!=="true")throw new Error("Selecting an atlas stage did not synchronize its focus.");
+  await page.waitForFunction(()=>{
+    const node=document.querySelectorAll("[data-testid='operations-atlas-node']")[1];
+    return node?.getAttribute("aria-pressed")==="true";
+  },{timeout:5000});
+  if(await operationsAtlas.locator(".oa-focus-desktop h3").innerText()!==selectedStageName)
+    throw new Error("Selecting an atlas stage did not synchronize the single focus inspector.");
   await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
+  const scheduleRail=operationsAtlas.locator("[data-testid='schedule-stage-rail']");
+  const scheduleTimeline=operationsAtlas.locator("[data-testid='schedule-timeline']");
+  if(await scheduleRail.locator(".oa-schedule-chip").count()<2||
+    await operationsAtlas.locator(".oa-time-row").count()!==0||
+    await scheduleTimeline.locator(".oa-schedule-window").count()<4){
+    throw new Error("Schedule must show planned/actual windows within horizontal stage cards, not a vertical operation ledger.");
+  }
+  const firstScheduleChip=scheduleRail.locator(".oa-schedule-chip").first();
+  if(await firstScheduleChip.locator(".oa-window-planned.is-range").count()!==1||
+    await firstScheduleChip.locator(".oa-window-actual.is-missing").count()!==1||
+    await firstScheduleChip.locator(".oa-window-actual .oa-schedule-window-track i").count()!==0){
+    throw new Error("Schedule must draw only recorded planned dates and leave absent actual dates explicitly missing.");
+  }
+  await scheduleRail.locator("button").nth(1).click();
+  if(!(await operationsAtlas.locator(".oa-selected-window h3").innerText()))
+    throw new Error("Schedule stage selection did not update the focused execution window.");
   await operationsAtlas.getByRole("button",{name:/Resources/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-resources']").count()!==1)throw new Error("Operations Atlas resources lens did not render.");
+  const resourceRail=operationsAtlas.locator("[data-testid='resource-stage-rail']");
+  if(await resourceRail.locator("button").count()<2||await operationsAtlas.locator(".oa-resource-rows").count()!==0)
+    throw new Error("Resources must use a horizontal stage explorer, not a repeated vertical resource ledger.");
+  await resourceRail.locator("button").nth(1).click();
+  if(!(await operationsAtlas.locator(".oa-selected-resources h3").innerText()))
+    throw new Error("Resource stage selection did not update the machine/vendor inspector.");
+  const vendorAllocationText=await operationsAtlas.locator("[data-testid='vendor-allocation-count']").innerText();
+  const expectedVendorStageCount=browserFixture.operations.length; // The fixture adapter assigns this saved vendor ID to every operation on the seeded PO line.
+  if(!vendorAllocationText.includes(expectedVendorStageCount+" saved operation"))
+    throw new Error("Vendor allocation count must be derived from saved PO-line operation vendor IDs: "+vendorAllocationText);
+  if(await operationsAtlas.locator("[data-testid='machine-allocation-count']").count()!==0||
+    !(await operationsAtlas.locator(".oa-resource-card").first().innerText()).includes("Machine name saved; no linked asset record"))
+    throw new Error("A machine label without a linked asset ID must not be presented as a verified resource allocation.");
   await operationsAtlas.getByRole("button",{name:/Route logic/}).click();
   console.log("PASS Operations Atlas: synchronized route, schedule and resource lenses on saved job-line records");
+
+  await operationsAtlas.getByTestId("operations-atlas-open-full-route").click();
+  const fullRouteWorkspace=page.locator(".route-flow-workspace");
+  await fullRouteWorkspace.waitFor({state:"visible",timeout:12000});
+  await fullRouteWorkspace.locator("[data-testid='route-flow-react-canvas']").waitFor({state:"visible",timeout:12000});
+  const inheritedRouteLine=await fullRouteWorkspace.getByLabel("Component / PO line").inputValue();
+  if(inheritedRouteLine!==browserFixture.component.poLineId)
+    throw new Error("Opening the full route graph must preserve the selected saved PO-line context: "+JSON.stringify({expected:browserFixture.component.poLineId,actual:inheritedRouteLine}));
+  const fullGraphState=await fullRouteWorkspace.locator("[data-testid='route-flow-react-canvas']").evaluate(node=>({
+    nodeCount:node.querySelectorAll(".react-flow__node").length,
+    edgeCount:Number(node.getAttribute("data-total-edge-count")||0),
+    aria:node.getAttribute("aria-label")
+  }));
+  if(fullGraphState.nodeCount<2||!fullGraphState.aria?.includes("Route Flow graph"))
+    throw new Error("The Atlas handoff must open the existing saved relationship graph, not a placeholder: "+JSON.stringify(fullGraphState));
+  console.log("PASS Atlas handoff opens full saved Route Flow graph with exact selected PO-line context: "+JSON.stringify(fullGraphState));
+  const desktopRouteBackMetrics=await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    const style=getComputedStyle(node);
+    const header=node.closest(".route-flow-workspace-head");
+    return {
+      position:style.position,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+      height:rect.height,viewportWidth:document.documentElement.clientWidth,
+      viewportHeight:document.documentElement.clientHeight,headerContains:!!header
+    };
+  });
+  if(desktopRouteBackMetrics.position==="fixed"||!desktopRouteBackMetrics.headerContains||
+    desktopRouteBackMetrics.left<0||desktopRouteBackMetrics.right>desktopRouteBackMetrics.viewportWidth+1||
+    desktopRouteBackMetrics.top<0||desktopRouteBackMetrics.bottom>desktopRouteBackMetrics.viewportHeight+1||
+    desktopRouteBackMetrics.height<44){
+    throw new Error("Desktop Route Flow return action must remain an accessible in-header control: "+JSON.stringify(desktopRouteBackMetrics));
+  }
+  await page.setViewportSize({width:390,height:844});
+  const mobileRouteBack=page.getByTestId("route-flow-mobile-back");
+  await mobileRouteBack.waitFor({state:"visible",timeout:10000});
+  const mobileRouteBackMetrics=await mobileRouteBack.evaluate(node=>{
+    const rect=node.getBoundingClientRect(),style=getComputedStyle(node);
+    const rail=document.querySelector("#aximach-navigation");
+    return {
+      position:style.position,zIndex:Number.parseInt(style.zIndex||"0",10),
+      left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+      width:rect.width,height:rect.height,
+      viewportWidth:document.documentElement.clientWidth,viewportHeight:document.documentElement.clientHeight,
+      railZIndex:rail?Number.parseInt(getComputedStyle(rail).zIndex||"0",10):0
+    };
+  });
+  if(mobileRouteBackMetrics.position!=="fixed"||mobileRouteBackMetrics.zIndex<=mobileRouteBackMetrics.railZIndex||
+    mobileRouteBackMetrics.left<0||mobileRouteBackMetrics.right>mobileRouteBackMetrics.viewportWidth+1||
+    mobileRouteBackMetrics.top<0||mobileRouteBackMetrics.bottom>mobileRouteBackMetrics.viewportHeight-70||
+    mobileRouteBackMetrics.height<48){
+    throw new Error("Mobile Route Flow portal return action must be fixed, touch-safe and above the command rail: "+JSON.stringify(mobileRouteBackMetrics));
+  }
+  await mobileRouteBack.click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
+  await page.setViewportSize({width:1440,height:1000});
 
   const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
   await operationSearch.fill("CNC");
@@ -307,10 +569,47 @@ try {
   if (await exceptionFilter.getAttribute("aria-pressed") !== "true") throw new Error("Dashboard status filter did not activate.");
   await page.locator(".axdash-filterbar button").filter({ hasText: "All work" }).first().click();
   const firstOperation = page.locator(".axdash-operation-row").first();
+  const firstOperationId = await firstOperation.getAttribute("data-operation-id");
+  if (!firstOperationId) throw new Error("Dashboard work-queue row is missing its stable operation identity.");
   await firstOperation.click();
-  if (await firstOperation.getAttribute("aria-pressed") !== "true") throw new Error("Selecting a work-queue row did not update its selected state.");
+  await page.waitForFunction(id => {
+    const row = [...document.querySelectorAll(".axdash-operation-row")]
+      .find(element => element.getAttribute("data-operation-id") === id);
+    return row?.getAttribute("aria-pressed") === "true";
+  }, firstOperationId, { timeout: 5000 });
+  console.log("PASS work-queue selection: selected operation state commits and remains addressable by record ID");
   await dashboardModes.filter({ hasText: "Shop floor" }).click();
   await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
+  const shopFloorRows=page.locator("[data-view='production'] .axdash-full-worklist .axdash-operation-row");
+  const initialShopFloorRows=await shopFloorRows.count();
+  if(initialShopFloorRows>8)throw new Error("Shop Floor should open with a compact eight-row worklist, not an endless record dump.");
+  const worklistExpand=page.locator("[data-view='production'] .axdash-worklist-footer button");
+  if(await worklistExpand.count()===1){
+    await worklistExpand.click();
+    const expandedRows=await shopFloorRows.count();
+    if(expandedRows<=8)throw new Error("Show all operations did not expand the Shop Floor worklist.");
+    await page.locator("[data-view='production'] .axdash-worklist-footer button").click();
+    if(await shopFloorRows.count()>8)throw new Error("Compact worklist did not return to eight visible records.");
+  }
+  const productionMetricsBox=await page.locator("[data-view='production'] [data-testid='dashboard-production-metrics']").boundingBox();
+  const factoryPanelBox=await page.locator("[data-view='production'] [data-testid='dashboard-factory-floor']").boundingBox();
+  if(!productionMetricsBox||!factoryPanelBox||productionMetricsBox.y>=factoryPanelBox.y)
+    throw new Error("Shop Floor execution totals must appear before the optional factory floor visual.");
+  const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
+  await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
+  const atlasNodes=shopFloorAtlas.locator("[data-testid='operations-atlas-node']");
+  if(await atlasNodes.count()<1)throw new Error("Shop Floor Operations Atlas did not render the saved process stages.");
+  const atlasViews=shopFloorAtlas.getByRole("group",{name:"Operations Atlas views"});
+  if(await atlasViews.locator("button").count()!==3)throw new Error("Shop Floor Operations Atlas must expose route, schedule and resource lenses.");
+  await atlasViews.getByRole("button",{name:/Schedule/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="schedule"||await shopFloorAtlas.locator(".oa-schedule-view").count()!==1)
+    throw new Error("Shop Floor Operations Atlas schedule lens did not activate.");
+  await atlasViews.getByRole("button",{name:/Resources/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="resources"||await shopFloorAtlas.locator(".oa-resource-view").count()!==1)
+    throw new Error("Shop Floor Operations Atlas resource lens did not activate.");
+  await atlasViews.getByRole("button",{name:/Route logic/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="flow")throw new Error("Shop Floor Operations Atlas route-topology lens did not restore.");
+  console.log("PASS Shop Floor Operations Atlas: saved route stages, route topology, schedule and resource lenses");
   const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
   await factoryFloorPanel.getByRole("button",{name:"Open 3D factory floor"}).click();
   const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
@@ -370,15 +669,25 @@ try {
   await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
   console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
 
-  const dashboardSceneState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
+  // Shop Floor and Business Network tests above deliberately change dashboard perspective.
+  // Return to Overview before asserting its six common-workspace links.
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({hasText:"Overview"}).click();
+  await page.locator("[data-testid='dashboard-common-workspaces']").waitFor({state:"visible",timeout:10000});
+  const dashboardSurfaceState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>({
     scene:element.getAttribute("data-axdash-bg"),
-    simpleHeader:element.querySelector(".axdash-simple-header")!==null,
-    noAnimatedBackground:getComputedStyle(element.querySelector(".axdash-simple-header")).animationName==="none"
+    visualStyle:element.getAttribute("data-visual-style"),
+    commonWorkspaces:element.querySelectorAll(".axdash-workspace-index-grid button").length,
+    perspectives:element.querySelectorAll(".axdash-mode").length,
+    statusMeta:!!element.querySelector(".axdash-data-meta"),
+    noGenericHeader:!element.querySelector(".axdash-simple-header"),
+    noDashboard3dCta:!element.querySelector(".dashboard-cockpit-command")
   }));
-  if(!dashboardSceneState.scene||!dashboardSceneState.simpleHeader||!dashboardSceneState.noAnimatedBackground){
-    throw new Error("Dashboard should retain its saved preference metadata while using a static, compact header: "+JSON.stringify(dashboardSceneState));
+  if(!dashboardSurfaceState.scene||!dashboardSurfaceState.visualStyle||
+    dashboardSurfaceState.commonWorkspaces!==6||dashboardSurfaceState.perspectives!==4||
+    !dashboardSurfaceState.statusMeta||!dashboardSurfaceState.noGenericHeader||!dashboardSurfaceState.noDashboard3dCta){
+    throw new Error("Fieldbook dashboard must retain preferences, common workspaces and four perspectives without a generic masthead: "+JSON.stringify(dashboardSurfaceState));
   }
-  console.log("PASS static dashboard surface retains saved appearance preference metadata");
+  console.log("PASS Fieldbook overview retains saved appearance preferences, four perspectives and six common workspaces");
   // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Overview" }).click();
   await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
@@ -406,16 +715,18 @@ try {
     modeCount: element.querySelectorAll(".axdash-mode").length,
     metricTiles: element.querySelectorAll(".axdash-view[data-view='command'] .axdash-metric").length,
     filterOptions: element.querySelectorAll(".axdash-filterbar button").length,
-    directActions: element.querySelectorAll(".axdash-quick-actions button").length
+    directActions: element.querySelectorAll(".axdash-quick-actions button").length,
+    routeAnchor: element.querySelectorAll(".oa-atlas").length,
+    routeStageCount: element.querySelectorAll(".oa-atlas [data-testid='operations-atlas-node']").length
   }));
   if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 4 ||
-      redesignedDashboard.metricTiles !== 4 || redesignedDashboard.filterOptions !== 5 ||
-      redesignedDashboard.directActions !== 6) {
-    throw new Error("Interactive dashboard modes, filters or direct actions failed acceptance: " + JSON.stringify(redesignedDashboard));
+      redesignedDashboard.metricTiles !== 0 || redesignedDashboard.filterOptions !== 5 ||
+      redesignedDashboard.directActions !== 0 || redesignedDashboard.routeAnchor !== 1 || redesignedDashboard.routeStageCount < 1) {
+    throw new Error("Route-first dashboard composition or navigation failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
-  console.log("PASS four dashboard perspectives, operation search/filter/select, selected route, 22-node network, KPI drill-down and module directory");
+  console.log("PASS Fieldbook dashboard, four perspectives, six common workspaces, operation ledger and module directory");
 
-  await page.locator(".axdash-simple-heading .dashboard-cockpit-command").click();
+  await page.locator('nav.command-rail button[title="3D Command Centre"]').click();
   const commandCentre=page.locator("[data-testid='command-centre-workspace']");
   await commandCentre.waitFor({state:"visible",timeout:12000});
   await commandCentre.getByRole("heading",{name:/Your whole shop/i}).waitFor({state:"visible",timeout:10000});
@@ -460,17 +771,27 @@ try {
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:390,height:844});
-  const mobileHero=await page.locator(".dashboard-cockpit-header").evaluate(element=>{
-    const box=element.getBoundingClientRect();
-    const command=element.querySelector(".dashboard-cockpit-command")?.getBoundingClientRect();
-    return {width:box.width,right:box.right,scrollWidth:document.documentElement.scrollWidth,
-      viewportWidth:document.documentElement.clientWidth,commandHeight:command?.height||0};
+  const mobileFieldbook=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>{
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,width:box.width,height:box.height}:null;};
+    const shortcuts=[...element.querySelectorAll(".axdash-workspace-index-grid button")].map(rect);
+    const tabs=[...element.querySelectorAll(".axdash-mode")].map(rect);
+    return {viewportWidth:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+      dashboard:rect(element),atlas:rect(element.querySelector(".oa-atlas")),
+      commonWorkspaces:shortcuts,perspectives:tabs.length,
+      allModules:rect(element.querySelector(".axdash-all-modules")),
+      hasGenericHeader:!!element.querySelector(".axdash-simple-header"),
+      has3dCta:!!element.querySelector(".dashboard-cockpit-command")};
   });
-  if(mobileHero.right>mobileHero.viewportWidth+1||mobileHero.scrollWidth>mobileHero.viewportWidth+1||mobileHero.commandHeight<44){
-    throw new Error("Mobile production masthead is clipped, overflowing or touch-unsafe: "+JSON.stringify(mobileHero));
+  if(mobileFieldbook.documentWidth>mobileFieldbook.viewportWidth+1||
+    mobileFieldbook.dashboard?.right>mobileFieldbook.viewportWidth+1||
+    !mobileFieldbook.atlas||mobileFieldbook.atlas.right>mobileFieldbook.viewportWidth+1||
+    mobileFieldbook.commonWorkspaces.length!==6||mobileFieldbook.perspectives!==4||
+    !mobileFieldbook.allModules||mobileFieldbook.commonWorkspaces.some(box=>box.height<44)||
+    mobileFieldbook.perspectives!==4||mobileFieldbook.hasGenericHeader||mobileFieldbook.has3dCta){
+    throw new Error("Mobile Fieldbook must keep its real manufacturing choices, order route and touch targets inside the viewport: "+JSON.stringify(mobileFieldbook));
   }
   await page.setViewportSize({width:1440,height:960});
-  console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; dashboard masthead desktop/mobile");
+  console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; Fieldbook remains touch-safe on mobile");
 
   if (await page.locator("[data-aximach-startup-error='true']").count()) {
     throw new Error("AXIMACH renderer startup error: " + await page.locator("[data-aximach-startup-error='true']").innerText());
@@ -564,49 +885,60 @@ try {
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:1440,height:960});
-  const mastheadContrast = await page.evaluate(() => {
-    const parse = value => {
-      const match = String(value).match(/rgba?\(([^)]+)\)/);
-      return match ? match[1].split(",").slice(0,3).map(channel => Number.parseFloat(channel.trim())) : null;
+  const fieldbookContrast=await page.evaluate(()=>{
+    const root=document.querySelector("[data-testid='dashboard-cockpit']");
+    const sample=root?.querySelector(".axdash-workspace-index-grid button strong");
+    if(!root||!sample)return null;
+    const parse=value=>{
+      const match=String(value).match(/rgba?\(([^)]+)\)/);
+      return match?match[1].split(",").slice(0,3).map(channel=>Number.parseFloat(channel.trim())):null;
     };
-    const luminance = rgb => rgb.map(value => {
+    const luminance=rgb=>rgb.map(value=>{
       const channel=value/255;
       return channel<=.04045?channel/12.92:Math.pow((channel+.055)/1.055,2.4);
     }).reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0);
-    const ratio = (first,second) => {
+    const ratio=(first,second)=>{
       const a=luminance(first),b=luminance(second);
       return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
     };
-    const header=document.querySelector("[data-testid='dashboard-cockpit'] .dashboard-cockpit-header");
-    const title=header?.querySelector(".axdash-simple-heading h1");
-    const accent=null;
-    const subtitle=header?.querySelector(".axdash-simple-heading p");
-    const background=header?parse(getComputedStyle(header).backgroundColor):null;
-    const read = element => {
-      if(!element||!background)return null;
-      const style=getComputedStyle(element);
-      const fill=parse(style.webkitTextFillColor);
-      const foreground=fill||parse(style.color);
-      return {color:style.color,fill:style.webkitTextFillColor,
-        contrast:foreground?ratio(foreground,background):null};
+    const appShell=document.querySelector(".app-shell");
+    const surface=root.getAttribute("data-visual-style")==="industrial-engineering"?root:appShell;
+    const background=surface?parse(getComputedStyle(surface).backgroundColor):null;
+    const foreground=parse(getComputedStyle(sample).color);
+    return {
+      surface:surface?.className||surface?.tagName,
+      background,foreground,
+      contrast:background&&foreground?ratio(foreground,background):null,
+      appearance:document.documentElement.dataset.theme,
+      rootThemeText:getComputedStyle(document.documentElement).getPropertyValue("--ax-theme-text").trim(),
+      shellThemeText:appShell?getComputedStyle(appShell).getPropertyValue("--ax-theme-text").trim():"",
+      dashboardText:getComputedStyle(root).getPropertyValue("--axdash-text").trim(),
+      dashboardMuted:getComputedStyle(root).getPropertyValue("--axdash-muted").trim(),
+      pageBackground:appShell?getComputedStyle(appShell).backgroundColor:"",
+      titleColor:root.querySelector(".oa-heading-copy h2")?getComputedStyle(root.querySelector(".oa-heading-copy h2")).color:"",
+      workspaceHeadingColor:root.querySelector(".axdash-workspace-index-heading h2")?getComputedStyle(root.querySelector(".axdash-workspace-index-heading h2")).color:""
     };
-    return {background,title:read(title),accent:read(accent||title),subtitle:read(subtitle)};
   });
-  if ([mastheadContrast.title,mastheadContrast.accent,mastheadContrast.subtitle].some(item=>!item||!Number.isFinite(item.contrast)||item.contrast<4.5)) {
-    throw new Error("Light-theme dashboard masthead failed WCAG AA against its rendered background: " + JSON.stringify(mastheadContrast));
+  console.log("FIELD BOOK CONTRAST "+JSON.stringify(fieldbookContrast));
+  if(!fieldbookContrast||!Number.isFinite(fieldbookContrast.contrast)||fieldbookContrast.contrast<4.5){
+    throw new Error("Fieldbook workspace labels must retain readable contrast against the rendered surface: "+JSON.stringify(fieldbookContrast));
   }
-  const dashboardMastheadLayout=await page.evaluate(()=>{
-    const header=document.querySelector("[data-testid='dashboard-cockpit'] .axdash-simple-header");
-    const heading=header?.querySelector(".axdash-simple-heading");
-    const title=heading?.querySelector("h1");
-    const command=heading?.querySelector(".dashboard-cockpit-command");
-    const rect=header?.getBoundingClientRect(),commandRect=command?.getBoundingClientRect();
-    return {missing:!header||!heading||!title||!command,height:rect?.height||0,width:rect?.width||0,
-      title:title?.textContent?.trim(),commandHeight:commandRect?.height||0};
+  const fieldbookLayout=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const shortcuts=[...root.querySelectorAll(".axdash-workspace-index-grid button")];
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,height:box.height}:null;};
+    const boxes=shortcuts.map(rect);
+    return {hasIndex:!!root.querySelector(".axdash-workspace-index"),
+      count:shortcuts.length,boxes,
+      visualStyle:root.getAttribute("data-visual-style"),
+      noGenericTitle:!root.querySelector(".axdash-simple-header"),
+      noDashboard3d:!root.querySelector(".dashboard-cockpit-command"),
+      documentWidth:document.documentElement.scrollWidth,viewportWidth:document.documentElement.clientWidth};
   });
-  if(dashboardMastheadLayout.missing||dashboardMastheadLayout.height>180||
-    dashboardMastheadLayout.title!=="Manufacturing overview"||dashboardMastheadLayout.commandHeight<44){
-    throw new Error("Dashboard should use a compact, readable, touch-safe heading: "+JSON.stringify(dashboardMastheadLayout));
+  if(!fieldbookLayout.hasIndex||fieldbookLayout.count!==6||fieldbookLayout.visualStyle!=="minimalist-premium"||
+    !fieldbookLayout.noGenericTitle||!fieldbookLayout.noDashboard3d||
+    fieldbookLayout.documentWidth>fieldbookLayout.viewportWidth+1||
+    fieldbookLayout.boxes.some(box=>!box||box.height<44||box.left<0||box.right>fieldbookLayout.viewportWidth+1)){
+    throw new Error("The light-theme Fieldbook variant must preserve six navigable workspaces, its design preset and viewport fit: "+JSON.stringify(fieldbookLayout));
   }
   const savedVisualStyle = await page.evaluate(() => JSON.parse(localStorage.getItem("aximach.theme-studio.v1") || "{}").designStyle);
   if (savedVisualStyle !== "minimalist-premium") {
@@ -628,7 +960,74 @@ try {
   await visualThemeDialog.getByRole("button",{name:"Apply theme"}).click();
   await page.waitForFunction(() => document.documentElement.dataset.visualStyle === "industrial-engineering");
   await page.setViewportSize({ width: 1440, height: 1000 });
-  console.log("PASS Visual Experience Engine: 25 presets, mobile viewport bounds, live apply and saved preference persistence");
+
+  // Industrial Engineering owns a dark instrument surface in either shell mode.
+  // Verify the actual rendered headings and metadata against their own surfaces.
+  let industrialAppearanceDialog=await openThemeStudioFromSettings();
+  for(const mode of ["Light","Dark"]){
+    await industrialAppearanceDialog.getByRole("button",{name:/Industrial Engineering/}).click();
+    await industrialAppearanceDialog.locator(".ax-theme-mode").filter({hasText:mode}).click();
+    const expectedMode=mode.toLowerCase();
+    await page.waitForFunction(expected=>document.querySelector(".app-shell")?.getAttribute("data-theme")===expected,expectedMode);
+    await industrialAppearanceDialog.getByRole("button",{name:"Apply theme"}).click();
+    await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+    await navigation.locator("button[title='Main Dashboard']").click();
+    const industrialContrast=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+      const rgb=value=>{
+        const text=String(value||"");
+        const body=text.includes("(")?text.slice(text.indexOf("(")+1).split(")")[0]:"";
+        const parts=body?body.split(",").map(channel=>Number.parseFloat(channel.trim())):[];
+        return parts.length>=3&&parts.slice(0,3).every(Number.isFinite)
+          ?{channels:parts.slice(0,3),alpha:Number.isFinite(parts[3])?parts[3]:1}:null;
+      };
+      const colorOnCanvas=element=>{
+        // Composite transparent component surfaces through their full ancestor
+        // chain over the browser canvas. CSS modules often use transparent
+        // surfaces over a theme-owned page background.
+        const layers=[];
+        for(let cursor=element;cursor;cursor=cursor.parentElement){
+          const parsed=rgb(getComputedStyle(cursor).backgroundColor);
+          if(parsed&&parsed.alpha>0)layers.push(parsed);
+        }
+        let result=[255,255,255]; // default browser canvas when the document is transparent
+        for(const layer of layers.reverse()){
+          result=layer.channels.map((channel,index)=>channel*layer.alpha+result[index]*(1-layer.alpha));
+        }
+        return result;
+      };
+      const lum=channels=>channels.map(value=>{
+        const n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);
+      }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+      const ratio=(foreground,background)=>{
+        if(!foreground||!background)return null;
+        const a=lum(foreground),b=lum(background);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      };
+      const samples=[
+        [".axdash-workspace-index-heading h2",root],
+        [".oa-heading-copy h2",root.querySelector(".oa-atlas")],
+        [".oa-lens-button.is-active strong",root.querySelector(".oa-atlas")],
+        [".oa-stage-resource",root.querySelector(".oa-stage")],
+        [".oa-stage-bottom em",root.querySelector(".oa-stage")],
+        [".oa-focus-fields small",root.querySelector(".oa-focus-desktop")]
+      ];
+      return Object.fromEntries(samples.map(([selector,surface])=>{
+        const node=root.querySelector(selector);
+        if(!node||!surface)return [selector,null];
+        return [selector,ratio(rgb(getComputedStyle(node).color)?.channels,colorOnCanvas(surface))];
+      }));
+    });
+    if(Object.values(industrialContrast).some(value=>!Number.isFinite(value)||value<4.5)){
+      throw new Error("Industrial Engineering contrast must hold in "+mode+" shell appearance: "+JSON.stringify(industrialContrast));
+    }
+    console.log("PASS Industrial Engineering text contrast in "+mode+" shell appearance: "+JSON.stringify(industrialContrast));
+    industrialAppearanceDialog=await openThemeStudioFromSettings();
+  }
+  await industrialAppearanceDialog.locator(".ax-theme-mode").filter({hasText:"System"}).click();
+  await industrialAppearanceDialog.getByRole("button",{name:"Apply theme"}).click();
+  await page.waitForFunction(()=>!document.querySelector(".ax-theme-studio"));
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
+  console.log("PASS Visual Experience Engine: 25 presets plus Industrial Engineering contrast in both shell appearances");
 
   const modules = [
     ["Company Directory", "companies"],
@@ -944,39 +1343,64 @@ try {
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.locator("nav.command-rail").waitFor({ state: "attached" });
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  const mobileModes=mobilePage.locator("[aria-label='Dashboard workspaces'] .axdash-mode");
-  await mobileModes.filter({hasText:"Workspaces"}).click();
-  const mobileWorkspaceDesign=await mobilePage.locator("[data-view='workspaces']").evaluate(element=>{
-    const root=document.querySelector("[data-testid='dashboard-cockpit']");
-    const flow=element.querySelector(".axdash-flowline");
-    const stages=[...element.querySelectorAll(".axdash-flow-stage")];
-    const production=element.querySelector(".axdash-flow-stage[data-stage='production']");
-    const hero=root?.querySelector(".axdash-hero");
-    const orbit=element.querySelector("[data-testid='workspace-orbit']");
+  // Match the captured Android 12 phone viewport as well as the later 390px layout.
+  await mobilePage.setViewportSize({ width: 412, height: 660 });
+  const mobileDashboardLayout=await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,width:box.width,height:box.height}:null;};
+    const tabs=[...root.querySelectorAll(".axdash-mode")].map(node=>rect(node));
+    const shortcuts=[...root.querySelectorAll(".axdash-workspace-index-grid button")].map(node=>rect(node));
+    return {viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
+      tabs,shortcuts,allModules:rect(root.querySelector(".axdash-all-modules")),
+      visibleText:root.querySelectorAll(".axdash-mode strong").length};
+  });
+  if(mobileDashboardLayout.documentWidth>mobileDashboardLayout.viewport+1||
+    mobileDashboardLayout.tabs.length!==4||mobileDashboardLayout.visibleText!==4||
+    mobileDashboardLayout.shortcuts.length!==6||
+    mobileDashboardLayout.tabs.some(item=>!item||item.height<44||item.left<0||item.right>mobileDashboardLayout.viewport+1)||
+    mobileDashboardLayout.shortcuts.some(item=>!item||item.height<44||item.left<0||item.right>mobileDashboardLayout.viewport+1)||
+    !mobileDashboardLayout.allModules||mobileDashboardLayout.allModules.height<44){
+    throw new Error("Android-sized Fieldbook navigation and workspace index must keep all options visible and touch-safe: "+JSON.stringify(mobileDashboardLayout));
+  }
+  console.log("PASS 412x660 Android Fieldbook navigation: four perspectives, six common workspaces and no overflow");
+  await mobilePage.setViewportSize({ width: 390, height: 844 });
+  // The dashboard retains its four perspectives and six common workspaces; the 3D Command Centre stays in app navigation.
+  await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
+  const mobileCommandNavigation=mobilePage.locator("nav.command-rail");
+  await mobileCommandNavigation.locator('button[title="3D Command Centre"]').click();
+  const mobileCommandCentre=mobilePage.locator("[data-testid='command-centre-workspace']");
+  await mobileCommandCentre.waitFor({state:"visible",timeout:12000});
+  const mobileCommandOrb=mobileCommandCentre.locator(".ax-orb-stage");
+  await mobileCommandOrb.waitFor({state:"visible",timeout:10000});
+  const mobileCommandCentreGeometry=await mobileCommandCentre.evaluate(element=>{
+    const rect=node=>{const r=node?.getBoundingClientRect();return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
+    const graphic=element.querySelector(".hero-graphic");
+    const orb=element.querySelector(".ax-orb-stage");
     return {
-      viewport:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
-      modules:element.querySelectorAll(".axdash-flow-module").length,stages:stages.length,
-      flowColumns:getComputedStyle(flow).gridTemplateColumns.split(" ").length,
-      productionModules:production?.querySelectorAll(".axdash-flow-module").length||0,
-      heroHeight:hero?.getBoundingClientRect().height||0,
-      orbBackdrop:getComputedStyle(orbit,"::before").backgroundImage,
-      navWidth:root?.querySelector(".axdash-modebar").getBoundingClientRect().width||0,
-      navScrollWidth:root?.querySelector(".axdash-modebar").scrollWidth||0,
-      orbSatellites:orbit?.querySelectorAll(".ax-orb-satellite-3d").length||0,
-      orbWidth:orbit?.getBoundingClientRect().width||0,
-      duplicateCatalogue:root?.querySelectorAll(".axdash-modebar .axdash-all-modules").length||0,
-      cardCount:element.querySelectorAll(".axdash-workspace-card,.axdash-universe-card").length
+      viewportWidth:document.documentElement.clientWidth,
+      documentWidth:document.documentElement.scrollWidth,
+      page:rect(element),
+      graphic:rect(graphic),
+      orb:rect(orb),
+      moduleCount:element.querySelectorAll(".ax-orb-satellite-3d").length,
+      recordShellCount:element.querySelectorAll(".ax-orb-lower-node").length,
+      liveRecordCards:element.querySelectorAll(".ax-orb-lower-summary-card").length
     };
   });
-  if(mobileWorkspaceDesign.documentWidth>mobileWorkspaceDesign.viewport+1||mobileWorkspaceDesign.flowColumns!==1||
-     mobileWorkspaceDesign.modules!==12||mobileWorkspaceDesign.stages!==6||mobileWorkspaceDesign.productionModules!==1||
-     mobileWorkspaceDesign.cardCount!==0||mobileWorkspaceDesign.heroHeight>160||
-     mobileWorkspaceDesign.orbSatellites!==22||mobileWorkspaceDesign.orbWidth>mobileWorkspaceDesign.viewport+1||
-     mobileWorkspaceDesign.navScrollWidth>mobileWorkspaceDesign.navWidth+1||
-     mobileWorkspaceDesign.duplicateCatalogue!==0){
-    throw new Error("Mobile spatial manufacturing universe is clipped or incomplete: "+JSON.stringify(mobileWorkspaceDesign));
+  if(mobileCommandCentreGeometry.documentWidth>mobileCommandCentreGeometry.viewportWidth+1||
+     !mobileCommandCentreGeometry.graphic||!mobileCommandCentreGeometry.orb||
+     mobileCommandCentreGeometry.graphic.left < -1||
+     mobileCommandCentreGeometry.graphic.right > mobileCommandCentreGeometry.viewportWidth+1||
+     mobileCommandCentreGeometry.moduleCount!==22||
+     mobileCommandCentreGeometry.recordShellCount!==6||
+     mobileCommandCentreGeometry.liveRecordCards!==6){
+    throw new Error("Phone 3D Command Centre must preserve 22 module satellites and six live record controls without viewport overflow: "+JSON.stringify(mobileCommandCentreGeometry));
   }
-  await mobileModes.filter({hasText:"Overview"}).click();
+  console.log("PASS phone 3D Command Centre: 22 module satellites, six live record controls and no horizontal overflow");
+  await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
+  await mobilePage.locator('nav.command-rail button[title="Main Dashboard"]').click();
+  await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  await mobilePage.locator(".oa-atlas").waitFor({state:"visible",timeout:12000});
+
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
@@ -2114,28 +2538,196 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
-  // The 3D network stays optional; the user opens it from the Network dashboard workspace.
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
-  await page.getByRole("button", { name: "Show 3D view" }).click();
-  const mobileRecordShell = page.locator(".ax-orb-lower-shell");
-  await mobileRecordShell.waitFor({ state: "attached", timeout: 15000 });
-  await mobileRecordShell.scrollIntoViewIfNeeded();
-  const mobileRecordShellState = await mobileRecordShell.evaluate(element => {
-    const bounds = element.getBoundingClientRect();
-    const style = window.getComputedStyle(element);
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Overview" }).click();
+  const mobileOverview=page.locator("[data-view='command']");
+  const mobileAtlas=mobileOverview.locator(".oa-atlas");
+  await mobileAtlas.waitFor({state:"visible",timeout:10000});
+  const mobileNavigationLayout=await page.locator("[aria-label='Dashboard views']").evaluate(nav=>{
+    const group=nav.querySelector(".axdash-mode-group");
+    const tabs=[...(group?.querySelectorAll(".axdash-mode")||[])].map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {top:rect.top,left:rect.left,right:rect.right,width:rect.width,height:rect.height};
+    });
+    const allModules=nav.querySelector(".axdash-all-modules")?.getBoundingClientRect();
+    return {tabs,allModules:allModules?{top:allModules.top,height:allModules.height,left:allModules.left,right:allModules.right}:null,
+      groupHeight:group?.getBoundingClientRect().height||0,viewport:document.documentElement.clientWidth};
+  });
+  if(mobileNavigationLayout.tabs.length!==4||
+    Math.max(...mobileNavigationLayout.tabs.map(tab=>tab.top))-Math.min(...mobileNavigationLayout.tabs.map(tab=>tab.top))>2||
+    mobileNavigationLayout.groupHeight>62||
+    mobileNavigationLayout.tabs.some(tab=>tab.height<48||tab.width<38)||
+    !mobileNavigationLayout.allModules||mobileNavigationLayout.allModules.height<48||
+    mobileNavigationLayout.allModules.right>mobileNavigationLayout.viewport+1){
+    throw new Error("Mobile dashboard perspectives must fit one compact row with a separate accessible All Modules route: "+JSON.stringify(mobileNavigationLayout));
+  }
+  const mobileOverviewState=await mobileOverview.evaluate(element=>{
+    const atlas=element.querySelector(".oa-atlas");
+    const atlasBox=atlas?.getBoundingClientRect();
+    const stageButtons=[...(atlas?.querySelectorAll("[data-testid='operations-atlas-node']")||[])].map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,height:rect.height};
+    });
+    const routeScroll=[...(atlas?.querySelectorAll(".oa-route-scroll")||[])].map(node=>({
+      clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,overflowX:getComputedStyle(node).overflowX
+    }));
+    return {atlasLeft:atlasBox?.left||0,atlasRight:atlasBox?.right||0,atlasWidth:atlasBox?.width||0,
+      stageButtons,routeScroll,documentWidth:document.documentElement.scrollWidth,
+      viewportWidth:document.documentElement.clientWidth};
+  });
+  if(mobileOverviewState.atlasLeft<0||
+    mobileOverviewState.atlasRight>mobileOverviewState.viewportWidth+1||
+    mobileOverviewState.documentWidth>mobileOverviewState.viewportWidth+1||
+    mobileOverviewState.stageButtons.some(control=>control.height<44)||
+    mobileOverviewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
+    throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
+  }
+  const mobileFocus=page.locator("[data-testid='operations-live-focus-mobile']");
+  if(await mobileFocus.getAttribute("data-expanded")!=="false")
+    throw new Error("Mobile live-focus details should start collapsed to prevent an endless page.");
+  const documentHeightBeforeDrawer=await page.evaluate(()=>document.documentElement.scrollHeight);
+  await mobileAtlas.locator("[data-testid='operations-atlas-node']").first().click();
+  if(await mobileFocus.getAttribute("data-expanded")!=="true")
+    throw new Error("Selecting a mobile route stage should open its animated live-focus drawer.");
+  const mobileDrawerMetrics=await mobileFocus.evaluate(node=>{
+    const details=node.querySelector(".oa-focus-details");
+    const detailsRect=details?.getBoundingClientRect();
+    const style=details?getComputedStyle(details):null;
+    const rect=node.getBoundingClientRect();
     return {
-      display: style.display,
-      width: bounds.width,
-      height: bounds.height,
-      bottomGap: window.innerHeight - bounds.bottom,
-      nodeCount: element.querySelectorAll(".ax-orb-lower-node").length
+      position:getComputedStyle(node).position,
+      left:rect.left,right:rect.right,bottom:rect.bottom,
+      detailsHeight:detailsRect?.height||0,
+      detailsMaxHeight:style?Number.parseFloat(style.maxHeight):0,
+      detailsOverflowY:style?.overflowY||"visible",
+      viewportHeight:window.innerHeight,
+      documentHeight:document.documentElement.scrollHeight,
+      titleColor:getComputedStyle(node.querySelector(".oa-focus-toggle strong")).color,
+      titleTextFill:getComputedStyle(node.querySelector(".oa-focus-toggle strong")).webkitTextFillColor,
+      actionColor:getComputedStyle(node.querySelector(".oa-focus-toggle>b")).color,
+      actionTextFill:getComputedStyle(node.querySelector(".oa-focus-toggle>b")).webkitTextFillColor,
+      labelColor:getComputedStyle(node.querySelector(".oa-focus-toggle small")).color,
+      labelTextFill:getComputedStyle(node.querySelector(".oa-focus-toggle small")).webkitTextFillColor,
+      buttonBackground:getComputedStyle(node.querySelector(".oa-focus-toggle")).backgroundColor
     };
   });
-  if (mobileRecordShellState.display === "none" || mobileRecordShellState.width <= 0 || mobileRecordShellState.height <= 0 || mobileRecordShellState.nodeCount !== 6 || mobileRecordShellState.bottomGap < 0) {
-    throw new Error("Mobile live 3D record shell is not visible or does not expose all six nodes: " + JSON.stringify(mobileRecordShellState));
+  const focusContrast=await mobileFocus.evaluate(node=>{
+    const parse=value=>{
+      const body=String(value||"").slice(String(value||"").indexOf("(")+1).split(")")[0];
+      const parts=body.split(",").slice(0,3).map(value=>Number.parseFloat(value.trim()));
+      return parts.length===3&&parts.every(Number.isFinite)?parts:null;
+    };
+    const luminance=channels=>channels.map(value=>{
+      const n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);
+    }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+    const contrast=(foreground,background)=>{
+      const fg=parse(foreground),bg=parse(background);if(!fg||!bg)return 0;
+      const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    };
+    const button=node.querySelector(".oa-focus-toggle"),bg=getComputedStyle(button).backgroundColor;
+    const selectors=["small","strong","b"];
+    return Object.fromEntries(selectors.map(selector=>{
+      const element=button.querySelector(selector),style=getComputedStyle(element);
+      return [selector,{color:style.color,textFill:style.webkitTextFillColor,contrast:contrast(style.color,bg),textFillContrast:contrast(style.webkitTextFillColor,bg)}];
+    }));
+  });
+  if(Object.values(focusContrast).some(value=>value.contrast<4.5||value.textFillContrast<4.5)){
+    throw new Error("Mobile Live Focus labels must retain readable paint contrast on the industrial surface: "+JSON.stringify(focusContrast));
   }
-  console.log("PASS mobile live 3D record shell:", JSON.stringify(mobileRecordShellState));
+  if(mobileDrawerMetrics.position!=="fixed"||
+    mobileDrawerMetrics.left<0||mobileDrawerMetrics.right>mobileOverviewState.viewportWidth+1||
+    mobileDrawerMetrics.bottom>mobileDrawerMetrics.viewportHeight+1||
+    mobileDrawerMetrics.detailsOverflowY!=="auto"||
+    mobileDrawerMetrics.detailsMaxHeight>mobileDrawerMetrics.viewportHeight*.45+1||
+    mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2||
+    mobileDrawerMetrics.documentHeight>documentHeightBeforeDrawer+1){
+    throw new Error("Mobile Live Focus must be a bounded overlay that does not extend page height: "+JSON.stringify({...mobileDrawerMetrics,documentHeightBeforeDrawer}));
+  }
+  await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-focus-drawer-390.png"});
+  await mobileFocus.getByRole("button",{name:/Hide details/}).click();
+  if(await mobileFocus.getAttribute("data-expanded")!=="false")
+    throw new Error("Mobile live-focus drawer did not collapse on request.");
+  console.log("PASS mobile job traveller: contained route rail, swipe-stage explorers and collapsible live-focus drawer");
+  // The active main page is the one resized to 390×844 immediately above; capture it here.
+  await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-390.png"});
+  const dashboardViewportMatrix=[
+    {width:360,height:800},{width:390,height:844},{width:412,height:915},
+    {width:768,height:900},{width:1440,height:960}
+  ];
+  for(const viewport of dashboardViewportMatrix){
+    await page.setViewportSize(viewport);
+    const audit=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+      const atlas=root.querySelector(".oa-atlas");
+      const desktopFocus=atlas?.querySelector(".oa-focus-desktop");
+      const mobileFocus=document.querySelector("[data-testid='operations-live-focus-mobile']");
+      const focus=window.innerWidth<=820?mobileFocus:desktopFocus;
+      const atlasRect=atlas?.getBoundingClientRect();
+      const focusRect=focus?.getBoundingClientRect();
+      const routeScroller=atlas?.querySelector(".oa-route-scroll");
+      const routeRect=routeScroller?.getBoundingClientRect();
+      const visibleStageCards=[...(atlas?.querySelectorAll(".oa-stage")||[])].filter(node=>{
+        const rect=node.getBoundingClientRect();
+        return !!routeRect&&rect.left>=routeRect.left-1&&rect.right<=routeRect.right+1;
+      }).length;
+      const controls=[
+        ...root.querySelectorAll(".oa-stage,.oa-stage-chip,.oa-lens-button,.oa-full-route-link,.oa-branch-field select"),
+        ...(window.innerWidth<=820&&mobileFocus?mobileFocus.querySelectorAll(".oa-focus-toggle"):desktopFocus?.querySelectorAll(".oa-focus-toggle")||[])
+      ];
+      const targets=[...controls].filter(node=>getComputedStyle(node).display!=="none")
+        .map(node=>({
+          label:node.getAttribute("aria-label")||node.innerText?.trim().slice(0,36)||node.className,
+          className:typeof node.className==="string"?node.className:"",
+          width:node.getBoundingClientRect().width,
+          height:node.getBoundingClientRect().height,
+          minHeight:getComputedStyle(node).minHeight
+        }));
+      return {
+        viewportWidth:document.documentElement.clientWidth,
+        documentWidth:document.documentElement.scrollWidth,
+        atlasLeft:atlasRect?.left??-1,atlasRight:atlasRect?.right??-1,
+        focusPosition:focus?getComputedStyle(focus).position:"missing",
+        focusRight:focusRect?.right??-1,
+        focusBottom:focusRect?.bottom??-1,
+        routeScrollWidth:routeScroller?.scrollWidth??0,
+        routeClientWidth:routeScroller?.clientWidth??0,
+        routeOverflowX:routeScroller?getComputedStyle(routeScroller).overflowX:"visible",
+        visibleStageCards,
+        smallestTarget:targets.reduce((smallest,target)=>Math.min(smallest,target.height),Infinity)
+      };
+    });
+    if(audit.documentWidth>audit.viewportWidth+1||
+      audit.atlasLeft<0||audit.atlasRight>audit.viewportWidth+1||
+      audit.routeScrollWidth>audit.routeClientWidth+1&&audit.routeOverflowX!=="auto"||
+      audit.smallestTarget<44||
+      (viewport.width<=412&&audit.visibleStageCards<2)||
+      (viewport.width<=820&&audit.focusPosition!=="fixed")||
+      (viewport.width>820&&audit.focusPosition==="fixed")||
+      (viewport.width<=820&&audit.focusRight>audit.viewportWidth+1)){
+      throw new Error("Dashboard responsive acceptance failed at "+viewport.width+"px: "+JSON.stringify(audit));
+    }
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log("PASS dashboard responsive matrix: 360 / 390 / 412 / 768 / 1440px; two route stages visible on phones, touch-safe controls and viewport-safe Live Focus");
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Business network" }).click();
+  const mobileBusinessNetwork=page.locator("[data-view='network']");
+  await mobileBusinessNetwork.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
+  const mobileNetworkState=await mobileBusinessNetwork.evaluate(element=>{
+    const rect=element.getBoundingClientRect();
+    const grid=element.querySelector(".axdash-network-grid");
+    const buttons=[...(grid?.querySelectorAll("button")||[])].map(button=>{
+      const box=button.getBoundingClientRect();
+      return {left:box.left,right:box.right,width:box.width,height:box.height};
+    });
+    return {left:rect.left,right:rect.right,width:rect.width,buttonCount:buttons.length,buttons,
+      documentWidth:document.documentElement.scrollWidth,viewportWidth:window.innerWidth};
+  });
+  if(mobileNetworkState.buttonCount!==6||mobileNetworkState.documentWidth>mobileNetworkState.viewportWidth+1||
+    mobileNetworkState.buttons.some(button=>button.left<0||button.right>mobileNetworkState.viewportWidth+1||button.height<44)){
+    throw new Error("Mobile Business Network must show six touch-safe shortcuts without horizontal overflow: "+JSON.stringify(mobileNetworkState));
+  }
+  if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
+    throw new Error("Mobile Business Network must retain one route to all modules.");
+  console.log("PASS mobile Business Network: six touch-safe shortcuts, all-modules route and no horizontal overflow");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   // Let the intentional drawer slide transition finish before measuring its bounds.

@@ -174,8 +174,10 @@ test("saved touch-target preference is reflected on the document root and reacts
     read("../src/experience/moduleExperience.css")
   ]);
   assert.match(settings, /value="touch">Larger 44px touch targets/);
-  assert.match(app, /readModuleExperiencePreferences\(\)\.controls/);
-  assert.match(app, /dataset\.axControlSize/);
+  assert.match(app, /const preferences = readModuleExperiencePreferences\(\)/);
+  assert.match(app, /dataset\.axDensity = preferences\.density/);
+  assert.match(app, /dataset\.axWorkspaceWidth = preferences\.width/);
+  assert.match(app, /dataset\.axControlSize = preferences\.controls/);
   assert.match(app, /MODULE_EXPERIENCE_CHANGE_EVENT/);
   assert.match(app, /MODULE_EXPERIENCE_STORAGE_KEY/);
   assert.match(css, /data-ax-control-size="touch"/);
@@ -183,18 +185,103 @@ test("saved touch-target preference is reflected on the document root and reacts
 });
 
 test("motion principle helpers are bounded, origin-aware and reduced-motion safe", async () => {
-  const [principles, dashboard, css] = await Promise.all([
+  const [principles, dashboard, ticker, css] = await Promise.all([
     read("../src/experience/motionPrinciples.ts"),
     read("../src/InteractiveDashboard.tsx"),
+    read("../src/visuals/NumberTicker.tsx"),
     read("../src/interactive-dashboard.css")
   ]);
   assert.match(principles, /resolveAxStaggerDelay/);
   assert.match(principles, /resolveAxRollingNumberTransition/);
   assert.match(principles, /resolveAxPointerOrigin/);
-  assert.match(dashboard, /Manufacturing overview/);
-  assert.match(dashboard, /axdash-simple-header/);
-  assert.doesNotMatch(dashboard, /useMotionValue|useAximachExperience|RollingMetricValue|<motion/);
+  assert.match(dashboard, /axdash-workspace-index/);
+  assert.match(dashboard, /QUICK_MODULES\.slice\(0,6\)/);
+  assert.doesNotMatch(dashboard, /Production desk|3D workspace|dashboard-command-masthead/);
+  assert.doesNotMatch(dashboard, /useMotionValue|RollingMetricValue/);
+  assert.match(dashboard, /import NumberTicker from "\.\/visuals\/NumberTicker"/);
+  assert.match(dashboard, /<NumberTicker value=\{value\} startValue=\{value\} aria-hidden="true" \/>/);
+  assert.match(ticker, /useSpring\(motionValue, \{ damping: 60, stiffness: 100 \}\)/);
+  assert.match(ticker, /springValue\.jump\(value\)/);
+  assert.match(ticker, /prefersReducedMotion/);
+  const navStart = dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd = dashboard.indexOf("</nav>", navStart);
+  assert.ok(navStart >= 0 && navEnd > navStart);
+  assert.doesNotMatch(dashboard.slice(navStart, navEnd), /<motion/,
+    "Dashboard navigation remains static and immediately responsive.");
   assert.match(css, /animation:none!important;transition:none!important/);
   assert.match(css, /scroll-snap-type:x proximity/);
   assert.match(css, /scroll-snap-align:start/);
+});
+
+
+test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of flattening a job into one sequence", async () => {
+  const [dashboard, atlas, atlasCss] = await Promise.all([
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/OperationsAtlas.tsx"),
+    read("../src/operations-atlas.css")
+  ]);
+  const start = dashboard.indexOf("const renderRoute = () =>");
+  const end = dashboard.indexOf("  return <section className={", start);
+  assert.ok(start >= 0 && end > start, "Dashboard route summary must exist.");
+  const routeSurface = dashboard.slice(start, end);
+  for (const prop of [
+    "operations={operations}",
+    "relationships={routeRelationships}",
+    "transportLegs={transportLegs}",
+    "machines={machines}",
+    "vendors={vendors}",
+    "selectedOperationId={selectedOperation?.id || \"\"}"
+  ]) {
+    assert.ok(routeSurface.includes(prop), "Operations Atlas missing source-of-truth prop: " + prop);
+  }
+  assert.doesNotMatch(routeSurface, /axdash-route-track|routeOperations/, "Do not render every saved operation as one fabricated linear route.");
+  assert.match(atlas, /aria-label="Route branch"/);
+  assert.match(atlas, /activeBranchOperations/);
+  assert.match(atlas, /data-testid="schedule-stage-rail"/);
+  assert.match(atlas, /data-testid="resource-stage-rail"/);
+  assert.match(atlas, /oa-selected-window/);
+  assert.match(atlas, /oa-selected-resources/);
+  assert.match(atlas, /oa-focus-toggle/);
+  assert.doesNotMatch(atlas, /oa-time-row|oa-resource-rows/);
+  assert.match(atlas, /whileHover=\{reducedMotion \? undefined : \{ y:-5/);
+  assert.match(atlasCss, /@keyframes oa-route-flow/);
+
+  assert.match(dashboard, /renderOperationRows\(showAllWorklist \? undefined : 8\)/);
+  assert.match(dashboard, /setShowAllWorklist/);
+  const shopFloorStart = dashboard.indexOf('{view === "production"');
+  const shopFloorEnd = dashboard.indexOf('{view === "network"', shopFloorStart);
+  const shopFloor = dashboard.slice(shopFloorStart, shopFloorEnd);
+  assert.ok(shopFloor.indexOf('axdash-production-metrics') < shopFloor.indexOf('dashboard-factory-floor'),
+    "Production status totals must appear before the optional factory visualisation.");
+
+  assert.match(atlas, /operation\.branch\?\.trim\(\) \|\| \"Main route\"/);
+  assert.match(atlas, /relationship\.relationshipType/);
+  assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
+  assert.match(atlas, /label: \"Schedule\"/);
+  assert.match(atlas, /label: \"Resources\"/);
+  assert.match(dashboard, /aria-live=\"polite\" aria-atomic=\"true\"/, "Data-sync changes should be announced to assistive technology.");
+});
+
+
+test("Main dashboard leads with the real job traveller instead of a generic KPI cockpit", async () => {
+  const [dashboard, atlas] = await Promise.all([
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/OperationsAtlas.tsx")
+  ]);
+  const overviewStart = dashboard.indexOf('{view === "command" &&');
+  const overviewEnd = dashboard.indexOf('{view === "production" &&', overviewStart);
+  assert.ok(overviewStart >= 0 && overviewEnd > overviewStart, "Overview surface must exist.");
+  const overview = dashboard.slice(overviewStart, overviewEnd);
+  assert.ok(overview.indexOf("{renderRoute()}") >= 0 &&
+    overview.indexOf("{renderRoute()}") < overview.indexOf('data-testid="dashboard-cockpit-operations"'),
+    "The saved job route must lead the Overview before the operation ledger.");
+  assert.doesNotMatch(overview, /DashboardSignalPanel|axdash-signal-panel|dashboard-process-flow-toggle/,
+    "The generic quantity ring, status tile strip and hidden process-flow toggle must not return.");
+  assert.doesNotMatch(overview, /axdash-selected-card|axdash-quick-actions/,
+    "Selected-operation detail must not be duplicated and quick module shortcuts must not repeat All Modules.");
+  assert.match(atlas, /ORDER ROUTE \/ SELECTED LINE/);
+  assert.match(atlas, /relationship\.poLineId === selected\.poLineId/);
+  assert.match(atlas, /activeBranchOperations/);
+  assert.match(atlas, /aria-label="Route branch"/);
+  assert.doesNotMatch(dashboard, /import DashboardSignalPanel/);
 });

@@ -202,9 +202,14 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
             <div className="ax-visual-style-grid">
               {DESIGN_STYLE_PRESETS.map(item=>{
                 const selected=(preference.designStyle??"industrial-engineering")===item.id;
+                const styleTokens=resolveDesignStyleTokens(item.id);
                 return <button type="button" key={item.id} className={"ax-visual-style-card"+(selected?" is-selected":"")}
                   aria-pressed={selected} onClick={()=>onChange({...preference,designStyle:item.id as DesignStyleId})}>
-                  <span className={"ax-visual-style-swatch treatment-"+item.surfaceTreatment}>
+                  <span className={"ax-visual-style-swatch treatment-"+item.surfaceTreatment} style={{
+                    "--ax-style-swatch-primary":styleTokens.accent,
+                    "--ax-style-swatch-secondary":styleTokens.secondaryAccent,
+                    "--ax-style-swatch-tertiary":styleTokens.tertiaryAccent
+                  } as CSSProperties}>
                     <i/><i/><i/>
                   </span>
                   <span><strong>{item.label}</strong><small>{item.description}</small></span>
@@ -227,11 +232,11 @@ export default function ThemeStudio({open,preference,systemDark,onChange,onApply
           </section>
 
 
-          <ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={tokens.accent} />
+          <ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={visualStyle.accent} />
 
-          <AdditionalDesignLab accent={tokens.accent} />
+          <AdditionalDesignLab accent={visualStyle.accent} />
 
-          <ComponentGallery accent={tokens.accent} />
+          <ComponentGallery accent={visualStyle.accent} />
 
           {preference.mode==="custom"&&<section className="ax-theme-section ax-theme-custom">
             <div className="ax-theme-section-heading"><div><strong>Custom colour controls</strong><small>HEX entry and native colour picker for each token</small></div>

@@ -62,6 +62,21 @@ test("ECharts and Manufacturing Universe use theme-aware saved visual palettes",
 
 import { DESIGN_STYLE_PRESETS, resolveDesignStyleTokens } from "../src/visualExperience.mjs";
 
+test("Manufacturing KPI tiles reuse the existing accessible Magic UI NumberTicker", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const ticker = read("src/visuals/NumberTicker.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"'));
+  assert.ok(dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'));
+  assert.ok(dashboard.includes('className="axdash-sr-only"'));
+  assert.ok(dashboard.includes('aria-live="polite" aria-atomic="true"'));
+  assert.ok(dashboardCss.includes(".axdash .axdash-sr-only"));
+  assert.ok(ticker.includes("useInView(ref, { once: true"));
+  assert.ok(ticker.includes("springValue.jump(value)"));
+  assert.ok(ticker.includes("prefersReducedMotion"));
+  assert.ok(ticker.includes("github.com/magicuidesign/magicui"));
+});
+
 test("Visual Experience Engine exposes 25 distinct design languages with complete adaptive tokens", () => {
   const expected = [
     "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
@@ -72,12 +87,48 @@ test("Visual Experience Engine exposes 25 distinct design languages with complet
   ];
   assert.deepEqual(DESIGN_STYLE_PRESETS.map(item => item.id), expected);
   assert.equal(new Set(DESIGN_STYLE_PRESETS.map(item => item.id)).size, 25);
+  const primaryAccents = new Set();
   for (const preset of DESIGN_STYLE_PRESETS) {
     const tokens = resolveDesignStyleTokens(preset.id);
-    for (const key of ["radiusSm","radiusMd","radiusLg","shadow","fontFamily","density","motionDuration","borderWidth"]) {
+    for (const key of ["radiusSm","radiusMd","radiusLg","shadow","fontFamily","density","motionDuration","borderWidth",
+      "accent","secondaryAccent","tertiaryAccent","iconTreatment","componentVariant"]) {
       assert.ok(tokens[key] !== undefined && tokens[key] !== "", preset.id + " missing " + key);
     }
+    for (const key of ["accent","secondaryAccent","tertiaryAccent"]) {
+      assert.match(tokens[key], /^#[0-9a-f]{6}$/i, preset.id + " has invalid " + key);
+    }
+    primaryAccents.add(tokens.accent);
   }
+  assert.equal(primaryAccents.size, 25, "Every design language must own a distinct primary accent.");
+});
+
+test("Each design language palette is exposed to Theme Studio and live dashboard styling", () => {
+  const visual = read("src/visualExperience.mjs");
+  const model = read("src/aximachThemeStudio.ts");
+  const studio = read("src/ThemeStudio.tsx");
+  const studioCss = read("src/aximach-theme-studio.css");
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  for (const token of ["--ax-style-accent","--ax-style-secondary-accent","--ax-style-tertiary-accent",
+    "--ax-style-icon-treatment","--ax-style-component-variant"]) {
+    assert.ok(model.includes('"'+token+'"'), "Missing global design token: " + token);
+  }
+  for (const swatchToken of ["--ax-style-swatch-primary","--ax-style-swatch-secondary","--ax-style-swatch-tertiary"]) {
+    assert.ok(studio.includes('"'+swatchToken+'"'), "Theme Studio does not expose " + swatchToken);
+    assert.ok(studioCss.includes("var("+swatchToken+")"), "Theme Studio does not render " + swatchToken);
+  }
+  assert.ok(visual.includes("const STYLE_PALETTES"));
+  assert.ok(dashboard.includes("data-icon-treatment={styleTokens.iconTreatment}"));
+  assert.ok(dashboard.includes("data-component-variant={styleTokens.componentVariant}"));
+  assert.ok(dashboardCss.includes("--axdash-accent:var(--ax-style-accent"));
+  assert.ok(dashboardCss.includes('data-icon-treatment="neon-outline"'));
+  assert.ok(dashboardCss.includes('data-component-variant="industrial"'));
+});
+
+test("Theme Studio live creative previews use the selected design-language palette", () => {
+  assert.ok(studio.includes('<ExperienceShowcase styleLabel={visualStyle.label} surfaceTreatment={visualStyle.surfaceTreatment} accent={visualStyle.accent} />'));
+  assert.ok(studio.includes('<AdditionalDesignLab accent={visualStyle.accent} />'));
+  assert.ok(studio.includes('<ComponentGallery accent={visualStyle.accent} />'));
 });
 
 test("Visual Experience Engine safely falls back for unknown style IDs and respects reduced motion", () => {
@@ -90,20 +141,37 @@ test("Visual Experience Engine safely falls back for unknown style IDs and respe
 });
 
 
-test("Manufacturing overview uses theme-aware readable text and a static surface", () => {
+test("AXIMACH Fieldbook uses a readable technical surface and common workspace index", () => {
   const dashboard = read("src/InteractiveDashboard.tsx");
   const dashboardCss = read("src/interactive-dashboard.css");
-  assert.ok(dashboard.includes("axdash-simple-heading"), "Dashboard must use the concise functional heading.");
-  assert.ok(dashboard.includes("Manufacturing overview"), "Dashboard title must use clear user-facing language.");
-  assert.ok(dashboardCss.includes(".axdash .axdash-simple-heading h1"));
-  assert.ok(dashboardCss.includes("color:var(--axdash-text)"));
-  assert.ok(dashboardCss.includes("color:var(--axdash-muted)"));
-  assert.ok(dashboardCss.includes("animation:none!important;transition:none!important"));
+  assert.ok(dashboard.includes("axdash-workspace-index"), "Overview must expose the common workspace index.");
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"), "Overview must retain the six direct workspace routes.");
+  assert.ok(!dashboard.includes("Production desk") && !dashboard.includes("3D workspace"), "Generic dashboard masthead and 3D CTA must stay removed.");
+  const fieldbookCss=read("src/interactive-dashboard-cockpit.css");
+  const dashboardDesignCss=read("src/aximach-main-dashboard-design.css");
+  assert.ok(dashboardDesignCss.includes("--axdash-control-bg:#0c1720"));
+  assert.ok(dashboardDesignCss.includes(".axdash-overview-pulse"));
+  assert.ok(dashboardDesignCss.includes(".oa-route-scroll"));
+  assert.ok(dashboardDesignCss.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
+
+  assert.ok(fieldbookCss.includes("--axdash-bg:#e9e5dc"));
+  assert.ok(fieldbookCss.includes("--axdash-accent:#c3633d"));
+  assert.ok(fieldbookCss.includes(".axdash-workspace-index-grid"));
   assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
   assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
     "An obsolete outer two-column grid must not constrain the compact dashboard layout.");
-  assert.ok(!dashboard.includes("<motion") && !dashboard.includes("RollingMetricValue"),
-    "Dashboard counters and navigation must not animate.");
+  const ticker = read("src/visuals/NumberTicker.tsx");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"') &&
+    dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'),
+    "KPI value changes must reuse the existing visual ticker without duplicating the animation component.");
+  assert.ok(ticker.includes("useSpring(motionValue, { damping: 60, stiffness: 100 })") &&
+    ticker.includes("springValue.jump(value)") && ticker.includes("prefersReducedMotion"),
+    "The shared ticker must keep bounded spring motion and a stationary reduced-motion fallback.");
+  const navStart = dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd = dashboard.indexOf("</nav>", navStart);
+  assert.ok(navStart >= 0 && navEnd > navStart);
+  assert.doesNotMatch(dashboard.slice(navStart, navEnd), /<motion/,
+    "Dashboard view navigation remains static.");
 });
 
 
@@ -136,4 +204,45 @@ test("Visual style tokens reach module-specific dashboard, record, graph and dir
     ".process-map-graph-card",".process-route-flow-card",".integration-directory-card",
     ".mechanical-icon-card",".linked-cost-card",".linked-timeline-card"
   ]) assert.ok(css.includes(selector), "Missing module surface style: " + selector);
+});
+
+
+test("Dashboard exposes all 25 real design languages and applies the selected style to its live surface", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const dashboardCss = read("src/interactive-dashboard.css");
+  const app = read("src/App.tsx");
+  assert.match(dashboard, /data-visual-style=\{designStyleId\}/);
+  assert.doesNotMatch(dashboard, /onOpenThemeStudio|Change visual style|Motion mode:/);
+  assert.match(app, /designStyleId=\{activeThemePreference\.designStyle/);
+  assert.match(app, /onOpenThemeStudio=\{openThemeStudio\}/);
+  assert.match(read("src/SettingsWorkspace.tsx"), /onOpenThemeStudio/);
+  for (const id of [
+    "minimalist-premium","swiss-editorial","enterprise-saas","glassmorphism","neumorphism",
+    "bento-grid","brutalist","neo-brutalism","cyberpunk","futuristic-sci-fi",
+    "cinematic-dark","luxury-metallic","holographic","organic-liquid","retro-futurism",
+    "y2k","terminal-developer","data-dense","scientific-technical","spatial-3d",
+    "generative-art","editorial-storytelling","high-contrast","industrial-engineering","mobile-first"
+  ]) {
+    assert.ok(dashboardCss.includes('data-visual-style="' + id + '"'), "Dashboard has no applied treatment for " + id);
+  }
+});
+
+test("Dashboard motion is user configurable and no longer globally disabled", () => {
+  const dashboard = read("src/InteractiveDashboard.tsx");
+  const css = read("src/interactive-dashboard.css");
+  assert.match(dashboard, /useAximachExperience/);
+  assert.match(dashboard, /effectiveMotion/);
+  assert.match(dashboard, /data-motion-mode=\{activeMotionMode\}/);
+  assert.doesNotMatch(dashboard, /cycleMotionMode|setMotionMode/);
+  assert.match(read("src/experience/ExperienceControls.tsx"), /Motion behaviour/);
+  assert.match(read("src/experience/ExperienceRuntime.tsx"), /prefers-reduced-motion/);
+  assert.match(dashboard, /aria-live="polite"/);
+  assert.match(dashboard, /aria-atomic="true"/);
+  assert.doesNotMatch(css, /\.axdash,\.axdash \*,\.axdash \*::before,\.axdash \*::after\{\s*animation:none!important;transition:none!important/);
+  for (const principle of [
+    "axdash-number-arrive","axdash-row-arrive","axdash-tone-red","view-transition-name:axdash-selected-operation",
+    "--axdash-origin","scroll-snap-type:x mandatory","overscroll-behavior-x:contain",
+    "axdash-process-flow-toggle[aria-expanded=\"true\"]","min-height:44px",
+    "prefers-reduced-motion:reduce","axdash-loading-skeleton","axdash-status-complete"
+  ]) assert.ok(css.includes(principle), "Missing dashboard principle behaviour: " + principle);
 });
