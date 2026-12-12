@@ -520,9 +520,27 @@ try {
   if(fullGraphState.nodeCount<2||!fullGraphState.aria?.includes("Route Flow graph"))
     throw new Error("The Atlas handoff must open the existing saved relationship graph, not a placeholder: "+JSON.stringify(fullGraphState));
   console.log("PASS Atlas handoff opens full saved Route Flow graph with exact selected PO-line context: "+JSON.stringify(fullGraphState));
-  const routeBackMetrics=await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").evaluate(node=>{
+  const desktopRouteBackMetrics=await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").evaluate(node=>{
     const rect=node.getBoundingClientRect();
     const style=getComputedStyle(node);
+    const header=node.closest(".route-flow-workspace-head");
+    return {
+      position:style.position,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+      height:rect.height,viewportWidth:document.documentElement.clientWidth,
+      viewportHeight:document.documentElement.clientHeight,headerContains:!!header
+    };
+  });
+  if(desktopRouteBackMetrics.position==="fixed"||!desktopRouteBackMetrics.headerContains||
+    desktopRouteBackMetrics.left<0||desktopRouteBackMetrics.right>desktopRouteBackMetrics.viewportWidth+1||
+    desktopRouteBackMetrics.top<0||desktopRouteBackMetrics.bottom>desktopRouteBackMetrics.viewportHeight+1||
+    desktopRouteBackMetrics.height<44){
+    throw new Error("Desktop Route Flow return action must remain an accessible in-header control: "+JSON.stringify(desktopRouteBackMetrics));
+  }
+  await page.setViewportSize({width:390,height:844});
+  const mobileRouteBack=page.getByTestId("route-flow-mobile-back");
+  await mobileRouteBack.waitFor({state:"visible",timeout:10000});
+  const mobileRouteBackMetrics=await mobileRouteBack.evaluate(node=>{
+    const rect=node.getBoundingClientRect(),style=getComputedStyle(node);
     const rail=document.querySelector("#aximach-navigation");
     return {
       position:style.position,zIndex:Number.parseInt(style.zIndex||"0",10),
@@ -532,14 +550,15 @@ try {
       railZIndex:rail?Number.parseInt(getComputedStyle(rail).zIndex||"0",10):0
     };
   });
-  if(routeBackMetrics.position!=="fixed"||routeBackMetrics.zIndex<=routeBackMetrics.railZIndex||
-    routeBackMetrics.left<0||routeBackMetrics.right>routeBackMetrics.viewportWidth+1||
-    routeBackMetrics.top<0||routeBackMetrics.bottom>routeBackMetrics.viewportHeight+1||
-    routeBackMetrics.height<44){
-    throw new Error("Route Flow return action must remain visible and above the global command rail: "+JSON.stringify(routeBackMetrics));
+  if(mobileRouteBackMetrics.position!=="fixed"||mobileRouteBackMetrics.zIndex<=mobileRouteBackMetrics.railZIndex||
+    mobileRouteBackMetrics.left<0||mobileRouteBackMetrics.right>mobileRouteBackMetrics.viewportWidth+1||
+    mobileRouteBackMetrics.top<0||mobileRouteBackMetrics.bottom>mobileRouteBackMetrics.viewportHeight-70||
+    mobileRouteBackMetrics.height<48){
+    throw new Error("Mobile Route Flow portal return action must be fixed, touch-safe and above the command rail: "+JSON.stringify(mobileRouteBackMetrics));
   }
-  await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").click();
+  await mobileRouteBack.click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
+  await page.setViewportSize({width:1440,height:1000});
 
   const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
   await operationSearch.fill("CNC");
@@ -2564,9 +2583,39 @@ try {
       detailsMaxHeight:style?Number.parseFloat(style.maxHeight):0,
       detailsOverflowY:style?.overflowY||"visible",
       viewportHeight:window.innerHeight,
-      documentHeight:document.documentElement.scrollHeight
+      documentHeight:document.documentElement.scrollHeight,
+      titleColor:getComputedStyle(node.querySelector(".oa-focus-toggle strong")).color,
+      titleTextFill:getComputedStyle(node.querySelector(".oa-focus-toggle strong")).webkitTextFillColor,
+      actionColor:getComputedStyle(node.querySelector(".oa-focus-toggle>b")).color,
+      actionTextFill:getComputedStyle(node.querySelector(".oa-focus-toggle>b")).webkitTextFillColor,
+      labelColor:getComputedStyle(node.querySelector(".oa-focus-toggle small")).color,
+      labelTextFill:getComputedStyle(node.querySelector(".oa-focus-toggle small")).webkitTextFillColor,
+      buttonBackground:getComputedStyle(node.querySelector(".oa-focus-toggle")).backgroundColor
     };
   });
+  const focusContrast=await mobileFocus.evaluate(node=>{
+    const parse=value=>{
+      const body=String(value||"").slice(String(value||"").indexOf("(")+1).split(")")[0];
+      const parts=body.split(",").slice(0,3).map(value=>Number.parseFloat(value.trim()));
+      return parts.length===3&&parts.every(Number.isFinite)?parts:null;
+    };
+    const luminance=channels=>channels.map(value=>{
+      const n=value/255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);
+    }).reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+    const contrast=(foreground,background)=>{
+      const fg=parse(foreground),bg=parse(background);if(!fg||!bg)return 0;
+      const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    };
+    const button=node.querySelector(".oa-focus-toggle"),bg=getComputedStyle(button).backgroundColor;
+    const selectors=["small","strong","b"];
+    return Object.fromEntries(selectors.map(selector=>{
+      const element=button.querySelector(selector),style=getComputedStyle(element);
+      return [selector,{color:style.color,textFill:style.webkitTextFillColor,contrast:contrast(style.color,bg),textFillContrast:contrast(style.webkitTextFillColor,bg)}];
+    }));
+  });
+  if(Object.values(focusContrast).some(value=>value.contrast<4.5||value.textFillContrast<4.5)){
+    throw new Error("Mobile Live Focus labels must retain readable paint contrast on the industrial surface: "+JSON.stringify(focusContrast));
+  }
   if(mobileDrawerMetrics.position!=="fixed"||
     mobileDrawerMetrics.left<0||mobileDrawerMetrics.right>mobileOverviewState.viewportWidth+1||
     mobileDrawerMetrics.bottom>mobileDrawerMetrics.viewportHeight+1||
