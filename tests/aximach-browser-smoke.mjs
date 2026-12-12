@@ -520,7 +520,7 @@ try {
   if(fullGraphState.nodeCount<2||!fullGraphState.aria?.includes("Route Flow graph"))
     throw new Error("The Atlas handoff must open the existing saved relationship graph, not a placeholder: "+JSON.stringify(fullGraphState));
   console.log("PASS Atlas handoff opens full saved Route Flow graph with exact selected PO-line context: "+JSON.stringify(fullGraphState));
-  await navigation.locator("button[title='Main Dashboard']").click();
+  await fullRouteWorkspace.getByTestId("route-flow-back-to-dashboard").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
 
   const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
