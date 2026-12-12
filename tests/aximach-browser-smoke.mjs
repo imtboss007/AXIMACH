@@ -363,7 +363,10 @@ try {
       const contrast=Object.fromEntries(selectors.map(selector=>{
         const node=element.querySelector(selector);
         const labelNode=selector===".axdash-mode"?(node?.querySelector("strong")||node):node;
-        const foreground=labelNode?parse(getComputedStyle(labelNode).color):null;
+        const labelStyle=labelNode?getComputedStyle(labelNode):null;
+        const foreground=labelStyle
+          ? (parse(labelStyle.webkitTextFillColor)||parse(labelStyle.color))
+          : null;
         const surface=selector.startsWith(".oa-focus")?atlasRaised:
           selector.startsWith(".oa-")?atlasPanel:nearestOpaqueSurface(node,renderedDashboardSurface);
         return [selector,ratio(foreground,surface)];

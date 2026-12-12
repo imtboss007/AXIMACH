@@ -1612,3 +1612,51 @@
 :root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content .axdash {
   gap:18px!important;
 }
+
+
+/* Final readability authority for the dashboard control strip and quick
+   workspace cards. The application light-shell rule paints strong/b elements
+   with a fixed dark WebKit text-fill; this leaks through computed color and
+   produces dark-on-dark labels on the dashboard's dark shell. Use the
+   dashboard preset's own paired panel/ink tokens and reset text-fill too. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-modebar{
+  background:var(--axdash-control-panel)!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:var(--ax-style-radius-lg,10px)!important;
+  padding:6px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode{
+  background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:var(--ax-style-radius-md,8px)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode strong{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode small{
+  color:var(--axdash-control-muted)!important;
+  -webkit-text-fill-color:var(--axdash-control-muted)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode.is-active{
+  background:color-mix(in srgb,var(--axdash-control-accent) 10%,var(--axdash-control-panel))!important;
+  border-color:var(--axdash-control-accent)!important;
+  color:var(--axdash-control-text)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-grid button{
+  background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
+  border-color:var(--axdash-control-line)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-grid button strong{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading h2{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+}
