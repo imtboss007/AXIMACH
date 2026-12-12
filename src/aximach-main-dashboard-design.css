@@ -865,3 +865,142 @@
     max-width:62px!important;white-space:normal!important;line-height:1.1!important;
   }
 }
+
+/* Shop Floor: show the actual execution pulse first and keep the asset register
+   dense enough to scan without turning the view into a long stack. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-height:80px!important;padding:12px 15px!important;
+  border:1px solid var(--axdash-line)!important;border-top:2px solid var(--axdash-accent)!important;
+  border-radius:8px!important;background:var(--axdash-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner h2{
+  margin:4px 0!important;font-size:18px!important;color:var(--axdash-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner p{
+  margin:4px 0 0!important;font-size:10px!important;color:var(--axdash-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring{
+  width:70px!important;height:70px!important;flex-basis:70px!important;padding:5px!important;
+  background:conic-gradient(var(--axdash-accent) var(--completion,0%),var(--axdash-raised) 0);
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring>span{
+  border:0!important;background:var(--axdash-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring strong{
+  font-size:17px!important;color:var(--axdash-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric{
+  min-height:66px!important;padding:8px 9px!important;gap:8px!important;
+  border:1px solid var(--axdash-line)!important;border-radius:7px!important;
+  background:var(--axdash-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-icon{
+  width:29px!important;height:29px!important;flex-basis:29px!important;border-radius:6px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy small{
+  font-size:9px!important;color:var(--axdash-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy strong{
+  margin-top:1px!important;font-size:19px!important;color:var(--axdash-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy em{
+  display:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel{
+  padding:13px 15px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel .axdash-panel-heading{
+  margin-bottom:5px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel .axdash-panel-heading p{
+  font-size:10px!important;color:var(--axdash-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-data-note{
+  padding-top:8px!important;font-size:9px!important;color:var(--axdash-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-panel{
+  padding:13px 15px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-layout{
+  grid-template-columns:minmax(0,1.4fr) minmax(235px,.8fr)!important;gap:10px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene{
+  min-height:0!important;padding:11px!important;border:1px solid var(--axdash-line)!important;
+  border-radius:7px!important;background:var(--axdash-bg)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene:before{
+  opacity:.12!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-unit{
+  min-height:116px!important;padding:8px!important;gap:5px!important;
+  border:1px solid var(--axdash-line)!important;border-radius:6px!important;
+  background:var(--axdash-panel)!important;box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-visual{
+  width:30px!important;height:28px!important;border-radius:5px!important;
+  background:var(--axdash-raised)!important;color:var(--axdash-accent)!important;box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector{
+  min-width:0!important;padding:11px!important;border:1px solid var(--axdash-line)!important;
+  border-radius:7px!important;background:var(--axdash-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector-art{
+  width:43px!important;height:39px!important;margin:7px 0!important;
+  border:1px solid var(--axdash-line)!important;background:var(--axdash-raised)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector h3{
+  margin:5px 0 2px!important;color:var(--axdash-text)!important;font-size:14px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector p{
+  margin:2px 0 7px!important;color:var(--axdash-muted)!important;font-size:9px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid{
+  gap:5px!important;margin-bottom:8px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid div{
+  padding:6px!important;border:1px solid var(--axdash-line)!important;border-radius:5px!important;
+  background:var(--axdash-bg)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid dt{
+  color:var(--axdash-muted)!important;font-size:8px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid dd{
+  margin-top:3px!important;color:var(--axdash-text)!important;font-size:9px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-worklist-footer{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;margin-top:9px!important;padding-top:9px!important;
+  border-top:1px solid var(--axdash-line)!important;color:var(--axdash-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-worklist-footer button{
+  min-height:38px!important;padding:6px 10px!important;
+  border:1px solid var(--axdash-line)!important;border-radius:6px!important;
+  background:var(--axdash-raised)!important;color:var(--axdash-accent)!important;
+}
+@media(max-width:680px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-controls{
+    grid-template-columns:minmax(0,1fr)!important;gap:7px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-controls .axdash-filterbar{
+    justify-content:flex-start!important;flex-wrap:wrap!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector-art{
+    display:none!important;
+  }
+}
