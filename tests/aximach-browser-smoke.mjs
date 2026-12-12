@@ -432,6 +432,18 @@ try {
   if(!shaftBranchValue)throw new Error("Operations Atlas fixture is missing the Shaft subassembly branch.");
   await branchPicker.selectOption(shaftBranchValue);
   if(await operationsAtlas.locator("[data-testid='operations-atlas-node']").count()<2)throw new Error("Operations Atlas did not render the selected saved route branch.");
+  const routeLinkSemantics=await operationsAtlas.locator("[data-testid='operations-atlas-link']").evaluateAll(nodes=>nodes.map(node=>({
+    state:node.getAttribute("data-link-state"),
+    type:node.getAttribute("data-link-type"),
+    hasArrow:!!node.querySelector("svg"),
+    hasSequenceMarker:!!node.querySelector(".oa-route-sequence-mark")
+  })));
+  if(routeLinkSemantics.some(link=>
+    (link.state==="sequence-only"&&(link.hasArrow||!link.hasSequenceMarker||link.type))||
+    (link.state==="saved-relationship"&&(!link.hasArrow||!link.type))||
+    !["sequence-only","saved-relationship"].includes(link.state))){
+    throw new Error("Route traveller must distinguish saved relationships from sequence-only adjacency: "+JSON.stringify(routeLinkSemantics));
+  }
   const atlasNode=operationsAtlas.locator("[data-testid='operations-atlas-node']").nth(1);
   const selectedStageName=await atlasNode.locator(":scope > strong").innerText();
   await atlasNode.click();
@@ -2421,6 +2433,28 @@ try {
   await mobileAtlas.locator("[data-testid='operations-atlas-node']").first().click();
   if(await mobileFocus.getAttribute("data-expanded")!=="true")
     throw new Error("Selecting a mobile route stage should open its animated live-focus drawer.");
+  const mobileDrawerMetrics=await mobileFocus.evaluate(node=>{
+    const details=node.querySelector(".oa-focus-details");
+    const detailsRect=details?.getBoundingClientRect();
+    const style=details?getComputedStyle(details):null;
+    const rect=node.getBoundingClientRect();
+    return {
+      position:getComputedStyle(node).position,
+      left:rect.left,right:rect.right,bottom:rect.bottom,
+      detailsHeight:detailsRect?.height||0,
+      detailsMaxHeight:style?Number.parseFloat(style.maxHeight):0,
+      detailsOverflowY:style?.overflowY||"visible",
+      viewportHeight:window.innerHeight
+    };
+  });
+  if(mobileDrawerMetrics.position!=="fixed"||
+    mobileDrawerMetrics.left<0||mobileDrawerMetrics.right>mobileOverviewState.viewportWidth+1||
+    mobileDrawerMetrics.bottom>mobileDrawerMetrics.viewportHeight+1||
+    mobileDrawerMetrics.detailsOverflowY!=="auto"||
+    mobileDrawerMetrics.detailsMaxHeight>mobileDrawerMetrics.viewportHeight*.45+1||
+    mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2){
+    throw new Error("Mobile Live Focus must be a bounded, internally scrollable bottom drawer: "+JSON.stringify(mobileDrawerMetrics));
+  }
   await mobileFocus.getByRole("button",{name:/Hide details/}).click();
   if(await mobileFocus.getAttribute("data-expanded")!=="false")
     throw new Error("Mobile live-focus drawer did not collapse on request.");
