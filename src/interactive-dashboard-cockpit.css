@@ -1188,24 +1188,25 @@
   color:#536877!important;
   -webkit-text-fill-color:#536877!important;
 }
-/* A light Fieldbook remains ink-on-paper even when the rest of the shell is dark. */
-.app-shell[data-theme="dark"] .page-content .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] :is(
+/* Industrial Engineering is a dark instrument surface in both shell modes.
+   Never apply the shell's light-paper ink colours to its headings or metadata. */
+.app-shell[data-theme] .page-content .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] :is(
   .axdash-workspace-index-heading h2,.oa-heading-copy h2,.oa-focus h3,
   .oa-focus-status strong,.oa-focus-quantities strong,.oa-focus-fields strong,
   .oa-route-stamp small,.axdash-panel-heading h2,.axdash-operation-main strong,
   .axdash-priority-list strong
 ){
-  color:#172c39!important;
-  -webkit-text-fill-color:#172c39!important;
+  color:var(--axdash-control-text,#edf5f7)!important;
+  -webkit-text-fill-color:var(--axdash-control-text,#edf5f7)!important;
 }
-.app-shell[data-theme="dark"] .page-content .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] :is(
+.app-shell[data-theme] .page-content .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] :is(
   .axdash-panel-heading p,.oa-heading-copy p,.oa-focus>p,.oa-focus-fields small,
   .oa-focus-quantities small,.oa-view-caption small,.oa-provenance,.oa-related button small,
   .oa-stage-resource,.oa-stage-bottom em,.axdash-operation-main small,.axdash-operation-meta,
   .axdash-panel-footer,.axdash-priority-list small
 ){
-  color:#5e6b72!important;
-  -webkit-text-fill-color:#5e6b72!important;
+  color:var(--axdash-control-muted,#b7c7cf)!important;
+  -webkit-text-fill-color:var(--axdash-control-muted,#b7c7cf)!important;
 }
 
 /* Theme-coherent Fieldbook canvas for every non-Industrial preset.
