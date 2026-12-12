@@ -3637,3 +3637,34 @@ body{background:#f1f5fa!important;color:#12263f!important}
   }
   .app-shell .ax-followup-assignment-trigger{min-height:44px!important;box-sizing:border-box!important}
 }
+
+
+/* Full Route Flow has a viewport-level return action. Keep it above the
+   persistent bottom command rail so the workspace can always be exited even
+   when the rail occupies the lower part of a short mobile WebView. */
+.app-shell:has(.route-flow-workspace) .route-flow-back-to-dashboard{
+  position:fixed!important;
+  right:14px!important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+  z-index:130!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-width:112px!important;
+  min-height:46px!important;
+  padding:9px 13px!important;
+  border:1px solid var(--ax-ws-border,#9bb3ce)!important;
+  border-radius:10px!important;
+  background:var(--ax-ws-panel,#fff)!important;
+  color:var(--ax-ws-text,#1d3553)!important;
+  box-shadow:0 8px 24px rgba(7,20,37,.22)!important;
+  pointer-events:auto!important;
+}
+.app-shell:has(.route-flow-workspace) .route-flow-back-to-dashboard svg{
+  flex:0 0 auto!important;
+  color:var(--ax-ws-accent,#397be7)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell:has(.route-flow-workspace) .route-flow-back-to-dashboard{transition:none!important}
+}
