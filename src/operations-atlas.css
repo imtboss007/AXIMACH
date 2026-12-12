@@ -766,3 +766,6 @@
   .oa-atlas .oa-stage,.oa-atlas .oa-stage-chip{transition:none!important}
   .oa-atlas .oa-focus-details{transition:none!important}
 }
+
+/* Anchor the spring-selected outline to its own stage card. */
+.oa-atlas .oa-stage{position:relative}
