@@ -1207,3 +1207,16 @@
   color:#5e6b72!important;
   -webkit-text-fill-color:#5e6b72!important;
 }
+
+/* Android 12 touch-target correction:
+   A later industrial-style override reduced the All Modules link to 42px.
+   Keep the compact visual treatment, but restore a reliable 48px hit area. */
+@media(max-width:600px){
+  .axdash.dashboard-cockpit-redesign .axdash-all-modules{
+    min-height:48px!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    padding-top:10px!important;
+    padding-bottom:10px!important;
+  }
+}
