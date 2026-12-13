@@ -333,3 +333,34 @@ The source and corresponding regression-test changes have been read back from th
 - The 90,000-dot statue, blueprint morph, gravity page, jelly scroll, page-road and consumer product spin remain showcase candidates, deferred or rejected as already recorded in Section 4 and the owner-supplied reference extension.
 - Reduced motion and low-power modes disable continuous effects, not semantic status, saved graph relationships, manual selection, keyboard controls or data access.
 
+
+
+## 14. Semantic manufacturing colour inventory — initial source map
+
+This section records the existing colour owners without changing or recolouring manufacturing semantics. The values below are not interchangeable palettes: process category, route relationship, operation lifecycle, machine availability, tooling condition and fixture availability describe different facts.
+
+| Semantic domain | Canonical source / actual entries | Existing visual owners observed | Audit boundary |
+|---|---|---|---|
+| Process category | src/processPalette.ts — 18 named category colours plus a 16-colour stable hash fallback palette. Explicit saved operation colours override category defaults; three legacy shared-blue defaults are intentionally ignored. | ProcessUniverse nodes, 3D process labels and other callers of resolveProcessColor. | Category identity is not operation status. Do not replace it with green/amber/red lifecycle colours. |
+| Relationship type | src/routeRelationshipStyles.mjs — 23 connector definitions: 21 persisted operation-to-operation relationships plus dedicated Material and Transport definitions. Each has light/dark colours and optional dash/criteria metadata. | React Flow relationship edges, 3D route connectors and connector legends. | A relationship colour denotes edge semantics, not the lifecycle state of either endpoint. Material and transport links remain owned by their record domains. |
+| Operation / transport lifecycle | src/manufacturingData.ts LifecycleStatus — 7 values: Planned, Queued, Running, Complete, Quality hold, Rejected, Delayed. | src/aximach-ui.css Gantt bars, rows, status tags, process-universe nodes and dashboard route nodes; src/styles.css linked-process nodes; src/operations-atlas.css status labels; selected dashboard styles in src/aximach-visual-fixes.css. | The same lifecycle value has several historical component-specific treatments. Verify every consumer before proposing a shared token migration. |
+| Machine availability | src/manufacturingData.ts MachineStatus — 6 values: Available, Running, Planned maintenance, Under maintenance, Breakdown, Retired. | Machine availability chips, including .machine-availability-chip.status-breakdown in src/aximach-visual-fixes.css; other status labels require component-level review. | Machine state is distinct from operation LifecycleStatus. |
+| Tooling asset condition | src/manufacturingData.ts ToolingAssetStatus — 5 values: Available, In use, Needs regrind, Under maintenance, Retired. | Tooling register controls and status display; the full rendered state mapping still requires route-level inspection. | “Needs regrind” is a maintenance condition, not a rejected production operation. |
+| Fixture / workholding availability | src/manufacturingData.ts FixtureAssetStatus — 4 values: Available, In use, Under maintenance, Retired. | Fixture register controls and status display; the full rendered state mapping still requires route-level inspection. | Keep fixture availability separate from machine or operation status. |
+| Other status domains | The same data model also defines maintenance work orders, component transport stops, route-relationship status, customer status, prospect stage and data-sync status. | Each owner has a distinct UI and must be checked in its own module. | Do not coerce non-operation states into LifecycleStatus without a domain rule. |
+
+### Concrete legacy colour findings
+
+- src/aximach-ui.css defines .process-universe-node.status-complete, .status-running and .status-quality-hold, and status-tag / Gantt-bar treatments for complete, running, planned, queued, quality-hold, rejected and delayed.
+- The process-universe node-state block around lines 771–782 is duplicated again around lines 4456–4467 in the same stylesheet. This is a confirmed duplicate style block; it is not yet removed because the cascade and later overrides need a dedicated regression review.
+- src/styles.css includes linked-process node accents for running, complete and quality-hold; a legacy .record-state treatment; and state-specific record-state variants.
+- src/operations-atlas.css uses a status dot with alert variation and text treatment for quality-hold, delayed and blocked; its later visual variant changes the same semantic alert to a different colour.
+- src/aximach-visual-fixes.css contains a direct breakdown-chip treatment and dashboard execution tones for warning, complete and running.
+- src/processPalette.ts and src/routeRelationshipStyles.mjs are semantic registries, but several consuming styles remain hard-coded in legacy component stylesheets rather than a single resolved token map.
+
+### Decision
+
+No colour values, operation status strings, record fields, route IDs, connector IDs, or data schemas were changed by this inventory. Do not perform a blanket colour replacement. Next validation must capture the exact class-to-data mapping for every affected module and compare light, dark, high-contrast and industrial-engineering presets, including non-colour status labels and WCAG contrast. The duplicate node-state block is a cleanup candidate only after rendering regression coverage proves there is no intentional cascade difference.
+
+**T002 status:** inventory started and source owners identified; not marked complete. A full route-by-route consumer audit and rendered-state comparison remain outstanding.
+
