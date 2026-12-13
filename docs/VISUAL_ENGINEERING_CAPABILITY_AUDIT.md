@@ -273,3 +273,39 @@ Requirement traceability additions:
 | AXD-MOB-003 | Mobile Live Focus text and action remain readable against instrument surface | `src/aximach-main-dashboard-design.css` | Implemented; rendered-colour/text-fill contrast assertion added |
 
 These changes are not marked passed until the Actions run for the latest PR head completes and its browser screenshots are reviewed.
+
+
+## 12. V7 Section 25 visual-reference implementation inventory
+
+The following counts are verified against the current source files and stylesheet in this branch. They describe local Experience Lab choices; they are not production-wide capability counts.
+
+| Local preview family | Actual choices | Source evidence | Status / boundary |
+|---|---:|---|---|
+| Background treatments | 15 | `src/experience/AdditionalDesignLab.tsx` option IDs and `src/experience/showcase.css` `.axbg-*` rules | Each choice has a corresponding CSS pseudo-element treatment. The preview is local to the Lab; no claim that all 22 workspaces use these backgrounds. |
+| Text treatments | 18 | `textOptions` indices 0–17 and `src/experience/showcase.css` `.axtext-*` rules | All 18 indices have a CSS treatment. Motion remains subject to the OS reduced-motion stylesheet; the user-selectable reduced preview is local to ExperienceShowcase's motion/particle examples. |
+| Navigation patterns | 10 | `navOptions` indices 0–9 and `src/experience/showcase.css` `.axnav-*` rules | Ten selectable drawer treatments; all remain isolated previews. They do not replace the production command rail or mobile navigation. |
+| Component families | 20 | `src/experience/ComponentGallery.tsx` and `src/experience/showcase.css` `.axcg-*` styles | Local interactive examples, including sheets, drawers, dialogs, toast, menus, popovers, tooltips, navigation, accordion, stepper, segmented controls, toggles, carousel, range, chips, breadcrumbs, skeleton, pagination, badges and empty state. |
+| Experience Lab categories | 6 | `src/experience/ExperienceShowcase.tsx` | UI details, motion, VFX, 3D/depth, data views and accessibility. |
+| Registered VFX entries | 8 | `src/experience/vfxRegistry.ts` | Five active and three planned. Only active effects can enter the runtime resolver; reduced-motion and low-power gates are enforced. |
+| Particle preview | 34 points | `ParticlePreview` in `src/experience/ExperienceShowcase.tsx` | A lightweight 34-point Canvas network preview. It is **not** the 90,000-dot particle sculpture reference. It now obeys the local reduced-motion preview, the OS reduced-motion preference and document visibility. |
+
+### Section 25 concept decisions and actual target fit
+
+| Owner-supplied concept | Current AXIMACH evidence / decision | Status |
+|---|---|---|
+| Particle scatter — 90,000-dot statue | Existing 34-point Canvas preview is a different, lightweight effect. A 90,000-dot statue would require a separately budgeted, opt-in renderer and target artwork; no current industrial workflow justifies it. | SHOWCASE CANDIDATE; NOT IMPLEMENTED |
+| Blueprint reveal | A restrained technical grid exists on the manufacturing route surface. It is not a blueprint-to-finished-architecture morph; that requires a verified CAD/model pair. | GRID EXISTING; REVEAL DEFERRED |
+| Gravity page | Whole-page collapse/fall would make operational navigation and data-entry unpredictable. | REJECT FOR CORE |
+| Exploded view | Meaningful only when backed by genuine assembly geometry, part identities and saved relationships. Current schematic 3D is not as-built CAD. | DEFER UNTIL REAL GEOMETRY |
+| Jelly scroll | Elastic deformation of operational cards adds distraction and compromises predictable reading/selection. | REJECT FOR CORE |
+| Page road | A driving metaphor does not improve PO-line planning or execution. | REJECT FOR CORE |
+| Flavor spin | Consumer product/bottle storytelling does not match the manufacturing command workflow. | NOT APPLICABLE |
+| Photo tunnel | No product-storytelling/media collection workflow is established for this manufacturing interface. | DEFER / NOT SELECTED |
+| Spiral gallery | No justified operational data use; an unbounded gallery would harm record navigation. | DEFER / NOT SELECTED |
+| Letter portal | Editorial storytelling transition is not relevant to the current operational workflows. | DEFER / NOT SELECTED |
+
+The ten concept names remain permanent review inputs in `docs/AXIMACH_VISUAL_REFERENCE_EXTENSION.md` and the governing master specification. A preview catalogue, a CSS treatment, or a decision record does not imply implementation of the named concept. Any later implementation must identify the exact screen, trigger, real data/assets, controls, reset, accessibility fallback, resource budget and test evidence.
+
+### Additional visual engineering audit boundary
+
+The current source confirms a shared theme-token layer for application chrome, page typography, common panels/inputs/buttons, graph/3D surfaces and selected data views. It does not yet prove that every nested form, table, icon, status marker or state across every workspace has been visually reviewed under all 25 presets. The open Feature 002 tasks T002 and T005–T012/T014–T017 remain the application-wide convergence backlog.
