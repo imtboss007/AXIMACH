@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, ChevronDown, Factory, Gauge, GitBranch, Link2, Network, Package, ShieldCheck, Truck, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, CalendarDays, ChevronDown, Drill, Factory, Flame, Gauge, GitBranch, Layers3, Link2, Network, Package, Paintbrush, ScanLine, Truck, Wrench, type LucideIcon } from "lucide-react";
 import type {
   ComponentTransportLegRecord, MachineRecord, OperationRecord,
   RouteRelationshipRecord, VendorRecord
@@ -36,13 +35,31 @@ const dateLabel = (value?: string) => value ? value.slice(0, 10) : "Not recorded
 const statusClass = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const isAttention = (value: string) => /hold|delay|fail|blocked|overdue/i.test(value);
 
-const operationIcon = (operation: OperationRecord): LucideIcon => {
+const operationFamily = (operation: OperationRecord): string => {
   const label = [operation.name, operation.category, operation.subcategory].filter(Boolean).join(" ").toLowerCase();
-  if (/quality|inspection|metrology|test|acceptance/.test(label)) return ShieldCheck;
-  if (/assembly|installation|fit-up|subassembly/.test(label)) return Boxes;
-  if (/weld|fabricat|laser|cutting|forming|coating/.test(label)) return Factory;
-  if (/cnc|machin|turning|milling|drilling|grinding|edm|boring/.test(label)) return Gauge;
-  return Wrench;
+  if (/quality|inspection|metrology|test|acceptance|measurement|calibration/.test(label)) return "inspection";
+  if (/transport|dispatch|delivery|logistics|loading|unloading/.test(label)) return "transport";
+  if (/anodis|electroplat|plating|coating|paint|surface finish|corrosion|polish|buff/.test(label)) return "finishing";
+  if (/heat treat|heat treatment|tempering|hardening|anneal|furnace/.test(label)) return "thermal";
+  if (/weld|fabricat|laser|cutting|forming|bending|press/.test(label)) return "fabrication";
+  if (/assembly|installation|fit-up|subassembly|fasten|packing/.test(label)) return "assembly";
+  if (/cnc|machin|turning|milling|drilling|grinding|edm|boring|tapping/.test(label)) return "machining";
+  if (/material|raw stock|receipt|inventory|store/.test(label)) return "material";
+  return "general";
+};
+
+const operationIcon = (operation: OperationRecord): LucideIcon => {
+  switch (operationFamily(operation)) {
+    case "inspection": return ScanLine;
+    case "transport": return Truck;
+    case "finishing": return Paintbrush;
+    case "thermal": return Flame;
+    case "fabrication": return Factory;
+    case "assembly": return Boxes;
+    case "machining": return Drill;
+    case "material": return Layers3;
+    default: return Wrench;
+  }
 };
 
 export default function OperationsAtlas({
@@ -51,14 +68,8 @@ export default function OperationsAtlas({
 }: Props) {
   const [lens, setLens] = useState<Lens>("flow");
   const [focusExpanded, setFocusExpanded] = useState(false);
-  const [focusPortalHost, setFocusPortalHost] = useState<HTMLElement | null>(null);
   const selected = operations.find(operation => operation.id === selectedOperationId) || operations[0];
 
-  useEffect(() => {
-    // Keep the mobile inspector outside the Atlas overflow-clipping surface,
-    // while retaining the dashboard root so its active design tokens inherit.
-    setFocusPortalHost(document.querySelector<HTMLElement>("[data-testid='dashboard-cockpit']"));
-  }, []);
 
   const lineOperations = useMemo(() => selected
     ? operations.filter(operation => operation.poLineId === selected.poLineId)
@@ -178,7 +189,7 @@ export default function OperationsAtlas({
   const renderFocus = (surface: "desktop" | "mobile") => {
     const detailsId = "operations-live-focus-details-" + surface;
     return <aside className={"oa-focus oa-focus-" + surface}
-      aria-label={surface === "mobile" ? "Selected operation focus bottom sheet" : "Selected operation focus"}
+      aria-label={surface === "mobile" ? "Selected operation details" : "Selected operation focus"}
       data-testid={"operations-live-focus-" + surface}
       data-expanded={focusExpanded}>
       <button type="button" className="oa-focus-toggle" aria-expanded={focusExpanded}
@@ -303,6 +314,7 @@ export default function OperationsAtlas({
                       : <span className="oa-route-sequence-mark" aria-hidden="true"/>}
                   </motion.span>}
                   <motion.button type="button" className={"oa-stage" + (isSelected ? " is-selected" : "")}
+                    data-process-family={operationFamily(operation)}
                     data-testid="operations-atlas-node" aria-pressed={isSelected}
                     aria-label={"Stage " + operation.sequence + ": " + operation.name + ", " + operation.status + ", " + percentComplete(operation) + " percent complete"}
                     layout="position"
@@ -313,7 +325,7 @@ export default function OperationsAtlas({
                     transition={reducedMotion ? { duration: 0 } : { duration: .2, delay: Math.min(index * .035, .175) }}
                     onClick={() => selectStage(operation.id)}>
                     <span className="oa-stage-top"><small>STAGE {String(operation.sequence).padStart(2, "0")}</small>
-                      <span className="oa-stage-icon" aria-hidden="true"><StageIcon size={15} strokeWidth={1.8}/></span>
+                      <span className="oa-stage-icon" aria-hidden="true"><StageIcon size={18} strokeWidth={1.85}/></span>
                       <i className={"oa-status-dot" + (isAttention(operation.status) ? " is-alert" : "")} /></span>
                     <strong>{operation.name}</strong>
                     <span className="oa-stage-resource">{operation.machine || operation.category || "Process not recorded"}</span>
@@ -458,7 +470,7 @@ export default function OperationsAtlas({
       </div>
 
       {renderFocus("desktop")}
+      {renderFocus("mobile")}
     </div>
-    {focusPortalHost ? createPortal(renderFocus("mobile"), focusPortalHost) : null}
   </section>;
 }
