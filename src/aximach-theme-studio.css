@@ -919,3 +919,32 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
     transition:none!important;
   }
 }
+
+
+/* Shared operational control states: theme-aware, explicit and independent of record-status colours. */
+.app-shell[data-theme] .page-content .workspace-page :is(button,input,select,textarea,[role="button"]):disabled,
+.app-shell[data-theme] .page-content .workspace-page :is(button,input,select,textarea,[role="button"])[aria-disabled="true"] {
+  cursor: not-allowed !important;
+  opacity: .56 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+.app-shell[data-theme] .page-content .workspace-page :is(button,[role="button"])[aria-pressed="true"] {
+  border-color: var(--ax-theme-accent) !important;
+  background: var(--ax-theme-selected) !important;
+  color: var(--ax-theme-active) !important;
+}
+.app-shell[data-theme] .page-content .workspace-page :is(input,select,textarea)[aria-invalid="true"],
+.app-shell[data-theme] .page-content .workspace-page :is(input,select,textarea)[data-field-state="error"] {
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #b42318 24%, transparent) !important;
+}
+.app-shell[data-theme] .page-content .workspace-page :is(input,select,textarea)[data-field-state="success"] {
+  border-color: #18794e !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #18794e 22%, transparent) !important;
+}
+.app-shell[data-theme] .page-content .workspace-page :is(input,select,textarea)[aria-invalid="true"]:focus-visible,
+.app-shell[data-theme] .page-content .workspace-page :is(input,select,textarea)[data-field-state="error"]:focus-visible {
+  outline-color: #b42318 !important;
+}
