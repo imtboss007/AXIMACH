@@ -109,6 +109,17 @@ test("Interactive Experience Lab is mounted in Theme Studio and exposes working 
 });
 
 
+test("Experience Lab particle preview respects local and OS reduced motion and pauses while hidden", async () => {
+  const showcase = await read("../src/experience/ExperienceShowcase.tsx");
+  assert.match(showcase, /function ParticlePreview\(\{ intensity, reducedMotion \}/);
+  assert.match(showcase, /staticMotion = reducedMotion \|\| \(motionQuery\?\.matches/);
+  assert.match(showcase, /document\.visibilityState !== "hidden"/);
+  assert.match(showcase, /document\.addEventListener\("visibilitychange", onVisibilityChange\)/);
+  assert.match(showcase, /motionQuery\?\.addEventListener\?\.\("change", onMotionPreferenceChange\)/);
+  assert.match(showcase, /document\.removeEventListener\("visibilitychange", onVisibilityChange\)/);
+  assert.match(showcase, /<ParticlePreview intensity=\{intensity\} reducedMotion=\{reducedPreview\} \/>/);
+});
+
 test("Experience Lab command menu supports Ctrl/Cmd+K and Escape from focused descendants", async () => {
   const showcase = await read("../src/experience/ExperienceShowcase.tsx");
   assert.match(showcase, /event\.ctrlKey \|\| event\.metaKey/);
