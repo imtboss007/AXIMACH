@@ -14,7 +14,7 @@
 - [x] T005 [P] [US1] Apply tokens to shared module headers, page titles, action groups and breadcrumbs.
 - [x] T006 [P] [US1] Apply tokens to cards, panels, metric tiles, tables and data-dense rows.
 - [x] T007 [P] [US1] Apply consistent focus, hover, pressed, disabled, error and success states to shared controls.
-- [ ] T008 [US2] Preserve process category, quality, finance and workflow status semantics through explicit semantic tokens.
+- [x] T008 [US2] Preserve process category, quality, finance and workflow status semantics through explicit semantic tokens.
 
 ## Phase 3: Workspace Rollout
 

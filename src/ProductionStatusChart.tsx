@@ -13,21 +13,17 @@ function readChartTheme() {
   const shell = getComputedStyle(document.documentElement);
   const get = (name:string,fallback:string) => style.getPropertyValue(name).trim() || fallback;
   const shellValue = (name:string,fallback:string) => shell.getPropertyValue(name).trim() || fallback;
-  const chartTokenPrefix = "--ax-theme-chart-";
-  const savedChartColours = Array.from({length:7},(_,index)=>shellValue(
-    chartTokenPrefix+(index+1),
-    ["#2b80d8","#55a6bd","#8799ae","#c58a2d","#c65d66","#8f5365","#249875"][index]
-  ));
+  const statusColours:Record<OperationRecord["status"],string> = {
+    Running:shellValue("--ax-semantic-status-running","#2b80d8"),
+    Queued:shellValue("--ax-semantic-status-queued","#64748b"),
+    Planned:shellValue("--ax-semantic-status-planned","#8799ae"),
+    Delayed:shellValue("--ax-semantic-status-delayed","#c58a2d"),
+    "Quality hold":shellValue("--ax-semantic-status-quality-hold","#8f5365"),
+    Rejected:shellValue("--ax-semantic-status-rejected","#b42318"),
+    Complete:shellValue("--ax-semantic-status-complete","#18794e")
+  };
   return {
-    colours: [
-      get("--axdash-control-cyan",savedChartColours[0]),
-      get("--axdash-control-accent",savedChartColours[1]),
-      get("--axdash-control-muted",savedChartColours[2]),
-      get("--axdash-amber",savedChartColours[3]),
-      get("--axdash-red",savedChartColours[4]),
-      savedChartColours[5],
-      savedChartColours[6]
-    ],
+    statusColours,
     text:get("--axdash-control-text",shellValue("--ax-theme-text","#edf5f7")),
     muted:get("--axdash-control-muted",shellValue("--ax-theme-muted","#b7c7cf")),
     border:get("--axdash-control-line",shellValue("--ax-theme-border","rgba(133,157,187,.32)")),
@@ -92,7 +88,7 @@ export default function ProductionStatusChart({ operations }: Props) {
         label: { show: true, position: "right", color: theme.text, fontSize: 11, fontWeight: 700 },
         data: counts.map(item => ({
           value: item.value,
-          itemStyle: { color: theme.colours[statusOrder.indexOf(item.name as OperationRecord["status"])] }
+          itemStyle: { color: theme.statusColours[item.name] }
         }))
       }]
     });
@@ -119,7 +115,7 @@ export default function ProductionStatusChart({ operations }: Props) {
       aria-label={counts.map(item => item.name + ": " + item.value).join(", ") + " saved production operations"} />
     <div className="production-status-chart-summary" aria-label="Operation status totals">
       {counts.filter(item => item.value > 0).map(item => <span key={item.name}>
-        <i style={{ background: readChartTheme().colours[statusOrder.indexOf(item.name)] }} />
+        <i style={{ background: readChartTheme().statusColours[item.name] }} />
         <b>{item.value.toLocaleString("en-IN")}</b> {item.name}
       </span>)}
     </div>

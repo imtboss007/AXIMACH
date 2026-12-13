@@ -234,6 +234,25 @@ export interface ResolvedTheme {
   cssVariables: Record<string, string>;
 }
 
+const SEMANTIC_STATUS_CSS_VARIABLES:Record<string,string> = {
+  /* Lifecycle, quality and finance meanings stay stable across appearance and style presets. */
+  "--ax-semantic-status-running":"#2b80d8",
+  "--ax-semantic-status-queued":"#64748b",
+  "--ax-semantic-status-planned":"#8799ae",
+  "--ax-semantic-status-delayed":"#c58a2d",
+  "--ax-semantic-status-quality-hold":"#8f5365",
+  "--ax-semantic-status-rejected":"#b42318",
+  "--ax-semantic-status-complete":"#18794e",
+  "--ax-semantic-quality-pass":"#18794e",
+  "--ax-semantic-quality-fail":"#b42318",
+  "--ax-semantic-quality-unassessed":"#64748b",
+  "--ax-semantic-finance-paid":"#18794e",
+  "--ax-semantic-finance-unpaid":"#64748b",
+  "--ax-semantic-finance-overpayment":"#b54708",
+  "--ax-semantic-finance-positive":"#18794e",
+  "--ax-semantic-finance-negative":"#b42318"
+};
+
 export function resolveThemePreference(preference: ThemePreference, systemDark: boolean): ResolvedTheme {
   const customMode = preference.mode === "custom" || preference.preset === "custom";
   const tokens = customMode ? sanitizeTokens(preference.custom) : buildThemeTokens(
@@ -273,6 +292,7 @@ export function resolveThemePreference(preference: ThemePreference, systemDark: 
     "--ax-style-icon-treatment": styleTokens.iconTreatment,
     "--ax-style-component-variant": styleTokens.componentVariant
   };
+  Object.assign(cssVariables,SEMANTIC_STATUS_CSS_VARIABLES);
   tokens.chartColors.forEach((color,index) => { cssVariables[`--ax-theme-chart-${index+1}`] = color; });
   tokens.graphColors.forEach((color,index) => { cssVariables[`--ax-theme-graph-${index+1}`] = color; });
   return { appearance: dark ? "dark" : "light", dark, label: customMode ? "Custom Theme" : preset.label, tokens, cssVariables };

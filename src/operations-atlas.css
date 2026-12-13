@@ -54,10 +54,10 @@
 .oa-stage-bottom b{color:var(--oa-text);font-size:10px}
 .oa-progress,.oa-focus-progress{display:block;height:3px;overflow:hidden;border-radius:3px;background:color-mix(in srgb,var(--oa-muted) 18%,transparent)}
 .oa-progress b,.oa-focus-progress i{display:block;height:100%;border-radius:inherit;background:var(--oa-accent)}
-.oa-status-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#62be8b;box-shadow:0 0 0 3px color-mix(in srgb,#62be8b 14%,transparent)}
-.oa-status-dot.is-alert{background:#dd8b59;box-shadow:0 0 0 3px color-mix(in srgb,#dd8b59 15%,transparent)}
+.oa-status-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--ax-semantic-status-complete,#18794e);box-shadow:0 0 0 3px color-mix(in srgb,#62be8b 14%,transparent)}
+.oa-status-dot.is-alert{background:var(--ax-semantic-status-delayed,#c58a2d);box-shadow:0 0 0 3px color-mix(in srgb,#dd8b59 15%,transparent)}
 .oa-status{display:inline-block;max-width:100%;overflow:hidden;border-radius:4px;color:var(--oa-muted);text-overflow:ellipsis;white-space:nowrap}
-.oa-status-quality-hold,.oa-status-delayed,.oa-status-blocked{color:#e6a07b}
+.oa-status-quality-hold,.oa-status-delayed,.oa-status-blocked{color:var(--ax-semantic-status-quality-hold,#8f5365)}
 .oa-link-logic{margin-top:14px;padding:13px;border:1px solid var(--oa-line);border-radius:10px;background:color-mix(in srgb,var(--oa-raised) 45%,transparent)}
 .oa-link-logic>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .oa-link-logic>div:first-child strong{color:var(--oa-text);font-size:11px}
@@ -407,9 +407,9 @@
   display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;
   background:#3d8b69;box-shadow:none;
 }
-.oa-status-dot.is-alert{background:#b44b3f;box-shadow:none}
+.oa-status-dot.is-alert{background:var(--ax-semantic-status-rejected,#b42318);box-shadow:none}
 .oa-status{display:inline-block;max-width:100%;overflow:hidden;border-radius:0;color:var(--oa-muted);font-size:8px}
-.oa-status-quality-hold,.oa-status-delayed,.oa-status-blocked{color:#a9433b;font-weight:800}
+.oa-status-quality-hold,.oa-status-delayed,.oa-status-blocked{color:var(--ax-semantic-status-rejected,#b42318);font-weight:800}
 .oa-lane-single .oa-lane-scroll{overflow:visible}
 .oa-lane-single .oa-lane-stages{width:100%;min-height:0;padding:5px 7px}
 .oa-lane-single .oa-stage-wrap{width:100%}

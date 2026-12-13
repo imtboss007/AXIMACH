@@ -369,3 +369,25 @@ test("Shared controls expose Theme Studio keyboard, hover, pressed, disabled, er
   assert.match(css, /\[data-field-state="error"\]/);
   assert.match(css, /\[data-field-state="success"\]/);
 });
+
+
+test("Manufacturing lifecycle, quality and finance colours remain independent of decorative theme palettes", () => {
+  for (const token of [
+    "--ax-semantic-status-running","--ax-semantic-status-queued","--ax-semantic-status-planned",
+    "--ax-semantic-status-delayed","--ax-semantic-status-quality-hold","--ax-semantic-status-rejected",
+    "--ax-semantic-status-complete","--ax-semantic-quality-pass","--ax-semantic-quality-fail",
+    "--ax-semantic-quality-unassessed","--ax-semantic-finance-paid","--ax-semantic-finance-unpaid",
+    "--ax-semantic-finance-overpayment","--ax-semantic-finance-positive","--ax-semantic-finance-negative"
+  ]) assert.ok(model.includes(token), "Missing stable semantic token: " + token);
+  assert.match(model, /Object\.assign\(cssVariables,SEMANTIC_STATUS_CSS_VARIABLES\)/);
+  assert.match(chart, /statusColours:Record<OperationRecord\["status"\],string>/);
+  assert.match(chart, /theme\.statusColours\[item\.name\]/);
+  assert.doesNotMatch(chart, /theme\.colours\[statusOrder\.indexOf/);
+  assert.match(read("src/processPalette.ts"), /CATEGORY_COLOURS/);
+  assert.match(read("src/processPalette.ts"), /user-selected operation colour takes precedence/i);
+  assert.match(read("src/OperationsWorkspaces.tsx"), /inspection-result-/);
+  assert.match(read("src/LinkedCostingWorkspace.tsx"), /finance-paid-value/);
+  assert.match(read("src/LinkedCostingWorkspace.tsx"), /finance-unpaid-value/);
+  assert.match(read("src/LinkedCostingWorkspace.tsx"), /finance-overpayment-value/);
+  assert.match(read("src/operations-atlas.css"), /--ax-semantic-status-quality-hold/);
+});

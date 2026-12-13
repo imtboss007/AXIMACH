@@ -1091,3 +1091,41 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 ) tbody tr:hover{
   background:var(--ax-theme-selected)!important;
 }
+
+
+/* Operational colours remain semantic; theme accents are decorative only. */
+.app-shell[data-theme] .page-content .profit-value{
+  color:var(--ax-semantic-finance-positive,#18794e)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-positive,#18794e)!important;
+}
+.app-shell[data-theme] .page-content .loss-value{
+  color:var(--ax-semantic-finance-negative,#b42318)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-negative,#b42318)!important;
+}
+.app-shell[data-theme] .page-content .finance-paid-value{
+  color:var(--ax-semantic-finance-paid,#18794e)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-paid,#18794e)!important;
+}
+.app-shell[data-theme] .page-content .finance-unpaid-value{
+  color:var(--ax-semantic-finance-unpaid,#64748b)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-unpaid,#64748b)!important;
+}
+.app-shell[data-theme] .page-content .finance-overpayment-value{
+  color:var(--ax-semantic-finance-overpayment,#b54708)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-overpayment,#b54708)!important;
+}
+.app-shell[data-theme] .page-content .inspection-result-pass{
+  color:var(--ax-semantic-quality-pass,#18794e)!important;
+  -webkit-text-fill-color:var(--ax-semantic-quality-pass,#18794e)!important;
+  font-style:normal;font-weight:750;
+}
+.app-shell[data-theme] .page-content .inspection-result-fail{
+  color:var(--ax-semantic-quality-fail,#b42318)!important;
+  -webkit-text-fill-color:var(--ax-semantic-quality-fail,#b42318)!important;
+  font-style:normal;font-weight:800;
+}
+.app-shell[data-theme] .page-content .inspection-result-not-assessed{
+  color:var(--ax-semantic-quality-unassessed,#64748b)!important;
+  -webkit-text-fill-color:var(--ax-semantic-quality-unassessed,#64748b)!important;
+  font-style:normal;font-weight:650;
+}
