@@ -391,3 +391,10 @@ test("Manufacturing lifecycle, quality and finance colours remain independent of
   assert.match(read("src/LinkedCostingWorkspace.tsx"), /finance-overpayment-value/);
   assert.match(read("src/operations-atlas.css"), /--ax-semantic-status-quality-hold/);
 });
+
+
+test("Theme-adaptive module record cards keep title and metadata readable in light and dark appearances", () => {
+  const css = read("src/aximach-theme-studio.css");
+  assert.match(css, /\.module-record-card \.module-record-copy>strong[\s\S]*?color:var\(--ax-theme-text\)!important/);
+  assert.match(css, /\.module-record-card \.module-record-copy>:is\(span,p,small\)[\s\S]*?color:var\(--ax-theme-muted\)!important/);
+});

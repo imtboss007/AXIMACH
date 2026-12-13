@@ -1129,3 +1129,15 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   -webkit-text-fill-color:var(--ax-semantic-quality-unassessed,#64748b)!important;
   font-style:normal;font-weight:650;
 }
+
+
+/* Record-card copy follows its now theme-adaptive surface; legacy fixed light text
+   is retained only for the vendor/relationship cards that still own dark surfaces. */
+.app-shell[data-theme] .page-content .module-record-card .module-record-copy>strong{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .module-record-card .module-record-copy>:is(span,p,small){
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
+}
