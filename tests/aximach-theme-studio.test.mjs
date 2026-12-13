@@ -303,3 +303,19 @@ test("Workspace visual rollout evidence is recorded against the actual token and
     assert.match(tasks, new RegExp("- \\[x\\] " + item + " "));
   }
 });
+
+
+test("Large module record registers are contained and long table headings remain sticky", () => {
+  const shared = read("src/aximach-theme-studio.css");
+  for (const selector of [".module-record-list", ".specialized-record-list", ".customer-list"]) {
+    assert.ok(shared.includes(selector), "Missing bounded record-list selector: " + selector);
+  }
+  assert.match(shared, /Bounded operational registers/);
+  assert.match(shared, /max-block-size:min\(60vh,620px\)/);
+  assert.match(shared, /overflow-y:auto/);
+  assert.match(shared, /overscroll-behavior-y:contain/);
+  assert.match(shared, /\.costing-table-wrap\{[\s\S]*?max-block-size:min\(60vh,620px\)/);
+  assert.match(shared, /\.costing-table-wrap \.costing-table thead th\{[\s\S]*?position:sticky[\s\S]*?top:0/);
+  assert.match(shared, /@media\(max-width:760px\)/);
+  assert.match(shared, /@media\(max-height:560px\)/);
+});
