@@ -376,3 +376,29 @@ test("ten navigation previews use owner terminology, Escape dismissal and focus 
   assert.ok(css.includes(".axlab-nav-drawer button{display:flex;justify-content:space-between;align-items:center;min-height:44px;"));
   assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
 });
+
+
+test("Experience Lab metadata, production navigation decisions and source boundaries are documented", async () => {
+  const [registry, decisions, references, app, lab] = await Promise.all([
+    read("../docs/EXPERIENCE_LAB_DEMO_REGISTRY.md"),
+    read("../docs/EXPERIENCE_LAB_NAVIGATION_DECISIONS.md"),
+    read("../docs/EXPERIENCE_LAB_REFERENCE_AUDIT.md"),
+    read("../src/App.tsx"),
+    read("../src/experience/AdditionalDesignLab.tsx")
+  ]);
+  for (const term of ["implementation","Source and licence status","Capability status","Controls","Reset / lifecycle","Fallback"]) {
+    assert.ok(registry.includes(term), "Demo metadata missing " + term);
+  }
+  for (const term of ["Morphing navigation","Top morphing navigation","Layered drawer","Right side drawer","Bottom morphing navigation","Serif side drawer","Diagonal full screen","Minimal top morph","Page drop navigation","Push-down drawer"]) {
+    assert.ok(decisions.includes(term), "Navigation decision missing " + term);
+  }
+  assert.match(decisions, /REFERENCE-ONLY/);
+  assert.match(decisions, /DEFER/);
+  assert.match(decisions, /REJECT/);
+  assert.match(decisions, /IMPLEMENT/);
+  assert.match(decisions, /No production route, module ID, permission, context or navigation hierarchy was changed/);
+  assert.match(references, /Grail[\s\S]*UNRESOLVED/);
+  assert.match(references, /OWNER IDENTITY UNCONFIRMED/);
+  assert.match(app, /setCommandOpen\(false\)/);
+  assert.match(lab, /Drawer is a functional preview; production navigation remains unchanged/);
+});
