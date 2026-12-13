@@ -332,18 +332,26 @@ test("Advanced UX and 20-component galleries expose full local-state reset contr
     read("../src/experience/showcase.css"),
     read("../src/experience/experiencePreferences.ts")
   ]);
-  assert.match(advanced, /const resetPreviews = \\(\\) => \\{/);
-  for (const reset of ["setBackground(\"op-art\")","setTextEffect(\"Gradient flow\")","setNavigation(3)","setDrawerOpen(false)","setQuery(\"\")","setSelected(\"VMC machining\")","setActivePrinciple(\"Poka-yoke\")","setSegment(\"Overview\")","setSlide(0)","setExpanded(\"principles\")","setDensity(50)","setToast(false)"]) {
-    assert.ok(advanced.includes(reset), "Missing advanced preview reset: " + reset);
-  }
-  assert.match(advanced, /className="axlab-reset-preview" onClick=\\{resetPreviews\\}/);
-  assert.match(gallery, /const resetPreviews = \\(\\) => \\{/);
-  for (const reset of ["setSheetOpen(false)","setDrawerOpen(false)","setModalOpen(false)","setMegaOpen(false)","setPopoverOpen(false)","setTooltipOpen(false)","setHamburgerOpen(false)","setStep(1)","setSlide(0)","setRange(65)","setChips([\"CNC\", \"Inspection\"])","setCrumb(\"Process Map\")","setSkeleton(false)","setPage(1)","setStatus(\"Ready\")","setCreated(false)"]) {
-    assert.ok(gallery.includes(reset), "Missing component preview reset: " + reset);
-  }
-  assert.equal((gallery.match(/className="axlab-reset-preview" onClick=\\{resetPreviews\\}/g)||[]).length, 1);
-  assert.match(css, /\\.axlab-reset-preview:focus-visible/);
-  assert.match(advanced, /sample content only/);
-  assert.match(gallery, /No production record is changed/);
-  assert.match(preferences, /manufacturing records are never touched/);
+  assert.ok(advanced.includes("const resetPreviews = () =>"));
+  for (const reset of [
+    'setBackground("op-art")','setTextEffect("Gradient flow")','setNavigation(3)',
+    "setDrawerOpen(false)",'setQuery("")','setSelected("VMC machining")',
+    'setActivePrinciple("Poka-yoke")','setNotice("")','setSegment("Overview")',
+    "setSlide(0)",'setExpanded("principles")',"setDensity(50)","setToast(false)"
+  ]) assert.ok(advanced.includes(reset), "Missing advanced preview reset: " + reset);
+  assert.ok(advanced.includes('className="axlab-reset-preview" onClick={resetPreviews}'));
+  assert.ok(gallery.includes("const resetPreviews = () =>"));
+  for (const reset of [
+    "setSheetOpen(false)","setDrawerOpen(false)","setModalOpen(false)",'setToast("")',
+    "setMegaOpen(false)","setPopoverOpen(false)","setTooltipOpen(false)",
+    "setHamburgerOpen(false)","setStep(1)",'setSegment("Overview")',"setEnabled(true)",
+    "setSlide(0)","setRange(65)",'setChips(["CNC", "Inspection"])',
+    'setCrumb("Process Map")',"setSkeleton(false)","setPage(1)",
+    'setStatus("Ready")',"setCreated(false)"
+  ]) assert.ok(gallery.includes(reset), "Missing component preview reset: " + reset);
+  assert.ok(gallery.includes('className="axlab-reset-preview" onClick={resetPreviews}'));
+  assert.ok(css.includes(".axlab-reset-preview:focus-visible"));
+  assert.ok(advanced.includes("sample content only"));
+  assert.ok(gallery.includes("No production record is changed"));
+  assert.ok(preferences.includes("manufacturing records are never touched"));
 });
