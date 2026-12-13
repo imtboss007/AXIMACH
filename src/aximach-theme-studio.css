@@ -888,7 +888,7 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 :root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .command-deck,
 :root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .command-rail{
   border:2px solid var(--ax-theme-text)!important;
-  border-radius:4px!important;
+  border-radius:var(--ax-style-radius-lg,4px)!important;
   box-shadow:5px 5px 0 var(--ax-theme-accent)!important;
 }
 :root[data-visual-style="cyberpunk"] .app-shell[data-theme] .command-deck,
