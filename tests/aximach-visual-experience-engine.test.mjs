@@ -306,3 +306,20 @@ test("Motion and VFX settings provide a real reset to saved application defaults
   assert.match(runtime, /EXPERIENCE_CHANGE_EVENT/);
   assert.match(css, /\.ax-experience-reset/);
 });
+
+
+test("Process Scene 3D marks WebGL initialization and context-loss fallbacks and cleans partial resources", async () => {
+  const [scene, css] = await Promise.all([
+    read("../src/ProcessScene3D.tsx"),
+    read("../src/interactive-dashboard-advanced.css")
+  ]);
+  assert.match(scene, /if\(!gl\)\{\s*markFallback\(\);\s*return\(\)=>clearFallback\(\);/);
+  assert.match(scene, /webglcontextlost/);
+  assert.match(scene, /webglcontextrestored/);
+  assert.match(scene, /setRendererRevision\(value=>value\+1\)/);
+  assert.match(scene, /gl\.deleteProgram\(program\)/);
+  assert.match(scene, /gl\.deleteShader\(vertexShader\)/);
+  assert.match(scene, /gl\.deleteShader\(fragmentShader\)/);
+  assert.match(scene, /el\.removeEventListener\("webglcontextlost"/);
+  assert.match(css, /canvas\[data-ax-renderer-fallback="true"\]/);
+});

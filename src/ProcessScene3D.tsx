@@ -23,7 +23,7 @@ const EMPTY_CATALOGUE: CatalogueDefinition[] = [];
 type P = {x:number;y:number;z:number};
 const vs = `attribute vec3 aPosition; attribute vec3 aNormal; uniform mat4 uMvp; varying vec3 vNormal; varying vec3 vPosition; void main(){ vNormal=aNormal; vPosition=aPosition; gl_Position=uMvp*vec4(aPosition,1.0); }`;
 const fs = `precision mediump float; uniform vec3 uColor; varying vec3 vNormal; varying vec3 vPosition; void main(){ vec3 n=normalize(vNormal); vec3 l=normalize(vec3(-0.45,0.8,1.0)); float d=max(dot(n,l),0.0); float rim=pow(1.0-abs(n.z),2.0); gl_FragColor=vec4(uColor*(0.28+0.72*d)+vec3(0.12,0.28,0.48)*rim,1.0); }`;
-function shader(gl:WebGLRenderingContext,type:number,src:string){const s=gl.createShader(type)!;gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||"shader");return s;}
+function shader(gl:WebGLRenderingContext,type:number,src:string){const s=gl.createShader(type);if(!s)throw new Error("Unable to create WebGL shader");gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s)||"shader";gl.deleteShader(s);throw new Error(message);}return s;}
 function matMul(a:number[],b:number[]){const o=new Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o;}
 function perspective(f:number,aspect:number,n:number,far:number){const t=1/Math.tan(f/2),nf=1/(n-far);return [t/aspect,0,0,0,0,t,0,0,0,0,(far+n)*nf,-1,0,0,2*far*n*nf,0];}
 function rotation(x:number,y:number){const cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y);return [cy,sx*sy,cx*sy,0,0,cx,-sx,0,-sy,sx*cy,cx*cy,0,0,0,0,1];}
@@ -201,7 +201,7 @@ const SPHERE_ORBIT_MESH = sphereOrbitMesh();
 function pointFor(i:number,n:number,mode:Mode):P{if(mode==="factory"){const columns=Math.min(5,Math.max(1,Math.ceil(Math.sqrt(n*1.25)))),rows=Math.ceil(n/columns);return{x:(i%columns-(columns-1)/2)*.62,y:-.24,z:(Math.floor(i/columns)-(rows-1)/2)*.58};}const t=(i+0.5)/Math.max(1,n),a=i*2.399963;const c=i-(n-1)/2;switch(mode){case"route":case"linear":case"horizontal":case"pipeline":return{x:c*.72,y:Math.sin(i*.7)*.16,z:Math.cos(i*.5)*.18};case"vertical":return{x:Math.cos(a)*.34,y:-c*.64,z:Math.sin(a)*.34};case"timeline":case"gantt":return{x:(t-.5)*2.5,y:Math.sin(i*.8)*.12,z:Math.cos(i*.6)*.28};case"cube":{const s=Math.ceil(Math.cbrt(n));return{x:((i%s)-(s-1)/2)*.72,y:((Math.floor(i/s)%s)-(s-1)/2)*.72,z:(Math.floor(i/(s*s))-(s-1)/2)*.72};}case"vortex":{const r=.35+t*.72;return{x:Math.cos(a)*r,y:(t-.5)*1.7,z:Math.sin(a)*r};}case"molecular":case"network":return{x:Math.cos(Math.floor(i/3)*2.1)*.55+Math.cos(a)*.25,y:Math.sin(i*.8)*.35,z:Math.sin(Math.floor(i/3)*2.1)*.55+Math.sin(a)*.25};case"orbit":{const r=.42+(i%3)*.28;return{x:Math.cos(a)*r,y:Math.sin(i*.65)*.42,z:Math.sin(a)*r};}case"nodes":return{x:(i%3-1)*.8,y:(Math.floor(i/3)-(Math.ceil(n/3)-1)/2)*.65,z:(i%2?1:-1)*.24};case"branch":return{x:c*.55,y:(i%3-1)*.25,z:(i%2?1:-1)*.52};case"digital-mesh":case"grid":{const cols=Math.max(2,Math.ceil(Math.sqrt(n))),row=Math.floor(i/cols),col=row%2?cols-1-i%cols:i%cols;return{x:(col-(cols-1)/2)*.58,y:((Math.ceil(n/cols)-1)/2-row)*.55,z:Math.sin(i*.45)*.12};}case"helix":{const radius=.48+(i%3)*.08;return{x:Math.cos(i*1.08)*radius,y:(t-.5)*2.05,z:Math.sin(i*1.08)*radius};}case"stacked":{const cols=Math.max(2,Math.ceil(Math.sqrt(n))),row=Math.floor(i/cols),col=i%cols,rows=Math.ceil(n/cols);return{x:(col-(cols-1)/2)*.7,y:((rows-1)/2-row)*.68,z:(i%3-1)*.48};}case"layered":{const cols=Math.max(2,Math.ceil(Math.sqrt(n))),row=Math.floor(i/cols),col=i%cols,rows=Math.ceil(n/cols),layers=Math.max(1,Math.ceil(rows/2));return{x:(col-(cols-1)/2)*.68,y:((rows-1)/2-row)*.62,z:(Math.floor(row/2)-(layers-1)/2)*.46};}case"matrix":{const cols=Math.max(2,Math.ceil(Math.sqrt(n))),rows=Math.ceil(n/cols),row=Math.floor(i/cols),col=i%cols;return{x:(col-(cols-1)/2)*.64,y:((rows-1)/2-row)*.62,z:(i%3-1)*.12};}case"tree":{const level=Math.floor(Math.log2(i+1)),first=Math.pow(2,level)-1,slot=i-first,count=Math.pow(2,level);return{x:((slot+.5)/count*2-1)*Math.min(1.2,.48+count*.16),y:.82-level*.62,z:(slot%2?1:-1)*.16};}case"combined":return{x:Math.cos(a)*(.4+t*.6),y:Math.sin(i*.9)*.5,z:Math.sin(a)*(.4+t*.6)};default:{const depth=.95-((i+.5)/Math.max(1,n))*.86,r=Math.sqrt(Math.max(0,1-depth*depth));return{x:Math.cos(a)*r*.9,y:Math.sin(a)*r*.9,z:depth*.9};}}}
 
 export default function ProcessScene3D({operations,materialRoutes=[],transportLegs=[],visibleFields=[],autoRotate=true,mode,selectedOperationId,expandedOperationId="",onSelectOperation,onExpandOperation,onArrowSelect,onSelectTransportLeg,onSelectMaterialTransport,edges=[],coordinateOperations=[],anchors=[],catalogue=EMPTY_CATALOGUE,onAddCatalogue,showArrows=true,vendors=[],quantityUnit="pieces",ganttScale="week",simulationIndex=-1,motionEnabled=true}:Props){
- const canvas=useRef<HTMLCanvasElement>(null),scene=useRef<HTMLDivElement>(null),[angle,setAngle]=useState(0),rotationRef=useRef(0),[dragging,setDragging]=useState(false),drag=useRef<{x:number;y:number;angle:number}|null>(null),requestSceneRender=useRef<(()=>void)|null>(null),[size,setSize]=useState({w:600,h:500,vw:typeof window==="undefined"?600:Math.max(1,window.innerWidth)});
+ const canvas=useRef<HTMLCanvasElement>(null),scene=useRef<HTMLDivElement>(null),[angle,setAngle]=useState(0),rotationRef=useRef(0),[dragging,setDragging]=useState(false),drag=useRef<{x:number;y:number;angle:number}|null>(null),requestSceneRender=useRef<(()=>void)|null>(null),[size,setSize]=useState({w:600,h:500,vw:typeof window==="undefined"?600:Math.max(1,window.innerWidth)});const [,setRendererRevision]=useState(0);
  const rows=useMemo(()=>operations.slice().sort((a,b)=>a.sequence-b.sequence),[operations]);
  const geometryRows=useMemo(()=>{const byId=new Map<string,OperationRecord>();for(const op of (coordinateOperations.length?coordinateOperations:rows))byId.set(op.id,op);for(const anchor of anchors)byId.set(anchor.operation.id,anchor.operation);return [...byId.values()].sort((a,b)=>a.sequence-b.sequence);},[coordinateOperations,rows,anchors]);
  const geometryPoints=useMemo(()=>geometryRows.map((op,i)=>({op,p:mode==="gantt"?ganttSegment(i,geometryRows,ganttScale).center:pointFor(i,geometryRows.length,mode)})),[geometryRows,mode,ganttScale]);
@@ -282,9 +282,39 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   themeSecondary=readThemeRgb("--ax-theme-secondary",[.05,.48,.62]);
   themeGraph3=readThemeRgb("--ax-theme-graph-3",[.7,.48,.16]);
  };
- const gl=el.getContext("webgl",{alpha:true,antialias:true});if(!gl)return;
+ const markFallback=()=>{el.dataset.axRendererFallback="true";};
+ const clearFallback=()=>{delete el.dataset.axRendererFallback;};
+ const gl=el.getContext("webgl",{alpha:true,antialias:true});
+ if(!gl){
+  markFallback();
+  return()=>clearFallback();
+ }
+ const onContextLost=(event:Event)=>{event.preventDefault();cancelAnimationFrame(raf);raf=0;markFallback();};
+ const onContextRestored=()=>{clearFallback();setRendererRevision(value=>value+1);};
+ el.addEventListener("webglcontextlost",onContextLost,false);
+ el.addEventListener("webglcontextrestored",onContextRestored,false);
  window.addEventListener("aximach-theme-updated",refreshTheme);
- let program:WebGLProgram;try{program=gl.createProgram()!;gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error("link");}catch{return;}gl.useProgram(program);const pos=gl.createBuffer()!,normal=gl.createBuffer()!;const loc=gl.getAttribLocation(program,"aPosition"),nl=gl.getAttribLocation(program,"aNormal"),mvp=gl.getUniformLocation(program,"uMvp"),color=gl.getUniformLocation(program,"uColor");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);let last=0,lastRender=0,lastOverlayUpdate=0,raf=0,inViewport=true,pageVisible=!document.hidden;
+ let program:WebGLProgram|null=null,vertexShader:WebGLShader|null=null,fragmentShader:WebGLShader|null=null;
+ try{
+  vertexShader=shader(gl,gl.VERTEX_SHADER,vs);
+  fragmentShader=shader(gl,gl.FRAGMENT_SHADER,fs);
+  program=gl.createProgram();
+  if(!program)throw new Error("Unable to create WebGL program");
+  gl.attachShader(program,vertexShader);
+  gl.attachShader(program,fragmentShader);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"WebGL program link failed");
+ }catch{
+  if(program)gl.deleteProgram(program);
+  if(vertexShader)gl.deleteShader(vertexShader);
+  if(fragmentShader)gl.deleteShader(fragmentShader);
+  markFallback();
+  window.removeEventListener("aximach-theme-updated",refreshTheme);
+  el.removeEventListener("webglcontextlost",onContextLost,false);
+  el.removeEventListener("webglcontextrestored",onContextRestored,false);
+  return()=>clearFallback();
+ }
+ gl.useProgram(program);const pos=gl.createBuffer()!,normal=gl.createBuffer()!;const loc=gl.getAttribLocation(program,"aPosition"),nl=gl.getAttribLocation(program,"aNormal"),mvp=gl.getUniformLocation(program,"uMvp"),color=gl.getUniformLocation(program,"uColor");gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);let last=0,lastRender=0,lastOverlayUpdate=0,raf=0,inViewport=true,pageVisible=!document.hidden;
   let observer:IntersectionObserver|null=null;
   let render:(now:number)=>void;
   const scheduleRender=(force=false)=>{if(!raf&&inViewport&&pageVisible&&(force||autoRotate||motionEnabled))raf=requestAnimationFrame(render);};
@@ -434,7 +464,7 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   requestSceneRender.current=()=>scheduleRender(true);
   document.addEventListener("visibilitychange",handleVisibility);
   scheduleRender(true);
-  return()=>{requestSceneRender.current=null;cancelAnimationFrame(raf);observer?.disconnect();resizeObserver?.disconnect();document.removeEventListener("visibilitychange",handleVisibility);window.removeEventListener("aximach-theme-updated",refreshTheme);};},[geometryRows,geometryPoints,points,anchorPoints,cataloguePoints,edges,mode,autoRotate,showArrows,ganttScale,materialPlacements,transportLegPlacements,simulationIndex,selectedOperationId,motionEnabled]);
+  return()=>{requestSceneRender.current=null;cancelAnimationFrame(raf);observer?.disconnect();resizeObserver?.disconnect();document.removeEventListener("visibilitychange",handleVisibility);window.removeEventListener("aximach-theme-updated",refreshTheme);el.removeEventListener("webglcontextlost",onContextLost,false);el.removeEventListener("webglcontextrestored",onContextRestored,false);if(el.dataset.axRendererFallback)delete el.dataset.axRendererFallback;gl.deleteBuffer(pos);gl.deleteBuffer(normal);if(program)gl.deleteProgram(program);if(vertexShader)gl.deleteShader(vertexShader);if(fragmentShader)gl.deleteShader(fragmentShader);};},[geometryRows,geometryPoints,points,anchorPoints,cataloguePoints,edges,mode,autoRotate,showArrows,ganttScale,materialPlacements,transportLegPlacements,simulationIndex,selectedOperationId,motionEnabled]);
  useEffect(()=>{
   const element=scene.current;
   if(!element)return;

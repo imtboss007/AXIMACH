@@ -46,7 +46,7 @@ Three high-cost WebGL concepts are marked `planned` and are excluded by `resolve
 - OS reduced motion overrides the user's selected motion mode.
 - The runtime detects save-data, device memory, hardware concurrency, coarse pointer, WebGL2 availability and hidden document state. Low-power/reduced/hidden gates suppress registered effects.
 - The Process Scene owns actual saved operation, route and transport context; the Manufacturing Universe is based on stored manufacturing records. No synthetic live factory telemetry is added by this layer.
-- The 3D scene renderers currently return early when WebGL context/shader/program initialization fails. The Process Scene and hero sphere do not yet provide a complete visible renderer fallback or context-restoration path. This remains an implementation task; it is not marked complete.
+- The Process Scene now marks WebGL context/shader/program failure, keeps its DOM route labels/connectors over a tokenized static fallback plate, disposes partial shader/program resources and reinitializes on context restoration. This fallback retains route access but does not reproduce the 3D machine meshes. The separate hero-sphere helper still lacks a complete no-WebGL fallback and context-restoration path.
 - The current runtime identifies low capability but does not yet provide a measured, user-selectable quality tier for every GPU scene. Representative low/high-end performance measurements are also outstanding.
 - Some repeated motion implementations still exist outside the shared presets. Consolidation is not complete.
 - The separate `WebGLProcessUniverse3D.tsx` implementation has no confirmed route mount from the source references reviewed in this audit; it should not be treated as a production screen until an import/route is established.
@@ -70,3 +70,6 @@ The feature specification names Action spiral, Dynamic hand, Infinite gallery, Z
 - CI workflow runs for the existing browser, Android and desktop acceptance paths.
 
 This is a source audit, not a claim that all remaining tasks or platform acceptance criteria have passed.
+
+
+**Process Scene fallback update:** WebGL context creation or shader/program setup failure now retains the route's HTML operation/material/transport labels and relationship controls above a static theme-aware canvas plate. WebGL context loss pauses the frame loop; restoration reinitializes the renderer. Partial shader/program allocations are disposed. The fallback intentionally does not claim 3D mesh parity.
