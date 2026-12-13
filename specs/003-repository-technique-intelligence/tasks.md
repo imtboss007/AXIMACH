@@ -5,17 +5,17 @@
 ## Phase 1: Catalogue Integrity
 
 - [X] T001 [US1] Import the recovered 441 distinct names from 460 source occurrences into `data/design-intelligence/recovered-github-techniques-441.csv`.
-- [X] T002 [US1] Preserve the separate 521 master-spec entries, 984 UI/UX Pro Max records and 157 A–K status rows.
+- [X] T002 [US1] Preserve the separate 521 master-spec entries, 984 UI/UX Pro Max records and 157 original A–K entries; keep two later PowerSync successor rows separately identified in the 159-row current register.
 - [X] T003 [US1] Add the initial per-technique adoption matrix at `data/design-intelligence/recovered-technique-adoption-matrix.csv`.
 - [X] T004 [US1] Add deterministic summary, manufacturing-surface search and regression tests in `scripts/aximach-design-intelligence.mjs` and `tests/aximach-design-intelligence.test.mjs`.
 
 ## Phase 2: Evidence Verification
 
-- [ ] T005 [P] [US1] Reconcile source counts and source statuses across all four source sets without double-counting.
+- [x] T005 [P] [US1] Reconcile source counts and source statuses across all four source sets without double-counting.
 - [ ] T006 [P] [US3] Verify each supplied repository's canonical URL, default branch and pinned revision.
 - [ ] T007 [P] [US3] Inspect exact licence files and attribution/asset terms for every candidate considered for reuse.
 - [ ] T008 [P] [US3] Record maintenance, language, framework, dependencies, security and compatibility evidence.
-- [ ] T009 [US1] Resolve all 118 currently NOT_INVESTIGATED A–K status rows before any overall source-completion claim.
+- [ ] T009 [US1] Resolve all 105 currently NOT_INVESTIGATED original A–K status rows before any overall source-completion claim.
 - [ ] T010 [US1] Reconcile the 111-entry legacy inventory and supplemental source URLs with the 157-row A–K register and report unresolved duplicates/aliases.
 
 ## Phase 3: Adoption Decisions

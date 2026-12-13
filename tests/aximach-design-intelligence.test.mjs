@@ -5,7 +5,8 @@ import {
   manufacturingRecommendations,
   parseCsv,
   searchCatalogs,
-  summarizeCatalogs
+  summarizeCatalogs,
+  reconcileInventoryCounts
 } from "../scripts/aximach-design-intelligence.mjs";
 
 test("CSV parser preserves commas, escaped quotes, line breaks and empty columns", () => {
@@ -105,4 +106,18 @@ test("unknown catalogues fail explicitly instead of silently falling back", asyn
     () => searchCatalogs("dashboard", { catalogs: ["not-a-catalogue"] }),
     /Unknown catalogue/
   );
+});
+
+test("four source inventories reconcile without folding supplemental repositories into the original A-K baseline", async () => {
+  const reconciliation = await reconcileInventoryCounts();
+  assert.deepEqual(reconciliation.inventories, {
+    masterSpecRecords: 521, uiUxProMaxRecords: 984, originalAtoKSourceRecords: 157,
+    supplementalSuccessorSourceRows: 2, currentSourceRegisterRows: 159,
+    recoveredTechniqueRecords: 441, recoveredAdoptionRecords: 441
+  });
+  assert.deepEqual(reconciliation.totals, { originalStructuredRecordCount: 2103, includingSupplementalSourceRows: 2105 });
+  assert.deepEqual(reconciliation.originalSourceStatuses, { NOT_INVESTIGATED: 105, VERIFIED: 36, REPO_FOUND_ONLY: 13, NOT_VERIFIED_OFFICIAL: 3 });
+  assert.deepEqual(reconciliation.currentSourceStatuses, { NOT_INVESTIGATED: 105, VERIFIED: 38, REPO_FOUND_ONLY: 13, NOT_VERIFIED_OFFICIAL: 3 });
+  assert.deepEqual(reconciliation.supplementalSources.map(row => row.entryId), ["158","159"]);
+  assert.ok(reconciliation.supplementalSources.every(row => row.status === "VERIFIED"));
 });

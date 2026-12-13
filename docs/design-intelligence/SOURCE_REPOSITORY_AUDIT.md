@@ -408,3 +408,22 @@ Every item is to be assigned one of the governing statuses:
 For each investigated item, record: canonical URL, repository owner, source revision, licence file, maintenance evidence, reusable capability, current AXIMACH equivalent, integration decision, security/performance effect and evidence.
 
 **Do not mark a source as integrated merely because it was read. Do not mark a technique as implemented merely because it exists in a catalogue.**
+
+
+## 13 Dec 2026 — Four-inventory count and status reconciliation
+
+The original A–K source inventory remains 157 entries (IDs 1–157). The current source-repository-status.csv has 159 rows because two independently investigated PowerSync successor repositories were appended as rows 158–159. They are supplementary repository records, not changes to the governing original source list.
+
+| Inventory | Rows |
+|---|---:|
+| Original AXIMACH master-spec index | 521 |
+| UI/UX Pro Max catalogues (11 source families) | 984 |
+| Original A–K source entries | 157 |
+| Recovered GitHub design-technique names | 441 |
+| **Core mixed structured records** | **2,103** |
+| Separately appended PowerSync successor rows | 2 |
+| **Current register-inclusive count** | **2,105** |
+
+The A–K statuses for IDs 1–157 are: 36 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED. Across all 159 current rows, there are 38 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED. The 105 unresolved entries remain an open verification obligation.
+
+The 441-row adoption matrix maps decisions for the 441 recovered names; it is not an additional set of source techniques. All totals are inventory row counts and must not be described as unique techniques. Reproduce the reconciliation with `node scripts/aximach-design-intelligence.mjs reconcile`.

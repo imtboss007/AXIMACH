@@ -100,6 +100,40 @@ export async function summarizeCatalogs() {
   return summaries;
 }
 
+export async function reconcileInventoryCounts() {
+  const summaries = await summarizeCatalogs();
+  const byName = Object.fromEntries(summaries.map(item => [item.name, item.records]));
+  const uiUxCatalogNames = [
+    "reasoning", "ux", "styles", "motion", "charts", "colors", "typography",
+    "reactPerformance", "appInterface", "react", "icons"
+  ];
+  const sourceRegister = await loadCatalog("sourceRegister");
+  const originalSourceRows = sourceRegister.records.filter(row => Number(row.entry_id) >= 1 && Number(row.entry_id) <= 157);
+  const supplementalRows = sourceRegister.records.filter(row => Number(row.entry_id) > 157);
+  const countStatuses = rows => rows.reduce((counts, row) => {
+    const status = row.investigation_status || "MISSING_STATUS";
+    counts[status] = (counts[status] || 0) + 1;
+    return counts;
+  }, {});
+  const uiUxProMaxRecords = uiUxCatalogNames.reduce((sum, name) => sum + (byName[name] || 0), 0);
+  const masterSpecRecords = byName.masterSpec || 0;
+  const recoveredTechniqueRecords = byName.recoveredTechniques || 0;
+  const recoveredAdoptionRecords = byName.recoveredAdoption || 0;
+  return {
+    inventories: { masterSpecRecords, uiUxProMaxRecords, originalAtoKSourceRecords: originalSourceRows.length,
+      supplementalSuccessorSourceRows: supplementalRows.length, currentSourceRegisterRows: sourceRegister.records.length,
+      recoveredTechniqueRecords, recoveredAdoptionRecords },
+    totals: {
+      originalStructuredRecordCount: masterSpecRecords + uiUxProMaxRecords + originalSourceRows.length + recoveredTechniqueRecords,
+      includingSupplementalSourceRows: masterSpecRecords + uiUxProMaxRecords + sourceRegister.records.length + recoveredTechniqueRecords
+    },
+    originalSourceStatuses: countStatuses(originalSourceRows),
+    currentSourceStatuses: countStatuses(sourceRegister.records),
+    supplementalSources: supplementalRows.map(row => ({ entryId: row.entry_id, source: row.original_source_entry,
+      status: row.investigation_status, licence: row.licence_status }))
+  };
+}
+
 function normalizedTokens(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9+#.-]+/g, " ").trim().split(/\s+/).filter(token => token.length > 1);
 }
@@ -154,6 +188,7 @@ export async function manufacturingRecommendations(options = {}) {
 function printHelp() {
   console.log(`AXIMACH Design Intelligence
   node scripts/aximach-design-intelligence.mjs summary
+  node scripts/aximach-design-intelligence.mjs reconcile
   node scripts/aximach-design-intelligence.mjs search "<keywords>" [--catalog reasoning,ux,styles,motion,charts] [--limit 15]
   node scripts/aximach-design-intelligence.mjs manufacturing [--limit 25]
 
@@ -166,6 +201,10 @@ async function main(argv) {
   if (!command || command === "help" || command === "--help") return printHelp();
   if (command === "summary") {
     console.log(JSON.stringify(await summarizeCatalogs(), null, 2));
+    return;
+  }
+  if (command === "reconcile") {
+    console.log(JSON.stringify(await reconcileInventoryCounts(), null, 2));
     return;
   }
   const readOption = (flag, fallback) => {
