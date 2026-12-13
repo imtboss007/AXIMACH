@@ -1660,3 +1660,14 @@
   color:var(--axdash-control-text)!important;
   -webkit-text-fill-color:var(--axdash-control-text)!important;
 }
+
+
+
+/* Contrast guard: Industrial Engineering stage metadata must remain readable
+   on its dark Atlas surfaces even when the outer application theme is light. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage-resource,
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage-bottom em{
+  color:#b7c7cf!important;
+  -webkit-text-fill-color:#b7c7cf!important;
+  opacity:1!important;
+}
