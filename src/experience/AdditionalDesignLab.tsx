@@ -48,8 +48,13 @@ export default function AdditionalDesignLab({ accent }: { accent: string }) {
   const [density, setDensity] = useState(50);
   const [toast, setToast] = useState(false);
   const filtered = useMemo(() => ["VMC machining", "CNC turning", "Wire EDM", "Grinding", "Inspection", "Assembly"].filter(x => x.toLowerCase().includes(query.toLowerCase())), [query]);
+  const resetPreviews = () => {
+    setBackground("op-art"); setTextEffect("Gradient flow"); setNavigation(3); setDrawerOpen(false);
+    setQuery(""); setSelected("VMC machining"); setActivePrinciple("Poka-yoke"); setNotice("");
+    setSegment("Overview"); setSlide(0); setExpanded("principles"); setDensity(50); setToast(false);
+  };
   return <div className="axlab-additional" style={{ "--axlab-accent": accent } as CSSProperties}>
-    <div className="axlab-additional-intro"><b>Advanced UX & creative patterns</b><span>Live, local previews inspired by your additional references · sample content only</span></div>
+    <div className="axlab-additional-intro"><div><b>Advanced UX & creative patterns</b><span>Live, local previews inspired by your additional references · sample content only</span></div><button type="button" className="axlab-reset-preview" onClick={resetPreviews}><RotateCcw size={13}/> Reset previews</button></div>
     <div className="axlab-additional-grid">
       <article className="axlab-demo-card axlab-demo-wide">
         <div className="axlab-card-heading"><b>15 background treatments</b><small>SELECT TO PREVIEW</small></div>

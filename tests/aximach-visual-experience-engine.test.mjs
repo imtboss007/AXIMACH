@@ -323,3 +323,27 @@ test("Process Scene 3D marks WebGL initialization and context-loss fallbacks and
   assert.match(scene, /el\.removeEventListener\("webglcontextlost"/);
   assert.match(css, /canvas\[data-ax-renderer-fallback="true"\]/);
 });
+
+
+test("Advanced UX and 20-component galleries expose full local-state reset controls", async () => {
+  const [advanced, gallery, css, preferences] = await Promise.all([
+    read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/ComponentGallery.tsx"),
+    read("../src/experience/showcase.css"),
+    read("../src/experience/experiencePreferences.ts")
+  ]);
+  assert.match(advanced, /const resetPreviews = \\(\\) => \\{/);
+  for (const reset of ["setBackground(\"op-art\")","setTextEffect(\"Gradient flow\")","setNavigation(3)","setDrawerOpen(false)","setQuery(\"\")","setSelected(\"VMC machining\")","setActivePrinciple(\"Poka-yoke\")","setSegment(\"Overview\")","setSlide(0)","setExpanded(\"principles\")","setDensity(50)","setToast(false)"]) {
+    assert.ok(advanced.includes(reset), "Missing advanced preview reset: " + reset);
+  }
+  assert.match(advanced, /className="axlab-reset-preview" onClick=\\{resetPreviews\\}/);
+  assert.match(gallery, /const resetPreviews = \\(\\) => \\{/);
+  for (const reset of ["setSheetOpen(false)","setDrawerOpen(false)","setModalOpen(false)","setMegaOpen(false)","setPopoverOpen(false)","setTooltipOpen(false)","setHamburgerOpen(false)","setStep(1)","setSlide(0)","setRange(65)","setChips([\"CNC\", \"Inspection\"])","setCrumb(\"Process Map\")","setSkeleton(false)","setPage(1)","setStatus(\"Ready\")","setCreated(false)"]) {
+    assert.ok(gallery.includes(reset), "Missing component preview reset: " + reset);
+  }
+  assert.equal((gallery.match(/className="axlab-reset-preview" onClick=\\{resetPreviews\\}/g)||[]).length, 1);
+  assert.match(css, /\\.axlab-reset-preview:focus-visible/);
+  assert.match(advanced, /sample content only/);
+  assert.match(gallery, /No production record is changed/);
+  assert.match(preferences, /manufacturing records are never touched/);
+});

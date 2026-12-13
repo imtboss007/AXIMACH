@@ -266,3 +266,7 @@
 .axnav-9 .axlab-nav-drawer{margin-top:0;transform:translateY(2px);border-radius:3px 3px 10px 10px}
 @media(max-width:720px){.axcg-grid{grid-template-columns:minmax(0,1fr)}.axcg-mega{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.axcg *,.axcg *::before,.axcg *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;offset-distance:100%!important}}
+
+.axlab-reset-preview{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 10px;border:1px solid var(--ax-theme-border);border-radius:7px;background:var(--ax-theme-surface);color:var(--ax-theme-text);font:inherit;font-size:9px;font-weight:700;cursor:pointer}
+.axlab-reset-preview:hover{border-color:var(--axlab-accent);background:var(--ax-theme-selected)}
+.axlab-reset-preview:focus-visible{outline:2px solid var(--axlab-accent);outline-offset:2px}
