@@ -31,7 +31,7 @@ const sampleMetrics = {
   capacity: { label: "Capacity used", value: "76", suffix: "%", values: [58, 64, 69, 62, 73, 71, 79, 76] }
 } as const;
 
-function ParticlePreview({ intensity }: { intensity: number }) {
+function ParticlePreview({ intensity, reducedMotion }: { intensity: number; reducedMotion: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -42,7 +42,8 @@ function ParticlePreview({ intensity }: { intensity: number }) {
     let height = 0;
     let frame = 0;
     let stopped = false;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let staticMotion = reducedMotion || (motionQuery?.matches ?? false);
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     const points = Array.from({ length: 34 }, (_, index) => ({
       x: ((index * 37 + 13) % 97) / 100,
@@ -59,12 +60,18 @@ function ParticlePreview({ intensity }: { intensity: number }) {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
+    const schedule = () => {
+      if (!stopped && !staticMotion && document.visibilityState !== "hidden") {
+        frame = window.requestAnimationFrame(draw);
+      }
+    };
+
     const draw = (time: number) => {
       if (stopped) return;
       context.clearRect(0, 0, width, height);
       const positions = points.map(point => ({
-        x: point.x * width + (reduced ? 0 : Math.sin(time * 0.00025 + point.phase) * 9),
-        y: point.y * height + (reduced ? 0 : Math.cos(time * 0.0002 + point.phase) * 8)
+        x: point.x * width + (staticMotion ? 0 : Math.sin(time * 0.00025 + point.phase) * 9),
+        y: point.y * height + (staticMotion ? 0 : Math.cos(time * 0.0002 + point.phase) * 8)
       }));
       context.lineWidth = 0.7;
       for (let i = 0; i < positions.length; i += 1) {
@@ -87,19 +94,33 @@ function ParticlePreview({ intensity }: { intensity: number }) {
         context.fillStyle = "rgba(123, 211, 244, " + (0.25 + intensity / 150).toFixed(2) + ")";
         context.fill();
       });
-      if (!reduced) frame = window.requestAnimationFrame(draw);
+      schedule();
+    };
+
+    const onVisibilityChange = () => {
+      window.cancelAnimationFrame(frame);
+      if (document.visibilityState !== "hidden") draw(performance.now());
+    };
+    const onMotionPreferenceChange = () => {
+      staticMotion = reducedMotion || (motionQuery?.matches ?? false);
+      window.cancelAnimationFrame(frame);
+      draw(performance.now());
     };
 
     resize();
     draw(0);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     observer?.observe(canvas);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    motionQuery?.addEventListener?.("change", onMotionPreferenceChange);
     return () => {
       stopped = true;
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery?.removeEventListener?.("change", onMotionPreferenceChange);
     };
-  }, [intensity]);
+  }, [intensity, reducedMotion]);
 
   return <canvas ref={canvasRef} className="axlab-particle-canvas" aria-hidden="true" />;
 }
@@ -312,7 +333,7 @@ export default function ExperienceShowcase({
             </article>
             <article className="axlab-demo-card axlab-particle-card">
               <div className="axlab-card-heading"><b>Interactive particle field</b><small>CANVAS</small></div>
-              <ParticlePreview intensity={intensity} />
+              <ParticlePreview intensity={intensity} reducedMotion={reducedPreview} />
               <label className="axlab-range-label">Effect intensity <b>{intensity}%</b>
                 <input type="range" min="10" max="100" step="5" value={intensity}
                   onChange={event => setIntensity(Number(event.target.value))} />
