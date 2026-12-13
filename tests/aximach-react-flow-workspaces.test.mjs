@@ -220,7 +220,7 @@ test("factory floor mode renders manufacturing-specific selectable workcells and
   assert.ok(scene.includes("op.machine||(\"Workcell · \"+(op.category||\"General\"))"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
-  assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !prefersReducedMotion}"));
+  assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
   assert.ok(scene.includes("if(motionEnabled)"));
 });
 
