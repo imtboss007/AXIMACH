@@ -309,3 +309,27 @@ The ten concept names remain permanent review inputs in `docs/AXIMACH_VISUAL_REF
 ### Additional visual engineering audit boundary
 
 The current source confirms a shared theme-token layer for application chrome, page typography, common panels/inputs/buttons, graph/3D surfaces and selected data views. It does not yet prove that every nested form, table, icon, status marker or state across every workspace has been visually reviewed under all 25 presets. The open Feature 002 tasks T002 and T005–T012/T014–T017 remain the application-wide convergence backlog.
+
+
+## 13. Motion / VFX / 3D lifecycle checkpoint — 13 Dec 2026
+
+The following implementation changes are committed on the existing PR #34 branch. They reuse the existing Motion runtime, AximachExperienceProvider, Canvas and WebGL renderers; no new runtime dependency or manufacturing-data change was introduced.
+
+| Requirement | Implementation | Evidence / verification status |
+|---|---|---|
+| Local reduced-motion preview must include the Canvas particle example | ExperienceShowcase.tsx passes a static-mode flag to ParticlePreview; OS reduced motion still overrides it. | Source contract test added; exact-head CI pending. |
+| Backgrounded Lab must not keep a particle RAF active | ParticlePreview cancels its RAF on visibilitychange, resumes only when visible and cleans up its observer/listeners. | Source contract test added; exact-head CI pending. |
+| Low-power devices should not run decorative Lab motion | Experience Lab reads useAximachExperience(); low-power and system reduced-motion make its motion previews static. | Capability-gate test added; exact-head CI pending. |
+| Manufacturing 3D camera animation should pause when offscreen, hidden, reduced-motion or low-power | ProcessUniverse3D.tsx uses the existing runtime capabilities, an IntersectionObserver on the map viewport and visibility-aware RAF cleanup. Both continuous camera rotation and flow animation are gated; controls expose the low-power/reduced-motion state. | Source contract test added; exact-head CI pending. |
+| A paused 3D view must remain visible and manually inspectable | ProcessScene3D.tsx now schedules one static initial frame and one-shot redraws on resize, viewport re-entry, visibility return and pointer drag. Continuous RAF rescheduling remains limited to enabled auto-rotation/flow motion. | Static-render lifecycle test added; exact-head CI pending. |
+
+### Verification boundary
+
+The source and corresponding regression-test changes have been read back from the branch. This is not a statement that they passed. The workflow for the latest commit must complete its web build, browser smoke, manufacturing/module regression, Windows packaging and Android packaging/acceptance jobs. The rendered 3D scene and visual regression screenshots still require review after the exact-head browser run.
+
+### Related decisions preserved
+
+- The industrial route remains a data-first workflow. The 3D scene is a schematic visualization derived from saved operation/material/transport relationships, not an as-built CAD assembly.
+- The 90,000-dot statue, blueprint morph, gravity page, jelly scroll, page-road and consumer product spin remain showcase candidates, deferred or rejected as already recorded in Section 4 and the owner-supplied reference extension.
+- Reduced motion and low-power modes disable continuous effects, not semantic status, saved graph relationships, manual selection, keyboard controls or data access.
+
