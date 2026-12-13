@@ -417,7 +417,7 @@ try {
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
       applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
       !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
-      applied.shellDeckFont.replace(/[\"']/g,\"\").replace(/\\s+/g,\" \").trim()!==applied.shellFontToken.replace(/[\"']/g,\"\").replace(/\\s+/g,\" \").trim()||
+      applied.shellDeckFont.replaceAll('"', "").replaceAll("'", "").trim()!==applied.shellFontToken.replaceAll('"', "").replaceAll("'", "").trim()||
       applied.shellDeckActionRadius!==applied.shellRadiusMdToken||
       applied.shellRailRadius!==applied.shellRadiusLgToken||
       applied.shellRailButtonRadius!==applied.shellRadiusSmToken||
