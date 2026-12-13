@@ -221,6 +221,15 @@ test("all 25 design languages visibly style the live AXIMACH dashboard surfaces"
 });
 
 
+test("Experience Lab animation previews use low-power and system reduced-motion capability gates", async () => {
+  const showcase = await read("../src/experience/ExperienceShowcase.tsx");
+  assert.match(showcase, /useAximachExperience/);
+  assert.match(showcase, /capabilities\.reducedMotion \|\| capabilities\.lowPower/);
+  assert.match(showcase, /<ParticlePreview intensity=\{intensity\} staticMode=\{staticPreview\} \/>/);
+  assert.match(showcase, /staticMotion = staticMode \|\| \(motionQuery\?\.matches/);
+  assert.match(showcase, /staticPreview \? \{ duration: 0 \}/);
+});
+
 test("Section 25 background, text and navigation preview choices have matching CSS treatments", async () => {
   const [lab, css] = await Promise.all([
     read("../src/experience/AdditionalDesignLab.tsx"),
