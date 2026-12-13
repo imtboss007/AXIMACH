@@ -10,6 +10,7 @@ import { RELATIONSHIP_CONNECTOR_DEFINITIONS, getRelationshipConnectorStyle } fro
 import { RouteConnectorLegend as MaterialRouteConnectorLegend } from "./RouteConnectorLegend";
 import ProcessUniverseWebGLCore from "./ProcessUniverseWebGLCore";
 import ProcessScene3D from "./ProcessScene3D";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
 import ImmersiveWorkspaceControls from "./ImmersiveWorkspaceControls";
 import { RouteLayoutPicker, RouteConnectorLegend as RouteLayoutConnectorLegend, useRouteLayout, type RouteLayoutMode } from "./RouteLayoutPicker";
 
@@ -246,6 +247,8 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
   const [autoRotateEnabled, setAutoRotateEnabled] = useState(true);
   const [flowMotionEnabled, setFlowMotionEnabled] = useState(true);
   const prefersReducedMotion = useReducedMotion();
+  const { capabilities } = useAximachExperience();
+  const disableContinuousMotion = Boolean(prefersReducedMotion || capabilities.lowPower || !capabilities.visible);
   useEffect(() => setLayoutMode(initialLayout), [initialLayout]);
   useEffect(() => setLayoutMode(routeLayout as ProcessLayoutMode), [routeLayout]);
   const rotateX = useMotionValue(-12);
@@ -262,17 +265,58 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
   };
   const endDrag = () => { drag.current = null; };
   useEffect(() => {
-    if (!autoRotateEnabled || prefersReducedMotion) return;
+    if (!autoRotateEnabled || disableContinuousMotion) return;
     let frame = 0;
     let previousTime = 0;
+    let inViewport = false;
+    const viewport = mapViewportRef.current;
     const tick = (time: number) => {
-      if (previousTime > 0 && !drag.current) rotateY.set(rotateY.get() + Math.min(50, time - previousTime) * 0.0065);
+      frame = 0;
+      if (!inViewport || document.hidden || disableContinuousMotion) return;
+      if (previousTime > 0 && !drag.current) {
+        rotateY.set(rotateY.get() + Math.min(50, time - previousTime) * 0.0065);
+      }
       previousTime = time;
       frame = window.requestAnimationFrame(tick);
     };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [autoRotateEnabled, prefersReducedMotion, rotateY]);
+    const start = () => {
+      if (!frame && inViewport && !document.hidden && !disableContinuousMotion) {
+        previousTime = 0;
+        frame = window.requestAnimationFrame(tick);
+      }
+    };
+    const observer = viewport && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(entries => {
+          inViewport = entries.some(entry => entry.isIntersecting);
+          if (inViewport) start();
+          else {
+            window.cancelAnimationFrame(frame);
+            frame = 0;
+            previousTime = 0;
+          }
+        }, { threshold: 0.01, rootMargin: "80px" })
+      : null;
+    if (observer && viewport) observer.observe(viewport);
+    else {
+      inViewport = true;
+      start();
+    }
+    const handleVisibility = () => {
+      if (document.hidden) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+        previousTime = 0;
+      } else {
+        start();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [autoRotateEnabled, disableContinuousMotion, rotateY]);
 
   // Coordinate all saved route nodes against the full PO-line route. A scoped
   // view therefore keeps stable globe positions and can still draw an origin
@@ -403,7 +447,7 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
   return <section className={"process-universe-3d mode-" + layoutMode} aria-label="Interactive 3D process route graph" onTouchStart={onPinchStart} onTouchMove={onPinchMove} onTouchEnd={onPinchEnd} onTouchCancel={onPinchEnd}>
     <header className="process-universe-head">
       <div><span className="process-universe-kicker"><span /> LIVE ROUTE / INTERACTIVE 3D</span><h3>Manufacturing process universe</h3><p>Drag the process sphere to rotate it. Select any saved process icon to open its real operation record; simulation highlights each step in sequence.</p></div>
-      <div className="process-universe-count"><strong>{orbitCount}</strong><span>{displayOperations.length ? "SAVED PROCESS STEPS" : "AVAILABLE STAGES"}</span><button type="button" className="process-orbit-auto-toggle" aria-pressed={autoRotateEnabled} disabled={!!prefersReducedMotion} onClick={() => setAutoRotateEnabled(value => !value)}>{prefersReducedMotion ? "Reduced motion" : autoRotateEnabled ? "Pause rotation" : "Resume rotation"}</button></div>
+      <div className="process-universe-count"><strong>{orbitCount}</strong><span>{displayOperations.length ? "SAVED PROCESS STEPS" : "AVAILABLE STAGES"}</span><button type="button" className="process-orbit-auto-toggle" aria-pressed={autoRotateEnabled && !disableContinuousMotion} disabled={disableContinuousMotion} onClick={() => setAutoRotateEnabled(value => !value)}>{prefersReducedMotion ? "Reduced motion" : capabilities.lowPower ? "Low-power mode" : autoRotateEnabled ? "Pause rotation" : "Resume rotation"}</button></div>
     </header>
     <nav className="process-universe-layouts" aria-label="Process map visualisation modes"><RouteLayoutPicker value={routeLayout} onChange={setRouteLayout}/>
       {([{id:"sphere",label:"Sphere View",glyph:"◎"},{id:"cube",label:"Cube View",glyph:"⬡"},{id:"vortex",label:"Vortex View",glyph:"◉"},{id:"helix",label:"Helix View",glyph:"⌁"},{id:"orbit",label:"Orbit View",glyph:"⊙"},{id:"network",label:"Network View",glyph:"✣"},{id:"grid",label:"Grid View",glyph:"▦"},{id:"pipeline",label:"Pipeline View",glyph:"⇢"},{id:"layered",label:"Layered View",glyph:"▱"},{id:"stacked",label:"Stacked View",glyph:"▤"},{id:"matrix",label:"Matrix View",glyph:"▦"},{id:"tree",label:"Tree View",glyph:"♧"}, {id:"radial",label:"Radial View",glyph:"◎"}, {id:"circular",label:"Circular View",glyph:"◌"}, {id:"organic",label:"Organic View",glyph:"✣"},{id:"factory",label:"Factory Floor",glyph:"▦"}] as const).map(option=><button type="button" key={option.id} className={layoutMode===option.id?"active":""} aria-pressed={layoutMode===option.id} onClick={()=>{setLayoutMode(option.id);if((["orthogonal","s-curve","horizontal","vertical","swimlane","timeline","radial","circular","organic"] as string[]).includes(option.id))setRouteLayout(option.id as RouteLayoutMode);}}><span aria-hidden="true">{option.glyph}</span>{option.label}</button>)}
@@ -436,7 +480,7 @@ export default function ProcessUniverse3D({ materialLinks = [], materialPartLabe
         <output aria-live="polite">{Math.round(zoom*100)}%</output>
         <button type="button" aria-label="Zoom in" title="Zoom in" onClick={()=>onZoomChange?.(Math.min(2.6,Number((zoom+.1).toFixed(2))))}>+</button>
         <button type="button" className="ax-map-zoom-fit" onClick={()=>onZoomChange?.(.78)} title="Fit all process nodes">Fit</button>
-      </div><div className="process-scene-zoom-viewport"><div className="process-scene-zoom-layer" style={{transform:`scale(${zoom})`,transformOrigin:"top center",width:`${100/zoom}%`}}><ProcessScene3D operations={displayOperations} materialRoutes={materialRoutes} transportLegs={transportLegs} onSelectTransportLeg={onSelectTransportLeg} onSelectMaterialTransport={onSelectMaterialTransport} visibleFields={visibleFields} autoRotate={autoRotateEnabled && !prefersReducedMotion} motionEnabled={flowMotionEnabled && !prefersReducedMotion} mode={layoutMode} simulationIndex={simulationIndex} selectedOperationId={selectedOperationId} expandedOperationId={expandedOperationId} onSelectOperation={onSelectOperation} onExpandOperation={(id)=>setExpandedOperationId(id)} onArrowSelect={(id)=>{onSelectOperation(id);setExpandedOperationId(id);}} edges={orbitConnections.edges} coordinateOperations={coordinateOperations} anchors={orbitConnections.anchors} catalogue={showCatalogueOrbit ? processDefinitions : undefined} onAddCatalogue={onAddProcessDefinition} showArrows={showArrows} vendors={vendors} quantityUnit={quantityUnit} ganttScale={ganttScale} /></div></div></div>
+      </div><div className="process-scene-zoom-viewport"><div className="process-scene-zoom-layer" style={{transform:`scale(${zoom})`,transformOrigin:"top center",width:`${100/zoom}%`}}><ProcessScene3D operations={displayOperations} materialRoutes={materialRoutes} transportLegs={transportLegs} onSelectTransportLeg={onSelectTransportLeg} onSelectMaterialTransport={onSelectMaterialTransport} visibleFields={visibleFields} autoRotate={autoRotateEnabled && !disableContinuousMotion} motionEnabled={flowMotionEnabled && !disableContinuousMotion} mode={layoutMode} simulationIndex={simulationIndex} selectedOperationId={selectedOperationId} expandedOperationId={expandedOperationId} onSelectOperation={onSelectOperation} onExpandOperation={(id)=>setExpandedOperationId(id)} onArrowSelect={(id)=>{onSelectOperation(id);setExpandedOperationId(id);}} edges={orbitConnections.edges} coordinateOperations={coordinateOperations} anchors={orbitConnections.anchors} catalogue={showCatalogueOrbit ? processDefinitions : undefined} onAddCatalogue={onAddProcessDefinition} showArrows={showArrows} vendors={vendors} quantityUnit={quantityUnit} ganttScale={ganttScale} /></div></div></div>
       
       <div className="process-orbit-help"><span>↔ DRAG TO ROTATE</span><span>{showCatalogueOrbit ? "SELECT A DIRECTORY NODE TO CREATE A PO-LINE OPERATION" : "SELECT A PROCESS NODE TO OPEN ITS RECORD"}</span><span>{simulationIndex>=0?`SIMULATION · STEP ${Math.min(simulationIndex+1,displayOperations.length)} / ${displayOperations.length}`:"SIMULATION IS VISUAL ONLY"} · VISUAL ONLY</span></div>
       {expandedOrbitOperation && <section ref={expandedDetailsRef} className="process-orbit-selected-details" id="process-orbit-selected-details" aria-label={"Expanded details for " + expandedOrbitOperation.name}>
