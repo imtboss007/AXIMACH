@@ -1671,3 +1671,14 @@
   -webkit-text-fill-color:#b7c7cf!important;
   opacity:1!important;
 }
+
+
+
+/* Industrial Engineering Atlas stages keep their dark instrument surfaces in both shell modes. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage{
+  background:#1d3442!important;
+  color:#edf5f7!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage.is-selected{
+  background:#244657!important;
+}
