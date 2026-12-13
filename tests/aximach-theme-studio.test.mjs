@@ -251,8 +251,9 @@ test("Dashboard motion is user configurable and no longer globally disabled", ()
 test("Selected design-language tokens reach the shared app command deck and navigation rail", () => {
   const appChrome = [
     ".command-deck",
-    ".command-deck .factory-switcher",
-    ".command-deck .deck-action",
+    ".factory-switcher",
+    ".command-search",
+    ".deck-action",
     ".command-rail",
     ".command-rail button"
   ];
