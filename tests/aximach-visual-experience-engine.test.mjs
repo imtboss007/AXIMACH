@@ -219,3 +219,26 @@ test("all 25 design languages visibly style the live AXIMACH dashboard surfaces"
   assert.match(dashboardCss, /data-visual-style="high-contrast"[\s\S]*outline:3px solid/);
   assert.match(dashboardCss, /data-visual-style="mobile-first"[\s\S]*min-height:44px/);
 });
+
+
+test("Section 25 background, text and navigation preview choices have matching CSS treatments", async () => {
+  const [lab, css] = await Promise.all([
+    read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/showcase.css")
+  ]);
+  const backgrounds = [
+    "op-art","silk","paper","smoke","sunlight","halftone","grain","mat",
+    "gradient","neon","ink","night","plaster","window","renaissance"
+  ];
+  for (const id of backgrounds) {
+    assert.ok(lab.includes('["' + id + '",'), "Missing background choice: " + id);
+    assert.ok(css.includes(".axbg-" + id + "::before"), "Missing rendered background treatment: " + id);
+  }
+  for (let index = 0; index < 18; index += 1) {
+    assert.ok(css.includes(".axtext-" + index), "Missing rendered text treatment index: " + index);
+  }
+  for (let index = 0; index < 10; index += 1) {
+    assert.ok(css.includes(".axnav-" + index), "Missing rendered navigation treatment index: " + index);
+  }
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
+});
