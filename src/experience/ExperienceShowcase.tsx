@@ -121,7 +121,7 @@ function ParticlePreview({ intensity, staticMode }: { intensity: number; staticM
       document.removeEventListener("visibilitychange", onVisibilityChange);
       motionQuery?.removeEventListener?.("change", onMotionPreferenceChange);
     };
-  }, [intensity, reducedMotion]);
+  }, [intensity, staticMode]);
 
   return <canvas ref={canvasRef} className="axlab-particle-canvas" aria-hidden="true" />;
 }
