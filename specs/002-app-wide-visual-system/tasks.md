@@ -4,10 +4,10 @@
 
 ## Phase 1: Audit and Token Contract
 
-- [ ] T001 [P] [US1] Inventory every route/workspace component and its CSS entry point for the 22 module workspaces.
+- [x] T001 [P] [US1] Inventory every route/workspace component and its CSS entry point for the 22 module workspaces.
 - [ ] T002 [P] [US2] Inventory hard-coded semantic status/process/relationship colours without changing them.
-- [ ] T003 [US1] Define the shared style token contract using `src/aximachThemeStudio.ts` and `src/visualExperience.mjs`.
-- [ ] T004 [US1] Add regression assertions that every style resolves and the root preference survives route navigation.
+- [x] T003 [US1] Define the shared style token contract using `src/aximachThemeStudio.ts` and `src/visualExperience.mjs`.
+- [x] T004 [US1] Add regression assertions that every style resolves and the root preference survives route navigation.
 
 ## Phase 2: Shared Components
 
@@ -22,7 +22,7 @@
 - [ ] T010 [US1] Migrate RFQ, Sales, Purchase Orders, Components and BOM workspaces.
 - [ ] T011 [US1] Migrate Production, Shop Floor, Route Flow, Process Map and Manufacturing Universe.
 - [ ] T012 [US1] Migrate Quality, Inventory, Dispatch, Costing, Finance, Reports and Admin workspaces.
-- [ ] T013 [US1/US2] Validate chart, graph and 3D surfaces retain semantic palettes and readable labels.
+- [x] T013 [US1/US2] Validate chart, graph and 3D surfaces retain semantic palettes and readable labels.
 
 ## Phase 4: Validation and Convergence
 

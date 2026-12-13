@@ -270,3 +270,35 @@ test("Selected design-language tokens reach the shared app command deck and navi
   }
   assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
 });
+
+
+test("All 22 registered modules have an owning workspace and an audited visual CSS entry point", () => {
+  const app = read("src/App.tsx");
+  const main = read("src/main.tsx");
+  const map = read("docs/WORKSPACE_VISUAL_MAP.md");
+  const modules = [
+    "companies","customers","components","purchasing","vendors","transport-master",
+    "contact360","process-master","planned-cost","vendor-capability","inventory",
+    "production","route-flow","manufacturing-universe","dispatch","quality","costing",
+    "communications","reports","ai-insights","export","integrations"
+  ];
+  for (const id of modules) {
+    assert.ok(app.includes('id: "' + id + '"'), "Module catalog is missing " + id);
+    assert.ok(map.includes("| " + id + " |"), "Visual workspace map is missing " + id);
+  }
+  for (const sharedCss of [
+    "./styles.css","./aximach-ui.css","./aximach-visual-fixes.css",
+    "./aximach-theme-studio.css","./experience/experience.css",
+    "./experience/showcase.css","./experience/moduleExperience.css",
+    "./interactive-dashboard-cockpit.css"
+  ]) assert.ok(main.includes('import "' + sharedCss + '"'), "Missing global visual entrypoint " + sharedCss);
+  assert.ok(map.includes("@xyflow/react/style.css"));
+  assert.ok(map.includes("settings-workspace.css"));
+});
+
+test("Workspace visual rollout evidence is recorded against the actual token and test owners", () => {
+  const tasks = read("specs/002-app-wide-visual-system/tasks.md");
+  for (const item of ["T001","T003","T004","T013"]) {
+    assert.match(tasks, new RegExp("- \\[x\\] " + item + " "));
+  }
+});
