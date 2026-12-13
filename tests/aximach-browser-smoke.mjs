@@ -2634,9 +2634,11 @@ try {
     const detailsRect=details?.getBoundingClientRect();
     const style=details?getComputedStyle(details):null;
     const rect=node.getBoundingClientRect();
+    const mainRect=node.closest(".oa-workspace")?.querySelector(".oa-main")?.getBoundingClientRect();
     return {
       position:getComputedStyle(node).position,
-      left:rect.left,right:rect.right,bottom:rect.bottom,
+      left:rect.left,right:rect.right,bottom:rect.bottom,top:rect.top,
+      mainBottom:mainRect?.bottom??-1,
       detailsHeight:detailsRect?.height||0,
       detailsMaxHeight:style?Number.parseFloat(style.maxHeight):0,
       detailsOverflowY:style?.overflowY||"visible",
@@ -2674,14 +2676,13 @@ try {
   if(Object.values(focusContrast).some(value=>value.contrast<4.5||value.textFillContrast<4.5)){
     throw new Error("Mobile Live Focus labels must retain readable paint contrast on the industrial surface: "+JSON.stringify(focusContrast));
   }
-  if(mobileDrawerMetrics.position!=="fixed"||
+  if(mobileDrawerMetrics.position!=="relative"||
     mobileDrawerMetrics.left<0||mobileDrawerMetrics.right>mobileOverviewState.viewportWidth+1||
-    mobileDrawerMetrics.bottom>mobileDrawerMetrics.viewportHeight+1||
+    mobileDrawerMetrics.top<mobileDrawerMetrics.mainBottom-1||
     mobileDrawerMetrics.detailsOverflowY!=="auto"||
     mobileDrawerMetrics.detailsMaxHeight>mobileDrawerMetrics.viewportHeight*.45+1||
-    mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2||
-    mobileDrawerMetrics.documentHeight>documentHeightBeforeDrawer+1){
-    throw new Error("Mobile Live Focus must be a bounded overlay that does not extend page height: "+JSON.stringify({...mobileDrawerMetrics,documentHeightBeforeDrawer}));
+    mobileDrawerMetrics.detailsHeight>mobileDrawerMetrics.viewportHeight*.48+2){
+    throw new Error("Mobile Live Focus must remain in page flow below the route surface instead of covering saved route content: "+JSON.stringify({...mobileDrawerMetrics,documentHeightBeforeDrawer}));
   }
   await page.screenshot({path:"artifacts/dashboard-visual-regression/fieldbook-mobile-focus-drawer-390.png"});
   await mobileFocus.getByRole("button",{name:/Hide details/}).click();
