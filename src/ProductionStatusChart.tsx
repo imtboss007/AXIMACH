@@ -13,6 +13,22 @@ function readChartTheme() {
   const shell = getComputedStyle(document.documentElement);
   const get = (name:string,fallback:string) => style.getPropertyValue(name).trim() || fallback;
   const shellValue = (name:string,fallback:string) => shell.getPropertyValue(name).trim() || fallback;
+  /* Keep the decorative ECharts palette available to non-lifecycle series.
+     Production lifecycle colours below deliberately use semantic status tokens. */
+  const chartTokenPrefix = "--ax-theme-chart-";
+  const savedChartColours = Array.from({length:7},(_,index)=>shellValue(
+    chartTokenPrefix+(index+1),
+    ["#2b80d8","#55a6bd","#8799ae","#c58a2d","#c65d66","#8f5365","#249875"][index]
+  ));
+  const decorativeColours = [
+    get("--axdash-control-cyan",savedChartColours[0]),
+    get("--axdash-control-accent",savedChartColours[1]),
+    get("--axdash-control-muted",savedChartColours[2]),
+    get("--axdash-amber",savedChartColours[3]),
+    get("--axdash-red",savedChartColours[4]),
+    savedChartColours[5],
+    savedChartColours[6]
+  ];
   const statusColours:Record<OperationRecord["status"],string> = {
     Running:shellValue("--ax-semantic-status-running","#2b80d8"),
     Queued:shellValue("--ax-semantic-status-queued","#64748b"),
@@ -23,6 +39,7 @@ function readChartTheme() {
     Complete:shellValue("--ax-semantic-status-complete","#18794e")
   };
   return {
+    colours:decorativeColours,
     statusColours,
     text:get("--axdash-control-text",shellValue("--ax-theme-text","#edf5f7")),
     muted:get("--axdash-control-muted",shellValue("--ax-theme-muted","#b7c7cf")),
