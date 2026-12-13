@@ -285,3 +285,15 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
   assert.match(atlas, /aria-label="Route branch"/);
   assert.doesNotMatch(dashboard, /import DashboardSignalPanel/);
 });
+
+
+test("shared module controls expose consistent disabled, selected, error and success states", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.match(css, /Shared operational control states/);
+  assert.match(css, /:disabled[\s\S]*?cursor: not-allowed/);
+  assert.match(css, /\[aria-disabled="true"\]/);
+  assert.match(css, /\[aria-pressed="true"\][\s\S]*?--ax-theme-selected/);
+  assert.match(css, /\[aria-invalid="true"\][\s\S]*?#[bB]42318/);
+  assert.match(css, /\[data-field-state="error"\]/);
+  assert.match(css, /\[data-field-state="success"\][\s\S]*?#[0-9a-fA-F]{6}/);
+});
