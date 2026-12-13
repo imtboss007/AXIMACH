@@ -923,3 +923,56 @@
 
 /* WCAG touch target correction: Route Logic and the other Atlas view controls stay at least 44px on every viewport. */
 .oa-atlas .oa-lens-button{min-height:44px!important;}
+
+
+/* Process-family stage icons: finishing, inspection, machining and logistics
+   no longer collapse to the same generic tool glyph. */
+.oa-atlas .oa-stage-icon{
+  display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;
+  border:1px solid color-mix(in srgb,var(--oa-accent) 38%,var(--oa-line));
+  border-radius:9px;background:color-mix(in srgb,var(--oa-accent) 12%,var(--oa-raised));
+  color:var(--oa-accent);
+}
+.oa-atlas .oa-stage.is-selected .oa-stage-icon{
+  background:color-mix(in srgb,var(--oa-accent) 20%,var(--oa-raised));
+  border-color:var(--oa-accent);
+}
+/* The light industrial preset must keep all selected-stage copy legible. */
+.oa-atlas .oa-stage.is-selected .oa-stage-resource,
+.oa-atlas .oa-stage.is-selected .oa-stage-bottom em{
+  color:var(--oa-text)!important;
+  -webkit-text-fill-color:var(--oa-text)!important;
+}
+
+/* Mobile inspector belongs to document flow; it must never float over route content. */
+.oa-atlas .oa-focus-mobile{display:none}
+@media(max-width:760px){
+  .oa-atlas .oa-focus-desktop{display:none!important}
+  .oa-atlas .oa-focus-mobile{
+    display:flex;position:relative;inset:auto;z-index:auto;
+    width:100%;min-width:0;margin:16px 0 4px;padding:0;
+    border:1px solid var(--oa-line);border-radius:12px;
+    background:var(--oa-panel);overflow:hidden;
+    pointer-events:auto;filter:none;box-shadow:0 10px 24px rgba(0,0,0,.12);
+  }
+  .oa-atlas .oa-focus-mobile .oa-focus-toggle{
+    min-height:64px;padding:11px 13px;border:0;border-radius:0;
+    background:linear-gradient(115deg,color-mix(in srgb,var(--oa-accent) 10%,var(--oa-raised)),var(--oa-raised));
+  }
+  .oa-atlas .oa-focus-mobile[data-expanded="true"] .oa-focus-toggle{border-radius:0}
+  .oa-atlas .oa-focus-mobile .oa-focus-details{pointer-events:none}
+  .oa-atlas .oa-focus-mobile .oa-focus-details.is-expanded{
+    max-height:min(44vh,420px);overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;scrollbar-width:thin;pointer-events:auto;
+    border:0;border-top:1px solid var(--oa-line);border-radius:0;
+    background:var(--oa-panel);
+  }
+  .oa-atlas .oa-focus-mobile .oa-focus-toggle small,
+  .oa-atlas .oa-focus-mobile .oa-focus-toggle strong,
+  .oa-atlas .oa-focus-mobile .oa-focus-toggle>b{
+    -webkit-text-fill-color:currentColor;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .oa-atlas .oa-focus-mobile .oa-focus-details{transition:none!important}
+}
