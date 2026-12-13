@@ -1036,3 +1036,51 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   border-color:var(--ax-theme-border)!important;
   color:var(--ax-theme-muted)!important;
 }
+
+
+/* Application-wide module surface tokens.
+   These selectors are verified against the 22 registered workspace source components. */
+.app-shell[data-theme] .page-content :is(
+  .module-record-card,.specialized-record,.customer-row,.contact360-row,
+  .planned-cost-process-row,.linked-cost-row,.intelligence-export-row,
+  .public-api-directory-card,.mechanical-icon-card
+){
+  background:var(--ax-theme-surface)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .resource-usage-event-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,
+  .route-flow-editor-panel,.route-flow-record-panel,.integration-chart-panel,
+  .integration-governance-panel,.bom-production-issue-panel,.material-consumption-panel,
+  .process-directory-filter-panel,.planned-cost-filter-panel,.contact360-filter-panel,
+  .vendor-network-filter-panel,.production-plan-filter-panel,.transport-filter-panel
+){
+  background:var(--ax-theme-panel)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+){
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+) thead th{
+  background:var(--ax-theme-navigation)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+) tbody td{
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+) tbody tr:hover{
+  background:var(--ax-theme-selected)!important;
+}

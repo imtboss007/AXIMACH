@@ -335,3 +335,24 @@ test("Shared workspace navigation, page-title accents and action chrome consume 
   }
   assert.match(css, /Keep semantic status colours and each module's own layout\/interaction contract intact/);
 });
+
+
+test("Theme Studio tokens reach verified module record cards, workspace panels and data tables", () => {
+  const css = read("src/aximach-theme-studio.css");
+  const moduleSurfaceSection = css.slice(css.indexOf("/* Application-wide module surface tokens"));
+  for (const selector of [
+    ".module-record-card",".specialized-record",".customer-row",".contact360-row",
+    ".planned-cost-process-row",".linked-cost-row",".intelligence-export-row",
+    ".public-api-directory-card",".mechanical-icon-card",
+    ".resource-usage-event-panel",".route-flow-canvas-panel",".route-flow-relationship-panel",
+    ".route-flow-editor-panel",".route-flow-record-panel",".integration-chart-panel",
+    ".integration-governance-panel",".bom-production-issue-panel",".material-consumption-panel",
+    ".process-directory-filter-panel",".planned-cost-filter-panel",".contact360-filter-panel",
+    ".vendor-network-filter-panel",".production-plan-filter-panel",".transport-filter-panel",
+    ".costing-table",".vendor-network-table",".linked-process-table",".process-operation-table"
+  ]) assert.ok(moduleSurfaceSection.includes(selector), "Missing verified tokenized module surface: " + selector);
+  for (const token of ["--ax-theme-surface","--ax-theme-panel","--ax-theme-navigation","--ax-theme-selected","--ax-theme-border","--ax-theme-text"]) {
+    assert.ok(moduleSurfaceSection.includes("var(" + token + ")"), "Module surface styling does not consume " + token);
+  }
+  assert.match(moduleSurfaceSection, /tbody tr:hover/);
+});
