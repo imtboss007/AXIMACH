@@ -221,6 +221,16 @@ test("all 25 design languages visibly style the live AXIMACH dashboard surfaces"
 });
 
 
+test("ProcessScene3D retains a static first frame and redraws on resize and manual drag", async () => {
+  const scene = await read("../src/ProcessScene3D.tsx");
+  assert.match(scene, /scheduleRender=\(force=false\)/);
+  assert.match(scene, /scheduleRender\(true\);/);
+  assert.match(scene, /requestSceneRender\.current=\(\)=>scheduleRender\(true\)/);
+  assert.match(scene, /requestSceneRender\.current\?\.\(\)/);
+  assert.match(scene, /new ResizeObserver\(\(\)=>scheduleRender\(true\)\)/);
+  assert.match(scene, /resizeObserver\?\.disconnect\(\)/);
+});
+
 test("Manufacturing 3D camera motion pauses offscreen, while hidden and on low-power devices", async () => {
   const scene = await read("../src/ProcessUniverse3D.tsx");
   assert.match(scene, /useAximachExperience/);
