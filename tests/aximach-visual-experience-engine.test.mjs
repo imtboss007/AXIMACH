@@ -274,3 +274,18 @@ test("Section 25 background, text and navigation preview choices have matching C
   }
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
 });
+
+test("Operations Atlas uses operation-specific icons and keeps the mobile inspector in page flow", async () => {
+  const atlas = await read("../src/OperationsAtlas.tsx");
+  const css = await read("../src/operations-atlas.css");
+  for (const family of ["inspection","transport","finishing","thermal","fabrication","assembly","machining","material"]) {
+    assert.ok(atlas.includes('return "' + family + '"'), "Missing operation family " + family);
+  }
+  assert.ok(atlas.includes("case \"finishing\": return Paintbrush"));
+  assert.ok(atlas.includes("data-process-family={operationFamily(operation)}"));
+  assert.ok(css.includes(".oa-stage.is-selected .oa-stage-resource"));
+  assert.ok(css.includes("color:var(--oa-text)!important"));
+  assert.ok(css.includes(".oa-focus-mobile{display:none}"));
+  assert.ok(css.includes(".oa-focus-mobile{\n    display:flex;position:relative;inset:auto;z-index:auto;"));
+  assert.ok(css.includes("max-height:min(44vh,420px);overflow-x:hidden;overflow-y:auto;"));
+});
