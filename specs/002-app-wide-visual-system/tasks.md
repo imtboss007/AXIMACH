@@ -30,3 +30,9 @@
 - [ ] T015 [US2] Run full functional and browser regression suite after each workspace group.
 - [ ] T016 [US1] Fix all contrast, overflow, clipping, focus and visual hierarchy defects found in screenshots.
 - [ ] T017 [US1/US2] Run Spec Kit convergence against every FR and SC; append residual tasks.
+
+
+## Phase 5: Bounded Record Browsing
+
+- [ ] T018 [US1] Apply contained scrolling to large directory lists and table registers while preserving access to every saved record and keeping table headings visible.
+- [ ] T019 [US1] Add regression assertions for contained list/table scrolling and short-viewport behavior; validate theme and module regressions.
