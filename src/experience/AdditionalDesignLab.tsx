@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Menu, RotateCcw, Search, Sparkles } from "lucide-react";
 
 const backgroundOptions = [
@@ -9,7 +9,7 @@ const backgroundOptions = [
   ["plaster", "Plaster relief"], ["window", "Airplane window"], ["renaissance", "Renaissance"]
 ] as const;
 const textOptions = ["Split-flap", "Typewriter", "Scramble decode", "Mask rise", "Gradient flow", "Word stagger", "Variable weight", "Marker highlight", "Number count-up", "Rotating word", "Scroll reveal", "Outline to fill", "RGB glitch", "Text on a path", "Squiggle underline", "3D extrude", "Text mask", "Strike and replace"];
-const navOptions = ["Morphing navigation", "Top morph", "Layered drawer", "Right drawer", "Bottom morph", "Serif side drawer", "Diagonal full screen", "Minimal top morph", "Page drop", "Push-down drawer"];
+const navOptions = ["Morphing navigation", "Top morphing navigation", "Layered drawer", "Right side drawer", "Bottom morphing navigation", "Serif side drawer", "Diagonal full screen", "Minimal top morph", "Page drop navigation", "Push-down drawer"];
 const principleOptions = [
   ["Scroll snap", "Keep related content aligned to deliberate scroll positions."],
   ["Jakob's law", "Reuse familiar navigation and interaction patterns."],
@@ -37,6 +37,12 @@ export default function AdditionalDesignLab({ accent }: { accent: string }) {
   const [textEffect, setTextEffect] = useState("Gradient flow");
   const [navigation, setNavigation] = useState(3);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const navigationTriggerRef = useRef<HTMLButtonElement>(null);
+  const navigationWasOpen = useRef(false);
+  useEffect(() => {
+    if (navigationWasOpen.current && !drawerOpen) navigationTriggerRef.current?.focus();
+    navigationWasOpen.current = drawerOpen;
+  }, [drawerOpen]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("VMC machining");
   const [activePrinciple, setActivePrinciple] = useState("Poka-yoke");
@@ -71,8 +77,8 @@ export default function AdditionalDesignLab({ accent }: { accent: string }) {
         <div className="axlab-card-heading"><b>10 navigation patterns</b><small>SELECT A NAV MODEL</small></div>
         <label className="axlab-field-label">Navigation style<select value={navigation} onChange={e=>{setNavigation(Number(e.target.value));setDrawerOpen(false)}}>{navOptions.map((x,i)=><option value={i} key={x}>{x}</option>)}</select></label>
         <div className={"axlab-nav-preview axnav-"+navigation}>
-          <button type="button" aria-expanded={drawerOpen} onClick={()=>setDrawerOpen(x=>!x)}><Menu size={15}/><span>Workspace menu</span><ChevronDown size={13}/></button>
-          {drawerOpen&&<div className="axlab-nav-drawer">{["Dashboard","Production","Process Map","Quality","Inventory"].map(x=><button type="button" key={x} onClick={()=>{setDrawerOpen(false);announce(x+" navigation preview selected.")}}>{x}<ArrowRight size={12}/></button>)}</div>}
+          <button ref={navigationTriggerRef} type="button" aria-expanded={drawerOpen} aria-controls="axlab-navigation-preview-drawer" onClick={()=>setDrawerOpen(x=>!x)}><Menu size={15}/><span>Workspace menu</span><ChevronDown size={13}/></button>
+          {drawerOpen&&<div id="axlab-navigation-preview-drawer" className="axlab-nav-drawer" role="group" aria-label={navOptions[navigation]+" preview navigation"} onKeyDown={event=>{if(event.key==="Escape"){event.preventDefault();setDrawerOpen(false);}}}>{["Dashboard","Production","Process Map","Quality","Inventory"].map(x=><button type="button" key={x} onClick={()=>{setDrawerOpen(false);announce(x+" navigation preview selected.")}}>{x}<ArrowRight size={12}/></button>)}</div>}
         </div>
         <small className="axlab-muted">Drawer is a functional preview; production navigation remains unchanged.</small>
       </article>

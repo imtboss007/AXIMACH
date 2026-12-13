@@ -355,3 +355,24 @@ test("Advanced UX and 20-component galleries expose full local-state reset contr
   assert.ok(gallery.includes("No production record is changed"));
   assert.ok(preferences.includes("manufacturing records are never touched"));
 });
+
+
+test("ten navigation previews use owner terminology, Escape dismissal and focus restoration", async () => {
+  const [lab, css] = await Promise.all([
+    read("../src/experience/AdditionalDesignLab.tsx"),
+    read("../src/experience/showcase.css")
+  ]);
+  for (const pattern of [
+    "Morphing navigation","Top morphing navigation","Layered drawer","Right side drawer",
+    "Bottom morphing navigation","Serif side drawer","Diagonal full screen",
+    "Minimal top morph","Page drop navigation","Push-down drawer"
+  ]) assert.ok(lab.includes(pattern), "Missing owner navigation pattern: " + pattern);
+  assert.ok(lab.includes("useRef<HTMLButtonElement>(null)"));
+  assert.ok(lab.includes("navigationWasOpen.current && !drawerOpen"));
+  assert.ok(lab.includes("navigationTriggerRef.current?.focus()"));
+  assert.ok(lab.includes('event.key==="Escape"'));
+  assert.ok(lab.includes('aria-controls="axlab-navigation-preview-drawer"'));
+  assert.ok(lab.includes('role="group" aria-label={navOptions[navigation]+" preview navigation"}'));
+  assert.ok(css.includes(".axlab-nav-drawer button{display:flex;justify-content:space-between;align-items:center;min-height:44px;"));
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+});
