@@ -948,3 +948,45 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 .app-shell[data-theme] .page-content .workspace-page :is(input,select,textarea)[data-field-state="error"]:focus-visible {
   outline-color: #b42318 !important;
 }
+
+
+/* Bounded operational registers: contain large record sets without hiding data.
+   Every saved row remains reachable inside its own register; long tables retain
+   their column headings while scrolling. */
+.app-shell[data-theme] .page-content :is(
+  .module-record-list,.specialized-record-list,.customer-list
+){
+  max-block-size:min(60vh,620px);
+  min-block-size:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+  scroll-padding-block:8px;
+}
+.app-shell[data-theme] .page-content .costing-table-wrap{
+  max-block-size:min(60vh,620px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  scroll-padding-block-start:36px;
+}
+.app-shell[data-theme] .page-content .costing-table-wrap .costing-table thead th{
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+@media(max-width:760px){
+  .app-shell[data-theme] .page-content :is(
+    .module-record-list,.specialized-record-list,.customer-list,.costing-table-wrap
+  ){
+    max-block-size:min(52vh,420px);
+  }
+}
+@media(max-height:560px){
+  .app-shell[data-theme] .page-content :is(
+    .module-record-list,.specialized-record-list,.customer-list,.costing-table-wrap
+  ){
+    max-block-size:min(48vh,300px);
+  }
+}
