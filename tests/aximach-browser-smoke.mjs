@@ -2742,7 +2742,7 @@ try {
       audit.routeScrollWidth>audit.routeClientWidth+1&&audit.routeOverflowX!=="auto"||
       audit.smallestTarget<44||
       (viewport.width<=412&&audit.visibleStageCards<2)||
-      (viewport.width<=820&&audit.focusPosition!=="fixed")||
+      (viewport.width<=820&&audit.focusPosition!=="relative")||
       (viewport.width>820&&audit.focusPosition==="fixed")||
       (viewport.width<=820&&audit.focusRight>audit.viewportWidth+1)){
       throw new Error("Dashboard responsive acceptance failed at "+viewport.width+"px: "+JSON.stringify(audit));
