@@ -289,3 +289,20 @@ test("Operations Atlas uses operation-specific icons and keeps the mobile inspec
   assert.ok(css.includes(".oa-focus-mobile{\n    display:flex;position:relative;inset:auto;z-index:auto;"));
   assert.ok(css.includes("max-height:min(44vh,420px);overflow-x:hidden;overflow-y:auto;"));
 });
+
+
+test("Motion and VFX settings provide a real reset to saved application defaults", async () => {
+  const [controls, preferences, runtime, css] = await Promise.all([
+    read("../src/experience/ExperienceControls.tsx"),
+    read("../src/experience/experiencePreferences.ts"),
+    read("../src/experience/ExperienceRuntime.tsx"),
+    read("../src/experience/experience.css")
+  ]);
+  assert.match(controls, /DEFAULT_EXPERIENCE_PREFERENCES/);
+  assert.match(controls, /const isDefault = preferences\.motion === DEFAULT_EXPERIENCE_PREFERENCES\.motion/);
+  assert.match(controls, /type="button" className="button-quiet" disabled=\{isDefault\} onClick=\{\(\) => update\(DEFAULT_EXPERIENCE_PREFERENCES\)\}/);
+  assert.match(controls, /Reset motion &amp; effects/);
+  assert.match(preferences, /saveExperiencePreferences/);
+  assert.match(runtime, /EXPERIENCE_CHANGE_EVENT/);
+  assert.match(css, /\.ax-experience-reset/);
+});

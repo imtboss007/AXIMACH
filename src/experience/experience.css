@@ -111,3 +111,7 @@
   outline: 1px solid color-mix(in srgb,var(--ax-theme-accent,#3478d4) 48%,transparent);
   outline-offset: 2px;
 }
+
+
+.ax-experience-reset{display:flex;justify-content:flex-end;margin-top:9px}
+.ax-experience-reset .button-quiet{min-height:36px;padding:7px 11px}

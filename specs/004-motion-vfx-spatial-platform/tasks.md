@@ -4,9 +4,9 @@
 
 ## Phase 1: Capability Audit
 
-- [ ] T001 [P] [US1] Inventory current Motion helpers, motion preferences and duplicate interaction implementations in `src/experience/` and dashboard/module components.
-- [ ] T002 [P] [US2] Audit active/experimental effects in `src/experience/vfxRegistry.ts` and `src/experience/experience.css`.
-- [ ] T003 [P] [US3] Map existing 3D, Canvas/WebGL, shader and graph surfaces with lifecycle and data-source references.
+- [x] T001 [P] [US1] Inventory current Motion helpers, motion preferences and duplicate interaction implementations in `src/experience/` and dashboard/module components.
+- [x] T002 [P] [US2] Audit active/experimental effects in `src/experience/vfxRegistry.ts` and `src/experience/experience.css`.
+- [x] T003 [P] [US3] Map existing 3D, Canvas/WebGL, shader and graph surfaces with lifecycle and data-source references.
 
 ## Phase 2: Shared Contracts
 
