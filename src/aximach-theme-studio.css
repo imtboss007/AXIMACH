@@ -999,3 +999,40 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   outline:2px solid var(--ax-theme-accent)!important;
   outline-offset:2px!important;
 }
+
+
+/* Shared workspace navigation and action chrome follows the active Theme Studio tokens.
+   Keep semantic status colours and each module's own layout/interaction contract intact. */
+.app-shell[data-theme] .page-content .workspace-topline .back-link{
+  color:var(--ax-theme-muted)!important;
+  transition:color .16s ease;
+}
+.app-shell[data-theme] .page-content .workspace-topline .back-link:hover,
+.app-shell[data-theme] .page-content .workspace-topline .back-link:focus-visible{
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content :is(.workspace-title-row h1 span,.module-hero h1 span){
+  color:var(--ax-theme-accent)!important;
+  -webkit-text-fill-color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content :is(.workspace-title-actions,.module-action-bar,.production-job-actions){
+  min-width:0;
+}
+.app-shell[data-theme] .page-content :is(.workspace-title-actions,.production-job-actions) .round-action,
+.app-shell[data-theme] .page-content .panel-heading .round-action{
+  background:var(--ax-theme-surface)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .module-action-bar .module-record-search{
+  background:var(--ax-theme-surface)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-muted)!important;
+}
+.app-shell[data-theme] .page-content .module-action-bar .module-record-search>svg{
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .module-action-bar .module-number{
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-muted)!important;
+}
