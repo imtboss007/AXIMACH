@@ -319,3 +319,19 @@ test("Large module record registers are contained and long table headings remain
   assert.match(shared, /@media\(max-width:760px\)/);
   assert.match(shared, /@media\(max-height:560px\)/);
 });
+
+
+test("Shared workspace navigation, page-title accents and action chrome consume Theme Studio tokens", () => {
+  for (const selector of [
+    ".workspace-topline .back-link",
+    ".workspace-title-row h1 span,.module-hero h1 span",
+    ".workspace-title-actions",
+    ".panel-heading .round-action",
+    ".module-action-bar .module-record-search",
+    ".module-action-bar .module-number"
+  ]) assert.ok(css.includes(selector), "Missing tokenized shared workspace chrome: " + selector);
+  for (const token of ["--ax-theme-muted","--ax-theme-accent","--ax-theme-surface","--ax-theme-border"]) {
+    assert.ok(css.includes("var(" + token), "Shared workspace chrome does not consume " + token);
+  }
+  assert.match(css, /Keep semantic status colours and each module's own layout\/interaction contract intact/);
+});
