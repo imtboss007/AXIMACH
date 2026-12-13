@@ -297,3 +297,13 @@ test("shared module controls expose consistent disabled, selected, error and suc
   assert.match(css, /\[data-field-state="error"\]/);
   assert.match(css, /\[data-field-state="success"\][\s\S]*?#[0-9a-fA-F]{6}/);
 });
+
+
+test("Shared control states and keyboard focus cover bespoke module roots", async () => {
+  const css = await read("../src/aximach-theme-studio.css");
+  assert.ok(css.includes(".app-shell[data-theme] .page-content :is(button,input,select,textarea,[role=\"button\"]):disabled"));
+  assert.ok(!css.includes(".page-content .workspace-page :is(button,input"));
+  assert.ok(css.includes("Keyboard focus stays visible across every module root"));
+  assert.ok(css.includes("a[href]"));
+  assert.ok(css.includes(":focus-visible"));
+});
