@@ -1141,3 +1141,14 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:var(--ax-theme-muted)!important;
   -webkit-text-fill-color:var(--ax-theme-muted)!important;
 }
+
+
+/* WebGL failure retains a readable route surface: the operation, material and
+   transport labels/connectors remain in the DOM layer above this static plate. */
+.ax-full3d-scene canvas[data-ax-renderer-fallback="true"]{
+  background:
+    radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--ax-theme-accent,#2876b8) 10%,transparent),transparent 66%),
+    repeating-linear-gradient(0deg,transparent 0 39px,color-mix(in srgb,var(--ax-theme-border,#8da6ba) 20%,transparent) 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,color-mix(in srgb,var(--ax-theme-border,#8da6ba) 20%,transparent) 40px),
+    var(--ax-theme-panel,#f2f6fa)!important;
+}

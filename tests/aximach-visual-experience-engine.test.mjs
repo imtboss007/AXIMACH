@@ -311,7 +311,7 @@ test("Motion and VFX settings provide a real reset to saved application defaults
 test("Process Scene 3D marks WebGL initialization and context-loss fallbacks and cleans partial resources", async () => {
   const [scene, css] = await Promise.all([
     read("../src/ProcessScene3D.tsx"),
-    read("../src/interactive-dashboard-advanced.css")
+    read("../src/aximach-theme-studio.css")
   ]);
   assert.match(scene, /if\(!gl\)\{\s*markFallback\(\);\s*return\(\)=>clearFallback\(\);/);
   assert.match(scene, /webglcontextlost/);
