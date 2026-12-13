@@ -48,3 +48,10 @@ The 44px touch preference is applied through scoped CSS. It does not certify eve
 The imported UX catalogue specifies 48dp targets on Android and 44pt on iOS, plus at least 8px between adjacent touch controls. The dashboard now applies 48px minimum targets to the mobile masthead actions, view controls, filters, operation rows and related action controls, with 8px spacing in the phone layout. Playwright checks the 412×660 Android-sized viewport for target size, horizontal and row spacing, overlap, clipping and horizontal overflow.
 
 A previous browser run failed because the test calculated row spacing by DOM order while the 3D workspace button visually appeared in a different row. The test was corrected to group controls by measured top coordinate and inspect actual visual row gaps. The corrected latest run must pass before the mobile geometry check is marked verified.
+
+
+## 13 Dec 2026 — Automated route accessibility baseline
+
+Workflow [#6960](https://github.com/imtboss007/AXIMACH/actions/runs/49124606005) passed its browser acceptance job on code head `3dd17e65b6e3ed193857e03d346c3e9842d33dc2`. CI installs axe-core before the browser run and fails if that engine is missing. The smoke test runs WCAG 2.1 A/AA rules (WCAG 2.0 A/AA and 2.1 A/AA tags) across all 22 module workspaces and blocks critical/serious violations. It also checks rendered contrast, navigation names, phone drawer behavior, touch geometry, Route Flow graph focus/selection and module startup errors.
+
+This proves the automated browser gate on that specific code head only. It does not replace keyboard-only walkthroughs, screen-reader testing, text zoom/reflow, 400% scaling, Android TalkBack, iOS VoiceOver or physical-device checks. The current later code head has not yet completed the same full workflow; see the responsive device matrix for the pending run.

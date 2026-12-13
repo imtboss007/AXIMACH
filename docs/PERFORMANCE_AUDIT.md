@@ -33,3 +33,10 @@ No controlled before/after performance trace, memory profile, GPU frame-time ben
 The UI/UX Pro Max React stack/performance catalogue and Impeccable anti-slop detector are now available to the project. `npx impeccable@4.13.8 detect --github src/` is invoked by the frontend CI workflow. The step emits source annotations for design findings; detector execution errors fail the step. It is a source-pattern audit only; contrast, text size and rendered-page rules still require the browser URL scan described by Impeccable's own README.
 
 The new catalogue search CLI parses vendored CSV/JSON without adding a runtime dependency. No additional animation or UI framework was installed. Controlled performance traces, low-memory device tests and GPU profiling are still outstanding.
+
+
+## 13 Dec 2026 — CI evidence boundary
+
+The last fully successful required platform workflow is [#6960](https://github.com/imtboss007/AXIMACH/actions/runs/49124606005) on code head `3dd17e65b6e3ed193857e03d346c3e9842d33dc2`. It passed the manufacturing/module suite, browser build/acceptance, Windows package and independent app launch inspection, Android APK and Android 12/API 31 emulator. This is a build/functional/accessibility baseline, not a benchmark.
+
+The current follow-up series includes semantic theme tokens, source-count reconciliation and Process Scene WebGL fallback/resource cleanup. Workflow #6969 is pending for the corresponding latest code head. There is still no controlled bundle-size delta, Lighthouse/Core Web Vitals run, low-end physical Android trace, GPU frame-time measurement, heap-growth profile or constrained-network loading measurement. No performance budget or quantified speed improvement is claimed.
