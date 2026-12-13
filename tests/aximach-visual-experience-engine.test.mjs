@@ -221,6 +221,19 @@ test("all 25 design languages visibly style the live AXIMACH dashboard surfaces"
 });
 
 
+test("Manufacturing 3D camera motion pauses offscreen, while hidden and on low-power devices", async () => {
+  const scene = await read("../src/ProcessUniverse3D.tsx");
+  assert.match(scene, /useAximachExperience/);
+  assert.match(scene, /capabilities\.lowPower \|\| !capabilities\.visible/);
+  assert.match(scene, /new IntersectionObserver/);
+  assert.match(scene, /rootMargin: "80px"/);
+  assert.match(scene, /document\.addEventListener\("visibilitychange", handleVisibility\)/);
+  assert.match(scene, /document\.removeEventListener\("visibilitychange", handleVisibility\)/);
+  assert.match(scene, /autoRotate=\{autoRotateEnabled && !disableContinuousMotion\}/);
+  assert.match(scene, /motionEnabled=\{flowMotionEnabled && !disableContinuousMotion\}/);
+  assert.match(scene, /disabled=\{disableContinuousMotion\}/);
+});
+
 test("Experience Lab animation previews use low-power and system reduced-motion capability gates", async () => {
   const showcase = await read("../src/experience/ExperienceShowcase.tsx");
   assert.match(showcase, /useAximachExperience/);
