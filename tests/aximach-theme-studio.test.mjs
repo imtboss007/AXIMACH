@@ -246,3 +246,27 @@ test("Dashboard motion is user configurable and no longer globally disabled", ()
     "prefers-reduced-motion:reduce","axdash-loading-skeleton","axdash-status-complete"
   ]) assert.ok(css.includes(principle), "Missing dashboard principle behaviour: " + principle);
 });
+
+
+test("Selected design-language tokens reach the shared app command deck and navigation rail", () => {
+  const appChrome = [
+    ".command-deck",
+    ".command-deck .factory-switcher",
+    ".command-deck .deck-action",
+    ".command-rail",
+    ".command-rail button"
+  ];
+  for (const selector of appChrome) assert.ok(css.includes(selector), "Missing shared chrome selector: " + selector);
+  for (const token of [
+    "--ax-style-font-family",
+    "--ax-style-radius-sm",
+    "--ax-style-radius-md",
+    "--ax-style-radius-lg",
+    "--ax-style-border-width",
+    "--ax-style-motion-duration"
+  ]) assert.ok(css.includes("var(" + token), "Shared chrome does not consume " + token);
+  for (const id of ["glassmorphism","neumorphism","brutalist","neo-brutalism","cyberpunk","terminal-developer","high-contrast","data-dense"]) {
+    assert.ok(css.includes(':root[data-visual-style="' + id + '"]'), "Missing shared chrome treatment for " + id);
+  }
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
+});

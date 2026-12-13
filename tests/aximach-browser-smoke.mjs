@@ -336,6 +336,14 @@ try {
       const themeBackground=parse(rootStyle.getPropertyValue("--ax-theme-background"));
       const themePanel=parse(rootStyle.getPropertyValue("--ax-theme-panel"));
       const themeText=parse(rootStyle.getPropertyValue("--ax-theme-text"));
+      const shellDeck=document.querySelector(".command-deck");
+      const shellRail=document.querySelector(".command-rail");
+      const shellDeckAction=document.querySelector(".command-deck .deck-action");
+      const shellRailButton=document.querySelector(".command-rail button");
+      const shellFontToken=rootStyle.getPropertyValue("--ax-style-font-family").trim();
+      const shellRadiusMdToken=rootStyle.getPropertyValue("--ax-style-radius-md").trim();
+      const shellRadiusSmToken=rootStyle.getPropertyValue("--ax-style-radius-sm").trim();
+      const shellRadiusLgToken=rootStyle.getPropertyValue("--ax-style-radius-lg").trim();
       const atlasPanel=parse(atlasStyle?.getPropertyValue("--oa-panel"));
       const atlasRaised=parse(atlasStyle?.getPropertyValue("--oa-raised"));
       const selectors=[
@@ -382,6 +390,14 @@ try {
         iconTreatment:element.getAttribute("data-icon-treatment"),
         componentVariant:element.getAttribute("data-component-variant"),
         font:dashboardStyle.fontFamily,
+        shellDeckFont:shellDeck?getComputedStyle(shellDeck).fontFamily:"",
+        shellFontToken,
+        shellDeckActionRadius:shellDeckAction?getComputedStyle(shellDeckAction).borderRadius:"",
+        shellRadiusMdToken,
+        shellRailRadius:shellRail?getComputedStyle(shellRail).borderRadius:"",
+        shellRadiusLgToken,
+        shellRailButtonRadius:shellRailButton?getComputedStyle(shellRailButton).borderRadius:"",
+        shellRadiusSmToken,
         panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius,
         renderedDashboardSurface,
         renderedDashboardForeground,
@@ -401,6 +417,10 @@ try {
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
       applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
       !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
+      applied.shellDeckFont!==applied.shellFontToken||
+      applied.shellDeckActionRadius!==applied.shellRadiusMdToken||
+      applied.shellRailRadius!==applied.shellRadiusLgToken||
+      applied.shellRailButtonRadius!==applied.shellRadiusSmToken||
       !Number.isFinite(applied.rootContrast)||applied.rootContrast<4.5||
       Object.values(applied.contrast||{}).some(value=>!Number.isFinite(value)||value<4.5)||!applied.themeTokenParity){
       throw new Error("Dashboard visual preset did not reach its live component tokens: "+preset.id+" "+JSON.stringify(applied));

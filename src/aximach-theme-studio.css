@@ -842,3 +842,80 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 .ax-visual-style-swatch i:nth-child(3){background:var(--ax-style-swatch-tertiary)!important}
 .ax-visual-style-swatch.treatment-neon{box-shadow:0 0 10px color-mix(in srgb,var(--ax-style-swatch-primary) 48%,transparent)}
 .ax-visual-style-swatch.treatment-holographic{background:linear-gradient(135deg,color-mix(in srgb,var(--ax-style-swatch-primary) 38%,#17202c),color-mix(in srgb,var(--ax-style-swatch-secondary) 42%,#17202c),color-mix(in srgb,var(--ax-style-swatch-tertiary) 38%,#17202c))}
+
+
+/* Selected design-language tokens now style the shared application chrome as
+   well as page content. Manufacturing status colours remain owned by their
+   semantic components and are not recoloured here. */
+:root[data-visual-style] .app-shell[data-theme] .command-deck{
+  font-family:var(--ax-style-font-family,inherit);
+  border-bottom-width:var(--ax-style-border-width,1px);
+}
+:root[data-visual-style] .app-shell[data-theme] .command-deck :is(
+  .factory-switcher,.command-search,.deck-action,.deck-icon,.profile-trigger,
+  .mobile-nav-trigger,.ax-orientation-toggle
+){
+  border-radius:var(--ax-style-radius-md,9px)!important;
+  transition-duration:var(--ax-style-motion-duration,150ms);
+}
+:root[data-visual-style] .app-shell[data-theme] .command-rail{
+  font-family:var(--ax-style-font-family,inherit);
+  border-radius:var(--ax-style-radius-lg,12px)!important;
+  box-shadow:var(--ax-style-shadow,none);
+}
+:root[data-visual-style] .app-shell[data-theme] .command-rail button{
+  border-radius:var(--ax-style-radius-sm,7px)!important;
+  transition-duration:var(--ax-style-motion-duration,150ms);
+}
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .command-rail{
+  backdrop-filter:blur(16px);
+  background:color-mix(in srgb,var(--ax-theme-navigation) 84%,transparent)!important;
+}
+:root[data-visual-style="neumorphism"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="neumorphism"] .app-shell[data-theme] .command-rail{
+  box-shadow:7px 7px 16px rgba(0,0,0,.16),-5px -5px 13px rgba(255,255,255,.08)!important;
+}
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .command-rail{
+  border:2px solid var(--ax-theme-text)!important;
+  border-radius:0!important;
+  box-shadow:4px 4px 0 var(--ax-theme-accent)!important;
+}
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .command-rail button{
+  border-radius:0!important;
+}
+:root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .command-rail{
+  border:2px solid var(--ax-theme-text)!important;
+  border-radius:4px!important;
+  box-shadow:5px 5px 0 var(--ax-theme-accent)!important;
+}
+:root[data-visual-style="cyberpunk"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="cyberpunk"] .app-shell[data-theme] .command-rail{
+  border-color:var(--ax-style-accent)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ax-style-accent) 35%,transparent),
+    0 0 18px color-mix(in srgb,var(--ax-style-accent) 14%,transparent)!important;
+}
+:root[data-visual-style="terminal-developer"] .app-shell[data-theme] :is(
+  .command-deck,.command-rail,.command-deck button,.command-rail button
+){
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] :is(.command-deck,.command-rail){
+  border:2px solid var(--ax-theme-text)!important;
+  box-shadow:none!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .command-rail button{
+  min-height:32px;
+  padding-block:6px;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-visual-style] .app-shell[data-theme] .command-deck :is(
+    .factory-switcher,.command-search,.deck-action,.deck-icon,.profile-trigger,
+    .mobile-nav-trigger,.ax-orientation-toggle
+  ),
+  :root[data-visual-style] .app-shell[data-theme] .command-rail button{
+    transition:none!important;
+  }
+}
