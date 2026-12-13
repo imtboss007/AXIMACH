@@ -278,7 +278,7 @@ export default function ExperienceShowcase({
                 )}
               </div>
               <motion.div key={activePanel} className="axlab-tab-content" initial={{ opacity: 0, x: 8 }}
-                animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedPreview ? 0 : 0.16 }}>
+                animate={{ opacity: 1, x: 0 }} transition={{ duration: staticPreview ? 0 : 0.16 }}>
                 <b>{activePanel === "overview" ? "At-a-glance" : activePanel === "quality" ? "Inspection status" : "Revision history"}</b>
                 <span>{activePanel === "overview" ? "Only the next useful detail is shown." : activePanel === "quality" ? "12 checks · 11 accepted · 1 review" : "Last update · Today, 09:30"}</span>
               </motion.div>
