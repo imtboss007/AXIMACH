@@ -356,3 +356,16 @@ test("Theme Studio tokens reach verified module record cards, workspace panels a
   }
   assert.match(moduleSurfaceSection, /tbody tr:hover/);
 });
+
+
+test("Shared controls expose Theme Studio keyboard, hover, pressed, disabled, error and success states", () => {
+  const css = read("src/aximach-theme-studio.css");
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /@media\(hover:hover\) and \(pointer:fine\)/);
+  assert.match(css, /:active:not\(:disabled\):not\(\[aria-disabled="true"\]\)/);
+  assert.match(css, /\[aria-pressed="true"\]/);
+  assert.match(css, /\):disabled[\s\S]*?opacity: \.56/);
+  assert.match(css, /\[aria-invalid="true"\]/);
+  assert.match(css, /\[data-field-state="error"\]/);
+  assert.match(css, /\[data-field-state="success"\]/);
+});

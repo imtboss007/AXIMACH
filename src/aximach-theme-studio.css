@@ -921,6 +921,13 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 }
 
 
+/* Shared pressed feedback complements keyboard focus without changing status semantics. */
+.app-shell[data-theme] .page-content :is(button,a[href],[role="button"]):active:not(:disabled):not([aria-disabled="true"]){
+  border-color:var(--ax-theme-accent)!important;
+  background:var(--ax-theme-selected)!important;
+  transform:translateY(1px);
+}
+
 /* Shared operational control states: theme-aware, explicit and independent of record-status colours. */
 .app-shell[data-theme] .page-content :is(button,input,select,textarea,[role="button"]):disabled,
 .app-shell[data-theme] .page-content :is(button,input,select,textarea,[role="button"])[aria-disabled="true"] {
