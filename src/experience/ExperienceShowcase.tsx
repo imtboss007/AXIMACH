@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useAximachExperience } from "./ExperienceRuntime";
 import {
   Activity, ArrowRight, Check, Command, Eye, Layers3, MousePointer2,
   Play, RotateCcw, Sparkles, Undo2, Zap
@@ -31,7 +32,7 @@ const sampleMetrics = {
   capacity: { label: "Capacity used", value: "76", suffix: "%", values: [58, 64, 69, 62, 73, 71, 79, 76] }
 } as const;
 
-function ParticlePreview({ intensity, reducedMotion }: { intensity: number; reducedMotion: boolean }) {
+function ParticlePreview({ intensity, staticMode }: { intensity: number; staticMode: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -43,7 +44,7 @@ function ParticlePreview({ intensity, reducedMotion }: { intensity: number; redu
     let frame = 0;
     let stopped = false;
     const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    let staticMotion = reducedMotion || (motionQuery?.matches ?? false);
+    let staticMotion = staticMode || (motionQuery?.matches ?? false);
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     const points = Array.from({ length: 34 }, (_, index) => ({
       x: ((index * 37 + 13) % 97) / 100,
@@ -102,7 +103,7 @@ function ParticlePreview({ intensity, reducedMotion }: { intensity: number; redu
       if (document.visibilityState !== "hidden") draw(performance.now());
     };
     const onMotionPreferenceChange = () => {
-      staticMotion = reducedMotion || (motionQuery?.matches ?? false);
+      staticMotion = staticMode || (motionQuery?.matches ?? false);
       window.cancelAnimationFrame(frame);
       draw(performance.now());
     };
@@ -149,6 +150,8 @@ export default function ExperienceShowcase({
   const [intensity, setIntensity] = useState(62);
   const [metric, setMetric] = useState<keyof typeof sampleMetrics>("output");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const { capabilities } = useAximachExperience();
+  const staticPreview = reducedPreview || capabilities.reducedMotion || capabilities.lowPower;
 
   const announce = (message: string) => setNotice(message);
   const filteredCommands = commandItems.filter(item =>
@@ -220,10 +223,10 @@ export default function ExperienceShowcase({
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} className={"axlab-panel axlab-panel-" + tab}
-          initial={reducedPreview ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          initial={staticPreview ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: reducedPreview ? 0 : 0.18 }}>
+          transition={{ duration: staticPreview ? 0 : 0.18 }}>
           {tab === "interactions" && <div className="axlab-interaction-grid">
             <article className="axlab-demo-card axlab-demo-primary">
               <div className="axlab-card-heading"><b>Optimistic save + undo</b><small>CONFIRMATION</small></div>
@@ -288,9 +291,9 @@ export default function ExperienceShowcase({
               <p>Replay the motion at any point. It does not block other controls.</p>
               <div className="axlab-motion-track">
                 <motion.div key={replay} className="axlab-motion-object"
-                  initial={{ x: reducedPreview ? 0 : -70, opacity: 0.35, scale: 0.92 }}
+                  initial={{ x: staticPreview ? 0 : -70, opacity: 0.35, scale: 0.92 }}
                   animate={{ x: 0, opacity: 1, scale: 1 }}
-                  transition={reducedPreview ? { duration: 0 } : { type: "spring", stiffness: 390, damping: 28 }} />
+                  transition={staticPreview ? { duration: 0 } : { type: "spring", stiffness: 390, damping: 28 }} />
               </div>
               <button type="button" className="button-quiet compact-button" onClick={() => setReplay(value => value + 1)}>
                 <Play size={13} /> Replay transition
@@ -306,8 +309,8 @@ export default function ExperienceShowcase({
             <article className="axlab-demo-card axlab-demo-wide">
               <div className="axlab-card-heading"><b>Directional reveal</b><small>STATE CHANGE</small></div>
               <div className="axlab-direction-row">
-                <span>Process queued</span><motion.i animate={{ x: reducedPreview ? 0 : [0, 5, 0] }}
-                  transition={reducedPreview ? { duration: 0 } : { repeat: Infinity, duration: 1.8 }} />
+                <span>Process queued</span><motion.i animate={{ x: staticPreview ? 0 : [0, 5, 0] }}
+                  transition={staticPreview ? { duration: 0 } : { repeat: Infinity, duration: 1.8 }} />
                 <strong>Ready for review</strong>
               </div>
               <p>Motion explains progress; state labels remain visible without animation.</p>
@@ -333,7 +336,7 @@ export default function ExperienceShowcase({
             </article>
             <article className="axlab-demo-card axlab-particle-card">
               <div className="axlab-card-heading"><b>Interactive particle field</b><small>CANVAS</small></div>
-              <ParticlePreview intensity={intensity} reducedMotion={reducedPreview} />
+              <ParticlePreview intensity={intensity} staticMode={staticPreview} />
               <label className="axlab-range-label">Effect intensity <b>{intensity}%</b>
                 <input type="range" min="10" max="100" step="5" value={intensity}
                   onChange={event => setIntensity(Number(event.target.value))} />
