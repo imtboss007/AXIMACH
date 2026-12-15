@@ -1681,3 +1681,46 @@
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage.is-selected{
   background:#244657!important;
 }
+
+
+/* Industrial Engineering preset: replace the legacy six-column shortcut strip
+   with the same responsive feature-card contract used by the other presets. */
+.axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto 1fr!important;
+  align-content:start!important;
+  align-items:start!important;
+  gap:7px 10px!important;
+  min-height:132px!important;
+  padding:14px 15px 13px!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:var(--ax-style-radius-lg,13px)!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--axdash-control-panel) 91%,var(--axdash-control-accent) 9%),
+    var(--axdash-control-panel))!important;
+  box-shadow:0 7px 20px rgba(3,12,22,.09),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  color:var(--axdash-control-text)!important;
+}
+.axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button strong{
+  grid-column:1/-1!important;
+  font:720 15px/1.15 "Space Grotesk",Inter,ui-sans-serif,sans-serif!important;
+  color:var(--axdash-control-text)!important;
+}
+.axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button>small{
+  grid-column:1/-1!important;
+  display:block!important;
+  min-height:30px!important;
+  color:var(--axdash-control-muted)!important;
+  font:500 10px/1.45 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(2n){
+  border-right:1px solid var(--axdash-control-line)!important;
+}
+@media(max-width:420px){
+  .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
+    min-height:130px!important;
+    padding:11px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button strong{font-size:13px!important}
+}
