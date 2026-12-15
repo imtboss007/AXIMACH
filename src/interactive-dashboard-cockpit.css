@@ -1538,9 +1538,15 @@
   to{opacity:1;transform:translateY(0)}
 }
 :root[data-ax-motion="reduced"] .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button,
-:root[data-ax-reduced-motion="true"] .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button,
-@media(prefers-reduced-motion:reduce){
+:root[data-ax-reduced-motion="true"] .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button{
   animation:none!important;
   transition:none!important;
   transform:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button{
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+  }
 }
