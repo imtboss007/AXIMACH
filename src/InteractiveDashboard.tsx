@@ -375,11 +375,15 @@ export default function DashboardWorkspace({
         <div className="axdash-workspace-index-grid">
           {QUICK_MODULES.slice(0,6).map((item,index) => {
             const Icon=item.icon;
-            return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
-              <span className="axdash-workspace-code">{String(index+1).padStart(2,"0")}</span>
-              <Icon size={16} aria-hidden="true" />
+            return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}
+              aria-label={"Open " + item.label + ". " + item.detail}>
+              <span className="axdash-workspace-index-top">
+                <span className="axdash-workspace-code">{String(index+1).padStart(2,"0")}</span>
+                <span className="axdash-workspace-icon"><Icon size={22} strokeWidth={1.8} aria-hidden="true" /></span>
+                <ArrowUpRight className="axdash-workspace-arrow" size={16} aria-hidden="true" />
+              </span>
               <strong>{item.label}</strong>
-              <ArrowUpRight size={13} aria-hidden="true" />
+              <small>{item.detail}</small>
             </button>;
           })}
         </div>
