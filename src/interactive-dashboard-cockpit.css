@@ -1327,3 +1327,220 @@
 .axdash.dashboard-cockpit-redesign:not([data-visual-style="industrial-engineering"]) .axdash-data-meta>span{
   color:var(--axdash-control-muted)!important;
 }
+
+
+/* AXIMACH V7 dashboard shortcuts — real, responsive workspace launch cards.
+   All labels, destinations and descriptions come from the existing module
+   catalogue; this layer changes presentation only. */
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index{
+  margin:8px 0 16px;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-heading{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 10px;
+  padding:0 2px 9px;
+  border:0;
+  border-bottom:1px solid var(--axdash-control-line,var(--axdash-line));
+  border-radius:0;
+  background:transparent;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-heading h2{
+  color:var(--axdash-control-text,var(--axdash-text))!important;
+  font-size:clamp(16px,1.5vw,19px);
+  font-weight:720;
+  letter-spacing:-.025em;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-heading>span{
+  color:var(--axdash-control-accent,var(--axdash-accent))!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+  min-width:0;
+  overflow:visible!important;
+  border:0!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button{
+  position:relative;
+  isolation:isolate;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto 1fr;
+  align-content:start;
+  align-items:start;
+  gap:7px 10px;
+  min-width:0;
+  min-height:132px!important;
+  margin:0;
+  padding:14px 15px 13px!important;
+  overflow:hidden;
+  border:1px solid var(--axdash-control-line,var(--axdash-line))!important;
+  border-radius:var(--ax-style-radius-lg,13px)!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--axdash-control-panel,var(--axdash-panel)) 91%,var(--axdash-control-accent,var(--axdash-accent)) 9%),
+    var(--axdash-control-panel,var(--axdash-panel)))!important;
+  box-shadow:0 7px 20px rgba(3,12,22,.09),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  color:var(--axdash-control-text,var(--axdash-text))!important;
+  text-align:left;
+  cursor:pointer;
+  transition:transform 190ms cubic-bezier(.2,.72,.24,1),border-color 190ms ease,box-shadow 190ms ease,background-color 190ms ease;
+  animation:axdash-workspace-card-enter 380ms cubic-bezier(.2,.72,.24,1) both;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:nth-child(1){animation-delay:0ms}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:nth-child(2){animation-delay:35ms}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:nth-child(3){animation-delay:70ms}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:nth-child(4){animation-delay:105ms}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:nth-child(5){animation-delay:140ms}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:nth-child(6){animation-delay:175ms}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-54px;
+  right:-42px;
+  width:140px;
+  height:140px;
+  border:1px solid color-mix(in srgb,var(--axdash-control-accent,var(--axdash-accent)) 22%,transparent);
+  border-radius:50%;
+  box-shadow:0 0 0 20px color-mix(in srgb,var(--axdash-control-accent,var(--axdash-accent)) 5%,transparent),
+    0 0 0 42px color-mix(in srgb,var(--axdash-control-accent,var(--axdash-accent)) 3%,transparent);
+  opacity:.72;
+  pointer-events:none;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-35%;
+  bottom:-35%;
+  left:-42%;
+  width:27%;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--axdash-control-text,var(--axdash-text)) 13%,transparent),transparent);
+  transform:translateX(-150%) rotate(18deg);
+  transition:transform 650ms cubic-bezier(.2,.72,.24,1);
+  pointer-events:none;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  grid-column:1/-1;
+  min-width:0;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-code{
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  flex:0 0 27px;
+  border:1px solid var(--axdash-control-line,var(--axdash-line));
+  border-radius:8px;
+  background:color-mix(in srgb,var(--axdash-control-raised,var(--axdash-raised)) 78%,transparent);
+  color:var(--axdash-control-accent,var(--axdash-accent))!important;
+  font:750 9px/1 "DM Mono",ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-icon{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border:1px solid color-mix(in srgb,var(--axdash-control-accent,var(--axdash-accent)) 36%,var(--axdash-control-line,var(--axdash-line)));
+  border-radius:12px;
+  background:color-mix(in srgb,var(--axdash-control-accent,var(--axdash-accent)) 12%,var(--axdash-control-raised,var(--axdash-raised)));
+  color:var(--axdash-control-accent,var(--axdash-accent));
+  transition:transform 190ms cubic-bezier(.2,.72,.24,1),background-color 190ms ease;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-arrow{
+  margin-left:auto;
+  color:var(--axdash-control-muted,var(--axdash-muted));
+  transition:transform 190ms ease,color 190ms ease;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button strong{
+  position:relative;
+  z-index:1;
+  grid-column:1/-1;
+  display:block;
+  min-width:0;
+  margin-top:1px;
+  color:var(--axdash-control-text,var(--axdash-text))!important;
+  font:720 15px/1.15 "Space Grotesk",Inter,ui-sans-serif,sans-serif;
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button>small{
+  position:relative;
+  z-index:1;
+  grid-column:1/-1;
+  display:block;
+  min-width:0;
+  min-height:30px;
+  color:var(--axdash-control-muted,var(--axdash-muted))!important;
+  font:500 10px/1.45 Inter,ui-sans-serif,sans-serif;
+  opacity:1;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:focus-visible{
+  z-index:2;
+  outline:2px solid var(--axdash-control-accent,var(--axdash-accent))!important;
+  outline-offset:3px!important;
+}
+.axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:active{
+  transform:scale(.985);
+}
+@media(hover:hover) and (pointer:fine){
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:hover{
+    z-index:1;
+    transform:translateY(-3px);
+    border-color:var(--axdash-control-accent,var(--axdash-accent))!important;
+    box-shadow:0 14px 28px rgba(3,12,22,.16),inset 0 1px 0 rgba(255,255,255,.09)!important;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:hover:after{
+    transform:translateX(560%) rotate(18deg);
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:hover .axdash-workspace-icon{
+    transform:translateY(-1px) scale(1.045);
+    background:color-mix(in srgb,var(--axdash-control-accent,var(--axdash-accent)) 18%,var(--axdash-control-raised,var(--axdash-raised)));
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button:hover .axdash-workspace-arrow{
+    transform:translate(2px,-2px);
+    color:var(--axdash-control-accent,var(--axdash-accent));
+  }
+}
+@media(max-width:860px){
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:420px){
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid{gap:9px!important}
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button{
+    min-height:130px!important;
+    padding:11px!important;
+  }
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button strong{font-size:13px}
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-icon{width:38px;height:38px;flex-basis:38px}
+}
+@media(max-width:360px){
+  .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@keyframes axdash-workspace-card-enter{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+:root[data-ax-motion="reduced"] .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button,
+:root[data-ax-reduced-motion="true"] .axdash.dashboard-cockpit-redesign .axdash-workspace-index-grid button,
+@media(prefers-reduced-motion:reduce){
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
