@@ -1108,6 +1108,9 @@ test("AXIMACH dashboard common workspaces are full feature cards with descriptio
   assert.ok(visual.includes("min-height:132px!important"));
   assert.ok(visual.includes("@keyframes axdash-workspace-card-enter"));
   assert.ok(visual.includes("prefers-reduced-motion:reduce"));
+  const industrial=source("src/aximach-main-dashboard-design.css");
+  assert.ok(industrial.includes('data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button'));
+  assert.ok(industrial.includes("grid-template-columns:minmax(0,1fr) auto!important"));
 });
 
 test("Operations Atlas active lens uses a contrast-safe transparent state",()=>{
