@@ -976,3 +976,25 @@
 @media(prefers-reduced-motion:reduce){
   .oa-atlas .oa-focus-mobile .oa-focus-details{transition:none!important}
 }
+
+
+/* Selected Atlas lens: retain the active underline without a washed-out
+   pressed fill. The text always uses the same verified foreground as the
+   surrounding route surface, including when the app shell theme changes. */
+.axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button.is-active,
+.axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"]{
+  background:transparent!important;
+  color:var(--oa-text)!important;
+  -webkit-text-fill-color:var(--oa-text)!important;
+  border-bottom-color:var(--oa-accent)!important;
+  box-shadow:none!important;
+}
+.axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button.is-active strong,
+.axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"] strong{
+  color:var(--oa-text)!important;
+  -webkit-text-fill-color:var(--oa-text)!important;
+}
+.axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button.is-active:after{
+  background:var(--oa-accent);
+  box-shadow:0 0 8px color-mix(in srgb,var(--oa-accent) 45%,transparent);
+}
