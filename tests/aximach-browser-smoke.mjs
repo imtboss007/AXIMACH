@@ -661,6 +661,23 @@ try {
     throw new Error("Shop Floor execution totals must appear before the optional factory floor visual.");
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
   await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
+  await page.setViewportSize({width:390,height:844});
+  const activeLensStyle=await shopFloorAtlas.locator(".oa-lens-button[aria-pressed='true']").evaluate(element=>{
+    const style=getComputedStyle(element),label=element.querySelector("strong");
+    return {
+      background:style.backgroundColor,
+      foreground:style.color,
+      textFill:style.webkitTextFillColor,
+      labelForeground:label?getComputedStyle(label).color:"",
+      width:element.getBoundingClientRect().width
+    };
+  });
+  if(!activeLensStyle.background.includes("0, 0, 0, 0")||
+    activeLensStyle.foreground!==activeLensStyle.textFill||
+    activeLensStyle.foreground!==activeLensStyle.labelForeground||
+    activeLensStyle.width<44)
+    throw new Error("Selected Operations Atlas lens must use a transparent, contrast-safe active state on phone screens: "+JSON.stringify(activeLensStyle));
+  await page.setViewportSize({width:1440,height:1000});
   const atlasNodes=shopFloorAtlas.locator("[data-testid='operations-atlas-node']");
   if(await atlasNodes.count()<1)throw new Error("Shop Floor Operations Atlas did not render the saved process stages.");
   const atlasViews=shopFloorAtlas.getByRole("group",{name:"Operations Atlas views"});
