@@ -256,6 +256,30 @@ try {
   const workspaceLabels=await commonWorkspaceButtons.locator("strong").allTextContents();
   if(JSON.stringify(workspaceLabels)!==JSON.stringify(["Companies","Purchase orders","Components","Vendor network","Production","Process routes"]))
     throw new Error("Common workspace shortcuts must retain their six named manufacturing destinations: "+JSON.stringify(workspaceLabels));
+  const cardContract=await commonWorkspaceButtons.first().evaluate(element=>{
+    const style=getComputedStyle(element),grid=getComputedStyle(element.parentElement);
+    return {
+      height:element.getBoundingClientRect().height,
+      minHeight:Number.parseFloat(style.minHeight),
+      columns:grid.gridTemplateColumns.split(" ").length,
+      radius:Number.parseFloat(style.borderTopLeftRadius),
+      icon:!!element.querySelector(".axdash-workspace-icon svg"),
+      description:!!element.querySelector("small")?.textContent.trim()
+    };
+  });
+  if(cardContract.height<120||cardContract.minHeight<120||cardContract.columns!==3||
+    cardContract.radius<8||!cardContract.icon||!cardContract.description)
+    throw new Error("Common workspace shortcuts must be full icon-led desktop feature cards: "+JSON.stringify(cardContract));
+  await page.setViewportSize({width:390,height:844});
+  const mobileCardContract=await commonWorkspaceButtons.first().evaluate(element=>({
+    height:element.getBoundingClientRect().height,
+    columns:getComputedStyle(element.parentElement).gridTemplateColumns.split(" ").length,
+    right:element.getBoundingClientRect().right,
+    viewport:document.documentElement.clientWidth
+  }));
+  if(mobileCardContract.height<120||mobileCardContract.columns!==2||mobileCardContract.right>mobileCardContract.viewport+1)
+    throw new Error("Workspace feature cards must remain two-column, touch-sized and in-bounds on Android-width screens: "+JSON.stringify(mobileCardContract));
+  await page.setViewportSize({width:1440,height:1000});
   const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
     const node=root.querySelector(".oa-stage");
     const style=node?getComputedStyle(node):null;
