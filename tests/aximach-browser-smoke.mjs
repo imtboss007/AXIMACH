@@ -659,6 +659,20 @@ try {
   const factoryPanelBox=await page.locator("[data-view='production'] [data-testid='dashboard-factory-floor']").boundingBox();
   if(!productionMetricsBox||!factoryPanelBox||productionMetricsBox.y>=factoryPanelBox.y)
     throw new Error("Shop Floor execution totals must appear before the optional factory floor visual.");
+  await page.locator("[data-testid='dashboard-factory-floor'] button").filter({hasText:"Open 3D factory floor"}).click();
+  const blueprintButton=page.locator("[data-testid='dashboard-factory-floor'] button").filter({hasText:"Blueprint reveal"});
+  await blueprintButton.waitFor({state:"visible",timeout:10000});
+  await blueprintButton.click();
+  const blueprintState=await page.locator("[data-testid='factory-blueprint-stage']").evaluate(element=>({
+    active:element.classList.contains("is-blueprint"),
+    overlay:getComputedStyle(element,":after").backgroundImage,
+    buttonPressed:element.parentElement.querySelector("button[aria-pressed='true']")!==null
+  }));
+  if(!blueprintState.active||!blueprintState.overlay.includes("linear-gradient"))
+    throw new Error("Blueprint reveal must visibly transform the existing factory scene: "+JSON.stringify(blueprintState));
+  await page.locator("[data-testid='dashboard-factory-floor'] button").filter({hasText:"Show solid floor"}).click();
+  if(await page.locator("[data-testid='factory-blueprint-stage'].is-blueprint").count()!==0)
+    throw new Error("Blueprint reveal must return to the assembled factory scene.");
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
   await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
   await page.setViewportSize({width:390,height:844});
@@ -2810,6 +2824,17 @@ try {
   }
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("Mobile Business Network must retain one route to all modules.");
+  const networkCards=mobileBusinessNetwork.locator("[data-testid='dashboard-network-workspaces']>button");
+  const networkCardState=await networkCards.first().evaluate(element=>({
+    height:element.getBoundingClientRect().height,
+    radius:Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
+    columns:getComputedStyle(element.parentElement).gridTemplateColumns.split(" ").length,
+    icon:!!element.querySelector(".axdash-network-icon svg"),
+    description:!!element.querySelector("small")?.textContent.trim()
+  }));
+  if(await networkCards.count()!==6||networkCardState.height<64||networkCardState.radius<8||
+    networkCardState.columns!==2||!networkCardState.icon||!networkCardState.description)
+    throw new Error("Business Network shortcuts must be responsive icon-led task cards: "+JSON.stringify(networkCardState));
   console.log("PASS mobile Business Network: six touch-safe shortcuts, all-modules route and no horizontal overflow");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
