@@ -1146,7 +1146,15 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(scene.includes("const factoryZones=useMemo"));
   assert.ok(scene.includes("factoryZones.forEach(zone=>"));
   assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
+  assert.ok(scene.includes("ax-full3d-factory-marker-number"),"Factory workcells must use compact numeric pins rather than text cards over the 3D geometry.");
+  assert.ok(scene.includes("ringColor"),"Selecting a workcell must create a spatial focus ring in the 3D renderer.");
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(dashboard.includes("getFactoryProcessZones(operations)"));
+  assert.ok(dashboard.includes('data-testid="factory-process-cell-register"'));
+  assert.ok(dashboard.includes("axdash-factory-cell-row"));
+  assert.ok(visual.includes(".axdash-work-filterbar"));
+  assert.ok(visual.includes(".axdash-factory-register-grid"));
+  assert.ok(visual.includes("axdash-factory-pin-pulse"));
   assert.ok(layout.includes('compactOperations && kind === "operation"'));
   assert.ok(layout.includes("width: 38, height: 38"));
 });
