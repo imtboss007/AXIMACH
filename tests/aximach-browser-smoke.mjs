@@ -298,7 +298,7 @@ try {
   await page.setViewportSize({width:1440,height:1000});
   const overviewHasNoRouteAtlas=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>({
     hasRouteAtlas:!!root.querySelector(".oa-atlas"),
-    hasSingleOperationsPulse:root.querySelectorAll(".axdash-overview-pulse").length===1&&!root.querySelector(".axdash-overview-pulse"),
+    hasSingleOperationsPulse:root.querySelectorAll(".axdash-overview-pulse").length===1,
     shopFloorTabs:root.querySelectorAll(".axdash-shop-floor-tabs button").length
   }));
   if(overviewHasNoRouteAtlas.hasRouteAtlas||!overviewHasNoRouteAtlas.hasSingleOperationsPulse||overviewHasNoRouteAtlas.shopFloorTabs!==0)
