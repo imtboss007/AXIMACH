@@ -770,7 +770,21 @@
   --axdash-control-cyan:#58c4d2!important;
   --axdash-control-lime:#f3ab58!important;
   --axdash-control-amber:#f3ab58!important;
-  --axdash-control-red:#e4756d!important;
+  --axdash-control-red:#df7772!important;
+  /* Keep every legacy dashboard alias aligned with the industrial cyan palette.
+     Red is reserved for real exception, breakdown and failure states. */
+  --axdash-accent:#58c4d2!important;
+  --axdash-lime:#58c4d2!important;
+  --axdash-cyan:#7ecbd4!important;
+  --axdash-amber:#d7a34e!important;
+  --axdash-red:#df7772!important;
+  --dash-accent:#58c4d2!important;
+  --dash-cyan:#7ecbd4!important;
+  --dash-ink:#edf5f7!important;
+  --dash-muted:#b7c7cf!important;
+  --dash-line:#355160!important;
+  --dash-panel:#142633!important;
+  --dash-raised:#1d3442!important;
   color-scheme:dark!important;
   color:#edf5f7!important;
   background:#0c1720!important;
