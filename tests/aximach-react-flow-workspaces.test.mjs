@@ -236,6 +236,10 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
   assert.ok(factory.includes('role="button"'));
   assert.ok(factory.includes("STAGES IN THIS CELL"));
+  assert.ok(factory.includes("routeConnections.map(connection=>"));
+  assert.ok(factory.includes("factory-saved-route-connections"));
+  assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
+  assert.ok(factoryVisual.includes(".ax-factory-route-connections"));
   assert.ok(factory.includes("onSelectOperation(operation.id)"));
   assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
   assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
