@@ -1556,7 +1556,7 @@
    chrome, faux gradients, stacked asset cards or floating factory labels. */
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]{
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
-  background-color:var(--axdash-bg)!important;
+  background-color:var(--axdash-control-bg)!important;
   background-image:none!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] :is(
@@ -1789,8 +1789,7 @@
  min-height:300px!important;max-height:420px!important;
  border:0!important;border-radius:0!important;
  background-color:#0b1a23!important;
- background-image:linear-gradient(rgba(88,135,151,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(88,135,151,.10) 1px,transparent 1px)!important;
- background-size:32px 32px!important;box-shadow:none!important;
+ background-image:none!important;box-shadow:none!important;
 }
 .axdash .axdash-factory-canvas .ax-full3d-label-layer{overflow:hidden!important}
 .axdash .axdash-factory-canvas .ax-full3d-label.ax-full3d-factory-marker{
