@@ -547,6 +547,8 @@ export default function DashboardWorkspace({
           selectedOperation={selectedOperation}
           selectedMachine={selectedOperation?.machine||""}
           selectedVendor={selectedVendor?.company||""}
+          selectedPurchaseOrder={selectedPo?.number||""}
+          selectedPart={selectedComponent?.partNumber||selectedComponent?.name||""}
           vfxEnabled={factoryProcessVfxEnabled}
           onSelectOperation={selectOperationWithTransition}
           onOpenOperation={operation=>onSelectModule("production",operationContext(operation))}/>
