@@ -175,6 +175,11 @@ export default function FactoryFloorLayout({
   const completed = selectedOperation && selectedOperation.quantity > 0
     ? Math.max(0, Math.min(selectedOperation.quantity, selectedOperation.completed)) : 0;
   const percent = selectedOperation?.quantity ? Math.round(completed / selectedOperation.quantity * 100) : 0;
+  const dateText=(value?:string)=>{
+    if(!value)return "Not recorded";
+    const date=new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)?value+"T00:00:00":value);
+    return Number.isNaN(date.getTime())?"Not recorded":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);
+  };
 
   const activate = (id: string) => onSelectOperation(id);
   const handleKeyDown = (event: KeyboardEvent<SVGGElement>, id: string) => {
@@ -262,6 +267,25 @@ export default function FactoryFloorLayout({
         })}
       </svg>
     </div>
+    {selectedZone&&<section className="ax-factory-stage-register" aria-label="Saved stages in selected process cell">
+      <div className="ax-factory-stage-register-head">
+        <span>STAGES IN THIS CELL · {selectedZone.label.toUpperCase()}</span>
+        <small>{selectedZone.operations.length} saved stages · select one to inspect</small>
+      </div>
+      <div className="ax-factory-stage-rail">
+        {selectedZone.operations.map(operation=>{
+          const selected=operation.id===selectedOperation?.id||operation.id===selectedOperationId;
+          const done=operation.quantity>0?Math.max(0,Math.min(operation.quantity,operation.completed)):0;
+          const quantity=operation.quantity>0?Math.round(done/operation.quantity*100):0;
+          return <button type="button" key={operation.id} className={"ax-factory-stage"+(selected?" is-selected":"")}
+            aria-pressed={selected} onClick={()=>onSelectOperation(operation.id)}>
+            <span>{stageCode(operation)}</span>
+            <strong>{operation.name}</strong>
+            <small>{operation.status} · {quantity}% · {done.toLocaleString("en-IN")}/{operation.quantity.toLocaleString("en-IN")}</small>
+          </button>;
+        })}
+      </div>
+    </section>}
     <div className="ax-factory-map-legend" aria-label="Cell status legend">
       <span><i className="is-planned"/> Planned</span>
       <span><i className="is-running"/> Running</span>
@@ -284,8 +308,8 @@ export default function FactoryFloorLayout({
       <div className="ax-factory-facts">
         <div><span>Machine</span><strong>{selectedMachine||selectedOperation.machine||"Not assigned"}</strong></div>
         <div><span>Vendor</span><strong>{selectedVendor||"Not assigned"}</strong></div>
-        <div><span>Planned start</span><strong>{selectedOperation.plannedStart||"Not recorded"}</strong></div>
-        <div><span>Planned finish</span><strong>{selectedOperation.plannedEnd||"Not recorded"}</strong></div>
+        <div><span>Planned start</span><strong>{dateText(selectedOperation.plannedStart)}</strong></div>
+        <div><span>Planned finish</span><strong>{dateText(selectedOperation.plannedEnd)}</strong></div>
       </div>
       <button type="button" className="ax-factory-open-record" onClick={()=>onOpenOperation(selectedOperation)}>Open operation record <span>↗</span></button>
     </section>}
