@@ -57,10 +57,10 @@ export const AXIMACH_VFX_REGISTRY: readonly VfxEffectDefinition[] = [
   },
   {
     id: "factory-process-flow",
-    label: "Factory process-flow particles",
-    description: "Optional animated particles along saved process-cell relationships and a selected-cell focus ring in the 3D factory view",
+    label: "Factory cell focus",
+    description: "Subtle selected-cell emphasis in the isometric factory workcell map",
     minimumMode: "ambient",
-    cost: "medium",
+    cost: "low",
     surfaces: ["workspaces"],
     requiresWebGL: false,
     status: "active"
