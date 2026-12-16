@@ -746,6 +746,16 @@ try {
   await page.locator("[data-testid='dashboard-command-graphics']").waitFor({state:"visible",timeout:10000});
   const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
   await machineFleet.waitFor({state:"visible",timeout:10000});
+  const fleetFilterLayout=await machineFleet.locator(".axdash-fleet-filterbar").evaluate(element=>{
+    const buttons=[...element.querySelectorAll("button")];
+    const tops=buttons.map(button=>button.getBoundingClientRect().top);
+    const style=getComputedStyle(element);
+    return {count:buttons.length,topSpread:Math.max(...tops)-Math.min(...tops),
+      flexWrap:style.flexWrap,overflowX:style.overflowX,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth};
+  });
+  if(fleetFilterLayout.count!==5||fleetFilterLayout.topSpread>2||fleetFilterLayout.flexWrap!=="nowrap"||
+    !["auto","scroll"].includes(fleetFilterLayout.overflowX))
+    throw new Error("Machine status filters must stay on one horizontally scrollable row on mobile: "+JSON.stringify(fleetFilterLayout));
   if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
   const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
   await machineSearch.fill("ASTER-CNC-01");
