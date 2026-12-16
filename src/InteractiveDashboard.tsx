@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2, ChevronDown,
+  Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
   Layers3, Network, Package, Route, Search, ShieldCheck, Truck, Users,
   Workflow, Wrench, Zap, type LucideIcon
@@ -167,7 +167,7 @@ export default function DashboardWorkspace({
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
   const background = initialPreferences.background;
   const [shopFloorTab, setShopFloorTab] = useState<ShopFloorTab>("work");
-  const [expandedWorkBranch, setExpandedWorkBranch] = useState("");
+  const [selectedWorkBranch, setSelectedWorkBranch] = useState("");
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
   const { effectiveMotion } = useAximachExperience();
@@ -272,8 +272,9 @@ export default function DashboardWorkspace({
       (a.name==="Main route"?-1:b.name==="Main route"?1:a.firstSequence-b.firstSequence)||
       a.name.localeCompare(b.name));
   },[filteredOperations]);
-  const expandedBranch = branchGroups.some(group=>group.name===expandedWorkBranch)
-    ? expandedWorkBranch : branchGroups[0]?.name||"";
+  const activeWorkBranch = branchGroups.find(group=>group.name===selectedWorkBranch) || branchGroups[0];
+  const activeBranchOperations = activeWorkBranch?.operations || [];
+  const selectedWorkOperation = activeBranchOperations.find(operation=>operation.id===selectedOperationId) || activeBranchOperations[0];
   const nextSequenceOperation = operations
     .filter(operation=>operation.status!=="Complete")
     .slice().sort((a,b)=>a.sequence-b.sequence)[0];
@@ -290,44 +291,70 @@ export default function DashboardWorkspace({
       <span>Change the status filter or search term. Saved records remain unchanged.</span>
       <button type="button" onClick={()=>{setFilter("all");setSearch("");}}>Clear filters</button>
     </div>;
-    return <div className="axdash-branch-list">
-      {branchGroups.map((group,index)=>{
-        const expanded=expandedBranch===group.name;
-        return <section className="axdash-branch-group" key={group.name}>
-          <button type="button" className={"axdash-branch-heading"+(expanded?" is-expanded":"")}
-            aria-expanded={expanded} onClick={()=>setExpandedWorkBranch(current=>current===group.name?"":group.name)}>
-            <span className="axdash-branch-index">{String(index+1).padStart(2,"0")}</span>
-            <span className="axdash-branch-title">
-              <strong>{group.name}</strong>
-              <small>{group.operations.length} stages · {group.running} running · {group.complete} complete{group.attention?" · "+group.attention+" attention":""}</small>
-            </span>
-            <span className="axdash-branch-total">{group.operations.length}</span>
-            <ChevronDown size={16} aria-hidden="true"/>
-          </button>
-          {expanded&&<div className="axdash-branch-operations">
-            {group.operations.map(operation=>{
-              const po=purchaseOrders.find(item=>item.id===operation.poId);
-              const component=components.find(item=>item.id===operation.componentId);
-              const isSelected=selectedOperation?.id===operation.id;
-              return <button type="button" key={operation.id}
-                className={"axdash-work-operation"+(isSelected?" is-selected":"")}
-                aria-pressed={isSelected} data-operation-id={operation.id}
-                onClick={()=>selectOperationWithTransition(operation.id)}>
-                <span className="axdash-work-sequence">OP-{String(operation.sequence).padStart(3,"0")}</span>
-                <span className="axdash-work-operation-copy">
-                  <strong>{operation.name}</strong>
-                  <small>{[component?.partNumber||component?.name,po?.number].filter(Boolean).join(" · ")||"Part and purchase order not recorded"}</small>
-                </span>
-                <span className="axdash-work-quantity">
-                  <strong>{Math.max(0,operation.completed).toLocaleString("en-IN")} / {Math.max(0,operation.quantity).toLocaleString("en-IN")}</strong>
-                  <small>completed / planned</small>
-                </span>
-                <StatusPill status={operation.status}/>
-              </button>;
-            })}
-          </div>}
-        </section>;
-      })}
+    const selected=selectedWorkOperation;
+    const selectedPo=selected?purchaseOrders.find(po=>po.id===selected.poId):undefined;
+    const selectedComponent=selected?components.find(item=>item.id===selected.componentId):undefined;
+    const selectedVendor=selected?vendors.find(item=>item.id===selected.vendorId):undefined;
+    const completed=selected&&selected.quantity>0
+      ?Math.max(0,Math.min(selected.quantity,selected.completed)):0;
+    const percent=selected&&selected.quantity>0?Math.round(completed/selected.quantity*100):0;
+    const dateText=(value?:string)=>value?new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(new Date(value+"T00:00:00")):"Not recorded";
+    return <div className="axdash-work-sequence">
+      {branchGroups.length>1&&<nav className="axdash-branch-tabs" aria-label="Production route branches">
+        {branchGroups.map((group,index)=><button type="button" key={group.name}
+          className={activeWorkBranch?.name===group.name?"is-active":""}
+          aria-pressed={activeWorkBranch?.name===group.name}
+          onClick={()=>setSelectedWorkBranch(group.name)}>
+          <span>{String(index+1).padStart(2,"0")}</span><strong>{group.name}</strong><b>{group.operations.length}</b>
+        </button>)}
+      </nav>}
+      {activeWorkBranch&&<div className="axdash-sequence-heading">
+        <div><span>ROUTE SEQUENCE</span><strong>{activeWorkBranch.name}</strong></div>
+        <small>{activeBranchOperations.length} matching stages · {activeWorkBranch.running} running · {activeWorkBranch.complete} complete</small>
+      </div>}
+      <div className="axdash-sequence-track" role="group" aria-label="Select an operation stage">
+        {activeBranchOperations.map((operation,index)=>{
+          const active=selected?.id===operation.id;
+          const code="OP-"+String(operation.sequence).padStart(3,"0");
+          const quantity=operation.quantity>0?Math.max(0,Math.min(operation.quantity,operation.completed)):0;
+          const ratio=operation.quantity>0?Math.round(quantity/operation.quantity*100):0;
+          const state=operation.status.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+          return <button type="button" key={operation.id}
+            className={"axdash-sequence-step axdash-sequence-status-"+state+(active?" is-selected":"")}
+            aria-pressed={active} aria-label={code+" · "+operation.name+" · "+operation.status}
+            data-operation-id={operation.id}
+            onClick={()=>selectOperationWithTransition(operation.id)}>
+            <span className="axdash-sequence-step-top"><small>{code}</small><i aria-hidden="true"/></span>
+            <strong>{operation.name}</strong>
+            <span className="axdash-sequence-step-bottom"><em>{operation.status}</em><b>{ratio}%</b></span>
+            <span className="axdash-sequence-progress" aria-hidden="true"><i style={{width:ratio+"%"}}/></span>
+            <small className="axdash-sequence-position">{index+1} / {activeBranchOperations.length}</small>
+          </button>;
+        })}
+      </div>
+      {selected&&<section className="axdash-stage-inspector" data-testid="selected-work-stage" aria-live="polite">
+        <div className="axdash-stage-inspector-head">
+          <div><span>SELECTED STAGE / {activeWorkBranch?.name||"ROUTE"}</span>
+            <h3>{selected.name}</h3>
+            <small>{["OP-"+String(selected.sequence).padStart(3,"0"),selectedPo?.number,selectedComponent?.partNumber||selectedComponent?.name].filter(Boolean).join(" · ")}</small>
+          </div>
+          <StatusPill status={selected.status}/>
+        </div>
+        <div className="axdash-stage-progress">
+          <div><span>QUANTITY COMPLETE</span><strong>{completed.toLocaleString("en-IN")} / {selected.quantity.toLocaleString("en-IN")}</strong></div>
+          <div className="axdash-stage-progress-track"><i style={{width:percent+"%"}}/></div>
+        </div>
+        <dl className="axdash-stage-facts">
+          <div><dt>Machine</dt><dd>{selected.machine||"Not assigned"}</dd></div>
+          <div><dt>Vendor</dt><dd>{selectedVendor?.company||"Not assigned"}</dd></div>
+          <div><dt>Planned start</dt><dd>{dateText(selected.plannedStart)}</dd></div>
+          <div><dt>Planned finish</dt><dd>{dateText(selected.plannedEnd)}</dd></div>
+        </dl>
+        <button type="button" className="axdash-stage-open"
+          onClick={()=>onSelectModule("production",operationContext(selected))}>
+          Open full operation record <ArrowUpRight size={14}/>
+        </button>
+      </section>}
     </div>;
   };
 
