@@ -74,15 +74,15 @@ test("new workspace VFX are active, low-cost, opt-in and rendered by scoped CSS"
 });
 
 test("factory process-flow VFX is active only through the user-gated runtime", async () => {
-  const [registry,dashboard,scene,visual] = await Promise.all([
+  const [registry,dashboard,factory,visual] = await Promise.all([
     read("../src/experience/vfxRegistry.ts"),
     read("../src/InteractiveDashboard.tsx"),
-    read("../src/ProcessScene3D.tsx"),
-    read("../src/interactive-dashboard-cockpit.css")
+    read("../src/FactoryFloorLayout.tsx"),
+    read("../src/factory-floor-layout.css")
   ]);
   assert.ok(registry.includes('id: "factory-process-flow"'));
   assert.ok(registry.includes('minimumMode: "ambient"'));
-  assert.ok(registry.includes('cost: "medium"'));
+  assert.ok(registry.includes('cost: "low"'));
   assert.ok(registry.includes('surfaces: ["workspaces"]'));
   assert.ok(registry.includes('status: "active"'));
   assert.ok(dashboard.includes('enabledVfx.includes("factory-process-flow")'));
@@ -90,10 +90,11 @@ test("factory process-flow VFX is active only through the user-gated runtime", a
   assert.ok(dashboard.includes('factoryProcessVfxUnavailable'));
   assert.ok(dashboard.includes('saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})'));
   assert.ok(visual.includes(".axdash-factory-vfx"));
-  assert.ok(dashboard.includes("motionEnabled={factoryProcessVfxEnabled&&!prefersReducedMotion}"));
-  assert.ok(scene.includes("if(motionEnabled)"));
-  assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
-  assert.ok(visual.includes(':root[data-ax-vfx-effects~="factory-process-flow"]'));
+  assert.ok(dashboard.includes("vfxEnabled={factoryProcessVfxEnabled}"));
+  assert.ok(factory.includes("vfxEnabled = false"));
+  assert.ok(factory.includes('vfxEnabled?" has-vfx":""'));
+  assert.ok(visual.includes(".ax-factory-layout.has-vfx .ax-factory-cell.is-selected"));
+  assert.ok(visual.includes("@media(prefers-reduced-motion:reduce)"));
 });
  
 test("motion engine provides reusable drawer, toast, tab, expand and page transitions", async () => {
