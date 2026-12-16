@@ -1134,3 +1134,13 @@ test("AXIMACH V7 dashboard final visual cascade enforces full responsive cards",
   assert.ok(dashboard.includes("factoryBlueprint"));
   assert.ok(dashboard.includes('data-testid="factory-blueprint-stage"'));
 });
+
+
+test("dashboard background presets are user-selectable and visually implemented",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(dashboard.includes('aria-label="Dashboard background"'));
+  assert.ok(dashboard.includes("setBackground(event.target.value as DashboardBackground)"));
+  for(const preset of ["mat","op-art","silk","paper","smoke","sunlight","halftone","grain","gradient","neon","ink","night","plaster","window","renaissance"])
+    assert.ok(visual.includes('[data-axdash-bg="'+preset+'"]'),"Missing background implementation: "+preset);
+});
