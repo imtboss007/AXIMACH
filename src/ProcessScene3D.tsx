@@ -136,6 +136,9 @@ function factoryMachineKind(operation:OperationRecord):FactoryMachineKind {
  if(/mill|machin|vmc|hmc|cnc|hob|gear cutting|grinding/.test(label))return "machining";
  return "workcell";
 }
+export function getFactoryProcessZoneCount(operations:OperationRecord[]):number{
+ return new Set(operations.map(factoryMachineKind)).size;
+}
 function factoryZoneLabel(kind:FactoryMachineKind):string{
  const labels:Record<FactoryMachineKind,string>={
   machining:"Machining",lathe:"Turning",edm:"Wire EDM",welding:"Fabrication",
