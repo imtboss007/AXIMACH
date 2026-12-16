@@ -166,7 +166,9 @@ test("3D process label layout includes every node class in one shared collision 
   assert.ok(scene.includes('import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js"'));
   assert.ok(scene.includes('kind:"catalogue" as const'));
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
-  assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw)'));
+  assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
+  assert.ok(layout.includes('compactOperations && kind === "operation"'));
+  assert.ok(layout.includes('return { width: 38, height: 38 }'));
   assert.ok(scene.includes('anchor:item.screen'));
   assert.ok(scene.includes("projected.map(item=>[item.op.id,item.screen])"), "Route connectors must terminate at the collision-adjusted operation cards.");
   assert.ok(scene.includes("projectedMaterials.map(item=>[item.id,item.screen])"), "Material connectors must terminate at the visible material cards.");
@@ -217,7 +219,8 @@ test("factory floor mode renders manufacturing-specific selectable workcells and
   assert.ok(scene.includes("factoryMachineKind"));
   for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
   assert.ok(scene.includes("drawFactoryMachine(factoryBatches,p,op"));
-  assert.ok(scene.includes("op.machine||(\"Workcell · \"+(op.category||\"General\"))"));
+  assert.ok(scene.includes("ax-full3d-factory-marker-number"));
+  assert.ok(scene.includes("String(op.sequence).padStart(2,\"0\")"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
   assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
@@ -1115,7 +1118,7 @@ test("AXIMACH dashboard uses compact navigation and a simplified industrial mach
   assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
   assert.ok(!dashboard.includes("factoryBlueprint"));
   assert.ok(dashboard.includes("renderOperationRows(showAllWorklist ? undefined : 5)"));
-  assert.ok(visual.includes(".axdash-fleet-register-only"));
+  assert.ok(visual.includes(".axdash-fleet-panel"));
   assert.ok(visual.includes(".axdash-fleet-filterbar"));
   assert.ok(visual.includes("min-height:34px!important"));
   assert.ok(visual.includes(".ax-full3d-factory-marker"));
