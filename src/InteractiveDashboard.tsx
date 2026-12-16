@@ -14,7 +14,8 @@ import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
-import ProcessScene3D, { getFactoryProcessZones } from "./ProcessScene3D";
+import { getFactoryProcessZones } from "./ProcessScene3D";
+import FactoryFloorLayout from "./FactoryFloorLayout";
 import NumberTicker from "./visuals/NumberTicker";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 import { resolveDesignStyleTokens } from "./visualExperience.mjs";
@@ -23,6 +24,7 @@ import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
 import "./aximach-main-dashboard-design.css";
+import "./factory-floor-layout.css";
 
 type DashboardNavigationContext = {
   companyId?: string;
@@ -171,7 +173,6 @@ export default function DashboardWorkspace({
   const [shopFloorTab, setShopFloorTab] = useState<ShopFloorTab>("work");
   const [selectedWorkBranch, setSelectedWorkBranch] = useState("");
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
-  const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
   const { effectiveMotion, enabledVfx, capabilities } = useAximachExperience();
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
@@ -334,8 +335,8 @@ export default function DashboardWorkspace({
             data-operation-id={operation.id}
             onClick={()=>selectOperationWithTransition(operation.id)}>
             <span className="axdash-sequence-step-code">{String(operation.sequence).padStart(3,"0")}</span>
-            <span className="axdash-sequence-step-state" aria-hidden="true"><i/></span>
-            <span className="axdash-sequence-step-percent">{ratio}%</span>
+            <span className="axdash-sequence-step-title">{operation.name}</span>
+            <span className="axdash-sequence-step-meta"><i aria-hidden="true"/><em>{operation.status}</em><b>{ratio}%</b></span>
             <span className="axdash-sequence-progress" aria-hidden="true"><i style={{width:ratio+"%"}}/></span>
           </button>;
         })}
@@ -492,7 +493,7 @@ export default function DashboardWorkspace({
       <nav className="axdash-shop-floor-tabs" aria-label="Shop floor sections">
         {([
           {id:"work",label:"Work",count:operations.length},
-          {id:"factory",label:"3D floor",count:factoryZoneCount},
+          {id:"factory",label:"Factory layout",count:factoryZoneCount},
           {id:"assets",label:"Assets",count:machines.length},
           {id:"route",label:"Route",count:undefined},
           {id:"signals",label:"Signals",count:undefined}
@@ -528,67 +529,28 @@ export default function DashboardWorkspace({
       {shopFloorTab==="factory"&&<section className="axdash-panel axdash-factory-panel" data-testid="dashboard-factory-floor">
         <div className="axdash-panel-heading">
           <div>
-            <span className="axdash-kicker">PROCESS CELLS / 3D SCHEMATIC</span>
-            <h2>Factory process layout</h2>
-            <p>{factoryZoneCount} process cells grouped from {operations.length} saved operations.</p>
+            <span className="axdash-kicker">FACTORY LAYOUT / SAVED PROCESS CELLS</span>
+            <h2>Isometric factory layout</h2>
+            <p>{factoryZoneCount} process cells grouped from {operations.length} saved operations. Select a workcell to inspect its work.</p>
           </div>
           <div className="axdash-factory-controls">
             <button type="button" className="axdash-factory-vfx" aria-pressed={factoryProcessVfxEnabled}
-              title="Toggle saved-route particles and selected-cell focus effects"
+              title="Toggle selected-cell focus emphasis"
               onClick={()=>saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})}
               disabled={factoryProcessVfxUnavailable}>
-              {prefersReducedMotion?"Motion reduced":capabilities.lowPower?"Low-power mode":factoryProcessVfxEnabled?"Process VFX on":"Enable process VFX"}
-            </button>
-            <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
-              onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>
-              {prefersReducedMotion?"Motion reduced":factoryAutoRotate?"Pause rotation":"Rotate view"}
+              {prefersReducedMotion?"Motion reduced":capabilities.lowPower?"Low-power mode":factoryProcessVfxEnabled?"Cell focus on":"Enable cell focus"}
             </button>
           </div>
         </div>
-        <div className="axdash-factory-canvas" data-testid="factory-process-schematic">
-          <ProcessScene3D operations={operations} mode="factory"
-            selectedOperationId={selectedOperation?.id||""}
-            onSelectOperation={setSelectedOperationId}
-            autoRotate={factoryAutoRotate}
-            motionEnabled={factoryProcessVfxEnabled&&!prefersReducedMotion}/>
-          <div className="axdash-factory-caption">
-            <span>PROCESS FLOW / {factoryZoneCount} CELLS</span>
-            <span>{operations.length} operations · select a cell to focus its first stage</span>
-          </div>
-          {selectedOperation&&<div className="axdash-factory-selected" data-testid="factory-selected-operation" aria-live="polite">
-            <span>OP-{String(selectedOperation.sequence).padStart(3,"0")}</span>
-            <strong>{selectedOperation.name}</strong>
-            <small>{[selectedOperation.category,selectedOperation.status,"Qty "+selectedOperation.quantity.toLocaleString("en-IN")].filter(Boolean).join(" · ")}</small>
-          </div>}
-        </div>
-        <details className="axdash-factory-register" data-testid="factory-process-cell-register">
-          <summary>
-            <span>PROCESS CELL REGISTER</span>
-            <strong>{factoryProcessZones.length} cells</strong>
-            <small>Open to locate and focus a saved process cell</small>
-          </summary>
-          <div className="axdash-factory-register-grid">
-            {factoryProcessZones.map((zone,index)=>{
-              const selected=zone.operations.some(operation=>operation.id===selectedOperationId);
-              const running=zone.operations.filter(operation=>operation.status==="Running").length;
-              const complete=zone.operations.filter(operation=>operation.status==="Complete").length;
-              return <button type="button" key={zone.id} className="axdash-factory-cell-row"
-                aria-pressed={selected} onClick={()=>selectOperationWithTransition(zone.representative.id)}>
-                <span className="axdash-factory-cell-index">{String(index+1).padStart(2,"0")}</span>
-                <span className="axdash-factory-cell-copy">
-                  <strong>{zone.label}</strong>
-                  <small>{zone.operations.length} saved stages · {running} running · {complete} complete</small>
-                </span>
-                <span className="axdash-factory-cell-count">{zone.operations.length}</span>
-              </button>;
-            })}
-          </div>
-        </details>
-        <div className="axdash-factory-data-note"><ShieldCheck size={13}/>
-          <span>Conceptual process-cell layout grouped from saved operation names and categories. Cell positions are illustrative, not measured machine coordinates or an as-built floor plan. No live telemetry is simulated.</span>
-        </div>
+        <FactoryFloorLayout operations={operations}
+          selectedOperationId={selectedOperation?.id||""}
+          selectedOperation={selectedOperation}
+          selectedMachine={selectedOperation?.machine||""}
+          selectedVendor={selectedVendor?.company||""}
+          vfxEnabled={factoryProcessVfxEnabled}
+          onSelectOperation={selectOperationWithTransition}
+          onOpenOperation={operation=>onSelectModule("production",operationContext(operation))}/>
       </section>}
-
       {shopFloorTab==="assets"&&<MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>}
       {shopFloorTab==="route"&&renderRoute()}
       {shopFloorTab==="signals"&&<DashboardCommandLayer operations={ops} completedQuantity={completion}
