@@ -163,7 +163,7 @@ export default function DashboardWorkspace({
   const [density] = useState<Density>(readModuleExperiencePreferences().density);
   const [showPriority] = useState<boolean>(initialPreferences.showPriority);
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
-  const [background] = useState<DashboardBackground>(initialPreferences.background);
+  const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
   const [showAllWorklist, setShowAllWorklist] = useState(false);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
@@ -340,6 +340,11 @@ export default function DashboardWorkspace({
     <div className="axdash-data-meta" role="status" aria-live="polite" aria-atomic="true">
       <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i aria-hidden="true" />{syncLabel}</span>
       <span>{dateLabel}</span>
+      <label className="axdash-background-picker"><span>Surface</span>
+        <select aria-label="Dashboard background" value={background} onChange={event=>setBackground(event.target.value as DashboardBackground)}>
+          {DASHBOARD_BACKGROUNDS.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
+        </select>
+      </label>
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
