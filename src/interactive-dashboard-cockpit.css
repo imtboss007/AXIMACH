@@ -1835,3 +1835,17 @@
 @media(prefers-reduced-motion:reduce){
  .axdash .axdash-factory-canvas .ax-full3d-label.ax-full3d-factory-marker{transition:none!important}
 }
+
+/* The schematic open control shares the same dark instrument button treatment as rotation. */
+
+.axdash .axdash-factory-controls .axdash-text-action{
+ min-height:36px!important;padding:0 11px!important;
+ border:1px solid var(--axdash-control-line)!important;border-radius:5px!important;
+ background:var(--axdash-control-raised)!important;color:var(--axdash-control-text)!important;
+ font:600 10px/1 Inter,ui-sans-serif,sans-serif!important;box-shadow:none!important;
+}
+.axdash .axdash-factory-controls .axdash-text-action:hover{
+ border-color:var(--axdash-control-accent)!important;
+ background:color-mix(in srgb,var(--axdash-control-accent) 7%,var(--axdash-control-raised))!important;
+ color:var(--axdash-control-text)!important;transform:none!important;
+}
