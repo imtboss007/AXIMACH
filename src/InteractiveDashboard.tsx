@@ -542,7 +542,7 @@ export default function DashboardWorkspace({
             </button>
           </div>
         </div>
-        <FactoryFloorLayout operations={operations}
+        <FactoryFloorLayout operations={operations} routeRelationships={routeRelationships}
           selectedOperationId={selectedOperation?.id||""}
           selectedOperation={selectedOperation}
           selectedMachine={selectedOperation?.machine||""}
