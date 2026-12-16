@@ -1119,3 +1119,18 @@ test("Operations Atlas active lens uses a contrast-safe transparent state",()=>{
   assert.ok(visual.includes("background:transparent!important"));
   assert.ok(visual.includes("-webkit-text-fill-color:var(--oa-text)!important"));
 });
+
+
+test("AXIMACH V7 dashboard final visual cascade enforces full responsive cards",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes("V7 final cascade correction"));
+  assert.ok(visual.includes('data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button'));
+  assert.ok(visual.includes("min-height:132px!important"));
+  assert.ok(visual.includes("border-radius:13px!important"));
+  assert.ok(visual.includes(".axdash-network-grid-short>button"));
+  assert.ok(visual.includes(".axdash-factory-canvas.is-blueprint"));
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('data-testid="dashboard-network-workspaces"'));
+  assert.ok(dashboard.includes("factoryBlueprint"));
+  assert.ok(dashboard.includes('data-testid="factory-blueprint-stage"'));
+});
