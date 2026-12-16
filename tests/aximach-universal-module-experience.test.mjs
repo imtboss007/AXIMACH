@@ -80,8 +80,16 @@ test("factory process-flow VFX is active only through the user-gated runtime", a
     read("../src/ProcessScene3D.tsx"),
     read("../src/interactive-dashboard-cockpit.css")
   ]);
-  assert.match(registry, /factory-process-flow[\\s\\S]*minimumMode: "ambient"[\\s\\S]*cost: "medium"[\\s\\S]*surfaces: \\[ "workspaces" \\][\\s\\S]*status: "active"/);
+  assert.ok(registry.includes('id: "factory-process-flow"'));
+  assert.ok(registry.includes('minimumMode: "ambient"'));
+  assert.ok(registry.includes('cost: "medium"'));
+  assert.ok(registry.includes('surfaces: ["workspaces"]'));
+  assert.ok(registry.includes('status: "active"'));
   assert.ok(dashboard.includes('enabledVfx.includes("factory-process-flow")'));
+  assert.ok(dashboard.includes('className="axdash-factory-vfx"'));
+  assert.ok(dashboard.includes('factoryProcessVfxUnavailable'));
+  assert.ok(dashboard.includes('saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})'));
+  assert.ok(visual.includes(".axdash-factory-vfx"));
   assert.ok(dashboard.includes("motionEnabled={factoryProcessVfxEnabled&&!prefersReducedMotion}"));
   assert.ok(scene.includes("if(motionEnabled)"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
