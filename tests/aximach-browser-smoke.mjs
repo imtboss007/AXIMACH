@@ -800,14 +800,14 @@ try {
   console.log("PASS Fieldbook overview retains saved appearance preferences, four perspectives and six common workspaces");
   // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Overview" }).click();
-  await page.locator("[data-view='command'] .axdash-operation-pulse").waitFor({state:"visible",timeout:10000});
+  await page.locator("[data-view='command'] .axdash-overview-pulse").waitFor({state:"visible",timeout:10000});
 
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      pulse:rect(".axdash-operation-pulse"),
+      pulse:rect(".axdash-overview-pulse"),
       aside:rect(".axdash-command-aside"),
       atlas:rect(".oa-atlas")
     };
