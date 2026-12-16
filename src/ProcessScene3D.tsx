@@ -211,7 +211,7 @@ function drawFactoryMachine(batch:FactoryMeshBatch,p:P,operation:OperationRecord
   joint(-.17,.28,.19,.105,trim);joint(-.17,.28,.20,.06,dark);
   rod({x:-.04,y:.18,z:.19},{x:.20,y:.18,z:.19},.018,trim);
   box(.17,.22,0,.055,.14,.15,dark);box(0,.02,.23,.32,.018,.035,steel);
- }else if(kind==="metrology"){ }else if(kind==="metrology"){
+ }else if(kind==="metrology"){
   box(0,.04,0,.29,.05,.23,dark);box(-.22,.28,0,.028,.23,.028,trim);box(.22,.28,0,.028,.23,.028,trim);
   box(0,.52,0,.25,.025,.04,steel);rod({x:0,y:.49,z:0},{x:0,y:.22,z:.04},.012,accent);joint(0,.20,.04,.026,accent);
  }else{
