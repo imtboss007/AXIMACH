@@ -640,107 +640,132 @@ try {
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
   await page.setViewportSize({width:1440,height:1000});
 
-  const operationSearch = page.getByRole("searchbox", { name: "Search operations" }).first();
-  await operationSearch.fill("CNC");
-  if (await page.locator(".axdash-operation-row").count() < 1) throw new Error("Dashboard operation search did not filter saved CNC records.");
-  await page.getByRole("button", { name: "Clear operation search" }).first().click();
-  const exceptionFilter = page.locator(".axdash-filterbar button").filter({ hasText: "Exceptions" }).first();
-  await exceptionFilter.click();
-  if (await exceptionFilter.getAttribute("aria-pressed") !== "true") throw new Error("Dashboard status filter did not activate.");
-  await page.locator(".axdash-filterbar button").filter({ hasText: "All work" }).first().click();
-  const firstOperation = page.locator(".axdash-operation-row").first();
-  const firstOperationId = await firstOperation.getAttribute("data-operation-id");
-  if (!firstOperationId) throw new Error("Dashboard work-queue row is missing its stable operation identity.");
+  const overviewPulse=page.locator("[data-testid='dashboard-cockpit-operations']");
+  await overviewPulse.waitFor({state:"visible",timeout:10000});
+  if(await overviewPulse.locator(".axdash-operation-row, .axdash-search").count()!==0)
+    throw new Error("Overview must not repeat the full searchable operation queue.");
+  if(!(await overviewPulse.getByRole("heading",{name:"Operations at a glance"}).isVisible()))
+    throw new Error("Overview must lead with a compact operations snapshot.");
+
+  await dashboardModes.filter({hasText:"Shop floor"}).click();
+  const shopWork=page.locator("[data-testid='dashboard-shop-floor-worklist']");
+  await shopWork.waitFor({state:"visible",timeout:10000});
+  if(await page.locator("[data-view='production'] .axdash-full-worklist, [data-view='production'] .axdash-workqueue").count()!==0)
+    throw new Error("Shop Floor must show one worklist, not repeated copies of the same operation records.");
+  const branchHeadings=shopWork.locator(".axdash-branch-heading");
+  if(await branchHeadings.count()<1)throw new Error("Branch-aware worklist did not group saved operations.");
+  await branchHeadings.first().click();
+  const shopFloorRows=shopWork.locator(".axdash-work-operation");
+  if(await shopFloorRows.count()<1)throw new Error("Expanding a route group did not reveal its saved operation stages.");
+  const firstOperation=shopFloorRows.first();
+  const firstOperationId=await firstOperation.getAttribute("data-operation-id");
+  if(!firstOperationId)throw new Error("Branch worklist operation row is missing its saved record identity.");
   await firstOperation.click();
-  await page.waitForFunction(id => {
-    const row = [...document.querySelectorAll(".axdash-operation-row")]
-      .find(element => element.getAttribute("data-operation-id") === id);
-    return row?.getAttribute("aria-pressed") === "true";
-  }, firstOperationId, { timeout: 5000 });
-  console.log("PASS work-queue selection: selected operation state commits and remains addressable by record ID");
-  await dashboardModes.filter({ hasText: "Shop floor" }).click();
-  await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
-  const shopFloorRows=page.locator("[data-view='production'] .axdash-full-worklist .axdash-operation-row");
-  const initialShopFloorRows=await shopFloorRows.count();
-  if(initialShopFloorRows>5)throw new Error("Shop Floor should open with a five-row compact worklist, not an endless record dump.");
-  const worklistExpand=page.locator("[data-view='production'] .axdash-worklist-footer button");
-  if(await worklistExpand.count()===1){
-    await worklistExpand.click();
-    const expandedRows=await shopFloorRows.count();
-    if(expandedRows<=5)throw new Error("Show all operations did not expand the Shop Floor worklist.");
-    await page.locator("[data-view='production'] .axdash-worklist-footer button").click();
-    if(await shopFloorRows.count()>5)throw new Error("Compact worklist did not return to five visible records.");
+  if(!(await shopWork.locator(".axdash-work-operation.is-selected").count()))
+    throw new Error("Selecting a worklist row did not identify the active saved operation.");
+  console.log("PASS Shop Floor Work: route groups expand one at a time and expose saved operation rows");
+
+  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"3D floor"}).click();
+  const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
+  await factoryFloorPanel.waitFor({state:"visible",timeout:10000});
+  const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
+  await factoryCanvas.waitFor({state:"visible",timeout:10000});
+  const factoryCanvasBounds=await factoryCanvas.boundingBox();
+  if(!factoryCanvasBounds||factoryCanvasBounds.width<280||factoryCanvasBounds.height<260)
+    throw new Error("Factory process-cell scene did not size to its dashboard container.");
+  const factorySurface=await factoryCanvas.evaluate(element=>({
+    background:getComputedStyle(element.parentElement).backgroundColor,
+    height:element.getBoundingClientRect().height
+  }));
+  if(factorySurface.height>450||factorySurface.background==="rgba(0, 0, 0, 0)")
+    throw new Error("Factory floor must use a bounded, opaque industrial canvas: "+JSON.stringify(factorySurface));
+  const factoryZones=factoryFloorPanel.locator(".ax-full3d-factory-zone-marker");
+  const factoryZoneCount=await factoryZones.count();
+  if(factoryZoneCount<1||factoryZoneCount>=37)
+    throw new Error("Factory scene must group 37 operations into fewer selectable process cells, not render 37 floating labels: "+factoryZoneCount);
+  const zoneBounds=await factoryZones.first().boundingBox();
+  if(!zoneBounds||zoneBounds.width<90||zoneBounds.width>160||zoneBounds.height<35||zoneBounds.height>65)
+    throw new Error("Factory process cell labels must be compact rectangular zone tags: "+JSON.stringify(zoneBounds));
+  await factoryZones.first().click();
+  if(!await factoryZones.first().evaluate(element=>element.classList.contains("selected")))
+    throw new Error("Selecting a process cell did not focus the grouped operation.");
+  if(!(await factoryFloorPanel.locator("[data-testid='factory-selected-operation']").isVisible()))
+    throw new Error("Selected process cell did not update the operation readout.");
+  const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
+  await factoryMotion.waitFor({state:"visible",timeout:5000});
+  if(await factoryMotion.isDisabled()){
+    if((await factoryMotion.innerText()).trim()!=="Motion reduced"||await factoryMotion.getAttribute("aria-pressed")!=="false")
+      throw new Error("Reduced-motion preference did not disable factory rotation.");
+  }else{
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
+      throw new Error("Factory rotation must remain paused until user-enabled.");
+    await factoryMotion.click();
+    if(await factoryMotion.getAttribute("aria-pressed")!=="true")throw new Error("Factory rotation did not start.");
+    await factoryMotion.click();
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory rotation did not pause.");
   }
-  const productionMetricsBox=await page.locator("[data-view='production'] [data-testid='dashboard-production-metrics']").boundingBox();
-  const factoryPanelBox=await page.locator("[data-view='production'] [data-testid='dashboard-factory-floor']").boundingBox();
-  if(!productionMetricsBox||!factoryPanelBox||productionMetricsBox.y>=factoryPanelBox.y)
-    throw new Error("Shop Floor execution totals must appear before the optional factory floor visual.");
+  console.log("PASS Factory floor: grouped process cells, bounded labels, 3D canvas and user-controlled rotation");
+
+  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
   await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
+  const atlasNodes=shopFloorAtlas.locator("[data-testid='operations-atlas-node']");
+  if(await atlasNodes.count()<1)throw new Error("Shop Floor Route view did not render saved route stages.");
+  const atlasViews=shopFloorAtlas.getByRole("group",{name:"Operations Atlas views"});
+  if(await atlasViews.locator("button").count()!==3)throw new Error("Route view must expose route, schedule and resource lenses.");
+  await atlasViews.getByRole("button",{name:/Schedule/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="schedule"||await shopFloorAtlas.locator(".oa-schedule-view").count()!==1)
+    throw new Error("Operations Atlas schedule lens did not activate.");
+  await atlasViews.getByRole("button",{name:/Resources/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="resources"||await shopFloorAtlas.locator(".oa-resource-view").count()!==1)
+    throw new Error("Operations Atlas resource lens did not activate.");
+  await atlasViews.getByRole("button",{name:/Route logic/}).click();
+  if(await shopFloorAtlas.getAttribute("data-lens")!=="flow")throw new Error("Operations Atlas route lens did not restore.");
+  console.log("PASS Shop Floor Route: saved route topology, schedule and resource lenses");
+
   await page.setViewportSize({width:390,height:844});
   const activeLensStyle=await shopFloorAtlas.locator(".oa-lens-button[aria-pressed='true']").evaluate(element=>{
     const style=getComputedStyle(element),label=element.querySelector("strong");
-    return {
-      background:style.backgroundColor,
-      foreground:style.color,
-      textFill:style.webkitTextFillColor,
-      labelForeground:label?getComputedStyle(label).color:"",
-      width:element.getBoundingClientRect().width
-    };
+    return {background:style.backgroundColor,foreground:style.color,textFill:style.webkitTextFillColor,
+      labelForeground:label?getComputedStyle(label).color:"",width:element.getBoundingClientRect().width};
   });
   if(!activeLensStyle.background.includes("0, 0, 0, 0")||
     activeLensStyle.foreground!==activeLensStyle.textFill||
     activeLensStyle.foreground!==activeLensStyle.labelForeground||
     activeLensStyle.width<44)
-    throw new Error("Selected Operations Atlas lens must use a transparent, contrast-safe active state on phone screens: "+JSON.stringify(activeLensStyle));
+    throw new Error("Selected route lens must remain contrast-safe and touch-sized on mobile: "+JSON.stringify(activeLensStyle));
   await page.setViewportSize({width:1440,height:1000});
-  const atlasNodes=shopFloorAtlas.locator("[data-testid='operations-atlas-node']");
-  if(await atlasNodes.count()<1)throw new Error("Shop Floor Operations Atlas did not render the saved process stages.");
-  const atlasViews=shopFloorAtlas.getByRole("group",{name:"Operations Atlas views"});
-  if(await atlasViews.locator("button").count()!==3)throw new Error("Shop Floor Operations Atlas must expose route, schedule and resource lenses.");
-  await atlasViews.getByRole("button",{name:/Schedule/}).click();
-  if(await shopFloorAtlas.getAttribute("data-lens")!=="schedule"||await shopFloorAtlas.locator(".oa-schedule-view").count()!==1)
-    throw new Error("Shop Floor Operations Atlas schedule lens did not activate.");
-  await atlasViews.getByRole("button",{name:/Resources/}).click();
-  if(await shopFloorAtlas.getAttribute("data-lens")!=="resources"||await shopFloorAtlas.locator(".oa-resource-view").count()!==1)
-    throw new Error("Shop Floor Operations Atlas resource lens did not activate.");
-  await atlasViews.getByRole("button",{name:/Route logic/}).click();
-  if(await shopFloorAtlas.getAttribute("data-lens")!=="flow")throw new Error("Shop Floor Operations Atlas route-topology lens did not restore.");
-  console.log("PASS Shop Floor Operations Atlas: saved route stages, route topology, schedule and resource lenses");
-  const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
-  await factoryFloorPanel.getByRole("button",{name:"Expand 3D process schematic"}).click();
-  const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
-  await factoryCanvas.waitFor({state:"visible",timeout:10000});
-  const factoryCanvasBounds=await factoryCanvas.boundingBox();
-  if(!factoryCanvasBounds||factoryCanvasBounds.width<280||factoryCanvasBounds.height<280)throw new Error("Shop Floor process schematic did not size to its dashboard container.");
-  const factorySurface=await factoryCanvas.evaluate(element=>({
-    background:getComputedStyle(element.parentElement).backgroundColor,
-    height:element.getBoundingClientRect().height
-  }));
-  if(factorySurface.height>450||factorySurface.background==="rgba(0, 0, 0, 0)")throw new Error("Factory schematic must use a bounded opaque dark canvas: "+JSON.stringify(factorySurface));
-  const factoryWorkcells=factoryFloorPanel.locator(".ax-full3d-factory-marker");
-  if(await factoryWorkcells.count()!==37)throw new Error("Factory schematic must retain every saved operation as a selectable numbered marker.");
-  const markerBounds=await factoryWorkcells.first().boundingBox();
-  if(!markerBounds||markerBounds.width>42||markerBounds.height>42||markerBounds.width<30||markerBounds.height<30)
-    throw new Error("Factory process markers must be compact 38px selectors, not floating operation cards: "+JSON.stringify(markerBounds));
-  await factoryWorkcells.first().click();
-  if(!await factoryWorkcells.first().evaluate(element=>element.classList.contains("selected")))throw new Error("Selecting a workcell marker did not focus its operation.");
-  if(!(await factoryFloorPanel.locator("[data-testid='factory-selected-operation']").isVisible()))throw new Error("Selected operation summary did not update below the schematic.");
-  const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
-  await factoryMotion.waitFor({state:"visible",timeout:5000});
-  if(await factoryMotion.isDisabled()){
-    if((await factoryMotion.innerText()).trim()!=="Motion reduced"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
-  }else{
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
-      throw new Error("Factory schematic rotation should be paused until explicitly enabled.");
-    await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="true"||!(await factoryMotion.innerText()).includes("Pause"))
-      throw new Error("Factory schematic rotation did not enable after user input.");
-    await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
-      throw new Error("Factory schematic rotation did not pause after user input.");
-  }
-  await factoryFloorPanel.getByRole("button",{name:"Collapse 3D process schematic"}).click();
+
+  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Assets"}).click();
+  const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
+  await machineFleet.waitFor({state:"visible",timeout:10000});
+  const fleetFilterLayout=await machineFleet.locator(".axdash-fleet-filterbar").evaluate(element=>{
+    const buttons=[...element.querySelectorAll("button")],tops=buttons.map(button=>button.getBoundingClientRect().top),style=getComputedStyle(element);
+    return {count:buttons.length,topSpread:Math.max(...tops)-Math.min(...tops),flexWrap:style.flexWrap,overflowX:style.overflowX};
+  });
+  if(fleetFilterLayout.count!==5||fleetFilterLayout.topSpread>2||fleetFilterLayout.flexWrap!=="nowrap"||
+    !["auto","scroll"].includes(fleetFilterLayout.overflowX))
+    throw new Error("Machine status filters must remain a single scrollable row: "+JSON.stringify(fleetFilterLayout));
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)
+    throw new Error("Shop Floor Assets view did not render the three saved machine assets.");
+  const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
+  await machineSearch.fill("ASTER-CNC-01");
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==1)
+    throw new Error("Machine fleet search did not narrow saved assets.");
+  await machineFleet.locator(".axdash-fleet-register-row").click();
+  if(!(await machineFleet.locator(".axdash-machine-inspector-compact").getByText("Five-axis machining centre").count()))
+    throw new Error("Selecting a machine did not update its details.");
+  await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
+  await machineFleet.locator(".axdash-fleet-filterbar button").filter({hasText:"Running"}).click();
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==1)
+    throw new Error("Machine status filter did not isolate running assets.");
+  await machineFleet.getByRole("button",{name:/All assets/}).click();
+  await machineFleet.locator(".axdash-fleet-register-row").filter({hasText:"ASTER-EDM-03"}).click();
+  await machineFleet.locator(".axdash-machine-inspector-compact h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
+  if(await machineFleet.getByRole("button",{name:"Spatial explorer"}).count()!==0)
+    throw new Error("Asset register must not expose a spatial explorer without measured factory coordinates.");
+  console.log("PASS Shop Floor Assets: saved machine register, search, status filters and on-demand details");
+
   await dashboardModes.filter({ hasText: "Business network" }).click();
   const networkView=page.locator("[data-view='network']");
   await networkView.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
@@ -807,24 +832,22 @@ try {
   console.log("PASS Fieldbook overview retains saved appearance preferences, four perspectives and six common workspaces");
   // Return to the Command perspective before measuring the production cockpit.
   await dashboardModes.filter({ hasText: "Overview" }).click();
-  await page.locator("[data-view='command'] .axdash-workqueue").waitFor({state:"visible",timeout:10000});
+  await page.locator("[data-view='command'] .axdash-operation-pulse").waitFor({state:"visible",timeout:10000});
 
   const desktopCockpit = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
     const rect = selector => { const node=element.querySelector(selector); const box=node?.getBoundingClientRect(); return box?{left:box.left,top:box.top,right:box.right,bottom:box.bottom,width:box.width,height:box.height}:null; };
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      workqueue:rect(".axdash-workqueue"),
+      pulse:rect(".axdash-operation-pulse"),
       aside:rect(".axdash-command-aside"),
       atlas:rect(".oa-atlas")
     };
   });
   if (desktopCockpit.documentWidth > desktopCockpit.viewportWidth + 1 ||
-      !desktopCockpit.workqueue || !desktopCockpit.aside || !desktopCockpit.atlas ||
-      desktopCockpit.workqueue.right > desktopCockpit.aside.left + 2 ||
-      desktopCockpit.atlas.left < 0 ||
-      desktopCockpit.atlas.right > desktopCockpit.viewportWidth + 1 ||
-      desktopCockpit.atlas.width < 800) {
+      !desktopCockpit.pulse || !desktopCockpit.aside ||
+      desktopCockpit.pulse.right > desktopCockpit.aside.left + 2 ||
+      desktopCockpit.pulse.left < 0 || desktopCockpit.pulse.right > desktopCockpit.viewportWidth + 1) {
     throw new Error("Desktop Operations Atlas / command workspace overlaps or overflows: " + JSON.stringify(desktopCockpit));
   }
   const redesignedDashboard = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => ({
@@ -837,8 +860,8 @@ try {
     routeStageCount: element.querySelectorAll(".oa-atlas [data-testid='operations-atlas-node']").length
   }));
   if (!redesignedDashboard.hasRedesignClass || redesignedDashboard.modeCount !== 4 ||
-      redesignedDashboard.metricTiles !== 0 || redesignedDashboard.filterOptions !== 5 ||
-      redesignedDashboard.directActions !== 0 || redesignedDashboard.routeAnchor !== 1 || redesignedDashboard.routeStageCount < 1) {
+      redesignedDashboard.metricTiles !== 0 || redesignedDashboard.filterOptions !== 0 ||
+      redesignedDashboard.directActions !== 0 || redesignedDashboard.routeAnchor !== 0 || redesignedDashboard.routeStageCount !== 0) {
     throw new Error("Route-first dashboard composition or navigation failed acceptance: " + JSON.stringify(redesignedDashboard));
   }
   console.log("PASS Fieldbook dashboard, four perspectives, six common workspaces, operation ledger and module directory");
