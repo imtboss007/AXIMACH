@@ -530,7 +530,7 @@ export default function DashboardWorkspace({
         <div className="axdash-panel-heading">
           <div>
             <span className="axdash-kicker">FACTORY LAYOUT / SAVED PROCESS CELLS</span>
-            <h2>Isometric factory layout</h2>
+            <h2>Factory process-cell map</h2>
             <p>{factoryZoneCount} process cells grouped from {operations.length} saved operations. Select a workcell to inspect its work.</p>
           </div>
           <div className="axdash-factory-controls">
