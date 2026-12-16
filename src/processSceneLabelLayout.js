@@ -9,7 +9,8 @@ const CARD_BOUNDS = Object.freeze({
 
 // Use the actual responsive CSS footprints instead of desktop-sized estimates
 // on narrow screens. Oversized estimates force premature collision fallback.
-export function processSceneLabelBounds(kind, viewportWidth) {
+export function processSceneLabelBounds(kind, viewportWidth, compactOperations = false) {
+  if (compactOperations && kind === "operation") return { width: 38, height: 38 };
   // The final phone/tablet CSS renders projected cards at 142 × 100 CSS pixels.
   // Collision math must use that exact footprint or the visible cards overlap.
   if (viewportWidth <= 760) {
@@ -83,19 +84,19 @@ function findNearestFreeSlot(anchor, bounds, placed, width, height, step) {
 
 
 
-function packDenseLabels(items, width, height, responsiveWidth = width) {
+function packDenseLabels(items, width, height, responsiveWidth = width, compactOperations = false) {
   const availableWidth = Math.max(1, width - 14);
   const availableHeight = Math.max(1, height - 66);
   // Compact phone shelves use two columns of readable 132px cards where the
   // 297px label plane allows it. This reduces vertical overflow without
   // removing manufacturing records or shrinking text to thumbnail size.
-  const shelfGap = responsiveWidth <= 600 ? 14 : SHELF_GAP;
+  const shelfGap = compactOperations ? 6 : responsiveWidth <= 600 ? 14 : SHELF_GAP;
   const hasCore = items[0]?.kind === "core";
   const prefixCount = hasCore ? Math.min(2, items.length) : Math.min(1, items.length);
   const priority = items.slice(0, prefixCount);
   const remainder = items.slice(prefixCount).sort((a, b) => {
-    const aBounds = processSceneLabelBounds(a.kind, responsiveWidth);
-    const bBounds = processSceneLabelBounds(b.kind, responsiveWidth);
+    const aBounds = processSceneLabelBounds(a.kind, responsiveWidth, compactOperations);
+    const bBounds = processSceneLabelBounds(b.kind, responsiveWidth, compactOperations);
     return bBounds.width * bBounds.height - aBounds.width * aBounds.height ||
       a.screen.y - b.screen.y || a.screen.x - b.screen.x;
   });
@@ -111,7 +112,7 @@ function packDenseLabels(items, width, height, responsiveWidth = width) {
     let row = { entries: [], width: 0, height: 0 };
 
     for (const item of ordered) {
-      const base = processSceneLabelBounds(item.kind, responsiveWidth);
+      const base = processSceneLabelBounds(item.kind, responsiveWidth, compactOperations);
       const isCard = item.kind === "operation" || item.kind === "material" || item.kind === "catalogue";
       const itemScale = isCard ? scale : 1;
       const bounds = { width: base.width * itemScale, height: base.height * itemScale };
@@ -176,7 +177,7 @@ function packDenseLabels(items, width, height, responsiveWidth = width) {
  * Selected process and fixed core labels should be supplied first so they
  * retain visual priority. Cards move to the nearest available viewport slot.
  */
-export function relaxProcessSceneLabels(items, width, height, responsiveWidth = width) {
+export function relaxProcessSceneLabels(items, width, height, responsiveWidth = width, compactOperations = false) {
   const viewportWidth = Math.max(1, Number(width) || 1);
   const viewportHeight = Math.max(1, Number(height) || 1);
   // CSS media queries follow the browser viewport, not the width of this scene panel.
@@ -186,7 +187,7 @@ export function relaxProcessSceneLabels(items, width, height, responsiveWidth = 
   const output = [];
 
   for (const item of items) {
-    const baseBounds = processSceneLabelBounds(item.kind, responsiveViewportWidth);
+    const baseBounds = processSceneLabelBounds(item.kind, responsiveViewportWidth, compactOperations);
     const isCard = item.kind === "operation" || item.kind === "material" || item.kind === "catalogue";
     const scales = isCard ? CARD_SCALES : [1];
     let winner = null;
@@ -231,13 +232,13 @@ export function relaxProcessSceneLabels(items, width, height, responsiveWidth = 
   }
 
   const packedSource = output.some(item => item.screen.collision)
-    ? (packDenseLabels(items, viewportWidth, viewportHeight, responsiveViewportWidth) || output)
+    ? (packDenseLabels(items, viewportWidth, viewportHeight, responsiveViewportWidth, compactOperations) || output)
     : output;
   // Dense packing defines its own non-enumerable layoutHeight. Clone the array
   // before extending that height with the lowest rendered card extent.
   const packed = packedSource.slice();
   const requiredContentHeight = packed.reduce((maxBottom, item) => {
-    const bounds = processSceneLabelBounds(item.kind, responsiveViewportWidth);
+    const bounds = processSceneLabelBounds(item.kind, responsiveViewportWidth, compactOperations);
     const scale = Number(item.screen.scale) || 1;
     return Math.max(maxBottom, item.screen.y + bounds.height * scale / 2 + 42);
   }, viewportHeight);
