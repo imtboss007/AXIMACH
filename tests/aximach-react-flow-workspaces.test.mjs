@@ -163,6 +163,8 @@ test("synthetic multi-route fixture covers the graph relationship types without 
 test("3D process label layout includes every node class in one shared collision pass", () => {
   const scene = source("src/ProcessScene3D.tsx");
   const layout = source("src/processSceneLabelLayout.js");
+  const factory = source("src/FactoryFloorLayout.tsx");
+  const factoryVisual = source("src/factory-floor-layout.css");
   assert.ok(scene.includes('import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js"'));
   assert.ok(scene.includes('kind:"catalogue" as const'));
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
@@ -224,6 +226,17 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
   assert.ok(scene.includes("getFactoryProcessZoneCount"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(factory.includes("ISOMETRIC WORKCELL MAP"));
+  assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
+  assert.ok(factory.includes('role="button"'));
+  assert.ok(factory.includes("ax-factory-cell-name"));
+  assert.ok(factory.includes("stageCode(first)"));
+  assert.ok(factoryVisual.includes(".ax-factory-cell.is-selected"));
+  assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
+  assert.ok(factoryVisual.includes(".ax-factory-map-legend"));
+  assert.ok(visual.includes(".axdash-work-filterbar"));
+  assert.ok(visual.includes(".axdash-sequence-step-title"));
+  assert.ok(visual.includes("grid-auto-columns:132px!important"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
   assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
@@ -1133,6 +1146,8 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(dashboard.includes('shopFloorTab==="route"'));
   assert.ok(dashboard.includes('shopFloorTab==="signals"'));
   assert.ok(dashboard.includes("getFactoryProcessZones(operations)"));
+  assert.ok(dashboard.includes("<FactoryFloorLayout operations={operations}"));
+  assert.ok(dashboard.includes('label:"Factory layout"'));
   assert.ok(visual.includes(".axdash-shop-floor-tabs"));
   assert.ok(visual.includes(".axdash-overview-next"));
   assert.ok(visual.includes(".axdash-sequence-track"));
@@ -1150,11 +1165,11 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(scene.includes("ringColor"),"Selecting a workcell must create a spatial focus ring in the 3D renderer.");
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
   assert.ok(dashboard.includes("getFactoryProcessZones(operations)"));
-  assert.ok(dashboard.includes('data-testid="factory-process-cell-register"'));
-  assert.ok(dashboard.includes("axdash-factory-cell-row"));
-  assert.ok(visual.includes(".axdash-work-filterbar"));
-  assert.ok(visual.includes(".axdash-factory-register-grid"));
-  assert.ok(visual.includes("axdash-factory-pin-pulse"));
+
+
+
+
+
   assert.ok(layout.includes('compactOperations && kind === "operation"'));
   assert.ok(layout.includes("width: 38, height: 38"));
 });
