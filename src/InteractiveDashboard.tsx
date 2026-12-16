@@ -13,7 +13,7 @@ import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
-import ProcessScene3D, { getFactoryProcessZoneCount } from "./ProcessScene3D";
+import ProcessScene3D, { getFactoryProcessZones } from "./ProcessScene3D";
 import NumberTicker from "./visuals/NumberTicker";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 import { resolveDesignStyleTokens } from "./visualExperience.mjs";
@@ -102,7 +102,8 @@ export default function DashboardWorkspace({
   const purchaseOrders = activeRows(data.purchaseOrders);
   const vendors = activeRows(data.vendors);
   const operations = activeRows(data.operations);
-  const factoryZoneCount = getFactoryProcessZoneCount(operations);
+  const factoryProcessZones = useMemo(() => getFactoryProcessZones(operations), [operations]);
+  const factoryZoneCount = factoryProcessZones.length;
   const machines = activeRows(data.machines);
   const factories = activeRows(data.factories);
   const parts = activeRows(data.componentParts);
@@ -551,6 +552,29 @@ export default function DashboardWorkspace({
             <small>{[selectedOperation.category,selectedOperation.status,"Qty "+selectedOperation.quantity.toLocaleString("en-IN")].filter(Boolean).join(" · ")}</small>
           </div>}
         </div>
+        <details className="axdash-factory-register" data-testid="factory-process-cell-register">
+          <summary>
+            <span>PROCESS CELL REGISTER</span>
+            <strong>{factoryProcessZones.length} cells</strong>
+            <small>Open to locate and focus a saved process cell</small>
+          </summary>
+          <div className="axdash-factory-register-grid">
+            {factoryProcessZones.map((zone,index)=>{
+              const selected=zone.operations.some(operation=>operation.id===selectedOperationId);
+              const running=zone.operations.filter(operation=>operation.status==="Running").length;
+              const complete=zone.operations.filter(operation=>operation.status==="Complete").length;
+              return <button type="button" key={zone.id} className="axdash-factory-cell-row"
+                aria-pressed={selected} onClick={()=>selectOperationWithTransition(zone.representative.id)}>
+                <span className="axdash-factory-cell-index">{String(index+1).padStart(2,"0")}</span>
+                <span className="axdash-factory-cell-copy">
+                  <strong>{zone.label}</strong>
+                  <small>{zone.operations.length} saved stages · {running} running · {complete} complete</small>
+                </span>
+                <span className="axdash-factory-cell-count">{zone.operations.length}</span>
+              </button>;
+            })}
+          </div>
+        </details>
         <div className="axdash-factory-data-note"><ShieldCheck size={13}/>
           <span>Conceptual process-cell layout grouped from saved operation names and categories. Cell positions are illustrative, not measured machine coordinates or an as-built floor plan. No live telemetry is simulated.</span>
         </div>
