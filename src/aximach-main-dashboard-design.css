@@ -25,9 +25,9 @@
   --axdash-control-line:#355160;
   --axdash-control-muted:#b7c7cf;
   --axdash-control-text:#edf5f7;
-  --axdash-control-accent:#58c4d2;
-  --axdash-control-cyan:#58c4d2;
-  --axdash-control-lime:#f3ab58;
+  --axdash-control-accent:var(--axdash-accent,#25a3b5);
+  --axdash-control-cyan:var(--axdash-cyan,#7ecbd4);
+  --axdash-control-lime:var(--axdash-lime,#58c4d2);
   --axdash-control-amber:#f3ab58;
   --axdash-control-red:#e4756d;
   color-scheme:dark;
