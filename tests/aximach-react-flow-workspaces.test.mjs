@@ -1141,7 +1141,7 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(scene.includes("factoryZones.forEach(zone=>"));
   assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
-  assert.ok(layout.includes("compactOperations && kind === \\"operation\\""));
+  assert.ok(layout.includes('compactOperations && kind === "operation"'));
   assert.ok(layout.includes("width: 144, height: 54"));
 });
 
