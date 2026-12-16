@@ -1928,8 +1928,6 @@
  background:#0b1a23!important;background-image:none!important;
 }
 @media(max-width:560px){
- .axdash-operation-pulse-stats>div{padding:8px 7px!important}
- .axdash-operation-pulse-stats strong{font-size:16px!important}
  .axdash-shop-floor-tabs button{padding:0 12px!important;min-height:38px!important}
  .axdash-branch-operations{padding-left:13px!important}
  .axdash-work-operation{grid-template-columns:48px minmax(0,1fr) 74px auto!important;gap:5px!important;min-height:49px!important}
