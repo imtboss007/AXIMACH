@@ -506,8 +506,8 @@ export default function DashboardWorkspace({
 
       {shopFloorTab==="work"&&<section className="axdash-panel axdash-worklist-panel" data-testid="dashboard-shop-floor-worklist">
         <div className="axdash-panel-heading">
-          <div><span className="axdash-kicker">WORK BY ROUTE / SAVED OPERATIONS</span><h2>Production worklist</h2>
-            <p>{filteredOperations.length} matching operations across {branchGroups.length} route groups. Open one group at a time.</p></div>
+          <div><span className="axdash-kicker">ROUTE QUEUE / SAVED OPERATIONS</span><h2>Production worklist</h2>
+            <p>Choose a route to see its named stages. Select a stage to inspect quantity, machine, vendor and planned dates.</p></div>
         </div>
         <label className="axdash-search">
           <Search size={16} aria-hidden="true"/>
@@ -535,10 +535,10 @@ export default function DashboardWorkspace({
           </div>
           <div className="axdash-factory-controls">
             <button type="button" className="axdash-factory-vfx" aria-pressed={factoryProcessVfxEnabled}
-              title="Toggle selected-cell focus emphasis"
+              title="Toggle the application-wide ambient visual effects preference"
               onClick={()=>saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})}
               disabled={factoryProcessVfxUnavailable}>
-              {prefersReducedMotion?"Motion reduced":capabilities.lowPower?"Low-power mode":factoryProcessVfxEnabled?"Cell focus on":"Enable cell focus"}
+              {prefersReducedMotion?"Motion reduced":capabilities.lowPower?"Low-power mode":factoryProcessVfxEnabled?"Ambient effects on":"Enable ambient effects"}
             </button>
           </div>
         </div>
