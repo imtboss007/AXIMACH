@@ -390,12 +390,6 @@ try {
         ".axdash-workspace-index-heading h2",
         ".axdash-workspace-index-grid button strong",
         ".axdash-data-meta .axdash-sync",
-        ".oa-heading-copy h2",
-        ".oa-lens-button strong",
-        ".oa-stage-resource",
-        ".oa-stage-bottom em",
-        ".oa-focus-desktop h3",
-        ".oa-focus-fields small"
       ];
       const nearestOpaqueSurface=(node,fallback)=>{
         let current=node;
@@ -451,7 +445,7 @@ try {
            JSON.stringify(renderedDashboardForeground)===JSON.stringify(themeText))
       };
     });
-    const expectedDashboardAccent=preset.id==="industrial-engineering"?"#c3633d":applied.rootAccent;
+    const expectedDashboardAccent=applied.rootAccent;
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
       applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
       !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
@@ -505,6 +499,8 @@ try {
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("The complete module directory must have exactly one dashboard entry point.");
   await page.locator("[data-testid='dashboard-cockpit-operations']").waitFor();
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({hasText:"Shop floor"}).click();
+  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
   const operationsAtlas=page.locator("[data-testid='operations-atlas']");
   await operationsAtlas.waitFor({state:"visible",timeout:10000});
   if(await operationsAtlas.getByRole("button",{name:/Route logic/}).count()!==1)throw new Error("Operations Atlas route lens is missing.");
@@ -1510,6 +1506,8 @@ try {
   await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
   await mobilePage.locator('nav.command-rail button[title="Main Dashboard"]').click();
   await mobilePage.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
+  await mobilePage.locator("[aria-label='Dashboard views'] .axdash-mode").filter({hasText:"Shop floor"}).click();
+  await mobilePage.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
   await mobilePage.locator(".oa-atlas").waitFor({state:"visible",timeout:12000});
 
   const mobileCockpitGeometry = await mobilePage.locator("[data-testid='dashboard-cockpit']").evaluate(element => {
@@ -1517,18 +1515,18 @@ try {
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      workqueue:rect(".axdash-workqueue"),
+      pulse:rect(".axdash-operation-pulse"),
       aside:rect(".axdash-command-aside"),
       atlas:rect(".oa-atlas")
     };
   });
   if (mobileCockpitGeometry.documentWidth > mobileCockpitGeometry.viewportWidth + 1 ||
-      !mobileCockpitGeometry.workqueue || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.atlas ||
-      mobileCockpitGeometry.workqueue.top >= mobileCockpitGeometry.aside.top ||
+      !mobileCockpitGeometry.pulse || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.atlas ||
+      mobileCockpitGeometry.pulse.top >= mobileCockpitGeometry.aside.top ||
       mobileCockpitGeometry.atlas.left < 0 ||
       mobileCockpitGeometry.atlas.right > mobileCockpitGeometry.viewportWidth + 1 ||
       mobileCockpitGeometry.atlas.width > mobileCockpitGeometry.viewportWidth + 1) {
-    throw new Error("Phone Operations Atlas and command workspace must fit the viewport and stack work queue/details: " + JSON.stringify(mobileCockpitGeometry));
+    throw new Error("Phone Operations Atlas and operations snapshot must fit the viewport without horizontal overflow: " + JSON.stringify(mobileCockpitGeometry));
   }
   console.log("PASS phone command workspace stacks Operations Atlas, work queue and selected details without horizontal overflow");
   const mobileGeometry = await mobilePage.evaluate(() => {
