@@ -1121,21 +1121,33 @@ test("Operations Atlas active lens uses a contrast-safe transparent state",()=>{
 });
 
 
-test("AXIMACH V7 dashboard final visual cascade enforces full responsive cards",()=>{
-  const visual=source("src/aximach-main-dashboard-design.css");
-  assert.ok(visual.includes("V7 final cascade correction"));
-  assert.ok(visual.includes('data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button'));
-  assert.ok(visual.includes("min-height:132px!important"));
-  assert.ok(visual.includes("border-radius:13px!important"));
-  assert.ok(visual.includes(".axdash-network-grid-short>button"));
-  assert.ok(visual.includes(".axdash-factory-canvas.is-blueprint"));
+test("AXIMACH dashboard uses compact navigation and a simplified industrial machine register",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
-  assert.ok(dashboard.includes('data-testid="dashboard-network-workspaces"'));
-  assert.ok(dashboard.includes("factoryBlueprint"));
-  assert.ok(dashboard.includes('data-testid="factory-blueprint-stage"'));
+  const visual=source("src/interactive-dashboard-cockpit.css");
+  const fleet=source("src/MachineFleetPanel.tsx");
+  const scene=source("src/ProcessScene3D.tsx");
+  const layout=source("src/processSceneLabelLayout.js");
+  assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
+  assert.ok(!dashboard.includes("factoryBlueprint"));
+  assert.ok(dashboard.includes("renderOperationRows(showAllWorklist ? undefined : 5)"));
+  assert.ok(visual.includes(".axdash-fleet-register-only"));
+  assert.ok(visual.includes(".axdash-fleet-filterbar"));
+  assert.ok(visual.includes("min-height:34px!important"));
+  assert.ok(visual.includes(".ax-full3d-factory-marker"));
+  assert.ok(fleet.includes("aria-expanded={active && detailsOpen}"));
+  assert.ok(!fleet.includes("Spatial explorer"));
+  assert.ok(scene.includes("gl.clearColor(.035,.075,.095,1)"));
+  assert.ok(scene.includes("ax-full3d-factory-marker-number"));
+  assert.ok(scene.includes("relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")"));
+  assert.ok(layout.includes("compactOperations && kind === \"operation\""));
 });
-
-
+ 
+test("dashboard background and visual theme selection stay in Settings",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
+  assert.ok(dashboard.includes("const background = initialPreferences.background;"));
+  assert.ok(dashboard.includes('data-axdash-bg={background}'));
+});
 test("dashboard background presets are user-selectable and visually implemented",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const visual=source("src/aximach-main-dashboard-design.css");
