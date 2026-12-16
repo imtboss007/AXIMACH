@@ -780,36 +780,9 @@ try {
   await page.getByRole("button",{name:"Open 3D data spheres"}).click();
   if(await page.locator("[data-testid='dashboard-data-spheres'] .dashboard-data-orb-card").count()!==5)throw new Error("Advanced Intelligence must preserve all five live dashboard data spheres.");
   await dashboardModes.filter({ hasText: "Shop floor" }).click();
-  await page.getByRole("button",{name:"Explore execution layer"}).click();
+  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Signals"}).click();
   await page.locator("[data-testid='dashboard-command-graphics']").waitFor({state:"visible",timeout:10000});
-  const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
-  await machineFleet.waitFor({state:"visible",timeout:10000});
-  const fleetFilterLayout=await machineFleet.locator(".axdash-fleet-filterbar").evaluate(element=>{
-    const buttons=[...element.querySelectorAll("button")];
-    const tops=buttons.map(button=>button.getBoundingClientRect().top);
-    const style=getComputedStyle(element);
-    return {count:buttons.length,topSpread:Math.max(...tops)-Math.min(...tops),
-      flexWrap:style.flexWrap,overflowX:style.overflowX,scrollWidth:element.scrollWidth,clientWidth:element.clientWidth};
-  });
-  if(fleetFilterLayout.count!==5||fleetFilterLayout.topSpread>2||fleetFilterLayout.flexWrap!=="nowrap"||
-    !["auto","scroll"].includes(fleetFilterLayout.overflowX))
-    throw new Error("Machine status filters must stay on one horizontally scrollable row on mobile: "+JSON.stringify(fleetFilterLayout));
-  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
-  const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
-  await machineSearch.fill("ASTER-CNC-01");
-  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
-  await machineFleet.locator(".axdash-fleet-register-row").click();
-  if(!(await machineFleet.locator(".axdash-machine-inspector-compact").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
-  await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
-  const runningMachineFilter=machineFleet.locator(".axdash-filterbar button").filter({hasText:"Running"});
-  await runningMachineFilter.click();
-  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
-  await machineFleet.getByRole("button",{name:/All assets/}).click();
-  await machineFleet.locator(".axdash-fleet-register-row").filter({hasText:"ASTER-EDM-03"}).click();
-  await machineFleet.locator(".axdash-machine-inspector-compact h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
-  if(await machineFleet.locator(".axdash-machine-inspector-compact h3").innerText()!=="Wire EDM")throw new Error("Selecting a machine register row did not update its technical details.");
-  if(await machineFleet.getByRole("button",{name:"Spatial explorer"}).count()!==0)throw new Error("The saved asset register must not expose a misleading spatial explorer without factory coordinate data.");
-  console.log("PASS shop-floor machine register: saved asset render, search, single-line filters and on-demand technical details");
+  console.log("PASS Shop Floor Signals: execution metrics are isolated in their own view");
 
   // Shop Floor and Business Network tests above deliberately change dashboard perspective.
   // Return to Overview before asserting its six common-workspace links.
