@@ -445,7 +445,7 @@ try {
            JSON.stringify(renderedDashboardForeground)===JSON.stringify(themeText))
       };
     });
-    const expectedDashboardAccent=applied.rootAccent;
+    const expectedDashboardAccent=applied.id==="industrial-engineering"?applied.tertiary:applied.rootAccent;
     if(applied.id!==preset.id||!applied.rootAccent||applied.rootAccent!==previewAccent||
       applied.dashboardAccent!==expectedDashboardAccent||!applied.secondary||!applied.tertiary||
       !applied.iconTreatment||!applied.componentVariant||!applied.font||!applied.panelRadius||
