@@ -1122,6 +1122,11 @@ test("AXIMACH dashboard uses compact navigation and a simplified industrial mach
   assert.ok(fleet.includes("aria-expanded={active && detailsOpen}"));
   assert.ok(!fleet.includes("Spatial explorer"));
   assert.ok(scene.includes("gl.clearColor(.035,.075,.095,1)"));
+  assert.ok(visual.includes("--axdash-accent:#58c4d2"));
+  assert.ok(visual.includes("--dash-accent:#58c4d2"));
+  assert.ok(visual.includes("--axdash-red:#df7772"));
+  assert.ok(!visual.includes("--axdash-accent:#c3633d"));
+  assert.ok(!visual.includes("--dash-accent:#c3633d"));
   assert.ok(scene.includes("ax-full3d-factory-marker-number"));
   assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
   assert.ok(layout.includes("compactOperations && kind === \"operation\""));
