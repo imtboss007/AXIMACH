@@ -1139,7 +1139,7 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(visual.includes(".axdash-stage-inspector"));
   assert.ok(visual.includes(".axdash-sequence-step"));
   assert.ok(visual.includes(".axdash-fleet-filterbar"));
-  assert.ok(visual.includes(".axdash-factory-zone-marker"));
+  assert.ok(visual.includes(".ax-full3d-factory-zone-marker"));
   assert.ok(fleet.includes("aria-expanded={active && detailsOpen}"));
   assert.ok(!fleet.includes("Spatial explorer"));
   assert.ok(scene.includes("gl.clearColor(.035,.075,.095,1)"));
