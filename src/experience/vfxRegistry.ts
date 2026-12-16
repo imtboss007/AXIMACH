@@ -56,6 +56,16 @@ export const AXIMACH_VFX_REGISTRY: readonly VfxEffectDefinition[] = [
     status: "active"
   },
   {
+    id: "factory-process-flow",
+    label: "Factory process-flow particles",
+    description: "Optional animated particles along saved process-cell relationships and a selected-cell focus ring in the 3D factory view",
+    minimumMode: "ambient",
+    cost: "medium",
+    surfaces: ["workspaces"],
+    requiresWebGL: false,
+    status: "active"
+  },
+  {
     id: "operational-status-glow",
     label: "Operational status emphasis",
     description: "Adds a subtle non-colour-only outline to focused operational status controls",
