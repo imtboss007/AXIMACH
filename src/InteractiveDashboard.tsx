@@ -163,13 +163,12 @@ export default function DashboardWorkspace({
   const [density] = useState<Density>(readModuleExperiencePreferences().density);
   const [showPriority] = useState<boolean>(initialPreferences.showPriority);
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
-  const [background, setBackground] = useState<DashboardBackground>(initialPreferences.background);
+  const background = initialPreferences.background;
   const [showAllWorklist, setShowAllWorklist] = useState(false);
   const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
-  const [factoryBlueprint, setFactoryBlueprint] = useState(false);
   const { effectiveMotion } = useAximachExperience();
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
@@ -338,13 +337,8 @@ export default function DashboardWorkspace({
       </button>
     </nav>
     <div className="axdash-data-meta" role="status" aria-live="polite" aria-atomic="true">
-      <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i aria-hidden="true" />{syncLabel}</span>
       <span>{dateLabel}</span>
-      <label className="axdash-background-picker"><span>Surface</span>
-        <select aria-label="Dashboard background" value={background} onChange={event=>setBackground(event.target.value as DashboardBackground)}>
-          {DASHBOARD_BACKGROUNDS.map(option=><option key={option.id} value={option.id}>{option.label}</option>)}
-        </select>
-      </label>
+      <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i aria-hidden="true" />{syncLabel}</span>
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
@@ -450,28 +444,45 @@ export default function DashboardWorkspace({
       </div>
       <section className="axdash-panel axdash-factory-panel" data-testid="dashboard-factory-floor">
         <div className="axdash-panel-heading">
-          <div><span className="axdash-kicker">SPATIAL OPERATIONS / EXISTING WEBGL RENDERER</span>
-            <h2>Interactive factory floor</h2>
-            <p>Selectable workcells are positioned from saved operation routes and machine labels.</p></div>
+          <div>
+            <span className="axdash-kicker">PROCESS VISUALIZATION / SAVED OPERATIONS</span>
+            <h2>Workcell process schematic</h2>
+            <p>Operation sequence rendered as a 3D schematic. Select a numbered marker to inspect its saved process.</p>
+          </div>
           <div className="axdash-factory-controls">
-            <button type="button" className="axdash-text-action" aria-expanded={factorySceneOpen}
-              onClick={()=>setFactorySceneOpen(value=>!value)}>{factorySceneOpen?"Hide factory scene":"Open 3D factory floor"} <ArrowUpRight size={14}/></button>
-            {factorySceneOpen && <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
-              onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>{prefersReducedMotion?"Reduced motion":"Auto rotate "+(factoryAutoRotate?"on":"off")}</button>}
-            {factorySceneOpen && <button type="button" className="axdash-factory-motion" aria-pressed={factoryBlueprint}
-              onClick={()=>setFactoryBlueprint(value=>!value)}>{factoryBlueprint?"Show solid floor":"Blueprint reveal"}</button>}
+            <button type="button" className="axdash-text-action"
+              aria-expanded={factorySceneOpen}
+              aria-label={factorySceneOpen ? "Collapse 3D process schematic" : "Expand 3D process schematic"}
+              onClick={()=>setFactorySceneOpen(value=>!value)}>
+              {factorySceneOpen ? "Hide schematic" : "Open 3D schematic"} <ArrowUpRight size={14}/>
+            </button>
+            {factorySceneOpen && <button type="button" className="axdash-factory-motion"
+              aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
+              onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>
+              {prefersReducedMotion ? "Motion reduced" : factoryAutoRotate ? "Pause rotation" : "Rotate view"}
+            </button>}
           </div>
         </div>
-        {factorySceneOpen && <div className={"axdash-factory-canvas"+(factoryBlueprint?" is-blueprint":"")} data-testid="factory-blueprint-stage">
+        {factorySceneOpen && <div className="axdash-factory-canvas" data-testid="factory-process-schematic">
           <ProcessScene3D operations={operations} mode="factory"
             selectedOperationId={selectedOperation?.id||""}
             onSelectOperation={setSelectedOperationId}
             autoRotate={factoryAutoRotate}
             motionEnabled={factoryAutoRotate&&!prefersReducedMotion}/>
-          <div className="axdash-factory-caption"><span>{factoryBlueprint?"BLUEPRINT / WORKCELL GEOMETRY":"3D WORKCELL SCHEMATIC"}</span>
-            <span>{operations.length} saved operation records · drag to rotate · select a workcell to focus its route row</span></div>
+          <div className="axdash-factory-caption">
+            <span>WORKCELL MARKERS</span>
+            <span>{operations.length} saved operations · drag to rotate · select a marker for details</span>
+          </div>
+          {selectedOperation && <div className="axdash-factory-selected" data-testid="factory-selected-operation" aria-live="polite">
+            <span>OP-{String(selectedOperation.sequence).padStart(3,"0")}</span>
+            <strong>{selectedOperation.name}</strong>
+            <small>{[selectedOperation.machine || selectedOperation.category, selectedOperation.status,
+              "Qty " + selectedOperation.quantity.toLocaleString("en-IN")].filter(Boolean).join(" · ")}</small>
+          </div>}
         </div>}
-        <div className="axdash-factory-data-note"><ShieldCheck size={13}/><span>Not an as-built factory floor plan. Machine locations are not inferred; workcells are arranged schematically from saved operation data. No live machine telemetry is simulated.</span></div>
+        <div className="axdash-factory-data-note"><ShieldCheck size={13}/>
+          <span>Schematic only: operation positions are arranged for process navigation, not taken from measured machine coordinates or an as-built factory plan. Live telemetry is not simulated.</span>
+        </div>
       </section>
       <MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>
 
