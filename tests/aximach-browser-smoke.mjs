@@ -240,6 +240,19 @@ try {
 
   await navigation.locator("button[title='Main Dashboard']").click();
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
+  const dashboardPalette=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
+    const css=getComputedStyle(root);
+    return {
+      accent:css.getPropertyValue("--axdash-accent").trim().toLowerCase(),
+      legacyAccent:css.getPropertyValue("--dash-accent").trim().toLowerCase(),
+      controlAccent:css.getPropertyValue("--axdash-control-accent").trim().toLowerCase(),
+      red:css.getPropertyValue("--axdash-red").trim().toLowerCase()
+    };
+  });
+  if(dashboardPalette.accent!=="#58c4d2"||dashboardPalette.legacyAccent!=="#58c4d2"||
+    dashboardPalette.controlAccent!=="#58c4d2"||dashboardPalette.red!=="#df7772")
+    throw new Error("Industrial dashboard aliases must resolve to cyan/steel, with red reserved for fault states: "+JSON.stringify(dashboardPalette));
+
   const touchTarget=await page.locator("[data-testid='dashboard-common-workspaces'] button").first().evaluate(element=>({
     minHeight:getComputedStyle(element).minHeight,
     height:element.getBoundingClientRect().height
