@@ -246,8 +246,11 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
   assert.match(atlas, /whileHover=\{reducedMotion \? undefined : \{ y:-5/);
   assert.match(atlasCss, /@keyframes oa-route-flow/);
 
-  assert.match(dashboard, /renderOperationRows\(showAllWorklist \? undefined : 5\)/);
-  assert.match(dashboard, /setShowAllWorklist/);
+  assert.match(dashboard, /renderBranchWorklist\(\)/);
+  assert.match(dashboard, /branchGroups/);
+  assert.match(dashboard, /shopFloorTab===\\"work\\"/);
+  assert.match(dashboard, /shopFloorTab===\\"route\\"/);
+  assert.doesNotMatch(dashboard, /showAllWorklist|setShowAllWorklist|renderOperationRows/);
   const shopFloorStart = dashboard.indexOf('{view === "production"');
   const shopFloorEnd = dashboard.indexOf('{view === "network"', shopFloorStart);
   const shopFloor = dashboard.slice(shopFloorStart, shopFloorEnd);
@@ -272,9 +275,12 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
   const overviewEnd = dashboard.indexOf('{view === "production" &&', overviewStart);
   assert.ok(overviewStart >= 0 && overviewEnd > overviewStart, "Overview surface must exist.");
   const overview = dashboard.slice(overviewStart, overviewEnd);
-  assert.ok(overview.indexOf("{renderRoute()}") >= 0 &&
-    overview.indexOf("{renderRoute()}") < overview.indexOf('data-testid="dashboard-cockpit-operations"'),
-    "The saved job route must lead the Overview before the operation ledger.");
+  assert.ok(overview.includes("Operations at a glance"),
+    "Overview should lead with a concise live operations summary.");
+  assert.ok(overview.includes("axdash-operation-pulse"),
+    "The main dashboard must not duplicate the full searchable shop-floor worklist.");
+  assert.ok(!overview.includes("{renderRoute()}"),
+    "The detailed Operations Atlas belongs in the focused Shop Floor Route view, not repeated in Overview.");
   assert.doesNotMatch(overview, /DashboardSignalPanel|axdash-signal-panel|dashboard-process-flow-toggle/,
     "The generic quantity ring, status tile strip and hidden process-flow toggle must not return.");
   assert.doesNotMatch(overview, /axdash-selected-card|axdash-quick-actions/,
