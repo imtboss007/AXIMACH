@@ -298,10 +298,10 @@ try {
   await page.setViewportSize({width:1440,height:1000});
   const overviewHasNoRouteAtlas=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>({
     hasRouteAtlas:!!root.querySelector(".oa-atlas"),
-    hasCompactOperationsPulse:!!root.querySelector(".axdash-operation-pulse"),
+    hasSingleOperationsPulse:root.querySelectorAll(".axdash-overview-pulse").length===1&&!root.querySelector(".axdash-overview-pulse"),
     shopFloorTabs:root.querySelectorAll(".axdash-shop-floor-tabs button").length
   }));
-  if(overviewHasNoRouteAtlas.hasRouteAtlas||!overviewHasNoRouteAtlas.hasCompactOperationsPulse||overviewHasNoRouteAtlas.shopFloorTabs!==0)
+  if(overviewHasNoRouteAtlas.hasRouteAtlas||!overviewHasNoRouteAtlas.hasSingleOperationsPulse||overviewHasNoRouteAtlas.shopFloorTabs!==0)
     throw new Error("Overview must remain a compact snapshot; route tools belong to the focused Shop Floor view: "+JSON.stringify(overviewHasNoRouteAtlas));
   console.log("PASS Fieldbook overview: no generic masthead, six common workspaces and no duplicate route worklist");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
@@ -638,7 +638,7 @@ try {
   await overviewPulse.waitFor({state:"visible",timeout:10000});
   if(await overviewPulse.locator(".axdash-operation-row, .axdash-search").count()!==0)
     throw new Error("Overview must not repeat the full searchable operation queue.");
-  if(!(await overviewPulse.getByRole("heading",{name:"Operations at a glance"}).isVisible()))
+  if(!(await overviewPulse.getByRole("heading",{name:"Shop-floor pulse"}).isVisible()))
     throw new Error("Overview must lead with a compact operations snapshot.");
 
   await dashboardModes.filter({hasText:"Shop floor"}).click();
