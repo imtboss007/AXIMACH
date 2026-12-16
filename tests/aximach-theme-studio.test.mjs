@@ -155,7 +155,7 @@ test("AXIMACH Fieldbook uses a readable technical surface and common workspace i
   assert.ok(dashboardDesignCss.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
 
   assert.ok(fieldbookCss.includes("--axdash-bg:#0c1720"));
-  assert.ok(fieldbookCss.includes("--axdash-accent:#58c4d2"));
+  assert.ok(fieldbookCss.includes("--axdash-accent:var(--ax-style-accent"));
   assert.ok(fieldbookCss.includes(".axdash-workspace-index-grid"));
   assert.ok(cockpit.includes("background-color:var(--dash-panel)"));
   assert.ok(!visualFixes.includes(".dashboard-cockpit-redesign .axdash-hero.dashboard-cockpit-header"),
