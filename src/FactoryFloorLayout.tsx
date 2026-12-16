@@ -24,7 +24,7 @@ const STATUS = {
 };
 
 function statusTone(operations: OperationRecord[]) {
-  if (operations.some(operation => operation.status === "Quality hold" || operation.status === "Breakdown")) return STATUS.exception;
+  if (operations.some(operation => operation.status === "Quality hold" || operation.status === "Rejected")) return STATUS.exception;
   if (operations.some(operation => operation.status === "Running")) return STATUS.running;
   if (operations.length && operations.every(operation => operation.status === "Complete")) return STATUS.complete;
   return STATUS.planned;
@@ -235,7 +235,7 @@ export default function FactoryFloorLayout({
           const tone = statusTone(zone.operations);
           const running = zone.operations.filter(operation => operation.status === "Running").length;
           const done = zone.operations.filter(operation => operation.status === "Complete").length;
-          const held = zone.operations.filter(operation => operation.status === "Quality hold" || operation.status === "Breakdown").length;
+          const held = zone.operations.filter(operation => operation.status === "Quality hold" || operation.status === "Rejected").length;
           const first = zone.representative;
           const isometric = zone.kind === "machining" || zone.kind === "lathe" || zone.kind === "edm" ||
             zone.kind === "welding" || zone.kind === "laser" || zone.kind === "saw" ||
@@ -299,7 +299,7 @@ export default function FactoryFloorLayout({
           <h3>{selectedOperation.name}</h3>
           <small>{stageCode(selectedOperation)} · {selectedPurchaseOrder||"PO not linked"} · {selectedPart||selectedOperation.category||"Part not linked"}</small>
         </div>
-        <span className={"ax-factory-status "+(selectedOperation.status==="Running"?"is-running":selectedOperation.status==="Complete"?"is-complete":(selectedOperation.status==="Quality hold"||selectedOperation.status==="Breakdown")?"is-exception":"is-planned")}>{selectedOperation.status}</span>
+        <span className={"ax-factory-status "+(selectedOperation.status==="Running"?"is-running":selectedOperation.status==="Complete"?"is-complete":(selectedOperation.status==="Quality hold"||selectedOperation.status==="Rejected")?"is-exception":"is-planned")}>{selectedOperation.status}</span>
       </div>
       <div className="ax-factory-quantity">
         <div><span>QUANTITY COMPLETE</span><strong>{completed.toLocaleString("en-IN")} / {selectedOperation.quantity.toLocaleString("en-IN")}</strong></div>
