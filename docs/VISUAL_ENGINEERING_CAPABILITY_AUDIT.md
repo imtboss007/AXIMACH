@@ -286,7 +286,7 @@ The following counts are verified against the current source files and styleshee
 | Navigation patterns | 10 | `navOptions` indices 0–9 and `src/experience/showcase.css` `.axnav-*` rules | Ten selectable drawer treatments; all remain isolated previews. They do not replace the production command rail or mobile navigation. |
 | Component families | 20 | `src/experience/ComponentGallery.tsx` and `src/experience/showcase.css` `.axcg-*` styles | Local interactive examples, including sheets, drawers, dialogs, toast, menus, popovers, tooltips, navigation, accordion, stepper, segmented controls, toggles, carousel, range, chips, breadcrumbs, skeleton, pagination, badges and empty state. |
 | Experience Lab categories | 6 | `src/experience/ExperienceShowcase.tsx` | UI details, motion, VFX, 3D/depth, data views and accessibility. |
-| Registered VFX entries | 8 | `src/experience/vfxRegistry.ts` | Five active and three planned. Only active effects can enter the runtime resolver; reduced-motion and low-power gates are enforced. |
+| Registered VFX entries | 9 | `src/experience/vfxRegistry.ts` | Six active and three planned. Only active effects can enter the runtime resolver; reduced-motion and low-power gates are enforced. |
 | Particle preview | 34 points | `ParticlePreview` in `src/experience/ExperienceShowcase.tsx` | A lightweight 34-point Canvas network preview. It is **not** the 90,000-dot particle sculpture reference. It now obeys the local reduced-motion preview, the OS reduced-motion preference and document visibility. |
 
 ### Section 25 concept decisions and actual target fit
