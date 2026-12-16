@@ -710,10 +710,10 @@
 
 /* AXIMACH Fieldbook — warm drafting stock, ink typography, safety-orange indexing. */
 .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"]{
-  --axdash-bg:#e9e5dc;--axdash-panel:#f4f1e9;--axdash-raised:#e4dfd4;
-  --axdash-line:#c6c9c3;--axdash-muted:#5e6b72;--axdash-text:#172c39;
-  --axdash-lime:#58c4d2;--axdash-cyan:#7ecbd4;--axdash-amber:#d7a34e;
-  --axdash-red:#df7772;--axdash-accent:#58c4d2;
+  --axdash-bg:#0c1720;--axdash-panel:#142633;--axdash-raised:#1d3442;
+  --axdash-line:#355160;--axdash-muted:#b7c7cf;--axdash-text:#edf5f7;
+  --axdash-lime:#58c4d2;--axdash-cyan:#58c4d2;--axdash-amber:#f3ab58;
+  --axdash-red:#e4756d;--axdash-accent:#58c4d2;
   --dash-ink:#edf5f7;--dash-muted:#b7c7cf;--dash-line:#355160;
   --dash-panel:#142633;--dash-raised:#1d3442;--dash-accent:#58c4d2;
   background:#0c1720!important;color:#edf5f7!important;
