@@ -1111,11 +1111,8 @@ try {
       };
       const samples=[
         [".axdash-workspace-index-heading h2",root],
-        [".oa-heading-copy h2",root.querySelector(".oa-atlas")],
-        [".oa-lens-button.is-active strong",root.querySelector(".oa-atlas")],
-        [".oa-stage-resource",root.querySelector(".oa-stage")],
-        [".oa-stage-bottom em",root.querySelector(".oa-stage")],
-        [".oa-focus-fields small",root.querySelector(".oa-focus-desktop")]
+        [".axdash-workspace-index-grid button strong",root],
+        [".axdash-data-meta .axdash-sync",root]
       ];
       return Object.fromEntries(samples.map(([selector,surface])=>{
         const node=root.querySelector(selector);
