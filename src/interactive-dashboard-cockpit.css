@@ -712,11 +712,11 @@
 .axdash.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"]{
   --axdash-bg:#e9e5dc;--axdash-panel:#f4f1e9;--axdash-raised:#e4dfd4;
   --axdash-line:#c6c9c3;--axdash-muted:#5e6b72;--axdash-text:#172c39;
-  --axdash-lime:#c3633d;--axdash-cyan:#365c78;--axdash-amber:#a96b2c;
-  --axdash-red:#a9433b;--axdash-accent:#c3633d;
-  --dash-ink:#172c39;--dash-muted:#5e6b72;--dash-line:#c6c9c3;
-  --dash-panel:#f4f1e9;--dash-raised:#e4dfd4;--dash-accent:#c3633d;
-  background:#e9e5dc!important;color:#172c39!important;
+  --axdash-lime:#58c4d2;--axdash-cyan:#7ecbd4;--axdash-amber:#d7a34e;
+  --axdash-red:#df7772;--axdash-accent:#58c4d2;
+  --dash-ink:#edf5f7;--dash-muted:#b7c7cf;--dash-line:#355160;
+  --dash-panel:#142633;--dash-raised:#1d3442;--dash-accent:#58c4d2;
+  background:#0c1720!important;color:#edf5f7!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
   padding:12px clamp(12px,2vw,24px) 24px!important;gap:0!important;
 }
