@@ -226,6 +226,18 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
   assert.ok(scene.includes("getFactoryProcessZoneCount"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
+  assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
+  assert.ok(factory.includes('role="button"'));
+  assert.ok(factory.includes("ax-factory-cell-name"));
+  assert.ok(factory.includes("STAGES IN THIS CELL"));
+  assert.ok(factory.includes("onSelectOperation(operation.id)"));
+  assert.ok(factoryVisual.includes(".ax-factory-cell.is-selected"));
+  assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
+  assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
+  assert.ok(visual.includes(".axdash-work-filterbar"));
+  assert.ok(visual.includes(".axdash-sequence-step-title"));
+  assert.ok(visual.includes("grid-auto-columns:132px!important"));
   assert.ok(factory.includes("ISOMETRIC WORKCELL MAP"));
   assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
   assert.ok(factory.includes('role="button"'));
@@ -756,6 +768,8 @@ test("Manufacturing Universe preferences reveal new tooling and fixture groups w
 test("phone Process Map labels remain measured, collision-free and vertically scrollable",()=>{
   const scene=source("src/ProcessScene3D.tsx");
   const layout=source("src/processSceneLabelLayout.js");
+  const factory = source("src/FactoryFloorLayout.tsx");
+  const factoryVisual = source("src/factory-floor-layout.css");
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(scene.includes('touchAction:"pan-y"'),"Dense Process Map labels must remain vertically scrollable by touch.");
   assert.ok(layout.includes("operation: { width: 142, height: 100 }"),"Phone collision bounds must match rendered operation cards.");
