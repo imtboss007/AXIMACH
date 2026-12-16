@@ -9,6 +9,8 @@ type Props = {
   selectedOperation?: OperationRecord;
   selectedMachine?: string;
   selectedVendor?: string;
+  selectedPurchaseOrder?: string;
+  selectedPart?: string;
   vfxEnabled?: boolean;
   onSelectOperation: (id: string) => void;
   onOpenOperation: (operation: OperationRecord) => void;
@@ -162,7 +164,7 @@ function stageCode(operation: OperationRecord) {
 
 export default function FactoryFloorLayout({
   operations, selectedOperationId, selectedOperation, selectedMachine, selectedVendor,
-  vfxEnabled = false, onSelectOperation, onOpenOperation
+  selectedPurchaseOrder, selectedPart, vfxEnabled = false, onSelectOperation, onOpenOperation
 }: Props) {
   const zones = useMemo(() => getFactoryProcessZones(operations), [operations]);
   const rowCount = Math.ceil(zones.length / 2);
@@ -249,7 +251,7 @@ export default function FactoryFloorLayout({
             <text x="27" y="23.5" textAnchor="middle" className="ax-factory-cell-number">{String(index+1).padStart(2,"0")}</text>
             <text x="44" y="23" className="ax-factory-cell-kicker">PROCESS CELL</text>
             <text x="17" y="47" className="ax-factory-cell-name">{zone.label}</text>
-            <text x="17" y="64" className="ax-factory-cell-stats">{zone.operations.length} stages · {running} running · {done} complete{held?" · "+held+" hold":""}</text>
+            <text x="17" y="64" className="ax-factory-cell-stats">{zone.operations.length} stages · {running} run · {done} done{held?" · "+held+" hold":""}</text>
             <text x="17" y="77" className="ax-factory-cell-first">{stageCode(first)} · {first.name.length>26?first.name.slice(0,25)+"…":first.name}</text>
             <g transform="translate(213 19)">
               <path d="M0 67 L112 67 L119 60 L7 60 Z" fill="#0a1720" stroke="#5d7782" strokeWidth="1"/>
@@ -271,9 +273,9 @@ export default function FactoryFloorLayout({
       <div className="ax-factory-operation-head">
         <div><span>SELECTED OPERATION · {selectedZone?.label||"FACTORY CELL"}</span>
           <h3>{selectedOperation.name}</h3>
-          <small>{stageCode(selectedOperation)} · {selectedOperation.poId||"PO not linked"} · {selectedOperation.category||"Category not set"}</small>
+          <small>{stageCode(selectedOperation)} · {selectedPurchaseOrder||"PO not linked"} · {selectedPart||selectedOperation.category||"Part not linked"}</small>
         </div>
-        <span className={"ax-factory-status "+(selectedOperation.status==="Running"?"is-running":selectedOperation.status==="Complete"?"is-complete":selectedOperation.status==="Quality hold"?"is-exception":"is-planned")}>{selectedOperation.status}</span>
+        <span className={"ax-factory-status "+(selectedOperation.status==="Running"?"is-running":selectedOperation.status==="Complete"?"is-complete":(selectedOperation.status==="Quality hold"||selectedOperation.status==="Breakdown")?"is-exception":"is-planned")}>{selectedOperation.status}</span>
       </div>
       <div className="ax-factory-quantity">
         <div><span>QUANTITY COMPLETE</span><strong>{completed.toLocaleString("en-IN")} / {selectedOperation.quantity.toLocaleString("en-IN")}</strong></div>
