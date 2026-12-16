@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { getFactoryProcessZones } from "./ProcessScene3D";
-import type { OperationRecord } from "./manufacturingData";
+import type { OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
 
 type Props = {
   operations: OperationRecord[];
+  routeRelationships: RouteRelationshipRecord[];
   selectedOperationId: string;
   selectedOperation?: OperationRecord;
   selectedMachine?: string;
@@ -163,7 +164,7 @@ function stageCode(operation: OperationRecord) {
 }
 
 export default function FactoryFloorLayout({
-  operations, selectedOperationId, selectedOperation, selectedMachine, selectedVendor,
+  operations, routeRelationships, selectedOperationId, selectedOperation, selectedMachine, selectedVendor,
   selectedPurchaseOrder, selectedPart, vfxEnabled = false, onSelectOperation, onOpenOperation
 }: Props) {
   const zones = useMemo(() => getFactoryProcessZones(operations), [operations]);
@@ -175,6 +176,34 @@ export default function FactoryFloorLayout({
   const completed = selectedOperation && selectedOperation.quantity > 0
     ? Math.max(0, Math.min(selectedOperation.quantity, selectedOperation.completed)) : 0;
   const percent = selectedOperation?.quantity ? Math.round(completed / selectedOperation.quantity * 100) : 0;
+  const zoneByOperationId = useMemo(() => {
+    const index = new Map<string, string>();
+    zones.forEach(zone => zone.operations.forEach(operation => index.set(operation.id, zone.id)));
+    return index;
+  }, [zones]);
+  const routeConnections = useMemo(() => {
+    const grouped = new Map<string, { from: string; to: string; records: RouteRelationshipRecord[] }>();
+    routeRelationships.filter(link => link.status !== "Disabled").forEach(link => {
+      const from = zoneByOperationId.get(link.fromOperationId);
+      const to = zoneByOperationId.get(link.toOperationId);
+      if (!from || !to || from === to) return;
+      const key = from + "->" + to;
+      const value = grouped.get(key) || { from, to, records: [] };
+      value.records.push(link);
+      grouped.set(key, value);
+    });
+    return [...grouped.values()].map(link => ({
+      ...link,
+      selected: link.records.some(record => record.fromOperationId === selectedOperationId || record.toOperationId === selectedOperationId),
+      active: link.records.some(record => record.status === "Active"),
+      types: [...new Set(link.records.map(record => record.relationshipType))]
+    })).sort((a,b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
+  }, [routeRelationships, zoneByOperationId, selectedOperationId]);
+  const positions = useMemo(() => new Map(zones.map((zone,index) => {
+    const row = Math.floor(index / 2);
+    const right = index % 2 === 1;
+    return [zone.id, { edgeX: right ? 440 : 360, centerY: 112 + row * 118 }] as const;
+  })), [zones]);
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
     const date=new Date(value.length===10?value+"T00:00:00":value);
@@ -193,7 +222,7 @@ export default function FactoryFloorLayout({
     <div className="ax-factory-map-heading">
       <div>
         <span className="ax-factory-overline">FACTORY PROCESS-CELL MAP</span>
-        <strong>{zones.length} process cells <i/> {operations.length} saved operations</strong>
+        <strong>{zones.length} process cells <i/> {operations.length} saved operations <i/> {routeConnections.length} linked cell paths</strong>
       </div>
       <small>Choose a cell to inspect its saved work</small>
     </div>
@@ -226,6 +255,31 @@ export default function FactoryFloorLayout({
         <path d={"M400 65 V"+(mapHeight-30)} stroke="#718b95" strokeWidth="1.3" strokeDasharray="8 9" opacity=".72"/>
         <path d={"M390 78 l10 -10 10 10 M390 "+(mapHeight-44)+" l10 10 10 -10"} fill="none" stroke="#9fb3ba" strokeWidth="1.5" opacity=".72"/>
         <text x="400" y={mapHeight/2} textAnchor="middle" transform={"rotate(-90 400 "+(mapHeight/2)+")"} className="ax-factory-aisle-label">MATERIAL &amp; ACCESS AISLE</text>
+        <defs>
+          <marker id="ax-factory-route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#87bdc9"/>
+          </marker>
+          <marker id="ax-factory-route-arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#8ae6e8"/>
+          </marker>
+        </defs>
+        <g className="ax-factory-route-connections" data-testid="factory-saved-route-connections" aria-label="Saved route relationships between process cells">
+          {routeConnections.map(connection=>{
+            const from=positions.get(connection.from),to=positions.get(connection.to);
+            if(!from||!to)return null;
+            const path="M "+from.edgeX+" "+from.centerY+" H 400 V "+to.centerY+" H "+to.edgeX;
+            const rework=connection.types.some(type=>type==="rework"||type==="alternate"||type==="feedback");
+            const color=connection.selected?"#8ae6e8":rework?"#d6a35b":"#6f9eae";
+            return <g key={connection.from+"-"+connection.to} className={connection.selected?"is-selected":""}>
+              <path d={path} fill="none" stroke="#0a1720" strokeWidth={connection.selected?6:4} opacity=".9"/>
+              <path d={path} fill="none" stroke={color} strokeWidth={connection.selected?2.8:1.55}
+                strokeDasharray={connection.active?"none":"5 4"}
+                markerEnd={connection.selected?"url(#ax-factory-route-arrow-active)":"url(#ax-factory-route-arrow)"}/>
+              <title>{connection.records.length} saved route relationship(s): {connection.types.join(", ")}</title>
+              {connection.records.length>1&&<text x="400" y={Math.min(from.centerY,to.centerY)+10} textAnchor="middle" className="ax-factory-route-count">{connection.records.length}</text>}
+            </g>;
+          })}
+        </g>
         {zones.map((zone, index) => {
           const row = Math.floor(index / 2);
           const right = index % 2 === 1;
@@ -290,8 +344,9 @@ export default function FactoryFloorLayout({
       <span><i className="is-planned"/> Planned</span>
       <span><i className="is-running"/> Running</span>
       <span><i className="is-complete"/> Complete</span>
-      <span><i className="is-exception"/> Hold / breakdown</span>
-      <small>Cell positions are schematic, not measured machine coordinates.</small>
+      <span><i className="is-exception"/> Hold / rejected</span>
+      <span className="ax-factory-route-legend"><i/> Saved route link</span>
+      <small>{routeConnections.length? "Connections come from saved route relationships.":"No explicit route relationships are saved between these cells."} Cell positions are schematic, not measured coordinates.</small>
     </div>
     {selectedOperation&&<section className="ax-factory-operation-detail" data-testid="factory-selected-operation" aria-live="polite">
       <div className="ax-factory-operation-head">
