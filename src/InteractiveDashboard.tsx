@@ -326,13 +326,13 @@ export default function DashboardWorkspace({
           return <button type="button" key={operation.id}
             className={"axdash-sequence-step axdash-sequence-status-"+state+(active?" is-selected":"")}
             aria-pressed={active} aria-label={code+" · "+operation.name+" · "+operation.status}
+            title={code+" · "+operation.name+" · "+operation.status}
             data-operation-id={operation.id}
             onClick={()=>selectOperationWithTransition(operation.id)}>
-            <span className="axdash-sequence-step-top"><small>{code}</small><i aria-hidden="true"/></span>
-            <strong>{operation.name}</strong>
-            <span className="axdash-sequence-step-bottom"><em>{operation.status}</em><b>{ratio}%</b></span>
+            <span className="axdash-sequence-step-code">{String(operation.sequence).padStart(3,"0")}</span>
+            <span className="axdash-sequence-step-state" aria-hidden="true"><i/></span>
+            <span className="axdash-sequence-step-percent">{ratio}%</span>
             <span className="axdash-sequence-progress" aria-hidden="true"><i style={{width:ratio+"%"}}/></span>
-            <small className="axdash-sequence-position">{index+1} / {activeBranchOperations.length}</small>
           </button>;
         })}
       </div>
