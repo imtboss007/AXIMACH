@@ -334,7 +334,7 @@ export default function DashboardWorkspace({
             title={code+" · "+operation.name+" · "+operation.status}
             data-operation-id={operation.id}
             onClick={()=>selectOperationWithTransition(operation.id)}>
-            <span className="axdash-sequence-step-code">{String(operation.sequence).padStart(3,"0")}</span>
+            <span className="axdash-sequence-step-code">{"OP-"+String(operation.sequence).padStart(3,"0")}</span>
             <span className="axdash-sequence-step-title">{operation.name}</span>
             <span className="axdash-sequence-step-meta"><i aria-hidden="true"/><em>{operation.status}</em><b>{ratio}%</b></span>
             <span className="axdash-sequence-progress" aria-hidden="true"><i style={{width:ratio+"%"}}/></span>
