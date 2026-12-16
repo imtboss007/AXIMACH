@@ -717,7 +717,7 @@
   --axdash-amber:#f3ab58;--axdash-red:#e4756d;
   --axdash-accent:var(--ax-style-accent,var(--ax-theme-accent,#25a3b5));
   --dash-ink:#edf5f7;--dash-muted:#b7c7cf;--dash-line:#355160;
-  --dash-panel:#142633;--dash-raised:#1d3442;--dash-accent:#58c4d2;
+  --dash-panel:#142633;--dash-raised:#1d3442;--dash-accent:var(--axdash-accent);
   background:#0c1720!important;color:#edf5f7!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
   padding:12px clamp(12px,2vw,24px) 24px!important;gap:0!important;
