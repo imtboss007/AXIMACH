@@ -374,7 +374,7 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
    draw(lineMesh({x:x1,y,z:z0},{x:x1,y,z:z1},.006),edge);
    draw(lineMesh({x:x1,y,z:z1},{x:x0,y,z:z1},.006),edge);
    draw(lineMesh({x:x0,y,z:z1},{x:x0,y,z:z0},.006),edge);
-   if(index===0)draw(prismMesh(p.x,-.285,p.z-.34,.22,.008,.025,[.43,.35,.20]),[.43,.35,.20]);
+   if(index===0)draw(prismMesh(p.x,-.285,p.z-.34,.22,.008,.025),[.43,.35,.20]);
   });
   // A real central aisle separates the two workcell rows; it is not a decorative page grid.
   draw(prismMesh(0,-.286,0,halfX-.08,.004,.075),[.16,.25,.29]);
@@ -703,7 +703,7 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
       onPointerDown={event=>event.stopPropagation()}
       onClick={()=>{onSelectOperation(op.id);onExpandOperation?.(op.id);}}
       aria-controls="process-orbit-selected-details"
-      aria-expanded={zone?zone.operations.some(operation=>operation.id===selectedOperationId):expandedOperationId===op.id}
+      aria-expanded={zone ? zone.operations.some(operation=>operation.id===selectedOperationId) : expandedOperationId===op.id}
       aria-label={zone?"Open "+zone.label+" workcell · "+zone.operations.length+" saved operations":"Open details for "+op.name+" · "+operationCode(op)}
       title={zone?zone.label+" · "+zone.operations.length+" operations · "+operationCode(op):operationCode(op)+" · "+op.name}>
       {zone ? <>
