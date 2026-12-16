@@ -401,7 +401,7 @@ export default function DashboardWorkspace({
     </div>
 
     {view === "command" && <div className="axdash-view" data-view="command">
-      <section className="axdash-overview-pulse" data-testid="dashboard-operating-pulse">
+      <section className="axdash-overview-pulse" data-testid="dashboard-cockpit-operations">
         <div className="axdash-overview-heading">
           <span>OPERATIONS CONTROL / SAVED RECORDS</span>
           <h1>Shop-floor pulse</h1>
@@ -425,6 +425,13 @@ export default function DashboardWorkspace({
             <CircleAlert size={17}/><span>ATTENTION</span><b>{exceptions.length}</b>
           </button>
         </div>
+        {nextSequenceOperation&&<button type="button" className="axdash-overview-next"
+          onClick={()=>{selectOperationWithTransition(nextSequenceOperation.id);setShopFloorTab("work");setView("production");}}>
+          <span>NEXT SAVED OPERATION · OP-{String(nextSequenceOperation.sequence).padStart(3,"0")}</span>
+          <strong>{nextSequenceOperation.name}</strong>
+          <small>{nextSequenceOperation.status} · Qty {nextSequenceOperation.quantity.toLocaleString("en-IN")} · {nextSequenceOperation.branch||"Main route"}</small>
+          <ArrowRight size={15} aria-hidden="true"/>
+        </button>}
       </section>
       <section className="axdash-workspace-index" data-testid="dashboard-common-workspaces" aria-label="Common workspaces">
         <div className="axdash-workspace-index-heading">
@@ -447,42 +454,19 @@ export default function DashboardWorkspace({
           })}
         </div>
       </section>
-      <div className="axdash-command-grid">
-        <section className="axdash-panel axdash-operation-pulse" data-testid="dashboard-cockpit-operations">
-          <div className="axdash-panel-heading">
-            <div><span className="axdash-kicker">OPERATIONS / SAVED RECORDS</span><h2>Operations at a glance</h2>
-              <p>{operations.length} saved operations · values from recorded production data.</p></div>
-            <button type="button" className="axdash-text-action" onClick={() => {setShopFloorTab("work");setView("production");}}>Open shop floor <ArrowRight size={14}/></button>
-          </div>
-          <div className="axdash-operation-pulse-stats">
-            <div><span>Planned</span><strong>{plannedOperationsCount}</strong></div>
-            <div><span>Running</span><strong>{runningOperations.length}</strong></div>
-            <div><span>Complete</span><strong>{completedOperations.length}</strong></div>
-            <div><span>Attention</span><strong>{exceptions.length}</strong></div>
-          </div>
-          {nextSequenceOperation ? <button type="button" className="axdash-next-operation"
-            onClick={()=>{selectOperationWithTransition(nextSequenceOperation.id);setShopFloorTab("work");setView("production");}}>
-            <span className="axdash-next-operation-code">NEXT BY SAVED SEQUENCE · OP-{String(nextSequenceOperation.sequence).padStart(3,"0")}</span>
-            <strong>{nextSequenceOperation.name}</strong>
-            <small>{nextSequenceOperation.status} · Qty {nextSequenceOperation.quantity.toLocaleString("en-IN")} · {nextSequenceOperation.branch||"Main route"}</small>
-            <ArrowRight size={16} aria-hidden="true"/>
-          </button> : <div className="axdash-next-operation-empty">No open operations are recorded.</div>}
-        </section>
-
-        <aside className="axdash-command-aside">
-          {showPriority && <section className="axdash-panel axdash-priority-card" data-testid="dashboard-cockpit-priority">
-            <div className="axdash-panel-heading"><div><span className="axdash-kicker">EXCEPTIONS / DUE DATES</span><h2>Priority queue</h2>
-              <p>Only recorded overdue, quality-hold and due-today items.</p></div><span className={"axdash-priority-count" + (exceptions.length ? " has-alert" : "")}>{exceptions.length + dueToday.length}</span></div>
-            {priorityOperations.length ? <div className="axdash-priority-list">{priorityOperations.map(op => <button type="button" key={op.id} onClick={() => openOperation(op)}>
-              <span className={"axdash-priority-mark " + (op.status === "Quality hold" ? "is-red" : isOverdue(op) ? "is-amber" : "is-green")} />
-              <span><strong>{op.name}</strong><small>{isOverdue(op) ? "Overdue · " + op.plannedEnd : op.status === "Quality hold" ? "Quality hold recorded" : "Due today"}</small></span>
-              <ArrowUpRight size={14} /></button>)}</div>
-              : <div className="axdash-all-clear"><CheckCircle2 size={20} /><span>No overdue work or quality holds are recorded.</span></div>}
-            <button type="button" className="axdash-panel-link" onClick={() => { setView("production"); setFilter("exceptions"); }}>Review all exceptions <ArrowRight size={13} /></button>
-          </section>}
-        </aside>
+      {showPriority&&priorityOperations.length>0&&<section className="axdash-panel axdash-priority-card" data-testid="dashboard-cockpit-priority">
+      <div className="axdash-panel-heading">
+        <div><span className="axdash-kicker">EXCEPTIONS / DUE DATES</span><h2>Priority queue</h2>
+          <p>Only recorded overdue, quality-hold and due-today items.</p></div>
+        <span className={"axdash-priority-count"+(exceptions.length?" has-alert":"")}>{exceptions.length+dueToday.length}</span>
       </div>
-
+      <div className="axdash-priority-list">{priorityOperations.map(op=><button type="button" key={op.id} onClick={()=>openOperation(op)}>
+        <span className={"axdash-priority-mark "+(op.status==="Quality hold"?"is-red":isOverdue(op)?"is-amber":"is-green")}/>
+        <span><strong>{op.name}</strong><small>{isOverdue(op)?"Overdue · "+op.plannedEnd:op.status==="Quality hold"?"Quality hold recorded":"Due today"}</small></span>
+        <ArrowUpRight size={14}/>
+      </button>)}</div>
+      <button type="button" className="axdash-panel-link" onClick={()=>{setView("production");setFilter("exceptions");}}>Review all exceptions <ArrowRight size={13}/></button>
+    </section>}
 
 
     </div>}
