@@ -2240,3 +2240,19 @@
 @media(prefers-reduced-motion:reduce){
  .axdash .axdash-factory-canvas .ax-full3d-factory-zone-marker.selected:after{animation:none!important}
 }
+
+
+.axdash .axdash-factory-controls .axdash-factory-vfx{
+ min-height:36px!important;padding:0 11px!important;border:1px solid var(--axdash-control-line)!important;
+ border-radius:5px!important;background:transparent!important;color:var(--axdash-control-muted)!important;
+ font:650 9px/1 Inter,ui-sans-serif,sans-serif!important;box-shadow:none!important;
+}
+.axdash .axdash-factory-controls .axdash-factory-vfx:hover,
+.axdash .axdash-factory-controls .axdash-factory-vfx[aria-pressed="true"]{
+ border-color:var(--axdash-control-accent)!important;
+ background:color-mix(in srgb,var(--axdash-control-accent) 9%,var(--axdash-control-panel))!important;
+ color:var(--axdash-control-text)!important;
+}
+.axdash .axdash-factory-controls .axdash-factory-vfx:disabled{
+ opacity:.55!important;cursor:not-allowed!important;
+}
