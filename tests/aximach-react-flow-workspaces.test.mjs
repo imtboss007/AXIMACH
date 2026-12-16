@@ -168,7 +168,7 @@ test("3D process label layout includes every node class in one shared collision 
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
   assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
   assert.ok(layout.includes('compactOperations && kind === "operation"'));
-  assert.ok(layout.includes('return { width: 38, height: 38 }'));
+  assert.ok(layout.includes('return { width: 144, height: 54 }'));
   assert.ok(scene.includes('anchor:item.screen'));
   assert.ok(scene.includes("projected.map(item=>[item.op.id,item.screen])"), "Route connectors must terminate at the collision-adjusted operation cards.");
   assert.ok(scene.includes("projectedMaterials.map(item=>[item.id,item.screen])"), "Material connectors must terminate at the visible material cards.");
@@ -214,13 +214,16 @@ test("premium dashboard command layer is computed exclusively from saved operati
   assert.ok(command.includes("Machine assignments are not recorded"));
 });
 
-test("factory floor mode renders manufacturing-specific selectable workcells and supports user motion controls", () => {
+test("factory floor groups saved operations into selectable process cells with route aisles", () => {
   const scene = source("src/ProcessScene3D.tsx"), universe = source("src/ProcessUniverse3D.tsx");
   assert.ok(scene.includes("factoryMachineKind"));
-  for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
-  assert.ok(scene.includes("drawFactoryMachine(factoryBatches,p,op"));
-  assert.ok(scene.includes("ax-full3d-factory-marker-number"));
-  assert.ok(scene.includes("String(op.sequence).padStart(2,\"0\")"));
+  for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "saw", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
+  assert.ok(scene.includes("const factoryZones=useMemo"));
+  assert.ok(scene.includes("factoryZones.forEach(zone=>"));
+  assert.ok(scene.includes("drawFactoryMachine(factoryBatches,zone.point,zone.representative"));
+  assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
+  assert.ok(scene.includes("getFactoryProcessZoneCount"));
+  assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
   assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
@@ -1109,7 +1112,7 @@ test("Operations Atlas active lens uses a contrast-safe transparent state",()=>{
 });
 
 
-test("AXIMACH dashboard uses compact navigation and a simplified industrial machine register",()=>{
+test("AXIMACH dashboard uses concise overview, grouped work routes and technical assets",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const visual=source("src/interactive-dashboard-cockpit.css");
   const fleet=source("src/MachineFleetPanel.tsx");
@@ -1117,24 +1120,31 @@ test("AXIMACH dashboard uses compact navigation and a simplified industrial mach
   const layout=source("src/processSceneLabelLayout.js");
   assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
   assert.ok(!dashboard.includes("factoryBlueprint"));
-  assert.ok(dashboard.includes("renderOperationRows(showAllWorklist ? undefined : 5)"));
-  assert.ok(visual.includes(".axdash-fleet-panel"));
+  assert.ok(dashboard.includes("Operations at a glance"));
+  assert.ok(dashboard.includes("renderBranchWorklist()"));
+  assert.ok(dashboard.includes("type ShopFloorTab ="));
+  assert.ok(dashboard.includes('shopFloorTab==="work"'));
+  assert.ok(dashboard.includes('shopFloorTab==="factory"'));
+  assert.ok(dashboard.includes('shopFloorTab==="assets"'));
+  assert.ok(dashboard.includes('shopFloorTab==="route"'));
+  assert.ok(dashboard.includes('shopFloorTab==="signals"'));
+  assert.ok(dashboard.includes("getFactoryProcessZoneCount(operations)"));
+  assert.ok(visual.includes(".axdash-shop-floor-tabs"));
+  assert.ok(visual.includes(".axdash-branch-list"));
+  assert.ok(visual.includes(".axdash-work-operation"));
   assert.ok(visual.includes(".axdash-fleet-filterbar"));
-  assert.ok(visual.includes("min-height:34px!important"));
-  assert.ok(visual.includes(".ax-full3d-factory-marker"));
+  assert.ok(visual.includes(".axdash-factory-zone-marker"));
   assert.ok(fleet.includes("aria-expanded={active && detailsOpen}"));
   assert.ok(!fleet.includes("Spatial explorer"));
   assert.ok(scene.includes("gl.clearColor(.035,.075,.095,1)"));
-  assert.ok(visual.includes("--axdash-accent:#58c4d2"));
-  assert.ok(visual.includes("--dash-accent:#58c4d2"));
-  assert.ok(visual.includes("--axdash-red:#df7772"));
-  assert.ok(!visual.includes("--axdash-accent:#c3633d"));
-  assert.ok(!visual.includes("--dash-accent:#c3633d"));
-  assert.ok(scene.includes("ax-full3d-factory-marker-number"));
-  assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
-  assert.ok(layout.includes("compactOperations && kind === \"operation\""));
+  assert.ok(scene.includes("const factoryZones=useMemo"));
+  assert.ok(scene.includes("factoryZones.forEach(zone=>"));
+  assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
+  assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(layout.includes("compactOperations && kind === \\"operation\\""));
+  assert.ok(layout.includes("width: 144, height: 54"));
 });
- 
+
 test("dashboard background and visual theme selection stay in Settings",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
