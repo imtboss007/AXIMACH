@@ -177,7 +177,7 @@ export default function FactoryFloorLayout({
   const percent = selectedOperation?.quantity ? Math.round(completed / selectedOperation.quantity * 100) : 0;
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
-    const date=new Date(/^\d{4}-\d{2}-\d{2}$/.test(value)?value+"T00:00:00":value);
+    const date=new Date(value.length===10?value+"T00:00:00":value);
     return Number.isNaN(date.getTime())?"Not recorded":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);
   };
 
