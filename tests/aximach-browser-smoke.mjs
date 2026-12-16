@@ -287,14 +287,14 @@ try {
     navigationRow.radius>2||navigationRow.iconSize>32||!navigationRow.description)
     throw new Error("Overview shortcuts must be compact, aligned navigation rows rather than oversized cards: "+JSON.stringify(navigationRow));
   await page.setViewportSize({width:390,height:844});
-  const mobileNavigation=await commonWorkspaceButtons.first().evaluate(element=>({
+  const mobileShortcutLayout=await commonWorkspaceButtons.first().evaluate(element=>({
     height:element.getBoundingClientRect().height,
     columns:getComputedStyle(element.parentElement).gridTemplateColumns.split(" ").length,
     right:element.getBoundingClientRect().right,
     viewport:document.documentElement.clientWidth
   }));
-  if(mobileNavigation.height<44||mobileNavigation.columns!==2||mobileNavigation.right>mobileNavigation.viewport+1)
-    throw new Error("Overview navigation rows must remain two-column and in-bounds at Android width: "+JSON.stringify(mobileNavigation));
+  if(mobileShortcutLayout.height<44||mobileShortcutLayout.columns!==2||mobileShortcutLayout.right>mobileShortcutLayout.viewport+1)
+    throw new Error("Overview navigation rows must remain two-column and in-bounds at Android width: "+JSON.stringify(mobileShortcutLayout));
   await page.setViewportSize({width:1440,height:1000});
   const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
     const node=root.querySelector(".oa-stage");
