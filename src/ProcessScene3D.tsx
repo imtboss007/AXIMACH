@@ -468,15 +468,19 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   draw(lineMesh(from,to,radius),rgb);
   if(showArrows){const tip={x:to.x-delta.x/length*.14,y:to.y-delta.y/length*.14,z:to.z-delta.z/length*.14};draw(arrowHeadMesh(tip,to,.09),rgb);if(motionEnabled){const phase=((now*.00012+offset*.23)%1+1)%1;const particle={x:from.x+delta.x*phase,y:from.y+delta.y*phase,z:from.z+delta.z*phase};draw(sphereMesh(particle.x,particle.y,particle.z,.045,4,6),[.24,.86,1]);}}
  };
+ const factoryAislePairs=new Set<string>();
  routeEdges.forEach(edge=>{
   // Intermediate material/transport stages replace only the implicit sequence
   // connector. A saved typed relationship remains a separate, explicit edge.
   if(!String(edge.id||"").startsWith("relationship-")&&replacedOperationEdges.has(edge.from.id+"->"+edge.to.id))return;
   const edgeIndex=flowIndex++;
   if(mode==="factory"){
-   const fromZone=factoryZones.find(zone=>zone.representative.id===edge.from.id);
-   const toZone=factoryZones.find(zone=>zone.representative.id===edge.to.id);
-   if(!fromZone||!toZone)return;
+   const fromZone=factoryZones.find(zone=>zone.operations.some(operation=>operation.id===edge.from.id));
+   const toZone=factoryZones.find(zone=>zone.operations.some(operation=>operation.id===edge.to.id));
+   if(!fromZone||!toZone||fromZone.id===toZone.id)return;
+   const pair=fromZone.id+"->"+toZone.id;
+   if(factoryAislePairs.has(pair))return;
+   factoryAislePairs.add(pair);
    const aisleFrom={x:fromZone.point.x,y:-.314,z:0};
    const aisleTo={x:toZone.point.x,y:-.314,z:0};
    const fromExit={x:fromZone.point.x,y:-.314,z:fromZone.point.z+(fromZone.point.z<0?.40:-.40)};
