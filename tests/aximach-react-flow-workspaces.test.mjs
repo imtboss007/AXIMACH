@@ -1045,15 +1045,15 @@ test("Fieldbook navigation and common workspaces are responsive and touch-safe",
   assert.ok(fieldbook.includes("prefers-reduced-motion:reduce"));
 });
 
-test("Fieldbook dashboard art direction uses measured paper, ink and safety-accent tokens",()=>{
+test("Industrial dashboard uses a dark technical surface and cyan status accents",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const visual=source("src/interactive-dashboard-cockpit.css");
   const route=source("src/operations-atlas.css");
   assert.ok(dashboard.includes('data-testid="dashboard-common-workspaces"'));
   assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"));
-  assert.ok(visual.includes("--axdash-bg:#e9e5dc"));
-  assert.ok(visual.includes("--axdash-text:#172c39"));
-  assert.ok(visual.includes("--axdash-accent:#c3633d"));
+  assert.ok(visual.includes("--axdash-bg:#0c1720"));
+  assert.ok(visual.includes("--axdash-text:#edf5f7"));
+  assert.ok(visual.includes("--axdash-accent:#58c4d2"));
   assert.ok(visual.includes(".axdash-workspace-index-grid"));
   assert.ok(route.includes(".oa-lane-single .oa-stage"));
   assert.ok(route.includes(".oa-route-stamp"));
@@ -1086,7 +1086,7 @@ test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors"
     "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
 });
 
-test("Fieldbook uses the order identity and warm technical palette",()=>{
+test("Industrial dashboard uses the order identity and cyan technical palette",()=>{
   const visual=source("src/interactive-dashboard.css");
   const dashboard=source("src/InteractiveDashboard.tsx");
   assert.ok(dashboard.includes('className="axdash-workspace-index"'));
@@ -1095,8 +1095,8 @@ test("Fieldbook uses the order identity and warm technical palette",()=>{
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
   assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
   const fieldbook=source("src/interactive-dashboard-cockpit.css");
-  assert.ok(fieldbook.includes("--axdash-bg:#e9e5dc"));
-  assert.ok(fieldbook.includes("--axdash-accent:#c3633d"));
+  assert.ok(fieldbook.includes("--axdash-bg:#0c1720"));
+  assert.ok(fieldbook.includes("--axdash-accent:#58c4d2"));
   assert.ok(fieldbook.includes(".axdash-workspace-index-grid"));
 });;
 
