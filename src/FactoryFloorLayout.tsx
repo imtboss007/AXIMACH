@@ -182,7 +182,7 @@ export default function FactoryFloorLayout({
     }
   };
 
-  return <div className="ax-factory-layout" data-testid="factory-process-layout">
+  return <div className={"ax-factory-layout"+(vfxEnabled?" has-vfx":"")} data-testid="factory-process-layout">
     <div className="ax-factory-map-heading">
       <div>
         <span className="ax-factory-overline">ISOMETRIC WORKCELL MAP</span>
