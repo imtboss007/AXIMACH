@@ -1138,7 +1138,7 @@ test("AXIMACH dashboard uses compact navigation and a simplified industrial mach
   assert.ok(!fleet.includes("Spatial explorer"));
   assert.ok(scene.includes("gl.clearColor(.035,.075,.095,1)"));
   assert.ok(scene.includes("ax-full3d-factory-marker-number"));
-  assert.ok(scene.includes("relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")"));
+  assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
   assert.ok(layout.includes("compactOperations && kind === \"operation\""));
 });
  
@@ -1147,12 +1147,4 @@ test("dashboard background and visual theme selection stay in Settings",()=>{
   assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
   assert.ok(dashboard.includes("const background = initialPreferences.background;"));
   assert.ok(dashboard.includes('data-axdash-bg={background}'));
-});
-test("dashboard background presets are user-selectable and visually implemented",()=>{
-  const dashboard=source("src/InteractiveDashboard.tsx");
-  const visual=source("src/aximach-main-dashboard-design.css");
-  assert.ok(dashboard.includes('aria-label="Dashboard background"'));
-  assert.ok(dashboard.includes("setBackground(event.target.value as DashboardBackground)"));
-  for(const preset of ["mat","op-art","silk","paper","smoke","sunlight","halftone","grain","gradient","neon","ink","night","plaster","window","renaissance"])
-    assert.ok(visual.includes('[data-axdash-bg="'+preset+'"]'),"Missing background implementation: "+preset);
 });
