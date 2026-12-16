@@ -1550,3 +1550,288 @@
     transform:none!important;
   }
 }
+
+
+/* Main dashboard visual reset: one industrial system, no background picker
+   chrome, faux gradients, stacked asset cards or floating factory labels. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  background-color:var(--axdash-bg)!important;
+  background-image:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,.axdash-metric,
+  .axdash-network-panel,.axdash-factory-panel,.axdash-fleet-panel
+){
+  background:var(--axdash-control-panel)!important;
+  background-image:none!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+  position:relative;
+  border-left:3px solid var(--axdash-control-accent)!important;
+  padding:18px 20px 12px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:before,
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:after{
+  display:none!important;content:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] :is(
+  .axdash-overview-heading h1,.axdash-panel-heading h2,.axdash-workspace-index-heading h2,
+  .axdash-machine-inspector h3,.axdash-operation-row strong
+){
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:-.025em!important;
+  font-weight:700!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-kicker{
+  font:600 9px/1.35 Inter,ui-sans-serif,sans-serif!important;
+  letter-spacing:.075em!important;
+  text-transform:uppercase;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-data-meta{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:12px!important;min-height:28px!important;margin:0 0 8px!important;padding:0 2px!important;
+  border-bottom:1px solid var(--axdash-control-line)!important;
+  color:var(--axdash-control-muted)!important;
+  font:500 10px/1.3 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-data-meta .axdash-sync{
+  color:var(--axdash-control-muted)!important;font:600 9px/1.3 Inter,ui-sans-serif,sans-serif!important;letter-spacing:.025em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-background-picker{
+  display:none!important;
+}
+
+/* Six overview destinations become compact navigation rows, not another set
+   of nested gradient cards. Keep icons consistent and let typography lead. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;border:0!important;background:transparent!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;
+  min-height:68px!important;padding:9px 12px!important;gap:4px 8px!important;
+  border:0!important;border-bottom:1px solid var(--axdash-control-line)!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  text-align:left!important;transform:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-top{
+  grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:8px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-code{
+  color:var(--axdash-control-muted)!important;font:600 9px/1 ui-monospace,monospace!important;letter-spacing:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;flex:0 0 27px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-arrow{
+  color:var(--axdash-control-muted)!important;width:13px!important;height:13px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button strong{
+  grid-column:1/-1!important;color:var(--axdash-control-text)!important;
+  font:650 12px/1.25 Inter,ui-sans-serif,sans-serif!important;letter-spacing:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+  grid-column:1/-1!important;min-height:0!important;color:var(--axdash-control-muted)!important;
+  font:400 10px/1.35 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:hover{
+  background:color-mix(in srgb,var(--axdash-control-accent) 5%,transparent)!important;
+  border-bottom-color:var(--axdash-control-accent)!important;box-shadow:none!important;
+}
+@media(max-width:760px){
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{min-height:64px!important;padding:8px 7px!important}
+}
+
+/* Business Network quick tasks are a plain, aligned task index; no miniature
+   icon cards nested inside another panel. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px!important;
+ border:0!important;background:transparent!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short>button{
+ display:grid!important;grid-template-columns:30px minmax(0,1fr) 14px!important;align-items:center!important;gap:8px!important;
+ min-width:0!important;min-height:62px!important;padding:8px 2px!important;
+ border:0!important;border-bottom:1px solid var(--axdash-control-line)!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:var(--axdash-control-text)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-icon{
+ display:grid!important;place-items:center!important;width:26px!important;height:26px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy{
+ display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy strong{
+ color:var(--axdash-control-text)!important;font:650 11px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy small{
+ color:var(--axdash-control-muted)!important;font:400 9px/1.35 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-arrow{color:var(--axdash-control-muted)!important}
+@media(max-width:420px){
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short{gap:0 10px!important}
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short>button{grid-template-columns:25px minmax(0,1fr) 11px!important;gap:6px!important;min-height:58px!important}
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy strong{font-size:10px!important}
+}
+
+/* Machine Fleet: a technical register with one-line filters and explicit detail
+   disclosure. Remove the empty spatial-card floor and decorative card plinths. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-fleet-panel{
+ padding:16px!important;background:var(--axdash-control-panel)!important;box-shadow:none!important;
+}
+.axdash-fleet-panel .axdash-panel-heading{align-items:center!important}
+.axdash-fleet-search{margin:8px 0 5px!important;min-height:42px!important}
+.axdash-fleet-filterbar{
+ display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:5px!important;
+ max-width:100%!important;margin:0 0 8px!important;padding:0 0 6px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;
+}
+.axdash-fleet-filterbar button{
+ display:inline-flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important;
+ min-height:34px!important;padding:0 9px!important;border:1px solid transparent!important;
+ border-radius:5px!important;background:transparent!important;color:var(--axdash-control-muted)!important;
+ font:550 10px/1 Inter,ui-sans-serif,sans-serif!important;white-space:nowrap!important;
+}
+.axdash-fleet-filterbar button b{font-size:10px!important;font-weight:700!important;color:var(--axdash-control-text)!important}
+.axdash-fleet-filterbar button.is-active{
+ border-color:var(--axdash-control-line)!important;background:var(--axdash-control-raised)!important;
+ color:var(--axdash-control-text)!important;
+}
+.axdash-fleet-register{
+ display:flex!important;flex-direction:column!important;gap:0!important;max-height:360px!important;
+ overflow:auto!important;border-top:1px solid var(--axdash-control-line)!important;
+}
+.axdash-fleet-register-row{
+ display:grid!important;grid-template-columns:minmax(112px,.55fr) minmax(0,1.7fr) auto 88px!important;
+ align-items:center!important;gap:12px!important;width:100%!important;min-height:58px!important;
+ padding:8px 7px!important;border:0!important;border-bottom:1px solid var(--axdash-control-line)!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:var(--axdash-control-text)!important;text-align:left!important;
+}
+.axdash-fleet-register-row:hover,.axdash-fleet-register-row.is-selected{
+ background:color-mix(in srgb,var(--axdash-control-accent) 6%,transparent)!important;
+}
+.axdash-fleet-register-row .axdash-machine-code{
+ color:var(--axdash-control-muted)!important;font:600 9px/1.3 ui-monospace,monospace!important;letter-spacing:.025em!important;
+}
+.axdash-fleet-register-main{display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0}
+.axdash-fleet-register-main strong{color:var(--axdash-control-text)!important;font:650 11px/1.25 Inter,ui-sans-serif,sans-serif!important}
+.axdash-fleet-register-main small{color:var(--axdash-control-muted)!important;font:400 9px/1.3 Inter,ui-sans-serif,sans-serif!important}
+.axdash-fleet-row-action{color:var(--axdash-control-accent)!important;font:600 9px/1 Inter,ui-sans-serif,sans-serif!important;text-align:right}
+.axdash-fleet-register-row .axdash-status{
+ padding:4px 6px!important;border-radius:4px!important;font:600 9px/1.1 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash-machine-inspector-compact{
+ margin-top:10px!important;padding:12px!important;border:1px solid var(--axdash-control-line)!important;
+ border-radius:7px!important;background:var(--axdash-control-raised)!important;box-shadow:none!important;
+}
+.axdash-machine-inspector-compact .axdash-machine-inspector-top{justify-content:flex-start!important}
+.axdash-machine-inspector-compact .axdash-machine-inspector-top .axdash-status{margin-left:auto}
+.axdash-machine-close{
+ display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
+ border:1px solid var(--axdash-control-line)!important;border-radius:5px!important;
+ background:transparent!important;color:var(--axdash-control-muted)!important;
+}
+.axdash-machine-inspector-compact h3{margin:7px 0 2px!important;font:700 14px/1.25 Inter,ui-sans-serif,sans-serif!important}
+.axdash-machine-inspector-compact>p{margin:0 0 8px!important;color:var(--axdash-control-muted)!important;font:400 9px/1.4 Inter,ui-sans-serif,sans-serif!important}
+.axdash-machine-inspector-compact .axdash-detail-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:8px 0!important;
+}
+.axdash-machine-inspector-compact .axdash-detail-grid div{
+ min-width:0!important;padding:6px 7px!important;border:1px solid var(--axdash-control-line)!important;
+ border-radius:4px!important;background:var(--axdash-control-panel)!important;
+}
+.axdash-machine-inspector-compact .axdash-detail-grid dt{color:var(--axdash-control-muted)!important;font:500 8px/1.3 Inter,ui-sans-serif,sans-serif!important}
+.axdash-machine-inspector-compact .axdash-detail-grid dd{color:var(--axdash-control-text)!important;font:600 10px/1.35 Inter,ui-sans-serif,sans-serif!important;overflow-wrap:anywhere}
+.axdash-machine-inspector-compact .axdash-primary-action{min-height:36px!important;border-radius:5px!important;font-size:10px!important}
+.axdash-fleet-footnote{margin-top:8px!important;font:400 9px/1.4 Inter,ui-sans-serif,sans-serif!important;color:var(--axdash-control-muted)!important}
+@media(max-width:520px){
+ .axdash-fleet-panel .axdash-panel-heading{align-items:flex-start!important}
+ .axdash-fleet-register-row{grid-template-columns:minmax(70px,.65fr) minmax(0,1.7fr) auto!important;gap:7px!important;padding:8px 3px!important}
+ .axdash-fleet-row-action{display:none!important}
+ .axdash-fleet-register-row .axdash-machine-code{font-size:8px!important}
+ .axdash-fleet-register-row .axdash-status{font-size:8px!important}
+ .axdash-machine-inspector-compact .axdash-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ .axdash-fleet-register-row{grid-template-columns:minmax(0,1fr) auto!important}
+ .axdash-fleet-register-row .axdash-machine-code{grid-column:1/-1}
+ .axdash-fleet-register-main{grid-column:1}
+ .axdash-fleet-register-row .axdash-status{grid-column:2;grid-row:2}
+}
+
+/* 3D process schematic: opaque dark rendering surface, compact numbered
+   markers and no huge process cards floating above the workcell model. */
+.axdash .axdash-factory-controls{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap}
+.axdash .axdash-factory-controls .axdash-factory-motion{
+ min-height:36px!important;padding:0 11px!important;border:1px solid var(--axdash-control-line)!important;
+ border-radius:5px!important;background:var(--axdash-control-raised)!important;color:var(--axdash-control-text)!important;
+ font:600 10px/1 Inter,ui-sans-serif,sans-serif!important;box-shadow:none!important;
+}
+.axdash .axdash-factory-controls .axdash-factory-motion:disabled{opacity:.55!important}
+.axdash .axdash-factory-controls .axdash-factory-motion[aria-pressed="true"]{
+ border-color:var(--axdash-control-accent)!important;color:var(--axdash-control-accent)!important;
+}
+.axdash .axdash-factory-canvas{
+ overflow:hidden!important;border:1px solid #2c4552!important;border-radius:7px!important;
+ background:#0b1a23!important;
+}
+.axdash .axdash-factory-canvas .ax-full3d-scene.is-factory-floor{
+ width:100%!important;height:clamp(300px,42vh,420px)!important;
+ min-height:300px!important;max-height:420px!important;
+ border:0!important;border-radius:0!important;
+ background-color:#0b1a23!important;
+ background-image:linear-gradient(rgba(88,135,151,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(88,135,151,.10) 1px,transparent 1px)!important;
+ background-size:32px 32px!important;box-shadow:none!important;
+}
+.axdash .axdash-factory-canvas .ax-full3d-label-layer{overflow:hidden!important}
+.axdash .axdash-factory-canvas .ax-full3d-label.ax-full3d-factory-marker{
+ display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+ min-height:34px!important;max-height:34px!important;padding:0!important;gap:0!important;
+ border:1px solid #547582!important;border-radius:50%!important;
+ background:#17313d!important;box-shadow:0 2px 5px rgba(0,0,0,.28)!important;
+ color:#e9f3f6!important;backdrop-filter:none!important;
+}
+.axdash .axdash-factory-canvas .ax-full3d-factory-marker-number{
+ display:block!important;color:inherit!important;font:700 10px/1 Inter,ui-sans-serif,sans-serif!important;
+ font-variant-numeric:tabular-nums;
+}
+.axdash .axdash-factory-canvas .ax-full3d-label.ax-full3d-factory-marker.selected{
+ border:2px solid #67c4d2!important;background:#183f4c!important;
+ box-shadow:0 0 0 2px rgba(103,196,210,.18)!important;color:#f4fbfc!important;
+}
+.axdash .axdash-factory-caption{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ padding:8px 10px!important;border-top:1px solid #2c4552!important;background:#10232d!important;
+ color:#a8bac3!important;font:500 9px/1.35 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash .axdash-factory-caption span:first-child{
+ color:#68bdc9!important;font:650 9px/1.3 Inter,ui-sans-serif,sans-serif!important;letter-spacing:.06em!important;
+}
+.axdash .axdash-factory-selected{
+ display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:3px 10px!important;
+ padding:9px 11px!important;border-top:1px solid #2c4552!important;background:#10232d!important;
+}
+.axdash .axdash-factory-selected>span{grid-row:1/3;color:#68bdc9!important;font:650 9px/1.4 ui-monospace,monospace!important}
+.axdash .axdash-factory-selected strong{color:#eef5f7!important;font:650 11px/1.3 Inter,ui-sans-serif,sans-serif!important}
+.axdash .axdash-factory-selected small{color:#a8bac3!important;font:400 9px/1.35 Inter,ui-sans-serif,sans-serif!important}
+.axdash .axdash-factory-data-note{margin-top:8px!important;color:var(--axdash-control-muted)!important;font:400 9px/1.45 Inter,ui-sans-serif,sans-serif!important}
+.axdash .axdash-factory-data-note svg{color:var(--axdash-control-accent)!important}
+.axdash .axdash-factory-panel .axdash-panel-heading p{font:400 10px/1.4 Inter,ui-sans-serif,sans-serif!important}
+@media(max-width:560px){
+ .axdash .axdash-factory-controls{width:auto!important;justify-content:flex-start!important}
+ .axdash .axdash-factory-controls .axdash-text-action{flex:0 0 auto!important}
+ .axdash .axdash-factory-canvas .ax-full3d-scene.is-factory-floor{height:340px!important;min-height:340px!important;max-height:340px!important}
+ .axdash .axdash-factory-caption{align-items:flex-start!important;flex-direction:column!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .axdash .axdash-factory-canvas .ax-full3d-label.ax-full3d-factory-marker{transition:none!important}
+}
