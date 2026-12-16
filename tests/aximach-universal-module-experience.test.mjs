@@ -275,10 +275,10 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
   const overviewEnd = dashboard.indexOf('{view === "production" &&', overviewStart);
   assert.ok(overviewStart >= 0 && overviewEnd > overviewStart, "Overview surface must exist.");
   const overview = dashboard.slice(overviewStart, overviewEnd);
-  assert.ok(overview.includes("Operations at a glance"),
+  assert.ok(overview.includes("Shop-floor pulse"),
     "Overview should lead with a concise live operations summary.");
-  assert.ok(overview.includes("axdash-operation-pulse"),
-    "The main dashboard must not duplicate the full searchable shop-floor worklist.");
+  assert.ok(overview.includes("axdash-overview-pulse") && overview.includes("axdash-overview-next"),
+    "The single overview pulse must contain the saved status totals and one next-stage pointer.");
   assert.ok(!overview.includes("{renderRoute()}"),
     "The detailed Operations Atlas belongs in the focused Shop Floor Route view, not repeated in Overview.");
   assert.doesNotMatch(overview, /DashboardSignalPanel|axdash-signal-panel|dashboard-process-flow-toggle/,
