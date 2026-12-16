@@ -1513,18 +1513,18 @@ try {
     return {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
-      pulse:rect(".axdash-operation-pulse"),
-      aside:rect(".axdash-command-aside"),
+      shopFloor:rect(".axdash-shop-floor-view"),
       atlas:rect(".oa-atlas")
     };
   });
   if (mobileCockpitGeometry.documentWidth > mobileCockpitGeometry.viewportWidth + 1 ||
-      !mobileCockpitGeometry.pulse || !mobileCockpitGeometry.aside || !mobileCockpitGeometry.atlas ||
-      mobileCockpitGeometry.pulse.top >= mobileCockpitGeometry.aside.top ||
+      !mobileCockpitGeometry.shopFloor || !mobileCockpitGeometry.atlas ||
+      mobileCockpitGeometry.shopFloor.left < 0 ||
+      mobileCockpitGeometry.shopFloor.right > mobileCockpitGeometry.viewportWidth + 1 ||
       mobileCockpitGeometry.atlas.left < 0 ||
       mobileCockpitGeometry.atlas.right > mobileCockpitGeometry.viewportWidth + 1 ||
       mobileCockpitGeometry.atlas.width > mobileCockpitGeometry.viewportWidth + 1) {
-    throw new Error("Phone Operations Atlas and operations snapshot must fit the viewport without horizontal overflow: " + JSON.stringify(mobileCockpitGeometry));
+    throw new Error("Phone Shop Floor Route view and Operations Atlas must fit the viewport without horizontal overflow: " + JSON.stringify(mobileCockpitGeometry));
   }
   console.log("PASS phone command workspace stacks Operations Atlas, work queue and selected details without horizontal overflow");
   const mobileGeometry = await mobilePage.evaluate(() => {
