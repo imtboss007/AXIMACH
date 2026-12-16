@@ -171,9 +171,10 @@ export default function DashboardWorkspace({
   const [selectedWorkBranch, setSelectedWorkBranch] = useState("");
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
-  const { effectiveMotion } = useAximachExperience();
+  const { effectiveMotion, enabledVfx } = useAximachExperience();
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
+  const factoryProcessVfxEnabled = enabledVfx.includes("factory-process-flow");
   const styleTokens = resolveDesignStyleTokens(designStyleId);
   const selectOperationWithTransition = (id: string) => {
     const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
@@ -541,7 +542,7 @@ export default function DashboardWorkspace({
             selectedOperationId={selectedOperation?.id||""}
             onSelectOperation={setSelectedOperationId}
             autoRotate={factoryAutoRotate}
-            motionEnabled={factoryAutoRotate&&!prefersReducedMotion}/>
+            motionEnabled={factoryProcessVfxEnabled&&!prefersReducedMotion}/>
           <div className="axdash-factory-caption">
             <span>PROCESS FLOW / {factoryZoneCount} CELLS</span>
             <span>{operations.length} operations · select a cell to focus its first stage</span>
