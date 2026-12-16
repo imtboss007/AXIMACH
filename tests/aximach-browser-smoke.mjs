@@ -246,6 +246,15 @@ try {
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44||touchTarget.height<44)
     throw new Error("Common workspace shortcuts must retain 44px minimum targets: "+JSON.stringify(touchTarget));
+  const backgroundPicker=page.getByRole("combobox",{name:"Dashboard background"});
+  if(await backgroundPicker.locator("option").count()!==15)throw new Error("Dashboard must expose the 15 verified background presets.");
+  await backgroundPicker.selectOption("halftone");
+  const backgroundState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>({
+    preset:root.getAttribute("data-axdash-bg"),image:getComputedStyle(root).backgroundImage
+  }));
+  if(backgroundState.preset!=="halftone"||!backgroundState.image.includes("radial-gradient"))
+    throw new Error("Dashboard background preset must apply a real visual treatment: "+JSON.stringify(backgroundState));
+  await backgroundPicker.selectOption("mat");
   const commonWorkspaceButtons=page.locator("[data-testid='dashboard-common-workspaces'] button");
   if(await commonWorkspaceButtons.count()!==6)
     throw new Error("The Overview must restore all six common manufacturing workspace shortcuts.");
