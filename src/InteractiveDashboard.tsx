@@ -169,6 +169,7 @@ export default function DashboardWorkspace({
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factorySceneOpen, setFactorySceneOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
+  const [factoryBlueprint, setFactoryBlueprint] = useState(false);
   const { effectiveMotion } = useAximachExperience();
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
@@ -452,15 +453,17 @@ export default function DashboardWorkspace({
               onClick={()=>setFactorySceneOpen(value=>!value)}>{factorySceneOpen?"Hide factory scene":"Open 3D factory floor"} <ArrowUpRight size={14}/></button>
             {factorySceneOpen && <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
               onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>{prefersReducedMotion?"Reduced motion":"Auto rotate "+(factoryAutoRotate?"on":"off")}</button>}
+            {factorySceneOpen && <button type="button" className="axdash-factory-motion" aria-pressed={factoryBlueprint}
+              onClick={()=>setFactoryBlueprint(value=>!value)}>{factoryBlueprint?"Show solid floor":"Blueprint reveal"}</button>}
           </div>
         </div>
-        {factorySceneOpen && <div className="axdash-factory-canvas">
+        {factorySceneOpen && <div className={"axdash-factory-canvas"+(factoryBlueprint?" is-blueprint":"")} data-testid="factory-blueprint-stage">
           <ProcessScene3D operations={operations} mode="factory"
             selectedOperationId={selectedOperation?.id||""}
             onSelectOperation={setSelectedOperationId}
             autoRotate={factoryAutoRotate}
             motionEnabled={factoryAutoRotate&&!prefersReducedMotion}/>
-          <div className="axdash-factory-caption"><span>3D WORKCELL SCHEMATIC</span>
+          <div className="axdash-factory-caption"><span>{factoryBlueprint?"BLUEPRINT / WORKCELL GEOMETRY":"3D WORKCELL SCHEMATIC"}</span>
             <span>{operations.length} saved operation records · drag to rotate · select a workcell to focus its route row</span></div>
         </div>}
         <div className="axdash-factory-data-note"><ShieldCheck size={13}/><span>Not an as-built factory floor plan. Machine locations are not inferred; workcells are arranged schematically from saved operation data. No live machine telemetry is simulated.</span></div>
@@ -511,10 +514,13 @@ export default function DashboardWorkspace({
       <section className="axdash-panel axdash-network-panel" data-testid="dashboard-cockpit-universe">
         <div className="axdash-panel-heading"><div><h2>Common tasks</h2>
           <p>Open the area you need. Everything else is in All modules.</p></div></div>
-        <div className="axdash-network-grid axdash-network-grid-short">{QUICK_MODULES.slice(0,6).map(item => {
+        <div className="axdash-network-grid axdash-network-grid-short" data-testid="dashboard-network-workspaces">{QUICK_MODULES.slice(0,6).map(item => {
           const Icon = item.icon;
-          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
-            <span className="axdash-network-icon"><Icon size={19} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={14} />
+          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}
+            aria-label={"Open "+item.label+". "+item.detail}>
+            <span className="axdash-network-icon"><Icon size={21} aria-hidden="true" /></span>
+            <span className="axdash-network-task-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+            <ArrowUpRight className="axdash-network-task-arrow" size={15} aria-hidden="true" />
           </button>;
         })}</div>
       </section>
