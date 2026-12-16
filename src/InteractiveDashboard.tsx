@@ -298,7 +298,11 @@ export default function DashboardWorkspace({
     const completed=selected&&selected.quantity>0
       ?Math.max(0,Math.min(selected.quantity,selected.completed)):0;
     const percent=selected&&selected.quantity>0?Math.round(completed/selected.quantity*100):0;
-    const dateText=(value?:string)=>value?new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(new Date(value+"T00:00:00")):"Not recorded";
+    const dateText=(value?:string)=>{
+      if(!value)return "Not recorded";
+      const date=new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)?value+"T00:00:00":value);
+      return Number.isNaN(date.getTime())?"Not recorded":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);
+    };
     return <div className="axdash-work-sequence">
       {branchGroups.length>1&&<nav className="axdash-branch-tabs" aria-label="Production route branches">
         {branchGroups.map((group,index)=><button type="button" key={group.name}
