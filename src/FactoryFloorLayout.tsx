@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { getFactoryProcessZones } from "./ProcessScene3D";
 import type { OperationRecord } from "./manufacturingData";
 
@@ -40,7 +40,7 @@ function MachineGlyph({ kind, tone }: { kind: string; tone: string }) {
   const dark = "#263d49";
   const glass = "#4b7888";
   const base = <path d="M8 66 L103 66 L112 57 L18 57 Z" fill="#203744" stroke="#637f8b" strokeWidth="1.3"/>;
-  let machine;
+  let machine: ReactNode;
   switch (kind) {
     case "machining":
       machine = <>
@@ -177,7 +177,7 @@ export default function FactoryFloorLayout({
   const percent = selectedOperation?.quantity ? Math.round(completed / selectedOperation.quantity * 100) : 0;
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
-    const date=new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)?value+"T00:00:00":value);
+    const date=new Date(/^\d{4}-\d{2}-\d{2}$/.test(value)?value+"T00:00:00":value);
     return Number.isNaN(date.getTime())?"Not recorded":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);
   };
 
@@ -192,7 +192,7 @@ export default function FactoryFloorLayout({
   return <div className={"ax-factory-layout"+(vfxEnabled?" has-vfx":"")} data-testid="factory-process-layout">
     <div className="ax-factory-map-heading">
       <div>
-        <span className="ax-factory-overline">ISOMETRIC WORKCELL MAP</span>
+        <span className="ax-factory-overline">FACTORY PROCESS-CELL MAP</span>
         <strong>{zones.length} process cells <i/> {operations.length} saved operations</strong>
       </div>
       <small>Choose a cell to inspect its saved work</small>
