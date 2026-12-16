@@ -13,7 +13,7 @@ import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
-import ProcessScene3D from "./ProcessScene3D";
+import ProcessScene3D, { getFactoryProcessZoneCount } from "./ProcessScene3D";
 import NumberTicker from "./visuals/NumberTicker";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
 import { resolveDesignStyleTokens } from "./visualExperience.mjs";
@@ -102,6 +102,7 @@ export default function DashboardWorkspace({
   const purchaseOrders = activeRows(data.purchaseOrders);
   const vendors = activeRows(data.vendors);
   const operations = activeRows(data.operations);
+  const factoryZoneCount = getFactoryProcessZoneCount(operations);
   const machines = activeRows(data.machines);
   const factories = activeRows(data.factories);
   const parts = activeRows(data.componentParts);
@@ -472,7 +473,7 @@ export default function DashboardWorkspace({
       <nav className="axdash-shop-floor-tabs" aria-label="Shop floor sections">
         {([
           {id:"work",label:"Work",count:operations.length},
-          {id:"factory",label:"3D floor",count:factoryZones.length},
+          {id:"factory",label:"3D floor",count:factoryZoneCount},
           {id:"assets",label:"Assets",count:machines.length},
           {id:"route",label:"Route",count:undefined},
           {id:"signals",label:"Signals",count:undefined}
@@ -510,7 +511,7 @@ export default function DashboardWorkspace({
           <div>
             <span className="axdash-kicker">PROCESS CELLS / 3D SCHEMATIC</span>
             <h2>Factory process layout</h2>
-            <p>{factoryZones.length} process cells grouped from {operations.length} saved operations.</p>
+            <p>{factoryZoneCount} process cells grouped from {operations.length} saved operations.</p>
           </div>
           <div className="axdash-factory-controls">
             <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
@@ -526,7 +527,7 @@ export default function DashboardWorkspace({
             autoRotate={factoryAutoRotate}
             motionEnabled={factoryAutoRotate&&!prefersReducedMotion}/>
           <div className="axdash-factory-caption">
-            <span>PROCESS FLOW / {factoryZones.length} CELLS</span>
+            <span>PROCESS FLOW / {factoryZoneCount} CELLS</span>
             <span>{operations.length} operations · select a cell to focus its first stage</span>
           </div>
           {selectedOperation&&<div className="axdash-factory-selected" data-testid="factory-selected-operation" aria-live="polite">
