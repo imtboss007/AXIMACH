@@ -73,6 +73,21 @@ test("new workspace VFX are active, low-cost, opt-in and rendered by scoped CSS"
   assert.match(controls, /activeEffects = AXIMACH_VFX_REGISTRY\.filter\(effect => effect\.status === "active"\)/);
 });
 
+test("factory process-flow VFX is active only through the user-gated runtime", async () => {
+  const [registry,dashboard,scene,visual] = await Promise.all([
+    read("../src/experience/vfxRegistry.ts"),
+    read("../src/InteractiveDashboard.tsx"),
+    read("../src/ProcessScene3D.tsx"),
+    read("../src/interactive-dashboard-cockpit.css")
+  ]);
+  assert.match(registry, /factory-process-flow[\\s\\S]*minimumMode: "ambient"[\\s\\S]*cost: "medium"[\\s\\S]*surfaces: \\[ "workspaces" \\][\\s\\S]*status: "active"/);
+  assert.ok(dashboard.includes('enabledVfx.includes("factory-process-flow")'));
+  assert.ok(dashboard.includes("motionEnabled={factoryProcessVfxEnabled&&!prefersReducedMotion}"));
+  assert.ok(scene.includes("if(motionEnabled)"));
+  assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(visual.includes(':root[data-ax-vfx-effects~="factory-process-flow"]'));
+});
+ 
 test("motion engine provides reusable drawer, toast, tab, expand and page transitions", async () => {
   const source = await read("../src/experience/motionPresets.ts");
   for (const preset of ["drawer", "toast", "tab", "expand", "page"]) {
