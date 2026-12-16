@@ -405,7 +405,7 @@ export default function DashboardWorkspace({
               className={filter === option.id ? "is-active" : ""} aria-pressed={filter === option.id}
               onClick={() => setFilter(option.id)}>{option.label}<b>{option.count}</b></button>)}
           </div>
-          {renderOperationRows(7)}
+          {renderOperationRows(5)}
           <div className="axdash-panel-footer"><span>Showing {Math.min(filteredOperations.length, 7)} of {filteredOperations.length} matching saved operations</span>
             <button type="button" onClick={() => setView("production")}>Open complete work queue <ArrowRight size={13} /></button>
           </div>
@@ -508,7 +508,7 @@ export default function DashboardWorkspace({
           {filterOptions.map(option => <button type="button" key={option.id} className={filter === option.id ? "is-active" : ""}
             aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>{option.label}<b>{option.count}</b></button>)}
         </div>
-        {renderOperationRows(showAllWorklist ? undefined : 8)}
+        {renderOperationRows(showAllWorklist ? undefined : 5)}
         <div className="axdash-panel-footer axdash-worklist-footer">
           <span>Showing {Math.min(filteredOperations.length, showAllWorklist ? filteredOperations.length : 8)} of {filteredOperations.length} matching operations</span>
           {filteredOperations.length > 8 && <button type="button" aria-expanded={showAllWorklist}
