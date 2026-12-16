@@ -74,11 +74,12 @@ test("new workspace VFX are active, low-cost, opt-in and rendered by scoped CSS"
 });
 
 test("factory process-flow VFX is active only through the user-gated runtime", async () => {
-  const [registry,dashboard,factory,visual] = await Promise.all([
+  const [registry,dashboard,factory,visual,controls] = await Promise.all([
     read("../src/experience/vfxRegistry.ts"),
     read("../src/InteractiveDashboard.tsx"),
     read("../src/FactoryFloorLayout.tsx"),
-    read("../src/factory-floor-layout.css")
+    read("../src/factory-floor-layout.css"),
+    read("../src/interactive-dashboard-cockpit.css")
   ]);
   assert.ok(registry.includes('id: "factory-process-flow"'));
   assert.ok(registry.includes('minimumMode: "ambient"'));
@@ -89,7 +90,7 @@ test("factory process-flow VFX is active only through the user-gated runtime", a
   assert.ok(dashboard.includes('className="axdash-factory-vfx"'));
   assert.ok(dashboard.includes('factoryProcessVfxUnavailable'));
   assert.ok(dashboard.includes('saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})'));
-  assert.ok(visual.includes(".axdash-factory-vfx"));
+  assert.ok(controls.includes(".axdash-factory-vfx"));
   assert.ok(dashboard.includes("vfxEnabled={factoryProcessVfxEnabled}"));
   assert.ok(factory.includes("vfxEnabled = false"));
   assert.ok(factory.includes('vfxEnabled?" has-vfx":""'));
