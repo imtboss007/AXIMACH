@@ -163,8 +163,6 @@ test("synthetic multi-route fixture covers the graph relationship types without 
 test("3D process label layout includes every node class in one shared collision pass", () => {
   const scene = source("src/ProcessScene3D.tsx");
   const layout = source("src/processSceneLabelLayout.js");
-  const factory = source("src/FactoryFloorLayout.tsx");
-  const factoryVisual = source("src/factory-floor-layout.css");
   assert.ok(scene.includes('import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js"'));
   assert.ok(scene.includes('kind:"catalogue" as const'));
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
@@ -218,6 +216,10 @@ test("premium dashboard command layer is computed exclusively from saved operati
 
 test("factory floor groups saved operations into selectable process cells with route aisles", () => {
   const scene = source("src/ProcessScene3D.tsx"), universe = source("src/ProcessUniverse3D.tsx");
+  const factory = source("src/FactoryFloorLayout.tsx");
+  const factoryVisual = source("src/factory-floor-layout.css");
+  const dashboard = source("src/InteractiveDashboard.tsx");
+  const visual = source("src/interactive-dashboard-cockpit.css");
   const factory = source("src/FactoryFloorLayout.tsx");
   const factoryVisual = source("src/factory-floor-layout.css");
   const dashboard = source("src/InteractiveDashboard.tsx");
