@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import { useAximachExperience } from "./experience/ExperienceRuntime";
+import { saveExperiencePreferences } from "./experience/experiencePreferences";
 import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
@@ -171,10 +172,11 @@ export default function DashboardWorkspace({
   const [selectedWorkBranch, setSelectedWorkBranch] = useState("");
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
   const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
-  const { effectiveMotion, enabledVfx } = useAximachExperience();
+  const { effectiveMotion, enabledVfx, capabilities } = useAximachExperience();
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
   const factoryProcessVfxEnabled = enabledVfx.includes("factory-process-flow");
+  const factoryProcessVfxUnavailable = prefersReducedMotion || capabilities.lowPower;
   const styleTokens = resolveDesignStyleTokens(designStyleId);
   const selectOperationWithTransition = (id: string) => {
     const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
@@ -531,6 +533,12 @@ export default function DashboardWorkspace({
             <p>{factoryZoneCount} process cells grouped from {operations.length} saved operations.</p>
           </div>
           <div className="axdash-factory-controls">
+            <button type="button" className="axdash-factory-vfx" aria-pressed={factoryProcessVfxEnabled}
+              title="Toggle saved-route particles and selected-cell focus effects"
+              onClick={()=>saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})}
+              disabled={factoryProcessVfxUnavailable}>
+              {prefersReducedMotion?"Motion reduced":capabilities.lowPower?"Low-power mode":factoryProcessVfxEnabled?"Process VFX on":"Enable process VFX"}
+            </button>
             <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
               onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>
               {prefersReducedMotion?"Motion reduced":factoryAutoRotate?"Pause rotation":"Rotate view"}
