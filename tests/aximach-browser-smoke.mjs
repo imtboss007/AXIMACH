@@ -715,7 +715,7 @@ try {
   if(!(await factoryFloorPanel.locator("[data-testid='factory-selected-operation']").isVisible()))throw new Error("Selected operation summary did not update below the schematic.");
   const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
   await factoryMotion.waitFor({state:"visible",timeout:5000});
-  if(factoryMotion.isDisabled){
+  if(await factoryMotion.isDisabled()){
     if((await factoryMotion.innerText()).trim()!=="Motion reduced"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
   }else{
     if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
@@ -749,21 +749,19 @@ try {
   if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
   const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
   await machineSearch.fill("ASTER-CNC-01");
-  if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
-  await machineFleet.locator(".axdash-machine-unit").click();
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
+  await machineFleet.locator(".axdash-fleet-register-row").click();
   if(!(await machineFleet.locator(".axdash-machine-inspector-compact").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
   await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
   const runningMachineFilter=machineFleet.locator(".axdash-filterbar button").filter({hasText:"Running"});
   await runningMachineFilter.click();
-  if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==1)throw new Error("Machine status filter did not isolate running assets.");
   await machineFleet.getByRole("button",{name:/All assets/}).click();
-  await machineFleet.getByRole("button",{name:"Technical register"}).click();
-  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Technical register mode did not render all saved machine records.");
   await machineFleet.locator(".axdash-fleet-register-row").filter({hasText:"ASTER-EDM-03"}).click();
-  await machineFleet.locator(".axdash-machine-inspector h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
-  if(await machineFleet.locator(".axdash-machine-inspector h3").innerText()!=="Wire EDM")throw new Error("Selecting a technical register row did not update the machine inspector.");
-  await machineFleet.getByRole("button",{name:"Spatial explorer"}).click();
-  console.log("PASS shop-floor machine fleet: saved asset render, search, status filters, spatial/register view toggle and capability inspector");
+  await machineFleet.locator(".axdash-machine-inspector-compact h3").filter({hasText:"Wire EDM"}).waitFor({state:"visible",timeout:5000});
+  if(await machineFleet.locator(".axdash-machine-inspector-compact h3").innerText()!=="Wire EDM")throw new Error("Selecting a machine register row did not update its technical details.");
+  if(await machineFleet.getByRole("button",{name:"Spatial explorer"}).count()!==0)throw new Error("The saved asset register must not expose a misleading spatial explorer without factory coordinate data.");
+  console.log("PASS shop-floor machine register: saved asset render, search, single-line filters and on-demand technical details");
 
   // Shop Floor and Business Network tests above deliberately change dashboard perspective.
   // Return to Overview before asserting its six common-workspace links.
