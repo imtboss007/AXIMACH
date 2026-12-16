@@ -218,6 +218,10 @@ test("premium dashboard command layer is computed exclusively from saved operati
 
 test("factory floor groups saved operations into selectable process cells with route aisles", () => {
   const scene = source("src/ProcessScene3D.tsx"), universe = source("src/ProcessUniverse3D.tsx");
+  const factory = source("src/FactoryFloorLayout.tsx");
+  const factoryVisual = source("src/factory-floor-layout.css");
+  const dashboard = source("src/InteractiveDashboard.tsx");
+  const visual = source("src/interactive-dashboard-cockpit.css");
   assert.ok(scene.includes("factoryMachineKind"));
   for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "saw", "grinding", "gear-cutting", "heat-treatment", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
   assert.ok(scene.includes("const factoryZones=useMemo"));
@@ -226,6 +230,16 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
   assert.ok(scene.includes("getFactoryProcessZoneCount"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
+  assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
+  assert.ok(factory.includes('role="button"'));
+  assert.ok(factory.includes("STAGES IN THIS CELL"));
+  assert.ok(factory.includes("onSelectOperation(operation.id)"));
+  assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
+  assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
+  assert.ok(dashboard.includes("<FactoryFloorLayout operations={operations}"));
+  assert.ok(visual.includes(".axdash-sequence-step-title"));
+  assert.ok(visual.includes("grid-auto-columns:132px!important"));
   assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
   assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
   assert.ok(factory.includes('role="button"'));
