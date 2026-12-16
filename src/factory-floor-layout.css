@@ -87,3 +87,19 @@
  .ax-factory-stage-rail{grid-auto-columns:174px}
 }
 @media(prefers-reduced-motion:reduce){.ax-factory-stage{scroll-behavior:auto;transition:none}}
+
+
+.ax-factory-route-connections{pointer-events:none}
+.ax-factory-route-connections path{vector-effect:non-scaling-stroke}
+.ax-factory-route-count{fill:#d7e8ec;font:700 8px/1 ui-monospace,monospace;paint-order:stroke;stroke:#10232e;stroke-width:3px}
+.ax-factory-route-legend{display:inline-flex;align-items:center;gap:5px}
+.ax-factory-route-legend i{width:17px;height:0;border:0;border-top:2px solid #6f9eae;border-radius:0;background:transparent}
+.ax-factory-cell.is-selected .ax-factory-cell-stats{fill:#d4eff1}
+@media(max-width:620px){
+ .ax-factory-map-frame:after{
+  content:"Swipe map sideways to see both process-cell blocks";
+  display:block;position:sticky;left:0;width:max-content;max-width:100%;
+  padding:5px 8px;background:#10232e;border-top:1px solid #355160;
+  color:#a9c2cb;font:500 8px/1.3 Inter,ui-sans-serif,sans-serif;
+ }
+}
