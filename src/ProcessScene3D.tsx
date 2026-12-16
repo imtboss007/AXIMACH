@@ -124,16 +124,26 @@ function prismMesh(cx:number,cy:number,cz:number,rx:number,ry:number,rz:number):
  for(let i=0;i<unit.v.length;i+=3)v.push(cx+unit.v[i]*rx,cy+unit.v[i+1]*ry,cz+unit.v[i+2]*rz);
  return {v,n:unit.n};
 }
-type FactoryMachineKind="machining"|"lathe"|"edm"|"welding"|"laser"|"metrology"|"saw"|"workcell";
+type FactoryMachineKind="machining"|"lathe"|"edm"|"welding"|"laser"|"metrology"|"saw"|"grinding"|"gear-cutting"|"heat-treatment"|"workcell";
 function factoryMachineKind(operation:OperationRecord):FactoryMachineKind {
- const label=((operation.machine||"")+" "+(operation.category||"")+" "+operation.name).toLowerCase();
- if(/wire.?edm|edm|spark erosion/.test(label))return "edm";
- if(/turn|lathe/.test(label))return "lathe";
- if(/weld|robotic cell/.test(label))return "welding";
- if(/laser|plasma|cutting table/.test(label))return "laser";
- if(/cmm|inspect|metrology|measure/.test(label))return "metrology";
- if(/saw|shear|blank preparation/.test(label))return "saw";
- if(/mill|machin|vmc|hmc|cnc|hob|gear cutting|grinding/.test(label))return "machining";
+ const processLabel=((operation.category||"")+" "+operation.name).toLowerCase();
+ const equipmentLabel=(operation.machine||"").toLowerCase();
+ if(/heat.?treat|carburis|hardening|tempering|furnace/.test(processLabel))return "heat-treatment";
+ if(/wire.?edm|edm|spark erosion/.test(processLabel))return "edm";
+ if(/turn|lathe/.test(processLabel))return "lathe";
+ if(/weld|robotic cell/.test(processLabel))return "welding";
+ if(/laser|plasma|cutting table/.test(processLabel))return "laser";
+ if(/cmm|inspect|metrology|measure|runout|roundness/.test(processLabel))return "metrology";
+ if(/saw|shear|blank preparation/.test(processLabel))return "saw";
+ if(/gear hob|gear profile|gear cutting|tooth generation/.test(processLabel))return "gear-cutting";
+ if(/grind|lapping|honing/.test(processLabel))return "grinding";
+ if(/mill|machin|vmc|hmc|cnc|drill|boring/.test(processLabel))return "machining";
+ if(/wire.?edm|edm|spark erosion/.test(equipmentLabel))return "edm";
+ if(/turn|lathe/.test(equipmentLabel))return "lathe";
+ if(/laser|plasma/.test(equipmentLabel))return "laser";
+ if(/cmm|inspect|metrology/.test(equipmentLabel))return "metrology";
+ if(/grind/.test(equipmentLabel))return "grinding";
+ if(/vmc|hmc|cnc|machining|milling/.test(equipmentLabel))return "machining";
  return "workcell";
 }
 export function getFactoryProcessZoneCount(operations:OperationRecord[]):number{
@@ -142,7 +152,9 @@ export function getFactoryProcessZoneCount(operations:OperationRecord[]):number{
 function factoryZoneLabel(kind:FactoryMachineKind):string{
  const labels:Record<FactoryMachineKind,string>={
   machining:"Machining",lathe:"Turning",edm:"Wire EDM",welding:"Fabrication",
-  laser:"Laser cutting",metrology:"Inspection",saw:"Sawing & blanks",workcell:"General workcell"
+  laser:"Laser cutting",metrology:"Inspection",saw:"Sawing & blanks",
+  grinding:"Grinding","gear-cutting":"Gear cutting",
+  "heat-treatment":"Heat treatment",workcell:"General workcell"
  };
  return labels[kind];
 }
@@ -183,7 +195,23 @@ function drawFactoryMachine(batch:FactoryMeshBatch,p:P,operation:OperationRecord
   box(.245,.29,0,.025,.26,.025,trim);box(0,.55,0,.29,.035,.035,dark);
   rod({x:0,y:.51,z:.02},{x:0,y:.16,z:.02},.015,trim);joint(0,.14,.02,.035,accent);
   box(0,.08,.24,.34,.02,.035,dark);
- }else if(kind==="metrology"){
+ }else if(kind==="heat-treatment"){
+  box(0,.21,0,.29,.205,.22,steel);box(0,.22,.225,.205,.145,.016,dark);
+  box(0,.22,.244,.145,.095,.009,[.34,.16,.075]);
+  box(-.205,.22,.225,.035,.145,.02,trim);box(.205,.22,.225,.035,.145,.02,trim);
+  box(0,.435,.02,.24,.026,.19,dark);box(0,.02,.02,.31,.035,.24,dark);
+  for(let rack=0;rack<3;rack++)rod({x:-.10+rack*.10,y:.12,z:.255},{x:-.10+rack*.10,y:.32,z:.255},.008,trim);
+ }else if(kind==="gear-cutting"){
+  box(0,.22,0,.26,.22,.22,steel);box(0,.24,.225,.19,.13,.012,glass);
+  box(-.19,.44,0,.035,.04,.20,trim);box(.19,.44,0,.035,.04,.20,dark);
+  rod({x:-.10,y:.42,z:.20},{x:.09,y:.26,z:.20},.026,trim);
+  joint(.09,.25,.20,.055,accent);box(0,.08,.22,.28,.025,.045,dark);
+ }else if(kind==="grinding"){
+  box(0,.06,0,.29,.06,.22,steel);box(-.17,.28,0,.075,.19,.17,steel);
+  joint(-.17,.28,.19,.105,trim);joint(-.17,.28,.20,.06,dark);
+  rod({x:-.04,y:.18,z:.19},{x:.20,y:.18,z:.19},.018,trim);
+  box(.17,.22,0,.055,.14,.15,dark);box(0,.02,.23,.32,.018,.035,steel);
+ }else if(kind==="metrology"){ }else if(kind==="metrology"){
   box(0,.04,0,.29,.05,.23,dark);box(-.22,.28,0,.028,.23,.028,trim);box(.22,.28,0,.028,.23,.028,trim);
   box(0,.52,0,.25,.025,.04,steel);rod({x:0,y:.49,z:0},{x:0,y:.22,z:.04},.012,accent);joint(0,.20,.04,.026,accent);
  }else{
