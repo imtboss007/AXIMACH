@@ -246,7 +246,7 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
   assert.match(atlas, /whileHover=\{reducedMotion \? undefined : \{ y:-5/);
   assert.match(atlasCss, /@keyframes oa-route-flow/);
 
-  assert.match(dashboard, /renderOperationRows\(showAllWorklist \? undefined : 8\)/);
+  assert.match(dashboard, /renderOperationRows\(showAllWorklist \? undefined : 5\)/);
   assert.match(dashboard, /setShowAllWorklist/);
   const shopFloorStart = dashboard.indexOf('{view === "production"');
   const shopFloorEnd = dashboard.indexOf('{view === "network"', shopFloorStart);
