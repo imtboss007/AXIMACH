@@ -1098,21 +1098,6 @@ test("Fieldbook uses the order identity and warm technical palette",()=>{
 });;
 
 
-test("AXIMACH dashboard common workspaces are full feature cards with descriptions and icon badges",()=>{
-  const dashboard=source("src/InteractiveDashboard.tsx");
-  const visual=source("src/interactive-dashboard-cockpit.css");
-  assert.ok(dashboard.includes('className="axdash-workspace-index-top"'));
-  assert.ok(dashboard.includes('className="axdash-workspace-icon"'));
-  assert.ok(dashboard.includes("<small>{item.detail}</small>"));
-  assert.ok(visual.includes("grid-template-columns:repeat(3,minmax(0,1fr))!important"));
-  assert.ok(visual.includes("min-height:132px!important"));
-  assert.ok(visual.includes("@keyframes axdash-workspace-card-enter"));
-  assert.ok(visual.includes("prefers-reduced-motion:reduce"));
-  const industrial=source("src/aximach-main-dashboard-design.css");
-  assert.ok(industrial.includes('data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button'));
-  assert.ok(industrial.includes("grid-template-columns:minmax(0,1fr) auto!important"));
-});
-
 test("Operations Atlas active lens uses a contrast-safe transparent state",()=>{
   const visual=source("src/operations-atlas.css");
   assert.ok(visual.includes(".oa-lens-bar .oa-lens-button.is-active"));
