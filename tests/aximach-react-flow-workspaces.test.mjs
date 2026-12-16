@@ -217,7 +217,7 @@ test("premium dashboard command layer is computed exclusively from saved operati
 test("factory floor groups saved operations into selectable process cells with route aisles", () => {
   const scene = source("src/ProcessScene3D.tsx"), universe = source("src/ProcessUniverse3D.tsx");
   assert.ok(scene.includes("factoryMachineKind"));
-  for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "saw", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
+  for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "saw", "grinding", "gear-cutting", "heat-treatment", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
   assert.ok(scene.includes("const factoryZones=useMemo"));
   assert.ok(scene.includes("factoryZones.forEach(zone=>"));
   assert.ok(scene.includes("drawFactoryMachine(factoryBatches,zone.point,zone.representative"));
