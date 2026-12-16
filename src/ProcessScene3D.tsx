@@ -234,10 +234,11 @@ export default function ProcessScene3D({operations,materialRoutes=[],transportLe
   })).sort((a,b)=>a.representative.sequence-b.representative.sequence||a.label.localeCompare(b.label));
   const columns=Math.min(3,Math.max(1,Math.ceil(Math.sqrt(ordered.length))));
   const rowCount=Math.ceil(ordered.length/columns);
-  return ordered.map((zone,index)=>({
-   ...zone,
-   point:{x:(index%columns-(columns-1)/2)*1.12,y:-.24,z:(Math.floor(index/columns)-(rowCount-1)/2)*.98}
-  }));
+  return ordered.map((zone,index)=>{
+   const row=Math.floor(index/columns),offset=index%columns;
+   const column=row%2===0?offset:columns-1-offset;
+   return {...zone,point:{x:(column-(columns-1)/2)*1.12,y:-.24,z:(row-(rowCount-1)/2)*.98}};
+  });
  },[rows]);
  const geometryRows=useMemo(()=>{const byId=new Map<string,OperationRecord>();for(const op of (coordinateOperations.length?coordinateOperations:rows))byId.set(op.id,op);for(const anchor of anchors)byId.set(anchor.operation.id,anchor.operation);return [...byId.values()].sort((a,b)=>a.sequence-b.sequence);},[coordinateOperations,rows,anchors]);
  const geometryPoints=useMemo(()=>mode==="factory"
@@ -444,6 +445,20 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
   // connector. A saved typed relationship remains a separate, explicit edge.
   if(!String(edge.id||"").startsWith("relationship-")&&replacedOperationEdges.has(edge.from.id+"->"+edge.to.id))return;
   const edgeIndex=flowIndex++;
+  if(mode==="factory"){
+   const fromZone=factoryZones.find(zone=>zone.representative.id===edge.from.id);
+   const toZone=factoryZones.find(zone=>zone.representative.id===edge.to.id);
+   if(!fromZone||!toZone)return;
+   const aisleFrom={x:fromZone.point.x,y:-.314,z:0};
+   const aisleTo={x:toZone.point.x,y:-.314,z:0};
+   const fromExit={x:fromZone.point.x,y:-.314,z:fromZone.point.z+(fromZone.point.z<0?.40:-.40)};
+   const toExit={x:toZone.point.x,y:-.314,z:toZone.point.z+(toZone.point.z<0?.40:-.40)};
+   const routeColor=[.12,.48,.57];
+   draw(lineMesh(fromExit,aisleFrom,.014),routeColor);
+   drawFlow(aisleFrom,aisleTo,edgeIndex,routeColor,.018);
+   draw(lineMesh(aisleTo,toExit,.014),routeColor);
+   return;
+  }
   let p=pointById.get(edge.from.id),q=pointById.get(edge.to.id);
   if(mode==="gantt"){const fromIndex=geometryRows.findIndex(op=>op.id===edge.from.id),toIndex=geometryRows.findIndex(op=>op.id===edge.to.id);if(fromIndex>=0&&toIndex>=0){p=ganttSegment(fromIndex,geometryRows,ganttScale).end;q=ganttSegment(toIndex,geometryRows,ganttScale).start;}}
   if(!p||!q)return;
