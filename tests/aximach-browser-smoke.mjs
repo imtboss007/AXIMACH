@@ -296,16 +296,14 @@ try {
   if(mobileShortcutLayout.height<44||mobileShortcutLayout.columns!==2||mobileShortcutLayout.right>mobileShortcutLayout.viewport+1)
     throw new Error("Overview navigation rows must remain two-column and in-bounds at Android width: "+JSON.stringify(mobileShortcutLayout));
   await page.setViewportSize({width:1440,height:1000});
-  const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
-    const node=root.querySelector(".oa-stage");
-    const style=node?getComputedStyle(node):null;
-    const durations=(style?.transitionDuration||"0s").split(",").map(value=>Number.parseFloat(value.trim()));
-    return {transition:style?.transitionDuration,hasInteractiveTransition:durations.some(value=>Number.isFinite(value)&&value>0)};
-  });
-  if(!dashboardMotionStyle.hasInteractiveTransition){
-    throw new Error("Dashboard job-traveller stages should retain bounded interaction feedback: "+JSON.stringify(dashboardMotionStyle));
-  }
-  console.log("PASS Fieldbook overview: no generic masthead, six common workspaces and bounded route-stage feedback");
+  const overviewHasNoRouteAtlas=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>({
+    hasRouteAtlas:!!root.querySelector(".oa-atlas"),
+    hasCompactOperationsPulse:!!root.querySelector(".axdash-operation-pulse"),
+    shopFloorTabs:root.querySelectorAll(".axdash-shop-floor-tabs button").length
+  }));
+  if(overviewHasNoRouteAtlas.hasRouteAtlas||!overviewHasNoRouteAtlas.hasCompactOperationsPulse||overviewHasNoRouteAtlas.shopFloorTabs!==0)
+    throw new Error("Overview must remain a compact snapshot; route tools belong to the focused Shop Floor view: "+JSON.stringify(overviewHasNoRouteAtlas));
+  console.log("PASS Fieldbook overview: no generic masthead, six common workspaces and no duplicate route worklist");
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
     throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
