@@ -646,18 +646,19 @@ try {
   await shopWork.waitFor({state:"visible",timeout:10000});
   if(await page.locator("[data-view='production'] .axdash-full-worklist, [data-view='production'] .axdash-workqueue").count()!==0)
     throw new Error("Shop Floor must show one worklist, not repeated copies of the same operation records.");
-  const branchHeadings=shopWork.locator(".axdash-branch-heading");
-  if(await branchHeadings.count()<1)throw new Error("Branch-aware worklist did not group saved operations.");
-  await branchHeadings.first().click();
-  const shopFloorRows=shopWork.locator(".axdash-work-operation");
-  if(await shopFloorRows.count()<1)throw new Error("Expanding a route group did not reveal its saved operation stages.");
-  const firstOperation=shopFloorRows.first();
+  const sequenceSteps=shopWork.locator(".axdash-sequence-step");
+  if(await sequenceSteps.count()<1)throw new Error("Shop Floor did not render the saved route as selectable horizontal operation stages.");
+  if(await shopWork.locator(".axdash-branch-heading,.axdash-branch-list,.axdash-work-operation").count()!==0)
+    throw new Error("Work sequence must not use expandable accordion groups or stacked operation cards.");
+  const firstOperation=sequenceSteps.first();
   const firstOperationId=await firstOperation.getAttribute("data-operation-id");
-  if(!firstOperationId)throw new Error("Branch worklist operation row is missing its saved record identity.");
+  if(!firstOperationId)throw new Error("Sequence stage is missing its saved operation identity.");
   await firstOperation.click();
-  if(!(await shopWork.locator(".axdash-work-operation.is-selected").count()))
-    throw new Error("Selecting a worklist row did not identify the active saved operation.");
-  console.log("PASS Shop Floor Work: route groups expand one at a time and expose saved operation rows");
+  if(!(await shopWork.locator(".axdash-sequence-step.is-selected").count()))
+    throw new Error("Selecting a sequence stage did not update the active operation.");
+  if(!(await shopWork.locator("[data-testid='selected-work-stage']").isVisible()))
+    throw new Error("Selected operation did not open the single-stage inspector.");
+  console.log("PASS Shop Floor Work: horizontal sequence, one selected stage and no expandable operation cards");
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"3D floor"}).click();
   const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
