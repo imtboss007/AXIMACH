@@ -1121,6 +1121,8 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
   assert.ok(!dashboard.includes("factoryBlueprint"));
   assert.ok(dashboard.includes("Shop-floor pulse"));
+  assert.ok(dashboard.includes('data-testid="dashboard-cockpit-operations"'));
+  assert.ok(!dashboard.includes("axdash-operation-pulse"));
   assert.ok(dashboard.includes("renderBranchWorklist()"));
   assert.ok(dashboard.includes("selectedWorkBranch"));
   assert.ok(dashboard.includes("selectedWorkOperation"));
