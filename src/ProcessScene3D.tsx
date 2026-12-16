@@ -146,8 +146,33 @@ function factoryMachineKind(operation:OperationRecord):FactoryMachineKind {
  if(/vmc|hmc|cnc|machining|milling/.test(equipmentLabel))return "machining";
  return "workcell";
 }
+export type FactoryProcessZone = {
+ id:string;kind:FactoryMachineKind;label:string;operations:OperationRecord[];
+ representative:OperationRecord;point:P;
+};
+export function getFactoryProcessZones(operations:OperationRecord[]):FactoryProcessZone[]{
+ const rows=operations.slice().sort((a,b)=>a.sequence-b.sequence);
+ const groups=new Map<FactoryMachineKind,OperationRecord[]>();
+ rows.forEach(operation=>{
+  const kind=factoryMachineKind(operation);
+  const group=groups.get(kind)||[];
+  group.push(operation);groups.set(kind,group);
+ });
+ const ordered=[...groups.entries()].map(([kind,items])=>({
+  id:"factory-zone-"+kind,kind,label:factoryZoneLabel(kind),
+  operations:items.slice().sort((a,b)=>a.sequence-b.sequence),
+  representative:items.slice().sort((a,b)=>a.sequence-b.sequence)[0]
+ })).sort((a,b)=>a.representative.sequence-b.representative.sequence||a.label.localeCompare(b.label));
+ const columns=Math.min(3,Math.max(1,Math.ceil(Math.sqrt(ordered.length))));
+ const rowCount=Math.ceil(ordered.length/columns);
+ return ordered.map((zone,index)=>{
+  const row=Math.floor(index/columns),offset=index%columns;
+  const column=row%2===0?offset:columns-1-offset;
+  return {...zone,point:{x:(column-(columns-1)/2)*1.12,y:-.24,z:(row-(rowCount-1)/2)*.98}};
+ });
+}
 export function getFactoryProcessZoneCount(operations:OperationRecord[]):number{
- return new Set(operations.map(factoryMachineKind)).size;
+ return getFactoryProcessZones(operations).length;
 }
 function factoryZoneLabel(kind:FactoryMachineKind):string{
  const labels:Record<FactoryMachineKind,string>={
@@ -169,9 +194,24 @@ function drawFactoryMachine(batch:FactoryMeshBatch,p:P,operation:OperationRecord
  box(0,-.055,0,.30,.035,.25,dark);
  box(0,-.012,0,.24,.018,.19,steel);
  if(kind==="machining"){
-  box(0,.22,0,.255,.22,.205,steel);box(0,.24,.209,.185,.115,.012,glass);
-  box(-.16,.46,0,.085,.035,.21,trim);box(.02,.455,0,.075,.035,.21,dark);
-  box(.18,.15,.214,.034,.15,.014,dark);rod({x:.08,y:.38,z:.23},{x:.08,y:.16,z:.23},.018,trim);joint(.08,.135,.23,.03,accent);
+  // Vertical machining centre: plinth, enclosed cabinet, glazed access door,
+  // spindle head, work table and a distinct operator control pendant.
+  box(0,.045,0,.31,.055,.25,dark);
+  box(0,.245,-.012,.285,.215,.22,steel);
+  box(-.055,.245,.207,.172,.148,.018,dark);
+  box(-.055,.245,.221,.142,.112,.008,glass);
+  box(-.055,.323,.228,.132,.008,.008,trim);
+  box(.145,.245,.207,.022,.148,.018,trim);
+  box(-.02,.475,-.015,.215,.032,.19,dark);
+  box(-.02,.43,.085,.12,.075,.10,steel);
+  box(-.02,.355,.145,.055,.018,.065,dark);
+  rod({x:-.02,y:.345,z:.165},{x:-.02,y:.205,z:.165},.018,trim);
+  joint(-.02,.185,.165,.024,accent);
+  box(-.025,.135,.18,.22,.025,.10,dark);
+  box(-.025,.155,.20,.16,.018,.07,steel);
+  box(.292,.205,.035,.052,.12,.09,dark);
+  box(.292,.245,.085,.042,.045,.012,glass);
+  for(let led=0;led<3;led++)joint(.292,.17-led*.027,.097,.009,led===0?accent:trim);
  }else if(kind==="lathe"){
   box(0,.06,0,.27,.07,.20,steel);box(-.17,.25,0,.095,.18,.18,trim);
   box(-.17,.25,.19,.065,.095,.018,dark);joint(-.17,.25,.218,.08,steel);
@@ -219,6 +259,14 @@ function drawFactoryMachine(batch:FactoryMeshBatch,p:P,operation:OperationRecord
   box(.19,.13,.205,.035,.12,.012,dark);box(-.18,.43,0,.055,.025,.17,trim);
  }
  box(0,.015,-.225,.09,.018,.018,dark);joint(.20,.40,-.13,.025,accent);
+ if(selected){
+  const radius=.37+(motionEnabled?Math.sin(now*.004)*.018:0);
+  const ringColor=[.08,.66,.78];
+  for(let segment=0;segment<48;segment++){
+   const a=segment*Math.PI*2/48,b=(segment+1)*Math.PI*2/48;
+   rod({x:Math.cos(a)*radius,y:-.018,z:Math.sin(a)*radius},{x:Math.cos(b)*radius,y:-.018,z:Math.sin(b)*radius},.009,ringColor);
+  }
+ }
  if(motionEnabled&&status.includes("running"))joint(.20,.40,-.13,.032+Math.sin(now*.006)*.009,[.12,.92,1]);
 }
 
@@ -248,26 +296,7 @@ function pointFor(i:number,n:number,mode:Mode):P{if(mode==="factory"){const colu
 export default function ProcessScene3D({operations,materialRoutes=[],transportLegs=[],visibleFields=[],autoRotate=true,mode,selectedOperationId,expandedOperationId="",onSelectOperation,onExpandOperation,onArrowSelect,onSelectTransportLeg,onSelectMaterialTransport,edges=[],coordinateOperations=[],anchors=[],catalogue=EMPTY_CATALOGUE,onAddCatalogue,showArrows=true,vendors=[],quantityUnit="pieces",ganttScale="week",simulationIndex=-1,motionEnabled=true}:Props){
  const canvas=useRef<HTMLCanvasElement>(null),scene=useRef<HTMLDivElement>(null),[angle,setAngle]=useState(0),rotationRef=useRef(0),[dragging,setDragging]=useState(false),drag=useRef<{x:number;y:number;angle:number}|null>(null),requestSceneRender=useRef<(()=>void)|null>(null),[size,setSize]=useState({w:600,h:500,vw:typeof window==="undefined"?600:Math.max(1,window.innerWidth)});const [,setRendererRevision]=useState(0);
  const rows=useMemo(()=>operations.slice().sort((a,b)=>a.sequence-b.sequence),[operations]);
- const factoryZones=useMemo(()=>{
-  const groups=new Map<FactoryMachineKind,OperationRecord[]>();
-  rows.forEach(operation=>{
-   const kind=factoryMachineKind(operation);
-   const group=groups.get(kind)||[];
-   group.push(operation);groups.set(kind,group);
-  });
-  const ordered=[...groups.entries()].map(([kind,items])=>({
-   id:"factory-zone-"+kind,kind,label:factoryZoneLabel(kind),
-   operations:items.slice().sort((a,b)=>a.sequence-b.sequence),
-   representative:items.slice().sort((a,b)=>a.sequence-b.sequence)[0]
-  })).sort((a,b)=>a.representative.sequence-b.representative.sequence||a.label.localeCompare(b.label));
-  const columns=Math.min(3,Math.max(1,Math.ceil(Math.sqrt(ordered.length))));
-  const rowCount=Math.ceil(ordered.length/columns);
-  return ordered.map((zone,index)=>{
-   const row=Math.floor(index/columns),offset=index%columns;
-   const column=row%2===0?offset:columns-1-offset;
-   return {...zone,point:{x:(column-(columns-1)/2)*1.12,y:-.24,z:(row-(rowCount-1)/2)*.98}};
-  });
- },[rows]);
+ const factoryZones=useMemo(()=>getFactoryProcessZones(rows),[rows]);
  const geometryRows=useMemo(()=>{const byId=new Map<string,OperationRecord>();for(const op of (coordinateOperations.length?coordinateOperations:rows))byId.set(op.id,op);for(const anchor of anchors)byId.set(anchor.operation.id,anchor.operation);return [...byId.values()].sort((a,b)=>a.sequence-b.sequence);},[coordinateOperations,rows,anchors]);
  const geometryPoints=useMemo(()=>mode==="factory"
   ?factoryZones.map(zone=>({op:zone.representative,p:zone.point}))
@@ -738,11 +767,7 @@ const points=useMemo(()=>rows.map(op=>geometryPoints.find(item=>item.op.id===op.
       aria-expanded={zone ? zone.operations.some(operation=>operation.id===selectedOperationId) : expandedOperationId===op.id}
       aria-label={zone?"Open "+zone.label+" workcell · "+zone.operations.length+" saved operations":"Open details for "+op.name+" · "+operationCode(op)}
       title={zone?zone.label+" · "+zone.operations.length+" operations · "+operationCode(op):operationCode(op)+" · "+op.name}>
-      {zone ? <>
-        <small>{String(zoneIndex).padStart(2,"0")} · {zone.operations.length} STAGES</small>
-        <strong>{zone.label}</strong>
-        <em>{operationCode(op)} · {op.status}</em>
-      </> : <>
+      {zone ? <span className="ax-full3d-factory-marker-number">{String(zoneIndex).padStart(2,"0")}</span> : <>
         <small>{operationCode(op)}</small><strong>{op.name}</strong>
         <em>{visibleFields.includes("status")?op.status:"Process step"} · Qty {op.quantity.toLocaleString("en-IN")} {quantityUnit}</em>
         {visibleFields.includes("category")&&<small>{op.category||"Category not set"}</small>}
