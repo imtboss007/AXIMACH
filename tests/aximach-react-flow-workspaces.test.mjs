@@ -168,7 +168,7 @@ test("3D process label layout includes every node class in one shared collision 
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
   assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
   assert.ok(layout.includes('compactOperations && kind === "operation"'));
-  assert.ok(layout.includes('return { width: 144, height: 54 }'));
+  assert.ok(layout.includes('return { width: 38, height: 38 }'));
   assert.ok(scene.includes('anchor:item.screen'));
   assert.ok(scene.includes("projected.map(item=>[item.op.id,item.screen])"), "Route connectors must terminate at the collision-adjusted operation cards.");
   assert.ok(scene.includes("projectedMaterials.map(item=>[item.id,item.screen])"), "Material connectors must terminate at the visible material cards.");
