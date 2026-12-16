@@ -1132,7 +1132,7 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(dashboard.includes('shopFloorTab==="assets"'));
   assert.ok(dashboard.includes('shopFloorTab==="route"'));
   assert.ok(dashboard.includes('shopFloorTab==="signals"'));
-  assert.ok(dashboard.includes("getFactoryProcessZoneCount(operations)"));
+  assert.ok(dashboard.includes("getFactoryProcessZones(operations)"));
   assert.ok(visual.includes(".axdash-shop-floor-tabs"));
   assert.ok(visual.includes(".axdash-overview-next"));
   assert.ok(visual.includes(".axdash-sequence-track"));
