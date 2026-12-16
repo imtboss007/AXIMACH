@@ -1120,7 +1120,7 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   const layout=source("src/processSceneLabelLayout.js");
   assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
   assert.ok(!dashboard.includes("factoryBlueprint"));
-  assert.ok(dashboard.includes("Operations at a glance"));
+  assert.ok(dashboard.includes("Shop-floor pulse"));
   assert.ok(dashboard.includes("renderBranchWorklist()"));
   assert.ok(dashboard.includes("selectedWorkBranch"));
   assert.ok(dashboard.includes("selectedWorkOperation"));
@@ -1132,6 +1132,7 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(dashboard.includes('shopFloorTab==="signals"'));
   assert.ok(dashboard.includes("getFactoryProcessZoneCount(operations)"));
   assert.ok(visual.includes(".axdash-shop-floor-tabs"));
+  assert.ok(visual.includes(".axdash-overview-next"));
   assert.ok(visual.includes(".axdash-sequence-track"));
   assert.ok(visual.includes(".axdash-stage-inspector"));
   assert.ok(visual.includes(".axdash-sequence-step"));
