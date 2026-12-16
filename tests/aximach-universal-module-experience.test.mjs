@@ -248,8 +248,8 @@ test("Shop Floor dashboard uses the branch-aware Operations Atlas instead of fla
 
   assert.match(dashboard, /renderBranchWorklist\(\)/);
   assert.match(dashboard, /branchGroups/);
-  assert.match(dashboard, /shopFloorTab===\\"work\\"/);
-  assert.match(dashboard, /shopFloorTab===\\"route\\"/);
+  assert.ok(dashboard.includes('shopFloorTab==="work"'));
+  assert.ok(dashboard.includes('shopFloorTab==="route"'));
   assert.doesNotMatch(dashboard, /showAllWorklist|setShowAllWorklist|renderOperationRows/);
   const shopFloorStart = dashboard.indexOf('{view === "production"');
   const shopFloorEnd = dashboard.indexOf('{view === "network"', shopFloorStart);
