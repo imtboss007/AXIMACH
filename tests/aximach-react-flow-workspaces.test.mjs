@@ -1122,6 +1122,8 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(!dashboard.includes("factoryBlueprint"));
   assert.ok(dashboard.includes("Operations at a glance"));
   assert.ok(dashboard.includes("renderBranchWorklist()"));
+  assert.ok(dashboard.includes("selectedWorkBranch"));
+  assert.ok(dashboard.includes("selectedWorkOperation"));
   assert.ok(dashboard.includes("type ShopFloorTab ="));
   assert.ok(dashboard.includes('shopFloorTab==="work"'));
   assert.ok(dashboard.includes('shopFloorTab==="factory"'));
@@ -1130,8 +1132,9 @@ test("AXIMACH dashboard uses concise overview, grouped work routes and technical
   assert.ok(dashboard.includes('shopFloorTab==="signals"'));
   assert.ok(dashboard.includes("getFactoryProcessZoneCount(operations)"));
   assert.ok(visual.includes(".axdash-shop-floor-tabs"));
-  assert.ok(visual.includes(".axdash-branch-list"));
-  assert.ok(visual.includes(".axdash-work-operation"));
+  assert.ok(visual.includes(".axdash-sequence-track"));
+  assert.ok(visual.includes(".axdash-stage-inspector"));
+  assert.ok(visual.includes(".axdash-sequence-step"));
   assert.ok(visual.includes(".axdash-fleet-filterbar"));
   assert.ok(visual.includes(".axdash-factory-zone-marker"));
   assert.ok(fleet.includes("aria-expanded={active && detailsOpen}"));
