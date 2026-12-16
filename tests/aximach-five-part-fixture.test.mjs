@@ -1250,7 +1250,7 @@ test("Process Universe sphere nodes reveal a real linked detail panel and can co
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../src/aximach-ui.css", import.meta.url), "utf8");
   assert.ok(scene.includes('aria-controls="process-orbit-selected-details"'));
-  assert.ok(scene.includes("aria-expanded={expandedOperationId===op.id}"));
+  assert.ok(scene.includes("aria-expanded={zone ? zone.operations.some(operation=>operation.id===selectedOperationId) : expandedOperationId===op.id}"));
   assert.ok(universe.includes('id="process-orbit-selected-details"'));
   assert.ok(universe.includes("{expandedOrbitOperation && <section"));
   assert.ok(universe.includes('onClick={() => setExpandedOperationId("")}'));
@@ -1732,7 +1732,7 @@ test("Process Map keeps route lines visible independently of arrowhead visibilit
   assert.ok(scene.includes("routeEdges.forEach(edge=>{"));
   assert.ok(scene.includes("if(showArrows){"));
   assert.ok(scene.includes("ganttSegment(i,geometryRows,ganttScale).center"));
-  assert.ok(scene.includes("[geometryRows,mode,ganttScale]"));
+  assert.ok(scene.includes("[geometryRows,mode,ganttScale,factoryZones]"));
   assert.ok(scene.includes("ganttDomain(geometryRows,ganttScale)"));
 });
 
