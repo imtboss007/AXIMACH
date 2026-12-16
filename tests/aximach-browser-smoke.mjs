@@ -246,15 +246,8 @@ try {
   }));
   if(Number.parseFloat(touchTarget.minHeight)<44||touchTarget.height<44)
     throw new Error("Common workspace shortcuts must retain 44px minimum targets: "+JSON.stringify(touchTarget));
-  const backgroundPicker=page.getByRole("combobox",{name:"Dashboard background"});
-  if(await backgroundPicker.locator("option").count()!==15)throw new Error("Dashboard must expose the 15 verified background presets.");
-  await backgroundPicker.selectOption("halftone");
-  const backgroundState=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>({
-    preset:root.getAttribute("data-axdash-bg"),image:getComputedStyle(root).backgroundImage
-  }));
-  if(backgroundState.preset!=="halftone"||!backgroundState.image.includes("radial-gradient"))
-    throw new Error("Dashboard background preset must apply a real visual treatment: "+JSON.stringify(backgroundState));
-  await backgroundPicker.selectOption("mat");
+  if(await page.getByRole("combobox",{name:"Dashboard background"}).count()!==0)
+    throw new Error("Visual theme controls belong in Settings, not the operational dashboard status row.");
   const commonWorkspaceButtons=page.locator("[data-testid='dashboard-common-workspaces'] button");
   if(await commonWorkspaceButtons.count()!==6)
     throw new Error("The Overview must restore all six common manufacturing workspace shortcuts.");
@@ -265,29 +258,30 @@ try {
   const workspaceLabels=await commonWorkspaceButtons.locator("strong").allTextContents();
   if(JSON.stringify(workspaceLabels)!==JSON.stringify(["Companies","Purchase orders","Components","Vendor network","Production","Process routes"]))
     throw new Error("Common workspace shortcuts must retain their six named manufacturing destinations: "+JSON.stringify(workspaceLabels));
-  const cardContract=await commonWorkspaceButtons.first().evaluate(element=>{
-    const style=getComputedStyle(element),grid=getComputedStyle(element.parentElement);
+  const navigationRow=await commonWorkspaceButtons.first().evaluate(element=>{
+    const style=getComputedStyle(element),grid=getComputedStyle(element.parentElement),icon=element.querySelector(".axdash-workspace-icon");
     return {
       height:element.getBoundingClientRect().height,
       minHeight:Number.parseFloat(style.minHeight),
       columns:grid.gridTemplateColumns.split(" ").length,
       radius:Number.parseFloat(style.borderTopLeftRadius),
-      icon:!!element.querySelector(".axdash-workspace-icon svg"),
-      description:!!element.querySelector("small")?.textContent.trim()
+      iconSize:icon?icon.getBoundingClientRect().width:0,
+      description:!!element.querySelector("small")?.textContent.trim(),
+      background:style.backgroundColor
     };
   });
-  if(cardContract.height<120||cardContract.minHeight<120||cardContract.columns!==3||
-    cardContract.radius<8||!cardContract.icon||!cardContract.description)
-    throw new Error("Common workspace shortcuts must be full icon-led desktop feature cards: "+JSON.stringify(cardContract));
+  if(navigationRow.height<44||navigationRow.minHeight<44||navigationRow.columns!==3||
+    navigationRow.radius>2||navigationRow.iconSize>32||!navigationRow.description)
+    throw new Error("Overview shortcuts must be compact, aligned navigation rows rather than oversized cards: "+JSON.stringify(navigationRow));
   await page.setViewportSize({width:390,height:844});
-  const mobileCardContract=await commonWorkspaceButtons.first().evaluate(element=>({
+  const mobileNavigation=await commonWorkspaceButtons.first().evaluate(element=>({
     height:element.getBoundingClientRect().height,
     columns:getComputedStyle(element.parentElement).gridTemplateColumns.split(" ").length,
     right:element.getBoundingClientRect().right,
     viewport:document.documentElement.clientWidth
   }));
-  if(mobileCardContract.height<120||mobileCardContract.columns!==2||mobileCardContract.right>mobileCardContract.viewport+1)
-    throw new Error("Workspace feature cards must remain two-column, touch-sized and in-bounds on Android-width screens: "+JSON.stringify(mobileCardContract));
+  if(mobileNavigation.height<44||mobileNavigation.columns!==2||mobileNavigation.right>mobileNavigation.viewport+1)
+    throw new Error("Overview navigation rows must remain two-column and in-bounds at Android width: "+JSON.stringify(mobileNavigation));
   await page.setViewportSize({width:1440,height:1000});
   const dashboardMotionStyle=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>{
     const node=root.querySelector(".oa-stage");
@@ -655,33 +649,19 @@ try {
   await page.locator("[data-view='production'] .axdash-full-worklist").waitFor();
   const shopFloorRows=page.locator("[data-view='production'] .axdash-full-worklist .axdash-operation-row");
   const initialShopFloorRows=await shopFloorRows.count();
-  if(initialShopFloorRows>8)throw new Error("Shop Floor should open with a compact eight-row worklist, not an endless record dump.");
+  if(initialShopFloorRows>5)throw new Error("Shop Floor should open with a five-row compact worklist, not an endless record dump.");
   const worklistExpand=page.locator("[data-view='production'] .axdash-worklist-footer button");
   if(await worklistExpand.count()===1){
     await worklistExpand.click();
     const expandedRows=await shopFloorRows.count();
-    if(expandedRows<=8)throw new Error("Show all operations did not expand the Shop Floor worklist.");
+    if(expandedRows<=5)throw new Error("Show all operations did not expand the Shop Floor worklist.");
     await page.locator("[data-view='production'] .axdash-worklist-footer button").click();
-    if(await shopFloorRows.count()>8)throw new Error("Compact worklist did not return to eight visible records.");
+    if(await shopFloorRows.count()>5)throw new Error("Compact worklist did not return to five visible records.");
   }
   const productionMetricsBox=await page.locator("[data-view='production'] [data-testid='dashboard-production-metrics']").boundingBox();
   const factoryPanelBox=await page.locator("[data-view='production'] [data-testid='dashboard-factory-floor']").boundingBox();
   if(!productionMetricsBox||!factoryPanelBox||productionMetricsBox.y>=factoryPanelBox.y)
     throw new Error("Shop Floor execution totals must appear before the optional factory floor visual.");
-  await page.locator("[data-testid='dashboard-factory-floor'] button").filter({hasText:"Open 3D factory floor"}).click();
-  const blueprintButton=page.locator("[data-testid='dashboard-factory-floor'] button").filter({hasText:"Blueprint reveal"});
-  await blueprintButton.waitFor({state:"visible",timeout:10000});
-  await blueprintButton.click();
-  const blueprintState=await page.locator("[data-testid='factory-blueprint-stage']").evaluate(element=>({
-    active:element.classList.contains("is-blueprint"),
-    overlay:getComputedStyle(element,":after").backgroundImage,
-    buttonPressed:element.parentElement.querySelector("button[aria-pressed='true']")!==null
-  }));
-  if(!blueprintState.active||!blueprintState.overlay.includes("linear-gradient"))
-    throw new Error("Blueprint reveal must visibly transform the existing factory scene: "+JSON.stringify(blueprintState));
-  await page.locator("[data-testid='dashboard-factory-floor'] button").filter({hasText:"Show solid floor"}).click();
-  if(await page.locator("[data-testid='factory-blueprint-stage'].is-blueprint").count()!==0)
-    throw new Error("Blueprint reveal must return to the assembled factory scene.");
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
   await shopFloorAtlas.waitFor({state:"visible",timeout:10000});
   await page.setViewportSize({width:390,height:844});
@@ -715,27 +695,39 @@ try {
   if(await shopFloorAtlas.getAttribute("data-lens")!=="flow")throw new Error("Shop Floor Operations Atlas route-topology lens did not restore.");
   console.log("PASS Shop Floor Operations Atlas: saved route stages, route topology, schedule and resource lenses");
   const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
-  await factoryFloorPanel.getByRole("button",{name:"Open 3D factory floor"}).click();
+  await factoryFloorPanel.getByRole("button",{name:"Expand 3D process schematic"}).click();
   const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
   await factoryCanvas.waitFor({state:"visible",timeout:10000});
   const factoryCanvasBounds=await factoryCanvas.boundingBox();
-  if(!factoryCanvasBounds||factoryCanvasBounds.width<280||factoryCanvasBounds.height<300)throw new Error("Shop Floor 3D workcell renderer did not size to its dashboard container.");
-  const factoryWorkcell=factoryFloorPanel.locator(".ax-full3d-label").first();
-  await factoryWorkcell.waitFor({state:"visible",timeout:10000});
-  await factoryWorkcell.click();
-  if(!(await factoryWorkcell.evaluate(element=>element.classList.contains("selected"))))throw new Error("Selecting a factory workcell did not focus its operation record.");
+  if(!factoryCanvasBounds||factoryCanvasBounds.width<280||factoryCanvasBounds.height<280)throw new Error("Shop Floor process schematic did not size to its dashboard container.");
+  const factorySurface=await factoryCanvas.evaluate(element=>({
+    background:getComputedStyle(element.parentElement).backgroundColor,
+    height:element.getBoundingClientRect().height
+  }));
+  if(factorySurface.height>450||factorySurface.background==="rgba(0, 0, 0, 0)")throw new Error("Factory schematic must use a bounded opaque dark canvas: "+JSON.stringify(factorySurface));
+  const factoryWorkcells=factoryFloorPanel.locator(".ax-full3d-factory-marker");
+  if(await factoryWorkcells.count()!==37)throw new Error("Factory schematic must retain every saved operation as a selectable numbered marker.");
+  const markerBounds=await factoryWorkcells.first().boundingBox();
+  if(!markerBounds||markerBounds.width>42||markerBounds.height>42||markerBounds.width<30||markerBounds.height<30)
+    throw new Error("Factory process markers must be compact 38px selectors, not floating operation cards: "+JSON.stringify(markerBounds));
+  await factoryWorkcells.first().click();
+  if(!await factoryWorkcells.first().evaluate(element=>element.classList.contains("selected")))throw new Error("Selecting a workcell marker did not focus its operation.");
+  if(!(await factoryFloorPanel.locator("[data-testid='factory-selected-operation']").isVisible()))throw new Error("Selected operation summary did not update below the schematic.");
   const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
   await factoryMotion.waitFor({state:"visible",timeout:5000});
-  if(await factoryMotion.isDisabled()){
-    if((await factoryMotion.innerText()).trim()!=="Reduced motion"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
+  if(factoryMotion.isDisabled){
+    if((await factoryMotion.innerText()).trim()!=="Motion reduced"||await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Reduced-motion preference did not safely disable factory auto-rotation.");
   }else{
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("off"))
-      throw new Error("Factory floor motion should be disabled until the user explicitly enables it.");
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
+      throw new Error("Factory schematic rotation should be paused until explicitly enabled.");
     await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="true")throw new Error("Factory floor motion did not enable after explicit user input.");
+    if(await factoryMotion.getAttribute("aria-pressed")!=="true"||!(await factoryMotion.innerText()).includes("Pause"))
+      throw new Error("Factory schematic rotation did not enable after user input.");
     await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory floor motion did not stop after the user paused it.");
+    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
+      throw new Error("Factory schematic rotation did not pause after user input.");
   }
+  await factoryFloorPanel.getByRole("button",{name:"Collapse 3D process schematic"}).click();
   await dashboardModes.filter({ hasText: "Business network" }).click();
   const networkView=page.locator("[data-view='network']");
   await networkView.locator("[data-testid='dashboard-cockpit-universe']").waitFor({state:"visible",timeout:10000});
@@ -754,12 +746,12 @@ try {
   await page.locator("[data-testid='dashboard-command-graphics']").waitFor({state:"visible",timeout:10000});
   const machineFleet=page.locator("[data-testid='dashboard-machine-fleet']");
   await machineFleet.waitFor({state:"visible",timeout:10000});
-  if(await machineFleet.locator(".axdash-machine-unit").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
+  if(await machineFleet.locator(".axdash-fleet-register-row").count()!==3)throw new Error("Shop Floor machine fleet did not render the three saved machine assets.");
   const machineSearch=machineFleet.getByRole("searchbox",{name:"Search machines"});
   await machineSearch.fill("ASTER-CNC-01");
   if(await machineFleet.locator(".axdash-machine-unit").count()!==1)throw new Error("Machine fleet search did not narrow the saved assets.");
   await machineFleet.locator(".axdash-machine-unit").click();
-  if(!(await machineFleet.locator(".axdash-machine-inspector").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
+  if(!(await machineFleet.locator(".axdash-machine-inspector-compact").getByText("Five-axis machining centre").count()))throw new Error("Selecting a machine did not update its capability inspector.");
   await machineFleet.getByRole("button",{name:"Clear machine search"}).click();
   const runningMachineFilter=machineFleet.locator(".axdash-filterbar button").filter({hasText:"Running"});
   await runningMachineFilter.click();
