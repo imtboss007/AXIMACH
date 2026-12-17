@@ -300,7 +300,7 @@ test("Main dashboard leads with the real job traveller instead of a generic KPI 
   const overviewEnd = dashboard.indexOf('{view === "production" &&', overviewStart);
   assert.ok(overviewStart >= 0 && overviewEnd > overviewStart, "Overview surface must exist.");
   const overview = dashboard.slice(overviewStart, overviewEnd);
-  assert.ok(overview.includes("Shop-floor pulse"),
+  assert.ok(overview.includes("Operations control"),
     "Overview should lead with a concise live operations summary.");
   assert.ok(overview.includes("axdash-overview-pulse") && overview.includes("axdash-overview-next"),
     "The single overview pulse must contain the saved status totals and one next-stage pointer.");
