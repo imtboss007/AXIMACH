@@ -671,8 +671,10 @@ try {
     width:element.getBoundingClientRect().width,
     height:element.getBoundingClientRect().height
   }));
+  const factoryMapViewBox=(factoryMapState.viewBox||"").split(" ").filter(Boolean);
   if(factoryMapState.ariaLabel!=="Isometric schematic of saved AXIMACH manufacturing process cells"||
-     !/^0 0 800 \\d+$/.test(factoryMapState.viewBox||"")||
+     factoryMapViewBox.length!==4||factoryMapViewBox[0]!=="0"||factoryMapViewBox[1]!=="0"||
+     factoryMapViewBox[2]!=="800"||Number(factoryMapViewBox[3])<200||
      factoryMapState.width<280||factoryMapState.height<260)
     throw new Error("Factory layout must render its labelled, responsive SVG process-cell schematic: "+JSON.stringify(factoryMapState));
   const factoryCells=factoryMap.locator("g.ax-factory-cell[role='button']");
@@ -702,7 +704,7 @@ try {
   await factorySelectedOperation.waitFor({state:"visible",timeout:5000});
   if(!(await factorySelectedOperation.innerText()).includes("SELECTED OPERATION"))
     throw new Error("Selected process-cell stage did not update the saved-operation inspector.");
-  const factoryLegend=(await factoryFloorPanel.locator(".ax-factory-map-legend").innerText()).replace(/\\s+/g," ");
+  const factoryLegend=await factoryFloorPanel.locator(".ax-factory-map-legend").innerText();
   if(!factoryLegend.includes("Connections come from saved route relationships")&&
      !factoryLegend.includes("No explicit route relationships are saved"))
     throw new Error("Factory layout must explain whether its route links are backed by saved relationships.");
