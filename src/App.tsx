@@ -613,7 +613,7 @@ function App() {
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
         <button className="brand-lockup" onClick={() => selectModule("dashboard")} title="AXIMACH — Manufacturing OS">
-          <span className="brand-symbol" aria-hidden="true"><img src="/aximach-mark.svg" alt="" width="39" height="39" /></span>
+          <span className="brand-symbol" aria-hidden="true"><img src="./aximach-mark.svg" alt="" width="39" height="39" /></span>
           <span className="brand-copy"><strong>AXIMACH</strong>{" "}<small>Manufacturing OS</small></span>
         </button>
 

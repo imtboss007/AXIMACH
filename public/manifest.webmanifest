@@ -9,7 +9,6 @@
   "background_color": "#081722",
   "theme_color": "#0b1c2a",
   "icons": [
-    {"src":"./aximach-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"},
-    {"src":"./aximach-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+    {"src":"./aximach-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
 }

@@ -1289,7 +1289,7 @@ test("AXIMACH precision brand mark is shared by desktop, mobile, web and native 
   const logo=source("public/aximach-mark.svg");
   const manifest=source("public/manifest.webmanifest");
   const generator=source("scripts/generate-brand-icons.py");
-  assert.ok(app.includes('<img src="/aximach-mark.svg"'),"The same vector mark must appear in the PC and phone application header.");
+  assert.ok(app.includes('<img src="./aximach-mark.svg"'),"The same relative vector mark must work in the PC and phone application header.");
   assert.ok(styles.includes(".brand-symbol img")&&styles.includes("@media(max-width:820px)"));
   assert.ok(index.includes('href="./manifest.webmanifest"')&&index.includes('href="./apple-touch-icon.png"'));
   assert.ok(logo.includes('viewBox="0 0 512 512"')&&logo.includes("#102b3b")&&logo.includes("#a5f2f1"));
