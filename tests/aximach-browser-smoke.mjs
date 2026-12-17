@@ -673,7 +673,7 @@ try {
   await overviewPulse.waitFor({state:"visible",timeout:10000});
   if(await overviewPulse.locator(".axdash-operation-row, .axdash-search").count()!==0)
     throw new Error("Overview must not repeat the full searchable operation queue.");
-  if(!(await overviewPulse.getByRole("heading",{name:"Shop-floor pulse"}).isVisible()))
+  if(!(await overviewPulse.getByRole("heading",{name:"Operations control"}).isVisible()))
     throw new Error("Overview must lead with a compact operations snapshot.");
 
   await dashboardModes.filter({hasText:"Shop floor"}).click();
@@ -693,6 +693,30 @@ try {
     throw new Error("Selecting a sequence stage did not update the active operation.");
   if(!(await shopWork.locator("[data-testid='selected-work-stage']").isVisible()))
     throw new Error("Selected operation did not open the single-stage inspector.");
+
+  const stagePresentation=await firstOperation.evaluate(element=>{
+    const title=element.querySelector(".axdash-sequence-step-title");
+    return {
+      width:element.getBoundingClientRect().width,
+      height:element.getBoundingClientRect().height,
+      titleSize:title?Number.parseFloat(getComputedStyle(title).fontSize):0,
+      titleColor:title?getComputedStyle(title).color:"",
+      background:getComputedStyle(element).backgroundColor,
+      metaSize:element.querySelector(".axdash-sequence-step-meta em")?
+        Number.parseFloat(getComputedStyle(element.querySelector(".axdash-sequence-step-meta em")).fontSize):0
+    };
+  });
+  if(stagePresentation.width<145||stagePresentation.height<90||
+     stagePresentation.titleSize<11||stagePresentation.metaSize<9){
+    throw new Error("Route stage cards must be wide and readable: "+JSON.stringify(stagePresentation));
+  }
+  const inspectorTypography=await shopWork.locator("[data-testid='selected-work-stage']").evaluate(element=>{
+    const size=selector=>{const node=element.querySelector(selector);return node?Number.parseFloat(getComputedStyle(node).fontSize):0;};
+    return {heading:size(".axdash-stage-inspector-head h3"),label:size(".axdash-stage-progress span"),value:size(".axdash-stage-facts dd")};
+  });
+  if(inspectorTypography.heading<15||inspectorTypography.label<9.5||inspectorTypography.value<11.5)
+    throw new Error("Selected operation details must remain readable: "+JSON.stringify(inspectorTypography));
+
   console.log("PASS Shop Floor Work: horizontal sequence, one selected stage and no expandable operation cards");
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Factory layout"}).click();
