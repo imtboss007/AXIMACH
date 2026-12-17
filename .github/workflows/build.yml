@@ -153,6 +153,10 @@ jobs:
             if ($attempt -eq 3) { exit $LASTEXITCODE }
             Start-Sleep -Seconds (15 * $attempt)
           }
+      - name: Generate AXIMACH Windows application and installer icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform windows
       - name: Check Electron main-process syntax
         run: node --check electron/main.cjs
       - name: Package Windows installer
@@ -298,6 +302,10 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
+      - name: Generate AXIMACH Android launcher and adaptive icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform android
       - name: Configure resilient Android Maven repositories
         run: |
           python - <<'PY'

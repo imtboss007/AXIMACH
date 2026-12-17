@@ -1279,3 +1279,25 @@ test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edge
   assert.ok(atlas.includes('data-testid="resource-transport-handoffs"')&&atlasVisual.includes(".oa-resource-grid"));
   assert.ok(atlas.includes('lens==="flow"&&renderFocus("mobile")'));
 });
+
+test("AXIMACH precision brand mark is shared by desktop, mobile, web and native download builds",()=>{
+  const app=source("src/App.tsx");
+  const styles=source("src/styles.css");
+  const index=source("index.html");
+  const packageJson=JSON.parse(source("package.json"));
+  const workflow=source(".github/workflows/build.yml");
+  const logo=source("public/aximach-mark.svg");
+  const manifest=source("public/manifest.webmanifest");
+  const generator=source("scripts/generate-brand-icons.py");
+  assert.ok(app.includes('<img src="/aximach-mark.svg"'),"The same vector mark must appear in the PC and phone application header.");
+  assert.ok(styles.includes(".brand-symbol img")&&styles.includes("@media(max-width:820px)"));
+  assert.ok(index.includes('href="./manifest.webmanifest"')&&index.includes('href="./apple-touch-icon.png"'));
+  assert.ok(logo.includes('viewBox="0 0 512 512"')&&logo.includes("#102b3b")&&logo.includes("#a5f2f1"));
+  assert.ok(manifest.includes("AXIMACH Manufacturing OS")&&manifest.includes("aximach-icon-512.png"));
+  assert.ok(packageJson.build.win.icon==="assets/icons/aximach.ico");
+  assert.ok(packageJson.build.nsis.installerIcon==="assets/icons/aximach.ico");
+  assert.ok(packageJson.build.nsis.uninstallerIcon==="assets/icons/aximach.ico");
+  assert.ok(generator.includes("ic_launcher_round.png")&&generator.includes("mipmap-anydpi-v26"));
+  assert.ok(workflow.includes("Generate AXIMACH Windows application and installer icons")&&
+    workflow.includes("Generate AXIMACH Android launcher and adaptive icons"));
+});
