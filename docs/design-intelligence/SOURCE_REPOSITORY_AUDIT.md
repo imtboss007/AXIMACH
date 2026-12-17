@@ -180,10 +180,10 @@ The full source-level detail and duplicate resolution remain in `docs/RECOVERED_
 
 | Status | Entries | Meaning |
 |---|---:|---|
-| VERIFIED | 26 | Repository/source and key licence or capability reviewed |
-| REPO_FOUND_ONLY | 12 | A likely repository was found; full source/licence audit remains |
-| NOT_VERIFIED_OFFICIAL | 1 | Search surfaced a clone, not a confirmed official source |
-| NOT_INVESTIGATED | 118 | Retained in the backlog; existence/licence/compatibility not yet claimed |
+| VERIFIED | 36 | Original 157-entry A–K subset; reconciled 13 Dec 2026 |
+| REPO_FOUND_ONLY | 13 | Original 157-entry A–K subset; full source/licence audit remains |
+| NOT_VERIFIED_OFFICIAL | 3 | Original 157-entry A–K subset; official identity remains unresolved |
+| NOT_INVESTIGATED | 105 | Retained in the backlog; existence/licence/compatibility not yet claimed |
 
 The status list is also searchable through:
 
