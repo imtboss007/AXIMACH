@@ -1264,7 +1264,22 @@ test("Dashboard Shop Floor sequence cards and selected-stage inspector remain re
 test("industrial dashboard cards stay compact and selected route stages retain dark readable contrast",()=>{
   const visual=source("src/aximach-main-dashboard-design.css");
   assert.ok(visual.includes("min-height:80px!important"),"Quick-access cards must retain a compact, touch-safe height for the icon and readable title/detail pair.");
-  assert.ok(visual.includes("width:112px!important")&&visual.includes("height:74px!important"),"Route-stage cards must use the compact sequence footprint.");
+  assert.ok(visual.includes("width:170px!important")&&visual.includes("height:96px!important"),"Worklist sequence stages must be large enough to scan without tiny text.");
   assert.ok(visual.includes("background:#132a35!important"),"Route-stage cards must retain the dark industrial surface.");
   assert.ok(visual.includes("content:none!important;display:none!important"),"Decorative pulse rings must not dominate the dashboard.");
+});
+ 
+test("Shop Floor mobile cell directory and selected-stage inspectors avoid repeated panels",()=>{
+  const factory=source("src/FactoryFloorLayout.tsx");
+  const factoryVisual=source("src/factory-floor-layout.css");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const atlas=source("src/OperationsAtlas.tsx");
+  const atlasVisual=source("src/operations-atlas.css");
+  assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes('className="ax-factory-mobile-cell"'));
+  assert.ok(factoryVisual.includes(".ax-factory-mobile-grid{display:grid")&&factoryVisual.includes(".ax-factory-map-frame{display:none!important}"));
+  assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
+  assert.ok(!dashboard.includes("Ambient effects on"));
+  assert.ok(atlas.includes('className="oa-schedule-facts"')&&atlas.includes('className="oa-stage-selector"'));
+  assert.ok(atlas.includes('data-testid="resource-transport-handoffs"')&&atlasVisual.includes(".oa-resource-grid"));
+  assert.ok(atlas.includes('lens==="flow"&&renderFocus("mobile")'));
 });

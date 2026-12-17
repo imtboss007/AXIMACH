@@ -2662,18 +2662,18 @@
 /* Compact route traveller footprint: keep the complete stage and progress cue
    inside a short horizontal card without reducing the label to unreadable text. */
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
-  grid-auto-columns:120px!important;gap:8px!important;min-height:86px!important;padding:6px 2px!important;
+  grid-auto-columns:178px!important;gap:9px!important;min-height:106px!important;padding:8px 2px!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:12px minmax(29px,1fr) 10px 2px!important;
-  gap:3px!important;align-items:stretch!important;justify-items:stretch!important;
-  width:112px!important;min-width:112px!important;max-width:112px!important;
-  height:74px!important;min-height:74px!important;max-height:74px!important;
-  padding:4px 6px!important;overflow:hidden!important;
+  grid-template-rows:13px minmax(38px,1fr) 13px 3px!important;
+  gap:5px!important;align-items:stretch!important;justify-items:stretch!important;
+  width:170px!important;min-width:170px!important;max-width:170px!important;
+  height:96px!important;min-height:96px!important;max-height:96px!important;
+  padding:8px 10px!important;overflow:hidden!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-title{
-  font-size:10.5px!important;line-height:1.15!important;max-height:2.3em!important;
+  font-size:13px!important;line-height:1.2!important;max-height:2.4em!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta{
   gap:3px!important;
@@ -2682,7 +2682,7 @@
   font-size:8px!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta b{
-  font-size:8px!important;
+  font-size:9px!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected{
   background:#132a35!important;color:#f0f9ff!important;
@@ -2693,10 +2693,33 @@
 }
 @media(max-width:560px){
   .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
-    grid-auto-columns:120px!important;min-height:86px!important;
+    grid-auto-columns:170px!important;min-height:106px!important;
   }
   .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
-    width:112px!important;min-width:112px!important;max-width:112px!important;
-    height:74px!important;min-height:74px!important;max-height:74px!important;
+    width:162px!important;min-width:162px!important;max-width:162px!important;
+    height:94px!important;min-height:94px!important;max-height:94px!important;
   }
+}
+
+ 
+/* Shop-floor worklist: readable labels, one calm route rail, usable touch controls. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading h2{font:650 24px/1.15 "Space Grotesk",Inter,sans-serif!important;letter-spacing:-.035em!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading p{max-width:680px;font:450 13px/1.5 Inter,ui-sans-serif,sans-serif!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-search{min-height:50px!important;padding-inline:13px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-search input{font-size:14px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar{display:flex!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:thin!important;scroll-snap-type:x proximity!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar button{flex:1 0 66px!important;min-height:46px!important;padding:7px 8px!important;justify-content:center!important;font-size:11px!important;white-space:nowrap!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-branch-tabs button{min-height:42px!important;padding-inline:13px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-branch-tabs button strong{font-size:11px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>div>strong{font-size:15px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>div>span{font-size:9px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>small{font-size:10px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector{border-radius:7px!important;background:var(--axdash-control-panel)!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector-head h3{font-size:18px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-facts dd{font-size:12px!important}
+@media(max-width:560px){
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading h2{font-size:22px!important}
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading p{font-size:12.5px!important}
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar button{flex-basis:68px!important}
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading{align-items:flex-start!important;flex-direction:column!important}
 }

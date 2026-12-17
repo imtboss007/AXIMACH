@@ -223,10 +223,11 @@ export default function FactoryFloorLayout({
   return <div className={"ax-factory-layout"+(vfxEnabled?" has-vfx":"")} data-testid="factory-process-layout">
     <div className="ax-factory-map-heading">
       <div>
-        <span className="ax-factory-overline">FACTORY PROCESS-CELL MAP</span>
-        <strong>{zones.length} process cells <i/> {operations.length} saved operations <i/> {routeConnections.length} linked cell paths</strong>
+        <span className="ax-factory-overline">FACTORY OPERATIONS / CELL DIRECTORY</span>
+        <h2>Factory process cells</h2>
+        <strong>{zones.length} cells <i/> {operations.length} saved operations <i/> {routeConnections.length} linked paths</strong>
       </div>
-      <small>Choose a cell to inspect its saved work</small>
+      <small>Select a cell to inspect its saved stages</small>
     </div>
     <div className="ax-factory-map-frame">
       <svg className="ax-factory-map-svg" viewBox={"0 0 800 "+mapHeight} role="img"
@@ -330,6 +331,33 @@ export default function FactoryFloorLayout({
             onClick={()=>activate(first.id)}/>;
         })}
       </div>
+    </div>
+    <div className="ax-factory-mobile-grid" data-testid="factory-mobile-cell-grid" role="group" aria-label="Factory process cells">
+      {zones.map((zone,index)=>{
+        const selected=selectedZone?.id===zone.id;
+        const tone=statusTone(zone.operations);
+        const running=zone.operations.filter(operation=>operation.status==="Running").length;
+        const done=zone.operations.filter(operation=>operation.status==="Complete").length;
+        const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
+        const first=zone.representative;
+        const isometric=zone.kind==="machining"||zone.kind==="lathe"||zone.kind==="edm"||
+          zone.kind==="welding"||zone.kind==="laser"||zone.kind==="saw"||
+          zone.kind==="grinding"||zone.kind==="gear-cutting"||zone.kind==="heat-treatment"||
+          zone.kind==="metrology";
+        return <button type="button" key={zone.id}
+          className={"ax-factory-mobile-cell"+(selected?" is-selected":"")}
+          data-has-running={String(running>0)} data-has-exception={String(held>0)}
+          aria-pressed={selected} aria-label={zone.label+", "+zone.operations.length+" saved stages"}
+          onClick={()=>activate(first.id)}>
+          <span className="ax-factory-mobile-cell-top"><b>{String(index+1).padStart(2,"0")}</b><small>{zone.operations.length} {zone.operations.length===1?"STAGE":"STAGES"}</small></span>
+          <strong>{zone.label}</strong>
+          <span className="ax-factory-mobile-cell-machine">
+            <svg viewBox="0 0 120 70" aria-hidden="true" focusable="false"><MachineGlyph kind={isometric?String(zone.kind):"workcell"} tone={tone}/></svg>
+            <em>{first.name}</em>
+          </span>
+          <span className="ax-factory-mobile-cell-status"><i style={{background:tone}}/>{running?running+" running":held?held+" on hold":done===zone.operations.length?"Complete":done+" complete"}</span>
+        </button>;
+      })}
     </div>
     {selectedZone&&<section className="ax-factory-stage-register" aria-label="Saved stages in selected process cell">
       <div className="ax-factory-stage-register-head">

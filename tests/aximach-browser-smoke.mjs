@@ -596,29 +596,36 @@ try {
   await operationsAtlas.getByRole("button",{name:/Schedule/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-schedule']").count()!==1)throw new Error("Operations Atlas schedule lens did not render.");
   const scheduleRail=operationsAtlas.locator("[data-testid='schedule-stage-rail']");
-  const scheduleTimeline=operationsAtlas.locator("[data-testid='schedule-timeline']");
-  if(await scheduleRail.locator(".oa-schedule-chip").count()<2||
-    await operationsAtlas.locator(".oa-time-row").count()!==0||
-    await scheduleTimeline.locator(".oa-schedule-window").count()<4){
-    throw new Error("Schedule must show planned/actual windows within horizontal stage cards, not a vertical operation ledger.");
+  if(await scheduleRail.locator(".oa-stage-chip").count()<2||
+    await operationsAtlas.locator(".oa-schedule-timeline,.oa-schedule-chip,.oa-time-row").count()!==0||
+    await operationsAtlas.locator("[data-testid='schedule-selected-facts']>div").count()!==2){
+    throw new Error("Schedule must keep one selected-stage planned/actual fact pair instead of repeating empty date cards.");
   }
-  const firstScheduleChip=scheduleRail.locator(".oa-schedule-chip").first();
-  if(await firstScheduleChip.locator(".oa-window-planned.is-range").count()!==1||
-    await firstScheduleChip.locator(".oa-window-actual.is-missing").count()!==1||
-    await firstScheduleChip.locator(".oa-window-actual .oa-schedule-window-track i").count()!==0){
-    throw new Error("Schedule must draw only recorded planned dates and leave absent actual dates explicitly missing.");
-  }
+  const scheduleFacts=await operationsAtlas.locator("[data-testid='schedule-selected-facts']").innerText();
+  if(!scheduleFacts.includes("PLANNED WINDOW")||!scheduleFacts.includes("ACTUAL WINDOW"))
+    throw new Error("Selected schedule facts must distinguish planned and actual dates.");
+
   await scheduleRail.locator("button").nth(1).click();
   if(!(await operationsAtlas.locator(".oa-selected-window h3").innerText()))
     throw new Error("Schedule stage selection did not update the focused execution window.");
   await operationsAtlas.getByRole("button",{name:/Resources/}).click();
   if(await operationsAtlas.locator("[data-testid='operations-atlas-resources']").count()!==1)throw new Error("Operations Atlas resources lens did not render.");
   const resourceRail=operationsAtlas.locator("[data-testid='resource-stage-rail']");
-  if(await resourceRail.locator("button").count()<2||await operationsAtlas.locator(".oa-resource-rows").count()!==0)
-    throw new Error("Resources must use a horizontal stage explorer, not a repeated vertical resource ledger.");
+  if(await resourceRail.locator("button").count()<2||
+    await operationsAtlas.locator(".oa-resource-card,.oa-resource-pair,.oa-resource-rows").count()!==0||
+    await operationsAtlas.locator("[data-testid='resource-transport-handoffs']").count()!==1)
+    throw new Error("Resources must use a compact stage selector, flat machine/vendor fields and collapsible transport handoffs.");
   await resourceRail.locator("button").nth(1).click();
-  if(!(await operationsAtlas.locator(".oa-selected-resources h3").innerText()))
-    throw new Error("Resource stage selection did not update the machine/vendor inspector.");
+  if(!(await operationsAtlas.locator(".oa-selected-resources h3").innerText())||
+    await operationsAtlas.locator(".oa-resource-grid .oa-resource-field").count()!==2)
+    throw new Error("Resource stage selection did not update the single machine/vendor allocation summary.");
+  const handoffDisclosure=operationsAtlas.locator("[data-testid='resource-transport-handoffs']");
+  if(await handoffDisclosure.getAttribute("open")!==null)
+    throw new Error("Transport handoffs must remain collapsed until the operator asks to inspect them.");
+  await handoffDisclosure.locator("summary").click();
+  if(await handoffDisclosure.getAttribute("open")===null)
+    throw new Error("Transport handoffs disclosure did not open.");
+  await handoffDisclosure.locator("summary").click();
   const vendorAllocationText=await operationsAtlas.locator("[data-testid='vendor-allocation-count']").innerText();
   const expectedVendorStageCount=browserFixture.operations.length; // The fixture adapter assigns this saved vendor ID to every operation on the seeded PO line.
   if(!vendorAllocationText.includes(expectedVendorStageCount+" saved operation"))
@@ -799,7 +806,21 @@ try {
     throw new Error("Factory layout must explain whether its route links are backed by saved relationships.");
   if(!factoryLegend.includes("Cell positions are schematic, not measured coordinates."))
     throw new Error("Factory layout must disclose that process-cell positions are schematic, not measured coordinates.");
-  console.log("PASS Factory layout: compact three-bank SVG, native selectable process-cell buttons, saved route links, stage selection and operation inspector");
+  console.log("PASS Factory layout desktop: selectable schematic, saved route links, stage selection and operation inspector");
+
+  const desktopViewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
+  await page.setViewportSize({width:390,height:844});
+  const mobileFactoryGrid=factoryFloorPanel.locator("[data-testid='factory-mobile-cell-grid']");
+  await mobileFactoryGrid.waitFor({state:"visible",timeout:5000});
+  if(await mobileFactoryGrid.locator("button.ax-factory-mobile-cell").count()!==factoryCellCount||
+    await factoryMap.isVisible())
+    throw new Error("Phone Factory Layout must replace the wide SVG with a complete, visible process-cell directory.");
+  const firstMobileFactoryCell=mobileFactoryGrid.locator("button.ax-factory-mobile-cell").first();
+  await firstMobileFactoryCell.click();
+  if(await firstMobileFactoryCell.getAttribute("aria-pressed")!=="true"||
+    !(await firstMobileFactoryCell.innerText()).trim())
+    throw new Error("Selecting a phone process cell must visibly select the named cell, never a blank overlay.");
+  await page.setViewportSize(desktopViewport);
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");

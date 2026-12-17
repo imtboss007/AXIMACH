@@ -177,7 +177,6 @@ export default function DashboardWorkspace({
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
   const factoryProcessVfxEnabled = enabledVfx.includes("factory-process-flow");
-  const factoryProcessVfxUnavailable = prefersReducedMotion || capabilities.lowPower;
   const styleTokens = resolveDesignStyleTokens(designStyleId);
   const selectOperationWithTransition = (id: string) => {
     const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
@@ -477,6 +476,7 @@ export default function DashboardWorkspace({
     </div>}
 
     {view === "production" && <div className="axdash-view axdash-shop-floor-view" data-view="production">
+      {shopFloorTab==="work"&&<>
       <div className="axdash-production-banner axdash-panel">
         <div><span className="axdash-kicker">SHOP-FLOOR CONTROL / SAVED QUANTITIES</span><h2>Production execution</h2>
           <p>{operations.length} saved operations · progress and states are read from AXIMACH records.</p></div>
@@ -490,6 +490,7 @@ export default function DashboardWorkspace({
         <MetricTile label="Completed" value={completedOperations.length} detail="Marked complete" icon={CheckCircle2} tone="green" onClick={()=>{setFilter("complete");setShopFloorTab("work");}}/>
         <MetricTile label="Holds / overdue" value={exceptions.length} detail="Recorded attention" icon={CircleAlert} tone={exceptions.length?"red":"default"} onClick={()=>{setFilter("exceptions");setShopFloorTab("work");}}/>
       </div>
+      </>}
       <nav className="axdash-shop-floor-tabs" aria-label="Shop floor sections">
         {([
           {id:"work",label:"Work",count:operations.length},
@@ -526,22 +527,7 @@ export default function DashboardWorkspace({
         </div>
       </section>}
 
-      {shopFloorTab==="factory"&&<section className="axdash-panel axdash-factory-panel" data-testid="dashboard-factory-floor">
-        <div className="axdash-panel-heading">
-          <div>
-            <span className="axdash-kicker">FACTORY LAYOUT / SAVED PROCESS CELLS</span>
-            <h2>Factory process-cell map</h2>
-            <p>{factoryZoneCount} process cells grouped from {operations.length} saved operations. Select a workcell to inspect its work.</p>
-          </div>
-          <div className="axdash-factory-controls">
-            <button type="button" className="axdash-factory-vfx" aria-pressed={factoryProcessVfxEnabled}
-              title="Toggle the application-wide ambient visual effects preference"
-              onClick={()=>saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})}
-              disabled={factoryProcessVfxUnavailable}>
-              {prefersReducedMotion?"Motion reduced":capabilities.lowPower?"Low-power mode":factoryProcessVfxEnabled?"Ambient effects on":"Enable ambient effects"}
-            </button>
-          </div>
-        </div>
+      {shopFloorTab==="factory"&&<section className="axdash-factory-panel" data-testid="dashboard-factory-floor">
         <FactoryFloorLayout operations={operations} routeRelationships={routeRelationships}
           selectedOperationId={selectedOperation?.id||""}
           selectedOperation={selectedOperation}

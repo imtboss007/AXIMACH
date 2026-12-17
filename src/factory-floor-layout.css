@@ -152,3 +152,31 @@
   .ax-factory-map-heading strong{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.ax-factory-cell-control{transition:none}}
+ 
+@media(max-width:700px){
+  .ax-factory-map-frame{display:none!important}
+  .ax-factory-mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+  .ax-factory-mobile-cell{
+    display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;
+    min-height:132px;padding:11px;border:1px solid #38515f;border-radius:7px;
+    background:#122936;color:#edf5f7;text-align:left;cursor:pointer;
+    transition:border-color .16s ease,background-color .16s ease;
+  }
+  .ax-factory-mobile-cell.is-selected{border-color:#6fc9d2;background:#183744;box-shadow:inset 0 0 0 1px rgba(111,201,210,.18)}
+  .ax-factory-mobile-cell-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ax-factory-mobile-cell-top>b{color:#73d3dc;font:700 10px/1 ui-monospace,monospace}
+  .ax-factory-mobile-cell-top>small{color:#9eb1ba;font:650 9px/1 ui-monospace,monospace;letter-spacing:.06em}
+  .ax-factory-mobile-cell>strong{color:#f3f7f8;font:650 14px/1.18 Inter,ui-sans-serif,sans-serif}
+  .ax-factory-mobile-cell-machine{display:flex;align-items:center;gap:8px;min-width:0}
+  .ax-factory-mobile-cell-machine svg{width:48px;height:29px;flex:0 0 48px;overflow:visible}
+  .ax-factory-mobile-cell-machine em{overflow:hidden;color:#b8c8ce;font:500 10.5px/1.3 Inter,ui-sans-serif,sans-serif;font-style:normal;text-overflow:ellipsis}
+  .ax-factory-mobile-cell-status{display:flex;align-items:center;gap:6px;color:#99b0b9;font:550 9px/1.2 Inter,ui-sans-serif,sans-serif}
+  .ax-factory-mobile-cell-status i{width:6px;height:6px;flex:0 0 6px;border-radius:50%}
+  .ax-factory-stage-rail{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;gap:7px}
+  .ax-factory-stage{min-width:0;min-height:66px}
+  .ax-factory-stage>strong{font-size:10px}
+  .ax-factory-stage>small{font-size:8px}
+  .ax-factory-map-legend{gap:8px 10px}
+}
+@media(max-width:380px){.ax-factory-mobile-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ax-factory-mobile-cell{transition:none!important}}
