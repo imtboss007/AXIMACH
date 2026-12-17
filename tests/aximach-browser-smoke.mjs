@@ -830,17 +830,20 @@ try {
       let pathLength=0,arrowWidth=0,arrowHeight=0;
       try{pathLength=path?.getTotalLength()||0;const box=arrow?.getBBox();arrowWidth=box?.width||0;arrowHeight=box?.height||0;}catch{}
       return {hasPath:!!path,pathLength,stroke:style?.stroke||"",opacity:style?.opacity||"0",
-        strokeOpacity:style?.strokeOpacity||"0",hasArrow:!!arrow,arrowFill:arrow?getComputedStyle(arrow).fill:"",arrowWidth,arrowHeight};
+        strokeOpacity:style?.strokeOpacity||"0",hasArrow:!!arrow,arrowFill:arrow?getComputedStyle(arrow).fill:"",arrowWidth,arrowHeight,
+        targetPosition:arrow?.getAttribute("data-target-position")||"",arrowAngle:arrow?.getAttribute("data-arrow-angle")||""};
     })
   }));
   if(mobileGraphState.width<320||mobileGraphState.height<430||mobileGraphState.visibleNodes<2||
     mobileGraphState.visibleNodes>mobileGraphState.totalNodes||mobileGraphState.visibleEdges<1||mobileGraphState.focusOnly!=="true")
     throw new Error("Phone Factory Layout must open the compact connected graph, not a blank pane or card directory: "+
       JSON.stringify(mobileGraphState));
+  const expectedArrowAngles={left:0,right:Math.PI,top:Math.PI/2,bottom:-Math.PI/2};
   if(mobileGraphState.visibleEdges!==mobileGraphState.edgeCount||
     mobileGraphState.edgeVisuals.some(edge=>!edge.hasPath||edge.pathLength<30||edge.stroke==="none"||
       Number(edge.opacity)<.95||Number(edge.strokeOpacity)<.95||!edge.hasArrow||edge.arrowFill==="none"||
-      edge.arrowWidth<3||edge.arrowHeight<3)||
+      edge.arrowWidth<3||edge.arrowHeight<3||
+      Math.abs(Number(edge.arrowAngle)-expectedArrowAngles[edge.targetPosition])>.001))||
     Number(mobileGraphState.edgeLayerZ)<1||Number(mobileGraphState.nodeLayerZ)<=Number(mobileGraphState.edgeLayerZ))
     throw new Error("Phone Factory graph must paint every saved connector stroke and its directional arrowhead visibly between process cards: "+
       JSON.stringify(mobileGraphState));
