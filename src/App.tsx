@@ -480,6 +480,20 @@ function App() {
 
   const returnFromRouteFlow = () => {
     const target = routeFlowReturnTarget || { moduleId: "command-centre", context: {} as LinkedNavigationContext };
+    // Route Flow is a drill-down from the Dashboard. Return to its Overview
+    // instead of remounting the previously selected Shop Floor/other local view.
+    // Preserve every other dashboard preference and all manufacturing records.
+    if (target.moduleId === "dashboard") {
+      const preferenceKey = "aximach.dashboard.experience.v2";
+      try {
+        const stored = window.localStorage.getItem(preferenceKey);
+        const parsed = stored ? JSON.parse(stored) : {};
+        const preferences = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        window.localStorage.setItem(preferenceKey, JSON.stringify({ ...preferences, view: "command" }));
+      } catch {
+        try { window.localStorage.setItem(preferenceKey, JSON.stringify({ view: "command" })); } catch { /* storage may be unavailable */ }
+      }
+    }
     selectModule(target.moduleId,target.context);
   };
 
