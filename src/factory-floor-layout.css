@@ -288,3 +288,42 @@
 }
 .ax-factory-graph-node.is-focus-anchor:not(.is-selected){border-left-color:#83cdd7}
 
+
+
+/* Factory process graph: keep the SVG connector layer visible on mobile and desktop.
+   The HTML edge-label layer is deliberately separate, so visible badges cannot
+   disguise a missing SVG line or endpoint arrow. */
+.ax-factory-react-flow-canvas .react-flow__edges{
+  z-index:1!important;
+  overflow:visible!important;
+}
+.ax-factory-react-flow-canvas .react-flow__edge,
+.ax-factory-react-flow-canvas .react-flow__edge>svg{
+  overflow:visible!important;
+}
+.ax-factory-react-flow-canvas .react-flow__edge-path{
+  stroke-width:3px!important;
+  stroke-opacity:1!important;
+  opacity:1!important;
+  stroke-linecap:round!important;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.72));
+}
+.ax-factory-react-flow-canvas .react-flow__nodes{z-index:2!important}
+.ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{z-index:3!important}
+.ax-factory-react-flow-canvas .manufacturing-edge-marker-html{
+  background:#102a36!important;
+  border-width:1.6px!important;
+  opacity:1!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.48)!important;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend{gap:5px}
+.ax-factory-map-legend .ax-factory-route-type-legend i{
+  width:19px;height:0;flex:0 0 19px;
+  border:0;border-top:2.5px solid #6f9eae;border-radius:0;background:transparent;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend b{
+  color:#d6e9ee;font:800 10px/1 ui-monospace,monospace;
+}
+@media(prefers-reduced-motion:reduce){
+  .ax-factory-react-flow-canvas .react-flow__edge-path{filter:none}
+}
