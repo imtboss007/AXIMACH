@@ -1,5 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { Handle, Position, useNodesInitialized, useReactFlow } from "@xyflow/react";
+import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
+import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { getFactoryProcessZones } from "./ProcessScene3D";
 import type { OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
 
@@ -163,18 +166,100 @@ function stageCode(operation: OperationRecord) {
   return operationCode(operation);
 }
 
+
+type FactoryCellNodeData = {
+  zoneId:string;
+  firstOperationId:string;
+  firstOperationName:string;
+  firstOperationCode:string;
+  label:string;
+  kind:string;
+  tone:string;
+  cellNumber:string;
+  stageCount:number;
+  running:number;
+  completed:number;
+  held:number;
+  quantityDone:number;
+  quantityTotal:number;
+  percent:number;
+  selected:boolean;
+};
+type FactoryCellGraphNode = Node<FactoryCellNodeData,"factoryCell">;
+
+function FactoryCellGraphNodeView({data}:NodeProps<FactoryCellGraphNode>) {
+  const isometric=data.kind!=="workcell";
+  const stateLabel=data.held>0?"Quality hold":data.running>0?"Running":
+    data.completed===data.stageCount?"Complete":"Planned";
+  return <article className={"ax-factory-graph-node"+(data.selected?" is-selected":"")}
+    data-testid="factory-graph-node" data-zone-id={data.zoneId}
+    data-selected={String(data.selected)}
+    aria-label={data.label+", "+data.stageCount+" saved stages. "+data.firstOperationName}>
+    <Handle id="target-top" type="target" position={Position.Top} isConnectable={false}/>
+    <Handle id="target-right" type="target" position={Position.Right} isConnectable={false}/>
+    <Handle id="target-bottom" type="target" position={Position.Bottom} isConnectable={false}/>
+    <Handle id="target-left" type="target" position={Position.Left} isConnectable={false}/>
+    <Handle id="source-top" type="source" position={Position.Top} isConnectable={false}/>
+    <Handle id="source-right" type="source" position={Position.Right} isConnectable={false}/>
+    <Handle id="source-bottom" type="source" position={Position.Bottom} isConnectable={false}/>
+    <Handle id="source-left" type="source" position={Position.Left} isConnectable={false}/>
+    <div className="ax-factory-graph-node-head">
+      <span className="ax-factory-graph-cell-number">{data.cellNumber}</span>
+      <span className="ax-factory-graph-cell-kicker">PROCESS CELL</span>
+      <span className="ax-factory-graph-stage-count">{data.stageCount} {data.stageCount===1?"STAGE":"STAGES"}</span>
+    </div>
+    <strong className="ax-factory-graph-cell-title">{data.label}</strong>
+    <div className="ax-factory-graph-node-machine">
+      <svg viewBox="0 0 120 70" aria-hidden="true" focusable="false">
+        <MachineGlyph kind={isometric?data.kind:"workcell"} tone={data.tone}/>
+      </svg>
+      <span>
+        <strong title={data.firstOperationName}>{data.firstOperationName}</strong>
+        <small>{data.firstOperationCode} · {data.quantityDone.toLocaleString("en-IN")}/{data.quantityTotal.toLocaleString("en-IN")} pcs</small>
+      </span>
+    </div>
+    <div className="ax-factory-graph-node-footer">
+      <span className={"ax-factory-graph-node-state is-"+stateLabel.toLowerCase().replace(/[^a-z0-9]+/g,"-")}>
+        <i style={{background:data.tone}}/>{stateLabel}
+      </span>
+      <b>{data.percent}%</b>
+    </div>
+    <div className="ax-factory-graph-node-progress"><i style={{width:data.percent+"%"}}/></div>
+  </article>;
+}
+const FACTORY_CELL_NODE_TYPES = {factoryCell:FactoryCellGraphNodeView} satisfies NodeTypes;
+
+function FactoryGraphCamera({revision}:{revision:string}) {
+  const {fitView,getNodes}=useReactFlow<FactoryCellGraphNode,Edge>();
+  const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
+  useEffect(()=>{
+    if(!nodesInitialized)return;
+    const frame=window.requestAnimationFrame(()=>{
+      const nodes=getNodes();
+      if(nodes.length)void fitView({nodes,padding:.16,minZoom:.34,maxZoom:1.2,duration:260});
+    });
+    return ()=>window.cancelAnimationFrame(frame);
+  },[fitView,getNodes,nodesInitialized,revision]);
+  return <button type="button" className="ax-factory-graph-fit nodrag nopan"
+    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.16,minZoom:.34,maxZoom:1.2,duration:220});}}>
+    Fit graph
+  </button>;
+}
+
 export default function FactoryFloorLayout({
   operations, routeRelationships, selectedOperationId, selectedOperation, selectedMachine, selectedVendor,
   selectedPurchaseOrder, selectedPart, vfxEnabled = false, onSelectOperation, onOpenOperation
 }: Props) {
   const zones = useMemo(() => getFactoryProcessZones(operations), [operations]);
-  const cellWidth = 240;
-  const cellHeight = 82;
-  const mapTop = 56;
-  const rowStep = 100;
-  const columnX = [10, 280, 550] as const;
-  const rowCount = Math.ceil(zones.length / 3);
-  const mapHeight = mapTop + Math.max(1, rowCount - 1) * rowStep + cellHeight + 24;
+  const [compactGraphViewport,setCompactGraphViewport]=useState(false);
+  const [showAllCells,setShowAllCells]=useState(false);
+  useEffect(()=>{
+    const media=window.matchMedia("(max-width:700px)");
+    const update=()=>setCompactGraphViewport(media.matches);
+    update();
+    media.addEventListener("change",update);
+    return ()=>media.removeEventListener("change",update);
+  },[]);
   const selectedZone = zones.find(zone => zone.operations.some(operation => operation.id === selectedOperationId))
     || zones.find(zone => zone.operations.some(operation => operation.id === selectedOperation?.id))
     || zones[0];
@@ -204,14 +289,68 @@ export default function FactoryFloorLayout({
       types: [...new Set(link.records.map(record => record.relationshipType))]
     })).sort((a,b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
   }, [routeRelationships, zoneByOperationId, selectedOperationId]);
-  const positions = useMemo(() => new Map(zones.map((zone,index) => {
-    const column = index % 3;
-    const row = Math.floor(index / 3);
-    return [zone.id, {
-      centerX: [10, 280, 550][column] + 120,
-      centerY: mapTop + row * rowStep + cellHeight / 2
-    }] as const;
-  })), [zones]);
+  const focusZones = useMemo(()=>{
+    if(!selectedZone)return zones.slice(0,1);
+    const incoming=new Set(routeConnections.filter(connection=>connection.to===selectedZone.id).map(connection=>connection.from));
+    const outgoing=new Set(routeConnections.filter(connection=>connection.from===selectedZone.id).map(connection=>connection.to));
+    const upstream=zones.filter(zone=>incoming.has(zone.id));
+    const downstream=zones.filter(zone=>outgoing.has(zone.id)&&zone.id!==selectedZone.id);
+    return [...upstream,selectedZone,...downstream];
+  },[routeConnections,selectedZone,zones]);
+  const focusOnly=compactGraphViewport&&!showAllCells;
+  const displayedZones=focusOnly?focusZones:zones;
+  const graphPositions=useMemo(()=>{
+    const positions=new Map<string,{x:number;y:number}>();
+    displayedZones.forEach((zone,index)=>{
+      positions.set(zone.id,focusOnly?{x:0,y:index*202}:{x:(index%3)*340,y:Math.floor(index/3)*220});
+    });
+    return positions;
+  },[displayedZones,focusOnly]);
+  const graphNodes=useMemo<FactoryCellGraphNode[]>(()=>displayedZones.map(zone=>{
+    const index=zones.findIndex(item=>item.id===zone.id);
+    const tone=statusTone(zone.operations);
+    const running=zone.operations.filter(operation=>operation.status==="Running").length;
+    const completedCount=zone.operations.filter(operation=>operation.status==="Complete").length;
+    const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
+    const quantityTotal=zone.operations.reduce((sum,operation)=>sum+Math.max(0,operation.quantity),0);
+    const quantityDone=zone.operations.reduce((sum,operation)=>sum+Math.max(0,Math.min(operation.quantity,operation.completed)),0);
+    const first=zone.representative;
+    return {
+      id:zone.id,type:"factoryCell",position:graphPositions.get(zone.id)||{x:0,y:0},
+      style:{width:260,height:154},
+      data:{
+        zoneId:zone.id,firstOperationId:first.id,firstOperationName:first.name,firstOperationCode:stageCode(first),
+        label:zone.label,kind:String(zone.kind),tone,cellNumber:String(index+1).padStart(2,"0"),
+        stageCount:zone.operations.length,running,completed:completedCount,held,quantityDone,quantityTotal,
+        percent:quantityTotal?Math.round(quantityDone/quantityTotal*100):0,selected:selectedZone?.id===zone.id
+      }
+    } as FactoryCellGraphNode;
+  }),[displayedZones,zones,graphPositions,selectedZone]);
+  const graphNodeIds=useMemo(()=>new Set(graphNodes.map(node=>node.id)),[graphNodes]);
+  const graphEdges=useMemo<Edge[]>(()=>routeConnections.filter(connection=>graphNodeIds.has(connection.from)&&graphNodeIds.has(connection.to)).map(connection=>{
+    const from=graphPositions.get(connection.from)||{x:0,y:0};
+    const to=graphPositions.get(connection.to)||{x:0,y:0};
+    const dx=to.x-from.x,dy=to.y-from.y;
+    const horizontal=Math.abs(dx)>Math.abs(dy)*.72;
+    const forward=horizontal?dx>=0:dy>=0;
+    const sourceHandle=horizontal?(forward?"source-right":"source-left"):(forward?"source-bottom":"source-top");
+    const targetHandle=horizontal?(forward?"target-left":"target-right"):(forward?"target-top":"target-bottom");
+    const rework=connection.types.some(type=>type==="rework"||type==="alternate"||type==="feedback");
+    const colour=connection.selected?"#8ae6e8":rework?"#d6a35b":"#6f9eae";
+    return {
+      id:"factory-route-"+connection.from+"-"+connection.to,source:connection.from,target:connection.to,
+      type:"manufacturing",sourceHandle,targetHandle,
+      data:{
+        relationshipType:String(connection.types.find(type=>type!=="main")||connection.types[0]||"main"),
+        pathOptions:{mode:"bezier",curvature:.34},
+        denseMarkers:true,flowMotion:connection.active||connection.selected
+      },
+      style:{stroke:colour,strokeWidth:connection.selected?3:2.2,
+        strokeDasharray:connection.active?"none":"7 6",strokeOpacity:.96},
+      zIndex:connection.selected?3:1
+    };
+  }),[routeConnections,graphPositions,graphNodeIds]);
+  const graphRevision=displayedZones.map(zone=>zone.id).join("|")+":"+graphEdges.length+":"+(focusOnly?"focus":"all");
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
     const date=new Date(value.length===10?value+"T00:00:00":value);
@@ -227,169 +366,39 @@ export default function FactoryFloorLayout({
         <h2>Factory process cells</h2>
         <strong>{zones.length} cells <i/> {operations.length} saved operations <i/> {routeConnections.length} linked paths</strong>
       </div>
-      <small>Select a cell to inspect its saved stages</small>
+      <small>Select a connected cell to inspect its saved stages</small>
     </div>
-    <div className="ax-factory-map-frame">
-      <svg className="ax-factory-map-svg" viewBox={"0 0 800 "+mapHeight} role="img"
-        pointerEvents="none"
-        aria-label="Isometric schematic of saved AXIMACH manufacturing process cells">
-        <defs>
-          <pattern id="ax-factory-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M24 0H0V24" fill="none" stroke="#29414c" strokeWidth=".65" opacity=".65"/>
-          </pattern>
-          <linearGradient id="ax-factory-bay" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#1b3440"/>
-            <stop offset="1" stopColor="#10232e"/>
-          </linearGradient>
-          <linearGradient id="ax-factory-floor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#142a35"/>
-            <stop offset="1" stopColor="#0d1c25"/>
-          </linearGradient>
-          <filter id="ax-factory-selected-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3.5" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-floor)" pointerEvents="none"/>
-        <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-grid)" opacity=".58" pointerEvents="none"/>
-        <path d={"M10 48 H790 V"+(mapHeight-12)+" H10 Z"} fill="none" stroke="#36515e" strokeWidth="1"/>
-        <text x="130" y="30" textAnchor="middle" className="ax-factory-map-label">CELL BANK A</text>
-        <text x="400" y="30" textAnchor="middle" className="ax-factory-map-label">CELL BANK B</text>
-        <text x="670" y="30" textAnchor="middle" className="ax-factory-map-label">CELL BANK C</text>
-        <path d={"M266 52 V"+(mapHeight-18)+" M534 52 V"+(mapHeight-18)} fill="none" stroke="#36515e" strokeWidth="1" strokeDasharray="3 6" opacity=".65"/>
-        <defs>
-          <marker id="ax-factory-route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 Z" fill="#87bdc9"/>
-          </marker>
-          <marker id="ax-factory-route-arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M0 0 L10 5 L0 10 Z" fill="#8ae6e8"/>
-          </marker>
-        </defs>
-        <g className="ax-factory-route-connections" data-testid="factory-saved-route-connections" aria-label="Saved route relationships between process cells">
-          {routeConnections.map(connection=>{
-            const from=positions.get(connection.from),to=positions.get(connection.to);
-            if(!from||!to)return null;
-            const curveX=(from.centerX+to.centerX)/2;
-            const path="M "+from.centerX+" "+from.centerY+" C "+curveX+" "+from.centerY+", "+curveX+" "+to.centerY+", "+to.centerX+" "+to.centerY;
-            const rework=connection.types.some(type=>type==="rework"||type==="alternate"||type==="feedback");
-            const color=connection.selected?"#8ae6e8":rework?"#d6a35b":"#6f9eae";
-            return <g key={connection.from+"-"+connection.to} className={connection.selected?"is-selected":""}>
-              <path d={path} fill="none" stroke="#0a1720" strokeWidth={connection.selected?6:4} opacity=".9"/>
-              <path d={path} fill="none" stroke={color} strokeWidth={connection.selected?2.8:1.55}
-                strokeDasharray={connection.active?"none":"5 4"}
-                markerEnd={connection.selected?"url(#ax-factory-route-arrow-active)":"url(#ax-factory-route-arrow)"}/>
-              <title>{connection.records.length} saved route relationship(s): {connection.types.join(", ")}</title>
-              {connection.records.length>1&&<text x={curveX} y={Math.min(from.centerY,to.centerY)+9} textAnchor="middle" className="ax-factory-route-count">{connection.records.length}</text>}
-            </g>;
-          })}
-        </g>
-        {zones.map((zone,index)=>{
-          const column=index%3,row=Math.floor(index/3);
-          const x=columnX[column],y=mapTop+row*rowStep;
-          const selected=selectedZone?.id===zone.id;
-          const tone=statusTone(zone.operations);
-          const running=zone.operations.filter(operation=>operation.status==="Running").length;
-          const done=zone.operations.filter(operation=>operation.status==="Complete").length;
-          const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
-          const first=zone.representative;
-          const isometric=zone.kind==="machining"||zone.kind==="lathe"||zone.kind==="edm"||
-            zone.kind==="welding"||zone.kind==="laser"||zone.kind==="saw"||
-            zone.kind==="grinding"||zone.kind==="gear-cutting"||zone.kind==="heat-treatment"||
-            zone.kind==="metrology";
-          const titleWidth=Math.min(110,Math.max(48,zone.label.length*5.8));
-          return <g key={zone.id} className={"ax-factory-cell"+(selected?" is-selected":"")}
-            data-has-running={String(running>0)} data-has-exception={String(held>0)}
-            transform={"translate("+x+" "+y+")"}>
-            <title>{zone.label} · {zone.operations.length} operations · {first.name}</title>
-            <path d="M6 82 L226 82 L238 74 L18 74 Z" fill="#09151c" opacity=".72"/>
-            <rect x="0" y="0" width="240" height="82" rx="6" fill="url(#ax-factory-bay)"
-              stroke={selected?"#72d8e0":"#3a5663"} strokeWidth={selected?2.1:1}/>
-            <path d="M7 8 V73" stroke={tone} strokeWidth="2.2" opacity=".92"/>
-            <circle cx="21" cy="17" r="8.5" fill="#0b1a22" stroke={tone} strokeWidth="1.2"/>
-            <text x="21" y="20" textAnchor="middle" className="ax-factory-cell-number">{String(index+1).padStart(2,"0")}</text>
-            <text x="36" y="20" className="ax-factory-cell-kicker">PROCESS CELL</text>
-            <text x="14" y="42" className="ax-factory-cell-name" textLength={titleWidth} lengthAdjust="spacingAndGlyphs">{zone.label}</text>
-            <text x="14" y="56" className="ax-factory-cell-stats">{zone.operations.length} stages · {running} run · {done} done{held?" · "+held+" hold":""}</text>
-            <text x="14" y="70" className="ax-factory-cell-first">{stageCode(first)} · {first.name.length>19?first.name.slice(0,18)+"…":first.name}</text>
-            <g transform="translate(138 9) scale(.76)">
-              <path d="M0 67 L112 67 L119 60 L7 60 Z" fill="#0a1720" stroke="#5d7782" strokeWidth="1"/>
-              {isometric?<MachineGlyph kind={String(zone.kind)} tone={tone}/>:<MachineGlyph kind="workcell" tone={tone}/>}
-            </g>
-            {selected&&<path d="M9 3 H231" stroke="#80dfe5" strokeWidth="1.8" opacity=".92"/>}
-          </g>;
-        })}
-      </svg>
-      <div className="ax-factory-cell-controls" data-testid="factory-cell-controls" role="group" aria-label="Select a manufacturing process cell">
-        {zones.map((zone,index)=>{
-          const column=index%3,row=Math.floor(index/3);
-          const x=columnX[column],y=mapTop+row*rowStep;
-          const selected=selectedZone?.id===zone.id,first=zone.representative;
-          return <button type="button" key={zone.id} className="ax-factory-cell-control"
-            style={{left:(x/800*100)+"%",top:(y/mapHeight*100)+"%",width:(cellWidth/800*100)+"%",height:(cellHeight/mapHeight*100)+"%"}}
-            aria-label={zone.label+", "+zone.operations.length+" saved stages. First stage "+first.name}
-            aria-pressed={selected} title={zone.label+" · "+zone.operations.length+" operations · "+first.name}
-            onClick={()=>activate(first.id)}/>;
-        })}
+    <div className="ax-factory-graph-toolbar">
+      <div>
+        <span>LIVE PROCESS GRAPH</span>
+        <strong>{displayedZones.length} of {zones.length} cells <i/> {graphEdges.length} saved links</strong>
       </div>
+      {compactGraphViewport&&<button type="button" className="ax-factory-graph-scope"
+        onClick={()=>setShowAllCells(value=>!value)} aria-pressed={showAllCells}>
+        {showAllCells?"Focus selected cell":"Show all "+zones.length+" cells"}
+      </button>}
+      <small>Drag to move · pinch / scroll to zoom</small>
     </div>
-    <div className="ax-factory-mobile-grid" data-testid="factory-mobile-cell-grid" role="group" aria-label="Factory process cells">
-      {zones.map((zone,index)=>{
-        const selected=selectedZone?.id===zone.id;
-        const tone=statusTone(zone.operations);
-        const running=zone.operations.filter(operation=>operation.status==="Running").length;
-        const done=zone.operations.filter(operation=>operation.status==="Complete").length;
-        const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
-        const first=zone.representative;
-        const incomingConnections=routeConnections.filter(connection=>connection.to===zone.id);
-        const outgoingConnections=routeConnections.filter(connection=>connection.from===zone.id);
-        const isometric=zone.kind==="machining"||zone.kind==="lathe"||zone.kind==="edm"||
-          zone.kind==="welding"||zone.kind==="laser"||zone.kind==="saw"||
-          zone.kind==="grinding"||zone.kind==="gear-cutting"||zone.kind==="heat-treatment"||
-          zone.kind==="metrology";
-        return <button type="button" key={zone.id}
-          className={"ax-factory-mobile-cell"+(selected?" is-selected":"")}
-          data-has-running={String(running>0)} data-has-exception={String(held>0)}
-          aria-pressed={selected} aria-label={zone.label+", "+zone.operations.length+" saved stages"}
-          onClick={()=>activate(first.id)}>
-          <span className="ax-factory-mobile-cell-top"><b>{String(index+1).padStart(2,"0")}</b><small>{zone.operations.length} {zone.operations.length===1?"STAGE":"STAGES"}</small></span>
-          <strong>{zone.label}</strong>
-          <span className="ax-factory-mobile-cell-machine">
-            <svg viewBox="0 0 120 70" aria-hidden="true" focusable="false"><MachineGlyph kind={isometric?String(zone.kind):"workcell"} tone={tone}/></svg>
-            <em>{first.name}</em>
-          </span>
-          <span className="ax-factory-mobile-cell-status">
-            <i style={{background:tone}}/>
-            <span className="ax-factory-mobile-cell-status-copy">{running?running+" running":held?held+" on hold":done===zone.operations.length?"Complete":done+" complete"}</span>
-            <span className="ax-factory-mobile-cell-open" aria-hidden="true">→</span>
-          </span>
-          {(incomingConnections.length>0||outgoingConnections.length>0)&&<span
-            className="ax-factory-mobile-route-links" data-testid="factory-mobile-route-links"
-            aria-label={incomingConnections.length+" incoming and "+outgoingConnections.length+" outgoing saved process links"}>
-            {incomingConnections.map(connection=>{
-              const source=zones.find(candidate=>candidate.id===connection.from);
-              return <span key={"incoming-"+connection.from+"-"+connection.to}
-                className={"ax-factory-mobile-route-link is-incoming"+(connection.selected?" is-selected":"")}
-                data-direction="incoming"
-                title={connection.records.length+" saved relationship(s) · "+connection.types.join(", ")}>
-                <b aria-hidden="true">←</b>
-                <span>{source?.label||"Source cell"}</span>
-                {connection.records.length>1&&<small>×{connection.records.length}</small>}
-              </span>;
-            })}
-            {outgoingConnections.map(connection=>{
-              const target=zones.find(candidate=>candidate.id===connection.to);
-              return <span key={"outgoing-"+connection.from+"-"+connection.to}
-                className={"ax-factory-mobile-route-link is-outgoing"+(connection.selected?" is-selected":"")}
-                data-direction="outgoing"
-                title={connection.records.length+" saved relationship(s) · "+connection.types.join(", ")}>
-                <b aria-hidden="true">→</b>
-                <span>{target?.label||"Destination cell"}</span>
-                {connection.records.length>1&&<small>×{connection.records.length}</small>}
-              </span>;
-            })}
-          </span>}
-        </button>;
-      })}
+    <div className="ax-factory-graph-shell" data-testid="factory-react-graph"
+      data-node-count={graphNodes.length} data-total-node-count={zones.length}
+      data-edge-count={graphEdges.length} data-focus-only={String(focusOnly)}
+      aria-label="Interactive factory process graph">
+      {zones.length>0?<ManufacturingGraphCanvas
+        nodes={graphNodes} edges={graphEdges} nodeTypes={FACTORY_CELL_NODE_TYPES}
+        fitView={false} minZoom={.28} maxZoom={2.4}
+        nodesDraggable={false} nodesConnectable={false} elementsSelectable={false}
+        nodesFocusable={true} edgesFocusable={false}
+        panOnDrag={true} zoomOnScroll={true} zoomOnPinch={true} zoomOnDoubleClick={true}
+        onNodeClick={(_event,node)=>activate(node.data.firstOperationId)}
+        minimapNodeColor={node=>node.data.tone}
+        className="ax-factory-react-flow-canvas"
+        style={{width:"100%",height:"100%"}}
+        testId="factory-react-flow"
+        ariaLabel="AXIMACH process cells connected by saved curved route relationships">
+        <FactoryGraphCamera revision={graphRevision}/>
+      </ManufacturingGraphCanvas>:<div className="ax-factory-graph-empty">
+        No saved production operations yet. Saved process cells will appear here.
+      </div>}
     </div>
     {selectedZone&&<section className="ax-factory-stage-register" aria-label="Saved stages in selected process cell">
       <div className="ax-factory-stage-register-head">
@@ -416,7 +425,7 @@ export default function FactoryFloorLayout({
       <span><i className="is-complete"/> Complete</span>
       <span><i className="is-exception"/> Hold / rejected</span>
       <span className="ax-factory-route-legend"><i/> Saved route link</span>
-      <small>{routeConnections.length? "Connections come from saved route relationships.":"No explicit route relationships are saved between these cells."} Cell positions are schematic, not measured coordinates.</small>
+      <small>{routeConnections.length?"Curved arrows are generated from saved route relationships.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>
     </div>
     {selectedOperation&&<section className="ax-factory-operation-detail" data-testid="factory-selected-operation" aria-live="polite">
       <div className="ax-factory-operation-head">

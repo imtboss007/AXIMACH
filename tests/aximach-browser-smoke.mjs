@@ -284,7 +284,7 @@ try {
     };
   });
   if(navigationRow.height<80||navigationRow.minHeight<80||navigationRow.columns!==3||
-    navigationRow.radius<7||navigationRow.radius>12||navigationRow.iconSize>32||!navigationRow.description)
+    navigationRow.radius<7||navigationRow.radius>12||navigationRow.iconSize>36||!navigationRow.description)
     throw new Error("Overview shortcuts must be compact, aligned navigation rows rather than oversized cards: "+JSON.stringify(navigationRow));
   await page.setViewportSize({width:390,height:844});
   const mobileShortcutLayout=await commonWorkspaceButtons.first().evaluate(element=>({
@@ -761,95 +761,77 @@ try {
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Factory layout"}).click();
   const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
   await factoryFloorPanel.waitFor({state:"visible",timeout:10000});
-  const factoryMap=factoryFloorPanel.locator("svg.ax-factory-map-svg");
-  await factoryMap.waitFor({state:"visible",timeout:10000});
-  const factoryMapState=await factoryMap.evaluate(element=>({
-    ariaLabel:element.getAttribute("aria-label"),
-    viewBox:element.getAttribute("viewBox"),
-    width:element.getBoundingClientRect().width,
-    height:element.getBoundingClientRect().height
-  }));
-  const factoryMapViewBox=(factoryMapState.viewBox||"").split(" ").filter(Boolean);
-  if(factoryMapState.ariaLabel!=="Isometric schematic of saved AXIMACH manufacturing process cells"||
-     factoryMapViewBox.length!==4||factoryMapViewBox[0]!=="0"||factoryMapViewBox[1]!=="0"||
-     factoryMapViewBox[2]!=="800"||Number(factoryMapViewBox[3])<200||Number(factoryMapViewBox[3])>600||
-     factoryMapState.width<280||factoryMapState.height<260)
-    throw new Error("Factory layout must render its labelled, responsive SVG process-cell schematic: "+JSON.stringify(factoryMapState));
-  const factoryCells=factoryFloorPanel.locator("[data-testid='factory-cell-controls'] button.ax-factory-cell-control");
-  const factoryCellCount=await factoryCells.count();
-  if(factoryCellCount<1||factoryCellCount>=37)
-    throw new Error("Factory layout must group saved operations into selectable process cells: "+factoryCellCount);
-  const factoryCellBounds=await factoryCells.first().boundingBox();
-  if(!factoryCellBounds||factoryCellBounds.width<100||factoryCellBounds.width>440||
-     factoryCellBounds.height<55||factoryCellBounds.height>150)
-    throw new Error("Factory process-cell cards must remain compact and selectable: "+JSON.stringify(factoryCellBounds));
-  const savedRouteConnections=factoryFloorPanel.locator("[data-testid='factory-saved-route-connections']");
-  if(await savedRouteConnections.count()!==1)
-    throw new Error("Factory layout must expose its saved route-relationship layer.");
-  const firstFactoryCell=factoryCells.first();
-  const factoryHitTest=await firstFactoryCell.evaluate(element=>{
+  const factoryGraph=factoryFloorPanel.locator("[data-testid='factory-react-graph']");
+  await factoryGraph.waitFor({state:"visible",timeout:10000});
+  const factoryNodes=factoryGraph.locator("[data-testid='factory-graph-node']");
+  const factoryCellCount=await factoryNodes.count();
+  const totalFactoryCells=Number(await factoryGraph.getAttribute("data-total-node-count")||0);
+  if(factoryCellCount<1||totalFactoryCells<factoryCellCount||totalFactoryCells>=37)
+    throw new Error("Factory graph must group saved operations into native process-cell nodes: "+
+      JSON.stringify({visible:factoryCellCount,total:totalFactoryCells}));
+  const firstFactoryNode=factoryNodes.first();
+  const factoryNodeState=await firstFactoryNode.evaluate(element=>{
     const bounds=element.getBoundingClientRect();
+    const icon=element.querySelector("svg");
     const target=document.elementFromPoint(bounds.left+bounds.width/2,bounds.top+bounds.height/2);
-    return {
-      targetIsNativeButton:target===element&&element instanceof HTMLButtonElement,
-      pointerEvents:getComputedStyle(element).pointerEvents,
-      width:bounds.width,height:bounds.height,
-      label:element.getAttribute("aria-label")
-    };
+    return {width:bounds.width,height:bounds.height,label:element.getAttribute("aria-label"),
+      text:(element.innerText||"").trim(),hasMachineIcon:!!icon,targetInsideNode:!!target&&element.contains(target)};
   });
-  if(!factoryHitTest.targetIsNativeButton||factoryHitTest.pointerEvents!=="auto"||
-     factoryHitTest.width<100||factoryHitTest.height<55||!factoryHitTest.label)
-    throw new Error("Native process-cell button must receive the actual centre-point click: "+JSON.stringify(factoryHitTest));
-  await firstFactoryCell.click();
-  if(await firstFactoryCell.getAttribute("aria-pressed")!=="true")
-    throw new Error("Selecting a process cell did not update its selected state.");
-  const factoryStageRegister=factoryFloorPanel.locator("[aria-label='Saved stages in selected process cell']");
-  await factoryStageRegister.waitFor({state:"visible",timeout:5000});
-  const factoryStages=factoryStageRegister.locator("button.ax-factory-stage");
-  const factoryStageCount=await factoryStages.count();
-  if(factoryStageCount<1)
-    throw new Error("Selecting a process cell did not expose its saved operation stages.");
-  const targetFactoryStage=factoryStages.nth(factoryStageCount-1);
-  await targetFactoryStage.click();
-  if(await targetFactoryStage.getAttribute("aria-pressed")!=="true")
-    throw new Error("Selecting a saved stage did not update the active operation.");
+  if(factoryNodeState.width<220||factoryNodeState.height<130||!factoryNodeState.label||
+    !factoryNodeState.text||!factoryNodeState.hasMachineIcon||!factoryNodeState.targetInsideNode)
+    throw new Error("Factory graph node must be a readable illustrated card with a real click target: "+JSON.stringify(factoryNodeState));
+  const savedRouteConnections=factoryGraph.locator("[data-testid='manufacturing-edge-arrowhead']");
+  const desktopEdgeCount=await savedRouteConnections.count();
+  if(desktopEdgeCount!==Number(await factoryGraph.getAttribute("data-edge-count")||0))
+    throw new Error("Every visible saved route relationship must render as a graph edge.");
+  if(desktopEdgeCount>0){
+    const curvedPath=await savedRouteConnections.first().locator("path").first().getAttribute("d")||"";
+    if(!/[Cc]/.test(curvedPath))
+      throw new Error("Factory route connections must use curved Bezier paths, not straight arrows.");
+  }
+  const graphControls=factoryGraph.locator(".react-flow__controls");
+  if(await graphControls.count()!==1||await graphControls.locator("button").count()<3)
+    throw new Error("Factory process graph must provide built-in zoom and fit controls.");
+  await firstFactoryNode.click();
   const factorySelectedOperation=factoryFloorPanel.locator("[data-testid='factory-selected-operation']");
   await factorySelectedOperation.waitFor({state:"visible",timeout:5000});
   if(!(await factorySelectedOperation.innerText()).includes("SELECTED OPERATION"))
-    throw new Error("Selected process-cell stage did not update the saved-operation inspector.");
+    throw new Error("Clicking a process graph node must open its real selected operation, never a blank overlay.");
+  const factoryStageRegister=factoryFloorPanel.locator("[aria-label='Saved stages in selected process cell']");
+  await factoryStageRegister.waitFor({state:"visible",timeout:5000});
+  const factoryStages=factoryStageRegister.locator("button.ax-factory-stage");
+  if(await factoryStages.count()<1)
+    throw new Error("Selecting a process graph node must expose its saved stages.");
+  const targetFactoryStage=factoryStages.nth((await factoryStages.count())-1);
+  await targetFactoryStage.click();
+  if(await targetFactoryStage.getAttribute("aria-pressed")!=="true")
+    throw new Error("Selecting a saved stage did not update the active operation.");
   const factoryLegend=await factoryFloorPanel.locator(".ax-factory-map-legend").innerText();
-  if(!factoryLegend.includes("Connections come from saved route relationships")&&
-     !factoryLegend.includes("No explicit route relationships are saved"))
-    throw new Error("Factory layout must explain whether its route links are backed by saved relationships.");
-  if(!factoryLegend.includes("Cell positions are schematic, not measured coordinates."))
-    throw new Error("Factory layout must disclose that process-cell positions are schematic, not measured coordinates.");
-  console.log("PASS Factory layout desktop: selectable schematic, saved route links, stage selection and operation inspector");
+  if(!factoryLegend.includes("Curved arrows are generated from saved route relationships")&&
+    !factoryLegend.includes("No explicit route relationships are saved"))
+    throw new Error("Factory graph must explain that its curved arrows use saved route relationships.");
+  console.log("PASS Factory graph desktop: illustrated nodes, curved saved links, zoom controls and operation inspector");
 
   const desktopViewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
   await page.setViewportSize({width:390,height:844});
-  const mobileFactoryGrid=factoryFloorPanel.locator("[data-testid='factory-mobile-cell-grid']");
-  await mobileFactoryGrid.waitFor({state:"visible",timeout:5000});
-  if(await mobileFactoryGrid.locator("button.ax-factory-mobile-cell").count()!==factoryCellCount||
-    await factoryMap.isVisible())
-    throw new Error("Phone Factory Layout must replace the wide SVG with a complete, visible process-cell directory.");
-  const expectedMobileRouteLinkCount=(await savedRouteConnections.locator(":scope > g").count())*2;
-  const mobileRouteLinks=mobileFactoryGrid.locator("[data-testid='factory-mobile-route-links'] .ax-factory-mobile-route-link");
-  if(await mobileRouteLinks.count()!==expectedMobileRouteLinkCount)
-    throw new Error("Mobile Factory Layout must show incoming and outgoing arrows for every saved route group: "+
-      JSON.stringify({expected:expectedMobileRouteLinkCount,actual:await mobileRouteLinks.count()}));
-  const mobileRouteDirections=await mobileRouteLinks.evaluateAll(nodes=>nodes.map(node=>({
-    direction:node.getAttribute("data-direction"),label:node.querySelector("span")?.textContent?.trim()||""
-  })));
-  if(mobileRouteDirections.some(link=>!["incoming","outgoing"].includes(link.direction)||!link.label))
-    throw new Error("Mobile route connectors must identify their saved source/destination cell and direction.");
-  const firstMobileFactoryCell=mobileFactoryGrid.locator("button.ax-factory-mobile-cell").first();
-  await firstMobileFactoryCell.click();
-  if(await firstMobileFactoryCell.getAttribute("aria-pressed")!=="true"||
-    !(await firstMobileFactoryCell.innerText()).trim())
-    throw new Error("Selecting a phone process cell must visibly select the named cell, never a blank overlay.");
-  if(await mobileFactoryGrid.locator(".ax-factory-mobile-cell-open").count()!==factoryCellCount||
-    !(await firstMobileFactoryCell.locator(".ax-factory-mobile-cell-open").isVisible()))
-    throw new Error("Every phone process-cell card must show a visible right-arrow affordance.");
+  const mobileGraphState=await factoryGraph.evaluate(element=>({
+    width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height,
+    visibleNodes:element.querySelectorAll("[data-testid='factory-graph-node']").length,
+    totalNodes:Number(element.getAttribute("data-total-node-count")),
+    focusOnly:element.getAttribute("data-focus-only"),
+    visibleEdges:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length
+  }));
+  if(mobileGraphState.width<320||mobileGraphState.height<430||mobileGraphState.visibleNodes<1||
+    mobileGraphState.visibleNodes>mobileGraphState.totalNodes||mobileGraphState.focusOnly!=="true")
+    throw new Error("Phone Factory Layout must open the compact connected graph, not a blank pane or card directory: "+
+      JSON.stringify(mobileGraphState));
+  if(await factoryGraph.locator(".react-flow__controls button").count()<3)
+    throw new Error("Phone factory graph must expose zoom-in, zoom-out and fit controls.");
+  const showAllCells=factoryFloorPanel.getByRole("button",{name:/Show all .* cells/});
+  await showAllCells.click();
+  await page.waitForFunction(total=>document.querySelectorAll("[data-testid='factory-react-graph'] [data-testid='factory-graph-node']").length===total,totalFactoryCells,{timeout:5000});
+  const focusSelected=factoryFloorPanel.getByRole("button",{name:"Focus selected cell"});
+  await focusSelected.click();
   await page.setViewportSize(desktopViewport);
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();

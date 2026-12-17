@@ -1269,19 +1269,31 @@ test("industrial dashboard cards stay compact and selected route stages retain d
   assert.ok(visual.includes("content:none!important;display:none!important"),"Decorative pulse rings must not dominate the dashboard.");
 });
  
-test("Shop Floor mobile cell directory and selected-stage inspectors avoid repeated panels",()=>{
+test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edges and mobile graph controls",()=>{
   const factory=source("src/FactoryFloorLayout.tsx");
   const factoryVisual=source("src/factory-floor-layout.css");
   const dashboard=source("src/InteractiveDashboard.tsx");
   const atlas=source("src/OperationsAtlas.tsx");
   const atlasVisual=source("src/operations-atlas.css");
-  assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes("ax-factory-mobile-cell")&&factory.includes("ax-factory-mobile-cell-open"),
-    "Phone process-cell cards must expose a visible right-arrow affordance.");
-  assert.ok(factory.includes("routeConnections.filter(connection=>connection.to===zone.id)")&&
-    factory.includes("routeConnections.filter(connection=>connection.from===zone.id)")&&
-    factory.includes("ax-factory-mobile-route-link"),
-    "Phone process cells must expose saved incoming/outgoing route connectors.");
-  assert.ok(factoryVisual.includes(".ax-factory-mobile-grid{display:grid")&&factoryVisual.includes(".ax-factory-map-frame{display:none!important}"));
+  const graphCanvas=source("src/ManufacturingGraphCanvas.tsx");
+  const relationshipEdge=source("src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(factory.includes('data-testid="factory-react-graph"')&&factory.includes('data-testid="factory-graph-node"'));
+  assert.ok(factory.includes("MachineGlyph")&&factory.includes("ManufacturingGraphCanvas"),
+    "The interactive process graph must retain illustrated machine glyphs and the shared native graph canvas.");
+  assert.ok(factory.includes('zoomOnScroll={true}')&&factory.includes('zoomOnPinch={true}')&&
+    factory.includes('panOnDrag={true}')&&factory.includes("onNodeClick"),
+    "Factory graph must support zoom, pan and direct node selection without transparent click overlays.");
+  assert.ok(factory.includes('pathOptions:{mode:"bezier"')&&factory.includes("flowMotion:connection.active||connection.selected"),
+    "Saved process relationships must use curved directional edges with moving flow markers.");
+  assert.ok(factory.includes("focusZones")&&factory.includes("setShowAllCells"),
+    "Phone graph must open a selected connected neighbourhood and expose the full graph on demand.");
+  assert.ok(factoryVisual.includes(".ax-factory-react-flow-canvas")&&factoryVisual.includes(".ax-factory-graph-node")&&
+    factoryVisual.includes(".ax-factory-graph-scope"));
+  assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap")&&graphCanvas.includes("zoomOnPinch={zoomOnPinch}"));
+  assert.ok(relationshipEdge.includes("getBezierPath")&&relationshipEdge.includes("animateMotion"),
+    "The graph renderer must draw curved edges and directional motion.");
+  assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"),
+    "Mobile must not fall back to separate cards and text arrows.");
   assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
   assert.ok(!dashboard.includes("Ambient effects on"));
   assert.ok(atlas.includes('className="oa-schedule-facts"')&&atlas.includes("oa-stage-selector"));
