@@ -4,6 +4,7 @@ import { Handle, Position, useNodesInitialized, useReactFlow } from "@xyflow/rea
 import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { getFactoryProcessZones } from "./ProcessScene3D";
+import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import type { OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
 
 type Props = {
@@ -290,6 +291,16 @@ export default function FactoryFloorLayout({
       types: [...new Set(link.records.map(record => record.relationshipType))]
     })).sort((a,b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
   }, [routeRelationships, zoneByOperationId, selectedOperationId]);
+  const connectionTypeLegend = useMemo(()=>{
+    const counts=new Map<string,number>();
+    routeConnections.forEach(connection=>{
+      const type=String(connection.types.find(value=>value!=="main")||connection.types[0]||"main");
+      counts.set(type,(counts.get(type)||0)+1);
+    });
+    return [...counts.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([type,count])=>({
+      type,count,...getRelationshipConnectorStyle(type,true)
+    }));
+  },[routeConnections]);
   const focusAnchor = useMemo(()=>{
     if(!selectedZone)return zones[0];
     const degree=(zoneId:string)=>routeConnections.reduce((count,connection)=>
@@ -353,18 +364,19 @@ export default function FactoryFloorLayout({
     const forward=horizontal?dx>=0:dy>=0;
     const sourceHandle=horizontal?(forward?"source-right":"source-left"):(forward?"source-bottom":"source-top");
     const targetHandle=horizontal?(forward?"target-left":"target-right"):(forward?"target-top":"target-bottom");
-    const rework=connection.types.some(type=>type==="rework"||type==="alternate"||type==="feedback");
-    const colour=connection.selected?"#8ae6e8":rework?"#d6a35b":"#6f9eae";
+    const relationshipType=String(connection.types.find(type=>type!=="main")||connection.types[0]||"main");
+    const connector=getRelationshipConnectorStyle(relationshipType,true);
+    const colour=connection.selected?"#c4fbfa":connector.color;
     return {
       id:"factory-route-"+connection.from+"-"+connection.to,source:connection.from,target:connection.to,
       type:"manufacturing",sourceHandle,targetHandle,
       data:{
-        relationshipType:String(connection.types.find(type=>type!=="main")||connection.types[0]||"main"),
+        relationshipType,
         pathOptions:{mode:"bezier",curvature:.34},
         denseMarkers:true,flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
       },
-      style:{stroke:colour,strokeWidth:connection.selected?3:2.2,
-        strokeDasharray:connection.active?"none":"7 6",strokeOpacity:.96},
+      style:{stroke:colour,strokeWidth:connection.selected?3.6:3,
+        strokeDasharray:connector.dash||"none",strokeOpacity:1,opacity:1},
       zIndex:connection.selected?3:1
     };
   }),[routeConnections,graphPositions,graphNodeIds]);
@@ -444,8 +456,11 @@ export default function FactoryFloorLayout({
       <span><i className="is-running"/> Running</span>
       <span><i className="is-complete"/> Complete</span>
       <span><i className="is-exception"/> Hold / rejected</span>
-      <span className="ax-factory-route-legend"><i/> Saved route link</span>
-      <small>{routeConnections.length?"Curved arrows are generated from saved route relationships.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>
+      {connectionTypeLegend.map(item=><span key={item.type} className="ax-factory-route-type-legend" title={item.description}>
+        <i style={{borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"}}/>
+        <b aria-hidden="true">{item.symbol}</b> {item.label} · {item.count}
+      </span>)}
+      <small>{routeConnections.length?"Directional arrows follow saved route relationships; line colour and pattern identify the relationship type.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>
     </div>
     {selectedOperation&&<section className="ax-factory-operation-detail" data-testid="factory-selected-operation" aria-live="polite">
       <div className="ax-factory-operation-head">
