@@ -660,46 +660,55 @@ try {
     throw new Error("Selected operation did not open the single-stage inspector.");
   console.log("PASS Shop Floor Work: horizontal sequence, one selected stage and no expandable operation cards");
 
-  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"3D floor"}).click();
+  await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Factory layout"}).click();
   const factoryFloorPanel=page.locator("[data-testid='dashboard-factory-floor']");
   await factoryFloorPanel.waitFor({state:"visible",timeout:10000});
-  const factoryCanvas=factoryFloorPanel.locator('canvas[aria-label="Interactive 3D factory floor with selectable manufacturing machines and workcells"]');
-  await factoryCanvas.waitFor({state:"visible",timeout:10000});
-  const factoryCanvasBounds=await factoryCanvas.boundingBox();
-  if(!factoryCanvasBounds||factoryCanvasBounds.width<280||factoryCanvasBounds.height<260)
-    throw new Error("Factory process-cell scene did not size to its dashboard container.");
-  const factorySurface=await factoryCanvas.evaluate(element=>({
-    background:getComputedStyle(element.parentElement).backgroundColor,
+  const factoryMap=factoryFloorPanel.locator("svg.ax-factory-map-svg");
+  await factoryMap.waitFor({state:"visible",timeout:10000});
+  const factoryMapState=await factoryMap.evaluate(element=>({
+    ariaLabel:element.getAttribute("aria-label"),
+    viewBox:element.getAttribute("viewBox"),
+    width:element.getBoundingClientRect().width,
     height:element.getBoundingClientRect().height
   }));
-  if(factorySurface.height>450||factorySurface.background==="rgba(0, 0, 0, 0)")
-    throw new Error("Factory floor must use a bounded, opaque industrial canvas: "+JSON.stringify(factorySurface));
-  const factoryZones=factoryFloorPanel.locator(".ax-full3d-factory-zone-marker");
-  const factoryZoneCount=await factoryZones.count();
-  if(factoryZoneCount<1||factoryZoneCount>=37)
-    throw new Error("Factory scene must group 37 operations into fewer selectable process cells, not render 37 floating labels: "+factoryZoneCount);
-  const zoneBounds=await factoryZones.first().boundingBox();
-  if(!zoneBounds||zoneBounds.width<90||zoneBounds.width>160||zoneBounds.height<35||zoneBounds.height>65)
-    throw new Error("Factory process cell labels must be compact rectangular zone tags: "+JSON.stringify(zoneBounds));
-  await factoryZones.first().click();
-  if(!await factoryZones.first().evaluate(element=>element.classList.contains("selected")))
-    throw new Error("Selecting a process cell did not focus the grouped operation.");
-  if(!(await factoryFloorPanel.locator("[data-testid='factory-selected-operation']").isVisible()))
-    throw new Error("Selected process cell did not update the operation readout.");
-  const factoryMotion=factoryFloorPanel.locator(".axdash-factory-motion");
-  await factoryMotion.waitFor({state:"visible",timeout:5000});
-  if(await factoryMotion.isDisabled()){
-    if((await factoryMotion.innerText()).trim()!=="Motion reduced"||await factoryMotion.getAttribute("aria-pressed")!=="false")
-      throw new Error("Reduced-motion preference did not disable factory rotation.");
-  }else{
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false"||!(await factoryMotion.innerText()).includes("Rotate view"))
-      throw new Error("Factory rotation must remain paused until user-enabled.");
-    await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="true")throw new Error("Factory rotation did not start.");
-    await factoryMotion.click();
-    if(await factoryMotion.getAttribute("aria-pressed")!=="false")throw new Error("Factory rotation did not pause.");
-  }
-  console.log("PASS Factory floor: grouped process cells, bounded labels, 3D canvas and user-controlled rotation");
+  if(factoryMapState.ariaLabel!=="Isometric schematic of saved AXIMACH manufacturing process cells"||
+     !/^0 0 800 \\d+$/.test(factoryMapState.viewBox||"")||
+     factoryMapState.width<280||factoryMapState.height<260)
+    throw new Error("Factory layout must render its labelled, responsive SVG process-cell schematic: "+JSON.stringify(factoryMapState));
+  const factoryCells=factoryMap.locator("g.ax-factory-cell[role='button']");
+  const factoryCellCount=await factoryCells.count();
+  if(factoryCellCount<1||factoryCellCount>=37)
+    throw new Error("Factory layout must group saved operations into selectable process cells: "+factoryCellCount);
+  const factoryCellBounds=await factoryCells.first().boundingBox();
+  if(!factoryCellBounds||factoryCellBounds.width<120||factoryCellBounds.height<50)
+    throw new Error("Factory process cells must remain large enough to identify and select: "+JSON.stringify(factoryCellBounds));
+  const savedRouteConnections=factoryFloorPanel.locator("[data-testid='factory-saved-route-connections']");
+  if(await savedRouteConnections.count()!==1)
+    throw new Error("Factory layout must expose its saved route-relationship layer.");
+  await factoryCells.first().click();
+  if(await factoryCells.first().getAttribute("aria-pressed")!=="true")
+    throw new Error("Selecting a process cell did not update its selected state.");
+  const factoryStageRegister=factoryFloorPanel.locator("[aria-label='Saved stages in selected process cell']");
+  await factoryStageRegister.waitFor({state:"visible",timeout:5000});
+  const factoryStages=factoryStageRegister.locator("button.ax-factory-stage");
+  const factoryStageCount=await factoryStages.count();
+  if(factoryStageCount<1)
+    throw new Error("Selecting a process cell did not expose its saved operation stages.");
+  const targetFactoryStage=factoryStages.nth(factoryStageCount-1);
+  await targetFactoryStage.click();
+  if(await targetFactoryStage.getAttribute("aria-pressed")!=="true")
+    throw new Error("Selecting a saved stage did not update the active operation.");
+  const factorySelectedOperation=factoryFloorPanel.locator("[data-testid='factory-selected-operation']");
+  await factorySelectedOperation.waitFor({state:"visible",timeout:5000});
+  if(!(await factorySelectedOperation.innerText()).includes("SELECTED OPERATION"))
+    throw new Error("Selected process-cell stage did not update the saved-operation inspector.");
+  const factoryLegend=(await factoryFloorPanel.locator(".ax-factory-map-legend").innerText()).replace(/\\s+/g," ");
+  if(!factoryLegend.includes("Connections come from saved route relationships")&&
+     !factoryLegend.includes("No explicit route relationships are saved"))
+    throw new Error("Factory layout must explain whether its route links are backed by saved relationships.");
+  if(!factoryLegend.includes("Cell positions are schematic, not measured coordinates."))
+    throw new Error("Factory layout must disclose that process-cell positions are schematic, not measured coordinates.");
+  console.log("PASS Factory layout: responsive isometric SVG, grouped selectable cells, saved route-link layer, stage selection and operation inspector");
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
