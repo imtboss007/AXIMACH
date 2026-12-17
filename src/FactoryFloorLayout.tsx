@@ -355,7 +355,11 @@ export default function FactoryFloorLayout({
             <svg viewBox="0 0 120 70" aria-hidden="true" focusable="false"><MachineGlyph kind={isometric?String(zone.kind):"workcell"} tone={tone}/></svg>
             <em>{first.name}</em>
           </span>
-          <span className="ax-factory-mobile-cell-status"><i style={{background:tone}}/>{running?running+" running":held?held+" on hold":done===zone.operations.length?"Complete":done+" complete"}</span>
+          <span className="ax-factory-mobile-cell-status">
+            <i style={{background:tone}}/>
+            <span className="ax-factory-mobile-cell-status-copy">{running?running+" running":held?held+" on hold":done===zone.operations.length?"Complete":done+" complete"}</span>
+            <span className="ax-factory-mobile-cell-open" aria-hidden="true">→</span>
+          </span>
         </button>;
       })}
     </div>

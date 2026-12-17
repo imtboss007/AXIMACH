@@ -820,6 +820,9 @@ try {
   if(await firstMobileFactoryCell.getAttribute("aria-pressed")!=="true"||
     !(await firstMobileFactoryCell.innerText()).trim())
     throw new Error("Selecting a phone process cell must visibly select the named cell, never a blank overlay.");
+  if(await mobileFactoryGrid.locator(".ax-factory-mobile-cell-open").count()!==factoryCellCount||
+    !(await firstMobileFactoryCell.locator(".ax-factory-mobile-cell-open").isVisible()))
+    throw new Error("Every phone process-cell card must show a visible right-arrow affordance.");
   await page.setViewportSize(desktopViewport);
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
