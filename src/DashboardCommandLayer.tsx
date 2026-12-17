@@ -69,7 +69,7 @@ export default function DashboardCommandLayer({
       <section className="dashboard-signal-status">
         <div className="dashboard-signal-section-heading"><h3>Operation status</h3><span>{formatCount(operations.length)} total</span></div>
         <div className="dashboard-execution-state-bar" role="img" aria-label={statusCounts.map(row=>row.label+" "+row.count).join(", ")}>
-          {statusCounts.map(row=><i key={row.id} className={"state-"+row.id} style={{width:(row.count/totalStatus*100)+"%"}/>)}
+          {statusCounts.map(row=><i key={row.id} className={"state-"+row.id} style={{width:(row.count/totalStatus*100)+"%"}}/>)}
         </div>
         <div className="dashboard-signal-status-list">{statusCounts.map(row=><div key={row.id}>
           <i className={"state-"+row.id}/><span>{row.label}</span><strong>{formatCount(row.count)}</strong>

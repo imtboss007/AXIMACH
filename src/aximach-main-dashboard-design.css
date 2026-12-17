@@ -2723,3 +2723,8 @@
  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar button{flex-basis:68px!important}
  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading{align-items:flex-start!important;flex-direction:column!important}
 }
+ 
+/* Do not let the route rail's small status line fall below readable mobile type. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta em{
+  font-size:10px!important;line-height:1.2!important;
+}

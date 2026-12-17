@@ -366,7 +366,9 @@ export default function OperationsAtlas({
             <div className="oa-resource-grid">
               <section className="oa-resource-field">
                 <span><Gauge size={14}/> MACHINE / LINKED ASSET</span><strong>{focusMachine?.name||selected.machine||"Not assigned"}</strong>
-                <small>{focusMachine?[focusMachine.manufacturer,focusMachine.model].filter(Boolean).join(" · ")||focusMachine.machineType:selected.machine?"Machine name saved; no linked asset record":"No machine assignment recorded"}</small>
+                <small>{focusMachine
+                  ? ([focusMachine.manufacturer,focusMachine.model].filter(Boolean).join(" · ")||focusMachine.machineType)
+                  : (selected.machine?"Machine name saved; no linked asset record":"No machine assignment recorded")}</small>
                 {machineTechnicalSummary&&<small className="oa-resource-specs">{machineTechnicalSummary}</small>}
                 <em>{focusMachine?.status||(selected.machine?"Asset status unavailable":"Not assigned")}</em>
                 {selected.machineId&&<small className="oa-resource-assignments" data-testid="machine-allocation-count">{machineStageAssignments} saved stage{machineStageAssignments===1?"":"s"} reference this asset</small>}
@@ -374,7 +376,9 @@ export default function OperationsAtlas({
               <section className="oa-resource-field">
                 <span><Package size={14}/> OPERATION VENDOR</span><strong>{focusVendor?.company||"Not assigned"}</strong>
                 <small>{focusVendor?.role||selected.executionType||"No vendor role recorded"}</small>
-                <em>{focusVendor?focusVendor.status||"Vendor status not recorded":selected.vendorId?"Vendor record unavailable":"No vendor assignment recorded"}</em>
+                <em>{focusVendor
+                  ? (focusVendor.status||"Vendor status not recorded")
+                  : (selected.vendorId?"Vendor record unavailable":"No vendor assignment recorded")}</em>
                 {selected.vendorId&&<small className="oa-resource-assignments" data-testid="vendor-allocation-count">{vendorStageAssignments} saved stage{vendorStageAssignments===1?"":"s"} reference this vendor</small>}
               </section>
             </div>
@@ -389,7 +393,7 @@ export default function OperationsAtlas({
               </div>
             </details>
           </motion.div>
-        </div>
+        </div>}
       </div>
 
       {lens==="flow"&&renderFocus("desktop")}
