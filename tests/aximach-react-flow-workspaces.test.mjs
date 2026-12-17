@@ -1235,6 +1235,6 @@ test("Dashboard application frame keeps shell navigation and labels readable wit
   assert.ok(visual.includes('.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-deck'));
   assert.ok(visual.includes('font:550 12px/1.25 Inter,ui-sans-serif,sans-serif!important'));
   assert.ok(visual.includes('font:600 10px/1.35 "DM Mono",ui-monospace,monospace!important'));
-  assert.ok(visual.includes(' .global-footer{\\n  font-size:9px!important'));
+  assert.match(visual,/\\.global-footer\\{\\s*font-size:9px!important/);
   assert.ok(visual.includes("@media(max-width:1050px)"));
 });
