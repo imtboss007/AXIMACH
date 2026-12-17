@@ -65,7 +65,7 @@ The 441-name repository-derived catalogue remains pinned to its four source comm
 The exact governing source was recovered from `docs/MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md`, not reconstructed from a shortened prompt. Its Section 2 contains the user's original A–K register (157 entries) and Sections 3–10 contain 521 explicit list entries.
 
 - `docs/design-intelligence/SOURCE_REPOSITORY_AUDIT.md` preserves the original A–K register, source evidence, licence decisions and compatibility decisions.
-- `data/design-intelligence/source-repository-status.csv` tracks all 157 source entries: 26 VERIFIED, 12 REPO_FOUND_ONLY, 1 NOT_VERIFIED_OFFICIAL and 118 NOT_INVESTIGATED.
+- `data/design-intelligence/source-repository-status.csv` tracks 159 rows: 38 VERIFIED (36 in the original 157-entry A–K set plus two supplemental PowerSync records), 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED. The original 157-entry subset therefore reconciles to 36 / 13 / 3 / 105.
 - `data/design-intelligence/aximach-master-spec-index.csv` indexes all 521 explicit design/motion/VFX/visualisation/AI/responsive/device/performance/accessibility/security entries with source-line provenance.
 - The earlier recovered GitHub design/component catalogue is now found and imported: 460 source occurrences from four supplied repositories, deduplicated to 441 unique names. See `data/design-intelligence/recovered-github-techniques-441.csv` and `docs/RECOVERED_GITHUB_DESIGN_TECHNIQUE_CATALOG.md`. It is a source-derived catalogue of named components/effects/patterns, not 441 separate academic principles.
 - UI/UX Pro Max MIT catalogues have been imported and are searchable; its 984 records are separate from the original AXIMACH prompt.
