@@ -24,7 +24,7 @@ export default function DashboardCommandLayer({
   const safePercent=Math.max(0,Math.min(100,Number.isFinite(completionPercent)?completionPercent:0));
   const statusCounts=[
     {id:"complete",label:"Complete",count:operations.filter(row=>row.status==="Complete").length},
-    {id:"running",label:"Running",count:operations.filter(row=>row.status==="Running").length},
+    {id:"running",label:"Running",count:operations.filter(row=>row.status === "Running").length},
     {id:"hold",label:"Quality hold",count:operations.filter(row=>row.status==="Quality hold").length},
     {id:"other",label:"Queued / other",count:operations.filter(row=>!["Complete","Running","Quality hold"].includes(row.status)).length}
   ];

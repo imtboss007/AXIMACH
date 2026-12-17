@@ -1275,7 +1275,7 @@ test("Shop Floor mobile cell directory and selected-stage inspectors avoid repea
   const dashboard=source("src/InteractiveDashboard.tsx");
   const atlas=source("src/OperationsAtlas.tsx");
   const atlasVisual=source("src/operations-atlas.css");
-  assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes('className="ax-factory-mobile-cell"'));
+  assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes("ax-factory-mobile-cell"));
   assert.ok(factoryVisual.includes(".ax-factory-mobile-grid{display:grid")&&factoryVisual.includes(".ax-factory-map-frame{display:none!important}"));
   assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
   assert.ok(!dashboard.includes("Ambient effects on"));

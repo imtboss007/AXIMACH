@@ -223,7 +223,7 @@ export default function FactoryFloorLayout({
   return <div className={"ax-factory-layout"+(vfxEnabled?" has-vfx":"")} data-testid="factory-process-layout">
     <div className="ax-factory-map-heading">
       <div>
-        <span className="ax-factory-overline">FACTORY OPERATIONS / CELL DIRECTORY</span>
+        <span className="ax-factory-overline">FACTORY PROCESS-CELL MAP</span>
         <h2>Factory process cells</h2>
         <strong>{zones.length} cells <i/> {operations.length} saved operations <i/> {routeConnections.length} linked paths</strong>
       </div>

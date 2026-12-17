@@ -177,6 +177,7 @@ export default function DashboardWorkspace({
   const activeMotionMode = effectiveMotion;
   const prefersReducedMotion = activeMotionMode === "reduced";
   const factoryProcessVfxEnabled = enabledVfx.includes("factory-process-flow");
+  const factoryProcessVfxUnavailable = prefersReducedMotion || capabilities.lowPower;
   const styleTokens = resolveDesignStyleTokens(designStyleId);
   const selectOperationWithTransition = (id: string) => {
     const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
@@ -528,6 +529,13 @@ export default function DashboardWorkspace({
       </section>}
 
       {shopFloorTab==="factory"&&<section className="axdash-factory-panel" data-testid="dashboard-factory-floor">
+        <div className="axdash-factory-controls">
+          <button type="button" className="axdash-factory-vfx" aria-pressed={factoryProcessVfxEnabled}
+            aria-label={factoryProcessVfxEnabled?"Disable factory ambient effects":"Enable factory ambient effects"}
+            title={factoryProcessVfxEnabled?"Disable factory ambient effects":"Enable factory ambient effects"}
+            onClick={()=>saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})}
+            disabled={factoryProcessVfxUnavailable}>FX <i aria-hidden="true"/></button>
+        </div>
         <FactoryFloorLayout operations={operations} routeRelationships={routeRelationships}
           selectedOperationId={selectedOperation?.id||""}
           selectedOperation={selectedOperation}
