@@ -338,6 +338,20 @@ try {
   }
   console.log("PASS dashboard shell typography: top controls, module navigation and section labels are readable");
 
+  const shortcutComposition=await page.locator(".axdash-workspace-index-grid>button").first().evaluate(element=>{
+    const rect=selector=>{const node=element.querySelector(selector);if(!node)return null;const r=node.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};};
+    return {tile:element.getBoundingClientRect().height,icon:rect(".axdash-workspace-icon"),title:rect("strong"),detail:rect("small"),arrow:rect(".axdash-workspace-arrow")};
+  });
+  if(shortcutComposition.tile<80||!shortcutComposition.icon||!shortcutComposition.title||!shortcutComposition.detail||
+     shortcutComposition.icon.left>=shortcutComposition.title.left||
+     Math.abs((shortcutComposition.icon.top+shortcutComposition.icon.height/2)-
+       (shortcutComposition.tile/2+shortcutComposition.icon.top+shortcutComposition.tile/2-shortcutComposition.tile/2))>shortcutComposition.tile*.32||
+     shortcutComposition.detail.left!==shortcutComposition.title.left){
+    throw new Error("Quick access workspaces must place a compact icon beside aligned title and detail text: "+JSON.stringify(shortcutComposition));
+  }
+  console.log("PASS quick access hierarchy: compact left icon, aligned title and description");
+
+
 
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
