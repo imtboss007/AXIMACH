@@ -1238,3 +1238,13 @@ test("Dashboard application frame keeps shell navigation and labels readable wit
   assert.match(visual, /\.global-footer\{\s*font-size:9px!important/);
   assert.ok(visual.includes("@media(max-width:1050px)"));
 });
+
+
+test("Dashboard Shop Floor sequence cards and selected-stage inspector remain readable",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes("grid-auto-columns:166px!important"));
+  assert.ok(visual.includes("width:156px!important;min-width:156px!important;max-width:156px!important"));
+  assert.ok(visual.includes("background:#102b40!important"));
+  assert.ok(visual.includes("font:650 11.5px/1.3 Inter,ui-sans-serif,sans-serif!important"));
+  assert.ok(visual.includes("font:550 12px/1.4 Inter,ui-sans-serif,sans-serif!important"));
+});
