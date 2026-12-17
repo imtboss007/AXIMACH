@@ -1,0 +1,171 @@
+# AXIMACH V8 Master Requirement Register
+
+**Governing input:** User-supplied *Universal GitHub-First Product Intelligence, Creative Design & Engineering Master Prompt — V8* (conversation source, 4,722 lines; 196 Markdown headings).  
+**Target:** `imtboss007/AXIMACH` only. The AXIVESTRA continuity provisions are not instructions to modify AXIVESTRA during this task.  
+**Register type:** Section-level control ledger and execution baseline. It is not a claim that every bullet, source, effect or technique has been individually closed. Leaf-level verification remains open where noted.
+
+## 1. Current repository execution snapshot
+
+| Field | Verified value |
+|---|---|
+| Repository | https://github.com/imtboss007/AXIMACH |
+| Working branch | `feat/aximach-creative-technique-intelligence` |
+| Base branch | `feat/universal-module-experience-engine` |
+| Starting head for this repair | `e0066b5e4882b9572a044f243785fccd9f9798eb` |
+| Current feature-branch head | `fc77ea87b96600469e50562896767e5bb01d05f4` |
+| Pull request | https://github.com/imtboss007/AXIMACH/pull/34 |
+| PR state | Open, draft, not merged |
+| Latest workflow seen | Run 7119, ID `50006565727`, initially pending for head `fc77ea8` |
+| Deployment / release | Not performed or authorised |
+
+The latest branch head is three commits ahead of the starting head. Those commits update two acceptance tests only; no production runtime code, database schema, manufacturing record or runtime dependency was changed in this repair.
+
+## 2. Status vocabulary
+
+Use the status labels defined in V8 Section 34:
+
+- **EXISTING AND WORKING** — evidence shows the relevant feature exists and its required behaviour passed.
+- **EXISTING BUT DEFECTIVE** — source or execution evidence shows a defect.
+- **PARTIALLY IMPLEMENTED** — some relevant capability exists, while required coverage or proof remains incomplete.
+- **AVAILABLE FROM SOURCE** — a candidate is catalogued, but not integrated.
+- **SELECTED FOR IMPLEMENTATION** — chosen with an identified task, but not yet implemented.
+- **IMPLEMENTED** — source changes exist; verification is still separate.
+- **TESTED** — the relevant test executed; result is recorded separately.
+- **PASSED / FAILED** — only after an actual test or gate result.
+- **BLOCKED** — a concrete environment, permission or dependency prevents execution.
+- **NOT SUITABLE** — the requirement does not belong in this target workflow.
+- **NOT INVESTIGATED** — evidence has not yet been collected.
+
+A catalogue entry, design preview, documentation page, commit or pending workflow is not proof of a production feature or passing acceptance gate.
+
+## 3. Primary V8 section ledger
+
+| Requirement ID | V8 section | Scope | Workstream | Current status | Existing evidence / next verification |
+|---|---|---|---|---|---|
+| V8-00 | 0 | Governing execution, evidence and no-fabrication rules | All | PARTIALLY IMPLEMENTED | Applied to this repair; complete prompt-to-leaf coverage remains open. |
+| V8-01 | 1 | GitHub repository, Actions, change protection and traceability | 1 | PARTIALLY IMPLEMENTED | PR #34, branch, commits and run 7119 inspected; local working tree is not mounted. |
+| V8-02 | 2 | Multidisciplinary specialist responsibilities | All | BLOCKED | No separate coding-agent process was available in the execution environment; do not report simulated roles as launched agents. |
+| V8-03 | 3 | Existing-application and architecture audit | 1–7 | PARTIALLY IMPLEMENTED | Existing React/Electron/Capacitor application, modules and relevant dashboard files inspected; full app-wide audit remains open. |
+| V8-04 | 4 | Supplied repositories, products, APIs and source inventory | 3 | PARTIALLY IMPLEMENTED | See Section 5 source-count reconciliation; many records remain uninvestigated. |
+| V8-05 | 5 | Evidence-based technique and capability extraction | 3–4 | PARTIALLY IMPLEMENTED | 521 master-spec index records and 441 recovered component names have separate provenance and adoption decisions. |
+| V8-06 | 6 | UI/UX terms, visual warnings, visual techniques and usability laws | 1–2 | PARTIALLY IMPLEMENTED | Dashboard style and UX-principle implementation records exist; not every principle has app-wide validation. |
+| V8-07 | 7 | Closure, unfinished-work cues, empty states, banner blindness and hierarchy | 1–2 | PARTIALLY IMPLEMENTED | Relevant design rules are catalogued; screen-by-screen verification remains open. |
+| V8-08 | 8 | Ten practical UX tips | 1–2 | PARTIALLY IMPLEMENTED | Apply only to relevant manufacturing workflows; full coverage audit remains open. |
+| V8-09 | 9 | Truthful loading and preloader patterns | 1–2 | PARTIALLY IMPLEMENTED | Loading/skeleton patterns exist; no artificial delay is authorised; full route coverage is unverified. |
+| V8-10 | 10 | Six optional experiential effects | 4–6 | PARTIALLY IMPLEMENTED | Experience Lab and VFX catalogue exist; effects remain selective and are not all production features. |
+| V8-11 | 11 | Nineteen motion and interaction principles | 1–2 | PARTIALLY IMPLEMENTED | Dashboard implementation notes map selected principles; exact behaviour and reduced-motion review remain per-screen work. |
+| V8-12 | 12 | Ten advanced interactive visual concepts | 4–6 | PARTIALLY IMPLEMENTED | Some technical/visual previews exist; concepts without a justified AXIMACH workflow are deferred. |
+| V8-13 | 13 | Twenty-five design-language presets | 1–2 | PARTIALLY IMPLEMENTED | 25 dashboard preset treatments are present and preset validation previously passed; app-wide parity across every workspace is open. |
+| V8-14 | 14 | Motion graphics, VFX and audio-reactive capabilities | 4 | PARTIALLY IMPLEMENTED | Existing Motion, CSS and selected visual effects are reused; heavy VFX and audio features are not blanket requirements. |
+| V8-15 | 15 | Background systems and transformations | 1–2 | PARTIALLY IMPLEMENTED | Existing theme and dashboard surfaces exist; not every workspace/state has a complete background audit. |
+| V8-16 | 16 | Card geometry and surface design | 1–2 | PARTIALLY IMPLEMENTED | Existing bespoke dashboard, graph and workspace surfaces remain; universal card redesign is not appropriate. |
+| V8-17 | 17 | Functional icons, shapes and clickable controls | 1–2 | PARTIALLY IMPLEMENTED | Source regression coverage exists; full mouse/keyboard/touch lifecycle audit remains open. |
+| V8-18 | 18 | Colour engineering and state semantics | 1–2 | PARTIALLY IMPLEMENTED | Theme Studio and dashboard-local tokens exist; validate contrast and semantic states across all workspaces. |
+| V8-19 | 19 | Graphic composition and image presentation | 1–2 | PARTIALLY IMPLEMENTED | Industrial/technical art direction exists; app-wide visual review is incomplete. |
+| V8-20 | 20 | Motion on backgrounds, cards, shapes and icons | 4 | PARTIALLY IMPLEMENTED | Motion dependency and reduced-motion-aware patterns exist; remaining interaction states need verification. |
+| V8-21 | 21 | VFX and shader engineering | 4 | PARTIALLY IMPLEMENTED | Existing WebGL/3D systems exist; optional shader effects need device/performance acceptance before production use. |
+| V8-22 | 22 | Data visualisation and technical interfaces | 1, 7 | PARTIALLY IMPLEMENTED | ECharts, React Flow/XYFlow, tables and maps are in use; correctness and accessibility remain per-visualisation obligations. |
+| V8-23 | 23 | AI-native UI, streaming and agent interfaces | 7 | PARTIALLY IMPLEMENTED | AI/agent protocols are candidate sources; no production agent UI or external agent execution is claimed here. |
+| V8-24 | 24 | Modular experience and capability architecture | 1–7 | PARTIALLY IMPLEMENTED | Existing modular React workspaces and visual engines exist; avoid adding unnecessary parallel abstractions. |
+| V8-25 | 25 | Coherent combination of colour, geometry, interaction and visual design | 1–2 | PARTIALLY IMPLEMENTED | Current dashboard direction is documented; all modules and states are not yet visually reconciled. |
+| V8-26 | 26 | Creative Experience Lab | 6 | PARTIALLY IMPLEMENTED | `src/experience/` and Experience Lab audit documents exist; source/effect-by-effect review remains. |
+| V8-27 | 27 | Responsive PC, tablet and mobile engineering | 5 | PARTIALLY IMPLEMENTED | Browser matrix and Android emulator checks exist; physical devices and full workspace matrix remain separate gates. |
+| V8-28-DEVICE | 28 (primary) | Virtualisation and device testing | 5 | PARTIALLY IMPLEMENTED | Windows installer and Android 12 emulator evidence exists; supplied virtualization candidates are not all compatibility-tested. |
+| V8-29 | 29 | Performance, accessibility and security | 5 | PARTIALLY IMPLEMENTED | Audit documents and reduced-motion/performance safeguards exist; no full WCAG certification or controlled performance profile is claimed. |
+| V8-30 | 30 | SaaS discovery, product launch and backlink intelligence | Conditional | NOT SUITABLE | This is a conditional go-to-market register, not an application dependency or current engineering task. Revisit only with an approved launch requirement. |
+| V8-31 | 31 | Spec Kit and specification-driven development | All | PARTIALLY IMPLEMENTED | Templates and feature packages exist; CLI initialisation and agent-specific integration are explicitly not installed. |
+| V8-32 | 32 | Seven implementation workstreams | All | PARTIALLY IMPLEMENTED | Seven-workstream map exists in `specs/README.md`; several streams remain planned or partially validated. |
+| V8-33 | 33 | Evidence-based project documentation | All | PARTIALLY IMPLEMENTED | Source, license, compatibility, visual, motion, accessibility and test reports exist; this register closes a missing traceability-document location, not every document obligation. |
+| V8-34 | 34 | Requirement-level traceability | All | PARTIALLY IMPLEMENTED | This section-level ledger is now established; leaf-level requirement rows and evidence links must still be expanded. |
+| V8-35 | 35 | Ordered audit-to-delivery execution | All | PARTIALLY IMPLEMENTED | The current pass follows the sequence; all seven workstreams have not completed. |
+| V8-36 | 36 | AXIVESTRA continuity instructions | Not applicable to AXIMACH | NOT SUITABLE | AXIMACH is the active target. Do not inspect or change AXIVESTRA branches or PRs under this task. |
+| V8-37 | 37 | Strict quality, cost and change-protection rules | All | PARTIALLY IMPLEMENTED | No runtime dependency or paid provider was added; merge, release and deployment remain untouched. |
+| V8-38 | 38 | Creative decision process | 1–4 | PARTIALLY IMPLEMENTED | Existing industrial design direction retained; additional redesigns require workflow and visual evidence. |
+| V8-39 | 39 | Actual rendered visual validation | 5 | PARTIALLY IMPLEMENTED | Previous browser/emulator screenshots exist; latest test-only head still needs CI and rendered acceptance. |
+| V8-40 | 40 | Final acceptance gates | All | BLOCKED | Run 7119 is pending; no final acceptance claim can be made until its relevant jobs finish and evidence is reviewed. |
+| V8-41 | 41 | Final execution and delivery | All | PARTIALLY IMPLEMENTED | Repository changes and evidence reporting are active; completion conditions remain open. |
+
+## 4. Appended V8 additions
+
+The uploaded V8 text appends additional source and agent requirements after the primary numbered sequence. These are tracked separately so their repeated numbering does not overwrite the primary Sections 26–28.
+
+| Requirement ID | Supplement | Current status | Evidence / next action |
+|---|---|---|---|
+| V8-26A | Canvas UI playground and 20 named effects | NOT INVESTIGATED | Confirm the exact Canvas UI identity from the supplied reference, then inspect official source, licence, implementation and mobile/reduced-motion behaviour before selecting effects. |
+| V8-26B | Ten high-craft transitions | PARTIALLY IMPLEMENTED | Existing interaction and Motion systems are present; audit each named transition against actual workflows and test state continuity. |
+| V8-26C | Advanced combinations and real-world design references | NOT INVESTIGATED | Identify the exact source/reference for each concept before reproducing it. |
+| V8-26D | AI/automation stack intelligence | PARTIALLY IMPLEMENTED | Existing source register contains candidate protocols and AI systems; no provider or agent service was connected in this pass. |
+| V8-26E | Additional GitHub source discovery | PARTIALLY IMPLEMENTED | Existing source catalogue supports provenance; fresh discovery and per-source verification remain. |
+| V8-26F | Duplicate and existing-capability detection | PARTIALLY IMPLEMENTED | 441-row adoption matrix records existing equivalents and deferrals; supplement-specific candidates remain open. |
+| V8-26G | GitHub execution and acceptance | PARTIALLY IMPLEMENTED | Three test-only commits are on the feature branch; latest-head CI is pending. |
+| V8-27A | Spell UI, Craftwork, 8bitcn, Planes and Park UI | NOT INVESTIGATED | Verify official repositories, exact free/paid boundaries, licence and React/CSS compatibility before selecting any component. |
+| V8-27B | Cross-library component comparison and adoption | NOT INVESTIGATED | Do not bulk-install or copy; compare with existing tokens and components first. |
+| V8-28A | OpenHands, OpenCode, Goose, Aider, Cline, Roo Code, Continue, mini-SWE-agent and SWE-agent | BLOCKED | A runtime availability check found no usable coding-agent executables in this environment. No separate agent process was launched. |
+| V8-28B | OpenHands Agent Canvas, MCO, AI Orchestrator, Claude Squad and Vibe Kanban | BLOCKED | No agent-session/worktree orchestrator is available in this environment; do not emulate separate agents by assigning names. |
+| V8-28C | CrewAI, LangGraph, Microsoft Agent Framework, CAMEL-AI and MetaGPT | PARTIALLY IMPLEMENTED | LangGraph and other protocols are catalogued candidates; none is installed as a live orchestration runtime. |
+| V8-28D | Agent selection, task ledger, worktree isolation and communication | BLOCKED | No separate coding workers or isolated repository worktrees are exposed. This assistant remains the single orchestrator. |
+| V8-28E | Open-source and zero-unapproved-cost policy | EXISTING AND WORKING | No paid model/provider, subscription, or new runtime dependency was invoked or added during this repair. |
+| V8-28F | Parallel scheduling, GitHub automation and independent QA | PARTIALLY IMPLEMENTED | Tool calls and source inspections were parallelised where independent; this is not equivalent to independent agent execution. |
+| V8-28G | Omission detection and final acceptance reporting | PARTIALLY IMPLEMENTED | This register starts section-level coverage; leaf-level comparison and independent reviewer execution remain open. |
+
+## 5. Source-intelligence count reconciliation
+
+The repository keeps unlike record types separate. These figures are verified against the branch CSVs and are not a count of unique techniques:
+
+| Inventory | Verified count | Interpretation |
+|---|---:|---|
+| Original V7 master-spec index | 521 rows | Explicit source-list entries, including repeated or conceptually overlapping text |
+| UI/UX Pro Max imported catalogue | 984 rows | Structured reference records |
+| Original A–K source register | 157 rows | Original supplied source entries |
+| Recovered component/effect catalogue | 441 distinct names | Deduplicated from 460 source occurrences across four repositories |
+| Core combined index | 2,103 records | Mixed, overlapping record classes; not unique techniques |
+| Two supplemental PowerSync source rows | 2 | Appended repository records |
+| Current source-status CSV | 159 rows | 38 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 105 NOT_INVESTIGATED |
+| Current register-inclusive total | 2,105 records | Includes the two supplemental source rows; still mixed and overlapping |
+
+The CSV status column is the row-level source of truth. The original 157-entry A–K subset reconciles to 36 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED; the two appended PowerSync records account for the additional two VERIFIED rows. Use `node scripts/aximach-design-intelligence.mjs reconcile` to reproduce the register totals.
+
+## 6. Agent/runtime availability audit
+
+The available container was checked for the named execution commands. OpenHands, OpenCode, Goose, Aider, Cline, Roo Code, mini-SWE-agent, SWE-agent, CrewAI, LangGraph, n8n, Ollama, llama.cpp and vLLM were not installed. The shell's `continue` keyword is a language builtin, not the Continue coding agent. No separate agent session, coding worker or Git worktree was launched. Do not install or connect paid inference providers without approval.
+
+The repository itself is not mounted as a local working copy in this execution environment, and outbound Git clone access is unavailable. GitHub-connected repository operations remain available. Consequently, this pass could inspect and commit repository files through GitHub but could not independently run `npm ci`, local Node tests or local Playwright against a checked-out tree.
+
+## 7. Current defect correction and evidence
+
+The prior workflow run 7116 (`49989201967`) failed for two stale Factory Layout expectations:
+
+1. The manufacturing regression expected the obsolete literal `ISOMETRIC WORKCELL MAP`; the component's current accessible SVG label is `Isometric schematic of saved AXIMACH manufacturing process cells`.
+2. Browser smoke expected an obsolete 3D canvas, "3D floor" tab, floating zone markers and rotation toggle. The current product is a selectable SVG process-cell schematic with saved route links, selectable saved stages and a selected-operation inspector.
+
+The acceptance tests were aligned to the actual implementation without changing the production UI or relaxing the tested workflow:
+
+| Commit | Change |
+|---|---|
+| `3665783abe8d1492d2cceadab98da6675e64528d` | Replaced stale 3D browser expectations with SVG layout, saved route, cell and stage acceptance. |
+| `2a6f87792f3930eafefc4987c2f576fbbcfe2a18` | Replaced obsolete regression assertion with the current accessible SVG label. |
+| `fc77ea87b96600469e50562896767e5bb01d05f4` | Hardened SVG viewBox parsing and legend assertions. |
+
+At the previous head, 663/664 manufacturing regression tests passed and the browser smoke timed out on the obsolete tab. Those are historical results for the previous commit, not proof of the new head.
+
+## 8. Open acceptance tasks
+
+| Task ID | Priority | Task | Acceptance evidence | Status |
+|---|---|---|---|---|
+| V8-CI-001 | Critical | Observe workflow run 7119 on `fc77ea8` | Manufacturing regression and frontend/browser jobs reach terminal status; inspect failing logs if any | BLOCKED / PENDING |
+| V8-CI-002 | Critical | Confirm no new failure was introduced by the corrected browser assertions | Run 7119 browser-smoke step and uploaded screenshot artifact | BLOCKED / PENDING |
+| V8-REG-001 | High | Expand this section-level ledger to individual leaf requirements and source-line evidence | Exact requirement IDs, file locations, selected source, test and evidence | NOT INVESTIGATED |
+| V8-SRC-001 | High | Investigate the 105 unresolved source-register records | Official source, capability, licence, maintenance and compatibility evidence per row | NOT INVESTIGATED |
+| V8-SRC-002 | High | Audit the five appended UI libraries | Official source, free/paid boundary, licence and React compatibility per source | NOT INVESTIGATED |
+| V8-AGENT-001 | Medium | Select an agent runtime only if a supported execution environment becomes available | Actual process launch, isolated task, output and independent review; no simulated workers | BLOCKED |
+| V8-VIS-001 | High | Continue desktop/tablet/mobile visual validation for affected production workspaces | Rendered browser screenshots, responsive measurements, keyboard/touch and reduced-motion checks | PARTIALLY IMPLEMENTED |
+| V8-SEC-001 | High | Complete app-wide supply-chain/security review | Dependency audit, licence decisions, API/auth review and documented findings | PARTIALLY IMPLEMENTED |
+
+## 9. Change-control and completion rules
+
+- Keep PR #34 open and draft. Do not merge, publish a release, deploy, or alter production data under this register.
+- Preserve the current manufacturing records, schema, route relationships, permissions, and existing navigation contracts.
+- Do not add an agent framework or UI package just to satisfy a source list.
+- Do not convert pending CI into a pass or infer a test result from a commit.
+- Update statuses only with new evidence; retain historical results with their commit SHA and run ID.
+- This register is a working baseline, not a final acceptance certificate.
