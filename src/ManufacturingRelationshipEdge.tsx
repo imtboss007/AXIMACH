@@ -51,13 +51,18 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
     props.targetPosition===Position.Left?Math.PI:
     props.targetPosition===Position.Top?-Math.PI/2:
     props.targetPosition===Position.Bottom?Math.PI/2:0;
-  const arrowLength=11*screenScale;
-  const arrowHalfWidth=5*screenScale;
-  const arrowBaseX=props.targetX-Math.cos(arrowAngle)*arrowLength;
-  const arrowBaseY=props.targetY-Math.sin(arrowAngle)*arrowLength;
+  const arrowLength=13*screenScale;
+  const arrowHalfWidth=5.5*screenScale;
+  // Keep the complete triangle in the open gap before the receiving card.
+  // The old tip sat exactly on the target handle and could be covered by the node layer.
+  const arrowTipOffset=17*screenScale;
+  const arrowTipX=props.targetX-Math.cos(arrowAngle)*arrowTipOffset;
+  const arrowTipY=props.targetY-Math.sin(arrowAngle)*arrowTipOffset;
+  const arrowBaseX=arrowTipX-Math.cos(arrowAngle)*arrowLength;
+  const arrowBaseY=arrowTipY-Math.sin(arrowAngle)*arrowLength;
   const arrowPerpendicularX=-Math.sin(arrowAngle)*arrowHalfWidth;
   const arrowPerpendicularY=Math.cos(arrowAngle)*arrowHalfWidth;
-  const arrowheadPath=`M ${props.targetX} ${props.targetY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
+  const arrowheadPath=`M ${arrowTipX} ${arrowTipY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
   const requestedStrokeWidth=Number(props.style?.strokeWidth);
   const edgeStrokeWidth=Math.max(2.5,Number.isFinite(requestedStrokeWidth)?requestedStrokeWidth:2.8);
   const denseMarkers=Boolean(props.data?.denseMarkers);
