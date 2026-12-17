@@ -304,6 +304,25 @@ try {
   if(overviewHasNoRouteAtlas.hasRouteAtlas||!overviewHasNoRouteAtlas.hasSingleOperationsPulse||overviewHasNoRouteAtlas.shopFloorTabs!==0)
     throw new Error("Overview must remain a compact snapshot; route tools belong to the focused Shop Floor view: "+JSON.stringify(overviewHasNoRouteAtlas));
   console.log("PASS Fieldbook overview: no generic masthead, six common workspaces and no duplicate route worklist");
+
+  const overviewTypography=await page.locator("[data-testid='dashboard-cockpit'][data-dashboard-view='command']").evaluate(root=>{
+    const size=selector=>{const node=root.querySelector(selector);return node?Number.parseFloat(getComputedStyle(node).fontSize):0;};
+    const icon=root.querySelector(".axdash-workspace-icon svg");
+    return {
+      heading:size(".axdash-overview-heading h1"),
+      statusLabel:size(".axdash-overview-stats span"),
+      workspaceTitle:size(".axdash-workspace-index-grid button strong"),
+      workspaceDetail:size(".axdash-workspace-index-grid button small"),
+      icon:icon?icon.getBoundingClientRect().width:0
+    };
+  });
+  if(overviewTypography.heading<28||overviewTypography.statusLabel<10.5||
+     overviewTypography.workspaceTitle<13||overviewTypography.workspaceDetail<10.5||
+     overviewTypography.icon>20){
+    throw new Error("Overview must keep readable operating labels and compact workflow icons: "+JSON.stringify(overviewTypography));
+  }
+  console.log("PASS dashboard visual hierarchy: readable desktop type, compact icons and no oversized launcher artwork");
+
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
     throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
