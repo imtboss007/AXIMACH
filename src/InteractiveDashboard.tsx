@@ -409,8 +409,8 @@ export default function DashboardWorkspace({
       <section className="axdash-overview-pulse" data-testid="dashboard-cockpit-operations">
         <div className="axdash-overview-heading">
           <span>OPERATIONS CONTROL / SAVED RECORDS</span>
-          <h1>Shop-floor pulse</h1>
-          <p>Production status and route intelligence from your AXIMACH records.</p>
+          <h1>Operations control</h1>
+          <p>A connected view of saved production, route sequence and recorded exceptions.</p>
         </div>
         <div className="axdash-overview-total">
           <strong>{operations.length.toLocaleString("en-IN")}</strong>
