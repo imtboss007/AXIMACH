@@ -2294,7 +2294,7 @@
 /* Dashboard-only refinement of the application frame. Keep all other module
    workspaces on their existing shell styling. */
 .app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-deck{
-  height:78px!important;
+  height:76px!important;
   gap:15px!important;
   padding-inline:clamp(14px,1.7vw,28px)!important;
 }
@@ -2328,7 +2328,7 @@
   min-height:43px!important;border-radius:6px!important;font-size:12px!important;
 }
 .app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail{
-  width:244px!important;max-width:244px!important;
+  width:236px!important;max-width:236px!important;
   padding:15px 11px 20px!important;
 }
 .app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail .rail-section-label{
