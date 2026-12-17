@@ -13,6 +13,7 @@ type ManufacturingRelationshipData = {
   parallelIndex?:number;
   pathOptions?:RelationshipPathOptions;
   flowMotion?:boolean;
+  motionArrow?:boolean;
   denseMarkers?:boolean;
   routingLaneIndex?:number;
 };
@@ -91,7 +92,13 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
         <span data-testid="manufacturing-edge-relationship-glyph">{connector.symbol}</span>
       </div>}
     </EdgeLabelRenderer>
-    {props.data?.flowMotion&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>
+    {props.data?.flowMotion&&props.data?.motionArrow&&<path
+      className="ax-manufacturing-edge-flow-arrow" data-testid="manufacturing-edge-flow-arrow"
+      d="M -6 -4 L 5 0 L -6 4 Z" fill={pulseColour}
+      stroke="#0a1720" strokeWidth=".7" strokeLinejoin="round" pointerEvents="none">
+      <animateMotion dur="2.2s" repeatCount="indefinite" path={path} rotate="auto"/>
+    </path>}
+    {props.data?.flowMotion&&!props.data?.motionArrow&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>
       <animateMotion dur="2.2s" repeatCount="indefinite" path={path}/>
     </circle>}
   </g>;

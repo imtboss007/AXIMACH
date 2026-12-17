@@ -361,7 +361,7 @@ export default function FactoryFloorLayout({
       data:{
         relationshipType:String(connection.types.find(type=>type!=="main")||connection.types[0]||"main"),
         pathOptions:{mode:"bezier",curvature:.34},
-        denseMarkers:true,flowMotion:connection.active||connection.selected
+        denseMarkers:true,flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
       },
       style:{stroke:colour,strokeWidth:connection.selected?3:2.2,
         strokeDasharray:connection.active?"none":"7 6",strokeOpacity:.96},
@@ -406,7 +406,7 @@ export default function FactoryFloorLayout({
       {zones.length>0?<ManufacturingGraphCanvas
         nodes={graphNodes} edges={graphEdges} nodeTypes={FACTORY_CELL_NODE_TYPES}
         fitView={false} minZoom={.28} maxZoom={2.4}
-        nodesDraggable={false} nodesConnectable={false} elementsSelectable={false}
+        nodesDraggable={true} nodesConnectable={false} elementsSelectable={false}
         nodesFocusable={true} edgesFocusable={false}
         panOnDrag={true} zoomOnScroll={true} zoomOnPinch={true} zoomOnDoubleClick={true}
         onNodeClick={(_event,node)=>activate(node.data.firstOperationId)}

@@ -239,7 +239,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
     factory.includes("routeConnections.filter(connection=>connection.from===selectedZone.id)"));
   assert.ok(factory.includes('pathOptions:{mode:"bezier"')&&factory.includes("flowMotion:connection.active||connection.selected"));
   assert.ok(factory.includes("zoomOnScroll={true}")&&factory.includes("zoomOnPinch={true}")&&
-    factory.includes("panOnDrag={true}")&&factory.includes("onNodeClick"));
+    factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
   assert.ok(factoryVisual.includes(".ax-factory-graph-node")&&factoryVisual.includes(".ax-factory-react-flow-canvas"));
@@ -1267,8 +1267,10 @@ test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edge
   assert.ok(factoryVisual.includes(".ax-factory-react-flow-canvas")&&factoryVisual.includes(".ax-factory-graph-node")&&
     factoryVisual.includes(".ax-factory-graph-scope"));
   assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap")&&graphCanvas.includes("zoomOnPinch={zoomOnPinch}"));
-  assert.ok(relationshipEdge.includes("getBezierPath")&&relationshipEdge.includes("animateMotion"),
-    "The graph renderer must draw curved edges and directional motion.");
+  assert.ok(factory.includes("motionArrow:true")&&relationshipEdge.includes("getBezierPath")&&
+    relationshipEdge.includes("manufacturing-edge-flow-arrow")&&relationshipEdge.includes('rotate="auto"')&&
+    relationshipEdge.includes("animateMotion"),
+    "Factory route arrows must travel along saved Bezier curves in their actual direction.");
   assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"),
     "Mobile must not fall back to separate cards and text arrows.");
   assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
