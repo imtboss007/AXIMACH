@@ -2657,3 +2657,46 @@
     font-size:10px!important;
   }
 }
+
+
+/* Compact route traveller footprint: keep the complete stage and progress cue
+   inside a short horizontal card without reducing the label to unreadable text. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
+  grid-auto-columns:120px!important;gap:8px!important;min-height:86px!important;padding:6px 2px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:12px minmax(29px,1fr) 10px 2px!important;
+  gap:3px!important;align-items:stretch!important;justify-items:stretch!important;
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:74px!important;min-height:74px!important;max-height:74px!important;
+  padding:4px 6px!important;overflow:hidden!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-title{
+  font-size:10.5px!important;line-height:1.15!important;max-height:2.3em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta{
+  gap:3px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta em{
+  font-size:8px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta b{
+  font-size:8px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected{
+  background:#132a35!important;color:#f0f9ff!important;
+  border-color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:after{
+  content:none!important;display:none!important;
+}
+@media(max-width:560px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
+    grid-auto-columns:120px!important;min-height:86px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
+    width:112px!important;min-width:112px!important;max-width:112px!important;
+    height:74px!important;min-height:74px!important;max-height:74px!important;
+  }
+}
