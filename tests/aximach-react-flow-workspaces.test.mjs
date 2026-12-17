@@ -254,7 +254,7 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(visual.includes(".axdash-work-filterbar"));
   assert.ok(visual.includes(".axdash-sequence-step-title"));
   assert.ok(visual.includes("grid-auto-columns:132px!important"));
-  assert.ok(factory.includes("ISOMETRIC WORKCELL MAP"));
+  assert.ok(factory.includes("Isometric schematic of saved AXIMACH manufacturing process cells"));
   assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
   assert.ok(factory.includes('role="button"'));
   assert.ok(factory.includes("ax-factory-cell-name"));
