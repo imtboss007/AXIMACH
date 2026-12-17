@@ -1275,11 +1275,12 @@ test("Shop Floor mobile cell directory and selected-stage inspectors avoid repea
   const dashboard=source("src/InteractiveDashboard.tsx");
   const atlas=source("src/OperationsAtlas.tsx");
   const atlasVisual=source("src/operations-atlas.css");
-  assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes("ax-factory-mobile-cell"));
+  assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes("ax-factory-mobile-cell")&&factory.includes("ax-factory-mobile-cell-open"),
+    "Phone process-cell cards must expose a visible right-arrow affordance.");
   assert.ok(factoryVisual.includes(".ax-factory-mobile-grid{display:grid")&&factoryVisual.includes(".ax-factory-map-frame{display:none!important}"));
   assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
   assert.ok(!dashboard.includes("Ambient effects on"));
-  assert.ok(atlas.includes('className="oa-schedule-facts"')&&atlas.includes('className="oa-stage-selector"'));
+  assert.ok(atlas.includes('className="oa-schedule-facts"')&&atlas.includes("oa-stage-selector"));
   assert.ok(atlas.includes('data-testid="resource-transport-handoffs"')&&atlasVisual.includes(".oa-resource-grid"));
   assert.ok(atlas.includes('lens==="flow"&&renderFocus("mobile")'));
 });

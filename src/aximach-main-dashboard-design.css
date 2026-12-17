@@ -2679,7 +2679,7 @@
   gap:3px!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta em{
-  font-size:8px!important;
+  font-size:10px!important;line-height:1.2!important;
 }
 .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta b{
   font-size:9px!important;
