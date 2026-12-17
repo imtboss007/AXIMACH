@@ -246,8 +246,8 @@ export default function FactoryFloorLayout({
             <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
         </defs>
-        <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-floor)"/>
-        <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-grid)" opacity=".58"/>
+        <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-floor)" pointerEvents="none"/>
+        <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-grid)" opacity=".58" pointerEvents="none"/>
         <path d={"M18 48 H782 V"+(mapHeight-16)+" H18 Z"} fill="none" stroke="#36515e" strokeWidth="1"/>
         <text x="24" y="30" className="ax-factory-map-label">CELL BLOCK A</text>
         <text x="776" y="30" textAnchor="end" className="ax-factory-map-label">CELL BLOCK B</text>
