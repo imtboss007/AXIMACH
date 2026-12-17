@@ -184,6 +184,7 @@ type FactoryCellNodeData = {
   quantityTotal:number;
   percent:number;
   selected:boolean;
+  focusAnchor:boolean;
 };
 type FactoryCellGraphNode = Node<FactoryCellNodeData,"factoryCell">;
 
@@ -191,7 +192,7 @@ function FactoryCellGraphNodeView({data}:NodeProps<FactoryCellGraphNode>) {
   const isometric=data.kind!=="workcell";
   const stateLabel=data.held>0?"Quality hold":data.running>0?"Running":
     data.completed===data.stageCount?"Complete":"Planned";
-  return <article className={"ax-factory-graph-node"+(data.selected?" is-selected":"")}
+  return <article className={"ax-factory-graph-node"+(data.selected?" is-selected":"")+(data.focusAnchor?" is-focus-anchor":"")}
     data-testid="factory-graph-node" data-zone-id={data.zoneId}
     data-selected={String(data.selected)}
     aria-label={data.label+", "+data.stageCount+" saved stages. "+data.firstOperationName}>
@@ -289,14 +290,30 @@ export default function FactoryFloorLayout({
       types: [...new Set(link.records.map(record => record.relationshipType))]
     })).sort((a,b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
   }, [routeRelationships, zoneByOperationId, selectedOperationId]);
+  const focusAnchor = useMemo(()=>{
+    if(!selectedZone)return zones[0];
+    const degree=(zoneId:string)=>routeConnections.reduce((count,connection)=>
+      count+(connection.from===zoneId||connection.to===zoneId?1:0),0);
+    if(degree(selectedZone.id)>0)return selectedZone;
+    let anchor=zones[0]||selectedZone;
+    for(const zone of zones)if(degree(zone.id)>degree(anchor.id))anchor=zone;
+    return anchor;
+  },[routeConnections,selectedZone,zones]);
   const focusZones = useMemo(()=>{
     if(!selectedZone)return zones.slice(0,1);
-    const incoming=new Set(routeConnections.filter(connection=>connection.to===selectedZone.id).map(connection=>connection.from));
-    const outgoing=new Set(routeConnections.filter(connection=>connection.from===selectedZone.id).map(connection=>connection.to));
-    const upstream=zones.filter(zone=>incoming.has(zone.id));
-    const downstream=zones.filter(zone=>outgoing.has(zone.id)&&zone.id!==selectedZone.id);
-    return [...upstream,selectedZone,...downstream];
-  },[routeConnections,selectedZone,zones]);
+    if(!focusAnchor||focusAnchor.id===selectedZone.id){
+      const incoming=new Set(routeConnections.filter(connection=>connection.to===selectedZone.id).map(connection=>connection.from));
+      const outgoing=new Set(routeConnections.filter(connection=>connection.from===selectedZone.id).map(connection=>connection.to));
+      const upstream=zones.filter(zone=>incoming.has(zone.id));
+      const downstream=zones.filter(zone=>outgoing.has(zone.id)&&zone.id!==selectedZone.id);
+      return [...upstream,selectedZone,...downstream];
+    }
+    const incoming=new Set(routeConnections.filter(connection=>connection.to===focusAnchor.id).map(connection=>connection.from));
+    const outgoing=new Set(routeConnections.filter(connection=>connection.from===focusAnchor.id).map(connection=>connection.to));
+    const connected=[...zones.filter(zone=>incoming.has(zone.id)),focusAnchor,
+      ...zones.filter(zone=>outgoing.has(zone.id)&&zone.id!==focusAnchor.id)];
+    return [selectedZone,...connected.filter(zone=>zone.id!==selectedZone.id)];
+  },[focusAnchor,routeConnections,selectedZone,zones]);
   const focusOnly=compactGraphViewport&&!showAllCells;
   const displayedZones=focusOnly?focusZones:zones;
   const graphPositions=useMemo(()=>{
@@ -322,7 +339,8 @@ export default function FactoryFloorLayout({
         zoneId:zone.id,firstOperationId:first.id,firstOperationName:first.name,firstOperationCode:stageCode(first),
         label:zone.label,kind:String(zone.kind),tone,cellNumber:String(index+1).padStart(2,"0"),
         stageCount:zone.operations.length,running,completed:completedCount,held,quantityDone,quantityTotal,
-        percent:quantityTotal?Math.round(quantityDone/quantityTotal*100):0,selected:selectedZone?.id===zone.id
+        percent:quantityTotal?Math.round(quantityDone/quantityTotal*100):0,
+        selected:selectedZone?.id===zone.id,focusAnchor:focusOnly&&focusAnchor?.id===zone.id
       }
     } as FactoryCellGraphNode;
   }),[displayedZones,zones,graphPositions,selectedZone]);
@@ -371,7 +389,9 @@ export default function FactoryFloorLayout({
     <div className="ax-factory-graph-toolbar">
       <div>
         <span>LIVE PROCESS GRAPH</span>
-        <strong>{displayedZones.length} of {zones.length} cells <i/> {graphEdges.length} saved links</strong>
+        <strong>{focusOnly&&focusAnchor&&focusAnchor.id!==selectedZone?.id
+          ?"Connected route cluster · "+focusAnchor.label+" · "+displayedZones.length+"/"+zones.length+" cells"
+          :displayedZones.length+" of "+zones.length+" cells"} <i/> {graphEdges.length} saved links</strong>
       </div>
       {compactGraphViewport&&<button type="button" className="ax-factory-graph-scope"
         onClick={()=>setShowAllCells(value=>!value)} aria-pressed={showAllCells}>

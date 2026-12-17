@@ -821,8 +821,8 @@ try {
     focusOnly:element.getAttribute("data-focus-only"),
     visibleEdges:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length
   }));
-  if(mobileGraphState.width<320||mobileGraphState.height<430||mobileGraphState.visibleNodes<1||
-    mobileGraphState.visibleNodes>mobileGraphState.totalNodes||mobileGraphState.focusOnly!=="true")
+  if(mobileGraphState.width<320||mobileGraphState.height<430||mobileGraphState.visibleNodes<2||
+    mobileGraphState.visibleNodes>mobileGraphState.totalNodes||mobileGraphState.visibleEdges<1||mobileGraphState.focusOnly!=="true")
     throw new Error("Phone Factory Layout must open the compact connected graph, not a blank pane or card directory: "+
       JSON.stringify(mobileGraphState));
   if(await factoryGraph.locator(".react-flow__controls button").count()<3)
