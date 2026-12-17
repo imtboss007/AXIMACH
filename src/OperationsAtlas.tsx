@@ -371,7 +371,7 @@ export default function OperationsAtlas({
                   : (selected.machine?"Machine name saved; no linked asset record":"No machine assignment recorded")}</small>
                 {machineTechnicalSummary&&<small className="oa-resource-specs">{machineTechnicalSummary}</small>}
                 <em>{focusMachine?.status||(selected.machine?"Asset status unavailable":"Not assigned")}</em>
-                {selected.machineId&&<small className="oa-resource-assignments" data-testid="machine-allocation-count">{machineStageAssignments} saved stage{machineStageAssignments===1?"":"s"} reference this asset</small>}
+                {selected.machineId&&<small className="oa-resource-assignments" data-testid="machine-allocation-count">{machineStageAssignments} saved operation{machineStageAssignments===1?"":"s"} on this PO line reference this asset ID</small>}
               </section>
               <section className="oa-resource-field">
                 <span><Package size={14}/> OPERATION VENDOR</span><strong>{focusVendor?.company||"Not assigned"}</strong>
@@ -379,7 +379,7 @@ export default function OperationsAtlas({
                 <em>{focusVendor
                   ? (focusVendor.status||"Vendor status not recorded")
                   : (selected.vendorId?"Vendor record unavailable":"No vendor assignment recorded")}</em>
-                {selected.vendorId&&<small className="oa-resource-assignments" data-testid="vendor-allocation-count">{vendorStageAssignments} saved stage{vendorStageAssignments===1?"":"s"} reference this vendor</small>}
+                {selected.vendorId&&<small className="oa-resource-assignments" data-testid="vendor-allocation-count">{vendorStageAssignments} saved operation{vendorStageAssignments===1?"":"s"} on this PO line reference this vendor ID</small>}
               </section>
             </div>
             <details className="oa-resource-transport" data-testid="resource-transport-handoffs">

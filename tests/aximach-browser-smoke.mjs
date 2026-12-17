@@ -631,7 +631,7 @@ try {
   if(!vendorAllocationText.includes(expectedVendorStageCount+" saved operation"))
     throw new Error("Vendor allocation count must be derived from saved PO-line operation vendor IDs: "+vendorAllocationText);
   if(await operationsAtlas.locator("[data-testid='machine-allocation-count']").count()!==0||
-    !(await operationsAtlas.locator(".oa-resource-card").first().innerText()).includes("Machine name saved; no linked asset record"))
+    !(await operationsAtlas.locator(".oa-resource-grid .oa-resource-field").first().innerText()).includes("Machine name saved; no linked asset record"))
     throw new Error("A machine label without a linked asset ID must not be presented as a verified resource allocation.");
   await operationsAtlas.getByRole("button",{name:/Route logic/}).click();
   console.log("PASS Operations Atlas: synchronized route, schedule and resource lenses on saved job-line records");
