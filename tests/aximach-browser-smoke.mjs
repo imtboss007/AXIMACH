@@ -323,6 +323,22 @@ try {
   }
   console.log("PASS dashboard visual hierarchy: readable desktop type, compact icons and no oversized launcher artwork");
 
+  const dashboardFrameTypography=await page.locator(".app-shell").evaluate(root=>{
+    const size=selector=>{const node=root.querySelector(selector);return node?Number.parseFloat(getComputedStyle(node).fontSize):0;};
+    return {
+      topNavigation:size(".factory-switcher span"),
+      search:size(".command-search span"),
+      rail:size(".command-rail>button span"),
+      railHeading:size(".rail-section-label"),
+    };
+  });
+  if(dashboardFrameTypography.topNavigation<11.5||dashboardFrameTypography.search<11.5||
+     dashboardFrameTypography.rail<11.5||dashboardFrameTypography.railHeading<9.5){
+    throw new Error("Dashboard shell navigation must remain readable at desktop size: "+JSON.stringify(dashboardFrameTypography));
+  }
+  console.log("PASS dashboard shell typography: top controls, module navigation and section labels are readable");
+
+
   const dashboardModes = page.locator("[aria-label='Dashboard views'] .axdash-mode");
   if(await page.getByRole("button",{name:/Change visual style|Motion mode:/}).count()!==0)
     throw new Error("Theme and motion controls must remain in Settings, not the operational dashboard header.");
