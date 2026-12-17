@@ -47,10 +47,14 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const invisibleStroke=!requestedStroke||["none","transparent","rgba(0,0,0,0)","#0000","#00000000"].includes(normalizedStroke)||
     /rgba\([^)]*,0(?:\.0+)?\)$/.test(normalizedStroke);
   const pulseColour=invisibleStroke?connector.color:requestedStroke;
-  const arrowAngle=props.targetPosition===Position.Right?0:
-    props.targetPosition===Position.Left?Math.PI:
-    props.targetPosition===Position.Top?-Math.PI/2:
-    props.targetPosition===Position.Bottom?Math.PI/2:0;
+  // An arrow approaches the receiving handle from outside the card:
+  // Left means travel right; Right means travel left; Top means travel down;
+  // Bottom means travel up. Keeping this tangent correct also keeps the
+  // offset triangle in the visible inter-card gap instead of under the node.
+  const arrowAngle=props.targetPosition===Position.Left?0:
+    props.targetPosition===Position.Right?Math.PI:
+    props.targetPosition===Position.Top?Math.PI/2:
+    props.targetPosition===Position.Bottom?-Math.PI/2:0;
   const arrowLength=13*screenScale;
   const arrowHalfWidth=5.5*screenScale;
   // Keep the complete triangle in the open gap before the receiving card.
@@ -83,7 +87,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
     <path data-testid="manufacturing-edge-arrowhead-shape" data-edge-id={props.id}
-      data-target-position={props.targetPosition} d={arrowheadPath}
+      data-target-position={props.targetPosition} data-arrow-angle={String(arrowAngle)} d={arrowheadPath}
       fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
 
