@@ -2027,8 +2027,13 @@
   border-bottom:1px solid var(--axdash-control-line)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading>span{
-  color:var(--axdash-control-accent)!important;
+  color:var(--axdash-control-text)!important;
   font:750 10px/1.3 "DM Mono",ui-monospace,monospace!important;letter-spacing:.1em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading>span:before{
+  content:""!important;display:inline-block!important;vertical-align:middle!important;
+  width:12px!important;height:2px!important;margin:0 8px 3px 0!important;
+  background:var(--axdash-control-accent)!important;
 }
 .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading h2{
   margin:0!important;color:var(--axdash-control-text)!important;
