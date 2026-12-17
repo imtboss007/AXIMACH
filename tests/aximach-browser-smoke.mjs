@@ -819,11 +819,30 @@ try {
     visibleNodes:element.querySelectorAll("[data-testid='factory-graph-node']").length,
     totalNodes:Number(element.getAttribute("data-total-node-count")),
     focusOnly:element.getAttribute("data-focus-only"),
-    visibleEdges:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length
+    visibleEdges:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length,
+    edgeCount:Number(element.getAttribute("data-edge-count")),
+    edgeLayerZ:getComputedStyle(element.querySelector(".react-flow__edges")).zIndex,
+    nodeLayerZ:getComputedStyle(element.querySelector(".react-flow__nodes")).zIndex,
+    edgeVisuals:[...element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']")].map(edge=>{
+      const path=edge.querySelector(".react-flow__edge-path");
+      const arrow=edge.querySelector("[data-testid='manufacturing-edge-arrowhead-shape']");
+      const style=path?getComputedStyle(path):null;
+      let pathLength=0,arrowWidth=0,arrowHeight=0;
+      try{pathLength=path?.getTotalLength()||0;const box=arrow?.getBBox();arrowWidth=box?.width||0;arrowHeight=box?.height||0;}catch{}
+      return {hasPath:!!path,pathLength,stroke:style?.stroke||"",opacity:style?.opacity||"0",
+        strokeOpacity:style?.strokeOpacity||"0",hasArrow:!!arrow,arrowFill:arrow?getComputedStyle(arrow).fill:"",arrowWidth,arrowHeight};
+    })
   }));
   if(mobileGraphState.width<320||mobileGraphState.height<430||mobileGraphState.visibleNodes<2||
     mobileGraphState.visibleNodes>mobileGraphState.totalNodes||mobileGraphState.visibleEdges<1||mobileGraphState.focusOnly!=="true")
     throw new Error("Phone Factory Layout must open the compact connected graph, not a blank pane or card directory: "+
+      JSON.stringify(mobileGraphState));
+  if(mobileGraphState.visibleEdges!==mobileGraphState.edgeCount||
+    mobileGraphState.edgeVisuals.some(edge=>!edge.hasPath||edge.pathLength<30||edge.stroke==="none"||
+      Number(edge.opacity)<.95||Number(edge.strokeOpacity)<.95||!edge.hasArrow||edge.arrowFill==="none"||
+      edge.arrowWidth<3||edge.arrowHeight<3)||
+    Number(mobileGraphState.edgeLayerZ)<1||Number(mobileGraphState.nodeLayerZ)<=Number(mobileGraphState.edgeLayerZ))
+    throw new Error("Phone Factory graph must paint every saved connector stroke and its directional arrowhead visibly between process cards: "+
       JSON.stringify(mobileGraphState));
   if(await factoryGraph.locator(".react-flow__controls button").count()<3)
     throw new Error("Phone factory graph must expose zoom-in, zoom-out and fit controls.");
