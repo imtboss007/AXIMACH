@@ -111,3 +111,10 @@ These are triage counts, not implementation counts or completion rates.
 ## 8. Line-level register
 
 See [V8_LINE_ITEM_COVERAGE.csv](V8_LINE_ITEM_COVERAGE.csv). It contains 3539 prompt blocks and preserves each block's original start/end line and heading path.
+
+## 9. Follow-up evidence collected on 17 Dec 2026
+
+- The 20 named Canvas UI effects were source-checked in the official repository. All 20 matching component directories have Vanilla and WebGPU source files. This is source existence only; none was integrated. See [V8 added-source decisions](../design-intelligence/V8_ADDED_SOURCE_DECISIONS.md).
+- Five added UI collections, ten transitions, and candidate agent/orchestrator repositories received initial per-item decisions. No new dependency or paid service was added.
+- Original source CSV: 24 previously unresolved/duplicate URL rows were reclassified using current repository metadata. Current unresolved row count: 81; exact remaining records are listed in the added-source report.
+- Workflow #7149 on `51433285`: manufacturing regression, Windows installer, APK and Android 12 emulator passed; browser smoke failed at the selectable Factory Layout cell hit target. This is still an open defect until a later run passes.

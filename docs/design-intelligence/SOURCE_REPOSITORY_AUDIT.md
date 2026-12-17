@@ -427,3 +427,7 @@ The original A–K source inventory remains 157 entries (IDs 1–157). The curre
 The A–K statuses for IDs 1–157 are: 36 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED. Across all 159 current rows, there are 38 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED. The 105 unresolved entries remain an open verification obligation.
 
 The 441-row adoption matrix maps decisions for the 441 recovered names; it is not an additional set of source techniques. All totals are inventory row counts and must not be described as unique techniques. Reproduce the reconciliation with `node scripts/aximach-design-intelligence.mjs reconcile`.
+
+## V8 source status reconciliation — 17 Dec 2026
+
+The detailed appendix decisions and exact unresolved row list are in [V8_ADDED_SOURCE_DECISIONS.md](V8_ADDED_SOURCE_DECISIONS.md). The source-status CSV has been updated using live GitHub repository metadata for 24 previously unresolved/duplicate URL entries. Current counts: 38 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 duplicate entries, and 81 NOT_INVESTIGATED. REPO_FOUND_ONLY is metadata-level identity evidence only, not full implementation or compatibility approval.

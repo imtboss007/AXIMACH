@@ -761,8 +761,22 @@ try {
   const savedRouteConnections=factoryFloorPanel.locator("[data-testid='factory-saved-route-connections']");
   if(await savedRouteConnections.count()!==1)
     throw new Error("Factory layout must expose its saved route-relationship layer.");
-  await factoryCells.first().click();
-  if(await factoryCells.first().getAttribute("aria-pressed")!=="true")
+  const firstFactoryCell=factoryCells.first();
+  const factoryHitTest=await firstFactoryCell.evaluate(element=>{
+    const bounds=element.getBoundingClientRect();
+    const target=document.elementFromPoint(bounds.left+bounds.width/2,bounds.top+bounds.height/2);
+    return {
+      hitInsideCell:Boolean(target&&element.contains(target)&&target.closest(".ax-factory-cell")===element),
+      hitTag:target?.tagName??null,
+      hitClass:target instanceof Element?target.getAttribute("class"):null,
+      svgPointerEvents:getComputedStyle(element.ownerSVGElement).pointerEvents,
+      cellPointerEvents:getComputedStyle(element).pointerEvents
+    };
+  });
+  if(!factoryHitTest.hitInsideCell||factoryHitTest.svgPointerEvents!=="none"||factoryHitTest.cellPointerEvents!=="all")
+    throw new Error("Decorative SVG geometry must not intercept the selectable process-cell hit target: "+JSON.stringify(factoryHitTest));
+  await firstFactoryCell.click();
+  if(await firstFactoryCell.getAttribute("aria-pressed")!=="true")
     throw new Error("Selecting a process cell did not update its selected state.");
   const factoryStageRegister=factoryFloorPanel.locator("[aria-label='Saved stages in selected process cell']");
   await factoryStageRegister.waitFor({state:"visible",timeout:5000});

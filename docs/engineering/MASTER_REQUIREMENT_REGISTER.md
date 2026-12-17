@@ -178,3 +178,9 @@ The original prompt is 4,722 lines. The 66-row section-level ledger above is not
 - [V8 line-item coverage CSV](V8_LINE_ITEM_COVERAGE.csv)
 
 Those files index 3539 source blocks, including 196 headings, 503 numbered items and 2049 bullet items. Initial statuses are triage only; every applicable item still requires code/source/test evidence before it can be marked implemented or passed. The current browser acceptance defect is the root SVG intercepting a selectable Factory Layout cell click in workflow run #7148 (head `2f63d962a45d5e6973555af15a50d3262ea995c0`).
+
+## 11. Added V8 source audits — refreshed 17 Dec 2026
+
+See [V8_ADDED_SOURCE_DECISIONS.md](../design-intelligence/V8_ADDED_SOURCE_DECISIONS.md) for the individual decisions on all 20 Canvas UI effects, the five appended component libraries, ten advanced transitions, current agent/orchestrator metadata and the remaining original source rows. The source CSV currently shows 81 unresolved records; 28 more have repository identity metadata only and remain short of full source/compatibility acceptance.
+
+The latest browser failure (run #7149) is being corrected by making the SVG process-cell group the explicit pointer target and adding a hit-test assertion. The manufacturing regression, Windows installer, APK and Android 12 emulator jobs in #7149 passed; browser smoke did not.

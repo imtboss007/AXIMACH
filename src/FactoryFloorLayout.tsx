@@ -228,6 +228,7 @@ export default function FactoryFloorLayout({
     </div>
     <div className="ax-factory-map-frame">
       <svg className="ax-factory-map-svg" viewBox={"0 0 800 "+mapHeight} role="group"
+        pointerEvents="none"
         aria-label="Isometric schematic of saved AXIMACH manufacturing process cells">
         <defs>
           <pattern id="ax-factory-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -296,7 +297,7 @@ export default function FactoryFloorLayout({
             zone.kind === "grinding" || zone.kind === "gear-cutting" || zone.kind === "heat-treatment" ||
             zone.kind === "metrology";
           return <g key={zone.id} className={"ax-factory-cell"+(selected?" is-selected":"")}
-            transform={"translate("+x+" "+y+")"} role="button" tabIndex={0}
+            transform={"translate("+x+" "+y+")"} pointerEvents="all" role="button" tabIndex={0}
             aria-label={zone.label+", "+zone.operations.length+" saved stages. First stage "+first.name}
             aria-pressed={selected} onClick={()=>activate(first.id)}
             onKeyDown={event=>handleKeyDown(event,first.id)}>
