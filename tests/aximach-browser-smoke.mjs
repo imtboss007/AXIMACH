@@ -843,7 +843,7 @@ try {
     mobileGraphState.edgeVisuals.some(edge=>!edge.hasPath||edge.pathLength<30||edge.stroke==="none"||
       Number(edge.opacity)<.95||Number(edge.strokeOpacity)<.95||!edge.hasArrow||edge.arrowFill==="none"||
       edge.arrowWidth<3||edge.arrowHeight<3||
-      Math.abs(Number(edge.arrowAngle)-expectedArrowAngles[edge.targetPosition])>.001))||
+      Math.abs(Number(edge.arrowAngle)-expectedArrowAngles[edge.targetPosition])>.001)||
     Number(mobileGraphState.edgeLayerZ)<1||Number(mobileGraphState.nodeLayerZ)<=Number(mobileGraphState.edgeLayerZ))
     throw new Error("Phone Factory graph must paint every saved connector stroke and its directional arrowhead visibly between process cards: "+
       JSON.stringify(mobileGraphState));
