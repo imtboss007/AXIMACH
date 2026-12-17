@@ -1212,3 +1212,19 @@ test("dashboard background and visual theme selection stay in Settings",()=>{
   assert.ok(dashboard.includes("const background = initialPreferences.background;"));
   assert.ok(dashboard.includes('data-axdash-bg={background}'));
 });
+
+
+test("Main dashboard typography, motion and native desktop chrome meet the precision-console standard",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/aximach-main-dashboard-design.css");
+  const electron=source("electron/main.cjs");
+  assert.ok(dashboard.includes("<h1>Operations control</h1>"),"Overview must use the revised operations-first title.");
+  assert.ok(dashboard.includes("A connected view of saved production, route sequence and recorded exceptions."),"Overview copy must explain its actual saved-data scope.");
+  assert.ok(visual.includes("axdash-console-sweep"),"The dashboard must include its restrained ambient motion signature.");
+  assert.ok(visual.includes("font:700 11px/1.3"),"Operational status labels must not remain at micro-label size.");
+  assert.ok(visual.includes("font:450 11px/1.35"),"Workspace descriptions must remain readable.");
+  assert.ok(visual.includes("width:22px!important;height:22px!important"),"Quick-access icons must be compact rather than dominate the tile.");
+  assert.ok(visual.includes("@media(prefers-reduced-motion:reduce)"),"Decorative motion must respect OS reduced-motion settings.");
+  assert.match(electron,/autoHideMenuBar:\s*true/,"Packaged desktop window must not expose the generic menu bar.");
+  assert.ok(electron.includes("window.setMenu(null)"),"Packaged AXIMACH window must remove File/Edit/View menu chrome.");
+});
