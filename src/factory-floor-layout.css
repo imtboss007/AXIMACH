@@ -153,6 +153,8 @@
 }
 @media(prefers-reduced-motion:reduce){.ax-factory-cell-control{transition:none}}
  
+.ax-factory-mobile-grid{display:none}
+
 @media(max-width:700px){
   .ax-factory-map-frame{display:none!important}
   .ax-factory-mobile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
