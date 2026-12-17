@@ -214,10 +214,12 @@ test("premium dashboard command layer is computed exclusively from saved operati
   assert.ok(command.includes("Machine assignments are not recorded"));
 });
 
-test("factory floor groups saved operations into selectable process cells with route aisles", () => {
+test("factory floor groups saved operations into an interactive illustrated process graph", () => {
   const scene = source("src/ProcessScene3D.tsx"), universe = source("src/ProcessUniverse3D.tsx");
   const factory = source("src/FactoryFloorLayout.tsx");
   const factoryVisual = source("src/factory-floor-layout.css");
+  const graphCanvas = source("src/ManufacturingGraphCanvas.tsx");
+  const relationshipEdge = source("src/ManufacturingRelationshipEdge.tsx");
   const dashboard = source("src/InteractiveDashboard.tsx");
   const visual = source("src/interactive-dashboard-cockpit.css");
   assert.ok(scene.includes("factoryMachineKind"));
@@ -229,50 +231,25 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(scene.includes("getFactoryProcessZoneCount"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
   assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
-  assert.ok(factory.includes("CELL BANK A") && factory.includes("CELL BANK B") && factory.includes("CELL BANK C"));
-  assert.ok(factory.includes('data-testid="factory-cell-controls"'));
-  assert.ok(factory.includes('className="ax-factory-cell-control"'));
+  assert.ok(factory.includes("getFactoryProcessZones"));
+  assert.ok(factory.includes("MachineGlyph")&&factory.includes("ManufacturingGraphCanvas"));
+  assert.ok(factory.includes('data-testid="factory-react-graph"')&&factory.includes('data-testid="factory-graph-node"'));
   assert.ok(factory.includes("STAGES IN THIS CELL"));
-  assert.ok(factory.includes("routeConnections.map(connection=>"));
-  assert.ok(factory.includes("factory-saved-route-connections"));
+  assert.ok(factory.includes("routeConnections.filter(connection=>connection.to===selectedZone.id)")&&
+    factory.includes("routeConnections.filter(connection=>connection.from===selectedZone.id)"));
+  assert.ok(factory.includes('pathOptions:{mode:"bezier"')&&factory.includes("flowMotion:connection.active||connection.selected"));
+  assert.ok(factory.includes("zoomOnScroll={true}")&&factory.includes("zoomOnPinch={true}")&&
+    factory.includes("panOnDrag={true}")&&factory.includes("onNodeClick"));
+  assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
-  assert.ok(factoryVisual.includes(".ax-factory-route-connections"));
+  assert.ok(factoryVisual.includes(".ax-factory-graph-node")&&factoryVisual.includes(".ax-factory-react-flow-canvas"));
   assert.ok(factory.includes("onSelectOperation(operation.id)"));
-  assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
-  assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
+  assert.ok(factoryVisual.includes(".ax-factory-operation-detail")&&factoryVisual.includes(".ax-factory-stage-rail"));
   assert.ok(dashboard.includes("<FactoryFloorLayout operations={operations}"));
   assert.ok(visual.includes(".axdash-sequence-step-title"));
-  assert.ok(factoryVisual.includes("grid-auto-columns:154px"));
-  assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
-  assert.ok(factory.includes("CELL BANK A") && factory.includes("CELL BANK B") && factory.includes("CELL BANK C"));
-  assert.ok(factory.includes('data-testid="factory-cell-controls"'));
-  assert.ok(factory.includes('className="ax-factory-cell-control"'));
-  assert.ok(factory.includes("ax-factory-cell-name"));
-  assert.ok(factory.includes("STAGES IN THIS CELL"));
-  assert.ok(factory.includes("onSelectOperation(operation.id)"));
-  assert.ok(factoryVisual.includes(".ax-factory-cell.is-selected"));
-  assert.ok(factoryVisual.includes(".ax-factory-cell-controls"));
-  assert.ok(factoryVisual.includes(".ax-factory-cell-control:focus-visible"));
-  assert.ok(factory.includes('pointerEvents="none"'));
-  assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
-  assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
-  assert.ok(visual.includes(".axdash-work-filterbar"));
-  assert.ok(visual.includes(".axdash-sequence-step-title"));
-  assert.ok(factoryVisual.includes("grid-auto-columns:154px"));
-  assert.ok(factory.includes("Isometric schematic of saved AXIMACH manufacturing process cells"));
-  assert.ok(factory.includes('fill="url(#ax-factory-floor)" pointerEvents="none"'));
-  assert.ok(factory.includes('fill="url(#ax-factory-grid)" opacity=".58" pointerEvents="none"'));
-  assert.ok(factory.includes("CELL BANK A") && factory.includes("CELL BANK B") && factory.includes("CELL BANK C"));
-  assert.ok(factory.includes('data-testid="factory-cell-controls"'));
-  assert.ok(factory.includes('className="ax-factory-cell-control"'));
-  assert.ok(factory.includes("ax-factory-cell-name"));
-  assert.ok(factory.includes("stageCode(first)"));
-  assert.ok(factoryVisual.includes(".ax-factory-cell.is-selected"));
-  assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
-  assert.ok(factoryVisual.includes(".ax-factory-map-legend"));
-  assert.ok(visual.includes(".axdash-work-filterbar"));
-  assert.ok(visual.includes(".axdash-sequence-step-title"));
-  assert.ok(factoryVisual.includes("grid-auto-columns:154px"));
+  assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap"));
+  assert.ok(relationshipEdge.includes("getBezierPath")&&relationshipEdge.includes("animateMotion"));
+  assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
   assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
