@@ -228,7 +228,7 @@ export default function FactoryFloorLayout({
     </div>
     <div className="ax-factory-map-frame">
       <svg className="ax-factory-map-svg" viewBox={"0 0 800 "+mapHeight} role="group"
-        pointerEvents="none"
+        pointerEvents="auto"
         aria-label="Isometric schematic of saved AXIMACH manufacturing process cells">
         <defs>
           <pattern id="ax-factory-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -318,6 +318,7 @@ export default function FactoryFloorLayout({
               {isometric ? <MachineGlyph kind={String(zone.kind)} tone={tone}/> : <MachineGlyph kind="workcell" tone={tone}/>}
             </g>
             {selected&&<path d="M9 3 H331" stroke="#80dfe5" strokeWidth="2" opacity=".92"/>}
+            <rect className="ax-factory-cell-hit-target" x="0" y="0" width="340" height="100" rx="7" fill="transparent" pointerEvents="all" aria-hidden="true"/>
           </g>;
         })}
       </svg>

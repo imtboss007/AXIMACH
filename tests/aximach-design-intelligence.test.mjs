@@ -116,8 +116,14 @@ test("four source inventories reconcile without folding supplemental repositorie
     recoveredTechniqueRecords: 441, recoveredAdoptionRecords: 441
   });
   assert.deepEqual(reconciliation.totals, { originalStructuredRecordCount: 2103, includingSupplementalSourceRows: 2105 });
-  assert.deepEqual(reconciliation.originalSourceStatuses, { NOT_INVESTIGATED: 105, VERIFIED: 36, REPO_FOUND_ONLY: 13, NOT_VERIFIED_OFFICIAL: 3 });
-  assert.deepEqual(reconciliation.currentSourceStatuses, { NOT_INVESTIGATED: 105, VERIFIED: 38, REPO_FOUND_ONLY: 13, NOT_VERIFIED_OFFICIAL: 3 });
+  assert.deepEqual(reconciliation.originalSourceStatuses, {
+    NOT_INVESTIGATED: 81, VERIFIED: 36, REPO_FOUND_ONLY: 28, NOT_VERIFIED_OFFICIAL: 3,
+    NOT_FOUND: 2, "DUPLICATE CAPABILITY": 7
+  });
+  assert.deepEqual(reconciliation.currentSourceStatuses, {
+    NOT_INVESTIGATED: 81, VERIFIED: 38, REPO_FOUND_ONLY: 28, NOT_VERIFIED_OFFICIAL: 3,
+    NOT_FOUND: 2, "DUPLICATE CAPABILITY": 7
+  });
   assert.deepEqual(reconciliation.supplementalSources.map(row => row.entryId), ["158","159"]);
   assert.ok(reconciliation.supplementalSources.every(row => row.status === "VERIFIED"));
 });

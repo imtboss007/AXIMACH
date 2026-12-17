@@ -120,10 +120,10 @@ The repository keeps unlike record types separate. These figures are verified ag
 | Recovered component/effect catalogue | 441 distinct names | Deduplicated from 460 source occurrences across four repositories |
 | Core combined index | 2,103 records | Mixed, overlapping record classes; not unique techniques |
 | Two supplemental PowerSync source rows | 2 | Appended repository records |
-| Current source-status CSV | 159 rows | 38 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 105 NOT_INVESTIGATED |
+| Current source-status CSV | 159 rows | 38 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY, 81 NOT_INVESTIGATED |
 | Current register-inclusive total | 2,105 records | Includes the two supplemental source rows; still mixed and overlapping |
 
-The CSV status column is the row-level source of truth. The original 157-entry A–K subset reconciles to 36 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED; the two appended PowerSync records account for the additional two VERIFIED rows. Use `node scripts/aximach-design-intelligence.mjs reconcile` to reproduce the register totals.
+The CSV status column is the row-level source of truth. The original 157-entry A–K subset reconciles to 36 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED; the two appended PowerSync records account for the additional two VERIFIED rows. Use `node scripts/aximach-design-intelligence.mjs reconcile` to reproduce the register totals.
 
 ## 6. Agent/runtime availability audit
 

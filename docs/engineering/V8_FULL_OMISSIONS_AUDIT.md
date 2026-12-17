@@ -31,7 +31,7 @@ Numbered and bullet entries are preserved individually. These counts are prompt 
 
 ### A. Source intelligence — Section 4 and appended source lists
 
-- The original A–K register contains 157 entries. Existing source-status evidence reports **36 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED**.
+- The original A–K register contains 157 entries. Existing source-status evidence reports **36 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**.
 - The five appended UI libraries — Spell UI, Craftwork, 8bitcn, Planes and Park UI — were not individually compared against AXIMACH's current components, free/paid boundaries, licences, dependencies and actual React/CSS compatibility.
 - The appended API/MCP, research, AI framework, memory, model/inference, document, automation, analytics and developer-tool links were not individually verified.
 - Earlier inventories (111 entries, 157 A–K entries, 521 master-spec records, 984 UI/UX Pro Max records and 441 recovered component/effect names) are different source sets. Their counts must not be conflated. The 2,103/2,105 total is a mixed-record inventory count, **not** a count of unique techniques or implemented features.
@@ -118,3 +118,8 @@ See [V8_LINE_ITEM_COVERAGE.csv](V8_LINE_ITEM_COVERAGE.csv). It contains 3539 pro
 - Five added UI collections, ten transitions, and candidate agent/orchestrator repositories received initial per-item decisions. No new dependency or paid service was added.
 - Original source CSV: 24 previously unresolved/duplicate URL rows were reclassified using current repository metadata. Current unresolved row count: 81; exact remaining records are listed in the added-source report.
 - Workflow #7149 on `51433285`: manufacturing regression, Windows installer, APK and Android 12 emulator passed; browser smoke failed at the selectable Factory Layout cell hit target. This is still an open defect until a later run passes.
+
+
+## 8.2 Factory Layout hit-target acceptance correction
+
+Run #7150 showed that the SVG root was no longer the intercepting element; the browser reported the surrounding `.ax-factory-map-frame` because the SVG group had no dedicated final hit surface. The process-cell component now draws a transparent full-card rectangle as the final child, with explicit SVG `pointer-events:all`, while the SVG root remains `auto`. Browser smoke clicks that exact rectangle and verifies `document.elementFromPoint` returns it at its centre before checking the parent cell's selected state. This keeps normal pointer dispatch and bubbling; it does not use Playwright's forced-click option.

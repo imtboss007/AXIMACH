@@ -248,3 +248,8 @@ This corrects the actual hit-testing contract rather than relaxing the test. No 
 - Final PR-wide regression and browser acceptance after the SVG hit-test correction.
 
 **No component from Canvas UI, Spell UI, Craftwork, 8bitcn, Planes or Park UI has been copied or installed in this batch. No paid service has been used.**
+
+
+## 5.1 Original versus current source-row status counts — corrected 17 Dec 2026
+
+The A–K subset (IDs 1–157) now reconciles to **36 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**. The complete CSV (159 rows) reconciles to **38 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**. The two additional VERIFIED entries are the two separately appended PowerSync successor rows (158–159). These are source-register record counts, not unique technologies or implemented capabilities.
