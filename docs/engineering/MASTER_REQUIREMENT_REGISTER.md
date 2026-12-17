@@ -169,3 +169,12 @@ At the previous head, 663/664 manufacturing regression tests passed and the brow
 - Do not convert pending CI into a pass or infer a test result from a commit.
 - Update statuses only with new evidence; retain historical results with their commit SHA and run ID.
 - This register is a working baseline, not a final acceptance certificate.
+
+## 10. Full V8 line-item coverage — refreshed 17 Dec 2026
+
+The original prompt is 4,722 lines. The 66-row section-level ledger above is not a complete traceability register. The full line/block index is now maintained in:
+
+- [V8 full omissions audit](V8_FULL_OMISSIONS_AUDIT.md)
+- [V8 line-item coverage CSV](V8_LINE_ITEM_COVERAGE.csv)
+
+Those files index 3539 source blocks, including 196 headings, 503 numbered items and 2049 bullet items. Initial statuses are triage only; every applicable item still requires code/source/test evidence before it can be marked implemented or passed. The current browser acceptance defect is the root SVG intercepting a selectable Factory Layout cell click in workflow run #7148 (head `2f63d962a45d5e6973555af15a50d3262ea995c0`).
