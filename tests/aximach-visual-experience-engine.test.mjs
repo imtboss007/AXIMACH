@@ -9,6 +9,7 @@ test("experience preferences are validated, bounded and isolated from manufactur
   assert.match(source, /DEFAULT_EXPERIENCE_PREFERENCES/);
   assert.match(source, /Math\.min\(1\.25, Math\.max\(0\.8, rawScale\)\)/);
   assert.match(source, /aximach\.experience\.preferences\.v1/);
+  assert.match(source, /vfx: "ambient"/);
   assert.match(source, /manufacturing records are never touched/);
   assert.match(source, /EXPERIENCE_CHANGE_EVENT/);
 });
@@ -30,10 +31,13 @@ test("runtime respects OS motion, low-power, data-saver and hidden-tab gates", a
 test("only active VFX registry entries can be enabled", async () => {
   const source = await read("../src/experience/vfxRegistry.ts");
   assert.match(source, /status === "active"/);
-  assert.match(source, /capabilities\.reducedMotion \|\| capabilities\.lowPower/);
+  assert.match(source, /capabilities\.reducedMotion/);
+  assert.match(source, /!capabilities\.lowPower \|\| effect\.cost === "low"/);
   assert.match(source, /requiresWebGL \|\| capabilities\.webgl2/);
   assert.match(source, /particle-field[\s\S]*status: "planned"/);
   assert.match(source, /volumetric-lighting[\s\S]*status: "planned"/);
+  assert.match(source, /sequence-flow-activity[\s\S]*status: "active"/);
+  assert.match(source, /factory-route-dynamics[\s\S]*status: "active"/);
 });
 
 test("Theme Studio remains the appearance lab while global motion controls live in Settings", async () => {
@@ -72,6 +76,8 @@ test("Theme Studio dialog uses shared motion presets and restores keyboard focus
 test("CSS keeps effects capability-gated and reduced-motion safe", async () => {
   const css = await read("../src/experience/experience.css");
   assert.match(css, /data-ax-vfx-effects~="route-flow-emphasis"/);
+  assert.match(css, /data-ax-vfx-effects~="sequence-flow-activity"/);
+  assert.match(css, /data-ax-vfx-effects~="factory-route-dynamics"/);
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /data-ax-motion="expressive"/);
   assert.match(css, /@media \(pointer: coarse\)/);

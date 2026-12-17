@@ -2582,3 +2582,19 @@
     font-size:10px!important;
   }
 }
+
+
+/* Resolve the final high-specificity appearance overrides for the compact launcher tiles. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+  grid-column:3!important;grid-row:2!important;align-self:center!important;
+  display:block!important;min-width:0!important;margin:0!important;
+  color:var(--axdash-control-text)!important;-webkit-text-fill-color:var(--axdash-control-text)!important;
+  font:650 10.5px/1.15 Inter,ui-sans-serif,sans-serif!important;letter-spacing:-.01em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+  grid-column:3!important;grid-row:3!important;align-self:start!important;
+  display:block!important;min-width:0!important;min-height:0!important;height:14px!important;margin:0!important;
+  overflow:hidden!important;color:var(--axdash-control-muted)!important;
+  font:450 8px/1.2 Inter,ui-sans-serif,sans-serif!important;
+  white-space:nowrap!important;text-overflow:ellipsis!important;
+}

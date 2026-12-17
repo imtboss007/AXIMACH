@@ -115,3 +115,61 @@
 
 .ax-experience-reset{display:flex;justify-content:flex-end;margin-top:9px}
 .ax-experience-reset .button-quiet{min-height:36px;padding:7px 11px}
+
+
+/* State-linked operational motion: subtle, legible and data-bound. */
+:root[data-ax-vfx-effects~="workspace-surface-hover"] .app-shell .page-content :is(
+  .axdash-workspace-index-grid>button,.axdash-metric,.axdash-sequence-step,
+  .ax-factory-stage,.ax-factory-cell-control
+){
+  transition:transform var(--ax-motion-standard) var(--ax-motion-ease),
+    border-color var(--ax-motion-standard) var(--ax-motion-ease),
+    box-shadow var(--ax-motion-standard) var(--ax-motion-ease),
+    background-color var(--ax-motion-standard) var(--ax-motion-ease);
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-ax-vfx-effects~="workspace-surface-hover"] .app-shell .page-content :is(
+    .axdash-workspace-index-grid>button,.axdash-sequence-step
+  ):hover{
+    transform:translateY(-1px);
+    border-color:color-mix(in srgb,var(--ax-theme-accent,#70c4ce) 54%,var(--ax-theme-border,#36515e));
+    box-shadow:0 5px 14px rgba(4,17,26,.16);
+  }
+}
+:root[data-ax-vfx-effects~="sequence-flow-activity"] .app-shell .page-content .axdash-sequence-status-running .axdash-sequence-progress{
+  overflow:hidden;
+}
+:root[data-ax-vfx-effects~="sequence-flow-activity"] .app-shell .page-content .axdash-sequence-status-running .axdash-sequence-progress>i{
+  position:relative;overflow:hidden;
+}
+:root[data-ax-vfx-effects~="sequence-flow-activity"] .app-shell .page-content .axdash-sequence-status-running .axdash-sequence-progress>i::after{
+  content:"";position:absolute;inset:0 auto 0 -35%;width:32%;
+  background:linear-gradient(90deg,transparent,rgba(235,251,248,.78),transparent);
+  animation:ax-sequence-progress-trace 1.8s ease-in-out infinite;pointer-events:none;
+}
+:root[data-ax-vfx-effects~="sequence-flow-activity"] .app-shell .page-content .axdash-sequence-status-running .axdash-sequence-step-meta i{
+  box-shadow:0 0 0 3px rgba(232,179,95,.11),0 0 9px rgba(232,179,95,.32);
+  animation:ax-running-status-breathe 2.4s ease-in-out infinite;
+}
+:root[data-ax-vfx-effects~="factory-route-dynamics"] .app-shell .page-content .ax-factory-route-connections g.is-selected path:nth-of-type(2){
+  stroke-dasharray:8 7!important;animation:ax-saved-route-dash 1.15s linear infinite;
+  filter:drop-shadow(0 0 2px rgba(138,230,232,.34));
+}
+:root[data-ax-vfx-effects~="factory-process-flow"] .app-shell .page-content .ax-factory-cell.is-selected>rect:first-of-type{
+  filter:drop-shadow(0 0 4px rgba(114,216,224,.2));
+}
+@keyframes ax-sequence-progress-trace{
+  0%{transform:translateX(0);opacity:0}
+  18%{opacity:.8}
+  72%{opacity:.45}
+  100%{transform:translateX(430%);opacity:0}
+}
+@keyframes ax-running-status-breathe{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes ax-saved-route-dash{to{stroke-dashoffset:-30}}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .axdash-sequence-status-running .axdash-sequence-progress>i::after,
+  .app-shell .axdash-sequence-status-running .axdash-sequence-step-meta i,
+  .app-shell .ax-factory-route-connections g.is-selected path:nth-of-type(2){
+    animation:none!important;filter:none!important;
+  }
+}

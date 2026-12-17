@@ -56,7 +56,7 @@ export default function ExperienceControls() {
         <select value={preferences.vfx} onChange={event => update({ vfx: event.target.value as AxVfxMode })}>
           {vfxOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
-        <small>Low-power devices, data-saver mode and reduced motion suppress effects.</small>
+        <small>Low-cost effects remain available on ordinary low-power hardware. Medium/high-cost effects are gated; system reduced motion always wins.</small>
       </label>
     </div>
     <div className="ax-experience-registry" aria-label="Visual effect registry status">

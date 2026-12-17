@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getFactoryProcessZones } from "./ProcessScene3D";
 import type { OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
 
@@ -168,8 +168,13 @@ export default function FactoryFloorLayout({
   selectedPurchaseOrder, selectedPart, vfxEnabled = false, onSelectOperation, onOpenOperation
 }: Props) {
   const zones = useMemo(() => getFactoryProcessZones(operations), [operations]);
-  const rowCount = Math.ceil(zones.length / 2);
-  const mapHeight = 82 + rowCount * 118 + 34;
+  const cellWidth = 240;
+  const cellHeight = 82;
+  const mapTop = 56;
+  const rowStep = 100;
+  const columnX = [10, 280, 550] as const;
+  const rowCount = Math.ceil(zones.length / 3);
+  const mapHeight = mapTop + Math.max(1, rowCount - 1) * rowStep + cellHeight + 24;
   const selectedZone = zones.find(zone => zone.operations.some(operation => operation.id === selectedOperationId))
     || zones.find(zone => zone.operations.some(operation => operation.id === selectedOperation?.id))
     || zones[0];
@@ -200,9 +205,12 @@ export default function FactoryFloorLayout({
     })).sort((a,b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
   }, [routeRelationships, zoneByOperationId, selectedOperationId]);
   const positions = useMemo(() => new Map(zones.map((zone,index) => {
-    const row = Math.floor(index / 2);
-    const right = index % 2 === 1;
-    return [zone.id, { edgeX: right ? 440 : 360, centerY: 112 + row * 118 }] as const;
+    const column = index % 3;
+    const row = Math.floor(index / 3);
+    return [zone.id, {
+      centerX: [10, 280, 550][column] + 120,
+      centerY: mapTop + row * rowStep + cellHeight / 2
+    }] as const;
   })), [zones]);
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
@@ -211,12 +219,6 @@ export default function FactoryFloorLayout({
   };
 
   const activate = (id: string) => onSelectOperation(id);
-  const handleKeyDown = (event: KeyboardEvent<SVGGElement>, id: string) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      activate(id);
-    }
-  };
 
   return <div className={"ax-factory-layout"+(vfxEnabled?" has-vfx":"")} data-testid="factory-process-layout">
     <div className="ax-factory-map-heading">
@@ -227,8 +229,8 @@ export default function FactoryFloorLayout({
       <small>Choose a cell to inspect its saved work</small>
     </div>
     <div className="ax-factory-map-frame">
-      <svg className="ax-factory-map-svg" viewBox={"0 0 800 "+mapHeight} role="group"
-        pointerEvents="auto"
+      <svg className="ax-factory-map-svg" viewBox={"0 0 800 "+mapHeight} role="img"
+        pointerEvents="none"
         aria-label="Isometric schematic of saved AXIMACH manufacturing process cells">
         <defs>
           <pattern id="ax-factory-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -249,13 +251,11 @@ export default function FactoryFloorLayout({
         </defs>
         <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-floor)" pointerEvents="none"/>
         <rect x="0" y="0" width="800" height={mapHeight} rx="9" fill="url(#ax-factory-grid)" opacity=".58" pointerEvents="none"/>
-        <path d={"M18 48 H782 V"+(mapHeight-16)+" H18 Z"} fill="none" stroke="#36515e" strokeWidth="1"/>
-        <text x="24" y="30" className="ax-factory-map-label">CELL BLOCK A</text>
-        <text x="776" y="30" textAnchor="end" className="ax-factory-map-label">CELL BLOCK B</text>
-        <rect x="380" y="52" width="40" height={mapHeight-68} rx="4" fill="#1a303a" stroke="#36515e" strokeWidth="1"/>
-        <path d={"M400 65 V"+(mapHeight-30)} stroke="#718b95" strokeWidth="1.3" strokeDasharray="8 9" opacity=".72"/>
-        <path d={"M390 78 l10 -10 10 10 M390 "+(mapHeight-44)+" l10 10 10 -10"} fill="none" stroke="#9fb3ba" strokeWidth="1.5" opacity=".72"/>
-        <text x="400" y={mapHeight/2} textAnchor="middle" transform={"rotate(-90 400 "+(mapHeight/2)+")"} className="ax-factory-aisle-label">MATERIAL &amp; ACCESS AISLE</text>
+        <path d={"M10 48 H790 V"+(mapHeight-12)+" H10 Z"} fill="none" stroke="#36515e" strokeWidth="1"/>
+        <text x="130" y="30" textAnchor="middle" className="ax-factory-map-label">CELL BANK A</text>
+        <text x="400" y="30" textAnchor="middle" className="ax-factory-map-label">CELL BANK B</text>
+        <text x="670" y="30" textAnchor="middle" className="ax-factory-map-label">CELL BANK C</text>
+        <path d={"M266 52 V"+(mapHeight-18)+" M534 52 V"+(mapHeight-18)} fill="none" stroke="#36515e" strokeWidth="1" strokeDasharray="3 6" opacity=".65"/>
         <defs>
           <marker id="ax-factory-route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 Z" fill="#87bdc9"/>
@@ -268,7 +268,8 @@ export default function FactoryFloorLayout({
           {routeConnections.map(connection=>{
             const from=positions.get(connection.from),to=positions.get(connection.to);
             if(!from||!to)return null;
-            const path="M "+from.edgeX+" "+from.centerY+" H 400 V "+to.centerY+" H "+to.edgeX;
+            const curveX=(from.centerX+to.centerX)/2;
+            const path="M "+from.centerX+" "+from.centerY+" C "+curveX+" "+from.centerY+", "+curveX+" "+to.centerY+", "+to.centerX+" "+to.centerY;
             const rework=connection.types.some(type=>type==="rework"||type==="alternate"||type==="feedback");
             const color=connection.selected?"#8ae6e8":rework?"#d6a35b":"#6f9eae";
             return <g key={connection.from+"-"+connection.to} className={connection.selected?"is-selected":""}>
@@ -277,51 +278,58 @@ export default function FactoryFloorLayout({
                 strokeDasharray={connection.active?"none":"5 4"}
                 markerEnd={connection.selected?"url(#ax-factory-route-arrow-active)":"url(#ax-factory-route-arrow)"}/>
               <title>{connection.records.length} saved route relationship(s): {connection.types.join(", ")}</title>
-              {connection.records.length>1&&<text x="400" y={Math.min(from.centerY,to.centerY)+10} textAnchor="middle" className="ax-factory-route-count">{connection.records.length}</text>}
+              {connection.records.length>1&&<text x={curveX} y={Math.min(from.centerY,to.centerY)+9} textAnchor="middle" className="ax-factory-route-count">{connection.records.length}</text>}
             </g>;
           })}
         </g>
-        {zones.map((zone, index) => {
-          const row = Math.floor(index / 2);
-          const right = index % 2 === 1;
-          const x = right ? 440 : 20;
-          const y = 62 + row * 118;
-          const selected = selectedZone?.id === zone.id;
-          const tone = statusTone(zone.operations);
-          const running = zone.operations.filter(operation => operation.status === "Running").length;
-          const done = zone.operations.filter(operation => operation.status === "Complete").length;
-          const held = zone.operations.filter(operation => operation.status === "Quality hold" || operation.status === "Rejected").length;
-          const first = zone.representative;
-          const isometric = zone.kind === "machining" || zone.kind === "lathe" || zone.kind === "edm" ||
-            zone.kind === "welding" || zone.kind === "laser" || zone.kind === "saw" ||
-            zone.kind === "grinding" || zone.kind === "gear-cutting" || zone.kind === "heat-treatment" ||
-            zone.kind === "metrology";
+        {zones.map((zone,index)=>{
+          const column=index%3,row=Math.floor(index/3);
+          const x=columnX[column],y=mapTop+row*rowStep;
+          const selected=selectedZone?.id===zone.id;
+          const tone=statusTone(zone.operations);
+          const running=zone.operations.filter(operation=>operation.status==="Running").length;
+          const done=zone.operations.filter(operation=>operation.status==="Complete").length;
+          const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
+          const first=zone.representative;
+          const isometric=zone.kind==="machining"||zone.kind==="lathe"||zone.kind==="edm"||
+            zone.kind==="welding"||zone.kind==="laser"||zone.kind==="saw"||
+            zone.kind==="grinding"||zone.kind==="gear-cutting"||zone.kind==="heat-treatment"||
+            zone.kind==="metrology";
+          const titleWidth=Math.min(110,Math.max(48,zone.label.length*5.8));
           return <g key={zone.id} className={"ax-factory-cell"+(selected?" is-selected":"")}
-            transform={"translate("+x+" "+y+")"} pointerEvents="all" role="button" tabIndex={0}
-            aria-label={zone.label+", "+zone.operations.length+" saved stages. First stage "+first.name}
-            aria-pressed={selected} onClick={()=>activate(first.id)}
-            onKeyDown={event=>handleKeyDown(event,first.id)}>
+            data-has-running={String(running>0)} data-has-exception={String(held>0)}
+            transform={"translate("+x+" "+y+")"}>
             <title>{zone.label} · {zone.operations.length} operations · {first.name}</title>
-            <path d="M8 100 L322 100 L336 90 L22 90 Z" fill="#09151c" opacity=".8"/>
-            <rect x="0" y="0" width="340" height="100" rx="7" fill="url(#ax-factory-bay)" stroke={selected?"#72d8e0":"#3a5663"} strokeWidth={selected?2.2:1.1}
-              filter={selected&&vfxEnabled?"url(#ax-factory-selected-glow)":undefined}/>
-            <path d="M8 82 H332" stroke="#375360" strokeWidth="1"/>
-            <path d="M10 10 V77" stroke={tone} strokeWidth="3" opacity=".9"/>
-            <circle cx="27" cy="20" r="10" fill="#0b1a22" stroke={tone} strokeWidth="1.4"/>
-            <text x="27" y="23.5" textAnchor="middle" className="ax-factory-cell-number">{String(index+1).padStart(2,"0")}</text>
-            <text x="44" y="23" className="ax-factory-cell-kicker">PROCESS CELL</text>
-            <text x="17" y="47" className="ax-factory-cell-name">{zone.label}</text>
-            <text x="17" y="64" className="ax-factory-cell-stats">{zone.operations.length} stages · {running} run · {done} done{held?" · "+held+" hold":""}</text>
-            <text x="17" y="77" className="ax-factory-cell-first">{stageCode(first)} · {first.name.length>26?first.name.slice(0,25)+"…":first.name}</text>
-            <g transform="translate(213 19)">
+            <path d="M6 82 L226 82 L238 74 L18 74 Z" fill="#09151c" opacity=".72"/>
+            <rect x="0" y="0" width="240" height="82" rx="6" fill="url(#ax-factory-bay)"
+              stroke={selected?"#72d8e0":"#3a5663"} strokeWidth={selected?2.1:1}/>
+            <path d="M7 8 V73" stroke={tone} strokeWidth="2.2" opacity=".92"/>
+            <circle cx="21" cy="17" r="8.5" fill="#0b1a22" stroke={tone} strokeWidth="1.2"/>
+            <text x="21" y="20" textAnchor="middle" className="ax-factory-cell-number">{String(index+1).padStart(2,"0")}</text>
+            <text x="36" y="20" className="ax-factory-cell-kicker">PROCESS CELL</text>
+            <text x="14" y="42" className="ax-factory-cell-name" textLength={titleWidth} lengthAdjust="spacingAndGlyphs">{zone.label}</text>
+            <text x="14" y="56" className="ax-factory-cell-stats">{zone.operations.length} stages · {running} run · {done} done{held?" · "+held+" hold":""}</text>
+            <text x="14" y="70" className="ax-factory-cell-first">{stageCode(first)} · {first.name.length>19?first.name.slice(0,18)+"…":first.name}</text>
+            <g transform="translate(138 9) scale(.76)">
               <path d="M0 67 L112 67 L119 60 L7 60 Z" fill="#0a1720" stroke="#5d7782" strokeWidth="1"/>
-              {isometric ? <MachineGlyph kind={String(zone.kind)} tone={tone}/> : <MachineGlyph kind="workcell" tone={tone}/>}
+              {isometric?<MachineGlyph kind={String(zone.kind)} tone={tone}/>:<MachineGlyph kind="workcell" tone={tone}/>}
             </g>
-            {selected&&<path d="M9 3 H331" stroke="#80dfe5" strokeWidth="2" opacity=".92"/>}
-            <rect className="ax-factory-cell-hit-target" x="0" y="0" width="340" height="100" rx="7" fill="transparent" pointerEvents="all" aria-hidden="true"/>
+            {selected&&<path d="M9 3 H231" stroke="#80dfe5" strokeWidth="1.8" opacity=".92"/>}
           </g>;
         })}
       </svg>
+      <div className="ax-factory-cell-controls" data-testid="factory-cell-controls" role="group" aria-label="Select a manufacturing process cell">
+        {zones.map((zone,index)=>{
+          const column=index%3,row=Math.floor(index/3);
+          const x=columnX[column],y=mapTop+row*rowStep;
+          const selected=selectedZone?.id===zone.id,first=zone.representative;
+          return <button type="button" key={zone.id} className="ax-factory-cell-control"
+            style={{left:(x/800*100)+"%",top:(y/mapHeight*100)+"%",width:(cellWidth/800*100)+"%",height:(cellHeight/mapHeight*100)+"%"}}
+            aria-label={zone.label+", "+zone.operations.length+" saved stages. First stage "+first.name}
+            aria-pressed={selected} title={zone.label+" · "+zone.operations.length+" operations · "+first.name}
+            onClick={()=>activate(first.id)}/>;
+        })}
+      </div>
     </div>
     {selectedZone&&<section className="ax-factory-stage-register" aria-label="Saved stages in selected process cell">
       <div className="ax-factory-stage-register-head">

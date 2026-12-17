@@ -229,8 +229,9 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(scene.includes("getFactoryProcessZoneCount"));
   assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
   assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
-  assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
-  assert.ok(factory.includes('role="button"'));
+  assert.ok(factory.includes("CELL BANK A") && factory.includes("CELL BANK B") && factory.includes("CELL BANK C"));
+  assert.ok(factory.includes('data-testid="factory-cell-controls"'));
+  assert.ok(factory.includes('className="ax-factory-cell-control"'));
   assert.ok(factory.includes("STAGES IN THIS CELL"));
   assert.ok(factory.includes("routeConnections.map(connection=>"));
   assert.ok(factory.includes("factory-saved-route-connections"));
@@ -241,24 +242,29 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
   assert.ok(dashboard.includes("<FactoryFloorLayout operations={operations}"));
   assert.ok(visual.includes(".axdash-sequence-step-title"));
-  assert.ok(visual.includes("grid-auto-columns:132px!important"));
+  assert.ok(factoryVisual.includes("grid-auto-columns:154px"));
   assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
-  assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
-  assert.ok(factory.includes('role="button"'));
+  assert.ok(factory.includes("CELL BANK A") && factory.includes("CELL BANK B") && factory.includes("CELL BANK C"));
+  assert.ok(factory.includes('data-testid="factory-cell-controls"'));
+  assert.ok(factory.includes('className="ax-factory-cell-control"'));
   assert.ok(factory.includes("ax-factory-cell-name"));
   assert.ok(factory.includes("STAGES IN THIS CELL"));
   assert.ok(factory.includes("onSelectOperation(operation.id)"));
   assert.ok(factoryVisual.includes(".ax-factory-cell.is-selected"));
+  assert.ok(factoryVisual.includes(".ax-factory-cell-controls"));
+  assert.ok(factoryVisual.includes(".ax-factory-cell-control:focus-visible"));
+  assert.ok(factory.includes('pointerEvents="none"'));
   assert.ok(factoryVisual.includes(".ax-factory-operation-detail"));
   assert.ok(factoryVisual.includes(".ax-factory-stage-rail"));
   assert.ok(visual.includes(".axdash-work-filterbar"));
   assert.ok(visual.includes(".axdash-sequence-step-title"));
-  assert.ok(visual.includes("grid-auto-columns:132px!important"));
+  assert.ok(factoryVisual.includes("grid-auto-columns:154px"));
   assert.ok(factory.includes("Isometric schematic of saved AXIMACH manufacturing process cells"));
   assert.ok(factory.includes('fill="url(#ax-factory-floor)" pointerEvents="none"'));
   assert.ok(factory.includes('fill="url(#ax-factory-grid)" opacity=".58" pointerEvents="none"'));
-  assert.ok(factory.includes("MATERIAL &amp; ACCESS AISLE"));
-  assert.ok(factory.includes('role="button"'));
+  assert.ok(factory.includes("CELL BANK A") && factory.includes("CELL BANK B") && factory.includes("CELL BANK C"));
+  assert.ok(factory.includes('data-testid="factory-cell-controls"'));
+  assert.ok(factory.includes('className="ax-factory-cell-control"'));
   assert.ok(factory.includes("ax-factory-cell-name"));
   assert.ok(factory.includes("stageCode(first)"));
   assert.ok(factoryVisual.includes(".ax-factory-cell.is-selected"));
@@ -266,7 +272,7 @@ test("factory floor groups saved operations into selectable process cells with r
   assert.ok(factoryVisual.includes(".ax-factory-map-legend"));
   assert.ok(visual.includes(".axdash-work-filterbar"));
   assert.ok(visual.includes(".axdash-sequence-step-title"));
-  assert.ok(visual.includes("grid-auto-columns:132px!important"));
+  assert.ok(factoryVisual.includes("grid-auto-columns:154px"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
   assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
@@ -1252,4 +1258,13 @@ test("Dashboard Shop Floor sequence cards and selected-stage inspector remain re
   assert.ok(visual.includes("background:#102b40!important"));
   assert.ok(visual.includes("font:650 11.5px/1.3 Inter,ui-sans-serif,sans-serif!important"));
   assert.ok(visual.includes("font:550 12px/1.4 Inter,ui-sans-serif,sans-serif!important"));
+});
+
+
+test("industrial dashboard cards stay compact and selected route stages retain dark readable contrast",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes("min-height:62px!important"),"Quick-access cards must not expand into oversized feature tiles.");
+  assert.ok(visual.includes("width:112px!important")&&visual.includes("height:74px!important"),"Route-stage cards must use the compact sequence footprint.");
+  assert.ok(visual.includes("background:#132a35!important"),"Route-stage cards must retain the dark industrial surface.");
+  assert.ok(visual.includes("content:none!important;display:none!important"),"Decorative pulse rings must not dominate the dashboard.");
 });

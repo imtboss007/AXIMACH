@@ -748,42 +748,35 @@ try {
   const factoryMapViewBox=(factoryMapState.viewBox||"").split(" ").filter(Boolean);
   if(factoryMapState.ariaLabel!=="Isometric schematic of saved AXIMACH manufacturing process cells"||
      factoryMapViewBox.length!==4||factoryMapViewBox[0]!=="0"||factoryMapViewBox[1]!=="0"||
-     factoryMapViewBox[2]!=="800"||Number(factoryMapViewBox[3])<200||
+     factoryMapViewBox[2]!=="800"||Number(factoryMapViewBox[3])<200||Number(factoryMapViewBox[3])>600||
      factoryMapState.width<280||factoryMapState.height<260)
     throw new Error("Factory layout must render its labelled, responsive SVG process-cell schematic: "+JSON.stringify(factoryMapState));
-  const factoryCells=factoryMap.locator("g.ax-factory-cell[role='button']");
+  const factoryCells=factoryFloorPanel.locator("[data-testid='factory-cell-controls'] button.ax-factory-cell-control");
   const factoryCellCount=await factoryCells.count();
   if(factoryCellCount<1||factoryCellCount>=37)
     throw new Error("Factory layout must group saved operations into selectable process cells: "+factoryCellCount);
   const factoryCellBounds=await factoryCells.first().boundingBox();
-  if(!factoryCellBounds||factoryCellBounds.width<120||factoryCellBounds.height<50)
-    throw new Error("Factory process cells must remain large enough to identify and select: "+JSON.stringify(factoryCellBounds));
+  if(!factoryCellBounds||factoryCellBounds.width<100||factoryCellBounds.width>440||
+     factoryCellBounds.height<55||factoryCellBounds.height>150)
+    throw new Error("Factory process-cell cards must remain compact and selectable: "+JSON.stringify(factoryCellBounds));
   const savedRouteConnections=factoryFloorPanel.locator("[data-testid='factory-saved-route-connections']");
   if(await savedRouteConnections.count()!==1)
     throw new Error("Factory layout must expose its saved route-relationship layer.");
   const firstFactoryCell=factoryCells.first();
-  const firstFactoryCellHitTarget=firstFactoryCell.locator("rect.ax-factory-cell-hit-target");
-  if(await firstFactoryCellHitTarget.count()!==1)
-    throw new Error("Each process cell must provide one full-card pointer hit target.");
-  const factoryHitTest=await firstFactoryCellHitTarget.evaluate(element=>{
+  const factoryHitTest=await firstFactoryCell.evaluate(element=>{
     const bounds=element.getBoundingClientRect();
     const target=document.elementFromPoint(bounds.left+bounds.width/2,bounds.top+bounds.height/2);
-    const cell=element.closest(".ax-factory-cell");
     return {
-      targetIsHitTarget:target===element,
-      targetInsideCell:Boolean(target&&cell&&target.closest(".ax-factory-cell")===cell),
-      svgPointerEvents:getComputedStyle(element.ownerSVGElement).pointerEvents,
-      cellPointerEvents:cell?getComputedStyle(cell).pointerEvents:"",
-      hitTargetPointerEvents:getComputedStyle(element).pointerEvents,
-      hitWidth:bounds.width,
-      hitHeight:bounds.height
+      targetIsNativeButton:target===element&&element instanceof HTMLButtonElement,
+      pointerEvents:getComputedStyle(element).pointerEvents,
+      width:bounds.width,height:bounds.height,
+      label:element.getAttribute("aria-label")
     };
   });
-  if(!factoryHitTest.targetIsHitTarget||!factoryHitTest.targetInsideCell||
-     factoryHitTest.svgPointerEvents!=="auto"||factoryHitTest.cellPointerEvents!=="all"||
-     factoryHitTest.hitTargetPointerEvents!=="all"||factoryHitTest.hitWidth<120||factoryHitTest.hitHeight<50)
-    throw new Error("Process-cell card hit target must be the actual center-point event target: "+JSON.stringify(factoryHitTest));
-  await firstFactoryCellHitTarget.click();
+  if(!factoryHitTest.targetIsNativeButton||factoryHitTest.pointerEvents!=="auto"||
+     factoryHitTest.width<100||factoryHitTest.height<55||!factoryHitTest.label)
+    throw new Error("Native process-cell button must receive the actual centre-point click: "+JSON.stringify(factoryHitTest));
+  await firstFactoryCell.click();
   if(await firstFactoryCell.getAttribute("aria-pressed")!=="true")
     throw new Error("Selecting a process cell did not update its selected state.");
   const factoryStageRegister=factoryFloorPanel.locator("[aria-label='Saved stages in selected process cell']");
@@ -806,7 +799,7 @@ try {
     throw new Error("Factory layout must explain whether its route links are backed by saved relationships.");
   if(!factoryLegend.includes("Cell positions are schematic, not measured coordinates."))
     throw new Error("Factory layout must disclose that process-cell positions are schematic, not measured coordinates.");
-  console.log("PASS Factory layout: responsive isometric SVG, grouped selectable cells, saved route-link layer, stage selection and operation inspector");
+  console.log("PASS Factory layout: compact three-bank SVG, native selectable process-cell buttons, saved route links, stage selection and operation inspector");
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Route"}).click();
   const shopFloorAtlas=page.locator("[data-testid='dashboard-cockpit-route'] [data-testid='operations-atlas']");
