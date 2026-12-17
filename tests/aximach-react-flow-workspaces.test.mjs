@@ -220,10 +220,6 @@ test("factory floor groups saved operations into selectable process cells with r
   const factoryVisual = source("src/factory-floor-layout.css");
   const dashboard = source("src/InteractiveDashboard.tsx");
   const visual = source("src/interactive-dashboard-cockpit.css");
-  const factory = source("src/FactoryFloorLayout.tsx");
-  const factoryVisual = source("src/factory-floor-layout.css");
-  const dashboard = source("src/InteractiveDashboard.tsx");
-  const visual = source("src/interactive-dashboard-cockpit.css");
   assert.ok(scene.includes("factoryMachineKind"));
   for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "saw", "grinding", "gear-cutting", "heat-treatment", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
   assert.ok(scene.includes("const factoryZones=useMemo"));
