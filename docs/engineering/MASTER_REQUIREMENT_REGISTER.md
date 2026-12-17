@@ -12,10 +12,10 @@
 | Working branch | `feat/aximach-creative-technique-intelligence` |
 | Base branch | `feat/universal-module-experience-engine` |
 | Starting head for this repair | `e0066b5e4882b9572a044f243785fccd9f9798eb` |
-| Current feature-branch head | `fc77ea87b96600469e50562896767e5bb01d05f4` |
+| Feature-branch head at the initial test-repair snapshot | `fc77ea87b96600469e50562896767e5bb01d05f4` |
 | Pull request | https://github.com/imtboss007/AXIMACH/pull/34 |
 | PR state | Open, draft, not merged |
-| Latest workflow seen | Run 7119, ID `50006565727`, initially pending for head `fc77ea8` |
+| Workflow observed at initial test-repair snapshot | Run 7119, ID `50006565727`, initially pending for head `fc77ea8`; later source-summary commits generated subsequent runs |
 | Deployment / release | Not performed or authorised |
 
 The latest branch head is three commits ahead of the starting head. Those commits update two acceptance tests only; no production runtime code, database schema, manufacturing record or runtime dependency was changed in this repair.
