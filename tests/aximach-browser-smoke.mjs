@@ -283,8 +283,8 @@ try {
       background:style.backgroundColor
     };
   });
-  if(navigationRow.height<44||navigationRow.minHeight<44||navigationRow.columns!==3||
-    navigationRow.radius>2||navigationRow.iconSize>32||!navigationRow.description)
+  if(navigationRow.height<80||navigationRow.minHeight<80||navigationRow.columns!==3||
+    navigationRow.radius<7||navigationRow.radius>12||navigationRow.iconSize>32||!navigationRow.description)
     throw new Error("Overview shortcuts must be compact, aligned navigation rows rather than oversized cards: "+JSON.stringify(navigationRow));
   await page.setViewportSize({width:390,height:844});
   const mobileShortcutLayout=await commonWorkspaceButtons.first().evaluate(element=>({
@@ -293,8 +293,25 @@ try {
     right:element.getBoundingClientRect().right,
     viewport:document.documentElement.clientWidth
   }));
-  if(mobileShortcutLayout.height<44||mobileShortcutLayout.columns!==2||mobileShortcutLayout.right>mobileShortcutLayout.viewport+1)
-    throw new Error("Overview navigation rows must remain two-column and in-bounds at Android width: "+JSON.stringify(mobileShortcutLayout));
+  if(mobileShortcutLayout.height<88||mobileShortcutLayout.columns!==2||mobileShortcutLayout.right>mobileShortcutLayout.viewport+1)
+    throw new Error("Overview shortcut tiles must remain readable, two-column and in-bounds at Android width: "+JSON.stringify(mobileShortcutLayout));
+  const mobileOverviewTypography=await page.locator("[data-testid='dashboard-cockpit'][data-dashboard-view='command']").evaluate(root=>{
+    const size=selector=>{const node=root.querySelector(selector);return node?Number.parseFloat(getComputedStyle(node).fontSize):0;};
+    const firstTile=root.querySelector(".axdash-workspace-index-grid>button");
+    const firstMode=root.querySelector(".axdash-mode strong");
+    return {
+      statusLabel:size(".axdash-overview-stats span"),
+      workspaceTitle:size(".axdash-workspace-index-grid button strong"),
+      workspaceDetail:size(".axdash-workspace-index-grid button small"),
+      modeLabel:firstMode?Number.parseFloat(getComputedStyle(firstMode).fontSize):0,
+      tileRadius:firstTile?Number.parseFloat(getComputedStyle(firstTile).borderTopLeftRadius):0,
+      horizontalOverflow:root.scrollWidth>document.documentElement.clientWidth+1
+    };
+  });
+  if(mobileOverviewTypography.statusLabel<8.5||mobileOverviewTypography.workspaceTitle<12||
+    mobileOverviewTypography.workspaceDetail<10.5||mobileOverviewTypography.modeLabel<8.5||
+    mobileOverviewTypography.tileRadius<7||mobileOverviewTypography.horizontalOverflow)
+    throw new Error("Phone Overview typography and shortcut cards must be readable and viewport-safe: "+JSON.stringify(mobileOverviewTypography));
   await page.setViewportSize({width:1440,height:1000});
   const overviewHasNoRouteAtlas=await page.locator("[data-testid='dashboard-cockpit']").evaluate(root=>({
     hasRouteAtlas:!!root.querySelector(".oa-atlas"),
