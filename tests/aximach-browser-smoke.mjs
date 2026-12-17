@@ -832,6 +832,16 @@ try {
   if(await mobileFactoryGrid.locator("button.ax-factory-mobile-cell").count()!==factoryCellCount||
     await factoryMap.isVisible())
     throw new Error("Phone Factory Layout must replace the wide SVG with a complete, visible process-cell directory.");
+  const expectedMobileRouteLinkCount=(await savedRouteConnections.locator(":scope > g").count())*2;
+  const mobileRouteLinks=mobileFactoryGrid.locator("[data-testid='factory-mobile-route-links'] .ax-factory-mobile-route-link");
+  if(await mobileRouteLinks.count()!==expectedMobileRouteLinkCount)
+    throw new Error("Mobile Factory Layout must show incoming and outgoing arrows for every saved route group: "+
+      JSON.stringify({expected:expectedMobileRouteLinkCount,actual:await mobileRouteLinks.count()}));
+  const mobileRouteDirections=await mobileRouteLinks.evaluateAll(nodes=>nodes.map(node=>({
+    direction:node.getAttribute("data-direction"),label:node.querySelector("span")?.textContent?.trim()||""
+  })));
+  if(mobileRouteDirections.some(link=>!["incoming","outgoing"].includes(link.direction)||!link.label))
+    throw new Error("Mobile route connectors must identify their saved source/destination cell and direction.");
   const firstMobileFactoryCell=mobileFactoryGrid.locator("button.ax-factory-mobile-cell").first();
   await firstMobileFactoryCell.click();
   if(await firstMobileFactoryCell.getAttribute("aria-pressed")!=="true"||

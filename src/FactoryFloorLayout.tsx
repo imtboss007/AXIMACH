@@ -340,6 +340,8 @@ export default function FactoryFloorLayout({
         const done=zone.operations.filter(operation=>operation.status==="Complete").length;
         const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
         const first=zone.representative;
+        const incomingConnections=routeConnections.filter(connection=>connection.to===zone.id);
+        const outgoingConnections=routeConnections.filter(connection=>connection.from===zone.id);
         const isometric=zone.kind==="machining"||zone.kind==="lathe"||zone.kind==="edm"||
           zone.kind==="welding"||zone.kind==="laser"||zone.kind==="saw"||
           zone.kind==="grinding"||zone.kind==="gear-cutting"||zone.kind==="heat-treatment"||
@@ -360,6 +362,32 @@ export default function FactoryFloorLayout({
             <span className="ax-factory-mobile-cell-status-copy">{running?running+" running":held?held+" on hold":done===zone.operations.length?"Complete":done+" complete"}</span>
             <span className="ax-factory-mobile-cell-open" aria-hidden="true">→</span>
           </span>
+          {(incomingConnections.length>0||outgoingConnections.length>0)&&<span
+            className="ax-factory-mobile-route-links" data-testid="factory-mobile-route-links"
+            aria-label={incomingConnections.length+" incoming and "+outgoingConnections.length+" outgoing saved process links"}>
+            {incomingConnections.map(connection=>{
+              const source=zones.find(candidate=>candidate.id===connection.from);
+              return <span key={"incoming-"+connection.from+"-"+connection.to}
+                className={"ax-factory-mobile-route-link is-incoming"+(connection.selected?" is-selected":"")}
+                data-direction="incoming"
+                title={connection.records.length+" saved relationship(s) · "+connection.types.join(", ")}>
+                <b aria-hidden="true">←</b>
+                <span>{source?.label||"Source cell"}</span>
+                {connection.records.length>1&&<small>×{connection.records.length}</small>}
+              </span>;
+            })}
+            {outgoingConnections.map(connection=>{
+              const target=zones.find(candidate=>candidate.id===connection.to);
+              return <span key={"outgoing-"+connection.from+"-"+connection.to}
+                className={"ax-factory-mobile-route-link is-outgoing"+(connection.selected?" is-selected":"")}
+                data-direction="outgoing"
+                title={connection.records.length+" saved relationship(s) · "+connection.types.join(", ")}>
+                <b aria-hidden="true">→</b>
+                <span>{target?.label||"Destination cell"}</span>
+                {connection.records.length>1&&<small>×{connection.records.length}</small>}
+              </span>;
+            })}
+          </span>}
         </button>;
       })}
     </div>

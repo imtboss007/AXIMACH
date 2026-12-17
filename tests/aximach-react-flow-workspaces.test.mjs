@@ -1277,6 +1277,10 @@ test("Shop Floor mobile cell directory and selected-stage inspectors avoid repea
   const atlasVisual=source("src/operations-atlas.css");
   assert.ok(factory.includes('data-testid="factory-mobile-cell-grid"')&&factory.includes("ax-factory-mobile-cell")&&factory.includes("ax-factory-mobile-cell-open"),
     "Phone process-cell cards must expose a visible right-arrow affordance.");
+  assert.ok(factory.includes("routeConnections.filter(connection=>connection.to===zone.id)")&&
+    factory.includes("routeConnections.filter(connection=>connection.from===zone.id)")&&
+    factory.includes("ax-factory-mobile-route-link"),
+    "Phone process cells must expose saved incoming/outgoing route connectors.");
   assert.ok(factoryVisual.includes(".ax-factory-mobile-grid{display:grid")&&factoryVisual.includes(".ax-factory-map-frame{display:none!important}"));
   assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
   assert.ok(!dashboard.includes("Ambient effects on"));
