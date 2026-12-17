@@ -1228,3 +1228,13 @@ test("Main dashboard typography, motion and native desktop chrome meet the preci
   assert.match(electron,/autoHideMenuBar:\s*true/,"Packaged desktop window must not expose the generic menu bar.");
   assert.ok(electron.includes("window.setMenu(null)"),"Packaged AXIMACH window must remove File/Edit/View menu chrome.");
 });
+
+
+test("Dashboard application frame keeps shell navigation and labels readable without changing other modules",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes('.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-deck'));
+  assert.ok(visual.includes('font:550 12px/1.25 Inter,ui-sans-serif,sans-serif!important'));
+  assert.ok(visual.includes('font:600 10px/1.35 "DM Mono",ui-monospace,monospace!important'));
+  assert.ok(visual.includes(' .global-footer{\\n  font-size:9px!important'));
+  assert.ok(visual.includes("@media(max-width:1050px)"));
+});
