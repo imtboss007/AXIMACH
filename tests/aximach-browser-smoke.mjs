@@ -1021,16 +1021,20 @@ try {
       viewportWidth:document.documentElement.clientWidth,
       documentWidth:document.documentElement.scrollWidth,
       pulse:rect(".axdash-overview-pulse"),
-      aside:rect(".axdash-command-aside"),
-      atlas:rect(".oa-atlas")
+      workspaces:rect(".axdash-workspace-index"),
+      workspaceCount:element.querySelectorAll(".axdash-workspace-index-grid button").length
     };
   });
   if (desktopCockpit.documentWidth > desktopCockpit.viewportWidth + 1 ||
-      !desktopCockpit.pulse || !desktopCockpit.aside ||
-      desktopCockpit.pulse.right > desktopCockpit.aside.left + 2 ||
-      desktopCockpit.pulse.left < 0 || desktopCockpit.pulse.right > desktopCockpit.viewportWidth + 1) {
-    throw new Error("Desktop Operations Atlas / command workspace overlaps or overflows: " + JSON.stringify(desktopCockpit));
+      !desktopCockpit.pulse || !desktopCockpit.workspaces ||
+      desktopCockpit.pulse.left < 0 || desktopCockpit.pulse.right > desktopCockpit.viewportWidth + 1 ||
+      desktopCockpit.workspaces.left < 0 || desktopCockpit.workspaces.right > desktopCockpit.viewportWidth + 1 ||
+      desktopCockpit.pulse.bottom > desktopCockpit.workspaces.top + 2 ||
+      desktopCockpit.workspaceCount !== 6) {
+    throw new Error("Desktop command overview and six common workspaces must fit without overlap or horizontal overflow: " +
+      JSON.stringify(desktopCockpit));
   }
+  console.log("PASS desktop Command workspace: overview pulse and six common workspaces fit the viewport without overlap");
   const redesignedDashboard = await page.locator("[data-testid='dashboard-cockpit']").evaluate(element => ({
     hasRedesignClass: element.classList.contains("dashboard-cockpit-redesign"),
     modeCount: element.querySelectorAll(".axdash-mode").length,

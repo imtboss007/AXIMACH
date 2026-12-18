@@ -1156,6 +1156,18 @@ test("Operations Atlas browser acceptance waits for the active-lens colour trans
     "Keep the source transition contract visible to the regression test.");
 });
 
+test("Desktop command acceptance measures the current overview and common-workspace composition",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-overview-pulse"'));
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(browser.includes('pulse:rect(".axdash-overview-pulse")'));
+  assert.ok(browser.includes('workspaces:rect(".axdash-workspace-index")'));
+  assert.ok(browser.includes("desktopCockpit.pulse.bottom > desktopCockpit.workspaces.top + 2"));
+  assert.ok(!browser.includes('aside:rect(".axdash-command-aside")'),
+    "Browser acceptance must not require the removed legacy command-aside container.");
+});
+
 test("AXIMACH dashboard uses concise overview, grouped work routes and technical assets",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const visual=source("src/interactive-dashboard-cockpit.css");
