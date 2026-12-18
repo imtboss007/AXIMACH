@@ -194,3 +194,55 @@ The current branch adds source-status CSV rows 160–207 (48 supplemental rows) 
 **Section 28 actual execution:** independent coding agents launched = 0; isolated coding worktrees = 0; model-backed worker sessions = 0. The connected environment permits repository and Actions operations but does not expose a local checkout/terminal or a separate model-backed coding-agent process. Parallel connector reads are not agent execution; GitHub Actions runners are build/test workers. The agent-orchestration requirements remain BLOCKED and must not be reported as simulated or complete.
 
 **Current CI gate:** #7204 is pending on `59c794a1` and includes a diagnostic-only browser probe for the Operations Atlas active-lens cascade. #7202 remains in progress on its Android 12 API 31 emulator job; its completed manufacturing regression, Android APK and Windows installer jobs passed, while the web browser job failed the Atlas foreground check. PR #34 remains open/draft/unmerged.
+
+## 13. 18 Dec 2026 — current head, CI and source-register reconciliation
+
+**Repository:** `imtboss007/AXIMACH`  
+**Branch:** `feat/aximach-creative-technique-intelligence`  
+**PR:** [#34](https://github.com/imtboss007/AXIMACH/pull/34), still **open / draft / unmerged**.  
+**Source head at this register update:** `3d1a88ec4e25b03e92d95b2d61e64136bc15ff33`.  
+**No merge, release or deployment was performed.**
+
+### 13.1 Latest implementation and acceptance gate
+
+The implementation commits after the previous verified source head include:
+- `348bd8b` — align wide coarse-pointer/touch workspace content below the actual compact header using one shared shell-height token.
+- `c136268` — add computed header/page geometry diagnostics to the hybrid-touch browser acceptance.
+- `93d6a3d` — use speed-optimised Android DevTools screenshots with a validated native ADB screenshot fallback while retaining the existing DOM, graph-edge, arrowhead and export checks.
+- `3d1a88e` — source-register licence/duplicate metadata and Vibe Kanban lifecycle correction.
+
+The previous current-head run **#7209** (head `7e24fe5`) passed the manufacturing/module regression suite, Android APK build and Windows installer build. Its web application build passed, but browser acceptance found a hybrid-touch layout collision: the command header ended at 76px while the page began at 58px. Android 12 API 31 installed and launched the app and read the WebView document, but DevTools `Page.captureScreenshot` timed out before graph acceptance could complete.
+
+The exact-head workflow **#7212** for `93d6a3d` was **pending** when this register was updated. The new shell offset and screenshot fallback are therefore **IMPLEMENTED / AWAITING CI**, not passed. Do not infer browser or Android acceptance until terminal job logs and artifacts are inspected.
+
+### 13.2 Source inventory reconciliation
+
+The source-status CSV now has **223 rows**:
+- 88 REPO_FOUND_ONLY
+- 69 NOT_INVESTIGATED
+- 33 VERIFIED
+- 29 DUPLICATE CAPABILITY
+- 2 NOT_VERIFIED_OFFICIAL
+- 2 NOT_FOUND
+
+The 16 unique Section 28 candidates are recorded in rows 208–223. Repeated identities and sources have explicit duplicate status; the five screenshot references still represent four new unique repositories because Awesome Design.md was already included in the original inventory. The 223 figure is a row count, not a unique verified-source count. No new package, paid service, agent runtime or model provider was installed.
+
+See [V8 added-source decisions](../design-intelligence/V8_ADDED_SOURCE_DECISIONS.md) for individual source decisions, licence cautions, screenshot mapping and Section 28 execution evidence.
+
+### 13.3 Section 28 execution truth
+
+Independent coding agents launched: **0**. Separate model-backed coding sessions: **0**. Isolated coding worktrees created: **0**. The connected environment exposes GitHub repository/Actions operations but not a local checkout/terminal or a separate model-backed coding-agent process. MCO, AI Orchestrator and other Section 28 projects remain candidates only; GitHub Actions build/test jobs are not being misreported as coding agents.
+
+### 13.4 Remaining acceptance tasks
+
+| Task ID | Priority | Task | Acceptance evidence | Current status |
+|---|---|---|---|---|
+| V8-CI-003 | Critical | Complete run #7212 on head `93d6a3d` | Browser smoke, manufacturing regression, Android APK/Android 12 emulator, Windows packaging and logs | BLOCKED / PENDING |
+| V8-REG-001 | High | Expand section-level ledger to leaf requirements and exact source-line evidence | Requirement IDs, applicable status, implementation file, source and test evidence | NOT INVESTIGATED |
+| V8-SRC-001 | High | Complete the 69 NOT_INVESTIGATED source rows | Official source, licence, maintenance, security and compatibility evidence for each row | NOT INVESTIGATED |
+| V8-AGENT-001 | Medium | Reassess an orchestrator if a supported local agent runtime becomes available | Actual agents, isolated worktrees, handoffs and independent review | BLOCKED |
+| V8-PERF-001 | High | Run larger graph performance/scalability validation | Measured node/edge volume, browser memory and interaction latency | NOT INVESTIGATED |
+| V8-SEC-001 | High | Complete app-wide supply-chain/security review | Dependency audit, licence decisions, API/auth review and documented findings | PARTIALLY IMPLEMENTED |
+
+The existing 3,539-block V8 line-item index remains an initial coverage/triage map, not proof that all 3,539 blocks have been satisfied. Keep every unverified item open.
+
