@@ -1260,8 +1260,13 @@ test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edge
   assert.ok(factory.includes('zoomOnScroll={true}')&&factory.includes('zoomOnPinch={true}')&&
     factory.includes('panOnDrag={true}')&&factory.includes("onNodeClick"),
     "Factory graph must support zoom, pan and direct node selection without transparent click overlays.");
-  assert.ok(factory.includes('pathOptions:{mode:"bezier"')&&factory.includes("flowMotion:connection.active||connection.selected"),
-    "Saved process relationships must use curved directional edges with moving flow markers.");
+  assert.ok(factory.includes('routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve"')&&
+    factory.includes("flowMotion:connection.active||connection.selected"),
+    "Saved process relationships must use semantic, geometry-aware curved edges with moving flow markers.");
+  assert.ok(factory.includes("groupFactoryCellRelationshipRecords(routeRelationships,zoneByOperationId)")&&
+    factory.includes("assignManufacturingGraphPorts(edges)")&&
+    factory.includes("<ManufacturingGraphPorts ports={data.ports}/>"),
+    "Distinct saved relationship types must remain separate and receive dedicated, collision-free edge ports.");
   assert.ok(factory.includes("focusZones")&&factory.includes("setShowAllCells"),
     "Phone graph must open a selected connected neighbourhood and expose the full graph on demand.");
   assert.ok(factoryVisual.includes(".ax-factory-react-flow-canvas")&&factoryVisual.includes(".ax-factory-graph-node")&&
