@@ -3071,16 +3071,24 @@ try {
   if(await page.locator("[aria-label='Dashboard views'] .axdash-all-modules").count()!==1)
     throw new Error("Mobile Business Network must retain one route to all modules.");
   const networkCards=mobileBusinessNetwork.locator("[data-testid='dashboard-network-workspaces']>button");
-  const networkCardState=await networkCards.first().evaluate(element=>({
-    height:element.getBoundingClientRect().height,
-    radius:Number.parseFloat(getComputedStyle(element).borderTopLeftRadius),
-    columns:getComputedStyle(element.parentElement).gridTemplateColumns.split(" ").length,
-    icon:!!element.querySelector(".axdash-network-icon svg"),
-    description:!!element.querySelector("small")?.textContent.trim()
-  }));
-  if(await networkCards.count()!==6||networkCardState.height<64||networkCardState.radius<8||
-    networkCardState.columns!==2||!networkCardState.icon||!networkCardState.description)
-    throw new Error("Business Network shortcuts must be responsive icon-led task cards: "+JSON.stringify(networkCardState));
+  const networkRowState=await networkCards.first().evaluate(element=>{
+    const style=getComputedStyle(element);
+    return {
+      height:element.getBoundingClientRect().height,
+      radius:Number.parseFloat(style.borderTopLeftRadius),
+      columns:getComputedStyle(element.parentElement).gridTemplateColumns.split(" ").length,
+      icon:!!element.querySelector(".axdash-network-icon svg"),
+      description:!!element.querySelector("small")?.textContent.trim(),
+      separatorWidth:Number.parseFloat(style.borderBottomWidth),
+      separatorStyle:style.borderBottomStyle,
+      surface:style.backgroundColor
+    };
+  });
+  if(await networkCards.count()!==6||networkRowState.height<56||networkRowState.radius>2||
+    networkRowState.columns!==2||!networkRowState.icon||!networkRowState.description||
+    networkRowState.separatorWidth<1||networkRowState.separatorStyle==="none"||
+    networkRowState.surface!=="rgba(0, 0, 0, 0)")
+    throw new Error("Business Network shortcuts must retain the compact two-column icon-led task-row treatment with clear separators: "+JSON.stringify(networkRowState));
   console.log("PASS mobile Business Network: six touch-safe shortcuts, all-modules route and no horizontal overflow");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
