@@ -981,18 +981,21 @@
 /* Selected Atlas lens: retain the active underline without a washed-out
    pressed fill. The text always uses the same verified foreground as the
    surrounding route surface, including when the app shell theme changes. */
+/* The dashboard industrial theme has a stronger, explicit foreground
+   token than the Atlas muted text alias. Use the same token on the button,
+   WebKit glyph fill and strong label so computed foregrounds cannot diverge. */
 .axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button.is-active,
 .axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"]{
   background:transparent!important;
-  color:var(--oa-text)!important;
-  -webkit-text-fill-color:var(--oa-text)!important;
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
   border-bottom-color:var(--oa-accent)!important;
   box-shadow:none!important;
 }
 .axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button.is-active strong,
 .axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"] strong{
-  color:var(--oa-text)!important;
-  -webkit-text-fill-color:var(--oa-text)!important;
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
 }
 .axdash.dashboard-cockpit-redesign .oa-atlas .oa-lens-bar .oa-lens-button.is-active:after{
   background:var(--oa-accent);
