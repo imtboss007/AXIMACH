@@ -876,6 +876,19 @@ try {
   console.log("PASS Shop Floor Route: saved route topology, schedule and resource lenses");
 
   await page.setViewportSize({width:390,height:844});
+  // The active lens intentionally transitions its colour over 140ms. Wait for
+  // the final computed button colour, WebKit fill and visible label to converge
+  // before measuring them; do not sample an intermediate CSS transition frame.
+  let activeLensTransitionSettled=false;
+  try{
+    await page.waitForFunction(()=>{
+      const button=document.querySelector("[data-testid='dashboard-cockpit-route'] .oa-lens-button[aria-pressed='true']");
+      if(!button)return false;
+      const style=getComputedStyle(button),label=button.querySelector("strong");
+      return !!label&&style.color===style.webkitTextFillColor&&style.color===getComputedStyle(label).color;
+    },null,{timeout:2000});
+    activeLensTransitionSettled=true;
+  }catch{}
   const activeLensStyle=await shopFloorAtlas.locator(".oa-lens-button[aria-pressed='true']").evaluate(element=>{
     const style=getComputedStyle(element),label=element.querySelector("strong"),matchingRules=[];
     const visit=(rules,source,conditions=[])=>{
@@ -909,6 +922,9 @@ try {
     return {
       background:style.backgroundColor,foreground:style.color,textFill:style.webkitTextFillColor,
       labelForeground:label?getComputedStyle(label).color:"",width:element.getBoundingClientRect().width,
+      transition:style.transition,transitionProperty:style.transitionProperty,
+      transitionDuration:style.transitionDuration,transitionDelay:style.transitionDelay,
+      inlineStyle:element.getAttribute("style")||"",inlineColor:element.style.color,
       classes:element.className,ariaPressed:element.getAttribute("aria-pressed"),
       dashboardClass:dashboard?.className||"",visualStyle:dashboard?.getAttribute("data-visual-style")||"",
       tokens:{
@@ -920,11 +936,12 @@ try {
       matchingRules:matchingRules.slice(-40),styleSheets
     };
   });
-  if(!activeLensStyle.background.includes("0, 0, 0, 0")||
+  if(!activeLensTransitionSettled||!activeLensStyle.background.includes("0, 0, 0, 0")||
     activeLensStyle.foreground!==activeLensStyle.textFill||
     activeLensStyle.foreground!==activeLensStyle.labelForeground||
     activeLensStyle.width<44)
-    throw new Error("Selected route lens must remain contrast-safe and touch-sized on mobile: "+JSON.stringify(activeLensStyle));
+    throw new Error("Selected route lens must settle to one contrast-safe foreground and remain touch-sized on mobile: "+
+      JSON.stringify({...activeLensStyle,transitionSettled:activeLensTransitionSettled}));
   await page.setViewportSize({width:1440,height:1000});
 
   await page.locator(".axdash-shop-floor-tabs button").filter({hasText:"Assets"}).click();

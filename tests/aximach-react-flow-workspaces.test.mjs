@@ -1145,6 +1145,17 @@ test("Operations Atlas selected lens overrides shared pressed-button colour at d
 });
 
 
+test("Operations Atlas browser acceptance waits for the active-lens colour transition",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const atlas=source("src/operations-atlas.css");
+  assert.ok(browser.includes("activeLensTransitionSettled")&&
+    browser.includes("style.color===style.webkitTextFillColor")&&
+    browser.includes("transitionSettled:activeLensTransitionSettled"),
+    "Mobile acceptance must wait for the final computed button/text-fill/label colour rather than sample a transition frame.");
+  assert.ok(atlas.includes("transition:color .14s ease,border-color .14s ease"),
+    "Keep the source transition contract visible to the regression test.");
+});
+
 test("AXIMACH dashboard uses concise overview, grouped work routes and technical assets",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const visual=source("src/interactive-dashboard-cockpit.css");
