@@ -297,6 +297,33 @@
   z-index:1!important;
   overflow:visible!important;
 }
+
+/* Per-relationship Factory ports: keep every handle on the node perimeter
+   and distribute fan-in/fan-out links across the actual card edge. */
+.ax-factory-react-flow-canvas .react-flow__node .ax-factory-graph-node{
+  position:relative!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle{
+  position:absolute!important;z-index:8!important;flex:0 0 auto!important;
+  margin:0!important;pointer-events:all!important;touch-action:none!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-left{
+  left:0!important;right:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-right{
+  right:0!important;left:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(50%,-50%)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-top{
+  top:0!important;bottom:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-bottom{
+  bottom:0!important;top:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,50%)!important;
+}
+
 .ax-factory-react-flow-canvas .react-flow__edge,
 .ax-factory-react-flow-canvas .react-flow__edge>svg{
   overflow:visible!important;
