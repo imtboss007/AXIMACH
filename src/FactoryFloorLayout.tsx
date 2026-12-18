@@ -250,7 +250,7 @@ export default function FactoryFloorLayout({
   selectedPurchaseOrder, selectedPart, vfxEnabled = false, onSelectOperation, onOpenOperation
 }: Props) {
   const zones = useMemo(() => getFactoryProcessZones(operations), [operations]);
-  const [compactGraphViewport,setCompactGraphViewport]=useState(false);
+  const [compactGraphViewport,setCompactGraphViewport]=useState(()=>window.matchMedia("(max-width:700px)").matches);
   const [showAllCells,setShowAllCells]=useState(false);
   useEffect(()=>{
     const media=window.matchMedia("(max-width:700px)");
