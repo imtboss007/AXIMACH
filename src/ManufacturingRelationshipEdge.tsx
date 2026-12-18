@@ -96,7 +96,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
       <div data-testid="manufacturing-edge-direction-arrow" className="manufacturing-edge-direction-arrow nodrag nopan"
-        data-edge-id={props.id} data-target-position={props.targetPosition}
+        data-edge-id={props.id} data-target-zone-id={props.target} data-target-position={props.targetPosition}
         data-arrow-angle={String(arrowAngle)} aria-hidden="true"
         style={{
           position:"absolute",left:arrowCenterX,top:arrowCenterY,

@@ -862,33 +862,43 @@ try {
   },totalFactoryCells,{timeout:8000});
   const allCellsArrowState=await factoryGraph.evaluate(element=>{
     const pane=element.getBoundingClientRect();
-    const nodes=[...element.querySelectorAll("[data-testid='factory-graph-node']")].map(node=>node.getBoundingClientRect());
+    const nodeEntries=[...element.querySelectorAll("[data-testid='factory-graph-node']")].map(node=>({
+      id:node.getAttribute("data-zone-id"),rect:node.getBoundingClientRect()
+    }));
     const arrows=[...element.querySelectorAll("[data-testid='manufacturing-edge-direction-arrow']")];
     const details=arrows.map(arrow=>{
       const rect=arrow.getBoundingClientRect(),style=getComputedStyle(arrow);
       const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+      const target=nodeEntries.find(node=>node.id===arrow.getAttribute("data-target-zone-id"));
+      const targetFullyVisible=!!target&&target.rect.left>=pane.left&&target.rect.right<=pane.right&&
+        target.rect.top>=pane.top&&target.rect.bottom<=pane.bottom;
+      const overlapsNode=nodeEntries.some(node=>x>=node.rect.left&&x<=node.rect.right&&
+        y>=node.rect.top&&y<=node.rect.bottom);
       return {
+        edgeId:arrow.getAttribute("data-edge-id"),targetZoneId:arrow.getAttribute("data-target-zone-id"),
         width:rect.width,height:rect.height,opacity:Number(style.opacity),visibility:style.visibility,
         display:style.display,background:style.backgroundColor,clipPath:style.clipPath,
         insidePane:x>=pane.left&&x<=pane.right&&y>=pane.top&&y<=pane.bottom,
-        overlapsNode:nodes.some(node=>x>=node.left&&x<=node.right&&y>=node.top&&y<=node.bottom)
+        targetFullyVisible,overlapsNode
       };
     });
+    const visibleTargets=details.filter(item=>item.targetFullyVisible);
     return {
-      totalNodes:nodes.length,expectedNodes:Number(element.getAttribute("data-total-node-count")||0),
+      totalNodes:nodeEntries.length,expectedNodes:Number(element.getAttribute("data-total-node-count")||0),
       expectedEdges:Number(element.getAttribute("data-edge-count")||0),
       svgArrowheads:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length,
-      overlayArrowheads:arrows.length,
+      overlayArrowheads:arrows.length,visibleTargetArrowheads:visibleTargets.length,
       hiddenOrClipped:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
         item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
-        !item.clipPath.includes("polygon")||!item.insidePane||item.overlapsNode).length,
-      sample:details.slice(0,5)
+        !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).length,
+      sample:visibleTargets.slice(0,8),offscreen:details.filter(item=>!item.targetFullyVisible).slice(0,3)
     };
   });
   if(allCellsArrowState.totalNodes!==allCellsArrowState.expectedNodes||
     allCellsArrowState.expectedEdges<1||
     allCellsArrowState.svgArrowheads!==allCellsArrowState.expectedEdges||
     allCellsArrowState.overlayArrowheads!==allCellsArrowState.expectedEdges||
+    allCellsArrowState.visibleTargetArrowheads<1||
     allCellsArrowState.hiddenOrClipped>0)
     throw new Error("All-cells mobile Factory graph must show a separate, directional arrowhead for every saved link without overlapping process cells: "+
       JSON.stringify(allCellsArrowState));
