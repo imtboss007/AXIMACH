@@ -76,7 +76,8 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const denseMarkers=Boolean(props.data?.denseMarkers);
   // Dense graphs suppress repetitive main-route glyphs but retain compact
   // semantic markers for alternate, rework, material and other typed links.
-  const showSemanticMarker=!denseMarkers||!props.data?.suppressDenseMarkers||Boolean(props.data?.selected);
+  const showSemanticMarker=!denseMarkers||relationshipType!=="main";
+  const renderSemanticMarker=showSemanticMarker&&(!props.data?.suppressDenseMarkers||Boolean(props.data?.selected));
   const markerSize=(denseMarkers?13:22)*screenScale;
   const markerFontSize=(denseMarkers?7.5:12)*screenScale;
   // React Flow 13 can isolate individual edges in separate SVG viewports.
@@ -108,7 +109,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
           filter:"drop-shadow(0 0 1px rgba(235,250,255,.88)) drop-shadow(0 1px 2px rgba(0,0,0,.9))",
           opacity:1,pointerEvents:"none",zIndex:4
         }}/>
-      {showSemanticMarker&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
+      {renderSemanticMarker&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
           position:"absolute",left:0,top:0,width:markerSize,height:markerSize,
