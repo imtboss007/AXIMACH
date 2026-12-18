@@ -237,7 +237,9 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(factory.includes("STAGES IN THIS CELL"));
   assert.ok(factory.includes("routeConnections.filter(connection=>connection.to===selectedZone.id)")&&
     factory.includes("routeConnections.filter(connection=>connection.from===selectedZone.id)"));
-  assert.ok(factory.includes('pathOptions:{mode:"bezier"')&&factory.includes("flowMotion:connection.active||connection.selected"));
+  assert.ok(factory.includes('routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve"')&&
+    factory.includes("flowMotion:connection.active||connection.selected"),
+    "Factory cell links must use the shared relationship-aware Bezier router and retain their active flow indicator.");
   assert.ok(factory.includes("zoomOnScroll={true}")&&factory.includes("zoomOnPinch={true}")&&
     factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
