@@ -1134,15 +1134,13 @@ test("Industrial dashboard uses the order identity and cyan technical palette",(
 });;
 
 
-test("Operations Atlas active lens uses one contrast-safe foreground for button and label",()=>{
+test("Operations Atlas active lens uses the same high-contrast token for button and label",()=>{
   const visual=source("src/operations-atlas.css");
-  const dashboard=source("src/aximach-main-dashboard-design.css");
   assert.ok(visual.includes(".oa-lens-bar .oa-lens-button.is-active"));
   assert.ok(visual.includes("background:transparent!important"));
-  assert.ok(visual.includes("-webkit-text-fill-color:var(--oa-text)!important"));
-  assert.ok(dashboard.includes(".axdash.workspace-page.dashboard-cockpit-redesign[data-testid=\"dashboard-cockpit\"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed=\"true\"]"));
-  assert.ok(dashboard.includes("color:var(--oa-text)!important;")&&dashboard.includes("-webkit-text-fill-color:var(--oa-text)!important;"),
-    "The dashboard-scoped active lens must use the Atlas foreground token without requiring app-shell theme attributes.");
+  assert.ok(visual.includes("color:var(--axdash-control-text)!important;"));
+  assert.ok(visual.includes("-webkit-text-fill-color:var(--axdash-control-text)!important;"),
+    "The Atlas component stylesheet must give the active button, WebKit glyph fill and strong label one shared high-contrast foreground.");
 });
 
 
