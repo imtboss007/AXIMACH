@@ -55,7 +55,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
     props.targetPosition===Position.Right?Math.PI:
     props.targetPosition===Position.Top?Math.PI/2:
     props.targetPosition===Position.Bottom?-Math.PI/2:0;
-  const arrowLength=13*screenScale;
+  const arrowLength=11*screenScale;
   const arrowHalfWidth=5.5*screenScale;
   // Keep the complete triangle in the open gap before the receiving card.
   // The old tip sat exactly on the target handle and could be covered by the node layer.
