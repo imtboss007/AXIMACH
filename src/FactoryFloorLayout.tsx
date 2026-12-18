@@ -318,28 +318,6 @@ export default function FactoryFloorLayout({
     });
     return positions;
   },[displayedZones,focusOnly]);
-  const graphNodes=useMemo<FactoryCellGraphNode[]>(()=>displayedZones.map(zone=>{
-    const index=zones.findIndex(item=>item.id===zone.id);
-    const tone=statusTone(zone.operations);
-    const running=zone.operations.filter(operation=>operation.status==="Running").length;
-    const completedCount=zone.operations.filter(operation=>operation.status==="Complete").length;
-    const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
-    const quantityTotal=zone.operations.reduce((sum,operation)=>sum+Math.max(0,operation.quantity),0);
-    const quantityDone=zone.operations.reduce((sum,operation)=>sum+Math.max(0,Math.min(operation.quantity,operation.completed)),0);
-    const first=zone.representative;
-    return {
-      id:zone.id,type:"factoryCell",position:graphPositions.get(zone.id)||{x:0,y:0},
-      style:{width:260,height:154},
-      data:{
-        zoneId:zone.id,firstOperationId:first.id,firstOperationName:first.name,firstOperationCode:stageCode(first),
-        label:zone.label,kind:String(zone.kind),tone,cellNumber:String(index+1).padStart(2,"0"),
-        stageCount:zone.operations.length,running,completed:completedCount,held,quantityDone,quantityTotal,
-        percent:quantityTotal?Math.round(quantityDone/quantityTotal*100):0,
-        ports:graphRouting.portsByNode[zone.id]||[],
-        selected:selectedZone?.id===zone.id,focusAnchor:focusOnly&&focusAnchor?.id===zone.id
-      }
-    } as FactoryCellGraphNode;
-  }),[displayedZones,zones,graphPositions,graphRouting,selectedZone]);
   const graphNodeIds=useMemo(()=>new Set(displayedZones.map(zone=>zone.id)),[displayedZones]);
   const graphRouting=useMemo(()=>{
     const parallelEdgeCounts=new Map<string,number>();
@@ -375,6 +353,28 @@ export default function FactoryFloorLayout({
     });
     return assignManufacturingGraphPorts(edges);
   },[routeConnections,graphPositions,graphNodeIds,vfxEnabled]);
+  const graphNodes=useMemo<FactoryCellGraphNode[]>(()=>displayedZones.map(zone=>{
+    const index=zones.findIndex(item=>item.id===zone.id);
+    const tone=statusTone(zone.operations);
+    const running=zone.operations.filter(operation=>operation.status==="Running").length;
+    const completedCount=zone.operations.filter(operation=>operation.status==="Complete").length;
+    const held=zone.operations.filter(operation=>operation.status==="Quality hold"||operation.status==="Rejected").length;
+    const quantityTotal=zone.operations.reduce((sum,operation)=>sum+Math.max(0,operation.quantity),0);
+    const quantityDone=zone.operations.reduce((sum,operation)=>sum+Math.max(0,Math.min(operation.quantity,operation.completed)),0);
+    const first=zone.representative;
+    return {
+      id:zone.id,type:"factoryCell",position:graphPositions.get(zone.id)||{x:0,y:0},
+      style:{width:260,height:154},
+      data:{
+        zoneId:zone.id,firstOperationId:first.id,firstOperationName:first.name,firstOperationCode:stageCode(first),
+        label:zone.label,kind:String(zone.kind),tone,cellNumber:String(index+1).padStart(2,"0"),
+        stageCount:zone.operations.length,running,completed:completedCount,held,quantityDone,quantityTotal,
+        percent:quantityTotal?Math.round(quantityDone/quantityTotal*100):0,
+        ports:graphRouting.portsByNode[zone.id]||[],
+        selected:selectedZone?.id===zone.id,focusAnchor:focusOnly&&focusAnchor?.id===zone.id
+      }
+    } as FactoryCellGraphNode;
+  }),[displayedZones,zones,graphPositions,graphRouting,selectedZone]);
   const graphEdges=graphRouting.edges;
   const graphRevision=displayedZones.map(zone=>zone.id).join("|")+":"+graphEdges.length+":"+(focusOnly?"focus":"all");
   const dateText=(value?:string)=>{
