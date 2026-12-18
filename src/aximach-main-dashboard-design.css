@@ -2939,16 +2939,17 @@
 
  
 /* Route / Schedule / Resources selected lens: keep its transparent surface,
-   but make the button, text fill and visible label use exactly the same
-   high-contrast foreground. The cyan underline remains the selected marker. */
-.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active,
-.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"]{
+   but use the Atlas foreground token for both the button and its label. Avoid
+   depending on an app-shell theme attribute: the dashboard also runs in the
+   browser smoke harness and standalone embedded workspaces. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"]{
   background:transparent!important;
-  color:var(--axdash-control-text)!important;
-  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  color:var(--oa-text)!important;
+  -webkit-text-fill-color:var(--oa-text)!important;
 }
-.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active strong,
-.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"] strong{
-  color:var(--axdash-control-text)!important;
-  -webkit-text-fill-color:var(--axdash-control-text)!important;
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active strong,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"] strong{
+  color:var(--oa-text)!important;
+  -webkit-text-fill-color:var(--oa-text)!important;
 }
