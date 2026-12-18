@@ -980,8 +980,18 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
   const browserSmoke=source("tests/aximach-browser-smoke.mjs");
   assert.ok(browserSmoke.includes("phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1")&&browserSmoke.includes("targetIsBackdrop")&&browserSmoke.includes("page.mouse.click(outsidePoint.x,outsidePoint.y)"),
     "Browser acceptance must verify full-width drawer geometry and click a genuine backdrop hit target.");
-  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&androidProbe.includes("fs.writeFileSync(drawerScreenshotPath")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd")&&androidProbe.includes("outsideDismissTarget")&&androidProbe.includes("closeByBackdropTap"),
-    "Android acceptance must capture the drawer, verify layering, scrolling and outside-tap dismissal.");
+  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&
+    androidProbe.includes('await captureScreenshot(drawerScreenshotPath,"Android mobile navigation drawer")')&&
+    androidProbe.includes("async function captureScreenshot(path,label)")&&
+    androidProbe.includes('send("Page.captureScreenshot"')&&
+    androidProbe.includes('execFileSync("adb",["-s",serial,"exec-out","screencap","-p"]')&&
+    androidProbe.includes('source:"adb-fallback"')&&
+    androidProbe.includes("mobileDrawer:drawerAcceptance")&&
+    androidProbe.includes("drawer.width<metrics.viewport.width-1")&&
+    androidProbe.includes("lastModuleVisibleAtScrollEnd")&&
+    androidProbe.includes("outsideDismissTarget")&&
+    androidProbe.includes("closeByBackdropTap"),
+    "Android acceptance must use the shared DevTools/ADB screenshot helper and still verify drawer capture, layering, scrolling and outside-tap dismissal.");
 });
 
 test("Process Map initial phone camera includes a reachable saved transport node",()=>{
