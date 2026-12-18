@@ -2876,9 +2876,13 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({ timeout: 15000 });
-  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Overview" }).click();
-  const mobileOverview=page.locator("[data-view='command']");
-  const mobileAtlas=mobileOverview.locator(".oa-atlas");
+  // Operations Atlas is the Route lens inside Shop floor, not the Overview command view.
+  await page.locator("[aria-label='Dashboard views'] .axdash-mode").filter({ hasText: "Shop floor" }).click();
+  const shopFloorSections=page.locator("[aria-label='Shop floor sections']");
+  await shopFloorSections.waitFor({state:"visible",timeout:10000});
+  await shopFloorSections.locator("button").filter({hasText:"Route"}).click();
+  const mobileRouteView=page.locator("[data-view='production']");
+  const mobileAtlas=mobileRouteView.locator(".oa-atlas");
   await mobileAtlas.waitFor({state:"visible",timeout:10000});
   const mobileNavigationLayout=await page.locator("[aria-label='Dashboard views']").evaluate(nav=>{
     const group=nav.querySelector(".axdash-mode-group");
@@ -2898,7 +2902,7 @@ try {
     mobileNavigationLayout.allModules.right>mobileNavigationLayout.viewport+1){
     throw new Error("Mobile dashboard perspectives must fit one compact row with a separate accessible All Modules route: "+JSON.stringify(mobileNavigationLayout));
   }
-  const mobileOverviewState=await mobileOverview.evaluate(element=>{
+  const mobileRouteViewState=await mobileRouteView.evaluate(element=>{
     const atlas=element.querySelector(".oa-atlas");
     const atlasBox=atlas?.getBoundingClientRect();
     const stageButtons=[...(atlas?.querySelectorAll("[data-testid='operations-atlas-node']")||[])].map(node=>{
@@ -2912,11 +2916,11 @@ try {
       stageButtons,routeScroll,documentWidth:document.documentElement.scrollWidth,
       viewportWidth:document.documentElement.clientWidth};
   });
-  if(mobileOverviewState.atlasLeft<0||
-    mobileOverviewState.atlasRight>mobileOverviewState.viewportWidth+1||
-    mobileOverviewState.documentWidth>mobileOverviewState.viewportWidth+1||
-    mobileOverviewState.stageButtons.some(control=>control.height<44)||
-    mobileOverviewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
+  if(mobileRouteViewState.atlasLeft<0||
+    mobileRouteViewState.atlasRight>mobileRouteViewState.viewportWidth+1||
+    mobileRouteViewState.documentWidth>mobileRouteViewState.viewportWidth+1||
+    mobileRouteViewState.stageButtons.some(control=>control.height<44)||
+    mobileRouteViewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
     throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
   }
   const mobileFocus=page.locator("[data-testid='operations-live-focus-mobile']");
@@ -2974,7 +2978,7 @@ try {
     throw new Error("Mobile Live Focus labels must retain readable paint contrast on the industrial surface: "+JSON.stringify(focusContrast));
   }
   if(mobileDrawerMetrics.position!=="relative"||
-    mobileDrawerMetrics.left<0||mobileDrawerMetrics.right>mobileOverviewState.viewportWidth+1||
+    mobileDrawerMetrics.left<0||mobileDrawerMetrics.right>mobileRouteViewState.viewportWidth+1||
     mobileDrawerMetrics.top<mobileDrawerMetrics.mainBottom-1||
     mobileDrawerMetrics.detailsOverflowY!=="auto"||
     mobileDrawerMetrics.detailsMaxHeight>mobileDrawerMetrics.viewportHeight*.45+1||
