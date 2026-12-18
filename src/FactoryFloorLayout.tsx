@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { Handle, Position, useNodesInitialized, useReactFlow } from "@xyflow/react";
+import { useNodesInitialized, useReactFlow } from "@xyflow/react";
 import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
+import { ManufacturingGraphPorts } from "./ManufacturingGraphPorts";
 import { getFactoryProcessZones } from "./ProcessScene3D";
+import { assignManufacturingGraphPorts, groupFactoryCellRelationshipRecords, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import type { OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
 
@@ -168,7 +170,9 @@ function stageCode(operation: OperationRecord) {
 }
 
 
+type FactoryCellPort = {id:string;type:"source"|"target";position:"left"|"right"|"top"|"bottom";offset:number};
 type FactoryCellNodeData = {
+  ports:FactoryCellPort[];
   zoneId:string;
   firstOperationId:string;
   firstOperationName:string;
@@ -197,14 +201,7 @@ function FactoryCellGraphNodeView({data}:NodeProps<FactoryCellGraphNode>) {
     data-testid="factory-graph-node" data-zone-id={data.zoneId}
     data-selected={String(data.selected)}
     aria-label={data.label+", "+data.stageCount+" saved stages. "+data.firstOperationName}>
-    <Handle id="target-top" type="target" position={Position.Top} isConnectable={false}/>
-    <Handle id="target-right" type="target" position={Position.Right} isConnectable={false}/>
-    <Handle id="target-bottom" type="target" position={Position.Bottom} isConnectable={false}/>
-    <Handle id="target-left" type="target" position={Position.Left} isConnectable={false}/>
-    <Handle id="source-top" type="source" position={Position.Top} isConnectable={false}/>
-    <Handle id="source-right" type="source" position={Position.Right} isConnectable={false}/>
-    <Handle id="source-bottom" type="source" position={Position.Bottom} isConnectable={false}/>
-    <Handle id="source-left" type="source" position={Position.Left} isConnectable={false}/>
+    <ManufacturingGraphPorts ports={data.ports}/>
     <div className="ax-factory-graph-node-head">
       <span className="ax-factory-graph-cell-number">{data.cellNumber}</span>
       <span className="ax-factory-graph-cell-kicker">PROCESS CELL</span>
@@ -273,28 +270,15 @@ export default function FactoryFloorLayout({
     zones.forEach(zone => zone.operations.forEach(operation => index.set(operation.id, zone.id)));
     return index;
   }, [zones]);
-  const routeConnections = useMemo(() => {
-    const grouped = new Map<string, { from: string; to: string; records: RouteRelationshipRecord[] }>();
-    routeRelationships.filter(link => link.status !== "Disabled").forEach(link => {
-      const from = zoneByOperationId.get(link.fromOperationId);
-      const to = zoneByOperationId.get(link.toOperationId);
-      if (!from || !to || from === to) return;
-      const key = from + "->" + to;
-      const value = grouped.get(key) || { from, to, records: [] };
-      value.records.push(link);
-      grouped.set(key, value);
-    });
-    return [...grouped.values()].map(link => ({
-      ...link,
-      selected: link.records.some(record => record.fromOperationId === selectedOperationId || record.toOperationId === selectedOperationId),
-      active: link.records.some(record => record.status === "Active"),
-      types: [...new Set(link.records.map(record => record.relationshipType))]
-    })).sort((a,b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
-  }, [routeRelationships, zoneByOperationId, selectedOperationId]);
+  const routeConnections = useMemo(() => groupFactoryCellRelationshipRecords(routeRelationships,zoneByOperationId).map(link => ({
+    ...link,
+    selected: link.records.some(record => record.fromOperationId === selectedOperationId || record.toOperationId === selectedOperationId),
+    active: link.records.some(record => record.status === "Active")
+  })),[routeRelationships,zoneByOperationId,selectedOperationId]);
   const connectionTypeLegend = useMemo(()=>{
     const counts=new Map<string,number>();
     routeConnections.forEach(connection=>{
-      const type=String(connection.types.find(value=>value!=="main")||connection.types[0]||"main");
+      const type=connection.relationshipType;
       counts.set(type,(counts.get(type)||0)+1);
     });
     return [...counts.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([type,count])=>({
@@ -351,35 +335,47 @@ export default function FactoryFloorLayout({
         label:zone.label,kind:String(zone.kind),tone,cellNumber:String(index+1).padStart(2,"0"),
         stageCount:zone.operations.length,running,completed:completedCount,held,quantityDone,quantityTotal,
         percent:quantityTotal?Math.round(quantityDone/quantityTotal*100):0,
+        ports:graphRouting.portsByNode[zone.id]||[],
         selected:selectedZone?.id===zone.id,focusAnchor:focusOnly&&focusAnchor?.id===zone.id
       }
     } as FactoryCellGraphNode;
-  }),[displayedZones,zones,graphPositions,selectedZone]);
-  const graphNodeIds=useMemo(()=>new Set(graphNodes.map(node=>node.id)),[graphNodes]);
-  const graphEdges=useMemo<Edge[]>(()=>routeConnections.filter(connection=>graphNodeIds.has(connection.from)&&graphNodeIds.has(connection.to)).map(connection=>{
-    const from=graphPositions.get(connection.from)||{x:0,y:0};
-    const to=graphPositions.get(connection.to)||{x:0,y:0};
-    const dx=to.x-from.x,dy=to.y-from.y;
-    const horizontal=Math.abs(dx)>Math.abs(dy)*.72;
-    const forward=horizontal?dx>=0:dy>=0;
-    const sourceHandle=horizontal?(forward?"source-right":"source-left"):(forward?"source-bottom":"source-top");
-    const targetHandle=horizontal?(forward?"target-left":"target-right"):(forward?"target-top":"target-bottom");
-    const relationshipType=String(connection.types.find(type=>type!=="main")||connection.types[0]||"main");
-    const connector=getRelationshipConnectorStyle(relationshipType,true);
-    const colour=connection.selected?"#c4fbfa":connector.color;
-    return {
-      id:"factory-route-"+connection.from+"-"+connection.to,source:connection.from,target:connection.to,
-      type:"manufacturing",sourceHandle,targetHandle,
-      data:{
-        relationshipType,
-        pathOptions:{mode:"bezier",curvature:.34},
-        denseMarkers:true,flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
-      },
-      style:{stroke:colour,strokeWidth:connection.selected?3.6:3,
-        strokeDasharray:connector.dash||"none",strokeOpacity:1,opacity:1},
-      zIndex:connection.selected?3:1
-    };
-  }),[routeConnections,graphPositions,graphNodeIds]);
+  }),[displayedZones,zones,graphPositions,graphRouting,selectedZone]);
+  const graphNodeIds=useMemo(()=>new Set(displayedZones.map(zone=>zone.id)),[displayedZones]);
+  const graphRouting=useMemo(()=>{
+    const parallelEdgeCounts=new Map<string,number>();
+    const sourceFanoutCounts=new Map<string,number>();
+    const targetFaninCounts=new Map<string,number>();
+    const edges:Edge[]=routeConnections.filter(connection=>graphNodeIds.has(connection.from)&&graphNodeIds.has(connection.to)).map(connection=>{
+      const from=graphPositions.get(connection.from)||{x:0,y:0};
+      const to=graphPositions.get(connection.to)||{x:0,y:0};
+      const pairKey=connection.from+"::"+connection.to;
+      const parallelIndex=parallelEdgeCounts.get(pairKey)||0;
+      parallelEdgeCounts.set(pairKey,parallelIndex+1);
+      const sourceLane=sourceFanoutCounts.get(connection.from)||0;
+      const targetLane=targetFaninCounts.get(connection.to)||0;
+      sourceFanoutCounts.set(connection.from,sourceLane+1);
+      targetFaninCounts.set(connection.to,targetLane+1);
+      const routingLaneIndex=Math.max(parallelIndex,sourceLane,targetLane);
+      const geometry=routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve",parallelIndex,routingLaneIndex);
+      const connector=getRelationshipConnectorStyle(connection.relationshipType,true);
+      const colour=connection.selected?"#c4fbfa":connector.color;
+      return {
+        id:"factory-route-"+connection.from+"-"+connection.to+"-"+connection.relationshipType,
+        source:connection.from,target:connection.to,
+        type:geometry.edgeType,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,
+        data:{
+          relationshipType:connection.relationshipType,
+          pathOptions:geometry.pathOptions,
+          denseMarkers:true,flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
+        },
+        style:{stroke:colour,strokeWidth:connection.selected?3.6:3,
+          strokeDasharray:connector.dash||"none",strokeOpacity:1,opacity:1},
+        zIndex:connection.selected?3:1
+      };
+    });
+    return assignManufacturingGraphPorts(edges);
+  },[routeConnections,graphPositions,graphNodeIds,vfxEnabled]);
+  const graphEdges=graphRouting.edges;
   const graphRevision=displayedZones.map(zone=>zone.id).join("|")+":"+graphEdges.length+":"+(focusOnly?"focus":"all");
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
