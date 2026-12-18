@@ -2938,18 +2938,4 @@
 }
 
  
-/* Route / Schedule / Resources selected lens: keep its transparent surface,
-   but use the Atlas foreground token for both the button and its label. Avoid
-   depending on an app-shell theme attribute: the dashboard also runs in the
-   browser smoke harness and standalone embedded workspaces. */
-.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active,
-.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"]{
-  background:transparent!important;
-  color:var(--oa-text)!important;
-  -webkit-text-fill-color:var(--oa-text)!important;
-}
-.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active strong,
-.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"] strong{
-  color:var(--oa-text)!important;
-  -webkit-text-fill-color:var(--oa-text)!important;
-}
+
