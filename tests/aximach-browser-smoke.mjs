@@ -877,9 +877,48 @@ try {
 
   await page.setViewportSize({width:390,height:844});
   const activeLensStyle=await shopFloorAtlas.locator(".oa-lens-button[aria-pressed='true']").evaluate(element=>{
-    const style=getComputedStyle(element),label=element.querySelector("strong");
-    return {background:style.backgroundColor,foreground:style.color,textFill:style.webkitTextFillColor,
-      labelForeground:label?getComputedStyle(label).color:"",width:element.getBoundingClientRect().width};
+    const style=getComputedStyle(element),label=element.querySelector("strong"),matchingRules=[];
+    const visit=(rules,source,conditions=[])=>{
+      for(const rule of rules){
+        if(rule.selectorText&&rule.style){
+          let matches=false;try{matches=element.matches(rule.selectorText);}catch{}
+          if(matches){
+            const color=rule.style.getPropertyValue("color");
+            const fill=rule.style.getPropertyValue("-webkit-text-fill-color");
+            const background=rule.style.getPropertyValue("background");
+            if(color||fill||background)matchingRules.push({
+              source,selector:rule.selectorText,color,colorImportant:rule.style.getPropertyPriority("color"),
+              textFill:fill,textFillImportant:rule.style.getPropertyPriority("-webkit-text-fill-color"),
+              background,backgroundImportant:rule.style.getPropertyPriority("background"),conditions
+            });
+          }
+        }else if(rule.cssRules){
+          const condition=rule.conditionText||rule.name||"group";
+          visit(rule.cssRules,source,[...conditions,condition]);
+        }
+      }
+    };
+    const styleSheets=[];
+    for(const sheet of document.styleSheets){
+      const source=sheet.href||sheet.ownerNode?.getAttribute?.("data-vite-dev-id")||sheet.ownerNode?.id||sheet.ownerNode?.tagName||"inline";
+      styleSheets.push(source);
+      try{visit(sheet.cssRules,source);}catch{}
+    }
+    const dashboard=element.closest("[data-testid='dashboard-cockpit']");
+    const rootStyle=dashboard?getComputedStyle(dashboard):null;
+    return {
+      background:style.backgroundColor,foreground:style.color,textFill:style.webkitTextFillColor,
+      labelForeground:label?getComputedStyle(label).color:"",width:element.getBoundingClientRect().width,
+      classes:element.className,ariaPressed:element.getAttribute("aria-pressed"),
+      dashboardClass:dashboard?.className||"",visualStyle:dashboard?.getAttribute("data-visual-style")||"",
+      tokens:{
+        oaText:style.getPropertyValue("--oa-text").trim(),oaMuted:style.getPropertyValue("--oa-muted").trim(),
+        axdashText:style.getPropertyValue("--axdash-control-text").trim(),
+        themeActive:style.getPropertyValue("--ax-theme-active").trim(),
+        dashboardColor:rootStyle?.color||""
+      },
+      matchingRules:matchingRules.slice(-40),styleSheets
+    };
   });
   if(!activeLensStyle.background.includes("0, 0, 0, 0")||
     activeLensStyle.foreground!==activeLensStyle.textFill||
