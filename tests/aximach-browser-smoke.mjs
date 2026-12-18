@@ -2051,6 +2051,11 @@ try {
       const element = document.querySelector(selector);
       return element ? getComputedStyle(element).display : "missing";
     };
+    const shell=document.querySelector(".app-shell");
+    const header=document.querySelector(".command-deck");
+    const page=document.querySelector("main.page-content");
+    const headerStyle=header?getComputedStyle(header):null;
+    const pageStyle=page?getComputedStyle(page):null;
     return {
       viewportWidth: document.documentElement.clientWidth,
       documentWidth: document.documentElement.scrollWidth,
@@ -2060,8 +2065,13 @@ try {
       desktopSwitcherDisplay: display(".factory-switcher"),
       ribbonDisplay: display(".status-ribbon"),
       header: rect(".command-deck"),
+      headerComputedHeight:headerStyle?.height||"",
+      headerComputedMinHeight:headerStyle?.minHeight||"",
       page: rect("main.page-content"),
-      phoneViewport: document.querySelector(".app-shell")?.getAttribute("data-phone-viewport")
+      pageComputedTop:pageStyle?.top||"",
+      pageComputedPosition:pageStyle?.position||"",
+      phoneShellHeaderOffset:shell?getComputedStyle(shell).getPropertyValue("--ax-phone-shell-header-height").trim():"",
+      phoneViewport: shell?.getAttribute("data-phone-viewport")
     };
   });
   if (!hybridShell.anyCoarse || hybridShell.phoneViewport !== "true") {
