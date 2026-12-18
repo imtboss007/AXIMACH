@@ -1168,6 +1168,17 @@ test("Desktop command acceptance measures the current overview and common-worksp
     "Browser acceptance must not require the removed legacy command-aside container.");
 });
 
+test("Mobile Fieldbook acceptance measures the Overview layout, not the separate Shop Floor Route atlas",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(browser.includes("workspacePanel:rect(element.querySelector(\".axdash-workspace-index\"))"));
+  assert.ok(browser.includes("mobileFieldbook.perspectives.some(box=>box.height<44"));
+  assert.ok(browser.includes("mobileFieldbook.commonWorkspaces.some(box=>box.height<44"));
+  assert.ok(!browser.includes("!mobileFieldbook.atlas"),
+    "The Overview viewport assertion must not require an Operations Atlas that only mounts in Shop Floor / Route.");
+});
+
 test("AXIMACH dashboard uses concise overview, grouped work routes and technical assets",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
   const visual=source("src/interactive-dashboard-cockpit.css");

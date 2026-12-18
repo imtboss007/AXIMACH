@@ -1097,23 +1097,26 @@ try {
   await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:12000});
   await page.setViewportSize({width:390,height:844});
   const mobileFieldbook=await page.locator("[data-testid='dashboard-cockpit']").evaluate(element=>{
-    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,width:box.width,height:box.height}:null;};
+    const rect=node=>{const box=node?.getBoundingClientRect();return box?{left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width,height:box.height}:null;};
     const shortcuts=[...element.querySelectorAll(".axdash-workspace-index-grid button")].map(rect);
     const tabs=[...element.querySelectorAll(".axdash-mode")].map(rect);
     return {viewportWidth:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,
-      dashboard:rect(element),atlas:rect(element.querySelector(".oa-atlas")),
-      commonWorkspaces:shortcuts,perspectives:tabs.length,
-      allModules:rect(element.querySelector(".axdash-all-modules")),
+      dashboard:rect(element),workspacePanel:rect(element.querySelector(".axdash-workspace-index")),
+      commonWorkspaces:shortcuts,perspectives:tabs,allModules:rect(element.querySelector(".axdash-all-modules")),
       hasGenericHeader:!!element.querySelector(".axdash-simple-header"),
       has3dCta:!!element.querySelector(".dashboard-cockpit-command")};
   });
   if(mobileFieldbook.documentWidth>mobileFieldbook.viewportWidth+1||
-    mobileFieldbook.dashboard?.right>mobileFieldbook.viewportWidth+1||
-    !mobileFieldbook.atlas||mobileFieldbook.atlas.right>mobileFieldbook.viewportWidth+1||
-    mobileFieldbook.commonWorkspaces.length!==6||mobileFieldbook.perspectives!==4||
-    !mobileFieldbook.allModules||mobileFieldbook.commonWorkspaces.some(box=>box.height<44)||
-    mobileFieldbook.perspectives!==4||mobileFieldbook.hasGenericHeader||mobileFieldbook.has3dCta){
-    throw new Error("Mobile Fieldbook must keep its real manufacturing choices, order route and touch targets inside the viewport: "+JSON.stringify(mobileFieldbook));
+    mobileFieldbook.dashboard?.left<0||mobileFieldbook.dashboard?.right>mobileFieldbook.viewportWidth+1||
+    !mobileFieldbook.workspacePanel||mobileFieldbook.workspacePanel.left<0||
+    mobileFieldbook.workspacePanel.right>mobileFieldbook.viewportWidth+1||
+    mobileFieldbook.commonWorkspaces.length!==6||mobileFieldbook.perspectives.length!==4||
+    !mobileFieldbook.allModules||mobileFieldbook.allModules.height<44||
+    mobileFieldbook.commonWorkspaces.some(box=>box.height<44||box.left<0||box.right>mobileFieldbook.viewportWidth+1)||
+    mobileFieldbook.perspectives.some(box=>box.height<44||box.left<0||box.right>mobileFieldbook.viewportWidth+1)||
+    mobileFieldbook.hasGenericHeader||mobileFieldbook.has3dCta){
+    throw new Error("Mobile Fieldbook Overview must keep its six manufacturing choices, four touch-sized perspectives and module access inside the viewport: "+
+      JSON.stringify(mobileFieldbook));
   }
   await page.setViewportSize({width:1440,height:960});
   console.log("PASS 3D Command Centre: 22 module satellites, isolated 12-mode preferences, pause/resume and return navigation; Fieldbook remains touch-safe on mobile");
