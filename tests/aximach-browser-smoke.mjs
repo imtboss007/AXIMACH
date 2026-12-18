@@ -814,6 +814,8 @@ try {
 
   const desktopViewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>document.querySelector("[data-testid='factory-react-graph']")?.getAttribute("data-focus-only")==="true",
+    {timeout:5000});
   const mobileGraphState=await factoryGraph.evaluate(element=>({
     width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height,
     visibleNodes:element.querySelectorAll("[data-testid='factory-graph-node']").length,
