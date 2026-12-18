@@ -454,7 +454,7 @@ export default function FactoryFloorLayout({
       <span><i className="is-complete"/> Complete</span>
       <span><i className="is-exception"/> Hold / rejected</span>
       {connectionTypeLegend.map(item=><span key={item.type} className="ax-factory-route-type-legend" title={item.description}>
-        <i style={{borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"}}/>
+        <i style={{color:item.color,borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"}}/>
         <b aria-hidden="true">{item.symbol}</b> {item.label} · {item.count}
       </span>)}
       <small>{routeConnections.length?"Curved arrows are generated from saved route relationships. Arrowheads point to receiving cells; line colour and pattern identify the relationship type.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>

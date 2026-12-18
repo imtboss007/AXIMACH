@@ -491,6 +491,18 @@ test("shared React Flow connector paint order keeps cards above paths",()=>{
   assert.match(visual,/\.react-flow__edges\{\s*z-index:0!important/,"Connector paths must stay behind node cards.");
   assert.match(visual,/\.react-flow__nodes\{\s*z-index:3!important/,"Operation cards must paint above connector paths.");
 });
+test("Factory graph legend renders relationship line styles and direction",()=>{
+  const factory=source("src/FactoryFloorLayout.tsx");
+  const visual=source("src/factory-floor-layout.css");
+  assert.ok(factory.includes('strokeDasharray:connector.dash||"none"'),
+    "Saved relationship type must determine the graph connector dash pattern.");
+  assert.ok(factory.includes('color:item.color,borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"'),
+    "Each legend sample must use the exact colour and line pattern of its saved relationship type.");
+  assert.ok(visual.includes(".ax-factory-map-legend .ax-factory-route-type-legend>i"),
+    "Relationship legend samples must be rendered as line segments, not status dots.");
+  assert.ok(visual.includes("border-left:5px solid currentColor"),
+    "Every relationship legend line must show its direction.");
+});
 test("compact Route Flow phone cards leave space for their connector arrows",()=>{
   const visual=source("src/aximach-visual-fixes.css");
   const layout=source("src/routeFlowLayout.js");

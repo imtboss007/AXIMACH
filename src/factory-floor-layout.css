@@ -362,3 +362,21 @@
 .ax-factory-react-flow-canvas .manufacturing-edge-direction-arrow{
   z-index:4!important;display:block!important;visibility:visible!important;opacity:1!important;
 }
+
+
+/* Relationship legend entries are line semantics, not status dots.
+   Match each saved connector's colour and dash pattern and make direction explicit. */
+.ax-factory-map-legend .ax-factory-route-type-legend>i{
+  position:relative!important;display:block!important;flex:0 0 24px!important;
+  width:24px!important;height:0!important;min-width:24px!important;
+  border:0!important;border-top-width:2px!important;border-radius:0!important;
+  background:transparent!important;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend>i::after{
+  content:"";position:absolute;right:-1px;top:-4px;width:0;height:0;
+  border-top:3px solid transparent;border-bottom:3px solid transparent;
+  border-left:5px solid currentColor;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend>b{
+  flex:0 0 auto;color:inherit;font-size:9px;line-height:1;
+}
