@@ -69,16 +69,56 @@ socket.addEventListener("message", event => {
   }
 });
 
-function send(method, params = {}) {
+function send(method, params = {}, timeoutMs = 12000) {
   const id = ++nextId;
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => { pending.delete(id); reject(new Error("DevTools command timed out: " + method)); }, 12000);
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error("DevTools command timed out after " + timeoutMs + "ms: " + method)); }, timeoutMs);
     pending.set(id, {
       resolve:value=>{clearTimeout(timeout);resolve(value);},
       reject:error=>{clearTimeout(timeout);reject(error);}
     });
     socket.send(JSON.stringify({id,method,params}));
   });
+}
+
+const screenshotCaptures = [];
+async function captureScreenshot(path,label) {
+  let cdpError = "";
+  let imageBytes = null;
+  try {
+    const captured = await send("Page.captureScreenshot",{
+      format:"png",fromSurface:true,captureBeyondViewport:false,optimizeForSpeed:true
+    },30000);
+    if(!captured.data) throw new Error("DevTools returned no PNG bytes.");
+    imageBytes=Buffer.from(captured.data,"base64");
+    screenshotCaptures.push({path,label,source:"devtools",bytes:imageBytes.length});
+  } catch(error) {
+    cdpError=String(error&&error.message||error);
+    // Android's native compositor can capture the current WebView viewport even
+    // when the DevTools screenshot command stalls. Graph DOM assertions still
+    // run through CDP; this fallback only obtains the visible PNG artifact.
+    const serial=process.env.ANDROID_SERIAL||"emulator-5554";
+    try {
+      imageBytes=execFileSync("adb",["-s",serial,"exec-out","screencap","-p"],{
+        timeout:20000,maxBuffer:32*1024*1024
+      });
+    } catch(adbError) {
+      throw new Error(label+" screenshot failed in DevTools ("+cdpError+") and ADB screencap ("+
+        String(adbError&&adbError.message||adbError)+").");
+    }
+    if(!Buffer.isBuffer(imageBytes)||imageBytes.length<10000||
+       imageBytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") {
+      throw new Error(label+" ADB fallback did not return a valid PNG screenshot.");
+    }
+    screenshotCaptures.push({path,label,source:"adb-fallback",bytes:imageBytes.length,devtoolsError:cdpError});
+    console.warn("ANDROID SCREENSHOT FALLBACK:",JSON.stringify(screenshotCaptures[screenshotCaptures.length-1]));
+  }
+  if(!imageBytes||imageBytes.length<10000||imageBytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") {
+    throw new Error(label+" screenshot did not produce a valid PNG image.");
+  }
+  fs.mkdirSync(path.substring(0,Math.max(0,path.lastIndexOf("/")))||".",{recursive:true});
+  fs.writeFileSync(path,imageBytes);
+  return {path,source:screenshotCaptures[screenshotCaptures.length-1].source,bytes:imageBytes.length};
 }
 
 let snapshot = null;
@@ -155,10 +195,7 @@ try {
       if(!metrics||metrics.drawer.left>1||metrics.drawer.width<metrics.viewport.width-1||metrics.drawer.right<metrics.viewport.width-1||metrics.drawer.top<metrics.header.bottom-1||metrics.drawer.bottom<metrics.viewport.height-1||metrics.backdrop.left>1||metrics.backdrop.width<metrics.viewport.width-1||Number(metrics.drawerZ)<=Number(metrics.backdrop.zIndex)||metrics.drawerPointerEvents!=="none"||metrics.menuButtonPointerEvents!=="auto"||!metrics.drawerOrBackdropOnTop||!metrics.outsideDismissTarget||!metrics.opaqueDrawer||!metrics.scrollContainer){
         throw new Error("Android mobile drawer does not fully cover the workspace or blocks the wrong layer: "+JSON.stringify(metrics));
       }
-      const shot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
-      if(!shot.data)throw new Error("Android mobile drawer screenshot capture returned no image bytes.");
-      fs.mkdirSync(drawerScreenshotPath.substring(0,Math.max(0,drawerScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
-      fs.writeFileSync(drawerScreenshotPath,Buffer.from(shot.data,"base64"));
+      await captureScreenshot(drawerScreenshotPath,"Android mobile navigation drawer");
       const scrollAcceptance=await evaluate("(()=>{const drawer=document.querySelector('nav.command-rail.mobile-nav-open');const modules=drawer?[...drawer.querySelectorAll('button[data-module-id]')]:[];const last=modules[modules.length-1];if(!drawer||!last)return null;drawer.scrollTop=drawer.scrollHeight;const d=drawer.getBoundingClientRect(),r=last.getBoundingClientRect();const state={moduleCount:modules.length,scrollTop:drawer.scrollTop,maxScroll:drawer.scrollHeight-drawer.clientHeight,lastModule:(last.innerText||'').trim(),lastModuleVisibleAtScrollEnd:r.top>=d.top-1&&r.bottom<=d.bottom+1};drawer.scrollTop=0;return state;})()");
       if(!scrollAcceptance||scrollAcceptance.maxScroll<1||!scrollAcceptance.lastModuleVisibleAtScrollEnd)throw new Error("The final navigation module is not reachable by scrolling the full-height Android drawer: "+JSON.stringify(scrollAcceptance));
       const backdropDismissal=await evaluate("(()=>{const drawer=document.querySelector('nav.command-rail.mobile-nav-open');const backdrop=document.querySelector('.mobile-nav-backdrop');if(!drawer||!backdrop)return {ok:false,reason:'drawer or backdrop missing'};const r=drawer.getBoundingClientRect();const x=Math.max(1,Math.min(innerWidth-2,r.right-12)),y=Math.min(innerHeight-2,r.top+2);const target=document.elementFromPoint(x,y);if(target!==backdrop&&!backdrop.contains(target))return {ok:false,x,y,target:target?.className||target?.tagName};target.click();return {ok:true,x,y};})()");
@@ -463,8 +500,7 @@ try {
   await waitFor("(()=>{const c=document.querySelector('.route-flow-graph-canvas');return c?.dataset.focusOnly==='true'&&c.querySelectorAll('.react-flow__edge').length>=1;})()","focused Route Flow graph",25000);
   await evaluate("document.querySelector('.route-flow-graph-canvas')?.scrollIntoView({block:'center'})");
   await pause(350);
-  const routeShot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
-  if(routeShot.data){fs.mkdirSync(routeScreenshotPath.substring(0,Math.max(0,routeScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(routeScreenshotPath,Buffer.from(routeShot.data,"base64"));}
+  await captureScreenshot(routeScreenshotPath,"Android Route Flow graph");
   const routeMetrics=await graphMetrics(".route-flow-graph-canvas");
   if(!routeMetrics||routeMetrics.edgeCount<1||routeMetrics.totalEdgeCount<11||routeMetrics.focusOnly!==true||
      routeMetrics.offFocusEdgeCount!==0||routeMetrics.arrowheadCount!==routeMetrics.edgeCount||
@@ -537,10 +573,7 @@ try {
 
   // Save the screen before assertions so failed visibility checks still include
   // the actual Android-rendered Process Map graph for inspection.
-  const screenshot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
-  if(!screenshot.data)throw new Error("Android Process Map graph screenshot capture returned no image bytes.");
-  fs.mkdirSync(graphScreenshotPath.substring(0,Math.max(0,graphScreenshotPath.lastIndexOf("/")))||".",{recursive:true});
-  fs.writeFileSync(graphScreenshotPath,Buffer.from(screenshot.data,"base64"));
+  await captureScreenshot(graphScreenshotPath,"Android Process Map graph");
   const processMetrics=await graphMetrics(".process-map-graph-canvas");
   if(!processMetrics||processMetrics.edgeCount<1||processMetrics.totalEdgeCount<11||processMetrics.focusOnly!==true||
      processMetrics.offFocusEdgeCount!==0||processMetrics.arrowheadCount!==processMetrics.edgeCount||
@@ -609,8 +642,7 @@ try {
   await waitFor("!!document.querySelector('.vehicle-type-picker-overlay .vehicle-type-picker-menu')","vehicle type bottom sheet");
   const vehiclePickerMetrics=await evaluate("(()=>{const overlay=document.querySelector('.vehicle-type-picker-overlay'),menu=overlay?.querySelector('.vehicle-type-picker-menu'),options=menu?[...menu.querySelectorAll('[role=option]')]:[];if(!overlay||!menu)return null;const o=overlay.getBoundingClientRect(),m=menu.getBoundingClientRect(),style=getComputedStyle(overlay);return {viewport:{width:innerWidth,height:innerHeight},overlay:{left:o.left,right:o.right,top:o.top,bottom:o.bottom,width:o.width,height:o.height,position:style.position,zIndex:style.zIndex},menu:{left:m.left,right:m.right,top:m.top,bottom:m.bottom,width:m.width,height:m.height},optionCount:options.length,closeButton:!!menu.querySelector('.vehicle-type-picker-close')};})()");
   if(!vehiclePickerMetrics||vehiclePickerMetrics.overlay.position!=="fixed"||vehiclePickerMetrics.overlay.top>1||vehiclePickerMetrics.overlay.left>1||vehiclePickerMetrics.menu.bottom>vehiclePickerMetrics.viewport.height+1||vehiclePickerMetrics.menu.width>vehiclePickerMetrics.viewport.width||vehiclePickerMetrics.optionCount<10||!vehiclePickerMetrics.closeButton)throw new Error("Vehicle selector overlaps the mobile form/navigation or is clipped: "+JSON.stringify(vehiclePickerMetrics));
-  const vehicleShot=await send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
-  if(vehicleShot.data){fs.mkdirSync(vehiclePickerScreenshotPath.substring(0,Math.max(0,vehiclePickerScreenshotPath.lastIndexOf("/")))||".",{recursive:true});fs.writeFileSync(vehiclePickerScreenshotPath,Buffer.from(vehicleShot.data,"base64"));}
+  await captureScreenshot(vehiclePickerScreenshotPath,"Android transport vehicle picker");
   await clickSelector('.vehicle-type-picker-close',"close vehicle type bottom sheet");
   if(!await evaluate("(()=>{const input=document.querySelector('#transport-route-direction');if(!input)return false;input.scrollIntoView({block:'center'});input.focus();return true;})()"))throw new Error("Transport Directory trip pattern selector is missing.");
   await waitFor("!!document.querySelector('.searchable-picker-menu[role=listbox]')","trip pattern choices");
@@ -623,6 +655,7 @@ try {
   const androidDownloadListing=execFileSync("adb",["shell","ls","-1","/sdcard/Download/AXIMACH/"+bridgeFileName],{encoding:"utf8"}).trim();
   if(!androidDownloadListing.includes(bridgeFileName))throw new Error("The Android bridge reported success but the test file is missing from Downloads/AXIMACH.");
 graphAcceptance={routeFlow:routeMetrics,processMap:processMetrics,mobileDrawer:drawerAcceptance,appExportFiles,transportFormMetrics,vehiclePickerMetrics,tripPatternOptions,vehiclePickerScreenshot:vehiclePickerScreenshotPath,androidDownload:{bridge:bridgeProbe,file:androidDownloadListing},partFilter:{initial:allPartState,selected:filteredPartState,selectedOption:partFilterResult.label,restored:restoredPartState.label},layoutPicker:{optionCount:layoutState.options.length,selected:chosenLayout.label,restored:restoredLayout.label,originalValue:layoutState.value},routeFlowScreenshot:routeScreenshotPath,screenshot:graphScreenshotPath,
+    screenshotCaptures:screenshotCaptures.map(({path,label,source,bytes,devtoolsError})=>({path,label,source,bytes,devtoolsError})),
     deviceViewport:await evaluate("({width:innerWidth,height:innerHeight,userAgent:navigator.userAgent})")};
   console.log("PASS Android WebView Route Flow + Process Map directional-arrow and semantic-marker acceptance:",JSON.stringify(graphAcceptance));
 } catch(error) {
