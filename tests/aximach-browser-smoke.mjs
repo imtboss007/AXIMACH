@@ -2921,7 +2921,7 @@ try {
     mobileRouteViewState.documentWidth>mobileRouteViewState.viewportWidth+1||
     mobileRouteViewState.stageButtons.some(control=>control.height<44)||
     mobileRouteViewState.routeScroll.some(row=>row.scrollWidth>row.clientWidth+1&&row.overflowX!=="auto")){
-    throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileOverviewState));
+    throw new Error("Mobile job traveller must keep the page inside the viewport and contain route scrolling: "+JSON.stringify(mobileRouteViewState));
   }
   const mobileFocus=page.locator("[data-testid='operations-live-focus-mobile']");
   if(await mobileFocus.getAttribute("data-expanded")!=="false")
