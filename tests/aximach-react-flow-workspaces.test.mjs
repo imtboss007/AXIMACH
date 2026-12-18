@@ -478,7 +478,8 @@ test("manufacturing relationship arrows are endpoint-local SVG shapes with viewp
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
   assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Relationship glyphs must render in the transformed HTML overlay.");
   assert.ok(edge.includes('const showSemanticMarker=!denseMarkers||relationshipType!=="main"'),"Dense graph mode must suppress repeated main-route glyphs but retain typed alternate/rework/material relationship glyphs.");
-  assert.ok(edge.includes('{showSemanticMarker&&<div data-testid="manufacturing-edge-marker"'),"Dense graph markers must be rendered only when the semantic marker policy allows them.");
+  assert.ok(edge.includes('const renderSemanticMarker=showSemanticMarker&&(!props.data?.suppressDenseMarkers||Boolean(props.data?.selected))'),"Factory-only dense-marker suppression must be opt-in and retain selected relationship details.");
+  assert.ok(edge.includes('{renderSemanticMarker&&<div data-testid="manufacturing-edge-marker"'),"Dense graph markers must be rendered only when the shared and Factory-specific semantic marker policies allow them.");
 });
 test("connected manufacturing nodes render only their individually allocated graph ports",()=>{
   const ports=source("src/ManufacturingGraphPorts.tsx");
