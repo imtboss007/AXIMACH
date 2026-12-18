@@ -72,3 +72,23 @@ The governing `MASTER_UI_UX_VFX_MOTION_CREATIVE_ENGINEERING_SPEC.md` is the sour
 - The reference register supplies AXIMACH placement guidance, accessibility/performance requirements and source/licence guardrails.
 - This addition is permanent and additive to the existing 111-entry, 157-row A–K, 521-entry master-spec, 984-record UI/UX Pro Max and 441-name recovered GitHub technique inventories. It does not change those counts.
 - All listed patterns are review inputs, not claims of implementation. Track source verification, adoption, implementation and test evidence separately.
+
+
+
+## 18 Dec 2026 — Sections 26–28 and screenshot source reconciliation
+
+The current source-status CSV contains **207 rows**: original A–K entries 1–157, PowerSync successor rows 158–159, and 48 supplemental source rows 160–207. The 48 additions include 42 unique sources from the newly supplied repository list after duplicate normalization, two previously named prompt sources (AutoGPT and n8n) that were missing from the row-level CSV, and four new repositories identified in the screenshots. The VoltAgent/Awesome Design.md screenshot source is already canonical row 36. The existing OpenBB row 120 now points to the OpenBQ Foundation repository.
+
+| Current CSV status | Rows |
+|---|---:|
+| VERIFIED | 38 |
+| REPO_FOUND_ONLY | 77 |
+| NOT_VERIFIED_OFFICIAL | 3 |
+| NOT_FOUND | 2 |
+| DUPLICATE CAPABILITY | 7 |
+| NOT_INVESTIGATED | 80 |
+| **Total** | **207** |
+
+REPO_FOUND_ONLY means repository identity and GitHub metadata were located; it does not mean full source-code, security, maintenance, licence, commercial-use, compatibility or runtime acceptance. See [V8 added-source decisions](design-intelligence/V8_ADDED_SOURCE_DECISIONS.md) for screenshot-source classification, canonical Perplexica→Vane and OpenBB→OpenBQ mapping, archived Flowise, licence caveats, no-integration decisions and Section 28 execution reality.
+
+The core mixed inventory (521 master-spec entries + 984 UI/UX Pro Max records + 157 A–K entries + 441 recovered design-technique names) remains **2,103**. Adding the two PowerSync rows and 48 supplemental source rows gives **2,153 register-inclusive rows/records**; these are overlapping inventories, not unique capabilities or implemented features. No new package was installed from the source addendum.

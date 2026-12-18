@@ -1,8 +1,8 @@
 # V8 added-source decisions and implementation-gap register
 
-**Reviewed:** 17 December 2026  
+**Reviewed:** 18 December 2026  
 **Target:** `imtboss007/AXIMACH`  
-**Branch snapshot reviewed:** `51433285d4fa4bbfa1bdc286231da764e4e422c0` (`feat/aximach-creative-technique-intelligence`)  
+**Branch snapshot reviewed:** `59c794a1aa22cec313475830b029244cc3ca9d09` (`feat/aximach-creative-technique-intelligence`)  
 **PR:** [#34](https://github.com/imtboss007/AXIMACH/pull/34), open/draft/unmerged.  
 **Purpose:** Record source-level evidence and explicit adopt/reject/blocked decisions for the V8 appendices that were previously not audited.
 
@@ -231,25 +231,100 @@ The original source-status file had 105 entries marked `NOT_INVESTIGATED`. This 
 
 Many of these were supplied as names without a canonical URL. They require separate identity and source discovery; none should be silently counted as verified.
 
-## 6. Dashboard acceptance correction — currently queued for next batch
+## 6. Current GitHub Actions and Factory Process Graph acceptance — refreshed 18 Dec 2026
 
-The latest run #7149 still fails the browser test because the root `svg.ax-factory-map-svg` intercepts pointer events intended for `g.ax-factory-cell`. The next patch sets the SVG root to `pointer-events:none` and explicitly sets the selectable process-cell groups to `pointer-events:all`. Browser smoke will hit-test the center point and assert that it resolves inside the intended cell before performing the existing click/selected-state checks.
+**Current target:** PR #34 remains open, draft and unmerged. Current diagnostic head: `59c794a1aa22cec313475830b029244cc3ca9d09` on `feat/aximach-creative-technique-intelligence`. No merge, release or deployment was performed.
 
-This corrects the actual hit-testing contract rather than relaxing the test. No process-cell geometry, saved route, operation data or manufacturing record is changed.
+| Run | Head / scope | Actual result |
+|---|---|---|
+| #7196 | `0450d782` — semantic Factory edge integration | Manufacturing/module regression passed; TypeScript/web build passed; browser confirmed Factory graph desktop and mobile strokes, arrowheads, four target directions, layering and controls. Browser later failed the Operations Atlas selected-lens colour assertion. Android APK, Windows installer and Android 12 emulator acceptance passed. |
+| #7199 | `7268d880` — Atlas component CSS correction | Manufacturing regression passed; APK built; Windows installer package, launch and independent FlaUI inspection passed. Browser still found an active-lens foreground mismatch. |
+| #7201 | `886705a1` — mobile compact-state initialisation | Manufacturing regression passed; APK built; Windows installer checks passed. Browser did not validate the new compact-focus state because the earlier Atlas colour assertion failed first. |
+| #7202 | `e0028a8c` — dashboard-level Atlas colour override | Manufacturing regression, APK build and Windows installer passed. Browser still failed the Atlas lens style equality check: button foreground `rgb(216,227,232)`, text fill and label `rgb(237,245,247)`. Android 12 API 31 emulator acceptance was still running at the last status check. |
+| #7204 | `59c794a1` — browser cascade diagnostics | Pending/queued behind #7202's Android 12 emulator job. The browser test now reports matching CSS rules, stylesheet order and theme tokens while retaining the strict colour equality assertion. No result is claimed until this run executes. |
+
+The current source-level Factory graph design preserves different saved relationship types as separate edges, assigns distinct endpoint ports, positions ports along node boundaries and uses the shared adaptive curved router. This does not by itself prove the latest responsive compact-focus change has passed browser acceptance; that verification remains open because earlier browser runs stopped at the Atlas check.
+
+The Atlas issue is not being treated as fixed. Earlier component and dashboard-level overrides did not change the browser's computed button foreground. The diagnostic run is intended to identify the actual matching selector and cascade source; a further CSS correction must follow that evidence, not another speculative override. No acceptance assertion has been weakened.
 
 ## 7. What remains open after this report
 
-- Source identity/capability/licence/compatibility audit for the 81 unresolved original source entries.
-- Source and runtime compatibility review for all creative techniques from Sections 6–25 and 26 addenda, beyond the 20 Canvas UI effect source checks here.
-- Full app-wide audit of the other visual and interaction principles, including all component states.
-- Actual global Toast Stack implementation, followed by keyboard/screen-reader/touch/queue lifecycle tests.
-- Any real drag/swipe workflow audit where applicable.
-- Genuine agent runtime provisioning and execution, if a supported no-cost local backend and isolated repo checkout becomes available.
-- Final PR-wide regression and browser acceptance after the SVG hit-test correction.
+- Full source, functionality, security and compatibility audits for the 80 source-status rows still marked NOT_INVESTIGATED; repository metadata alone does not close them.
+- Source/runtime compatibility review for creative techniques beyond the 20 Canvas UI source checks and the named transitions in Section 3.
+- Full app-wide interaction audit across keyboard, pointer, touch, focus, disabled, loading, error, empty and reduced-motion states.
+- Global Toast Stack remains selected but not implemented; it needs a single accessible notification queue, lifecycle, prioritisation, dismissal, focus/screen-reader and regression tests.
+- The compact Factory mobile-focus change still needs to pass the current-head browser test after the Atlas assertion is resolved.
+- The current Atlas foreground defect needs the #7204 cascade diagnostics and a root-cause correction.
+- Performance/scalability profiles for large graph data, Android physical-device coverage and full tablet/foldable matrix remain open.
+- Genuine independent coding-agent execution remains BLOCKED: no coding-agent runtime, model provider or isolated Git worktree is exposed in this environment.
+- Final PR-wide regression and acceptance are not complete.
 
-**No component from Canvas UI, Spell UI, Craftwork, 8bitcn, Planes or Park UI has been copied or installed in this batch. No paid service has been used.**
+No Canvas UI or component-library package was copied or installed. No new runtime dependency, paid service, hosted model API or agent runtime was added in this batch.
 
 
-## 5.1 Original versus current source-row status counts — corrected 17 Dec 2026
+## 5.1 Original versus current source-row status counts — refreshed 18 Dec 2026
 
-The A–K subset (IDs 1–157) now reconciles to **36 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**. The complete CSV (159 rows) reconciles to **38 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**. The two additional VERIFIED entries are the two separately appended PowerSync successor rows (158–159). These are source-register record counts, not unique technologies or implemented capabilities.
+The original A–K subset (IDs 1–157) now reconciles to **36 VERIFIED, 29 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 80 NOT_INVESTIGATED** after the OpenBB row was updated to its current OpenBQ canonical repository. The two PowerSync successor rows (158–159) remain VERIFIED. This turn adds 48 supplemental source rows (160–207), so the current CSV has **207 rows: 38 VERIFIED, 77 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 80 NOT_INVESTIGATED**. REPO_FOUND_ONLY is repository identity/metadata evidence, not full source-code, security, compatibility or integration approval. These are register row counts, not unique technologies or implemented capabilities.
+
+
+
+## 8. 18 Dec 2026 — screenshot sources, new repository list and Section 28 execution reality
+
+### 8.1 Five uploaded screenshot references
+
+The five uploaded screenshots were read in upload order. They identify the following GitHub references:
+
+| Screenshot reference | Capability represented | Repository evidence | AXIMACH decision |
+|---|---|---|---|
+| Magnitude — magnitudedev/magnitude | Local inference places model layers across GPU, RAM and SSD | Repository, README and Apache-2.0 licence inspected; active main branch | **REPO_FOUND_ONLY.** Keep as a developer-side hardware/model-placement candidate. It overlaps Strata; no local inference backend or native binary was added to AXIMACH. |
+| OpenUI — thesysdev/openui | Generative UI protocol and streaming components | Repository, README and MIT licence inspected; active main branch | **REPO_FOUND_ONLY.** Useful AI-interface research. Any future implementation must use an approved component allowlist, strict schema validation and normal app authorization; no generated component can execute arbitrary tools. |
+| Awesome Design.md — VoltAgent/awesome-design-md | Design-system and DESIGN.md reference collection | Already present in the original source register (canonical row 36); MIT metadata recorded there | **DUPLICATE CAPABILITY / SOURCE.** No second source row or dependency added. |
+| Strata — Niko1221/Strata | Local models on consumer hardware | Repository, README and MIT licence inspected; active main branch | **REPO_FOUND_ONLY.** Alternative local-inference reference to Magnitude; compare hardware/model fit before any selection rather than installing both. |
+| Orca — stablyai/orca | Multi-agent coding sessions and isolated workspaces | Repository, README and MIT licence inspected; active main branch | **REPO_FOUND_ONLY.** Candidate orchestration tool only. It requires usable agent runtimes and model/provider configuration; no session or Git worktree was launched. |
+
+The screenshot claims describe source capabilities, not AXIMACH functionality. None of these four additional repositories is installed as a production dependency.
+
+### 8.2 Additional repository list — normalized once
+
+The additional list contains 48 mentions. The duplicate Prefect occurrence is normalized to one identity. LangGraph, AutoGPT, n8n, Playwright and OpenBB were already named in earlier prompt sections; LangGraph and Playwright already have source-status rows, OpenBB is updated at row 120 to its current canonical location, and AutoGPT/n8n are added once because the prior prompt referenced them but the row-level CSV did not contain them. No duplicate row is created for a repeated mention.
+
+The 48 supplemental rows 160–207 cover:
+
+| Source group | Canonical source identities | Count |
+|---|---|---:|
+| Research and search | GPT Researcher; Vane (Perplexica successor); SearXNG; Crawl4AI; Firecrawl; STORM | 6 |
+| API and MCP | MCP Python SDK; MCP TypeScript SDK; FastAPI; Prefect; Marvin | 5 |
+| AI agent frameworks | Agno; Pydantic AI; Flowise; Langflow; AutoGPT | 5 |
+| AI memory and knowledge | Graphiti; Mem0; Cognee; LightRAG; RAGFlow | 5 |
+| Models and inference | llama.cpp; vLLM; Ollama; Transformers; Unsloth; SGLang | 6 |
+| Document and data intelligence | Docling; MinerU; PaddleOCR; MarkItDown; Tesseract | 5 |
+| Automation and workflow | n8n; Activepieces; Trigger.dev | 3 |
+| Data and analytics | DuckDB; ClickHouse; Superset; Metabase | 4 |
+| Developer tools | Ruff; uv; Bun; Zed; Infisical | 5 |
+| Screenshot sources not already registered | Magnitude; OpenUI; Strata; Orca | 4 |
+| **Supplemental rows appended** | | **48** |
+
+GitHub repository metadata (identity, default branch, archive state, API licence metadata and last-push date) was checked for these candidates. The four screenshot-specific README/licence pairs were also inspected. The CSV status for these supplemental rows is **REPO_FOUND_ONLY**; this is not a claim that every source file, dependency, security issue, commercial term or compatibility path was exhaustively audited. No candidate was installed.
+
+### 8.3 Licence, maintenance and canonical-source cautions
+
+- **Perplexica → Vane:** the supplied Perplexica identity now resolves to the Vane project; row 161 points to the current Vane repository. Do not create two independent products from the rename.
+- **OpenBB → OpenBQ:** the supplied OpenBB-finance location is no longer treated as canonical. Existing row 120 now points to openbq-org/OpenBB. GitHub licence metadata is NOASSERTION; inspect per-package and extension terms before any use.
+- **Flowise:** GitHub marks the supplied repository archived (last push 13 Aug 2026) and reports NOASSERTION licence metadata. It is a historical/reference candidate, not a current orchestration selection.
+- **STORM:** the repository metadata is MIT, but the last observed push is 30 Sep 2025. Maintenance freshness is an explicit review item.
+- **n8n:** it is fair-code under the Sustainable Use License, not an OSI open-source replacement. Self-hosted internal use differs from hosted, embedded, white-label or customer-editable workflow services, which may need a commercial licence. No n8n instance, key or hosted service was used.
+- **Activepieces:** GitHub's repository-level SPDX field is NOASSERTION. The Community Edition core is MIT; enterprise feature directories and commercial/embedded use need separate terms review. Do not mark the entire monorepo MIT.
+- **MCP TypeScript SDK:** its repository licence notice documents a transition: new code/spec contributions Apache-2.0, documentation (excluding specifications) CC-BY-4.0, and contributions without relicensing consent retain original MIT terms. This is a mixed per-contribution licence, not one blanket licence.
+- **NOASSERTION remains unresolved:** AutoGPT, Flowise, MinerU, Metabase, OpenBB, Bun, Zed and Infisical have repository metadata without a conclusive SPDX value in this snapshot. Their per-file/per-directory terms must be reviewed before copying or commercial embedding.
+
+### 8.4 Selection and installation decision
+
+No new production dependency is selected from this source batch. The candidates belong to separate developer tools, local inference, search/research, document parsing, memory/RAG, automation, analytics and design-reference categories. AXIMACH currently uses a React/TypeScript/Vite/Capacitor/Electron stack with a custom token/CSS system, Motion, React Flow and ECharts. Adding a Python agent platform, RAG server, workflow engine, second BI platform, local inference engine or alternate design system without a measured product requirement would create duplicate infrastructure and operational cost.
+
+No paid account, inference provider, model API, external automation service or new runtime package was connected or installed. Open source software is not the same as free model inference, compute or hosting.
+
+### 8.5 Section 28 actual multi-agent execution status
+
+**Independent coding agents launched: 0. Separate model-backed worker sessions: 0. Isolated coding worktrees created: 0.**
+
+The current connected environment exposes GitHub repository and Actions operations, not a local checkout/terminal or an independent OpenHands/OpenCode/Goose/Aider/Cline/Roo/Orca worker session. Parallel GitHub reads and source inspections were performed, but those are not independent coding agents. GitHub Actions runners are build/test workers, not autonomous code agents. No paid model provider, local inference runtime or agent framework was installed. The Section 28 autonomous swarm requirement therefore remains **BLOCKED**, not simulated or claimed complete.

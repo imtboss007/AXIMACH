@@ -18,7 +18,7 @@
 | Workflow observed at initial test-repair snapshot | Run 7119, ID `50006565727`, initially pending for head `fc77ea8`; later source-summary commits generated subsequent runs |
 | Deployment / release | Not performed or authorised |
 
-The latest branch head is three commits ahead of the starting head. Those commits update two acceptance tests only; no production runtime code, database schema, manufacturing record or runtime dependency was changed in this repair.
+**Live snapshot refreshed 18 Dec 2026:** head `59c794a1aa22cec313475830b029244cc3ca9d09`; PR #34 remains open/draft/unmerged. Run #7204 is pending on this diagnostic head. The last completed web/browser acceptance (#7202, head `e0028a8c`) failed the Atlas active-lens foreground equality check; manufacturing regression, Android APK and Windows installer jobs passed, while Android 12 emulator acceptance remained active at the last observation. No merge or deployment is authorised.
 
 ## 2. Status vocabulary
 
@@ -81,8 +81,8 @@ A catalogue entry, design preview, documentation page, commit or pending workflo
 | V8-36 | 36 | AXIVESTRA continuity instructions | Not applicable to AXIMACH | NOT SUITABLE | AXIMACH is the active target. Do not inspect or change AXIVESTRA branches or PRs under this task. |
 | V8-37 | 37 | Strict quality, cost and change-protection rules | All | PARTIALLY IMPLEMENTED | No runtime dependency or paid provider was added; merge, release and deployment remain untouched. |
 | V8-38 | 38 | Creative decision process | 1–4 | PARTIALLY IMPLEMENTED | Existing industrial design direction retained; additional redesigns require workflow and visual evidence. |
-| V8-39 | 39 | Actual rendered visual validation | 5 | PARTIALLY IMPLEMENTED | Previous browser/emulator screenshots exist; latest test-only head still needs CI and rendered acceptance. |
-| V8-40 | 40 | Final acceptance gates | All | BLOCKED | Run 7119 is pending; no final acceptance claim can be made until its relevant jobs finish and evidence is reviewed. |
+| V8-39 | 39 | Actual rendered visual validation | 5 | PARTIALLY IMPLEMENTED | Factory graph desktop/mobile rendering was verified on earlier browser head #7196. Latest responsive compact-focus changes still need a current-head browser pass; Atlas contrast is under diagnostic review in #7204. |
+| V8-40 | 40 | Final acceptance gates | All | BLOCKED | Current head #7204 is queued; #7202 browser acceptance failed the Atlas colour equality assertion. Do not close acceptance until current-head browser, emulator and regression results are reviewed. |
 | V8-41 | 41 | Final execution and delivery | All | PARTIALLY IMPLEMENTED | Repository changes and evidence reporting are active; completion conditions remain open. |
 
 ## 4. Appended V8 additions
@@ -91,15 +91,15 @@ The uploaded V8 text appends additional source and agent requirements after the 
 
 | Requirement ID | Supplement | Current status | Evidence / next action |
 |---|---|---|---|
-| V8-26A | Canvas UI playground and 20 named effects | NOT INVESTIGATED | Confirm the exact Canvas UI identity from the supplied reference, then inspect official source, licence, implementation and mobile/reduced-motion behaviour before selecting effects. |
+| V8-26A | Canvas UI playground and 20 named effects | PARTIALLY IMPLEMENTED | Exact Canvas UI identity and 20 named source paths were checked in the official repository; the Commons Clause, Electron Chromium 138 versus documented Chrome 157 live-capture requirement, Android capture fallback and extra renderer dependencies make production adoption unsuitable in this pass. No effect/package integrated. |
 | V8-26B | Ten high-craft transitions | PARTIALLY IMPLEMENTED | Existing interaction and Motion systems are present; audit each named transition against actual workflows and test state continuity. |
-| V8-26C | Advanced combinations and real-world design references | NOT INVESTIGATED | Identify the exact source/reference for each concept before reproducing it. |
+| V8-26C | Advanced combinations and real-world design references | PARTIALLY IMPLEMENTED | Screenshot sources Magnitude, OpenUI, Strata and Orca were identified and README/licence checked; Awesome Design.md is an existing duplicate. Their product roles and no-integration decisions are recorded; wider creative techniques remain open. |
 | V8-26D | AI/automation stack intelligence | PARTIALLY IMPLEMENTED | Existing source register contains candidate protocols and AI systems; no provider or agent service was connected in this pass. |
-| V8-26E | Additional GitHub source discovery | PARTIALLY IMPLEMENTED | Existing source catalogue supports provenance; fresh discovery and per-source verification remain. |
+| V8-26E | Additional GitHub source discovery | PARTIALLY IMPLEMENTED | 48 supplemental source rows were added after duplicate normalization and canonical moves; repository metadata and selected README/licence checks were recorded. 80 prior rows remain NOT_INVESTIGATED; REPO_FOUND_ONLY is not full code or compatibility verification. |
 | V8-26F | Duplicate and existing-capability detection | PARTIALLY IMPLEMENTED | 441-row adoption matrix records existing equivalents and deferrals; supplement-specific candidates remain open. |
-| V8-26G | GitHub execution and acceptance | PARTIALLY IMPLEMENTED | Three test-only commits are on the feature branch; latest-head CI is pending. |
-| V8-27A | Spell UI, Craftwork, 8bitcn, Planes and Park UI | NOT INVESTIGATED | Verify official repositories, exact free/paid boundaries, licence and React/CSS compatibility before selecting any component. |
-| V8-27B | Cross-library component comparison and adoption | NOT INVESTIGATED | Do not bulk-install or copy; compare with existing tokens and components first. |
+| V8-26G | GitHub execution and acceptance | PARTIALLY IMPLEMENTED | Factory semantic edge grouping, port routing, CSS, type declaration and mobile state fixes are committed. Browser acceptance is not yet green; run #7204 is pending on the diagnostic head. |
+| V8-27A | Spell UI, Craftwork, 8bitcn, Planes and Park UI | PARTIALLY IMPLEMENTED | All five sources have identity/licence/architecture decisions in V8_ADDED_SOURCE_DECISIONS.md. None was installed: Tailwind/Panda or alternate registry architectures would duplicate AXIMACH's custom token/CSS system; commercial assets remain unlicensed. |
+| V8-27B | Cross-library component comparison and adoption | PARTIALLY IMPLEMENTED | Whole-library comparison and per-source adopt/reject decisions were recorded against the existing React/CSS/Motion architecture. No component was copied or dependency added; individual components may be reviewed only against a demonstrated workflow gap. |
 | V8-28A | OpenHands, OpenCode, Goose, Aider, Cline, Roo Code, Continue, mini-SWE-agent and SWE-agent | BLOCKED | A runtime availability check found no usable coding-agent executables in this environment. No separate agent process was launched. |
 | V8-28B | OpenHands Agent Canvas, MCO, AI Orchestrator, Claude Squad and Vibe Kanban | BLOCKED | No agent-session/worktree orchestrator is available in this environment; do not emulate separate agents by assigning names. |
 | V8-28C | CrewAI, LangGraph, Microsoft Agent Framework, CAMEL-AI and MetaGPT | PARTIALLY IMPLEMENTED | LangGraph and other protocols are catalogued candidates; none is installed as a live orchestration runtime. |
@@ -181,6 +181,16 @@ Those files index 3539 source blocks, including 196 headings, 503 numbered items
 
 ## 11. Added V8 source audits — refreshed 17 Dec 2026
 
-See [V8_ADDED_SOURCE_DECISIONS.md](../design-intelligence/V8_ADDED_SOURCE_DECISIONS.md) for the individual decisions on all 20 Canvas UI effects, the five appended component libraries, ten advanced transitions, current agent/orchestrator metadata and the remaining original source rows. The source CSV currently shows 81 unresolved records; 28 more have repository identity metadata only and remain short of full source/compatibility acceptance.
+See [V8_ADDED_SOURCE_DECISIONS.md](../design-intelligence/V8_ADDED_SOURCE_DECISIONS.md) for the individual decisions on all 20 Canvas UI effects, the five appended component libraries, ten advanced transitions, current agent/orchestrator metadata and the remaining original source rows. The current 207-row source CSV shows 80 NOT_INVESTIGATED rows and 77 REPO_FOUND_ONLY rows; the latter are metadata-level identity records, not full source/compatibility acceptance.
 
-The latest browser failure (run #7149) is being corrected by making the SVG process-cell group the explicit pointer target and adding a hit-test assertion. The manufacturing regression, Windows installer, APK and Android 12 emulator jobs in #7149 passed; browser smoke did not.
+The current browser failure is run #7202 (head e0028a8): the Atlas active-lens button foreground remains rgb(216,227,232) while text fill and label are rgb(237,245,247). The #7204 diagnostic head captures matched selectors, stylesheet order and theme tokens without weakening the test. The manufacturing regression, Android APK and Windows installer passed on #7202; Android 12 emulator acceptance was still active at the last check.
+
+
+
+## 12. 18 Dec 2026 — Sections 26–28 source and orchestration update
+
+The current branch adds source-status CSV rows 160–207 (48 supplemental rows) and updates the existing OpenBB row to the current OpenBQ canonical repository. The current CSV totals are 207 rows: 38 VERIFIED, 77 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 80 NOT_INVESTIGATED. The original A–K subset remains 157 rows; its updated counts and the licence/maintenance caveats are in the source audit and V8 decision register.
+
+**Section 28 actual execution:** independent coding agents launched = 0; isolated coding worktrees = 0; model-backed worker sessions = 0. The connected environment permits repository and Actions operations but does not expose a local checkout/terminal or a separate model-backed coding-agent process. Parallel connector reads are not agent execution; GitHub Actions runners are build/test workers. The agent-orchestration requirements remain BLOCKED and must not be reported as simulated or complete.
+
+**Current CI gate:** #7204 is pending on `59c794a1` and includes a diagnostic-only browser probe for the Operations Atlas active-lens cascade. #7202 remains in progress on its Android 12 API 31 emulator job; its completed manufacturing regression, Android APK and Windows installer jobs passed, while the web browser job failed the Atlas foreground check. PR #34 remains open/draft/unmerged.

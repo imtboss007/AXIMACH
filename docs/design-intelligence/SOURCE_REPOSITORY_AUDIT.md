@@ -424,15 +424,12 @@ The original A–K source inventory remains 157 entries (IDs 1–157). The curre
 | Separately appended PowerSync successor rows | 2 |
 | **Current register-inclusive count** | **2,105** |
 
-The A–K statuses for IDs 1–157 are: 36 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED. Across all 159 current rows, there are 38 VERIFIED, 13 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL and 105 NOT_INVESTIGATED. The 105 unresolved entries remain an open verification obligation.
+The original A–K statuses for IDs 1–157 on the 18 Dec 2026 snapshot are: **36 VERIFIED, 29 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 80 NOT_INVESTIGATED**. The current 207-row CSV reconciles to **38 VERIFIED, 77 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 80 NOT_INVESTIGATED**. The 80 unresolved rows remain an open verification obligation.
 
-The 441-row adoption matrix maps decisions for the 441 recovered names; it is not an additional set of source techniques. All totals are inventory row counts and must not be described as unique techniques. Reproduce the reconciliation with `node scripts/aximach-design-intelligence.mjs reconcile`.
+The 441-row adoption matrix maps decisions for the 441 recovered names; it is not an additional set of source techniques. All totals are inventory row counts and must not be described as unique techniques. Reproduce the source-inventory core counts with `node scripts/aximach-design-intelligence.mjs reconcile`.
 
-## V8 source status reconciliation — 17 Dec 2026
+## 18 Dec 2026 — Sections 26–28 source metadata addendum
 
-The detailed appendix decisions and exact unresolved row list are in [V8_ADDED_SOURCE_DECISIONS.md](V8_ADDED_SOURCE_DECISIONS.md). The source-status CSV has been updated using live GitHub repository metadata for 24 previously unresolved/duplicate URL entries. Current counts: 38 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 duplicate entries, and 81 NOT_INVESTIGATED. REPO_FOUND_ONLY is metadata-level identity evidence only, not full implementation or compatibility approval.
+The supplemental source-status CSV adds rows 160–207 for the screenshot repositories and additional research, MCP/API, agent, memory/RAG, inference, document, workflow, analytics and developer-tool sources. The exact URLs, GitHub metadata, licence state and AXIMACH decision are preserved in the CSV and [V8_ADDED_SOURCE_DECISIONS.md](V8_ADDED_SOURCE_DECISIONS.md).
 
-
-## 5.1 Original versus current source-row status counts — corrected 17 Dec 2026
-
-The A–K subset (IDs 1–157) now reconciles to **36 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**. The complete CSV (159 rows) reconciles to **38 VERIFIED, 28 REPO_FOUND_ONLY, 3 NOT_VERIFIED_OFFICIAL, 2 NOT_FOUND, 7 DUPLICATE CAPABILITY and 81 NOT_INVESTIGATED**. The two additional VERIFIED entries are the two separately appended PowerSync successor rows (158–159). These are source-register record counts, not unique technologies or implemented capabilities.
+This is a metadata/source-discovery pass, not a full source audit. NOASSERTION and mixed licences remain explicit. Flowise is archived; Perplexica maps to Vane; OpenBB maps to OpenBQ. n8n is fair-code/Sustainable Use License, not OSI open source; Activepieces has Community Edition and commercial enterprise boundaries. No new dependency, hosted service or model provider was connected. No agent was launched.
