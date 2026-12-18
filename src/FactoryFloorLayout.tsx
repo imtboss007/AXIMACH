@@ -460,7 +460,7 @@ export default function FactoryFloorLayout({
         <i style={{borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"}}/>
         <b aria-hidden="true">{item.symbol}</b> {item.label} · {item.count}
       </span>)}
-      <small>{routeConnections.length?"Directional arrows follow saved route relationships; line colour and pattern identify the relationship type.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>
+      <small>{routeConnections.length?"Curved arrows are generated from saved route relationships. Arrowheads point to receiving cells; line colour and pattern identify the relationship type.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>
     </div>
     {selectedOperation&&<section className="ax-factory-operation-detail" data-testid="factory-selected-operation" aria-live="polite">
       <div className="ax-factory-operation-head">
