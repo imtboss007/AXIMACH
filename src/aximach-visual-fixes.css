@@ -3756,3 +3756,20 @@ body{background:#f1f5fa!important;color:#12263f!important}
     box-sizing:border-box!important;
   }
 }
+
+
+/* Final mobile drawer hit-testing order.
+   The sticky command deck previously sat above the dismiss backdrop, so tapping
+   outside the open drawer at the header boundary activated the header instead
+   of dismissing the drawer. Keep the header visible but let the backdrop own
+   outside taps; keep the actual drawer controls above both. */
+@media(max-width:760px){
+  .app-shell .command-deck{z-index:2147483502!important}
+  .app-shell .mobile-nav-backdrop{
+    z-index:2147483503!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .command-rail.mobile-nav-open{
+    z-index:2147483504!important;
+  }
+}
