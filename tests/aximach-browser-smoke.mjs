@@ -853,7 +853,46 @@ try {
     throw new Error("Phone factory graph must expose zoom-in, zoom-out and fit controls.");
   const showAllCells=factoryFloorPanel.getByRole("button",{name:/Show all .* cells/});
   await showAllCells.click();
-  await page.waitForFunction(total=>document.querySelectorAll("[data-testid='factory-react-graph'] [data-testid='factory-graph-node']").length===total,totalFactoryCells,{timeout:5000});
+  await page.waitForFunction(total=>{
+    const graph=document.querySelector("[data-testid='factory-react-graph']");
+    const edgeCount=Number(graph?.getAttribute("data-edge-count")||0);
+    return graph?.querySelectorAll("[data-testid='factory-graph-node']").length===total&&
+      graph.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length===edgeCount&&
+      graph.querySelectorAll("[data-testid='manufacturing-edge-direction-arrow']").length===edgeCount;
+  },totalFactoryCells,{timeout:8000});
+  const allCellsArrowState=await factoryGraph.evaluate(element=>{
+    const pane=element.getBoundingClientRect();
+    const nodes=[...element.querySelectorAll("[data-testid='factory-graph-node']")].map(node=>node.getBoundingClientRect());
+    const arrows=[...element.querySelectorAll("[data-testid='manufacturing-edge-direction-arrow']")];
+    const details=arrows.map(arrow=>{
+      const rect=arrow.getBoundingClientRect(),style=getComputedStyle(arrow);
+      const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+      return {
+        width:rect.width,height:rect.height,opacity:Number(style.opacity),visibility:style.visibility,
+        display:style.display,background:style.backgroundColor,clipPath:style.clipPath,
+        insidePane:x>=pane.left&&x<=pane.right&&y>=pane.top&&y<=pane.bottom,
+        overlapsNode:nodes.some(node=>x>=node.left&&x<=node.right&&y>=node.top&&y<=node.bottom)
+      };
+    });
+    return {
+      totalNodes:nodes.length,expectedNodes:Number(element.getAttribute("data-total-node-count")||0),
+      expectedEdges:Number(element.getAttribute("data-edge-count")||0),
+      svgArrowheads:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length,
+      overlayArrowheads:arrows.length,
+      hiddenOrClipped:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
+        item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
+        !item.clipPath.includes("polygon")||!item.insidePane||item.overlapsNode).length,
+      sample:details.slice(0,5)
+    };
+  });
+  if(allCellsArrowState.totalNodes!==allCellsArrowState.expectedNodes||
+    allCellsArrowState.expectedEdges<1||
+    allCellsArrowState.svgArrowheads!==allCellsArrowState.expectedEdges||
+    allCellsArrowState.overlayArrowheads!==allCellsArrowState.expectedEdges||
+    allCellsArrowState.hiddenOrClipped>0)
+    throw new Error("All-cells mobile Factory graph must show a separate, directional arrowhead for every saved link without overlapping process cells: "+
+      JSON.stringify(allCellsArrowState));
+  console.log("PASS all-cells mobile Factory graph: all saved links have visible screen-sized directional arrowheads between process cells");
   const focusSelected=factoryFloorPanel.getByRole("button",{name:"Focus selected cell"});
   await focusSelected.click();
   await page.setViewportSize(desktopViewport);

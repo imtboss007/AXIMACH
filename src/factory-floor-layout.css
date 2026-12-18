@@ -354,3 +354,11 @@
 @media(prefers-reduced-motion:reduce){
   .ax-factory-react-flow-canvas .react-flow__edge-path{filter:none}
 }
+
+
+/* Dense mobile Factory graph: keep directional arrowheads above the SVG edge
+   strokes and semantic node layer. They remain screen-sized and non-interactive. */
+.ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{z-index:4!important}
+.ax-factory-react-flow-canvas .manufacturing-edge-direction-arrow{
+  z-index:4!important;display:block!important;visibility:visible!important;opacity:1!important;
+}

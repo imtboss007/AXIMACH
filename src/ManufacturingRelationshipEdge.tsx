@@ -15,6 +15,8 @@ type ManufacturingRelationshipData = {
   flowMotion?:boolean;
   motionArrow?:boolean;
   denseMarkers?:boolean;
+  selected?:boolean;
+  suppressDenseMarkers?:boolean;
   routingLaneIndex?:number;
 };
 
@@ -64,6 +66,8 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const arrowTipY=props.targetY-Math.sin(arrowAngle)*arrowTipOffset;
   const arrowBaseX=arrowTipX-Math.cos(arrowAngle)*arrowLength;
   const arrowBaseY=arrowTipY-Math.sin(arrowAngle)*arrowLength;
+  const arrowCenterX=arrowTipX-Math.cos(arrowAngle)*arrowLength/2;
+  const arrowCenterY=arrowTipY-Math.sin(arrowAngle)*arrowLength/2;
   const arrowPerpendicularX=-Math.sin(arrowAngle)*arrowHalfWidth;
   const arrowPerpendicularY=Math.cos(arrowAngle)*arrowHalfWidth;
   const arrowheadPath=`M ${arrowTipX} ${arrowTipY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
@@ -72,7 +76,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const denseMarkers=Boolean(props.data?.denseMarkers);
   // Dense graphs suppress repetitive main-route glyphs but retain compact
   // semantic markers for alternate, rework, material and other typed links.
-  const showSemanticMarker=!denseMarkers||relationshipType!=="main";
+  const showSemanticMarker=!denseMarkers||!props.data?.suppressDenseMarkers||Boolean(props.data?.selected);
   const markerSize=(denseMarkers?13:22)*screenScale;
   const markerFontSize=(denseMarkers?7.5:12)*screenScale;
   // React Flow 13 can isolate individual edges in separate SVG viewports.
@@ -90,7 +94,20 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       data-target-position={props.targetPosition} data-arrow-angle={String(arrowAngle)} d={arrowheadPath}
       fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
-
+      <div data-testid="manufacturing-edge-direction-arrow" className="manufacturing-edge-direction-arrow nodrag nopan"
+        data-edge-id={props.id} data-target-position={props.targetPosition}
+        data-arrow-angle={String(arrowAngle)} aria-hidden="true"
+        style={{
+          position:"absolute",left:arrowCenterX,top:arrowCenterY,
+          width:arrowLength,height:arrowLength,
+          transform:`translate(-50%,-50%) rotate(${arrowAngle*180/Math.PI}deg)`,
+          transformOrigin:"50% 50%",
+          background:pulseColour,
+          clipPath:"polygon(0 0,100% 50%,0 100%)",
+          WebkitClipPath:"polygon(0 0,100% 50%,0 100%)",
+          filter:"drop-shadow(0 0 1px rgba(235,250,255,.88)) drop-shadow(0 1px 2px rgba(0,0,0,.9))",
+          opacity:1,pointerEvents:"none",zIndex:4
+        }}/>
       {showSemanticMarker&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{

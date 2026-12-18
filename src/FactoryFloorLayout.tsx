@@ -344,7 +344,8 @@ export default function FactoryFloorLayout({
         data:{
           relationshipType:connection.relationshipType,
           pathOptions:geometry.pathOptions,
-          denseMarkers:true,flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
+          denseMarkers:true,suppressDenseMarkers:true,selected:connection.selected,
+          flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
         },
         style:{stroke:colour,strokeWidth:connection.selected?3.6:3,
           strokeDasharray:connector.dash||"none",strokeOpacity:1,opacity:1},

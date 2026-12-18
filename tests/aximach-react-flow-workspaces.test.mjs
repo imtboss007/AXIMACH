@@ -251,6 +251,11 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(visual.includes(".axdash-sequence-step-title"));
   assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap"));
   assert.ok(relationshipEdge.includes("getBezierPath")&&relationshipEdge.includes("animateMotion"));
+  assert.ok(factory.includes("suppressDenseMarkers:true")&&factory.includes("selected:connection.selected"),
+    "Dense Factory edges must reserve semantic badges for the selected saved relationship.");
+  assert.ok(relationshipEdge.includes('data-testid="manufacturing-edge-direction-arrow"')&&
+    relationshipEdge.includes("props.data?.suppressDenseMarkers"),
+    "Factory directional arrowheads must be rendered in the higher edge-label overlay and dense markers must be selectable.");
   assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
