@@ -328,3 +328,31 @@ No paid account, inference provider, model API, external automation service or n
 **Independent coding agents launched: 0. Separate model-backed worker sessions: 0. Isolated coding worktrees created: 0.**
 
 The current connected environment exposes GitHub repository and Actions operations, not a local checkout/terminal or an independent OpenHands/OpenCode/Goose/Aider/Cline/Roo/Orca worker session. Parallel GitHub reads and source inspections were performed, but those are not independent coding agents. GitHub Actions runners are build/test workers, not autonomous code agents. No paid model provider, local inference runtime or agent framework was installed. The Section 28 autonomous swarm requirement therefore remains **BLOCKED**, not simulated or claimed complete.
+
+### 8.6 Section 28 unique coding-agent and orchestration sources — 18 Dec 2026
+
+Sixteen additional unique candidate identities are recorded in source-status CSV rows 208–223. These rows do **not** mean that AXIMACH has installed, integrated or executed the tools.
+
+| Source | Licence recorded | Evidence-based decision |
+|---|---|---|
+| [OpenCode](https://github.com/anomalyco/opencode) | MIT | Terminal coding agent candidate; requires a local checkout/terminal and configured model/provider. |
+| [Goose](https://github.com/aaif-goose/goose) | Apache-2.0 | Extensible local coding agent; no local runtime or model configuration was available. |
+| [Aider](https://github.com/Aider-AI/aider) | Apache-2.0 | Git-aware terminal pair-programming candidate; not launched. |
+| [Cline](https://github.com/cline/cline) | Apache-2.0 | IDE/terminal agent candidate; no supported agent host session was available. |
+| [Roo Code](https://github.com/RooCodeInc/Roo-Code) | Apache-2.0 | Historical only. Its owner announced the extension, cloud and router sunset for 15 May 2026 and archive of the extension repository; not selected for new use. See the [official sunset notice](https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md). |
+| [Continue](https://github.com/continuedev/continue) | Apache-2.0 | Public coding-agent repository; keep as a candidate, but verify current release/runtime lifecycle and compatibility before selecting. |
+| [mini-SWE-agent](https://github.com/SWE-agent/mini-swe-agent) | MIT | Lightweight issue-solving agent candidate; still needs a local execution sandbox and model backend. |
+| [SWE-agent](https://github.com/SWE-agent/SWE-agent) | MIT | Retain as reference; investigate mini-SWE-agent first for new work. |
+| [MCO](https://github.com/mco-org/mco) | MIT | CLI-first parallel agent orchestrator. Its README says users explicitly choose provider CLIs/models and run them in parallel; it does not provide the underlying coding agents or create/manage Git worktrees. |
+| [AI Orchestrator](https://github.com/RobBrautigam/ai-orchestrator) | MIT | Worktree/queue/briefing-file coordination scripts for external coding-agent CLIs; not a standalone model or coding agent. |
+| [Claude Squad](https://github.com/smtg-ai/claude-squad) | AGPL-3.0 | Terminal agent-session manager; AGPL obligations and provider/session setup need review. |
+| [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | Apache-2.0 | Community-maintained local workflow candidate. Bloop announced company shutdown on 10 Apr 2026, while stating the project would continue open source; remote team services were to be removed after 30 days and local workspaces would continue. Validate current community releases and local-only operation before selection. |
+| [CrewAI](https://github.com/crewAIInc/crewAI) | MIT | Python role-based orchestration framework; requires a Python service and model configuration. |
+| [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | MIT | Python/.NET agent framework; requires a dedicated service/runtime and model integration. |
+| [CAMEL-AI](https://github.com/camel-ai/camel) | Apache-2.0 | Multi-agent framework candidate; no local Python/model runtime. |
+| [MetaGPT](https://github.com/FoundationAgents/MetaGPT) | MIT | Role-based software-agent framework; no local Python/model runtime. |
+
+**Selection result:** no coding agent, orchestrator, local model service or framework was installed. MCO is a plausible lightweight coordinator for a future environment where at least two approved coding-agent CLIs and model backends are already available; AI Orchestrator is another candidate if worktree-based parallel writing is required. Neither can be operated from this GitHub-only connector. MCO's own instructions require explicit provider selection and do not create/manage worktrees, so parallel execution still needs isolation and review. Roo Code is excluded from new adoption because its official sunset notice is explicit. Vibe Kanban is not described as shut down: the project says it continues as a community-maintained open-source project, but the company-backed remote services were being removed.
+
+The CSV now contains **223 source rows**, including **16 additional Section 28 rows** and **29 rows explicitly marked as duplicate references**. Status totals are: 88 REPO_FOUND_ONLY, 69 NOT_INVESTIGATED, 33 VERIFIED, 29 DUPLICATE CAPABILITY, 2 NOT_VERIFIED_OFFICIAL and 2 NOT_FOUND. These are source-register metadata counts, not counts of installed, integrated or tested tools.
+
