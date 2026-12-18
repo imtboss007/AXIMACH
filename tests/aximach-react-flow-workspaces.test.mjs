@@ -1134,13 +1134,14 @@ test("Industrial dashboard uses the order identity and cyan technical palette",(
 });;
 
 
-test("Operations Atlas active lens uses the same high-contrast token for button and label",()=>{
+test("Operations Atlas selected lens overrides shared pressed-button colour at dashboard scope",()=>{
   const visual=source("src/operations-atlas.css");
+  const dashboard=source("src/aximach-main-dashboard-design.css");
   assert.ok(visual.includes(".oa-lens-bar .oa-lens-button.is-active"));
   assert.ok(visual.includes("background:transparent!important"));
-  assert.ok(visual.includes("color:var(--axdash-control-text)!important;"));
-  assert.ok(visual.includes("-webkit-text-fill-color:var(--axdash-control-text)!important;"),
-    "The Atlas component stylesheet must give the active button, WebKit glyph fill and strong label one shared high-contrast foreground.");
+  assert.ok(dashboard.includes(".app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid=\"dashboard-cockpit\"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed=\"true\"]"));
+  assert.ok(dashboard.includes("color:#edf5f7!important;")&&dashboard.includes("-webkit-text-fill-color:#edf5f7!important;"),
+    "The dashboard-layer override must defeat the global pressed-state foreground and synchronise the active button, WebKit fill and visible label.");
 });
 
 
