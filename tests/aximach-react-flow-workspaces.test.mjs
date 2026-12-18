@@ -1271,6 +1271,8 @@ test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edge
     factory.includes("assignManufacturingGraphPorts(edges)")&&
     factory.includes("<ManufacturingGraphPorts ports={data.ports}/>"),
     "Distinct saved relationship types must remain separate and receive dedicated, collision-free edge ports.");
+  assert.ok(factory.indexOf("const graphRouting=useMemo")<factory.indexOf("const graphNodes=useMemo<FactoryCellGraphNode[]>"),
+    "Node data must only read the routed edge-port allocation after its graph-routing memo is initialized.");
   assert.ok(factory.includes("focusZones")&&factory.includes("setShowAllCells"),
     "Phone graph must open a selected connected neighbourhood and expose the full graph on demand.");
   assert.ok(factoryVisual.includes(".ax-factory-react-flow-canvas")&&factoryVisual.includes(".ax-factory-graph-node")&&
