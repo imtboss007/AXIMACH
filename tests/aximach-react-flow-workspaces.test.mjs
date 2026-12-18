@@ -1277,6 +1277,9 @@ test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edge
     "Phone graph must open a selected connected neighbourhood and expose the full graph on demand.");
   assert.ok(factoryVisual.includes(".ax-factory-react-flow-canvas")&&factoryVisual.includes(".ax-factory-graph-node")&&
     factoryVisual.includes(".ax-factory-graph-scope"));
+  assert.ok(factoryVisual.includes("top:var(--rf-port-offset,50%)")&&factoryVisual.includes("left:var(--rf-port-offset,50%)")&&
+    factoryVisual.includes("position:absolute!important"),
+    "Dedicated Factory handles must be positioned around the node perimeter, not stacked in the card centre.");
   assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap")&&graphCanvas.includes("zoomOnPinch={zoomOnPinch}"));
   assert.ok(factory.includes("motionArrow:true")&&relationshipEdge.includes("getBezierPath")&&
     relationshipEdge.includes("manufacturing-edge-flow-arrow")&&relationshipEdge.includes('rotate="auto"')&&
