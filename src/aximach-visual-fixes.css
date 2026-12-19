@@ -3773,3 +3773,31 @@ body{background:#f1f5fa!important;color:#12263f!important}
     z-index:2147483504!important;
   }
 }
+
+
+/* Mobile navigation: real off-canvas drawer with a dismissible outside area.
+   The old full-viewport pointer-transparent rail put the backdrop over its
+   descendant buttons in Android WebView hit-testing. Keep the backdrop below
+   the drawer and make the drawer itself the interactive surface. */
+@media(max-width:760px){
+  .app-shell .command-rail.mobile-nav-open{
+    left:0!important;right:auto!important;
+    width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;
+    box-sizing:border-box!important;
+    border-right:1px solid rgba(118,164,202,.25)!important;
+    border-radius:0 18px 18px 0!important;
+    background:#071625!important;
+    box-shadow:18px 0 44px rgba(0,0,0,.42)!important;
+    pointer-events:auto!important;
+    z-index:2147483504!important;
+  }
+  .app-shell .command-rail.mobile-nav-open>button,
+  .app-shell .command-rail.mobile-nav-open button{
+    pointer-events:auto!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    z-index:2147483503!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .command-deck{z-index:2147483502!important}
+}

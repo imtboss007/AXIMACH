@@ -3162,18 +3162,20 @@ try {
       backdropColour:getComputedStyle(backdrop).backgroundColor};
   });
   if(!phoneDrawerState.nav||!phoneDrawerState.backdrop||
-     phoneDrawerState.nav.left>1||phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1||phoneDrawerState.nav.right<phoneDrawerState.viewportWidth-1||
-     phoneDrawerState.navPointerEvents!=="none"||phoneDrawerState.menuButtonPointerEvents!=="auto"||
-     phoneDrawerState.backdropZ<=phoneDrawerState.pageZ||
-     !phoneDrawerState.backdropColour.includes("0.84")){
-    throw new Error("Phone navigation drawer/backdrop does not fully cover and block the underlying workspace: "+JSON.stringify(phoneDrawerState));
+     phoneDrawerState.nav.left>1||phoneDrawerState.nav.width<200||
+     phoneDrawerState.nav.width>=phoneDrawerState.viewportWidth*.9||
+     phoneDrawerState.nav.right>=phoneDrawerState.viewportWidth||
+     phoneDrawerState.navPointerEvents!=="auto"||phoneDrawerState.menuButtonPointerEvents!=="auto"||
+     phoneDrawerState.navZ<=phoneDrawerState.backdropZ||
+     phoneDrawerState.backdropZ<=phoneDrawerState.pageZ){
+    throw new Error("Phone navigation must be an interactive off-canvas drawer above a dismissible backdrop: "+JSON.stringify(phoneDrawerState));
   }
   const outsidePoint=await page.evaluate(()=>{
     const nav=document.querySelector('nav[aria-label="AXIMACH navigation"]');
     const backdrop=document.querySelector(".mobile-nav-backdrop");
     if(!nav||!backdrop)return null;
     const rect=nav.getBoundingClientRect();
-    const x=Math.max(1,Math.min(window.innerWidth-2,rect.right-12));
+    const x=Math.min(window.innerWidth-2,rect.right+12);
     const y=Math.min(window.innerHeight-2,rect.top+2);
     const target=document.elementFromPoint(x,y);
     return {x,y,targetIsBackdrop:target===backdrop||backdrop.contains(target),target:target?.className||target?.tagName||"none"};
