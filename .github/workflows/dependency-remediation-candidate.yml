@@ -1,0 +1,40 @@
+name: AXIMACH dependency remediation candidate
+
+on:
+  push:
+    branches:
+      - feat/aximach-creative-technique-intelligence
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Apply compatible, non-major dependency security updates
+        continue-on-error: true
+        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Capture post-remediation audit report
+        if: always()
+        continue-on-error: true
+        run: npm audit --json > npm-audit-after.json
+      - name: Upload candidate lockfile and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-dependency-remediation-candidate
+          path: |
+            package-lock.json
+            npm-audit-after.json
+          if-no-files-found: error
+          retention-days: 3
