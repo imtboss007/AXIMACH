@@ -977,7 +977,7 @@ test("Transport Directory supports One-way, Two-way and saved Multi-stop routes"
     "The inline Process Plan route creator must carry the saved multi-stop route into its component transport leg.");
 });
 
-test("Mobile navigation is an exclusive full-width drawer above page pickers",()=>{
+test("Mobile navigation is an exclusive off-canvas drawer above page pickers",()=>{
   const app=source("src/App.tsx");
   const visual=source("src/aximach-ui.css");
   const picker=source("src/SearchablePicker.tsx");
@@ -993,11 +993,15 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
   const androidProbe=source("scripts/aximach-android-webview-probe.mjs");
   assert.ok(visual.includes("width:82vw!important;max-width:520px!important;min-width:0!important;right:auto!important;")&&visual.includes("width:100vw!important;height:auto!important;")&&visual.includes("background:rgba(1,8,16,.84)!important;"),
     "The base mobile navigation must retain its blocking backdrop and header-safe positioning.");
-  assert.ok(visualFixes.includes("/* Final mobile navigation drawer: full-width opaque surface with a dismissible empty-area hit target. */")&&visualFixes.includes("width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;")&&visualFixes.includes("pointer-events:none!important;")&&visualFixes.includes("pointer-events:auto!important;"),
-    "The final drawer must cover the viewport while routing empty-area taps to the backdrop and keeping menu buttons interactive.");
+  assert.ok(visualFixes.includes("/* Mobile navigation: real off-canvas drawer with a dismissible outside area.")&&
+    visualFixes.includes("width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;")&&
+    visualFixes.includes("pointer-events:auto!important;")&&visualFixes.includes("z-index:2147483504!important;"),
+    "The final drawer must be a narrow interactive surface above a separately clickable outside backdrop.");
   const browserSmoke=source("tests/aximach-browser-smoke.mjs");
-  assert.ok(browserSmoke.includes("phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1")&&browserSmoke.includes("targetIsBackdrop")&&browserSmoke.includes("page.mouse.click(outsidePoint.x,outsidePoint.y)"),
-    "Browser acceptance must verify full-width drawer geometry and click a genuine backdrop hit target.");
+  assert.ok(browserSmoke.includes("phoneDrawerState.nav.width>=phoneDrawerState.viewportWidth*.9")&&
+    browserSmoke.includes("phoneDrawerState.navZ<=phoneDrawerState.backdropZ")&&
+    browserSmoke.includes("targetIsBackdrop")&&browserSmoke.includes("page.mouse.click(outsidePoint.x,outsidePoint.y)"),
+    "Browser acceptance must verify narrow drawer geometry, clickable menu stacking and a genuine outside-backdrop hit target.");
   assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&
     androidProbe.includes('await captureScreenshot(drawerScreenshotPath,"Android mobile navigation drawer")')&&
     androidProbe.includes("async function captureScreenshot(path,label)")&&
