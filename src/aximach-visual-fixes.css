@@ -3822,3 +3822,19 @@ body{background:#f1f5fa!important;color:#12263f!important}
     z-index:2147483503!important;pointer-events:auto!important;
   }
 }
+
+
+/* The dismiss layer occupies only the area outside the off-canvas drawer.
+   This removes hit-target overlap completely instead of depending on z-index
+   between sibling stacking contexts. Keep the menu itself fully interactive. */
+@media(max-width:760px){
+  .app-shell .mobile-nav-backdrop,
+  .app-shell:has(.route-flow-workspace) .mobile-nav-backdrop,
+  .app-shell:has(.manufacturing-universe-workspace) .mobile-nav-backdrop,
+  .app-shell:has(.linked-process-page) .mobile-nav-backdrop{
+    left:min(336px,88vw)!important;
+    right:0!important;
+    width:calc(100vw - min(336px,88vw))!important;
+    pointer-events:auto!important;
+  }
+}
