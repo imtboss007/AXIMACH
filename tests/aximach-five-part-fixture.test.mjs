@@ -1096,9 +1096,10 @@ test("Icon Studio strips saved outline/filled prefixes before rendering Tabler c
   assert.ok(studio.includes("ti ti-" + "${baseName}"));
 });
 
-test("CI skips Electron binary download for frontend, functional and Android jobs only", () => {
+test("CI skips Electron binary download for every Node-only job but not Windows packaging", () => {
   const workflow = readFileSync(new URL("../.github/workflows/build.yml", import.meta.url), "utf8");
-  assert.equal((workflow.match(/ELECTRON_SKIP_BINARY_DOWNLOAD: "1"/g) || []).length, 3);
+  assert.equal((workflow.match(/ELECTRON_SKIP_BINARY_DOWNLOAD: "1"/g) || []).length, 4);
+  assert.ok(workflow.includes("dependency-audit:"), "The dedicated dependency audit must remain a separate job.");
   const windows = workflow.slice(workflow.indexOf("windows-installer:"), workflow.indexOf("android-apk:"));
   assert.ok(!windows.includes("ELECTRON_SKIP_BINARY_DOWNLOAD"));
   const functional = workflow.slice(workflow.indexOf("functional-tests:"), workflow.indexOf("frontend:"));
@@ -1250,7 +1251,7 @@ test("Process Universe sphere nodes reveal a real linked detail panel and can co
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../src/aximach-ui.css", import.meta.url), "utf8");
   assert.ok(scene.includes('aria-controls="process-orbit-selected-details"'));
-  assert.ok(scene.includes("aria-expanded={expandedOperationId===op.id}"));
+  assert.ok(scene.includes("aria-expanded={zone ? zone.operations.some(operation=>operation.id===selectedOperationId) : expandedOperationId===op.id}"));
   assert.ok(universe.includes('id="process-orbit-selected-details"'));
   assert.ok(universe.includes("{expandedOrbitOperation && <section"));
   assert.ok(universe.includes('onClick={() => setExpandedOperationId("")}'));
@@ -1732,7 +1733,7 @@ test("Process Map keeps route lines visible independently of arrowhead visibilit
   assert.ok(scene.includes("routeEdges.forEach(edge=>{"));
   assert.ok(scene.includes("if(showArrows){"));
   assert.ok(scene.includes("ganttSegment(i,geometryRows,ganttScale).center"));
-  assert.ok(scene.includes("[geometryRows,mode,ganttScale]"));
+  assert.ok(scene.includes("[geometryRows,mode,ganttScale,factoryZones]"));
   assert.ok(scene.includes("ganttDomain(geometryRows,ganttScale)"));
 });
 

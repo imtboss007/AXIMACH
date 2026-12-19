@@ -13,7 +13,7 @@ export const EXPERIENCE_CHANGE_EVENT = "aximach:experience-preferences-change";
 export const DEFAULT_EXPERIENCE_PREFERENCES: AxExperiencePreferences = {
   motion: "system",
   motionScale: 1,
-  vfx: "off"
+  vfx: "ambient"
 };
 
 function isMotionMode(value: unknown): value is AxMotionMode {

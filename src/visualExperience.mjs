@@ -52,12 +52,42 @@ const STYLE_TOKENS = {
 "industrial-engineering":["5px","8px","12px","0 8px 22px rgba(10,28,45,.14)","Inter, 'Segoe UI', sans-serif","comfortable","150ms","1px"],
 "mobile-first":["10px","14px","18px","0 5px 18px rgba(10,28,45,.12)","Inter, ui-sans-serif, system-ui, sans-serif","spacious","160ms","1px"]
 };
+
+const STYLE_PALETTES = {
+  "minimalist-premium":["#365A9F","#8495AE","#C1CBD6","precision-line","quiet"],
+  "swiss-editorial":["#C43D35","#1F2933","#D6B88A","editorial-line","editorial"],
+  "enterprise-saas":["#2563EB","#0D9488","#64748B","clean-line","enterprise"],
+  "glassmorphism":["#8B7CF6","#43C6C9","#C4B5FD","luminous-line","glass"],
+  "neumorphism":["#58758C","#8AA89A","#C9B9A4","soft-relief","soft"],
+  "bento-grid":["#4F63D8","#06B6A4","#E5AC50","modular-line","modular"],
+  "brutalist":["#F2C500","#F05A28","#111111","block","hard-edge"],
+  "neo-brutalism":["#FFB000","#F04438","#4255FF","bold-block","offset"],
+  "cyberpunk":["#00E5FF","#F500D4","#B7FF4A","neon-outline","neon"],
+  "futuristic-sci-fi":["#38BDF8","#A78BFA","#34D399","instrument-line","technical"],
+  "cinematic-dark":["#D6A75A","#7796C6","#DCE4ED","cinematic-line","cinematic"],
+  "luxury-metallic":["#C6A86A","#AEB7C2","#806B50","metallic-line","polished"],
+  "holographic":["#A78BFA","#46D6D0","#F0A7FF","iridescent-line","holographic"],
+  "organic-liquid":["#3B9671","#A4C98A","#D9AA68","organic-soft","organic"],
+  "retro-futurism":["#FF783D","#35C7C5","#F4D06F","instrument-retro","retro"],
+  "y2k":["#F47CB5","#6EDBFF","#AF9CFF","chrome-outline","gloss"],
+  "terminal-developer":["#8CF56B","#2ED6A1","#D2E58D","pixel-line","terminal"],
+  "data-dense":["#2F6FAB","#718096","#20A39E","compact-line","compact"],
+  "scientific-technical":["#0F899D","#6C9FB6","#B4C7D1","blueprint-line","measurement"],
+  "spatial-3d":["#8B7CFF","#42C6CA","#638CEB","dimensional-line","spatial"],
+  "generative-art":["#B56CF2","#3ED6C6","#F2A65A","generative-line","generative"],
+  "editorial-storytelling":["#913D4B","#C39A6B","#334155","editorial-serif","story"],
+  "high-contrast":["#FFFF00","#00FFFF","#FFFFFF","high-contrast-solid","accessible"],
+  "industrial-engineering":["#25A3B5","#EE9F35","#8397A5","technical-line","industrial"],
+  "mobile-first":["#3569F6","#1BB6A4","#FFB35B","friendly-rounded","mobile"]
+};
+
 export function isDesignStyleId(value) {
   return typeof value === "string" && DESIGN_STYLE_PRESETS.some(item => item.id === value);
 }
 export function resolveDesignStyleTokens(styleId, options = {}) {
   const id = isDesignStyleId(styleId) ? styleId : "industrial-engineering";
   const [radiusSm,radiusMd,radiusLg,shadow,fontFamily,density,motionDuration,borderWidth] = STYLE_TOKENS[id];
+  const [accent,secondaryAccent,tertiaryAccent,iconTreatment,componentVariant] = STYLE_PALETTES[id];
   const reducedMotion = options.reducedMotion === true;
-  return {radiusSm,radiusMd,radiusLg,shadow,fontFamily,density,motionDuration:reducedMotion ? "0ms" : motionDuration,borderWidth,motionEnabled:!reducedMotion,label:DESIGN_STYLE_PRESETS.find(item=>item.id===id).label,surfaceTreatment:DESIGN_STYLE_PRESETS.find(item=>item.id===id).surfaceTreatment};
+  return {radiusSm,radiusMd,radiusLg,shadow,fontFamily,density,motionDuration:reducedMotion ? "0ms" : motionDuration,borderWidth,accent,secondaryAccent,tertiaryAccent,iconTreatment,componentVariant,motionEnabled:!reducedMotion,label:DESIGN_STYLE_PRESETS.find(item=>item.id===id).label,surfaceTreatment:DESIGN_STYLE_PRESETS.find(item=>item.id===id).surfaceTreatment};
 }

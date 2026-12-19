@@ -245,7 +245,10 @@ function App() {
   const commandPaletteMotion = resolveAxMotionPreset("popover", effectiveMotion, experiencePreferences.motionScale);
   useEffect(() => {
     const applyControlPreference = () => {
-      document.documentElement.dataset.axControlSize = readModuleExperiencePreferences().controls;
+      const preferences = readModuleExperiencePreferences();
+      document.documentElement.dataset.axDensity = preferences.density;
+      document.documentElement.dataset.axWorkspaceWidth = preferences.width;
+      document.documentElement.dataset.axControlSize = preferences.controls;
     };
     const onStorage = (event: StorageEvent) => {
       if (event.key === MODULE_EXPERIENCE_STORAGE_KEY || event.key === null) applyControlPreference();
@@ -260,6 +263,7 @@ function App() {
   }, []);
   useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
+  const [routeFlowReturnTarget,setRouteFlowReturnTarget] = useState<{moduleId:string;context:LinkedNavigationContext}|null>(null);
   // Run after each workspace commit: React reuses the fixed-height main scroll
   // container, and browser scroll anchoring can restore the previous module offset.
   useLayoutEffect(() => {
@@ -452,6 +456,12 @@ function App() {
   }, []);
 
   const selectModule = (id: string, context?: LinkedNavigationContext) => {
+    // Route Flow is a drill-down workspace. Return to the module and saved
+    // context that opened it, rather than sending every exit to the separate
+    // 3D Command Centre. This keeps the Dashboard Atlas return path intact.
+    if (id === "route-flow" && activeModuleId !== "route-flow") {
+      setRouteFlowReturnTarget({ moduleId: activeModuleId, context: moduleContext });
+    }
     // The workspace shell uses a fixed, independently scrolling main region on phones.
     // Reset it on every module switch so the next page always opens at its title/top.
     const pageContent = document.querySelector<HTMLElement>("main.page-content");
@@ -466,6 +476,25 @@ function App() {
     setCommandOpen(false);
     setQuery("");
     setNotice("");
+  };
+
+  const returnFromRouteFlow = () => {
+    const target = routeFlowReturnTarget || { moduleId: "command-centre", context: {} as LinkedNavigationContext };
+    // Route Flow is a drill-down from the Dashboard. Return to its Overview
+    // instead of remounting the previously selected Shop Floor/other local view.
+    // Preserve every other dashboard preference and all manufacturing records.
+    if (target.moduleId === "dashboard") {
+      const preferenceKey = "aximach.dashboard.experience.v2";
+      try {
+        const stored = window.localStorage.getItem(preferenceKey);
+        const parsed = stored ? JSON.parse(stored) : {};
+        const preferences = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        window.localStorage.setItem(preferenceKey, JSON.stringify({ ...preferences, view: "command" }));
+      } catch {
+        try { window.localStorage.setItem(preferenceKey, JSON.stringify({ view: "command" })); } catch { /* storage may be unavailable */ }
+      }
+    }
+    selectModule(target.moduleId,target.context);
   };
 
   // Native document capture runs before React's delegated handlers. Android WebView
@@ -584,7 +613,7 @@ function App() {
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
         <button className="brand-lockup" onClick={() => selectModule("dashboard")} title="AXIMACH — Manufacturing OS">
-          <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
+          <span className="brand-symbol" aria-hidden="true"><img src="./aximach-mark.svg" alt="" width="39" height="39" /></span>
           <span className="brand-copy"><strong>AXIMACH</strong>{" "}<small>Manufacturing OS</small></span>
         </button>
 
@@ -613,7 +642,7 @@ function App() {
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
         </div>}
-        <Suspense fallback={<div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
+        <Suspense fallback={activeModuleId === "dashboard" ? <div className="axdash-loading-skeleton" role="status" aria-label="Loading manufacturing dashboard"><span className="axdash-skeleton-line axdash-skeleton-title"/><span className="axdash-skeleton-line axdash-skeleton-tabs"/><div className="axdash-skeleton-metrics"><i/><i/><i/><i/></div><div className="axdash-skeleton-panels"><i/><i/></div><span className="axdash-skeleton-live">Preparing your manufacturing overview…</span></div> : <div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
         {activeModuleId === "settings" ? (
           <SettingsWorkspace
             themeLabel={THEME_PRESETS.find(item => item.id === activeThemePreference.preset)?.label ?? activeThemePreference.preset}
@@ -621,7 +650,7 @@ function App() {
             onOpenThemeStudio={openThemeStudio}
           />
         ) : activeModuleId === "dashboard" ? (
-          <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} />
+          <DashboardWorkspace onSelectModule={selectModule} onOpenModules={openModuleExplorer} moduleCount={modules.length} designStyleId={activeThemePreference.designStyle ?? "industrial-engineering"} />
         ) : activeModuleId === "command-centre" ? (
           <CommandCentre
             activeModule={activeModule}
@@ -637,7 +666,7 @@ function App() {
         ) : activeModuleId === "manufacturing-universe" ? (
           <ManufacturingUniverseWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "route-flow" ? (
-          <RouteFlowWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
+          <RouteFlowWorkspace initialContext={moduleContext} onBack={returnFromRouteFlow} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "process-map" ? (
           <LinkedProcessWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} onOpenIconStudio={(processDefinitionId)=>{setIconStudioTarget(processDefinitionId?{targetType:"process",targetRecordId:processDefinitionId}:null);setIconStudioOpen(true);}} onScheduleVendor={(vendorId,operationId,processName)=>{const vendor=globalVendorContacts.find(item=>item.id===vendorId);if(vendor)openVendorFollowUp(vendor,operationId,processName);else selectModule("vendors");}} />
         ) : activeModuleId === "customers" ? (

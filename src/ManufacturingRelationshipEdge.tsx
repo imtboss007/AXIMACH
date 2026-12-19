@@ -13,7 +13,10 @@ type ManufacturingRelationshipData = {
   parallelIndex?:number;
   pathOptions?:RelationshipPathOptions;
   flowMotion?:boolean;
+  motionArrow?:boolean;
   denseMarkers?:boolean;
+  selected?:boolean;
+  suppressDenseMarkers?:boolean;
   routingLaneIndex?:number;
 };
 
@@ -46,20 +49,35 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const invisibleStroke=!requestedStroke||["none","transparent","rgba(0,0,0,0)","#0000","#00000000"].includes(normalizedStroke)||
     /rgba\([^)]*,0(?:\.0+)?\)$/.test(normalizedStroke);
   const pulseColour=invisibleStroke?connector.color:requestedStroke;
-  const arrowAngle=props.targetPosition===Position.Right?0:
-    props.targetPosition===Position.Left?Math.PI:
-    props.targetPosition===Position.Top?-Math.PI/2:
-    props.targetPosition===Position.Bottom?Math.PI/2:0;
+  // An arrow approaches the receiving handle from outside the card:
+  // Left means travel right; Right means travel left; Top means travel down;
+  // Bottom means travel up. Keeping this tangent correct also keeps the
+  // offset triangle in the visible inter-card gap instead of under the node.
+  const arrowAngle=props.targetPosition===Position.Left?0:
+    props.targetPosition===Position.Right?Math.PI:
+    props.targetPosition===Position.Top?Math.PI/2:
+    props.targetPosition===Position.Bottom?-Math.PI/2:0;
   const arrowLength=11*screenScale;
-  const arrowHalfWidth=5*screenScale;
-  const arrowBaseX=props.targetX-Math.cos(arrowAngle)*arrowLength;
-  const arrowBaseY=props.targetY-Math.sin(arrowAngle)*arrowLength;
+  const arrowHalfWidth=5.5*screenScale;
+  // Keep the complete triangle in the open gap before the receiving card.
+  // The old tip sat exactly on the target handle and could be covered by the node layer.
+  const arrowTipOffset=17*screenScale;
+  const arrowTipX=props.targetX-Math.cos(arrowAngle)*arrowTipOffset;
+  const arrowTipY=props.targetY-Math.sin(arrowAngle)*arrowTipOffset;
+  const arrowBaseX=arrowTipX-Math.cos(arrowAngle)*arrowLength;
+  const arrowBaseY=arrowTipY-Math.sin(arrowAngle)*arrowLength;
+  const arrowCenterX=arrowTipX-Math.cos(arrowAngle)*arrowLength/2;
+  const arrowCenterY=arrowTipY-Math.sin(arrowAngle)*arrowLength/2;
   const arrowPerpendicularX=-Math.sin(arrowAngle)*arrowHalfWidth;
   const arrowPerpendicularY=Math.cos(arrowAngle)*arrowHalfWidth;
-  const arrowheadPath=`M ${props.targetX} ${props.targetY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
+  const arrowheadPath=`M ${arrowTipX} ${arrowTipY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
   const requestedStrokeWidth=Number(props.style?.strokeWidth);
   const edgeStrokeWidth=Math.max(2.5,Number.isFinite(requestedStrokeWidth)?requestedStrokeWidth:2.8);
   const denseMarkers=Boolean(props.data?.denseMarkers);
+  // Dense graphs suppress repetitive main-route glyphs but retain compact
+  // semantic markers for alternate, rework, material and other typed links.
+  const showSemanticMarker=!denseMarkers||relationshipType!=="main";
+  const renderSemanticMarker=showSemanticMarker&&(!props.data?.suppressDenseMarkers||Boolean(props.data?.selected));
   const markerSize=(denseMarkers?13:22)*screenScale;
   const markerFontSize=(denseMarkers?7.5:12)*screenScale;
   // React Flow 13 can isolate individual edges in separate SVG viewports.
@@ -74,11 +92,24 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       labelStyle={props.labelStyle} labelShowBg={props.labelShowBg} labelBgStyle={props.labelBgStyle}
       labelBgPadding={props.labelBgPadding} labelBgBorderRadius={props.labelBgBorderRadius}/>
     <path data-testid="manufacturing-edge-arrowhead-shape" data-edge-id={props.id}
-      data-target-position={props.targetPosition} d={arrowheadPath}
+      data-target-position={props.targetPosition} data-arrow-angle={String(arrowAngle)} d={arrowheadPath}
       fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
-
-      {!denseMarkers&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
+      <div data-testid="manufacturing-edge-direction-arrow" className="manufacturing-edge-direction-arrow nodrag nopan"
+        data-edge-id={props.id} data-target-zone-id={props.target} data-target-position={props.targetPosition}
+        data-arrow-angle={String(arrowAngle)} aria-hidden="true"
+        style={{
+          position:"absolute",left:arrowCenterX,top:arrowCenterY,
+          width:arrowLength,height:arrowLength,
+          transform:`translate(-50%,-50%) rotate(${arrowAngle*180/Math.PI}deg)`,
+          transformOrigin:"50% 50%",
+          background:pulseColour,
+          clipPath:"polygon(0 0,100% 50%,0 100%)",
+          WebkitClipPath:"polygon(0 0,100% 50%,0 100%)",
+          filter:"drop-shadow(0 0 1px rgba(235,250,255,.88)) drop-shadow(0 1px 2px rgba(0,0,0,.9))",
+          opacity:1,pointerEvents:"none",zIndex:4
+        }}/>
+      {renderSemanticMarker&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
           position:"absolute",left:0,top:0,width:markerSize,height:markerSize,
@@ -88,7 +119,13 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
         <span data-testid="manufacturing-edge-relationship-glyph">{connector.symbol}</span>
       </div>}
     </EdgeLabelRenderer>
-    {props.data?.flowMotion&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>
+    {props.data?.flowMotion&&props.data?.motionArrow&&<path
+      className="ax-manufacturing-edge-flow-arrow" data-testid="manufacturing-edge-flow-arrow"
+      d="M -6 -4 L 5 0 L -6 4 Z" fill={pulseColour}
+      stroke="#0a1720" strokeWidth=".7" strokeLinejoin="round" pointerEvents="none">
+      <animateMotion dur="2.2s" repeatCount="indefinite" path={path} rotate="auto"/>
+    </path>}
+    {props.data?.flowMotion&&!props.data?.motionArrow&&<circle className="ax-manufacturing-edge-pulse" r="3.7" fill={pulseColour}>
       <animateMotion dur="2.2s" repeatCount="indefinite" path={path}/>
     </circle>}
   </g>;

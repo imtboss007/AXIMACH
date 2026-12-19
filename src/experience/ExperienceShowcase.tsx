@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useAximachExperience } from "./ExperienceRuntime";
 import {
   Activity, ArrowRight, Check, Command, Eye, Layers3, MousePointer2,
   Play, RotateCcw, Sparkles, Undo2, Zap
@@ -31,7 +32,7 @@ const sampleMetrics = {
   capacity: { label: "Capacity used", value: "76", suffix: "%", values: [58, 64, 69, 62, 73, 71, 79, 76] }
 } as const;
 
-function ParticlePreview({ intensity }: { intensity: number }) {
+function ParticlePreview({ intensity, staticMode }: { intensity: number; staticMode: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -42,7 +43,8 @@ function ParticlePreview({ intensity }: { intensity: number }) {
     let height = 0;
     let frame = 0;
     let stopped = false;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let staticMotion = staticMode || (motionQuery?.matches ?? false);
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     const points = Array.from({ length: 34 }, (_, index) => ({
       x: ((index * 37 + 13) % 97) / 100,
@@ -59,12 +61,18 @@ function ParticlePreview({ intensity }: { intensity: number }) {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
+    const schedule = () => {
+      if (!stopped && !staticMotion && document.visibilityState !== "hidden") {
+        frame = window.requestAnimationFrame(draw);
+      }
+    };
+
     const draw = (time: number) => {
       if (stopped) return;
       context.clearRect(0, 0, width, height);
       const positions = points.map(point => ({
-        x: point.x * width + (reduced ? 0 : Math.sin(time * 0.00025 + point.phase) * 9),
-        y: point.y * height + (reduced ? 0 : Math.cos(time * 0.0002 + point.phase) * 8)
+        x: point.x * width + (staticMotion ? 0 : Math.sin(time * 0.00025 + point.phase) * 9),
+        y: point.y * height + (staticMotion ? 0 : Math.cos(time * 0.0002 + point.phase) * 8)
       }));
       context.lineWidth = 0.7;
       for (let i = 0; i < positions.length; i += 1) {
@@ -87,19 +95,33 @@ function ParticlePreview({ intensity }: { intensity: number }) {
         context.fillStyle = "rgba(123, 211, 244, " + (0.25 + intensity / 150).toFixed(2) + ")";
         context.fill();
       });
-      if (!reduced) frame = window.requestAnimationFrame(draw);
+      schedule();
+    };
+
+    const onVisibilityChange = () => {
+      window.cancelAnimationFrame(frame);
+      if (document.visibilityState !== "hidden") draw(performance.now());
+    };
+    const onMotionPreferenceChange = () => {
+      staticMotion = staticMode || (motionQuery?.matches ?? false);
+      window.cancelAnimationFrame(frame);
+      draw(performance.now());
     };
 
     resize();
     draw(0);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     observer?.observe(canvas);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    motionQuery?.addEventListener?.("change", onMotionPreferenceChange);
     return () => {
       stopped = true;
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery?.removeEventListener?.("change", onMotionPreferenceChange);
     };
-  }, [intensity]);
+  }, [intensity, staticMode]);
 
   return <canvas ref={canvasRef} className="axlab-particle-canvas" aria-hidden="true" />;
 }
@@ -128,6 +150,8 @@ export default function ExperienceShowcase({
   const [intensity, setIntensity] = useState(62);
   const [metric, setMetric] = useState<keyof typeof sampleMetrics>("output");
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const { capabilities } = useAximachExperience();
+  const staticPreview = reducedPreview || capabilities.reducedMotion || capabilities.lowPower;
 
   const announce = (message: string) => setNotice(message);
   const filteredCommands = commandItems.filter(item =>
@@ -199,10 +223,10 @@ export default function ExperienceShowcase({
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} className={"axlab-panel axlab-panel-" + tab}
-          initial={reducedPreview ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          initial={staticPreview ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: reducedPreview ? 0 : 0.18 }}>
+          transition={{ duration: staticPreview ? 0 : 0.18 }}>
           {tab === "interactions" && <div className="axlab-interaction-grid">
             <article className="axlab-demo-card axlab-demo-primary">
               <div className="axlab-card-heading"><b>Optimistic save + undo</b><small>CONFIRMATION</small></div>
@@ -254,7 +278,7 @@ export default function ExperienceShowcase({
                 )}
               </div>
               <motion.div key={activePanel} className="axlab-tab-content" initial={{ opacity: 0, x: 8 }}
-                animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedPreview ? 0 : 0.16 }}>
+                animate={{ opacity: 1, x: 0 }} transition={{ duration: staticPreview ? 0 : 0.16 }}>
                 <b>{activePanel === "overview" ? "At-a-glance" : activePanel === "quality" ? "Inspection status" : "Revision history"}</b>
                 <span>{activePanel === "overview" ? "Only the next useful detail is shown." : activePanel === "quality" ? "12 checks · 11 accepted · 1 review" : "Last update · Today, 09:30"}</span>
               </motion.div>
@@ -267,9 +291,9 @@ export default function ExperienceShowcase({
               <p>Replay the motion at any point. It does not block other controls.</p>
               <div className="axlab-motion-track">
                 <motion.div key={replay} className="axlab-motion-object"
-                  initial={{ x: reducedPreview ? 0 : -70, opacity: 0.35, scale: 0.92 }}
+                  initial={{ x: staticPreview ? 0 : -70, opacity: 0.35, scale: 0.92 }}
                   animate={{ x: 0, opacity: 1, scale: 1 }}
-                  transition={reducedPreview ? { duration: 0 } : { type: "spring", stiffness: 390, damping: 28 }} />
+                  transition={staticPreview ? { duration: 0 } : { type: "spring", stiffness: 390, damping: 28 }} />
               </div>
               <button type="button" className="button-quiet compact-button" onClick={() => setReplay(value => value + 1)}>
                 <Play size={13} /> Replay transition
@@ -285,8 +309,8 @@ export default function ExperienceShowcase({
             <article className="axlab-demo-card axlab-demo-wide">
               <div className="axlab-card-heading"><b>Directional reveal</b><small>STATE CHANGE</small></div>
               <div className="axlab-direction-row">
-                <span>Process queued</span><motion.i animate={{ x: reducedPreview ? 0 : [0, 5, 0] }}
-                  transition={reducedPreview ? { duration: 0 } : { repeat: Infinity, duration: 1.8 }} />
+                <span>Process queued</span><motion.i animate={{ x: staticPreview ? 0 : [0, 5, 0] }}
+                  transition={staticPreview ? { duration: 0 } : { repeat: Infinity, duration: 1.8 }} />
                 <strong>Ready for review</strong>
               </div>
               <p>Motion explains progress; state labels remain visible without animation.</p>
@@ -312,7 +336,7 @@ export default function ExperienceShowcase({
             </article>
             <article className="axlab-demo-card axlab-particle-card">
               <div className="axlab-card-heading"><b>Interactive particle field</b><small>CANVAS</small></div>
-              <ParticlePreview intensity={intensity} />
+              <ParticlePreview intensity={intensity} staticMode={staticPreview} />
               <label className="axlab-range-label">Effect intensity <b>{intensity}%</b>
                 <input type="range" min="10" max="100" step="5" value={intensity}
                   onChange={event => setIntensity(Number(event.target.value))} />

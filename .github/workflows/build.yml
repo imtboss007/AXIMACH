@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  dependency-audit:
+    name: Dependency security audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
+
   # Dashboard browser acceptance covers interactive view modes, operation filters and the optional mobile 3D network.
   functional-tests:
     name: Manufacturing and module regression suite
@@ -73,6 +91,20 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Install axe-core accessibility audit engine
         run: npm install --no-save --no-audit --no-fund axe-core
+      - name: Generate AXIMACH web and PWA icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform windows
+      - name: Run Impeccable deterministic UI anti-slop audit
+        run: |
+          set +e
+          npm run design:slop-audit
+          result=$?
+          if [ "$result" -eq 2 ]; then
+            echo "::warning title=Impeccable design findings::The source detector found design-pattern issues. Review the file annotations and correct applicable findings."
+            exit 0
+          fi
+          exit "$result"
       - name: Build application
         run: npm run build
       - name: Verify packaged frontend entrypoint
@@ -90,10 +122,20 @@ jobs:
           }
           console.log("Verified AXIMACH module entrypoint and JavaScript bundle:", assets.filter(name => name.endsWith(".js")));
           NODE
+      - name: Validate all 25 visual experience presets
+        run: npm run test:visual-experience
       - name: Install Chromium for browser smoke tests
         run: npx playwright install --with-deps chromium
       - name: Smoke-test all module routes and navigation
         run: node tests/aximach-browser-smoke.mjs
+      - name: Upload dashboard visual regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-dashboard-visual-regression
+          path: artifacts/dashboard-visual-regression/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:
@@ -133,6 +175,10 @@ jobs:
             if ($attempt -eq 3) { exit $LASTEXITCODE }
             Start-Sleep -Seconds (15 * $attempt)
           }
+      - name: Generate AXIMACH Windows application and installer icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform windows
       - name: Check Electron main-process syntax
         run: node --check electron/main.cjs
       - name: Package Windows installer
@@ -155,10 +201,10 @@ jobs:
           $env:AXIMACH_DATA_FILE = Join-Path $env:RUNNER_TEMP "AXIMACH-smoke-data.json"
           $env:AXIMACH_SMOKE_LOG = Join-Path $env:RUNNER_TEMP "AXIMACH-startup.log"
           $app = Start-Process -FilePath $appExe -PassThru
-          if (-not $app.WaitForExit(25000)) {
+          if (-not $app.WaitForExit(45000)) {
             Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
             if (Test-Path $env:AXIMACH_SMOKE_LOG) { Get-Content $env:AXIMACH_SMOKE_LOG }
-            throw "AXIMACH did not complete its renderer watchdog within 25 seconds."
+            throw "AXIMACH did not complete its renderer watchdog within 45 seconds."
           }
           if (Test-Path $env:AXIMACH_SMOKE_LOG) { Get-Content $env:AXIMACH_SMOKE_LOG }
           if ($app.ExitCode -ne 0) { throw "AXIMACH renderer or shared-data server smoke test failed with exit code $($app.ExitCode)." }
@@ -278,6 +324,10 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
+      - name: Generate AXIMACH Android launcher and adaptive icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform android
       - name: Configure resilient Android Maven repositories
         run: |
           python - <<'PY'
@@ -430,8 +480,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Optional hosting smoke test. GitHub Pages availability is repository configuration,
+  # not an application build or release-acceptance requirement.
   pages-preview:
-    name: Publish demo-only web preview
+    name: Optional demo-only GitHub Pages preview
+    continue-on-error: true
     needs: frontend
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -110,7 +110,7 @@ test("mobile shell removes the doubled page offset and dims the uncovered drawer
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
   assert.ok(visual.includes("z-index:2147483500!important;touch-action:manipulation!important;"),"The backdrop must cover the page behind the drawer.");
-  assert.ok(visual.includes("transform:translateX(-110%)!important;visibility:hidden!important;")&&visual.includes("transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;"),"The drawer must be hidden when closed and overlay the full-width page when open.");
+  assert.ok(visual.includes("transform:translateX(-110%)!important;visibility:hidden!important;")&&visual.includes("transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;"),"The drawer must be hidden when closed and open as an interactive off-canvas panel.");
 });
 
 test("Process Map assigns an internal operation to an eligible registered machine ID",()=>{
@@ -166,7 +166,9 @@ test("3D process label layout includes every node class in one shared collision 
   assert.ok(scene.includes('import { clipProcessSceneEdge, processSceneLabelBounds, relaxProcessSceneLabels } from "./processSceneLabelLayout.js"'));
   assert.ok(scene.includes('kind:"catalogue" as const'));
   assert.ok(scene.includes('const projectedCatalogue=projectedLayout.catalogues'));
-  assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw)'));
+  assert.ok(scene.includes('relaxProcessSceneLabels(all,w,h,size.vw,mode==="factory")'));
+  assert.ok(layout.includes('compactOperations && kind === "operation"'));
+  assert.ok(layout.includes('return { width: 38, height: 38 }'));
   assert.ok(scene.includes('anchor:item.screen'));
   assert.ok(scene.includes("projected.map(item=>[item.op.id,item.screen])"), "Route connectors must terminate at the collision-adjusted operation cards.");
   assert.ok(scene.includes("projectedMaterials.map(item=>[item.id,item.screen])"), "Material connectors must terminate at the visible material cards.");
@@ -212,15 +214,52 @@ test("premium dashboard command layer is computed exclusively from saved operati
   assert.ok(command.includes("Machine assignments are not recorded"));
 });
 
-test("factory floor mode renders manufacturing-specific selectable workcells and supports user motion controls", () => {
+test("factory floor groups saved operations into an interactive illustrated process graph", () => {
   const scene = source("src/ProcessScene3D.tsx"), universe = source("src/ProcessUniverse3D.tsx");
+  const factory = source("src/FactoryFloorLayout.tsx");
+  const factoryVisual = source("src/factory-floor-layout.css");
+  const graphCanvas = source("src/ManufacturingGraphCanvas.tsx");
+  const relationshipEdge = source("src/ManufacturingRelationshipEdge.tsx");
+  const dashboard = source("src/InteractiveDashboard.tsx");
+  const visual = source("src/interactive-dashboard-cockpit.css");
   assert.ok(scene.includes("factoryMachineKind"));
-  for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
-  assert.ok(scene.includes("drawFactoryMachine(factoryBatches,p,op"));
-  assert.ok(scene.includes("op.machine||(\"Workcell · \"+(op.category||\"General\"))"));
+  for (const kind of ["machining", "lathe", "edm", "welding", "laser", "metrology", "saw", "grinding", "gear-cutting", "heat-treatment", "workcell"]) assert.ok(scene.includes("\"" + kind + "\""));
+  assert.ok(scene.includes("const factoryZones=useMemo"));
+  assert.ok(scene.includes("factoryZones.forEach(zone=>"));
+  assert.ok(scene.includes("drawFactoryMachine(factoryBatches,zone.point,zone.representative"));
+  assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
+  assert.ok(scene.includes("getFactoryProcessZoneCount"));
+  assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(factory.includes("FACTORY PROCESS-CELL MAP"));
+  assert.ok(factory.includes("getFactoryProcessZones"));
+  assert.ok(factory.includes("MachineGlyph")&&factory.includes("ManufacturingGraphCanvas"));
+  assert.ok(factory.includes('data-testid="factory-react-graph"')&&factory.includes('data-testid="factory-graph-node"'));
+  assert.ok(factory.includes("STAGES IN THIS CELL"));
+  assert.ok(factory.includes("routeConnections.filter(connection=>connection.to===selectedZone.id)")&&
+    factory.includes("routeConnections.filter(connection=>connection.from===selectedZone.id)"));
+  assert.ok(factory.includes('routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve"')&&
+    factory.includes("flowMotion:connection.active||connection.selected"),
+    "Factory cell links must use the shared relationship-aware Bezier router and retain their active flow indicator.");
+  assert.ok(factory.includes("zoomOnScroll={true}")&&factory.includes("zoomOnPinch={true}")&&
+    factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
+  assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
+  assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
+  assert.ok(factoryVisual.includes(".ax-factory-graph-node")&&factoryVisual.includes(".ax-factory-react-flow-canvas"));
+  assert.ok(factory.includes("onSelectOperation(operation.id)"));
+  assert.ok(factoryVisual.includes(".ax-factory-operation-detail")&&factoryVisual.includes(".ax-factory-stage-rail"));
+  assert.ok(dashboard.includes("<FactoryFloorLayout operations={operations}"));
+  assert.ok(visual.includes(".axdash-sequence-step-title"));
+  assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap"));
+  assert.ok(relationshipEdge.includes("getBezierPath")&&relationshipEdge.includes("animateMotion"));
+  assert.ok(factory.includes("suppressDenseMarkers:true")&&factory.includes("selected:connection.selected"),
+    "Dense Factory edges must reserve semantic badges for the selected saved relationship.");
+  assert.ok(relationshipEdge.includes('data-testid="manufacturing-edge-direction-arrow"')&&
+    relationshipEdge.includes("props.data?.suppressDenseMarkers"),
+    "Factory directional arrowheads must be rendered in the higher edge-label overlay and dense markers must be selectable.");
+  assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
-  assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !prefersReducedMotion}"));
+  assert.ok(universe.includes("motionEnabled={flowMotionEnabled && !disableContinuousMotion}"));
   assert.ok(scene.includes("if(motionEnabled)"));
 });
 
@@ -275,7 +314,7 @@ test("Route Flow applies the selected layout to the live graph, preserves explic
   assert.ok(!flow.includes('node.id+"@"+node.position.x'),"Dragging must not retrigger camera auto-fit.");
   assert.ok(flow.includes("routeRelationshipEdgeGeometry(type,nodeCenter(source),nodeCenter(target),routeLayout,parallelIndex,routingLaneIndex)"),"Each edge must adapt to its real node geometry and selected route layout.");
   assert.ok(flow.includes("const sourceLane=sourceFanoutCounts.get(source)||0")&&flow.includes("const targetLane=targetFaninCounts.get(target)||0"),"Route Flow must fan out connectors by both source and destination degree.");
-  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const edgeLabel=denseGraph?undefined:label"),"Dense Route Flow graphs must keep directional paths readable without colliding inline captions.");
+  assert.ok(flow.includes("denseMarkers:denseGraph")&&flow.includes("const showDenseLabel=!denseGraph||!labelledRelationshipTypes.has(type)")&&flow.includes("const edgeLabel=label&&showDenseLabel?label:undefined")&&flow.includes("if(label&&showDenseLabel)labelledRelationshipTypes.add(type)"),"Dense Route Flow graphs must keep one representative semantic caption per relationship type while avoiding repeated labels on every edge.");
   assert.ok(flow.includes("primaryLineOperations.length>12"),"Dense route detection must cover large multi-stage manufacturing jobs.");
   assert.ok(flow.includes("type:geometry.edgeType,label:edgeLabel,animated"),"The edge path type must be selected per relationship.");
   assert.ok(flow.includes("pathOptions:geometry.pathOptions"),"Per-edge routing geometry must be carried in edge data.");
@@ -437,7 +476,10 @@ test("manufacturing relationship arrows are endpoint-local SVG shapes with viewp
   assert.ok(!edge.includes("useId")&&!edge.includes("<marker"),"Arrowheads must not depend on cross-SVG fragment marker lookups.");
   assert.ok(edge.includes("const screenScale=1/Math.max(.4,Math.min(zoom,2.5))"),"Semantic glyphs must remain screen-readable without unbounded inverse zoom.");
   assert.ok(edge.includes('vectorEffect:"non-scaling-stroke"'),"Connector strokes must retain their screen width at low zoom.");
-  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Sparse graphs may still show a separate semantic relationship glyph.");
+  assert.ok(edge.includes('data-testid="manufacturing-edge-relationship-glyph"'),"Relationship glyphs must render in the transformed HTML overlay.");
+  assert.ok(edge.includes('const showSemanticMarker=!denseMarkers||relationshipType!=="main"'),"Dense graph mode must suppress repeated main-route glyphs but retain typed alternate/rework/material relationship glyphs.");
+  assert.ok(edge.includes('const renderSemanticMarker=showSemanticMarker&&(!props.data?.suppressDenseMarkers||Boolean(props.data?.selected))'),"Factory-only dense-marker suppression must be opt-in and retain selected relationship details.");
+  assert.ok(edge.includes('{renderSemanticMarker&&<div data-testid="manufacturing-edge-marker"'),"Dense graph markers must be rendered only when the shared and Factory-specific semantic marker policies allow them.");
 });
 test("connected manufacturing nodes render only their individually allocated graph ports",()=>{
   const ports=source("src/ManufacturingGraphPorts.tsx");
@@ -448,6 +490,18 @@ test("shared React Flow connector paint order keeps cards above paths",()=>{
   const visual=source("src/aximach-visual-fixes.css");
   assert.match(visual,/\.react-flow__edges\{\s*z-index:0!important/,"Connector paths must stay behind node cards.");
   assert.match(visual,/\.react-flow__nodes\{\s*z-index:3!important/,"Operation cards must paint above connector paths.");
+});
+test("Factory graph legend renders relationship line styles and direction",()=>{
+  const factory=source("src/FactoryFloorLayout.tsx");
+  const visual=source("src/factory-floor-layout.css");
+  assert.ok(factory.includes('strokeDasharray:connector.dash||"none"'),
+    "Saved relationship type must determine the graph connector dash pattern.");
+  assert.ok(factory.includes('color:item.color,borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"'),
+    "Each legend sample must use the exact colour and line pattern of its saved relationship type.");
+  assert.ok(visual.includes(".ax-factory-map-legend .ax-factory-route-type-legend>i"),
+    "Relationship legend samples must be rendered as line segments, not status dots.");
+  assert.ok(visual.includes("border-left:5px solid currentColor"),
+    "Every relationship legend line must show its direction.");
 });
 test("compact Route Flow phone cards leave space for their connector arrows",()=>{
   const visual=source("src/aximach-visual-fixes.css");
@@ -735,6 +789,8 @@ test("Manufacturing Universe preferences reveal new tooling and fixture groups w
 test("phone Process Map labels remain measured, collision-free and vertically scrollable",()=>{
   const scene=source("src/ProcessScene3D.tsx");
   const layout=source("src/processSceneLabelLayout.js");
+  const factory = source("src/FactoryFloorLayout.tsx");
+  const factoryVisual = source("src/factory-floor-layout.css");
   const visual=source("src/aximach-visual-fixes.css");
   assert.ok(scene.includes('touchAction:"pan-y"'),"Dense Process Map labels must remain vertically scrollable by touch.");
   assert.ok(layout.includes("operation: { width: 142, height: 100 }"),"Phone collision bounds must match rendered operation cards.");
@@ -921,7 +977,7 @@ test("Transport Directory supports One-way, Two-way and saved Multi-stop routes"
     "The inline Process Plan route creator must carry the saved multi-stop route into its component transport leg.");
 });
 
-test("Mobile navigation is an exclusive full-width drawer above page pickers",()=>{
+test("Mobile navigation is an exclusive off-canvas drawer above page pickers",()=>{
   const app=source("src/App.tsx");
   const visual=source("src/aximach-ui.css");
   const picker=source("src/SearchablePicker.tsx");
@@ -937,13 +993,33 @@ test("Mobile navigation is an exclusive full-width drawer above page pickers",()
   const androidProbe=source("scripts/aximach-android-webview-probe.mjs");
   assert.ok(visual.includes("width:82vw!important;max-width:520px!important;min-width:0!important;right:auto!important;")&&visual.includes("width:100vw!important;height:auto!important;")&&visual.includes("background:rgba(1,8,16,.84)!important;"),
     "The base mobile navigation must retain its blocking backdrop and header-safe positioning.");
-  assert.ok(visualFixes.includes("/* Final mobile navigation drawer: full-width opaque surface with a dismissible empty-area hit target. */")&&visualFixes.includes("width:100vw!important;min-width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;")&&visualFixes.includes("pointer-events:none!important;")&&visualFixes.includes("pointer-events:auto!important;"),
-    "The final drawer must cover the viewport while routing empty-area taps to the backdrop and keeping menu buttons interactive.");
+  assert.ok(visualFixes.includes("/* Mobile navigation: real off-canvas drawer with a dismissible outside area.")&&
+    visualFixes.includes("width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;")&&
+    visualFixes.includes(".app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,")&&
+    visualFixes.includes(".app-shell:has(.linked-process-page) .mobile-nav-backdrop{")&&
+    visualFixes.includes("left:min(336px,88vw)!important;")&&
+    visualFixes.includes("width:calc(100vw - min(336px,88vw))!important;")&&
+    visualFixes.includes("pointer-events:auto!important;")&&visualFixes.includes("z-index:2147483504!important;"),
+    "The drawer must remain interactive while the dismiss backdrop covers only the area outside its bounds.");
   const browserSmoke=source("tests/aximach-browser-smoke.mjs");
-  assert.ok(browserSmoke.includes("phoneDrawerState.nav.width<phoneDrawerState.viewportWidth-1")&&browserSmoke.includes("targetIsBackdrop")&&browserSmoke.includes("page.mouse.click(outsidePoint.x,outsidePoint.y)"),
-    "Browser acceptance must verify full-width drawer geometry and click a genuine backdrop hit target.");
-  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&androidProbe.includes("fs.writeFileSync(drawerScreenshotPath")&&androidProbe.includes("mobileDrawer:drawerAcceptance")&&androidProbe.includes("drawer.width<metrics.viewport.width-1")&&androidProbe.includes("lastModuleVisibleAtScrollEnd")&&androidProbe.includes("outsideDismissTarget")&&androidProbe.includes("closeByBackdropTap"),
-    "Android acceptance must capture the drawer, verify layering, scrolling and outside-tap dismissal.");
+  assert.ok(browserSmoke.includes("phoneDrawerState.nav.width>=phoneDrawerState.viewportWidth*.9")&&
+    browserSmoke.includes("phoneDrawerState.navZ<=phoneDrawerState.backdropZ")&&
+    browserSmoke.includes("targetIsBackdrop")&&browserSmoke.includes("page.mouse.click(outsidePoint.x,outsidePoint.y)"),
+    "Browser acceptance must verify narrow drawer geometry, clickable menu stacking and a genuine outside-backdrop hit target.");
+  assert.ok(androidProbe.includes('replace("process-map-graph.png", "mobile-drawer.png")')&&
+    androidProbe.includes('await captureScreenshot(drawerScreenshotPath,"Android mobile navigation drawer")')&&
+    androidProbe.includes("async function captureScreenshot(path,label)")&&
+    androidProbe.includes('send("Page.captureScreenshot"')&&
+    androidProbe.includes('execFileSync("adb",["-s",serial,"exec-out","screencap","-p"]')&&
+    androidProbe.includes('source:"adb-fallback"')&&
+    androidProbe.includes("mobileDrawer:drawerAcceptance")&&
+    androidProbe.includes("metrics.drawer.width>=metrics.viewport.width*.9")&&
+    androidProbe.includes("metrics.backdrop.left<metrics.drawer.right-1")&&
+    androidProbe.includes('metrics.drawerPointerEvents!=="auto"')&&
+    androidProbe.includes("lastModuleVisibleAtScrollEnd")&&
+    androidProbe.includes("outsideDismissTarget")&&
+    androidProbe.includes("closeByBackdropTap"),
+    "Android acceptance must use the shared DevTools/ADB screenshot helper and still verify drawer capture, layering, scrolling and outside-tap dismissal.");
 });
 
 test("Process Map initial phone camera includes a reachable saved transport node",()=>{
@@ -983,27 +1059,37 @@ test("phone graph and route export contract uses measured cards and paper-aware 
 });
 
 
-test("main dashboard is a concise static manufacturing overview with clear navigation",()=>{
+test("main dashboard is the AXIMACH Fieldbook with complete navigation and common tasks",()=>{
   const dashboard=source("src/InteractiveDashboard.tsx");
+  const ticker=source("src/visuals/NumberTicker.tsx");
   const main=source("src/main.tsx");
-  const visual=source("src/interactive-dashboard.css");
-  assert.ok(dashboard.includes("axdash-simple-header")&&dashboard.includes("Manufacturing overview"));
-  assert.ok(dashboard.includes("<h2>Common tasks</h2>"));
-  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Business network should show six common tasks, not the complete module catalogue.");
+  assert.ok(dashboard.includes('<nav className="axdash-modebar"')&&!dashboard.includes("Production desk")&&!dashboard.includes("3D workspace"));
+  assert.ok(dashboard.includes('className="axdash-workspace-index"')&&dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six direct manufacturing workspaces.");
+  assert.ok(dashboard.includes("<h2>Manufacturing workspaces</h2>"));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"),"Overview restores six common tasks without replacing the complete module catalogue.");
   assert.ok(dashboard.includes('className="axdash-all-modules"')&&dashboard.includes("onOpenModules"),
     "The complete module directory must remain accessible through one clear action.");
   assert.ok(dashboard.includes('label: "Overview"')&&dashboard.includes('label: "Business network"')&&dashboard.includes('label: "Reports"'),
     "Dashboard destinations must use plain-language names.");
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The application shell already carries AXIMACH branding.");
-  assert.ok(!dashboard.includes("<motion")&&!dashboard.includes("RollingMetricValue"),"Dashboard must not animate its counters or navigation.");
+  assert.ok(dashboard.includes('import NumberTicker from "./visuals/NumberTicker"')&&dashboard.includes('<NumberTicker value={value} startValue={value} aria-hidden="true" />'),"KPI updates must reuse the existing visual NumberTicker instead of adding a duplicate counter.");
+  assert.ok(ticker.includes("useSpring(motionValue, { damping: 60, stiffness: 100 })")&&ticker.includes("springValue.jump(value)")&&ticker.includes("prefersReducedMotion"),"The shared KPI ticker must use a bounded spring and stop immediately for reduced motion.");
+  const navStart=dashboard.indexOf('<nav className="axdash-modebar"');
+  const navEnd=dashboard.indexOf("</nav>",navStart);
+  assert.ok(navStart>=0&&navEnd>navStart,"Dashboard view navigation must remain present.");
+  assert.doesNotMatch(dashboard.slice(navStart,navEnd),/<motion/,"Dashboard navigation must remain static and immediately responsive.");
   assert.ok(main.includes('import "./interactive-dashboard-cockpit.css";'));
-  assert.ok(visual.includes(".axdash .axdash-simple-heading h1")&&visual.includes("animation:none!important;transition:none!important"));
+  const fieldbookVisual=source("src/interactive-dashboard-cockpit.css");
+  assert.ok(fieldbookVisual.includes(".axdash-workspace-index-grid"));
+  assert.ok(fieldbookVisual.includes(".axdash.dashboard-cockpit-redesign .axdash-modebar"));
+  assert.ok(fieldbookVisual.includes("prefers-reduced-motion:reduce"));
 });
 
-test("Operations Atlas lanes shrink to their saved stages and scroll only when required",()=>{
+test("Operations Atlas uses compact fieldbook rows and contains long multi-stage lanes",()=>{
   const atlas=source("src/operations-atlas.css");
-  assert.match(atlas,/\.oa-lanes\{[^}]*justify-items:start/);
-  assert.match(atlas,/\.oa-lane\{[^}]*width:fit-content;max-width:100%/);
+  assert.match(atlas,/\.oa-lanes\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(atlas,/\.oa-lane-single \.oa-stage\{[^}]*grid-template-columns:58px minmax\(0,1fr\) auto/);
+  assert.match(atlas,/\.oa-lane-single \.oa-stage\{[^}]*min-height:68px/);
   assert.match(atlas,/\.oa-lane-stages\{[^}]*width:max-content;min-width:0/);
 });
 test("3D Command Centre has a dedicated responsive production control-room surface",()=>{
@@ -1017,19 +1103,31 @@ test("3D Command Centre has a dedicated responsive production control-room surfa
     "The existing interactive 3D orb and operational panels must have dedicated desktop and mobile layout rules.");
 });
 
-test("main dashboard masthead is compact, responsive and touch-safe",()=>{
+test("Fieldbook navigation and common workspaces are responsive and touch-safe",()=>{
   const visual=source("src/interactive-dashboard.css");
-  assert.ok(visual.includes(".axdash.axdash .axdash-simple-header"));
-  assert.ok(visual.includes(".axdash .axdash-simple-heading"));
-  assert.ok(visual.includes("min-height:44px!important"));
-  assert.ok(visual.includes("@media(max-width:600px)"));
-  assert.ok(visual.includes("animation:none!important;transition:none!important"));
+  const fieldbook=source("src/interactive-dashboard-cockpit.css");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"));
+  assert.ok(!dashboard.includes("Production desk")&&!dashboard.includes("3D workspace"));
+  assert.ok(fieldbook.includes(".axdash-workspace-index-grid"));
+  assert.ok(fieldbook.includes("grid-template-columns:repeat(2,minmax(0,1fr))"));
+  assert.ok(fieldbook.includes("min-height:48px"));
+  assert.ok(fieldbook.includes("prefers-reduced-motion:reduce"));
 });
 
-test("dashboard disables decorative hero scene treatments",()=>{
-  const visual=source("src/interactive-dashboard.css");
-  assert.ok(visual.includes(".axdash .axdash-simple-header::before,.axdash .axdash-simple-header::after"));
-  assert.ok(visual.includes("display:none!important"));
+test("Industrial dashboard uses a dark technical surface and cyan status accents",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/interactive-dashboard-cockpit.css");
+  const route=source("src/operations-atlas.css");
+  assert.ok(dashboard.includes('data-testid="dashboard-common-workspaces"'));
+  assert.ok(dashboard.includes("QUICK_MODULES.slice(0,6)"));
+  assert.ok(visual.includes("--axdash-bg:#0c1720"));
+  assert.ok(visual.includes("--axdash-text:#edf5f7"));
+  assert.ok(visual.includes("--axdash-accent:var(--ax-style-accent"));
+  assert.ok(visual.includes(".axdash-workspace-index-grid"));
+  assert.ok(route.includes(".oa-lane-single .oa-stage"));
+  assert.ok(route.includes(".oa-route-stamp"));
 });
 
 test("manufacturing SVG edges always paint a visible relationship stroke and zoom-stable arrow",()=>{
@@ -1059,16 +1157,234 @@ test("React Flow per-edge SVG viewports cannot clip world-coordinate connectors"
     "Android acceptance must inspect the SVG clip state, not only path bounds and marker metadata.");
 });
 
-test("main dashboard masthead uses the compact theme-aware text layout",()=>{
+test("Industrial dashboard uses the order identity and cyan technical palette",()=>{
   const visual=source("src/interactive-dashboard.css");
   const dashboard=source("src/InteractiveDashboard.tsx");
-  assert.ok(dashboard.includes('className="axdash-simple-heading"'));
-  assert.ok(dashboard.includes("<h1>Manufacturing overview</h1>"));
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(!dashboard.includes("<h1>Production desk</h1>"));
+  assert.ok(!dashboard.includes("3D workspace"));
   assert.ok(!dashboard.includes("AXIMACH · MANUFACTURING OS"),"The app shell already contains the brand; the dashboard must not repeat it.");
   assert.ok(!dashboard.includes("Choose what you need to do."),"The compact masthead must not repeat navigation instructions.");
-  assert.ok(visual.includes(".axdash .axdash-simple-heading h1"));
-  assert.ok(visual.includes("color:var(--axdash-text)"));
-  assert.ok(visual.includes("color:var(--axdash-muted)"));
-  assert.ok(visual.includes("background:var(--axdash-panel)!important"));
-  assert.ok(visual.includes("animation:none!important;transition:none!important"));
+  const fieldbook=source("src/interactive-dashboard-cockpit.css");
+  assert.ok(fieldbook.includes("--axdash-bg:#0c1720"));
+  assert.ok(fieldbook.includes("--axdash-accent:var(--ax-style-accent"));
+  assert.ok(fieldbook.includes(".axdash-workspace-index-grid"));
 });;
+
+
+test("Operations Atlas selected lens overrides shared pressed-button colour at dashboard scope",()=>{
+  const visual=source("src/operations-atlas.css");
+  const dashboard=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes(".oa-lens-bar .oa-lens-button.is-active"));
+  assert.ok(visual.includes("background:transparent!important"));
+  assert.ok(dashboard.includes(".app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid=\"dashboard-cockpit\"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed=\"true\"]"));
+  assert.ok(dashboard.includes("color:#edf5f7!important;")&&dashboard.includes("-webkit-text-fill-color:#edf5f7!important;"),
+    "The dashboard-layer override must defeat the global pressed-state foreground and synchronise the active button, WebKit fill and visible label.");
+});
+
+
+test("Operations Atlas browser acceptance waits for the active-lens colour transition",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const atlas=source("src/operations-atlas.css");
+  assert.ok(browser.includes("activeLensTransitionSettled")&&
+    browser.includes("style.color===style.webkitTextFillColor")&&
+    browser.includes("transitionSettled:activeLensTransitionSettled"),
+    "Mobile acceptance must wait for the final computed button/text-fill/label colour rather than sample a transition frame.");
+  assert.ok(atlas.includes("transition:color .14s ease,border-color .14s ease"),
+    "Keep the source transition contract visible to the regression test.");
+});
+
+test("Desktop command acceptance measures the current overview and common-workspace composition",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-overview-pulse"'));
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(browser.includes('pulse:rect(".axdash-overview-pulse")'));
+  assert.ok(browser.includes('workspaces:rect(".axdash-workspace-index")'));
+  assert.ok(browser.includes("desktopCockpit.pulse.bottom > desktopCockpit.workspaces.top + 2"));
+  assert.ok(!browser.includes('aside:rect(".axdash-command-aside")'),
+    "Browser acceptance must not require the removed legacy command-aside container.");
+});
+
+test("Mobile Fieldbook acceptance measures the Overview layout, not the separate Shop Floor Route atlas",()=>{
+  const browser=source("tests/aximach-browser-smoke.mjs");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(dashboard.includes('className="axdash-workspace-index"'));
+  assert.ok(browser.includes("workspacePanel:rect(element.querySelector(\".axdash-workspace-index\"))"));
+  assert.ok(browser.includes("mobileFieldbook.perspectives.some(box=>box.height<44"));
+  assert.ok(browser.includes("mobileFieldbook.commonWorkspaces.some(box=>box.height<44"));
+  assert.ok(!browser.includes("!mobileFieldbook.atlas"),
+    "The Overview viewport assertion must not require an Operations Atlas that only mounts in Shop Floor / Route.");
+});
+
+test("AXIMACH dashboard uses concise overview, grouped work routes and technical assets",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/interactive-dashboard-cockpit.css");
+  const fleet=source("src/MachineFleetPanel.tsx");
+  const scene=source("src/ProcessScene3D.tsx");
+  const layout=source("src/processSceneLabelLayout.js");
+  assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
+  assert.ok(!dashboard.includes("factoryBlueprint"));
+  assert.ok(dashboard.includes("Operations control"));
+  assert.ok(dashboard.includes("A connected view of saved production, route sequence and recorded exceptions."));
+  assert.ok(dashboard.includes('data-testid="dashboard-cockpit-operations"'));
+  assert.ok(!dashboard.includes("axdash-operation-pulse"));
+  assert.ok(dashboard.includes("renderBranchWorklist()"));
+  assert.ok(dashboard.includes("selectedWorkBranch"));
+  assert.ok(dashboard.includes("selectedWorkOperation"));
+  assert.ok(dashboard.includes("type ShopFloorTab ="));
+  assert.ok(dashboard.includes('shopFloorTab==="work"'));
+  assert.ok(dashboard.includes('shopFloorTab==="factory"'));
+  assert.ok(dashboard.includes('shopFloorTab==="assets"'));
+  assert.ok(dashboard.includes('shopFloorTab==="route"'));
+  assert.ok(dashboard.includes('shopFloorTab==="signals"'));
+  assert.ok(dashboard.includes("getFactoryProcessZones(operations)"));
+  assert.ok(dashboard.includes("<FactoryFloorLayout operations={operations}"));
+  assert.ok(dashboard.includes('label:"Factory layout"'));
+  assert.ok(visual.includes(".axdash-shop-floor-tabs"));
+  assert.ok(visual.includes(".axdash-overview-next"));
+  assert.ok(visual.includes(".axdash-sequence-track"));
+  assert.ok(visual.includes(".axdash-stage-inspector"));
+  assert.ok(visual.includes(".axdash-sequence-step"));
+  assert.ok(visual.includes(".axdash-fleet-filterbar"));
+  assert.ok(visual.includes(".ax-full3d-factory-zone-marker"));
+  assert.ok(fleet.includes("aria-expanded={active && detailsOpen}"));
+  assert.ok(!fleet.includes("Spatial explorer"));
+  assert.ok(scene.includes("gl.clearColor(.035,.075,.095,1)"));
+  assert.ok(scene.includes("const factoryZones=useMemo"));
+  assert.ok(scene.includes("factoryZones.forEach(zone=>"));
+  assert.ok(scene.includes("ax-full3d-factory-zone-marker"));
+  assert.ok(scene.includes("ax-full3d-factory-marker-number"),"Factory workcells must use compact numeric pins rather than text cards over the 3D geometry.");
+  assert.ok(scene.includes("ringColor"),"Selecting a workcell must create a spatial focus ring in the 3D renderer.");
+  assert.ok(scene.includes("drawFlow(aisleFrom,aisleTo"));
+  assert.ok(dashboard.includes("getFactoryProcessZones(operations)"));
+
+
+
+
+
+  assert.ok(layout.includes('compactOperations && kind === "operation"'));
+  assert.ok(layout.includes("width: 38, height: 38"));
+});
+
+test("dashboard background and visual theme selection stay in Settings",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  assert.ok(!dashboard.includes('aria-label="Dashboard background"'));
+  assert.ok(dashboard.includes("const background = initialPreferences.background;"));
+  assert.ok(dashboard.includes('data-axdash-bg={background}'));
+});
+
+
+test("Main dashboard typography, motion and native desktop chrome meet the precision-console standard",()=>{
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const visual=source("src/aximach-main-dashboard-design.css");
+  const electron=source("electron/main.cjs");
+  assert.ok(dashboard.includes("<h1>Operations control</h1>"),"Overview must use the revised operations-first title.");
+  assert.ok(dashboard.includes("A connected view of saved production, route sequence and recorded exceptions."),"Overview copy must explain its actual saved-data scope.");
+  assert.ok(visual.includes("axdash-console-sweep"),"The dashboard must include its restrained ambient motion signature.");
+  assert.ok(visual.includes("font:700 11px/1.3"),"Operational status labels must not remain at micro-label size.");
+  assert.ok(visual.includes("font:450 11px/1.35"),"Workspace descriptions must remain readable.");
+  assert.ok(visual.includes("width:22px!important;height:22px!important"),"Quick-access icons must be compact rather than dominate the tile.");
+  assert.ok(visual.includes("@media(prefers-reduced-motion:reduce)"),"Decorative motion must respect OS reduced-motion settings.");
+  assert.match(electron,/autoHideMenuBar:\s*true/,"Packaged desktop window must not expose the generic menu bar.");
+  assert.ok(electron.includes("window.setMenu(null)"),"Packaged AXIMACH window must remove File/Edit/View menu chrome.");
+});
+
+
+test("Dashboard application frame keeps shell navigation and labels readable without changing other modules",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes('.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-deck'));
+  assert.ok(visual.includes('font:550 12px/1.25 Inter,ui-sans-serif,sans-serif!important'));
+  assert.ok(visual.includes('font:600 10px/1.35 "DM Mono",ui-monospace,monospace!important'));
+  assert.match(visual, /\.global-footer\{\s*font-size:9px!important/);
+  assert.ok(visual.includes("@media(max-width:1050px)"));
+});
+
+
+test("Dashboard Shop Floor sequence cards and selected-stage inspector remain readable",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes("grid-auto-columns:166px!important"));
+
+  assert.ok(visual.includes("grid-template-rows:12px 20px 24px!important"));
+  assert.ok(visual.includes("grid-column:1!important;grid-row:1/4!important;align-self:center!important"));
+
+  assert.ok(visual.includes("width:156px!important;min-width:156px!important;max-width:156px!important"));
+  assert.ok(visual.includes("background:#102b40!important"));
+  assert.ok(visual.includes("font:650 11.5px/1.3 Inter,ui-sans-serif,sans-serif!important"));
+  assert.ok(visual.includes("font:550 12px/1.4 Inter,ui-sans-serif,sans-serif!important"));
+});
+
+
+test("industrial dashboard cards stay compact and selected route stages retain dark readable contrast",()=>{
+  const visual=source("src/aximach-main-dashboard-design.css");
+  assert.ok(visual.includes("min-height:80px!important"),"Quick-access cards must retain a compact, touch-safe height for the icon and readable title/detail pair.");
+  assert.ok(visual.includes("width:170px!important")&&visual.includes("height:96px!important"),"Worklist sequence stages must be large enough to scan without tiny text.");
+  assert.ok(visual.includes("background:#132a35!important"),"Route-stage cards must retain the dark industrial surface.");
+  assert.ok(visual.includes("content:none!important;display:none!important"),"Decorative pulse rings must not dominate the dashboard.");
+});
+ 
+test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edges and mobile graph controls",()=>{
+  const factory=source("src/FactoryFloorLayout.tsx");
+  const factoryVisual=source("src/factory-floor-layout.css");
+  const dashboard=source("src/InteractiveDashboard.tsx");
+  const atlas=source("src/OperationsAtlas.tsx");
+  const atlasVisual=source("src/operations-atlas.css");
+  const graphCanvas=source("src/ManufacturingGraphCanvas.tsx");
+  const relationshipEdge=source("src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(factory.includes('data-testid="factory-react-graph"')&&factory.includes('data-testid="factory-graph-node"'));
+  assert.ok(factory.includes("MachineGlyph")&&factory.includes("ManufacturingGraphCanvas"),
+    "The interactive process graph must retain illustrated machine glyphs and the shared native graph canvas.");
+  assert.ok(factory.includes('zoomOnScroll={true}')&&factory.includes('zoomOnPinch={true}')&&
+    factory.includes('panOnDrag={true}')&&factory.includes("onNodeClick"),
+    "Factory graph must support zoom, pan and direct node selection without transparent click overlays.");
+  assert.ok(factory.includes('routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve"')&&
+    factory.includes("flowMotion:connection.active||connection.selected"),
+    "Saved process relationships must use semantic, geometry-aware curved edges with moving flow markers.");
+  assert.ok(factory.includes("groupFactoryCellRelationshipRecords(routeRelationships,zoneByOperationId)")&&
+    factory.includes("assignManufacturingGraphPorts(edges)")&&
+    factory.includes("<ManufacturingGraphPorts ports={data.ports}/>"),
+    "Distinct saved relationship types must remain separate and receive dedicated, collision-free edge ports.");
+  assert.ok(factory.indexOf("const graphRouting=useMemo")<factory.indexOf("const graphNodes=useMemo<FactoryCellGraphNode[]>"),
+    "Node data must only read the routed edge-port allocation after its graph-routing memo is initialized.");
+  assert.ok(factory.includes("focusZones")&&factory.includes("setShowAllCells"),
+    "Phone graph must open a selected connected neighbourhood and expose the full graph on demand.");
+  assert.ok(factoryVisual.includes(".ax-factory-react-flow-canvas")&&factoryVisual.includes(".ax-factory-graph-node")&&
+    factoryVisual.includes(".ax-factory-graph-scope"));
+  assert.ok(factoryVisual.includes("top:var(--rf-port-offset,50%)")&&factoryVisual.includes("left:var(--rf-port-offset,50%)")&&
+    factoryVisual.includes("position:absolute!important"),
+    "Dedicated Factory handles must be positioned around the node perimeter, not stacked in the card centre.");
+  assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap")&&graphCanvas.includes("zoomOnPinch={zoomOnPinch}"));
+  assert.ok(factory.includes("motionArrow:true")&&relationshipEdge.includes("getBezierPath")&&
+    relationshipEdge.includes("manufacturing-edge-flow-arrow")&&relationshipEdge.includes('rotate="auto"')&&
+    relationshipEdge.includes("animateMotion"),
+    "Factory route arrows must travel along saved Bezier curves in their actual direction.");
+  assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"),
+    "Mobile must not fall back to separate cards and text arrows.");
+  assert.ok(dashboard.includes('shopFloorTab==="work"&&<>'));
+  assert.ok(!dashboard.includes("Ambient effects on"));
+  assert.ok(atlas.includes('className="oa-schedule-facts"')&&atlas.includes("oa-stage-selector"));
+  assert.ok(atlas.includes('data-testid="resource-transport-handoffs"')&&atlasVisual.includes(".oa-resource-grid"));
+  assert.ok(atlas.includes('lens==="flow"&&renderFocus("mobile")'));
+});
+
+test("AXIMACH precision brand mark is shared by desktop, mobile, web and native download builds",()=>{
+  const app=source("src/App.tsx");
+  const styles=source("src/styles.css");
+  const index=source("index.html");
+  const packageJson=JSON.parse(source("package.json"));
+  const workflow=source(".github/workflows/build.yml");
+  const logo=source("public/aximach-mark.svg");
+  const manifest=source("public/manifest.webmanifest");
+  const generator=source("scripts/generate-brand-icons.py");
+  assert.ok(app.includes('<img src="./aximach-mark.svg"'),"The same relative vector mark must work in the PC and phone application header.");
+  assert.ok(styles.includes(".brand-symbol img")&&styles.includes("@media(max-width:820px)"));
+  assert.ok(index.includes('href="./manifest.webmanifest"')&&index.includes('href="./apple-touch-icon.png"'));
+  assert.ok(logo.includes('viewBox="0 0 512 512"')&&logo.includes("#102b3b")&&logo.includes("#a5f2f1"));
+  assert.ok(manifest.includes("AXIMACH Manufacturing OS")&&manifest.includes("aximach-icon-512.png"));
+  assert.ok(packageJson.build.win.icon==="assets/icons/aximach.ico");
+  assert.ok(packageJson.build.nsis.installerIcon==="assets/icons/aximach.ico");
+  assert.ok(packageJson.build.nsis.uninstallerIcon==="assets/icons/aximach.ico");
+  assert.ok(generator.includes("ic_launcher_round.png")&&generator.includes("mipmap-anydpi-v26"));
+  assert.ok(workflow.includes("Generate AXIMACH Windows application and installer icons")&&
+    workflow.includes("Generate AXIMACH Android launcher and adaptive icons"));
+});

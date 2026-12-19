@@ -1,0 +1,2953 @@
+/* The art-direction layer is isolated from shared Theme Studio tokens.
+   Non-industrial presets inherit their active palette; Industrial Engineering
+   overrides only these local dashboard presentation aliases. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]{
+  --axdash-control-bg:var(--axdash-bg,var(--ax-theme-background,#111820));
+  --axdash-control-panel:var(--axdash-panel,var(--ax-theme-panel,#202c36));
+  --axdash-control-raised:var(--axdash-raised,var(--ax-theme-surface,#1b2630));
+  --axdash-control-line:var(--axdash-line,var(--ax-theme-border,#344451));
+  --axdash-control-muted:var(--axdash-muted,var(--ax-theme-muted,#a9bac5));
+  --axdash-control-text:var(--axdash-text,var(--ax-theme-text,#edf4f8));
+  --axdash-control-accent:var(--axdash-accent,var(--ax-theme-accent,#54a8f4));
+  --axdash-control-cyan:var(--axdash-cyan,var(--ax-theme-accent-2,#62c9df));
+  --axdash-control-lime:var(--axdash-lime,var(--ax-theme-accent,#54a8f4));
+  --axdash-control-amber:#d7a34e;
+  --axdash-control-red:#d87578;
+}
+/* AXIMACH Main Dashboard — Precision Control Room
+   A restrained instrument-panel language: clear hierarchy, strong contrast,
+   measured grids, route-led interaction and no decorative card farm. */
+
+.axdash[data-visual-style="industrial-engineering"]{
+  --axdash-control-bg:#0c1720;
+  --axdash-control-panel:#142633;
+  --axdash-control-raised:#1d3442;
+  --axdash-control-line:#355160;
+  --axdash-control-muted:#b7c7cf;
+  --axdash-control-text:#edf5f7;
+  --axdash-control-accent:var(--axdash-accent,#25a3b5);
+  --axdash-control-cyan:var(--axdash-cyan,#7ecbd4);
+  --axdash-control-lime:var(--axdash-lime,#58c4d2);
+  --axdash-control-amber:#f3ab58;
+  --axdash-control-red:#e4756d;
+  color-scheme:dark;
+  background-color:var(--axdash-control-bg);
+}
+.axdash[data-visual-style="industrial-engineering"] .axdash-view{
+  color:var(--axdash-control-text);
+}
+.axdash .axdash-modebar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  gap:9px;
+  overflow:visible!important;
+  padding:0;
+  scrollbar-width:none;
+}
+.axdash .axdash-mode-group{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  min-width:0;
+}
+.axdash .axdash-mode{
+  position:relative;
+  display:flex;
+  flex:initial!important;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0!important;
+  min-height:50px;
+  padding:8px 10px;
+  border:1px solid var(--axdash-control-line);
+  border-radius:8px;
+  background:var(--axdash-control-panel);
+  color:var(--axdash-control-muted);
+  text-align:center;
+  transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,transform 160ms ease;
+}
+.axdash .axdash-mode>svg{flex:0 0 auto;color:var(--axdash-control-cyan)}
+.axdash .axdash-mode strong{
+  color:inherit;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.2;
+  white-space:normal;
+}
+.axdash .axdash-mode:hover{border-color:var(--axdash-control-accent);background:var(--axdash-control-raised);color:var(--axdash-control-text)}
+.axdash .axdash-mode.is-active{
+  border-color:var(--axdash-control-accent);
+  background:color-mix(in srgb,var(--axdash-control-accent) 12%,var(--axdash-control-panel));
+  color:var(--axdash-control-text);
+  box-shadow:inset 0 -2px 0 var(--axdash-control-accent);
+}
+.axdash .axdash-mode.is-active>svg{color:var(--axdash-control-accent)}
+.axdash .axdash-mode.is-active>i{display:none}
+.axdash .axdash-all-modules{
+  display:flex;
+  flex:initial!important;
+  align-self:stretch;
+  justify-content:center;
+  min-width:112px;
+  min-height:50px;
+  padding:8px 12px;
+  border:1px solid var(--axdash-control-accent);
+  border-radius:8px;
+  background:color-mix(in srgb,var(--axdash-control-accent) 10%,var(--axdash-control-panel));
+  color:var(--axdash-control-text);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.055em;
+  white-space:nowrap;
+}
+.axdash .axdash-all-modules svg{color:var(--axdash-control-accent)}
+.axdash .axdash-data-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  min-height:30px;
+  padding:0 2px 7px;
+  border-bottom:1px solid var(--axdash-control-line);
+  color:var(--axdash-control-muted)!important;
+  font-size:10px;
+  letter-spacing:.035em;
+}
+.axdash .axdash-data-meta span{color:var(--axdash-control-muted)!important;opacity:1!important}
+.axdash .axdash-sync{font-weight:700}
+.axdash .axdash-sync i{width:7px;height:7px;background:#57bd98;box-shadow:0 0 0 3px rgba(87,189,152,.14)}
+.axdash .axdash-view{gap:16px}
+.axdash .axdash-overview-pulse{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:18px 24px;
+  align-items:center;
+  overflow:hidden;
+  padding:21px 22px 17px;
+  border:1px solid var(--axdash-control-line);
+  border-top:3px solid var(--axdash-control-accent);
+  border-radius:9px;
+  background:var(--axdash-control-panel);
+  box-shadow:none;
+}
+.axdash .axdash-overview-pulse:after{
+  content:"";
+  position:absolute;
+  top:-50px;right:-38px;
+  width:190px;height:190px;
+  border:1px solid color-mix(in srgb,var(--axdash-control-accent) 25%,transparent);
+  border-radius:50%;
+  box-shadow:0 0 0 22px color-mix(in srgb,var(--axdash-control-accent) 5%,transparent),0 0 0 45px color-mix(in srgb,var(--axdash-control-accent) 3%,transparent);
+  pointer-events:none;
+}
+.axdash .axdash-overview-heading{position:relative;z-index:1;min-width:0}
+.axdash .axdash-overview-heading>span{
+  display:block;
+  color:var(--axdash-control-accent)!important;
+  font:800 9px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.14em;
+}
+.axdash .axdash-overview-heading h1{
+  margin:8px 0 4px;
+  color:var(--axdash-control-text)!important;
+  font-size:clamp(23px,3vw,33px);
+  font-weight:750;
+  line-height:1.04;
+  letter-spacing:-.045em;
+}
+.axdash .axdash-overview-heading p{
+  max-width:54ch;
+  margin:0;
+  color:var(--axdash-control-muted)!important;
+  font-size:12px;
+  line-height:1.45;
+}
+.axdash .axdash-overview-total{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:flex-end;justify-content:center;
+  min-width:135px;padding-left:18px;border-left:1px solid var(--axdash-control-line);
+}
+.axdash .axdash-overview-total strong{
+  color:var(--axdash-control-text);
+  font:750 clamp(34px,5vw,48px)/.95 "Space Grotesk",Inter,sans-serif;
+  letter-spacing:-.06em;
+  font-variant-numeric:tabular-nums;
+}
+.axdash .axdash-overview-total span{
+  margin-top:7px;color:var(--axdash-control-muted)!important;
+  font:800 8px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.12em;
+}
+.axdash .axdash-overview-stats{
+  position:relative;z-index:1;
+  display:grid;grid-column:1/-1;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  border-top:1px solid var(--axdash-control-line);
+}
+.axdash .axdash-overview-stats button{
+  display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;
+  min-width:0;min-height:45px;padding:7px 13px;
+  border:0;border-right:1px solid var(--axdash-control-line);
+  border-radius:0;background:transparent;text-align:left;cursor:pointer;
+  transition:background-color 150ms ease;
+}
+.axdash .axdash-overview-stats button:first-child{padding-left:0}
+.axdash .axdash-overview-stats button:last-child{border-right:0;padding-right:0}
+.axdash .axdash-overview-stats button:hover{background:color-mix(in srgb,var(--axdash-control-accent) 8%,transparent)}
+.axdash .axdash-overview-stats svg{color:var(--axdash-control-accent)}
+.axdash .axdash-overview-stats span{
+  min-width:0;overflow:hidden;color:var(--axdash-control-muted)!important;
+  font:800 8px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.065em;text-overflow:ellipsis;white-space:nowrap;
+}
+.axdash .axdash-overview-stats b{
+  color:var(--axdash-control-text);font:750 17px/1 "Space Grotesk",Inter,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.axdash .axdash-workspace-index{
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.axdash .axdash-workspace-index-heading{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--axdash-control-line);
+}
+.axdash .axdash-workspace-index-heading>span{
+  color:var(--axdash-control-accent)!important;
+  font:800 8px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.13em;
+}
+.axdash .axdash-workspace-index-heading h2{
+  margin:0;color:var(--axdash-control-text)!important;font-size:15px;font-weight:700;letter-spacing:-.02em;
+}
+.axdash .axdash-workspace-index-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+  border-top:1px solid var(--axdash-control-line);border-left:1px solid var(--axdash-control-line);
+}
+.axdash .axdash-workspace-index-grid button{
+  display:grid;grid-template-columns:20px 22px minmax(0,1fr) 14px;
+  align-items:center;gap:8px;min-width:0;min-height:55px;
+  padding:8px 11px;border:0;border-right:1px solid var(--axdash-control-line);
+  border-bottom:1px solid var(--axdash-control-line);border-radius:0;
+  background:var(--axdash-control-panel);color:var(--axdash-control-text);
+  text-align:left;cursor:pointer;
+  transition:background-color 150ms ease,color 150ms ease;
+}
+.axdash .axdash-workspace-index-grid button:hover{
+  background:var(--axdash-control-raised);color:var(--axdash-control-text);
+}
+.axdash .axdash-workspace-code{
+  color:var(--axdash-control-muted)!important;
+  font:700 8px/1 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.axdash .axdash-workspace-index-grid button>svg:first-of-type{
+  color:var(--axdash-control-accent);width:18px;height:18px;
+}
+.axdash .axdash-workspace-index-grid button>svg:last-of-type{color:var(--axdash-control-muted);width:13px;height:13px}
+.axdash .axdash-workspace-index-grid button strong{
+  min-width:0;overflow-wrap:anywhere;color:var(--axdash-control-text)!important;
+  font-size:11px;font-weight:700;line-height:1.2;
+}
+.axdash .axdash-workspace-index-grid button:focus-visible,
+.axdash .axdash-overview-stats button:focus-visible{
+  outline:2px solid var(--axdash-control-accent);outline-offset:-3px;
+}
+.axdash .axdash-panel{
+  padding:17px 18px;
+  border:1px solid var(--axdash-control-line);
+  border-radius:9px;
+  background:var(--axdash-control-panel);
+  box-shadow:none;
+}
+.axdash .axdash-panel-heading{gap:12px;margin-bottom:11px}
+.axdash .axdash-kicker{
+  color:var(--axdash-control-accent)!important;
+  font:800 9px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.12em;
+}
+.axdash .axdash-panel-heading h2{
+  margin:5px 0 0;color:var(--axdash-control-text)!important;
+  font-size:17px;font-weight:720;letter-spacing:-.03em;line-height:1.2;
+}
+.axdash .axdash-panel-heading p{
+  margin:5px 0 0;color:var(--axdash-control-muted)!important;
+  font-size:11px;line-height:1.5;
+}
+.axdash .axdash-text-action,.axdash .axdash-panel-link,.axdash .axdash-panel-footer button{
+  min-height:40px;border:1px solid var(--axdash-control-line);border-radius:7px;
+  background:var(--axdash-control-raised);color:var(--axdash-control-accent)!important;
+  font-size:10px;font-weight:750;
+}
+.axdash .axdash-search{
+  min-height:46px;border-color:var(--axdash-control-line);
+  border-radius:7px;background:var(--axdash-control-bg);color:var(--axdash-control-muted);
+}
+.axdash .axdash-search input{color:var(--axdash-control-text)!important;font-size:12px}
+.axdash .axdash-search input::placeholder{color:var(--axdash-control-muted)!important;opacity:1}
+.axdash .axdash-filterbar button{
+  min-height:36px;padding:0 11px;border:1px solid var(--axdash-control-line);
+  border-radius:6px;background:var(--axdash-control-raised);
+  color:var(--axdash-control-muted)!important;font-size:10px;font-weight:650;
+}
+.axdash .axdash-filterbar button b{color:var(--axdash-control-text)!important}
+.axdash .axdash-filterbar button.is-active{
+  border-color:var(--axdash-control-accent);background:color-mix(in srgb,var(--axdash-control-accent) 13%,var(--axdash-control-panel));
+  color:var(--axdash-control-text)!important;
+}
+.axdash .axdash-operation-row{
+  min-height:66px;padding:10px 5px;border-bottom-color:var(--axdash-control-line);
+}
+.axdash .axdash-operation-symbol{
+  width:36px;height:36px;border:1px solid var(--axdash-control-line);
+  border-radius:7px;background:var(--axdash-control-raised);color:var(--axdash-control-accent);
+}
+.axdash .axdash-operation-main strong{color:var(--axdash-control-text)!important;font-size:12px;font-weight:700}
+.axdash .axdash-operation-main small,.axdash .axdash-operation-meta{
+  color:var(--axdash-control-muted)!important;font-size:10px;opacity:1!important;
+}
+.axdash .axdash-operation-end>b{color:var(--axdash-control-text)!important;font-size:11px}
+.axdash .axdash-status{
+  max-width:140px;padding:4px 8px;border-radius:5px;
+  color:var(--axdash-control-text)!important;font-size:9px;font-weight:700;
+}
+.axdash .axdash-status-running{color:#ffd18f!important}
+.axdash .axdash-status-complete{color:#8fe0bb!important}
+.axdash .axdash-status-quality-hold,.axdash .axdash-status-delayed{color:#ffaaa3!important}
+.axdash .axdash-priority-list strong{color:var(--axdash-control-text)!important;font-size:11px}
+.axdash .axdash-priority-list small{color:var(--axdash-control-muted)!important;font-size:10px;opacity:1!important}
+.axdash .axdash-all-clear{color:var(--axdash-control-muted)!important;font-size:11px}
+.axdash .axdash-all-clear svg{color:#79d8ad}
+.axdash .axdash-panel-footer{color:var(--axdash-control-muted)!important;font-size:10px}
+.axdash .axdash-production-banner{
+  border-top:2px solid var(--axdash-control-accent);
+  background:var(--axdash-control-panel);
+}
+.axdash .axdash-production-banner h2{color:var(--axdash-control-text)!important;font-size:20px}
+.axdash .axdash-production-banner p{color:var(--axdash-control-muted)!important;font-size:11px}
+.axdash .axdash-completion-ring{width:82px;height:82px;flex-basis:82px}
+.axdash .axdash-completion-ring>span{background:var(--axdash-control-panel)}
+.axdash .axdash-completion-ring strong{color:var(--axdash-control-text)}
+.axdash .axdash-factory-data-note,
+.axdash .axdash-factory-caption,
+.axdash .axdash-fleet-scene-caption{
+  color:var(--axdash-control-muted)!important;font-size:10px;line-height:1.5;
+}
+.axdash .axdash-factory-panel h2,
+.axdash .axdash-fleet-panel h2{color:var(--axdash-control-text)!important}
+.axdash .axdash-factory-panel p,
+.axdash .axdash-fleet-panel p{color:var(--axdash-control-muted)!important;font-size:11px;opacity:1!important}
+.axdash .axdash-machine-unit,
+.axdash .axdash-fleet-register-row{
+  border-color:var(--axdash-control-line)!important;border-radius:7px!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-text)!important;
+}
+.axdash .axdash-machine-unit :is(strong,small),
+.axdash .axdash-fleet-register-row :is(strong,small){color:var(--axdash-control-text)!important;opacity:1!important}
+.axdash .axdash-insights-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.axdash .axdash-insights-kpis .axdash-metric{
+  min-height:76px;padding:10px;border-radius:7px;
+  border-color:var(--axdash-control-line);background:var(--axdash-control-panel);box-shadow:none;
+}
+.axdash .axdash-metric-icon{
+  width:34px;height:34px;flex-basis:34px;
+  border:1px solid var(--axdash-control-line);border-radius:7px;
+  background:var(--axdash-control-raised);color:var(--axdash-control-accent);
+}
+.axdash .axdash-metric-copy small{color:var(--axdash-control-muted)!important;font-size:10px;opacity:1!important}
+.axdash .axdash-metric-copy strong{color:var(--axdash-control-text)!important;font-size:22px}
+.axdash .axdash-metric-copy em{color:var(--axdash-control-muted)!important;font-size:9px;opacity:1!important}
+.axdash .axdash-insights-grid{gap:12px}
+.axdash .axdash-insights-grid>.axdash-panel,
+.axdash .axdash-insight-footer{background:var(--axdash-control-panel)}
+.axdash .axdash-insight-footer h2{color:var(--axdash-control-text)!important}
+.axdash .axdash-insight-footer p{color:var(--axdash-control-muted)!important;font-size:11px;line-height:1.55}
+.axdash .axdash-priority-count{color:var(--axdash-control-text)!important}
+.axdash .axdash-footer{
+  border:0;border-top:1px solid var(--axdash-control-line);border-radius:0;
+  background:transparent;color:var(--axdash-control-muted)!important;
+}
+.axdash .axdash-footer span{color:var(--axdash-control-muted)!important;font-size:10px}
+
+/* Atlas becomes a branch navigator and one horizontal traveller, not a list
+   of every branch at once. The selected-stage inspector remains synchronized. */
+.axdash .oa-atlas{
+  margin:0;
+  overflow:hidden;
+  border:1px solid var(--oa-line);
+  border-top:2px solid var(--oa-accent);
+  border-radius:9px;
+  background:var(--oa-panel);
+  box-shadow:none;
+}
+.axdash .oa-atlas:before{display:none}
+.axdash .oa-header{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:16px;padding:15px 17px 12px;border-bottom:1px solid var(--oa-line);
+}
+.axdash .oa-eyebrow,.axdash .oa-view-kicker,.axdash .oa-focus-head,.axdash .oa-view-caption>span{
+  color:var(--oa-accent)!important;font-size:9px;letter-spacing:.11em;
+}
+.axdash .oa-heading-copy h2{margin:6px 0 0;color:var(--oa-text)!important;font-size:clamp(18px,2vw,24px)}
+.axdash .oa-heading-copy p{margin:6px 0 0;color:var(--oa-muted)!important;font-size:10px}
+.axdash .oa-route-stamp{border-color:var(--oa-line)}
+.axdash .oa-route-stamp>span{color:var(--oa-muted)!important;font-size:8px}
+.axdash .oa-route-stamp strong{color:var(--oa-accent);font-size:23px}
+.axdash .oa-route-stamp small{color:var(--oa-text)!important;font-size:10px}
+.axdash .oa-lens-bar{
+  display:flex;gap:0;padding:0 14px;background:transparent;
+  border-bottom:1px solid var(--oa-line);
+}
+.axdash .oa-lens-button{
+  flex:0 1 140px;justify-content:center;min-height:43px;padding:7px 12px;
+  border:0;border-bottom:2px solid transparent;background:transparent;
+  color:var(--oa-muted);text-align:center;
+}
+.axdash .oa-lens-button strong{color:inherit;font-size:10px}
+.axdash .oa-lens-button small{display:none}
+.axdash .oa-lens-button.is-active{
+  border-bottom-color:var(--oa-accent);background:transparent;
+  color:var(--oa-text);box-shadow:none;
+}
+.axdash .oa-workspace{grid-template-columns:minmax(0,1.55fr) minmax(230px,.72fr)}
+.axdash .oa-main{min-width:0;padding:13px 15px}
+.axdash .oa-route-toolbar{
+  display:flex;align-items:end;justify-content:space-between;gap:14px;
+  margin:0 0 9px;padding:0 0 10px;border-bottom:1px solid var(--oa-line);
+}
+.axdash .oa-branch-field{display:flex;flex-direction:column;gap:5px;min-width:min(260px,55%)}
+.axdash .oa-branch-field>span{
+  color:var(--oa-muted)!important;font:800 8px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
+  letter-spacing:.1em;
+}
+.axdash .oa-branch-field select{
+  width:100%;min-height:42px;padding:0 33px 0 11px;
+  border:1px solid var(--oa-line);border-radius:6px;
+  background:var(--oa-raised);color:var(--oa-text)!important;
+  font-size:11px;font-weight:700;
+}
+.axdash .oa-route-readout{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px 13px}
+.axdash .oa-route-readout span{
+  color:var(--oa-muted)!important;font:600 9px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+.axdash .oa-route-readout b{color:var(--oa-text);font-size:12px}
+.axdash .oa-route-scroll{
+  width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:var(--oa-accent) var(--oa-raised);
+  scroll-snap-type:x proximity;
+}
+.axdash .oa-route-scroll:focus-visible{outline:2px solid var(--oa-accent);outline-offset:3px}
+.axdash .oa-route-track{
+  display:flex;align-items:center;gap:0;width:max-content;min-width:100%;
+  padding:12px 5px 16px;
+}
+.axdash .oa-route-stop{display:flex;align-items:center;flex:0 0 auto;scroll-snap-align:start}
+.axdash .oa-route-connector{
+  display:flex;align-items:center;justify-content:center;gap:0;
+  width:37px;flex:0 0 37px;color:var(--oa-accent);
+}
+.axdash .oa-route-connector i{width:17px;height:1px;background:var(--oa-line)}
+.axdash .oa-stage{
+  position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  width:176px;min-height:132px;padding:11px 12px;
+  border:1px solid var(--oa-line);border-left:3px solid var(--oa-muted);
+  border-radius:7px;background:var(--oa-raised);color:var(--oa-text);
+  text-align:left;cursor:pointer;box-shadow:none;
+  transition:border-color 170ms ease,background-color 170ms ease,transform 170ms ease;
+}
+.axdash .oa-stage:hover{transform:translateY(-2px);border-color:var(--oa-accent)}
+.axdash .oa-stage.is-selected{
+  border-color:var(--oa-accent);border-left:3px solid var(--oa-lime,var(--oa-accent));
+  background:color-mix(in srgb,var(--oa-accent) 11%,var(--oa-raised));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--oa-accent) 20%,transparent);
+}
+.axdash .oa-stage-current{
+  position:absolute;inset:0;pointer-events:none;
+  border:1px solid var(--oa-accent);border-radius:6px;
+}
+.axdash .oa-stage-top small{color:var(--oa-muted)!important;font-size:9px;font-weight:800}
+.axdash .oa-stage>strong{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;min-height:31px;white-space:normal;
+  color:var(--oa-text)!important;font-size:12px;font-weight:700;line-height:1.3;
+}
+.axdash .oa-stage-resource{color:var(--oa-muted)!important;font-size:10px}
+.axdash .oa-stage-bottom em{color:var(--oa-muted)!important;font-size:9px}
+.axdash .oa-stage-bottom b{color:var(--oa-text);font-size:11px}
+.axdash .oa-status-dot{width:8px;height:8px;background:#57bd98;box-shadow:0 0 0 3px rgba(87,189,152,.12)}
+.axdash .oa-status-dot.is-alert{background:var(--oa-red);box-shadow:0 0 0 3px rgba(228,117,109,.13)}
+.axdash .oa-progress{height:3px;background:color-mix(in srgb,var(--oa-muted) 25%,transparent)}
+.axdash .oa-progress b{background:var(--oa-accent)}
+.axdash .oa-route-note{
+  margin:0;padding:0 5px 10px;color:var(--oa-muted)!important;
+  font-size:9px;line-height:1.45;
+}
+.axdash .oa-link-logic{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:0;padding:9px 5px 0;border:0;border-top:1px solid var(--oa-line);
+  border-radius:0;background:transparent;
+}
+.axdash .oa-link-logic>div:first-child{display:flex;align-items:center;gap:10px}
+.axdash .oa-link-logic>div:first-child strong{color:var(--oa-text);font-size:10px}
+.axdash .oa-link-logic>p{
+  max-width:50%;margin:0;color:var(--oa-muted)!important;font-size:9px;line-height:1.4;
+}
+.axdash .oa-focus{
+  display:flex;flex-direction:column;min-width:0;padding:14px;
+  border-left:1px solid var(--oa-line);background:var(--oa-raised);
+}
+.axdash .oa-focus-head{color:var(--oa-muted)!important;font-size:8px}
+.axdash .oa-focus-head small{color:var(--oa-muted)!important}
+.axdash .oa-focus h3{margin:10px 0 4px;color:var(--oa-text)!important;font-size:16px}
+.axdash .oa-focus>p{color:var(--oa-muted)!important;font-size:10px}
+.axdash .oa-focus-status{margin-top:12px}
+.axdash .oa-focus-status strong{color:var(--oa-text)!important;font-size:11px}
+.axdash .oa-focus-status b{color:var(--oa-accent)}
+.axdash .oa-focus-progress{height:4px;background:var(--oa-line)}
+.axdash .oa-focus-progress i{background:var(--oa-accent)}
+.axdash .oa-focus-quantities>div{
+  padding:8px;border:1px solid var(--oa-line);border-radius:6px;background:var(--oa-panel);
+}
+.axdash .oa-focus-quantities small,.axdash .oa-focus-fields small{
+  color:var(--oa-muted)!important;font-size:9px;letter-spacing:.06em;
+}
+.axdash .oa-focus-quantities strong{color:var(--oa-text);font-size:15px}
+.axdash .oa-focus-fields strong{color:var(--oa-text)!important;font-size:10px}
+.axdash .oa-open-record{
+  min-height:42px;border:1px solid var(--oa-accent);border-radius:6px;
+  background:color-mix(in srgb,var(--oa-accent) 12%,var(--oa-panel));
+  color:var(--oa-text)!important;
+}
+.axdash .oa-related{margin-top:12px}
+.axdash .oa-related button{border-top-color:var(--oa-line);color:var(--oa-text)}
+.axdash .oa-related button small{color:var(--oa-muted)!important}
+.axdash .oa-related button b{color:var(--oa-text)!important}
+.axdash .oa-related>p{color:var(--oa-muted)!important;font-size:9px}
+.axdash .oa-provenance{color:var(--oa-muted)!important;font-size:9px}
+.axdash .oa-empty{color:var(--oa-muted)!important}
+.axdash .oa-empty strong{color:var(--oa-text)!important}
+.axdash .oa-empty span{color:var(--oa-muted)!important}
+
+/* Contrast guard: the global theme bridge must not fade dashboard copy. */
+.app-shell[data-theme] .page-content .axdash :is(p,small,label,dt,dd,.eyebrow,.axdash-kicker,.axdash-operation-meta,.axdash-operation-main small,.axdash-metric-copy small,.axdash-metric-copy em,.oa-view-caption,.oa-focus-fields small){
+  color:var(--axdash-control-muted)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash :is(h1,h2,h3,h4,strong,b){
+  -webkit-text-fill-color:currentColor!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-overview-heading h1,
+.app-shell[data-theme] .page-content .axdash .axdash-overview-total strong,
+.app-shell[data-theme] .page-content .axdash .axdash-panel-heading h2,
+.app-shell[data-theme] .page-content .axdash .oa-heading-copy h2,
+.app-shell[data-theme] .page-content .axdash .oa-focus h3{
+  color:var(--axdash-control-text)!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-workspace-index-heading h2,
+.app-shell[data-theme] .page-content .axdash .axdash-workspace-index-grid button strong{
+  color:var(--axdash-control-text)!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-overview-stats b,
+.app-shell[data-theme] .page-content .axdash .axdash-metric-copy strong,
+.app-shell[data-theme] .page-content .axdash .oa-stage>strong{
+  color:var(--axdash-control-text)!important;
+}
+
+@media(max-width:760px){
+  .axdash .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 88px!important;
+    overflow:visible!important;
+  }
+  .axdash .axdash-mode-group{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .axdash .axdash-mode{
+    flex-direction:column;gap:4px;min-height:54px!important;
+    padding:6px 2px!important;border-radius:7px;
+  }
+  .axdash .axdash-mode>svg{width:16px;height:16px}
+  .axdash .axdash-mode strong{font-size:8px;line-height:1.1}
+  .axdash .axdash-all-modules{
+    min-width:0;width:100%;min-height:54px!important;
+    padding:5px 4px!important;font-size:8px;white-space:normal;
+  }
+  .axdash .axdash-all-modules span{max-width:54px;white-space:normal;line-height:1.2}
+  .axdash .axdash-data-meta{min-height:29px;padding-bottom:7px}
+  .axdash .axdash-overview-pulse{padding:15px 14px 12px;gap:12px}
+  .axdash .axdash-overview-heading h1{font-size:24px}
+  .axdash .axdash-overview-heading p{font-size:11px}
+  .axdash .axdash-overview-total{min-width:84px;padding-left:12px}
+  .axdash .axdash-overview-total strong{font-size:34px}
+  .axdash .axdash-overview-total span{font-size:7px;text-align:right}
+  .axdash .axdash-overview-stats button{
+    grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto auto;
+    gap:3px 6px;min-height:54px;padding:6px 7px;
+  }
+  .axdash .axdash-overview-stats button:first-child{padding-left:0}
+  .axdash .axdash-overview-stats button:last-child{padding-right:0}
+  .axdash .axdash-overview-stats svg{width:15px;height:15px}
+  .axdash .axdash-overview-stats span{font-size:7px}
+  .axdash .axdash-overview-stats b{grid-column:2;font-size:16px}
+  .axdash .axdash-workspace-index-heading{align-items:flex-start;flex-direction:column;gap:4px}
+  .axdash .axdash-workspace-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .axdash .axdash-workspace-index-grid button{grid-template-columns:17px 19px minmax(0,1fr) 12px;gap:6px;min-height:50px;padding:7px 8px}
+  .axdash .axdash-workspace-index-grid button strong{font-size:10px}
+  .axdash .axdash-panel{padding:13px}
+  .axdash .axdash-panel-heading{flex-wrap:wrap}
+  .axdash .axdash-insights-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .axdash .axdash-insights-kpis .axdash-metric{min-height:69px;padding:8px}
+  .axdash .axdash-insights-grid{grid-template-columns:minmax(0,1fr)}
+  .axdash .oa-header{grid-template-columns:minmax(0,1fr) auto;padding:13px 12px 11px;gap:10px}
+  .axdash .oa-heading-copy h2{font-size:18px}
+  .axdash .oa-heading-copy p{font-size:9px}
+  .axdash .oa-route-stamp{min-width:64px;padding-left:9px}
+  .axdash .oa-route-stamp strong{font-size:20px}
+  .axdash .oa-lens-bar{padding:0 8px}
+  .axdash .oa-lens-button{flex:1 1 0;min-width:0;min-height:48px;padding:6px 4px}
+  .axdash .oa-lens-button strong{font-size:9px}
+  .axdash .oa-workspace{grid-template-columns:minmax(0,1fr)}
+  .axdash .oa-main{padding:10px 11px 12px}
+  .axdash .oa-route-toolbar{align-items:flex-start;flex-direction:column;gap:7px}
+  .axdash .oa-branch-field{width:100%;min-width:0}
+  .axdash .oa-branch-field select{min-height:44px}
+  .axdash .oa-route-readout{justify-content:flex-start}
+  .axdash .oa-route-readout span{font-size:8px}
+  .axdash .oa-route-scroll{
+    border:1px solid color-mix(in srgb,var(--oa-accent) 13%,var(--oa-line));
+    border-radius:8px;
+    background-color:color-mix(in srgb,var(--oa-panel) 72%,transparent);
+    background-image:linear-gradient(to right,color-mix(in srgb,var(--oa-accent) 5%,transparent) 1px,transparent 1px),
+      linear-gradient(to bottom,color-mix(in srgb,var(--oa-accent) 5%,transparent) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  .axdash .oa-route-track{padding:9px 5px 12px}
+  .axdash .oa-stage{
+    width:calc(50vw - 56px);min-width:120px;max-width:154px;
+    min-height:130px;padding:9px 9px;gap:6px;
+  }
+  .axdash .oa-stage>strong{font-size:10px;min-height:28px}
+  .axdash .oa-stage-resource{font-size:8px}
+  .axdash .oa-stage-bottom em{font-size:8px}
+  .axdash .oa-route-connector{width:16px;flex-basis:16px}
+  .axdash .oa-route-connector i{width:8px}
+  .axdash .oa-route-note{font-size:8px}
+  .axdash .oa-link-logic{align-items:flex-start;flex-direction:column;gap:5px}
+  .axdash .oa-link-logic>p{max-width:none}
+}
+@media(max-width:430px){
+  .axdash{padding-left:9px;padding-right:9px}
+  .axdash .axdash-modebar{grid-template-columns:minmax(0,1fr) 76px!important;gap:5px}
+  .axdash .axdash-mode-group{gap:3px}
+  .axdash .axdash-mode{min-height:52px!important}
+  .axdash .axdash-mode strong{font-size:7.5px}
+  .axdash .axdash-all-modules{font-size:7px}
+  .axdash .axdash-overview-pulse{grid-template-columns:minmax(0,1fr) 78px;gap:10px;padding:13px 11px 10px}
+  .axdash .axdash-overview-heading>span{font-size:7px;letter-spacing:.09em}
+  .axdash .axdash-overview-heading h1{font-size:22px}
+  .axdash .axdash-overview-heading p{font-size:10px}
+  .axdash .axdash-overview-total{min-width:0;padding-left:9px}
+  .axdash .axdash-overview-total strong{font-size:30px}
+  .axdash .axdash-overview-total span{font-size:6px;letter-spacing:.08em}
+  .axdash .axdash-overview-stats button{padding-left:4px;padding-right:4px;gap:3px}
+  .axdash .axdash-overview-stats span{font-size:6.5px}
+  .axdash .axdash-workspace-index-grid button{grid-template-columns:15px 17px minmax(0,1fr) 10px;gap:5px;padding:6px}
+  .axdash .axdash-workspace-index-grid button strong{font-size:9px}
+  .axdash .oa-header{grid-template-columns:minmax(0,1fr) auto}
+  .axdash .oa-heading-copy h2{font-size:16px}
+  .axdash .oa-heading-copy p{font-size:8px}
+  .axdash .oa-route-stamp{min-width:56px}
+  .axdash .oa-route-stamp>span{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash .axdash-mode,.axdash .axdash-overview-stats button,
+  .axdash .axdash-workspace-index-grid button,.axdash .oa-stage{
+    transition:none!important;scroll-behavior:auto!important;
+  }
+}
+
+/* Precision surfaces: remove the old repeated accent rail and finish operation glyphs. */
+.axdash[data-component-variant="industrial"] .axdash-panel,
+.axdash[data-component-variant="industrial"] .axdash-metric{
+  border-left:1px solid var(--axdash-control-line)!important;
+}
+.axdash .axdash-operation-symbol{position:relative;overflow:hidden}
+.axdash .axdash-operation-symbol:after{
+  content:"";position:absolute;inset:auto 3px 3px auto;width:6px;height:6px;
+  border-right:1px solid var(--axdash-control-accent);border-bottom:1px solid var(--axdash-control-accent);
+  opacity:.8;pointer-events:none;
+}
+.axdash .axdash-operation-symbol svg{position:relative;z-index:1}
+
+.axdash .oa-stage-top{justify-content:space-between}
+.axdash .oa-stage-icon{
+  display:grid;place-items:center;width:24px;height:24px;margin-left:auto;
+  border:1px solid var(--oa-line);border-radius:6px;
+  background:color-mix(in srgb,var(--oa-accent) 9%,var(--oa-panel));
+  color:var(--oa-accent);
+}
+.axdash .oa-stage-icon svg{display:block}
+
+/* Override the global theme bridge on dashboard-owned form controls. */
+.app-shell[data-theme] .page-content .axdash .oa-branch-field select{
+  background:var(--axdash-control-raised)!important;
+  border-color:var(--axdash-control-line)!important;
+  color:var(--axdash-control-text)!important;
+  caret-color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-search input{
+  background:transparent!important;
+  color:var(--axdash-control-text)!important;
+  caret-color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash .axdash-search input::placeholder{
+  color:var(--axdash-control-muted)!important;opacity:1!important;
+}
+@media(max-width:430px){
+  .axdash .axdash-all-modules{flex-direction:column;gap:2px}
+}
+
+/* Higher-specificity navigation override: win against legacy mobile flex rules
+   that otherwise re-expand the four perspectives into a scrollable block. */
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 112px!important;
+  gap:9px!important;
+  overflow:visible!important;
+}
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;
+}
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+  display:flex!important;flex:initial!important;width:auto!important;min-width:0!important;
+  min-height:50px!important;max-width:none!important;
+}
+.axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+  display:flex!important;flex:initial!important;grid-column:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+}
+@media(max-width:760px){
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 88px!important;gap:8px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    flex-direction:column!important;min-height:54px!important;padding:6px 2px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    flex-direction:column!important;min-height:54px!important;padding:5px 4px!important;
+  }
+}
+@media(max-width:430px){
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 76px!important;gap:5px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    min-height:52px!important;padding:5px 1px!important;
+  }
+  .axdash.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    min-height:54px!important;gap:2px!important;
+  }
+}
+
+/* Final theme authority for the live dashboard root. This selector outranks
+   legacy visual-style and theme bridge rules regardless of import order. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"]{
+  --axdash-control-bg:#0c1720!important;
+  --axdash-control-panel:#142633!important;
+  --axdash-control-raised:#1d3442!important;
+  --axdash-control-line:#355160!important;
+  --axdash-control-muted:#b7c7cf!important;
+  --axdash-control-text:#edf5f7!important;
+  --axdash-control-accent:#58c4d2!important;
+  --axdash-control-cyan:#58c4d2!important;
+  --axdash-control-lime:#f3ab58!important;
+  --axdash-control-amber:#f3ab58!important;
+  --axdash-control-red:#df7772!important;
+  /* Keep every legacy dashboard alias aligned with the industrial cyan palette.
+     Red is reserved for real exception, breakdown and failure states. */
+  --axdash-accent:#58c4d2!important;
+  --axdash-lime:#58c4d2!important;
+  --axdash-cyan:#7ecbd4!important;
+  --axdash-amber:#d7a34e!important;
+  --axdash-red:#df7772!important;
+  --dash-accent:#58c4d2!important;
+  --dash-cyan:#7ecbd4!important;
+  --dash-ink:#edf5f7!important;
+  --dash-muted:#b7c7cf!important;
+  --dash-line:#355160!important;
+  --dash-panel:#142633!important;
+  --dash-raised:#1d3442!important;
+  color-scheme:dark!important;
+  color:#edf5f7!important;
+  background:#0c1720!important;
+  background-color:#0c1720!important;
+}
+
+/* Final composition authority for the industrial preset. These selectors outrank
+   the older Fieldbook layout rules that hard-coded six columns and paper panels. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  border-top:1px solid var(--axdash-control-line)!important;
+  border-left:1px solid var(--axdash-control-line)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
+  display:grid!important;
+  grid-template-columns:20px 22px minmax(0,1fr) 14px!important;
+  align-items:center!important;min-width:0!important;min-height:55px!important;
+  padding:8px 11px!important;
+  border:0!important;border-right:1px solid var(--axdash-control-line)!important;
+  border-bottom:1px solid var(--axdash-control-line)!important;
+  border-radius:0!important;background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(3n){
+  border-right:0!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:hover{
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
+  display:block!important;width:17px!important;height:17px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-overview-pulse{
+  border:1px solid var(--axdash-control-line)!important;
+  border-top:3px solid var(--axdash-control-accent)!important;
+  border-radius:9px!important;
+  background:var(--axdash-control-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-panel{
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:9px!important;
+  background:var(--axdash-control-panel)!important;
+  box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-metric{
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:7px!important;
+  background:var(--axdash-control-panel)!important;
+  box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-insights-kpis .axdash-metric{
+  min-height:76px!important;
+}
+@media(max-width:1120px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:680px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button{
+    grid-template-columns:17px 19px minmax(0,1fr) 12px!important;
+    min-height:50px!important;padding:7px 8px!important;
+    border-right:1px solid var(--axdash-control-line)!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-workspace-index-grid button:nth-child(2n){
+    border-right:0!important;
+  }
+}
+
+/* Keep the perspective controls and All Modules on one shared track.
+   Include both root attributes to outrank legacy mobile Fieldbook selectors. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-modebar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 112px!important;
+  grid-template-rows:1fr!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  overflow:visible!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode-group{
+  display:grid!important;grid-column:1!important;grid-row:1!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  min-width:0!important;width:100%!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode{
+  display:flex!important;flex:initial!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  min-width:0!important;width:auto!important;min-height:50px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
+  display:block!important;flex:0 0 auto!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode strong{
+  white-space:normal!important;text-align:center!important;line-height:1.1!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-all-modules{
+  display:flex!important;grid-column:2!important;grid-row:1!important;
+  align-self:stretch!important;justify-self:stretch!important;
+  flex:initial!important;width:auto!important;min-width:0!important;max-width:none!important;
+}
+@media(max-width:680px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 76px!important;
+    grid-template-rows:1fr!important;gap:4px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode{
+    flex-direction:column!important;gap:3px!important;min-height:54px!important;padding:5px 2px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode strong{
+    font-size:8px!important;white-space:normal!important;line-height:1.05!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-all-modules{
+    flex-direction:column!important;gap:2px!important;min-height:54px!important;
+    padding:4px!important;white-space:normal!important;font-size:7px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-all-modules span{
+    max-width:62px!important;white-space:normal!important;line-height:1.1!important;
+  }
+}
+
+/* Shop Floor: show the actual execution pulse first and keep the asset register
+   dense enough to scan without turning the view into a long stack. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-height:80px!important;padding:12px 15px!important;
+  border:1px solid var(--axdash-control-line)!important;border-top:2px solid var(--axdash-control-accent)!important;
+  border-radius:8px!important;background:var(--axdash-control-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner h2{
+  margin:4px 0!important;font-size:18px!important;color:var(--axdash-control-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-banner p{
+  margin:4px 0 0!important;font-size:10px!important;color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring{
+  width:70px!important;height:70px!important;flex-basis:70px!important;padding:5px!important;
+  background:conic-gradient(var(--axdash-control-accent) var(--completion,0%),var(--axdash-control-raised) 0);
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring>span{
+  border:0!important;background:var(--axdash-control-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-completion-ring strong{
+  font-size:17px!important;color:var(--axdash-control-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric{
+  min-height:66px!important;padding:8px 9px!important;gap:8px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:7px!important;
+  background:var(--axdash-control-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-icon{
+  width:29px!important;height:29px!important;flex-basis:29px!important;border-radius:6px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy small{
+  font-size:9px!important;color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy strong{
+  margin-top:1px!important;font-size:19px!important;color:var(--axdash-control-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics .axdash-metric-copy em{
+  display:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel{
+  padding:13px 15px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel .axdash-panel-heading{
+  margin-bottom:5px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-panel .axdash-panel-heading p{
+  font-size:10px!important;color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-factory-data-note{
+  padding-top:8px!important;font-size:9px!important;color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-panel{
+  padding:13px 15px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-layout{
+  grid-template-columns:minmax(0,1.4fr) minmax(235px,.8fr)!important;gap:10px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene{
+  min-height:0!important;padding:11px!important;border:1px solid var(--axdash-control-line)!important;
+  border-radius:7px!important;background:var(--axdash-control-bg)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene:before{
+  opacity:.12!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-unit{
+  min-height:116px!important;padding:8px!important;gap:5px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:6px!important;
+  background:var(--axdash-control-panel)!important;box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-visual{
+  width:30px!important;height:28px!important;border-radius:5px!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-accent)!important;box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector{
+  min-width:0!important;padding:11px!important;border:1px solid var(--axdash-control-line)!important;
+  border-radius:7px!important;background:var(--axdash-control-panel)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector-art{
+  width:43px!important;height:39px!important;margin:7px 0!important;
+  border:1px solid var(--axdash-control-line)!important;background:var(--axdash-control-raised)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector h3{
+  margin:5px 0 2px!important;color:var(--axdash-control-text)!important;font-size:14px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector p{
+  margin:2px 0 7px!important;color:var(--axdash-control-muted)!important;font-size:9px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid{
+  gap:5px!important;margin-bottom:8px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid div{
+  padding:6px!important;border:1px solid var(--axdash-control-line)!important;border-radius:5px!important;
+  background:var(--axdash-control-bg)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid dt{
+  color:var(--axdash-control-muted)!important;font-size:8px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-detail-grid dd{
+  margin-top:3px!important;color:var(--axdash-control-text)!important;font-size:9px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-worklist-footer{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;margin-top:9px!important;padding-top:9px!important;
+  border-top:1px solid var(--axdash-control-line)!important;color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-worklist-footer button{
+  min-height:38px!important;padding:6px 10px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:6px!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-accent)!important;
+}
+@media(max-width:680px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-production-metrics{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-layout{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-controls{
+    grid-template-columns:minmax(0,1fr)!important;gap:7px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-controls .axdash-filterbar{
+    justify-content:flex-start!important;flex-wrap:wrap!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-fleet-scene-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-machine-inspector-art{
+    display:none!important;
+  }
+}
+
+/* Feed the Atlas its own dashboard-local art-direction tokens; the global
+   Theme Studio tokens remain untouched for the 25-preset parity contract. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas{
+  --oa-line:var(--axdash-control-line)!important;
+  --oa-muted:var(--axdash-control-muted)!important;
+  --oa-text:var(--axdash-control-text)!important;
+  --oa-panel:var(--axdash-control-panel)!important;
+  --oa-raised:var(--axdash-control-raised)!important;
+  --oa-accent:var(--axdash-control-accent)!important;
+  background:var(--axdash-control-panel)!important;
+}
+
+/* The legacy global paper-theme text-fill rule is !important; explicitly
+   reset its fill colour inside this dark, dashboard-local art direction. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] :is(h1,h2,h3,h4,h5,h6,strong,b){
+  -webkit-text-fill-color:currentColor!important;
+}
+
+/* Inactive and active perspective labels must both remain readable against
+   the dark instrument surface, outranking the older paper-theme !important. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode{
+  color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode strong{
+  color:inherit!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode.is-active{
+  color:var(--axdash-control-text)!important;
+  border-bottom-color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode>svg{
+  color:var(--axdash-control-muted)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .axdash-mode.is-active>svg{
+  color:var(--axdash-control-accent)!important;
+}
+
+/* Layout invariants shared by all 25 visual presets. Theme changes may alter
+   palette, type, radius and surface treatment, but not navigation geometry. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 112px!important;
+  grid-template-rows:1fr!important;align-items:stretch!important;
+  gap:7px!important;overflow:visible!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+  display:grid!important;grid-column:1!important;grid-row:1!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+  display:flex!important;flex:initial!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;min-height:50px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode>svg{
+  display:block!important;flex:0 0 auto!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+  white-space:normal!important;text-align:center!important;line-height:1.15!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+  display:flex!important;grid-column:2!important;grid-row:1!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  flex:initial!important;align-self:stretch!important;justify-self:stretch!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid button{
+  display:grid!important;grid-template-columns:20px 22px minmax(0,1fr) 14px!important;
+  align-items:center!important;min-width:0!important;min-height:52px!important;
+}
+@media(max-width:680px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 76px!important;grid-template-rows:1fr!important;gap:4px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    flex-direction:column!important;gap:3px!important;min-height:54px!important;padding:5px 2px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+    font-size:8px!important;white-space:normal!important;line-height:1.05!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    flex-direction:column!important;gap:2px!important;min-height:54px!important;padding:4px!important;
+    font-size:7px!important;white-space:normal!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid button{
+    grid-template-columns:17px 19px minmax(0,1fr) 12px!important;min-height:50px!important;
+  }
+}
+
+
+/* Lens labels sit on a dark instrument panel even when the shell appearance is
+   light. Give the selected label high-contrast text; keep the accent on its
+   underline so the active state never depends on low-contrast coloured copy. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-lens-button strong{
+  color:var(--axdash-control-muted)!important;
+  -webkit-text-fill-color:var(--axdash-control-muted)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-lens-button.is-active strong{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  opacity:1!important;
+}
+
+
+/* Mobile inspector stays in the dashboard document flow, below the route.
+   A fixed portal obscures saved route content on short phone viewports. */
+@media(max-width:820px){
+  .axdash .oa-focus-desktop{display:none!important}
+  .axdash .oa-focus-mobile{
+    --oa-line:var(--axdash-control-line,var(--axdash-line,#355160));
+    --oa-muted:var(--axdash-control-muted,var(--axdash-muted,#b7c7cf));
+    --oa-text:var(--axdash-control-text,var(--axdash-text,#edf5f7));
+    --oa-panel:var(--axdash-control-panel,var(--axdash-panel,#142633));
+    --oa-raised:var(--axdash-control-raised,var(--axdash-raised,#1d3442));
+    --oa-accent:var(--axdash-control-accent,var(--axdash-accent,#58c4d2));
+    position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+    z-index:auto;margin:16px 0 4px;padding:0;border:1px solid var(--oa-line);border-radius:10px;
+    width:100%;min-width:0;background:var(--oa-panel);filter:none;box-shadow:0 10px 24px rgba(0,0,0,.12);
+    pointer-events:auto;
+  }
+  .axdash .oa-focus-mobile .oa-focus-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;min-height:56px;padding:10px 12px;
+    border:1px solid var(--oa-line);border-radius:10px;
+    background:var(--oa-raised);color:var(--oa-text);
+    text-align:left;pointer-events:auto;
+  }
+  .axdash .oa-focus-mobile[data-expanded="true"] .oa-focus-toggle{
+    border-radius:10px 10px 0 0;border-bottom-color:transparent;
+  }
+  .axdash .oa-focus-mobile .oa-focus-toggle>span{
+    display:flex;flex-direction:column;gap:4px;min-width:0;
+  }
+  .axdash .oa-focus-mobile .oa-focus-toggle small{
+    color:var(--oa-muted)!important;font:800 8px/1.2 "DM Mono",ui-monospace,monospace;letter-spacing:.1em;
+  }
+  .axdash .oa-focus-mobile .oa-focus-toggle strong{
+    overflow:hidden;color:var(--oa-text)!important;font-size:11px;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .axdash .oa-focus-mobile .oa-focus-toggle>b{
+    display:flex;align-items:center;gap:4px;flex:0 0 auto;
+    color:var(--oa-accent);font-size:9px;
+  }
+  .axdash .oa-focus-mobile .oa-focus-details{
+    max-height:0;overflow:hidden;visibility:hidden;opacity:0;
+    padding:0 12px;border:1px solid transparent;border-top:0;border-radius:0 0 10px 10px;
+    background:var(--oa-panel);pointer-events:none;
+    transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .18s ease,visibility .18s;
+  }
+  .axdash .oa-focus-mobile .oa-focus-details.is-expanded{
+    max-height:min(44dvh,420px);overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;scrollbar-width:thin;
+    padding:12px;border-color:var(--oa-line);border-top:0;
+    visibility:visible;opacity:1;pointer-events:auto;
+  }
+  .axdash .oa-focus-mobile .oa-focus-details .oa-focus-head{display:none}
+}
+@media(min-width:821px){
+  .axdash .oa-focus-mobile{display:none!important}
+  .axdash .oa-focus-desktop{display:flex}
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash .oa-focus-mobile .oa-focus-details{transition:none!important;scroll-behavior:auto!important}
+}
+
+
+/* The route-register disclosure exposes the saved graph semantics without
+   adding another always-open block to the mobile route journey. */
+.axdash .oa-link-logic{
+  display:block;margin:0;padding:0;border-top:1px solid var(--oa-line);
+}
+.axdash .oa-link-logic>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:44px;padding:8px 5px;list-style:none;cursor:pointer;
+}
+.axdash .oa-link-logic>summary::-webkit-details-marker{display:none}
+.axdash .oa-link-summary-title{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;min-width:0;
+}
+.axdash .oa-link-summary-title .oa-view-kicker{font-size:8px}
+.axdash .oa-link-summary-title>strong{color:var(--oa-text);font-size:10px}
+.axdash .oa-link-logic>summary>svg{
+  flex:0 0 auto;color:var(--oa-muted);transition:transform .18s ease;
+}
+.axdash .oa-link-logic[open]>summary>svg{transform:rotate(180deg)}
+.axdash .oa-link-summary-content{padding:0 5px 10px}
+.axdash .oa-relationship-types{
+  display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px;
+}
+.axdash .oa-relationship-types>span{
+  display:inline-flex;align-items:center;gap:5px;min-height:24px;
+  padding:3px 7px;border:1px solid var(--oa-line);border-radius:4px;
+  color:var(--oa-muted);font-size:8px;line-height:1.2;
+}
+.axdash .oa-relationship-types>span>b{
+  color:var(--oa-accent);font-size:9px;font-variant-numeric:tabular-nums;
+}
+.axdash .oa-link-summary-content>p{
+  max-width:none;margin:0;color:var(--oa-muted)!important;font-size:9px;line-height:1.45;
+}
+
+
+
+@media(max-width:820px){
+  /* Tablet widths keep the route rail full-width and move the inspector out
+     of the cramped two-column layout without changing other module breakpoints. */
+  .axdash .oa-workspace{grid-template-columns:minmax(0,1fr)!important}
+  .axdash .oa-main{min-width:0}
+  .axdash .oa-lens-button{min-height:48px}
+  .axdash .oa-stage-chip{min-height:48px}
+  .axdash .oa-full-route-link{min-height:48px}
+}
+/* A clear handoff to the full React Flow canvas keeps parallel/alternate
+   topology accessible without expanding the phone command surface. */
+.axdash .oa-route-actions{
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;
+}
+.axdash .oa-full-route-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:0 0 auto;min-height:44px;padding:7px 10px;
+  border:1px solid var(--oa-line);border-radius:6px;
+  background:color-mix(in srgb,var(--oa-accent) 7%,var(--oa-panel));
+  color:var(--oa-text);font-size:9px;font-weight:750;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.axdash .oa-full-route-link>svg{color:var(--oa-accent)}
+.axdash .oa-full-route-link:hover{
+  border-color:var(--oa-accent);
+  background:color-mix(in srgb,var(--oa-accent) 13%,var(--oa-panel));
+}
+.axdash .oa-full-route-link:active{transform:translateY(1px)}
+@media(max-width:760px){
+  .axdash .oa-route-actions{
+    display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;
+    width:100%;gap:7px;
+  }
+  .axdash .oa-full-route-link{width:100%;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash .oa-full-route-link{transition:none!important}
+}
+
+
+/* Timeline chips carry two independently labelled windows and need more room
+   than the compact resource/schedule stage selectors. */
+.axdash .oa-stage-chip.oa-schedule-chip{
+  flex:0 0 210px;min-height:100px;
+}
+@media(max-width:420px){
+  .axdash .oa-stage-chip.oa-schedule-chip{flex-basis:196px;min-height:100px}
+}
+
+
+/* Explicit text paint is required on the portaled instrument drawer: do not
+   inherit any light-paper ink or WebKit text-fill from shell-level controls. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle{
+  color:#edf5f7!important;-webkit-text-fill-color:#edf5f7!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle small{
+  color:#b7c7cf!important;-webkit-text-fill-color:#b7c7cf!important;opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle strong{
+  color:#edf5f7!important;-webkit-text-fill-color:#edf5f7!important;opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-visual-style="industrial-engineering"] .oa-focus-mobile .oa-focus-toggle>b{
+  color:#58c4d2!important;-webkit-text-fill-color:#58c4d2!important;opacity:1!important;
+}
+
+
+/* -------------------------------------------------------------------------
+   Dashboard-specific visual-language treatments.
+   The application-level design language already reaches module surfaces;
+   these rules extend the same tokens to the dashboard's private axdash/Atlas
+   components so changing a preset changes more than the accent colour.
+   Industrial Engineering keeps its dedicated precision-control-room rules.
+   ------------------------------------------------------------------------- */
+
+:root[data-visual-style]:not([data-visual-style="industrial-engineering"]) .app-shell[data-theme] .page-content .axdash {
+  font-family:var(--ax-style-font-family,inherit);
+}
+:root[data-visual-style]:not([data-visual-style="industrial-engineering"]) .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-lens-button,.oa-focus-mobile .oa-focus-toggle,
+  .oa-selected-window,.oa-selected-resources
+) {
+  border-radius:var(--ax-style-radius-lg,9px);
+  box-shadow:var(--ax-style-shadow,none);
+}
+:root[data-visual-style]:not([data-visual-style="industrial-engineering"]) .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-mode,.axdash-all-modules,.axdash-text-action,.axdash-panel-link,
+  .axdash-panel-footer button,.axdash-filterbar button,.oa-lens-button,
+  .oa-focus-toggle,.oa-full-route-link
+) {
+  border-radius:var(--ax-style-radius-sm,7px);
+}
+:root[data-visual-style]:not([data-visual-style="industrial-engineering"]) .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-selected-window,.oa-selected-resources
+) {
+  border-width:var(--ax-style-border-width,1px);
+}
+
+/* Minimal and editorial systems: reduce decorative depth and strengthen type. */
+:root[data-visual-style="minimalist-premium"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  box-shadow:0 2px 12px rgba(10,25,40,.045)!important;
+  border-color:color-mix(in srgb,var(--ax-theme-border) 68%,transparent)!important;
+}
+:root[data-visual-style="swiss-editorial"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner
+) {
+  border-radius:2px!important;
+  box-shadow:none!important;
+  border-top:0!important;
+  border-left:0!important;
+  border-right:0!important;
+}
+:root[data-visual-style="swiss-editorial"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-heading h1,.axdash-panel-heading h2,.axdash-workspace-index-heading h2
+) {
+  font-family:Arial,Helvetica,sans-serif!important;
+  letter-spacing:-.045em!important;
+  font-weight:800!important;
+}
+:root[data-visual-style="editorial-storytelling"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-heading h1,.axdash-panel-heading h2,.axdash-workspace-index-heading h2
+) {
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-weight:600!important;
+  letter-spacing:-.025em!important;
+}
+:root[data-visual-style="editorial-storytelling"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner
+) {
+  box-shadow:none!important;
+  border-radius:3px!important;
+}
+
+/* Enterprise and modular dashboards: crisp grouping and card rhythm. */
+:root[data-visual-style="enterprise-saas"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-color:color-mix(in srgb,var(--ax-theme-border) 78%,var(--ax-style-accent))!important;
+  box-shadow:0 5px 16px rgba(12,30,48,.075)!important;
+}
+:root[data-visual-style="bento-grid"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-radius:16px!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--ax-theme-panel) 94%,var(--ax-style-accent)),
+    var(--ax-theme-panel))!important;
+}
+:root[data-visual-style="bento-grid"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner
+) {
+  box-shadow:0 8px 22px rgba(12,30,48,.09)!important;
+}
+
+/* Translucent, soft-relief and dimensional surface languages. */
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-selected-window,.oa-selected-resources
+) {
+  background:color-mix(in srgb,var(--ax-theme-panel) 84%,transparent)!important;
+  backdrop-filter:blur(12px);
+  border-color:color-mix(in srgb,var(--ax-style-accent) 28%,var(--ax-theme-border))!important;
+}
+:root[data-visual-style="neumorphism"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-color:transparent!important;
+  box-shadow:7px 7px 16px rgba(0,0,0,.14),-5px -5px 13px rgba(255,255,255,.055)!important;
+}
+:root[data-visual-style="spatial-3d"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-selected-window,.oa-selected-resources
+) {
+  box-shadow:0 12px 26px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  border-color:color-mix(in srgb,var(--ax-theme-border) 70%,var(--ax-style-secondary-accent))!important;
+}
+
+/* Hard-edge and neon systems. */
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border:2px solid var(--ax-theme-text)!important;
+  border-radius:0!important;
+  box-shadow:4px 4px 0 var(--ax-style-accent)!important;
+}
+:root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border:2px solid var(--ax-theme-text)!important;
+  border-radius:5px!important;
+  box-shadow:5px 5px 0 var(--ax-style-accent)!important;
+}
+:root[data-visual-style="cyberpunk"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-selected-window,.oa-selected-resources
+) {
+  border-color:var(--ax-style-accent)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ax-style-accent) 36%,transparent),
+    0 0 18px color-mix(in srgb,var(--ax-style-accent) 13%,transparent)!important;
+}
+:root[data-visual-style="holographic"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-color:color-mix(in srgb,var(--ax-style-secondary-accent) 62%,var(--ax-theme-border))!important;
+  background:linear-gradient(130deg,
+    color-mix(in srgb,var(--ax-style-accent) 10%,var(--ax-theme-panel)),
+    color-mix(in srgb,var(--ax-style-secondary-accent) 9%,var(--ax-theme-panel)),
+    var(--ax-theme-panel))!important;
+  box-shadow:0 0 20px color-mix(in srgb,var(--ax-style-accent) 10%,transparent)!important;
+}
+:root[data-visual-style="y2k"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-radius:16px!important;
+  border-color:color-mix(in srgb,var(--ax-style-secondary-accent) 48%,var(--ax-theme-border))!important;
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--ax-style-accent) 8%,var(--ax-theme-panel)),
+    var(--ax-theme-panel) 58%,
+    color-mix(in srgb,var(--ax-style-secondary-accent) 8%,var(--ax-theme-panel)))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 7px 18px rgba(0,0,0,.10)!important;
+}
+
+/* Technical and cinematic systems. */
+:root[data-visual-style="futuristic-sci-fi"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,.oa-stage
+) {
+  border-radius:4px!important;
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--ax-style-accent) 7%,transparent) 1px,transparent 1px),
+    linear-gradient(color-mix(in srgb,var(--ax-style-accent) 7%,transparent) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+:root[data-visual-style="cinematic-dark"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric
+) {
+  border-color:color-mix(in srgb,var(--ax-style-accent) 24%,var(--ax-theme-border))!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.24)!important;
+  background:radial-gradient(ellipse at 100% 0%,
+    color-mix(in srgb,var(--ax-style-accent) 8%,transparent),transparent 55%),
+    var(--ax-theme-panel)!important;
+}
+:root[data-visual-style="luxury-metallic"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-color:color-mix(in srgb,var(--ax-style-accent) 42%,var(--ax-theme-border))!important;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--ax-theme-surface) 66%,var(--ax-style-accent)),
+    var(--ax-theme-panel) 54%,var(--ax-theme-surface))!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+:root[data-visual-style="terminal-developer"] .app-shell[data-theme] .page-content .axdash {
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;
+}
+:root[data-visual-style="terminal-developer"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-selected-window,.oa-selected-resources
+) {
+  border-radius:0!important;
+  box-shadow:none!important;
+  border-style:solid!important;
+}
+
+/* Organic, retro and generative visual systems. */
+:root[data-visual-style="organic-liquid"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-selected-window,.oa-selected-resources
+) {
+  border-radius:22px 10px 22px 10px!important;
+  box-shadow:0 10px 26px rgba(18,50,40,.10)!important;
+}
+:root[data-visual-style="retro-futurism"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  border-style:dashed!important;
+  border-radius:3px!important;
+  box-shadow:0 4px 0 color-mix(in srgb,var(--ax-style-accent) 35%,transparent)!important;
+}
+:root[data-visual-style="generative-art"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button
+) {
+  background:radial-gradient(ellipse at 100% 0%,
+    color-mix(in srgb,var(--ax-style-accent) 12%,transparent),transparent 60%),
+    radial-gradient(ellipse at 0% 100%,
+    color-mix(in srgb,var(--ax-style-secondary-accent) 9%,transparent),transparent 55%),
+    var(--ax-theme-panel)!important;
+}
+
+/* Data, science, accessibility and mobile-first settings are functional. */
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content .axdash {
+  --axdash-style-gap:7px;
+  gap:var(--axdash-style-gap)!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-panel,.axdash-overview-pulse,.axdash-production-banner
+) {
+  padding:12px!important;
+  border-radius:4px!important;
+  box-shadow:none!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-workspace-index-grid button,.axdash-production-metrics .axdash-metric,.oa-stage
+) {
+  border-radius:4px!important;
+  min-height:42px!important;
+}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content .axdash {
+  font-variant-numeric:tabular-nums lining-nums;
+}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-kicker,.axdash-overview-heading>span,.axdash-workspace-code,
+  .axdash-data-meta,.oa-kicker,.oa-stage-label
+) {
+  letter-spacing:.09em!important;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;
+}
+:root[data-visual-style="scientific-technical"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,.oa-stage
+) {
+  border-radius:3px!important;
+  box-shadow:0 2px 8px rgba(20,38,60,.055)!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-overview-pulse,.axdash-panel,.axdash-production-banner,
+  .axdash-production-metrics .axdash-metric,.axdash-workspace-index-grid button,
+  .oa-stage,.oa-lens-button,.oa-focus-toggle
+) {
+  border:2px solid var(--ax-theme-text)!important;
+  box-shadow:none!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] .page-content .axdash :is(
+  button,a,input,select,textarea
+):focus-visible {
+  outline:3px solid var(--ax-theme-text)!important;
+  outline-offset:3px!important;
+}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content .axdash :is(
+  .axdash-mode,.axdash-all-modules,.axdash-workspace-index-grid button,
+  .axdash-overview-stats button,.axdash-text-action,.axdash-panel-link,
+  .axdash-panel-footer button,.oa-stage,.oa-lens-button,.oa-focus-toggle,
+  .oa-full-route-link
+) {
+  min-height:44px!important;
+  border-radius:14px!important;
+}
+:root[data-visual-style="mobile-first"] .app-shell[data-theme] .page-content .axdash {
+  gap:18px!important;
+}
+
+
+/* Final readability authority for the dashboard control strip and quick
+   workspace cards. The application light-shell rule paints strong/b elements
+   with a fixed dark WebKit text-fill; this leaks through computed color and
+   produces dark-on-dark labels on the dashboard's dark shell. Use the
+   dashboard preset's own paired panel/ink tokens and reset text-fill too. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-modebar{
+  background:var(--axdash-control-panel)!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:var(--ax-style-radius-lg,10px)!important;
+  padding:6px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode{
+  background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-radius:var(--ax-style-radius-md,8px)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode strong{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode small{
+  color:var(--axdash-control-muted)!important;
+  -webkit-text-fill-color:var(--axdash-control-muted)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-mode.is-active{
+  background:color-mix(in srgb,var(--axdash-control-accent) 10%,var(--axdash-control-panel))!important;
+  border-color:var(--axdash-control-accent)!important;
+  color:var(--axdash-control-text)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-grid button{
+  background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
+  border-color:var(--axdash-control-line)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-grid button strong{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]:not([data-visual-style="industrial-engineering"]) .axdash-workspace-index-heading h2{
+  color:var(--axdash-control-text)!important;
+  -webkit-text-fill-color:var(--axdash-control-text)!important;
+}
+
+
+
+/* Contrast guard: Industrial Engineering stage metadata must remain readable
+   on its dark Atlas surfaces even when the outer application theme is light. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage-resource,
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage-bottom em{
+  color:#b7c7cf!important;
+  -webkit-text-fill-color:#b7c7cf!important;
+  opacity:1!important;
+}
+
+
+
+/* Industrial Engineering Atlas stages keep their dark instrument surfaces in both shell modes. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage{
+  background:#1d3442!important;
+  color:#edf5f7!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-visual-style="industrial-engineering"] .oa-atlas .oa-stage.is-selected{
+  background:#244657!important;
+}
+
+
+/* Industrial dashboard: compact technical navigation, not a gallery of feature cards. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;
+ padding:0!important;border:0!important;background:transparent!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;
+ align-content:center!important;align-items:center!important;gap:4px 8px!important;
+ min-width:0!important;min-height:64px!important;padding:9px 12px!important;
+ border:0!important;border-bottom:1px solid var(--axdash-control-line)!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;transform:none!important;
+ color:var(--axdash-control-text)!important;text-align:left!important;transition:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-top{
+ grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-code{
+ color:var(--axdash-control-muted)!important;font:600 9px/1.2 ui-monospace,monospace!important;letter-spacing:.02em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+ display:grid!important;place-items:center!important;width:27px!important;height:27px!important;flex:0 0 27px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button strong{
+ grid-column:1/-1!important;display:block!important;margin:0!important;color:var(--axdash-control-text)!important;
+ -webkit-text-fill-color:var(--axdash-control-text)!important;font:650 12px/1.25 Inter,ui-sans-serif,sans-serif!important;letter-spacing:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+ grid-column:1/-1!important;display:block!important;min-height:0!important;color:var(--axdash-control-muted)!important;
+ -webkit-text-fill-color:var(--axdash-control-muted)!important;font:400 10px/1.35 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:hover{
+ background:rgba(88,196,210,.06)!important;border-bottom-color:var(--axdash-control-accent)!important;
+}
+@media(max-width:760px){
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+ 
+/* Business Network: aligned task rows with consistent icon and type treatment. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 18px!important;
+ border:0!important;background:transparent!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short>button{
+ display:grid!important;grid-template-columns:30px minmax(0,1fr) 14px!important;align-items:center!important;gap:8px!important;
+ min-width:0!important;min-height:60px!important;padding:8px 2px!important;
+ border:0!important;border-bottom:1px solid var(--axdash-control-line)!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:var(--axdash-control-text)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-icon{
+ display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy{
+ display:flex!important;flex-direction:column!important;gap:3px!important;min-width:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy strong{
+ color:var(--axdash-control-text)!important;font:650 11px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy small{
+ color:var(--axdash-control-muted)!important;font:400 9px/1.35 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-arrow{
+ color:var(--axdash-control-muted)!important;
+}
+@media(max-width:420px){
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short{gap:0 10px!important}
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-grid-short>button{grid-template-columns:25px minmax(0,1fr) 11px!important;gap:6px!important;min-height:56px!important}
+ .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-network-task-copy strong{font-size:10px!important}
+}
+
+
+
+/* AXIMACH Dashboard refinement — precision console hierarchy.
+   Tighten icon furniture, restore legible type, and add one restrained motion signature.
+   Data, routes and all workspace actions remain owned by the existing dashboard model. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"]{
+  gap:12px!important;
+  padding:clamp(10px,1.2vw,18px)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  margin:0!important;
+  padding:0 0 9px!important;
+  border-bottom:1px solid var(--axdash-control-line)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:3px!important;
+  min-width:0!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  min-width:0!important;
+  min-height:43px!important;
+  padding:8px 12px!important;
+  border:1px solid transparent!important;
+  border-bottom:2px solid transparent!important;
+  border-radius:6px 6px 0 0!important;
+  background:transparent!important;
+  color:var(--axdash-control-muted)!important;
+  text-align:left!important;
+  transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode>svg{
+  width:17px!important;height:17px!important;flex:0 0 17px!important;
+  color:var(--axdash-control-cyan)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+  color:inherit!important;
+  font:650 12px/1.25 Inter,ui-sans-serif,sans-serif!important;
+  letter-spacing:0!important;
+  white-space:normal!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode.is-active{
+  border-color:color-mix(in srgb,var(--axdash-control-accent) 24%,transparent)!important;
+  border-bottom-color:var(--axdash-control-accent)!important;
+  background:color-mix(in srgb,var(--axdash-control-accent) 8%,transparent)!important;
+  color:var(--axdash-control-text)!important;
+  box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode.is-active>i{display:none!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode.is-active strong{
+  color:var(--axdash-control-text)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:142px!important;min-height:43px!important;padding:0 13px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:6px!important;
+  background:var(--axdash-control-panel)!important;color:var(--axdash-control-text)!important;
+  font:700 11px/1 Inter,ui-sans-serif,sans-serif!important;letter-spacing:.025em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules svg{
+  width:14px!important;height:14px!important;color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-data-meta{
+  min-height:28px!important;padding:0 2px 5px!important;
+  border:0!important;
+  color:var(--axdash-control-muted)!important;
+  font:550 11px/1.4 Inter,ui-sans-serif,sans-serif!important;
+  letter-spacing:.025em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-data-meta span{
+  color:var(--axdash-control-muted)!important;font-size:11px!important;opacity:1!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sync{
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  font-size:11px!important;font-weight:650!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sync i{
+  width:7px!important;height:7px!important;flex:0 0 7px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-view{
+  gap:17px!important;
+  animation:axdash-console-enter 360ms cubic-bezier(.2,.72,.24,1) both!important;
+}
+@keyframes axdash-console-enter{
+  from{opacity:.0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Overview: one command surface with a meaningful hierarchy, not a stack of oversized cards. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(150px,210px)!important;
+  align-items:center!important;
+  gap:13px 26px!important;
+  min-height:210px!important;
+  padding:24px 26px 16px!important;
+  overflow:hidden!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-left:3px solid var(--axdash-control-accent)!important;
+  border-top:1px solid var(--axdash-control-line)!important;
+  border-radius:9px!important;
+  background:
+    radial-gradient(ellipse at 87% 8%,color-mix(in srgb,var(--axdash-control-accent) 12%,transparent),transparent 36%),
+    linear-gradient(112deg,var(--axdash-control-panel) 0%,color-mix(in srgb,var(--axdash-control-panel) 84%,var(--axdash-control-bg)) 100%)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.025)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:before{
+  content:""!important;
+  position:absolute!important;inset:0!important;z-index:0!important;
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--axdash-control-cyan) 10%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--axdash-control-cyan) 10%,transparent) 1px,transparent 1px)!important;
+  background-size:28px 28px!important;
+  opacity:.19!important;
+  mask-image:linear-gradient(90deg,transparent 3%,#000 62%,#000 100%)!important;
+  pointer-events:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:after{
+  content:""!important;
+  position:absolute!important;top:24px!important;right:0!important;z-index:0!important;
+  width:37%!important;height:1px!important;
+  border:0!important;border-radius:0!important;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--axdash-control-accent) 76%,transparent),transparent)!important;
+  box-shadow:0 0 16px color-mix(in srgb,var(--axdash-control-accent) 24%,transparent)!important;
+  animation:axdash-console-sweep 7.2s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+@keyframes axdash-console-sweep{
+  0%,12%{transform:translateX(112%);opacity:0}
+  28%{opacity:.8}
+  72%{opacity:.45}
+  100%{transform:translateX(-112%);opacity:0}
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next{
+  position:relative!important;z-index:1!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading>span{
+  color:var(--axdash-control-accent)!important;
+  font:750 11px/1.4 "DM Mono",ui-monospace,monospace!important;
+  letter-spacing:.13em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading h1{
+  margin:10px 0 6px!important;
+  color:var(--axdash-control-text)!important;
+  font:700 clamp(29px,3vw,38px)/1.05 "Space Grotesk",Inter,ui-sans-serif,sans-serif!important;
+  letter-spacing:-.045em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading p{
+  max-width:58ch!important;margin:0!important;
+  color:var(--axdash-control-muted)!important;
+  font:450 13px/1.55 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total{
+  min-width:0!important;min-height:88px!important;
+  padding:0 0 0 22px!important;
+  border-left:1px solid var(--axdash-control-line)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total strong{
+  color:var(--axdash-control-text)!important;
+  font:700 clamp(43px,4.2vw,54px)/.95 "Space Grotesk",Inter,sans-serif!important;
+  letter-spacing:-.055em!important;font-variant-numeric:tabular-nums!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total span{
+  margin-top:8px!important;color:var(--axdash-control-muted)!important;
+  font:750 10px/1.35 "DM Mono",ui-monospace,monospace!important;
+  letter-spacing:.11em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats{
+  grid-column:1/-1!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  margin-top:1px!important;
+  border-top:1px solid var(--axdash-control-line)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button{
+  display:grid!important;grid-template-columns:20px minmax(0,1fr) auto!important;
+  align-items:center!important;gap:8px!important;
+  min-width:0!important;min-height:51px!important;padding:8px 14px!important;
+  border:0!important;border-right:1px solid var(--axdash-control-line)!important;
+  border-radius:0!important;background:transparent!important;
+  text-align:left!important;
+  transition:background-color 170ms ease!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button:first-child{padding-left:0!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button:last-child{padding-right:0!important;border-right:0!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button:hover{
+  background:color-mix(in srgb,var(--axdash-control-accent) 7%,transparent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats svg{
+  width:17px!important;height:17px!important;color:var(--axdash-control-cyan)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats span{
+  overflow:visible!important;color:var(--axdash-control-muted)!important;
+  font:700 11px/1.3 "DM Mono",ui-monospace,monospace!important;
+  letter-spacing:.045em!important;text-overflow:clip!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats b{
+  color:var(--axdash-control-text)!important;
+  font:700 19px/1 "Space Grotesk",Inter,sans-serif!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next{
+  grid-column:1/-1!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) 18px!important;
+  gap:4px 10px!important;
+  width:100%!important;min-width:0!important;min-height:58px!important;
+  margin:0!important;padding:10px 0 1px!important;
+  border:0!important;border-top:1px solid var(--axdash-control-line)!important;border-radius:0!important;
+  background:transparent!important;color:var(--axdash-control-text)!important;text-align:left!important;
+  box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next>span{
+  grid-column:1/-1!important;color:var(--axdash-control-accent)!important;
+  font:700 10px/1.3 "DM Mono",ui-monospace,monospace!important;letter-spacing:.07em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next strong{
+  grid-column:1!important;min-width:0!important;overflow:hidden!important;
+  color:var(--axdash-control-text)!important;
+  font:650 14px/1.3 Inter,ui-sans-serif,sans-serif!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next small{
+  grid-column:1!important;color:var(--axdash-control-muted)!important;
+  font:500 11px/1.4 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next svg{
+  grid-column:2!important;grid-row:2/4!important;align-self:center!important;
+  width:16px!important;height:16px!important;color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next:hover strong{
+  color:var(--axdash-control-accent)!important;
+}
+
+/* Compact workbench launchers: icon-sized, not icon-dominated. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index{
+  margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading{
+  display:flex!important;align-items:baseline!important;justify-content:space-between!important;
+  gap:12px!important;margin:0 0 9px!important;padding:0 0 9px!important;
+  border-bottom:1px solid var(--axdash-control-line)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading>span{
+  color:var(--axdash-control-text)!important;
+  font:750 10px/1.3 "DM Mono",ui-monospace,monospace!important;letter-spacing:.1em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading>span:before{
+  content:""!important;display:inline-block!important;vertical-align:middle!important;
+  width:12px!important;height:2px!important;margin:0 8px 3px 0!important;
+  background:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading h2{
+  margin:0!important;color:var(--axdash-control-text)!important;
+  font:650 18px/1.2 "Space Grotesk",Inter,sans-serif!important;letter-spacing:-.025em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;border:0!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+  position:relative!important;display:grid!important;
+  grid-template-columns:28px minmax(0,1fr) 14px!important;
+  grid-template-rows:12px 20px 24px!important;
+  align-items:center!important;gap:3px 11px!important;
+  min-width:0!important;min-height:84px!important;padding:10px 13px!important;
+  overflow:hidden!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:0!important;
+  border-bottom:1px solid var(--axdash-control-line)!important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--axdash-control-raised) 58%,var(--axdash-control-panel)),var(--axdash-control-panel))!important;
+  color:var(--axdash-control-text)!important;text-align:left!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.025)!important;
+  transition:transform 180ms ease,border-color 180ms ease,background-color 180ms ease!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:before{
+  content:""!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;
+  width:2px!important;background:var(--axdash-control-accent)!important;
+  transform:scaleY(.18)!important;transform-origin:center!important;opacity:.45!important;
+  transition:transform 180ms ease,opacity 180ms ease!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:hover{
+  border-color:color-mix(in srgb,var(--axdash-control-accent) 55%,var(--axdash-control-line))!important;
+  background:var(--axdash-control-raised)!important;transform:translateY(-2px)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:hover:before{
+  transform:scaleY(1)!important;opacity:1!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-top{
+  display:contents!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-code{
+  grid-column:2!important;grid-row:1!important;align-self:center!important;
+  display:block!important;width:auto!important;height:auto!important;flex:none!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:var(--axdash-control-muted)!important;
+  font:650 9px/1.2 "DM Mono",ui-monospace,monospace!important;
+  letter-spacing:.04em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+  grid-column:1!important;grid-row:1/4!important;align-self:center!important;
+  display:grid!important;place-items:center!important;
+  width:22px!important;height:22px!important;flex:none!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--axdash-control-cyan)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon svg{
+  width:17px!important;height:17px!important;stroke-width:1.8!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-arrow{
+  grid-column:3!important;grid-row:1/4!important;align-self:center!important;
+  width:14px!important;height:14px!important;color:var(--axdash-control-muted)!important;
+  transition:transform 180ms ease,color 180ms ease!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:hover .axdash-workspace-arrow{
+  transform:translate(2px,-2px)!important;color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+  grid-column:2!important;grid-row:2!important;align-self:center!important;
+  min-width:0!important;margin:0!important;overflow-wrap:anywhere!important;
+  color:var(--axdash-control-text)!important;
+  font:650 14px/1.2 Inter,ui-sans-serif,sans-serif!important;letter-spacing:-.015em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+  grid-column:2!important;grid-row:3!important;align-self:start!important;
+  display:block!important;min-width:0!important;min-height:0!important;margin:0!important;
+  color:var(--axdash-control-muted)!important;
+  font:450 11px/1.35 Inter,ui-sans-serif,sans-serif!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;opacity:1!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:focus-visible{
+  outline:2px solid var(--axdash-control-accent)!important;outline-offset:2px!important;z-index:2!important;
+}
+
+/* The Shop Floor overview is a compact data surface; reserve large spatial artwork for its own tab. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-production-metrics .axdash-metric{
+  min-height:80px!important;padding:11px 13px!important;gap:10px!important;
+  border-radius:7px!important;box-shadow:none!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-production-metrics .axdash-metric-icon{
+  width:31px!important;height:31px!important;flex-basis:31px!important;border-radius:7px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-production-metrics .axdash-metric-icon svg{
+  width:17px!important;height:17px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-production-metrics .axdash-metric-copy small{
+  color:var(--axdash-control-muted)!important;font:600 12px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-production-metrics .axdash-metric-copy strong{
+  color:var(--axdash-control-text)!important;font:700 23px/1 "Space Grotesk",Inter,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-production-metrics .axdash-metric-copy em{
+  color:var(--axdash-control-muted)!important;font:450 11px/1.3 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-shop-floor-tabs button{
+  min-height:43px!important;padding:8px 12px!important;
+  color:var(--axdash-control-muted)!important;font:600 12px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-shop-floor-tabs button b{
+  font:700 11px/1 "DM Mono",ui-monospace,monospace!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-kicker{
+  font:750 10px/1.4 "DM Mono",ui-monospace,monospace!important;letter-spacing:.1em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading h2{
+  font:650 20px/1.2 "Space Grotesk",Inter,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading p{
+  font:450 12px/1.5 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-search{
+  min-height:43px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-search input{
+  font-size:13px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar button{
+  min-height:40px!important;font-size:11px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-operation-main strong{
+  font-size:13px!important;line-height:1.3!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-operation-main small,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-operation-meta{
+  font-size:11px!important;line-height:1.35!important;
+}
+
+/* Keep the same hierarchy at narrow widths; do not solve responsiveness by shrinking type. */
+@media(max-width:900px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:760px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 104px!important;
+    gap:7px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    flex-direction:column!important;justify-content:center!important;gap:4px!important;
+    min-height:55px!important;padding:5px 2px!important;text-align:center!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode>svg{
+    width:15px!important;height:15px!important;flex-basis:15px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+    font-size:10px!important;line-height:1.15!important;text-align:center!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    min-width:0!important;width:100%!important;min-height:55px!important;padding:5px!important;
+    font-size:10px!important;white-space:normal!important;line-height:1.2!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules span{
+    max-width:62px!important;white-space:normal!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+    grid-template-columns:minmax(0,1fr) 108px!important;gap:12px!important;
+    min-height:0!important;padding:18px 16px 13px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading>span{
+    font-size:9px!important;letter-spacing:.08em!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading h1{
+    margin:7px 0 5px!important;font-size:27px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading p{
+    font-size:12px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total{
+    min-height:66px!important;padding-left:12px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total strong{
+    font-size:39px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total span{
+    font-size:8px!important;letter-spacing:.06em!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button{
+    grid-template-columns:16px minmax(0,1fr) auto!important;gap:5px!important;
+    min-height:45px!important;padding:7px 6px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats svg{
+    width:14px!important;height:14px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats span{
+    font-size:9px!important;letter-spacing:0!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats b{
+    font-size:16px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-next strong{
+    font-size:12px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading{
+    align-items:flex-start!important;flex-direction:column!important;gap:5px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    min-height:84px!important;padding:10px!important;gap:3px 8px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:12px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:10.5px!important;
+  }
+}
+@media(max-width:420px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+    grid-template-columns:minmax(0,1fr) 88px!important;padding:15px 12px 10px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading h1{font-size:24px!important}
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total strong{font-size:34px!important}
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button{
+    grid-template-columns:14px minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+    gap:3px 5px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats b{
+    grid-column:2!important;grid-row:2!important;font-size:15px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    grid-template-columns:24px minmax(0,1fr) 12px!important;padding:8px!important;min-height:80px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:11.5px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:9.5px!important;
+  }
+}
+@media(max-width:360px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-view,
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:after,
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button,
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:before{
+    animation:none!important;transition:none!important;transform:none!important;
+  }
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"][data-motion-mode="reduced"] .axdash-overview-pulse:after{
+  animation:none!important;
+}
+
+
+
+/* Dashboard-only refinement of the application frame. Keep all other module
+   workspaces on their existing shell styling. */
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-deck{
+  height:76px!important;
+  gap:15px!important;
+  padding-inline:clamp(14px,1.7vw,28px)!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .brand-copy small{
+  font-size:10px!important;letter-spacing:1.2px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .factory-switcher{
+  min-height:43px!important;height:43px!important;padding:0 14px!important;
+  gap:9px!important;border-radius:6px!important;
+  border-color:#d8e2ed!important;background:#fbfdff!important;
+  color:#294866!important;font-size:12px!important;font-weight:650!important;
+  transition:border-color 160ms ease,background-color 160ms ease!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .factory-switcher svg{
+  width:16px!important;height:16px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .factory-switcher:hover{
+  border-color:#7cb9d3!important;background:#f1f8fb!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-search{
+  height:43px!important;min-height:43px!important;border-radius:6px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-search span{
+  font-size:12px!important;color:#526b82!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .deck-action{
+  min-height:43px!important;padding:0 12px!important;border-radius:6px!important;
+  font-size:12px!important;font-weight:700!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .profile-trigger{
+  min-height:43px!important;border-radius:6px!important;font-size:12px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail{
+  width:236px!important;max-width:236px!important;
+  padding:15px 11px 20px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail .rail-section-label{
+  padding:5px 11px 9px!important;
+  color:#82a1b9!important;font:600 10px/1.35 "DM Mono",ui-monospace,monospace!important;
+  letter-spacing:1.05px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail>button{
+  min-height:40px!important;padding:9px 11px!important;gap:12px!important;
+  border-radius:6px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail>button span{
+  color:inherit!important;font:550 12px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail>button svg{
+  width:17px!important;height:17px!important;flex:0 0 17px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .global-footer{
+  font-size:9px!important;letter-spacing:.25px!important;
+}
+.app-shell:has(> main.page-content[data-active-module="dashboard"]) .global-footer b{
+  font-size:9px!important;letter-spacing:.35px!important;
+}
+@media(max-width:1050px){
+  .app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-rail{
+    width:62px!important;max-width:62px!important;padding:10px 5px!important;
+  }
+}
+@media(max-width:820px){
+  .app-shell:has(> main.page-content[data-active-module="dashboard"]) .command-deck{
+    height:66px!important;min-height:66px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell:has(> main.page-content[data-active-module="dashboard"]) .factory-switcher{
+    transition:none!important;
+  }
+}
+
+
+
+/* Production work sequence: readable stage cards with an unmistakable dark
+   selected state. The track remains a true horizontal route, not a card grid. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>div>span{
+  color:var(--axdash-control-accent)!important;
+  font:700 10px/1.35 "DM Mono",ui-monospace,monospace!important;letter-spacing:.09em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>div>strong{
+  color:var(--axdash-control-text)!important;font:650 13px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>small{
+  color:var(--axdash-control-muted)!important;font:500 10px/1.35 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
+  grid-auto-columns:166px!important;
+  gap:9px!important;min-height:112px!important;padding:11px 2px!important;
+  scroll-behavior:smooth!important;
+  scrollbar-color:color-mix(in srgb,var(--axdash-control-accent) 48%,var(--axdash-control-line)) transparent!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:13px minmax(30px,1fr) 14px 3px!important;
+  align-items:stretch!important;justify-items:stretch!important;gap:5px!important;
+  width:156px!important;min-width:156px!important;max-width:156px!important;
+  height:98px!important;min-height:98px!important;max-height:98px!important;
+  padding:8px 10px!important;overflow:hidden!important;
+  border:1px solid var(--axdash-control-line)!important;
+  border-top:2px solid var(--axdash-control-muted)!important;
+  border-radius:4px!important;
+  background:var(--axdash-control-panel)!important;
+  color:var(--axdash-control-text)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.025)!important;
+  text-align:left!important;
+  transition:border-color 160ms ease,background-color 160ms ease,transform 160ms ease!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step:hover{
+  border-color:var(--axdash-control-accent)!important;
+  background:var(--axdash-control-raised)!important;transform:translateY(-1px)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-code{
+  grid-row:1!important;align-self:center!important;
+  color:var(--axdash-control-accent)!important;
+  font:700 10px/1 "DM Mono",ui-monospace,monospace!important;
+  letter-spacing:.025em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-title{
+  grid-row:2!important;align-self:center!important;display:-webkit-box!important;
+  min-width:0!important;max-height:2.7em!important;overflow:hidden!important;
+  color:var(--axdash-control-text)!important;
+  font:650 11.5px/1.3 Inter,ui-sans-serif,sans-serif!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  -webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta{
+  grid-row:3!important;display:flex!important;align-items:center!important;gap:6px!important;
+  min-width:0!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta i{
+  width:6px!important;height:6px!important;flex:0 0 6px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta em{
+  min-width:0!important;overflow:hidden!important;color:var(--axdash-control-muted)!important;
+  font:550 9.5px/1.2 Inter,ui-sans-serif,sans-serif!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta b{
+  margin-left:auto!important;color:var(--axdash-control-text)!important;
+  font:700 10px/1 "DM Mono",ui-monospace,monospace!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-progress{
+  grid-row:4!important;height:3px!important;align-self:end!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected{
+  border-color:var(--axdash-control-accent)!important;
+  border-top-color:var(--axdash-control-accent)!important;
+  background:#102b40!important;
+  color:#f0f9ff!important;
+  box-shadow:inset 0 0 0 1px rgba(88,196,210,.15),0 5px 15px rgba(0,0,0,.13)!important;
+  transform:translateY(-1px)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected .axdash-sequence-step-code,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected .axdash-sequence-step-title,
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected .axdash-sequence-step-meta b{
+  color:#f0f9ff!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected .axdash-sequence-step-meta em{
+  color:#b7d0df!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector{
+  gap:11px!important;padding:14px 15px!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector-head>div>span{
+  font:650 10px/1.35 "DM Mono",ui-monospace,monospace!important;letter-spacing:.07em!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector-head h3{
+  font:650 16px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector-head small{
+  font:500 10px/1.4 "DM Mono",ui-monospace,monospace!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector-head .axdash-status{
+  font:650 10px/1.2 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-progress span{
+  font:650 10px/1.25 "DM Mono",ui-monospace,monospace!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-progress strong{
+  font:650 12px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-facts dt{
+  font:600 10px/1.3 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-facts dd{
+  font:550 12px/1.4 Inter,ui-sans-serif,sans-serif!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-open{
+  min-height:38px!important;font:650 11.5px/1.3 Inter,ui-sans-serif,sans-serif!important;
+}
+@media(max-width:560px){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
+    grid-auto-columns:150px!important;min-height:108px!important;
+  }
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
+    width:140px!important;min-width:140px!important;max-width:140px!important;
+    height:94px!important;min-height:94px!important;max-height:94px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{scroll-behavior:auto!important}
+  .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{transition:none!important}
+}
+
+
+/* Final, token-aware quick-access layout. This intentionally outranks the
+   earlier Fieldbook compact layout above; the icon, code and label are one
+   aligned three-column instrument row, never a large icon-led feature card. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+  display:grid!important;
+  grid-template-columns:28px minmax(0,1fr) 14px!important;
+  grid-template-rows:12px 20px 24px!important;
+  align-items:center!important;align-content:center!important;
+  gap:3px 11px!important;min-height:84px!important;
+  padding:10px 13px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-top{
+  grid-column:1/-1!important;display:contents!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-code{
+  grid-column:2!important;grid-row:1!important;align-self:center!important;
+  display:block!important;width:auto!important;height:auto!important;flex:none!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:var(--axdash-control-muted)!important;
+  font:650 9px/1.2 "DM Mono",ui-monospace,monospace!important;letter-spacing:.04em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+  grid-column:1!important;grid-row:1/4!important;align-self:center!important;
+  display:grid!important;place-items:center!important;
+  width:22px!important;height:22px!important;flex:0 0 22px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon svg{
+  width:17px!important;height:17px!important;stroke-width:1.8!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-arrow{
+  grid-column:3!important;grid-row:1/4!important;align-self:center!important;
+  width:14px!important;height:14px!important;color:var(--axdash-control-muted)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+  grid-column:2!important;grid-row:2!important;align-self:center!important;display:block!important;
+  min-width:0!important;margin:0!important;overflow-wrap:anywhere!important;
+  color:var(--axdash-control-text)!important;-webkit-text-fill-color:var(--axdash-control-text)!important;
+  font:650 14px/1.2 Inter,ui-sans-serif,sans-serif!important;letter-spacing:-.015em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+  grid-column:2!important;grid-row:3!important;align-self:start!important;display:block!important;
+  min-width:0!important;min-height:0!important;margin:0!important;overflow-wrap:anywhere!important;
+  color:var(--axdash-control-muted)!important;-webkit-text-fill-color:var(--axdash-control-muted)!important;
+  font:450 11px/1.35 Inter,ui-sans-serif,sans-serif!important;
+  white-space:normal!important;opacity:1!important;
+}
+@media(max-width:760px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    grid-template-columns:24px minmax(0,1fr) 12px!important;
+    grid-template-rows:12px 19px 23px!important;
+    min-height:80px!important;padding:8px!important;gap:3px 8px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:12px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:10.5px!important;
+  }
+}
+@media(max-width:420px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    grid-template-columns:22px minmax(0,1fr) 12px!important;
+    grid-template-rows:11px 18px 22px!important;
+    min-height:76px!important;padding:7px!important;gap:3px 7px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:11.5px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:10px!important;
+  }
+}
+
+
+/* Final compact Fieldbook quick-access controls.
+   Keep the code, title and detail in one readable text column; the arrow owns
+   only the narrow trailing column. This avoids shrinking copy into the icon rail. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+  display:grid!important;
+  grid-template-columns:24px minmax(0,1fr) 12px!important;
+  grid-template-rows:10px 20px 18px!important;
+  align-items:center!important;align-content:center!important;
+  gap:2px 8px!important;min-height:80px!important;
+  padding:10px 10px!important;overflow:hidden!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-top{
+  grid-column:1/-1!important;display:contents!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-code{
+  grid-column:2!important;grid-row:1!important;align-self:center!important;
+  display:block!important;width:auto!important;height:auto!important;flex:none!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:var(--axdash-control-muted)!important;
+  font:650 9px/1.2 "DM Mono",ui-monospace,monospace!important;letter-spacing:.04em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+  grid-column:1!important;grid-row:1/4!important;align-self:center!important;
+  display:grid!important;place-items:center!important;width:20px!important;height:20px!important;
+  flex:0 0 20px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon svg{
+  width:17px!important;height:17px!important;stroke-width:1.8!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-arrow{
+  grid-column:3!important;grid-row:1/4!important;align-self:center!important;
+  width:12px!important;height:12px!important;color:var(--axdash-control-muted)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+  grid-column:2!important;grid-row:2!important;align-self:center!important;
+  display:block!important;min-width:0!important;margin:0!important;overflow-wrap:anywhere!important;
+  color:var(--axdash-control-text)!important;-webkit-text-fill-color:var(--axdash-control-text)!important;
+  font:650 13px/1.15 Inter,ui-sans-serif,sans-serif!important;letter-spacing:-.01em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+  grid-column:2!important;grid-row:3!important;align-self:start!important;
+  display:block!important;min-width:0!important;min-height:0!important;height:16px!important;margin:0!important;
+  overflow:hidden!important;color:var(--axdash-control-muted)!important;
+  font:450 10.5px/1.25 Inter,ui-sans-serif,sans-serif!important;
+  white-space:nowrap!important;text-overflow:ellipsis!important;opacity:1!important;
+}
+@media(max-width:760px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    grid-template-columns:22px minmax(0,1fr) 12px!important;
+    grid-template-rows:10px 20px 18px!important;min-height:80px!important;
+    padding:10px 8px!important;gap:2px 7px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:12px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:10.5px!important;
+  }
+}
+@media(max-width:420px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    grid-template-columns:20px minmax(0,1fr) 12px!important;
+    grid-template-rows:10px 20px 18px!important;min-height:80px!important;
+    padding:9px 7px!important;gap:2px 6px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:11.5px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:10px!important;
+  }
+}
+
+
+/* Compact route traveller footprint: keep the complete stage and progress cue
+   inside a short horizontal card without reducing the label to unreadable text. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
+  grid-auto-columns:178px!important;gap:9px!important;min-height:106px!important;padding:8px 2px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:13px minmax(38px,1fr) 13px 3px!important;
+  gap:5px!important;align-items:stretch!important;justify-items:stretch!important;
+  width:170px!important;min-width:170px!important;max-width:170px!important;
+  height:96px!important;min-height:96px!important;max-height:96px!important;
+  padding:8px 10px!important;overflow:hidden!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-title{
+  font-size:13px!important;line-height:1.2!important;max-height:2.4em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta{
+  gap:3px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta em{
+  font-size:10px!important;line-height:1.2!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta b{
+  font-size:9px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step.is-selected{
+  background:#132a35!important;color:#f0f9ff!important;
+  border-color:var(--axdash-control-accent)!important;
+}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse:after{
+  content:none!important;display:none!important;
+}
+@media(max-width:560px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-track{
+    grid-auto-columns:170px!important;min-height:106px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step{
+    width:162px!important;min-width:162px!important;max-width:162px!important;
+    height:94px!important;min-height:94px!important;max-height:94px!important;
+  }
+}
+
+ 
+/* Shop-floor worklist: readable labels, one calm route rail, usable touch controls. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading h2{font:650 24px/1.15 "Space Grotesk",Inter,sans-serif!important;letter-spacing:-.035em!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading p{max-width:680px;font:450 13px/1.5 Inter,ui-sans-serif,sans-serif!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-search{min-height:50px!important;padding-inline:13px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-search input{font-size:14px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar{display:flex!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:thin!important;scroll-snap-type:x proximity!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar button{flex:1 0 66px!important;min-height:46px!important;padding:7px 8px!important;justify-content:center!important;font-size:11px!important;white-space:nowrap!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-branch-tabs button{min-height:42px!important;padding-inline:13px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-branch-tabs button strong{font-size:11px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>div>strong{font-size:15px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>div>span{font-size:9px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading>small{font-size:10px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector{border-radius:7px!important;background:var(--axdash-control-panel)!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-inspector-head h3{font-size:18px!important}
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-stage-facts dd{font-size:12px!important}
+@media(max-width:560px){
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading h2{font-size:22px!important}
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-worklist-panel .axdash-panel-heading p{font-size:12.5px!important}
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-work-filterbar button{flex-basis:68px!important}
+ .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-heading{align-items:flex-start!important;flex-direction:column!important}
+}
+ 
+/* Do not let the route rail's small status line fall below readable mobile type. */
+.axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sequence-step-meta em{
+  font-size:10px!important;line-height:1.2!important;
+}
+
+
+/* AXIMACH Fieldbook mobile overview: readable controls and intentional shortcut tiles. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+  border:1px solid var(--axdash-control-line)!important;
+  border-top:2px solid var(--axdash-control-accent)!important;
+  border-left:1px solid var(--axdash-control-line)!important;
+  border-radius:10px!important;background:var(--axdash-control-panel)!important;box-shadow:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading>span{
+  font-size:9.5px!important;letter-spacing:.09em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading h1{
+  font-size:clamp(27px,3vw,34px)!important;line-height:1.08!important;letter-spacing:-.035em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading p{
+  font-size:12px!important;line-height:1.5!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total strong{
+  font-size:40px!important;line-height:.98!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total span{
+  font-size:9px!important;letter-spacing:.08em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button{
+  grid-template-columns:17px minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+  gap:4px 7px!important;min-height:58px!important;padding:9px 10px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats svg{
+  grid-column:1!important;grid-row:1!important;width:15px!important;height:15px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats span{
+  grid-column:2!important;grid-row:1!important;overflow:visible!important;
+  font:700 10.5px/1.2 Inter,ui-sans-serif,sans-serif!important;letter-spacing:.025em!important;white-space:nowrap!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats b{
+  grid-column:2!important;grid-row:2!important;font-size:19px!important;line-height:1!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading{
+  display:block!important;margin:0 0 10px!important;padding:0 0 10px!important;border-bottom:1px solid var(--axdash-control-line)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading>span{
+  display:block!important;margin-bottom:5px!important;font:750 9px/1.3 ui-monospace,monospace!important;letter-spacing:.09em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading h2{
+  margin:0!important;font:650 20px/1.15 "Space Grotesk",Inter,sans-serif!important;letter-spacing:-.025em!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;border:0!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+  position:relative!important;display:grid!important;grid-template-columns:36px minmax(0,1fr) 22px!important;
+  grid-template-rows:auto auto!important;align-items:center!important;gap:4px 10px!important;
+  min-width:0!important;min-height:94px!important;padding:12px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:9px!important;
+  background:var(--axdash-control-panel)!important;color:var(--axdash-control-text)!important;
+  text-align:left!important;box-shadow:none!important;
+  transition:border-color .16s ease,background-color .16s ease!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button:hover{
+  border-color:var(--axdash-control-accent)!important;background:var(--axdash-control-raised)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-top{
+  display:contents!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-code{
+  display:none!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+  grid-column:1!important;grid-row:1/3!important;align-self:center!important;
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;min-width:34px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:8px!important;
+  background:var(--axdash-control-raised)!important;color:var(--axdash-control-accent)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon svg{
+  width:20px!important;height:20px!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-arrow{
+  grid-column:3!important;grid-row:1/3!important;align-self:center!important;
+  display:grid!important;place-items:center!important;width:21px!important;height:21px!important;padding:3px!important;
+  border:1px solid var(--axdash-control-line)!important;border-radius:50%!important;color:var(--axdash-control-muted)!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+  grid-column:2!important;grid-row:1!important;align-self:end!important;min-width:0!important;overflow-wrap:anywhere!important;
+  color:var(--axdash-control-text)!important;font:700 13px/1.25 Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+  grid-column:2!important;grid-row:2!important;align-self:start!important;display:block!important;
+  min-width:0!important;max-width:none!important;overflow:hidden!important;color:var(--axdash-control-muted)!important;
+  font:450 11px/1.35 Inter,ui-sans-serif,sans-serif!important;text-overflow:ellipsis!important;white-space:normal!important;
+}
+@media(max-width:760px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 82px!important;gap:7px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    flex-direction:column!important;justify-content:center!important;gap:5px!important;
+    min-height:60px!important;padding:7px 3px!important;border:1px solid var(--axdash-control-line)!important;
+    border-radius:8px!important;background:var(--axdash-control-panel)!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{
+    display:block!important;font:650 9.5px/1.15 Inter,ui-sans-serif,sans-serif!important;white-space:normal!important;text-align:center!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:5px!important;min-height:60px!important;padding:6px 4px!important;
+    border:1px solid var(--axdash-control-line)!important;border-radius:8px!important;background:var(--axdash-control-raised)!important;
+    font-size:8.5px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules span{
+    display:block!important;max-width:70px!important;font:700 8.5px/1.2 Inter,ui-sans-serif,sans-serif!important;
+    text-align:center!important;white-space:normal!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules svg{
+    width:18px!important;height:18px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-data-meta{
+    min-height:34px!important;padding:2px 0 9px!important;align-items:center!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-data-meta>span:first-child{
+    font-size:11px!important;white-space:nowrap!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-sync{
+    font-size:9.5px!important;white-space:nowrap!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+    grid-template-columns:minmax(0,1fr) 88px!important;gap:11px!important;padding:15px 13px 12px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading h1{
+    font-size:26px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading p{
+    font-size:11.5px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total{
+    min-width:0!important;padding-left:10px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total strong{
+    font-size:35px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total span{
+    font-size:8px!important;letter-spacing:.06em!important;white-space:normal!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button{
+    min-height:57px!important;padding:8px 7px!important;gap:4px 5px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats span{
+    font-size:9.5px!important;letter-spacing:0!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats b{
+    font-size:19px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading{
+    display:block!important;margin-bottom:9px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-heading h2{
+    font-size:20px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    grid-template-columns:34px minmax(0,1fr) 20px!important;grid-template-rows:auto auto!important;
+    gap:4px 8px!important;min-height:92px!important;padding:11px 10px!important;border-radius:8px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-icon{
+    width:32px!important;height:32px!important;min-width:32px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{
+    font-size:12.5px!important;line-height:1.25!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{
+    font-size:10.8px!important;line-height:1.35!important;
+  }
+}
+@media(max-width:430px){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-modebar{
+    grid-template-columns:minmax(0,1fr) 74px!important;gap:5px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode-group{gap:3px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode{
+    min-height:58px!important;padding:6px 2px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-mode strong{font-size:9px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-all-modules{min-height:58px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-pulse{
+    grid-template-columns:minmax(0,1fr) 82px!important;gap:8px!important;padding:13px 10px 11px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading h1{font-size:24px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-heading p{font-size:11px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total strong{font-size:33px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-total span{font-size:7.5px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats button{
+    min-height:54px!important;padding:7px 4px!important;gap:3px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-overview-stats span{font-size:8.8px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{
+    min-height:90px!important;padding:10px 8px!important;gap:3px 7px!important;
+  }
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>strong{font-size:12.2px!important}
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button>small{font-size:10.6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .axdash-workspace-index-grid>button{transition:none!important}
+}
+
+/* Final Operations Atlas selected-lens contrast authority. The shared theme
+   stylesheet applies a generic [aria-pressed="true"] foreground. Keep the
+   dashboard's active Atlas button, its WebKit glyph fill and visible label
+   on the same proven industrial foreground, after the shared theme layer. */
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active,
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"]{
+  color:#edf5f7!important;
+  -webkit-text-fill-color:#edf5f7!important;
+}
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button.is-active strong,
+.app-shell[data-theme] .page-content .axdash.workspace-page.dashboard-cockpit-redesign[data-testid="dashboard-cockpit"] .oa-atlas .oa-lens-bar .oa-lens-button[aria-pressed="true"] strong{
+  color:#edf5f7!important;
+  -webkit-text-fill-color:#edf5f7!important;
+}

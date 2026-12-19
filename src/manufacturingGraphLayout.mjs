@@ -97,6 +97,32 @@ export function manufacturingGraphEdgeKey(source, target, type) {
   return [source, target, type].join("::");
 }
 
+/**
+ * Collapse cell-level edges only when their endpoints AND semantic relationship
+ * type match. Different saved route types between the same cells remain separate
+ * visible edges; multiple operation-level records of the same type share one
+ * cell-level connector.
+ */
+export function groupFactoryCellRelationshipRecords(routeRelationships = [], zoneByOperationId = new Map()) {
+  const grouped = new Map();
+  for (const record of routeRelationships || []) {
+    if (!record || record.status === "Disabled") continue;
+    const from = zoneByOperationId.get(record.fromOperationId);
+    const to = zoneByOperationId.get(record.toOperationId);
+    if (!from || !to || from === to) continue;
+    const relationshipType = String(record.relationshipType || "main").trim().toLowerCase() || "main";
+    const key = manufacturingGraphEdgeKey(from, to, relationshipType);
+    const value = grouped.get(key) || { from, to, relationshipType, records: [] };
+    value.records.push(record);
+    grouped.set(key, value);
+  }
+  return [...grouped.values()].sort((a, b) =>
+    a.from.localeCompare(b.from) ||
+    a.to.localeCompare(b.to) ||
+    a.relationshipType.localeCompare(b.relationshipType)
+  );
+}
+
 
 const RELATIONSHIP_PATH_ORDER = [
   "main", "alternate", "rework", "dependency", "parallel", "merge",

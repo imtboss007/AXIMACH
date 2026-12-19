@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, groupFactoryCellRelationshipRecords, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
 import { buildRouteFlowOperationPositions } from "../src/routeFlowLayout.js";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "../src/routeRelationshipValidation.mjs";
 
@@ -58,6 +58,36 @@ test("multiple semantic links between the same endpoints receive distinct path g
 });
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("Factory cell graph preserves distinct saved relationship types and routes every edge through a separate physical port",()=>{
+  const zoneByOperationId=new Map([
+    ["cut-a","cell-cut"],["cut-b","cell-cut"],
+    ["mill-a","cell-mill"],["mill-b","cell-mill"]
+  ]);
+  const grouped=groupFactoryCellRelationshipRecords([
+    {id:"main-a",fromOperationId:"cut-a",toOperationId:"mill-a",relationshipType:"main",status:"Active"},
+    {id:"main-b",fromOperationId:"cut-b",toOperationId:"mill-b",relationshipType:"main",status:"Planned"},
+    {id:"alternate-a",fromOperationId:"cut-a",toOperationId:"mill-b",relationshipType:"alternate",status:"Active"},
+    {id:"disabled-a",fromOperationId:"cut-a",toOperationId:"mill-a",relationshipType:"rework",status:"Disabled"},
+    {id:"same-cell",fromOperationId:"cut-a",toOperationId:"cut-b",relationshipType:"dependency",status:"Active"}
+  ],zoneByOperationId);
+  assert.deepEqual(grouped.map(link=>[link.from,link.to,link.relationshipType,link.records.length]),[
+    ["cell-cut","cell-mill","alternate",1],
+    ["cell-cut","cell-mill","main",2]
+  ],"Different relationship types must remain distinct while duplicate same-type cell links can be represented together.");
+  const graphEdges=grouped.map((link,index)=>{
+    const geometry=routeRelationshipEdgeGeometry(link.relationshipType,{x:0,y:0},{x:340,y:0},"s-curve",index,index);
+    return {id:link.relationshipType,source:link.from,target:link.to,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle};
+  });
+  const routed=assignManufacturingGraphPorts(graphEdges);
+  assert.notEqual(routed.edges[0].sourceHandle,routed.edges[1].sourceHandle,"Parallel semantic links need separate source handles.");
+  assert.notEqual(routed.edges[0].targetHandle,routed.edges[1].targetHandle,"Parallel semantic links need separate target handles.");
+  assert.notEqual(
+    routeRelationshipEdgeGeometry("main",{x:0,y:0},{x:340,y:0},"s-curve",0,0).pathOptions.curvature,
+    routeRelationshipEdgeGeometry("alternate",{x:0,y:0},{x:340,y:0},"s-curve",1,1).pathOptions.curvature,
+    "Semantic relationship types must receive visibly different curved geometry."
+  );
+});
 
 test("Route Flow, Process Map and Manufacturing Universe share the adaptive edge geometry", () => {
   const route = read("../src/RouteFlowWorkspace.tsx");

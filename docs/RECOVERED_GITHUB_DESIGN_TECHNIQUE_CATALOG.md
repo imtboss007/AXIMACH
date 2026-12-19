@@ -523,3 +523,18 @@ Use this as a discovery catalogue, not a shopping list. For each candidate, AXIM
 Prefer the existing AXIMACH stack first: React 19, TypeScript, custom design tokens/CSS, Motion, custom WebGL, ECharts, React Flow, Lucide/Tabler and Playwright. In particular, do not add a second animation, chart, 3D or component framework just because an item is listed here.
 
 **Not included in this recovered count:** techniques not exposed as named components/doc pages in these four source trees, all 149 terms from the separate Instagram workbook, and any generic technique names from the master prompt that were not tied to an inspected repository path. Those can be added later as separate source classes without changing this verified 441-name repository-derived count.
+
+## Active AXIMACH PR #34 integration update — 11 Dec 2026
+
+The catalogue recovered in this document is now copied into the active PR #34 feature branch as `data/design-intelligence/recovered-github-techniques-441.csv`. The source file contains 460 records from the four pinned repositories, with 441 distinct names after cross-source de-duplication.
+
+A companion `data/design-intelligence/recovered-technique-adoption-matrix.csv` contains one AXIMACH fit decision per recovered item. The decisions are deliberately not a blanket “implement all” label:
+- `IMPLEMENTED_ADAPTED`: numeric spring feedback adapted into `src/InteractiveDashboard.tsx` for real, saved KPI value changes; respects `prefers-reduced-motion`.
+- `EXISTING_EQUIVALENT`: staggered saved-operation work queue, record-based progress bars and quantity completion ring.
+- `EXISTING_SHOWCASE_PREVIEW`: the Theme Studio interactive component gallery already demonstrates dialog, accordion, tooltip, carousel and drawer patterns.
+- `SHOWCASE_ONLY`: decorative shaders, cursor effects, typography distortions and backgrounds that do not improve data-entry or operational work.
+- `DEFER_AGENT_APPROVAL`: agent-specific controls that require a real secured agent workflow and human approval.
+- `DEFER_REAL_CAD_ASSET` / `DEFER_GEO_PROVENANCE`: model viewers and dotted maps, pending approved model geometry or recorded, attributable coordinates.
+- `DEFER_DUPLICATE_NAVIGATION`: Dock; AXIMACH already has the command rail, mobile drawer and 3D Command Centre.
+
+The full 441-entry catalogue and adoption matrix are both searchable through `scripts/aximach-design-intelligence.mjs`. This source index is not evidence that all components have been ported into production. No whole component framework or new animation runtime was installed.
