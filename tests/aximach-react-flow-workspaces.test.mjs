@@ -995,8 +995,10 @@ test("Mobile navigation is an exclusive off-canvas drawer above page pickers",()
     "The base mobile navigation must retain its blocking backdrop and header-safe positioning.");
   assert.ok(visualFixes.includes("/* Mobile navigation: real off-canvas drawer with a dismissible outside area.")&&
     visualFixes.includes("width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;")&&
+    visualFixes.includes(".app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,")&&
+    visualFixes.includes(".app-shell:has(.linked-process-page) .mobile-nav-backdrop,")&&
     visualFixes.includes("pointer-events:auto!important;")&&visualFixes.includes("z-index:2147483504!important;"),
-    "The final drawer must be a narrow interactive surface above a separately clickable outside backdrop.");
+    "The final and higher-specificity route-workspace rules must keep the narrow interactive drawer above its separately clickable outside backdrop.");
   const browserSmoke=source("tests/aximach-browser-smoke.mjs");
   assert.ok(browserSmoke.includes("phoneDrawerState.nav.width>=phoneDrawerState.viewportWidth*.9")&&
     browserSmoke.includes("phoneDrawerState.navZ<=phoneDrawerState.backdropZ")&&
