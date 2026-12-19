@@ -996,7 +996,7 @@ test("Mobile navigation is an exclusive off-canvas drawer above page pickers",()
   assert.ok(visualFixes.includes("/* Mobile navigation: real off-canvas drawer with a dismissible outside area.")&&
     visualFixes.includes("width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;")&&
     visualFixes.includes(".app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,")&&
-    visualFixes.includes(".app-shell:has(.linked-process-page) .mobile-nav-backdrop,")&&
+    visualFixes.includes(".app-shell:has(.linked-process-page) .mobile-nav-backdrop{")&&
     visualFixes.includes("left:min(336px,88vw)!important;")&&
     visualFixes.includes("width:calc(100vw - min(336px,88vw))!important;")&&
     visualFixes.includes("pointer-events:auto!important;")&&visualFixes.includes("z-index:2147483504!important;"),
