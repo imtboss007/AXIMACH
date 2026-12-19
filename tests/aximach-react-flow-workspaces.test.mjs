@@ -110,7 +110,7 @@ test("mobile shell removes the doubled page offset and dims the uncovered drawer
   assert.ok(source("src/App.tsx").includes('mobileNavOpen && <button type="button" className="mobile-nav-backdrop"'));
   assert.ok(source("src/aximach-ui.css").includes(".app-shell .mobile-nav-backdrop"));
   assert.ok(visual.includes("z-index:2147483500!important;touch-action:manipulation!important;"),"The backdrop must cover the page behind the drawer.");
-  assert.ok(visual.includes("transform:translateX(-110%)!important;visibility:hidden!important;")&&visual.includes("transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;"),"The drawer must be hidden when closed and overlay the full-width page when open.");
+  assert.ok(visual.includes("transform:translateX(-110%)!important;visibility:hidden!important;")&&visual.includes("transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;"),"The drawer must be hidden when closed and open as an interactive off-canvas panel.");
 });
 
 test("Process Map assigns an internal operation to an eligible registered machine ID",()=>{
@@ -997,8 +997,10 @@ test("Mobile navigation is an exclusive off-canvas drawer above page pickers",()
     visualFixes.includes("width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;")&&
     visualFixes.includes(".app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,")&&
     visualFixes.includes(".app-shell:has(.linked-process-page) .mobile-nav-backdrop,")&&
+    visualFixes.includes("left:min(336px,88vw)!important;")&&
+    visualFixes.includes("width:calc(100vw - min(336px,88vw))!important;")&&
     visualFixes.includes("pointer-events:auto!important;")&&visualFixes.includes("z-index:2147483504!important;"),
-    "The final and higher-specificity route-workspace rules must keep the narrow interactive drawer above its separately clickable outside backdrop.");
+    "The drawer must remain interactive while the dismiss backdrop covers only the area outside its bounds.");
   const browserSmoke=source("tests/aximach-browser-smoke.mjs");
   assert.ok(browserSmoke.includes("phoneDrawerState.nav.width>=phoneDrawerState.viewportWidth*.9")&&
     browserSmoke.includes("phoneDrawerState.navZ<=phoneDrawerState.backdropZ")&&
@@ -1011,7 +1013,9 @@ test("Mobile navigation is an exclusive off-canvas drawer above page pickers",()
     androidProbe.includes('execFileSync("adb",["-s",serial,"exec-out","screencap","-p"]')&&
     androidProbe.includes('source:"adb-fallback"')&&
     androidProbe.includes("mobileDrawer:drawerAcceptance")&&
-    androidProbe.includes("drawer.width<metrics.viewport.width-1")&&
+    androidProbe.includes("metrics.drawer.width>=metrics.viewport.width*.9")&&
+    androidProbe.includes("metrics.backdrop.left<metrics.drawer.right-1")&&
+    androidProbe.includes('metrics.drawerPointerEvents!=="auto"')&&
     androidProbe.includes("lastModuleVisibleAtScrollEnd")&&
     androidProbe.includes("outsideDismissTarget")&&
     androidProbe.includes("closeByBackdropTap"),
