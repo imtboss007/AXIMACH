@@ -81,3 +81,16 @@ This matrix records engineering intake only and is not legal advice or a global 
 | Vercel AI SDK | Apache-2.0 | Candidate only; no paid AI provider/key authorised. |
 
 Only vendored UI/UX Pro Max data and its MIT notice are included as copied external catalogue files. The Impeccable CLI is pinned as a dev-time CI tool, not a runtime dependency.
+
+
+## 19 Dec 2026 — P6 current security/licence gate
+
+The row-level source register contains 223 records. The licence-status field is not a full licence approval: 70 rows are explicitly NOT_CHECKED, 10 NOASSERTION, 7 UNVERIFIED, two NOT VERIFIED, and multiple rows defer to canonical source entries or carry mixed/fair-code terms. See data/design-intelligence/source-repository-status.csv and docs/design-intelligence/V8_ADDED_SOURCE_DECISIONS.md.
+
+The build workflow now includes an explicit dependency-vulnerability check in the manufacturing regression job:
+
+npm audit --audit-level=high
+
+Its result remains pending until the corresponding latest-head Actions job finishes. This checks the npm advisory database for high/critical dependency advisories; it does not prove the absence of undisclosed vulnerabilities, source-code flaws, licence conflicts, malicious maintainer changes or unsafe production configuration.
+
+Manual review remains required for transitive package/source licences, fonts/assets/data rights, API authorization, secrets and permissions, tenant isolation, import validation, AI prompt/tool boundaries and release provenance. This document is engineering intake, not legal advice.

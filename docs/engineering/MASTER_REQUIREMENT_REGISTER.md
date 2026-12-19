@@ -246,3 +246,19 @@ Independent coding agents launched: **0**. Separate model-backed coding sessions
 
 The existing 3,539-block V8 line-item index remains an initial coverage/triage map, not proof that all 3,539 blocks have been satisfied. Keep every unverified item open.
 
+
+
+## 19 Dec 2026 — P0–P7 current-head reconciliation
+
+The superseding execution ledger is [P0–P7_EXECUTION_STATUS.md](P0-P7_EXECUTION_STATUS.md). The branch is feat/aximach-creative-technique-intelligence, currently at 9a246220aab0688b8b0932b8b4869c1a8ef28fb2; PR #34 remains open, draft and unmerged. Do not use earlier snapshot values above as current state.
+
+- P0 Factory directional arrows: browser acceptance explicitly passed in run #7229 on prior head 8d5a053d; all-cell mobile graph check passed and the manufacturing suite passed.
+- P1 drawer: a real off-canvas drawer is implemented; run #7230 exposed an obsolete full-width source assertion (674/675 passed). The source assertion was corrected in 9a24622; exact-head CI is the acceptance gate.
+- P2 Windows installer, Android APK and Android 12 API 31 emulator passed in #7229 on 8d5a053d; rebuild/accept latest drawer changes before closing.
+- P3 3,539 leaf blocks remain a triage index, not a completion certificate.
+- P4 current source-status CSV has 223 rows: 33 VERIFIED, 88 REPO_FOUND_ONLY, 69 NOT_INVESTIGATED, 29 DUPLICATE CAPABILITY, 2 NOT_VERIFIED_OFFICIAL and 2 NOT_FOUND.
+- P5 controlled device, GPU, memory, Core Web Vitals and large-graph performance measurements remain open.
+- P6 an explicit npm audit --audit-level=high step is added to the functional-test job; result pending. The licence matrix is not a blanket legal clearance.
+- P7 the line-item register and source/quality records remain the authoritative traceability sources; per-leaf evidence reconciliation is open.
+
+No independent coding-agent processes, isolated agent worktrees, local inference runtime, paid model provider, merge, release or deployment are claimed.

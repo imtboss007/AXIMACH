@@ -92,3 +92,7 @@ The current source-status CSV contains **207 rows**: original A–K entries 1–
 REPO_FOUND_ONLY means repository identity and GitHub metadata were located; it does not mean full source-code, security, maintenance, licence, commercial-use, compatibility or runtime acceptance. See [V8 added-source decisions](design-intelligence/V8_ADDED_SOURCE_DECISIONS.md) for screenshot-source classification, canonical Perplexica→Vane and OpenBB→OpenBQ mapping, archived Flowise, licence caveats, no-integration decisions and Section 28 execution reality.
 
 The core mixed inventory (521 master-spec entries + 984 UI/UX Pro Max records + 157 A–K entries + 441 recovered design-technique names) remains **2,103**. Adding the two PowerSync rows and 48 supplemental source rows gives **2,153 register-inclusive rows/records**; these are overlapping inventories, not unique capabilities or implemented features. No new package was installed from the source addendum.
+
+## 19 Dec 2026 — P4 source-status reconciliation
+
+The current data/design-intelligence/source-repository-status.csv contains 223 rows: 33 VERIFIED, 88 REPO_FOUND_ONLY, 69 NOT_INVESTIGATED, 29 DUPLICATE CAPABILITY, 2 NOT_VERIFIED_OFFICIAL and 2 NOT_FOUND. These rows are source entries, not unique implemented capabilities. Repository metadata-only findings remain REPO_FOUND_ONLY; no new package, agent runtime or paid service is inferred to be integrated. See docs/engineering/P0-P7_EXECUTION_STATUS.md for the full P0–P7 status and scope notes.
