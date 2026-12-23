@@ -826,13 +826,18 @@ try {
     edgeLayerZ:getComputedStyle(element.querySelector(".react-flow__edges")).zIndex,
     nodeLayerZ:getComputedStyle(element.querySelector(".react-flow__nodes")).zIndex,
     edgeVisuals:[...element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']")].map(edge=>{
-      const path=edge.querySelector(".react-flow__edge-path");
+      const edgeId=edge.getAttribute("data-edge-id");
+      const path=[...element.querySelectorAll("[data-testid='manufacturing-edge-visible-connector']")]
+        .find(candidate=>candidate.getAttribute("data-edge-id")===edgeId);
       const arrow=edge.querySelector("[data-testid='manufacturing-edge-arrowhead-shape']");
       const style=path?getComputedStyle(path):null;
+      const pathRect=path?.getBoundingClientRect();
+      const pane=element.getBoundingClientRect();
       let pathLength=0,arrowWidth=0,arrowHeight=0;
       try{pathLength=path?.getTotalLength()||0;const box=arrow?.getBBox();arrowWidth=box?.width||0;arrowHeight=box?.height||0;}catch{}
       return {hasPath:!!path,pathLength,stroke:style?.stroke||"",opacity:style?.opacity||"0",
-        strokeOpacity:style?.strokeOpacity||"0",hasArrow:!!arrow,arrowFill:arrow?getComputedStyle(arrow).fill:"",arrowWidth,arrowHeight,
+        strokeOpacity:style?.strokeOpacity||"0",visibleInPane:!!(pathRect&&pathRect.right>pane.left&&pathRect.left<pane.right&&pathRect.bottom>=pane.top&&pathRect.top<=pane.bottom),
+        hasArrow:!!arrow,arrowFill:arrow?getComputedStyle(arrow).fill:"",arrowWidth,arrowHeight,
         targetPosition:arrow?.getAttribute("data-target-position")||"",arrowAngle:arrow?.getAttribute("data-arrow-angle")||""};
     })
   }));
@@ -843,8 +848,8 @@ try {
   const expectedArrowAngles={left:0,right:Math.PI,top:Math.PI/2,bottom:-Math.PI/2};
   if(mobileGraphState.visibleEdges!==mobileGraphState.edgeCount||
     mobileGraphState.edgeVisuals.some(edge=>!edge.hasPath||edge.pathLength<30||edge.stroke==="none"||
-      Number(edge.opacity)<.95||Number(edge.strokeOpacity)<.95||!edge.hasArrow||edge.arrowFill==="none"||
-      edge.arrowWidth<3||edge.arrowHeight<3||
+      edge.stroke==="rgba(0, 0, 0, 0)"||Number(edge.opacity)<.95||Number(edge.strokeOpacity)<.95||!edge.visibleInPane||
+      !edge.hasArrow||edge.arrowFill==="none"||edge.arrowWidth<3||edge.arrowHeight<3||
       Math.abs(Number(edge.arrowAngle)-expectedArrowAngles[edge.targetPosition])>.001)||
     Number(mobileGraphState.edgeLayerZ)<1||Number(mobileGraphState.nodeLayerZ)<=Number(mobileGraphState.edgeLayerZ))
     throw new Error("Phone Factory graph must paint every saved connector stroke and its directional arrowhead visibly between process cards: "+
@@ -866,6 +871,14 @@ try {
       id:node.getAttribute("data-zone-id"),rect:node.getBoundingClientRect()
     }));
     const arrows=[...element.querySelectorAll("[data-testid='manufacturing-edge-direction-arrow']")];
+    const connectorPaths=[...element.querySelectorAll("[data-testid='manufacturing-edge-visible-connector']")];
+    const connectorDetails=connectorPaths.map(path=>{
+      const rect=path.getBoundingClientRect(),style=getComputedStyle(path);
+      let length=0;try{length=path.getTotalLength()}catch{}
+      return {edgeId:path.getAttribute("data-edge-id"),length,stroke:style.stroke,opacity:Number(style.opacity),
+        strokeOpacity:Number(style.strokeOpacity),strokeWidth:Number.parseFloat(style.strokeWidth),
+        visibleInPane:rect.right>pane.left&&rect.left<pane.right&&rect.bottom>=pane.top&&rect.top<=pane.bottom};
+    });
     const details=arrows.map(arrow=>{
       const rect=arrow.getBoundingClientRect(),style=getComputedStyle(arrow);
       const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
@@ -888,10 +901,15 @@ try {
       expectedEdges:Number(element.getAttribute("data-edge-count")||0),
       svgArrowheads:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length,
       overlayArrowheads:arrows.length,visibleTargetArrowheads:visibleTargets.length,
+      connectorPathCount:connectorDetails.length,
+      invalidConnectorPaths:connectorDetails.filter(item=>item.length<30||item.stroke==="none"||
+        item.stroke==="rgba(0, 0, 0, 0)"||item.opacity<.95||item.strokeOpacity<.95||
+        item.strokeWidth<2.5||!item.visibleInPane).length,
       hiddenOrClipped:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
         item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
         !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).length,
-      sample:visibleTargets.slice(0,8),offscreen:details.filter(item=>!item.targetFullyVisible).slice(0,3)
+      sample:visibleTargets.slice(0,8),connectorSample:connectorDetails.slice(0,8),
+      offscreen:details.filter(item=>!item.targetFullyVisible).slice(0,3)
     };
   });
   if(allCellsArrowState.totalNodes!==allCellsArrowState.expectedNodes||
@@ -899,7 +917,8 @@ try {
     allCellsArrowState.svgArrowheads!==allCellsArrowState.expectedEdges||
     allCellsArrowState.overlayArrowheads!==allCellsArrowState.expectedEdges||
     allCellsArrowState.visibleTargetArrowheads<1||
-    allCellsArrowState.hiddenOrClipped>0)
+    allCellsArrowState.connectorPathCount!==allCellsArrowState.expectedEdges||
+    allCellsArrowState.invalidConnectorPaths>0||allCellsArrowState.hiddenOrClipped>0)
     throw new Error("All-cells mobile Factory graph must show a separate, directional arrowhead for every saved link without overlapping process cells: "+
       JSON.stringify(allCellsArrowState));
   console.log("PASS all-cells mobile Factory graph: all saved links have visible screen-sized directional arrowheads between process cells");
