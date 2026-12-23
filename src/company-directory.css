@@ -1,0 +1,52 @@
+/* Company Directory only. The rest of AXIMACH master-data workspaces retain their existing layout. */
+.company-directory-page .workspace-title-row{align-items:flex-end;gap:16px}
+.company-directory-page .workspace-title-actions{flex:0 0 auto}
+.company-directory-page .company-directory-experience-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid #24445e;border-radius:12px;background:rgba(8,27,44,.72)}
+.company-directory-page .company-directory-experience-controls label{display:flex;align-items:center;gap:7px;color:#8faec8;font:700 9px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.company-directory-page .company-directory-experience-controls select{min-height:34px;max-width:140px;padding:5px 24px 5px 9px;border:1px solid #315875;border-radius:8px;background:#0b2033;color:#e4f3ff;font:600 11px 'DM Sans',sans-serif}
+.company-directory-page .company-directory-add-button{min-height:44px;padding-inline:18px}
+.company-directory-page .company-directory-tabs{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 1px 10px}
+.company-directory-page .company-directory-tabs>button{flex:0 0 auto;white-space:nowrap}
+.company-directory-page .company-directory-search-bar{display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:10px 12px;border:1px solid #24445e;border-radius:13px;background:linear-gradient(145deg,#0c2033,#0b1a2a)}
+.company-directory-page .company-directory-search-bar .module-record-search{min-height:40px}
+.company-directory-page .company-directory-workbench{display:block!important;width:100%;max-width:100%}
+.company-directory-page .module-records-panel{padding:18px;min-width:0;overflow:hidden}
+.company-directory-page .module-records-panel>.panel-heading{margin-bottom:14px}
+.company-directory-page .module-record-list.company-directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:0}
+.company-directory-page .company-directory-card{display:grid!important;grid-template-columns:44px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:start;gap:12px;margin:0;padding:16px;border:1px solid #24445e;border-radius:15px;background:linear-gradient(150deg,#10283d,#0a1b2c 72%);box-shadow:0 8px 22px rgba(0,0,0,.12);min-width:0}
+.company-directory-page .company-directory-card .module-record-mark{grid-column:1;grid-row:1;width:44px;height:44px;flex:none;border:1px solid #3b6b91;border-radius:12px;background:linear-gradient(145deg,#eaf5ff,#c8e2fb);color:#2b6aa7}
+.company-directory-page .company-directory-copy{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.company-directory-page .company-directory-card-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.company-directory-page .company-directory-card-title>strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.company-directory-page .company-directory-record-type{padding:3px 7px;border:1px solid #315b78;border-radius:99px;color:#8fc4e6;font:8px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.company-directory-page .company-directory-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.company-directory-page .company-directory-facts>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px;border:1px solid rgba(57,91,119,.58);border-radius:9px;background:rgba(7,22,36,.65)}
+.company-directory-page .company-directory-facts small{color:#6f9bb9;font:8px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.company-directory-page .company-directory-facts span{color:#d2e4f3;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.company-directory-page .company-directory-contact-lines{display:flex;flex-direction:column;gap:5px;min-width:0;color:#9db5c9;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.company-directory-page .company-directory-contact-lines a{color:#7dd8f2;text-decoration:none;overflow-wrap:anywhere}
+.company-directory-page .company-directory-contact-lines a:hover{text-decoration:underline}
+.company-directory-page .company-directory-extra-contacts{padding-top:7px;border-top:1px solid rgba(55,87,111,.6);color:#91abc0;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.company-directory-page .company-directory-extra-contacts strong{color:#cbe3f4;font-size:9px}
+.company-directory-page .company-directory-card-note{margin:0;color:#94a9bb;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.company-directory-page .company-directory-card-actions{grid-column:1/-1;grid-row:2;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:11px;border-top:1px solid rgba(61,96,123,.56)}
+.company-directory-page .company-directory-card-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid #315875;border-radius:8px;background:#102d45;color:#d0e9fa;font-size:10px;font-weight:700;cursor:pointer}
+.company-directory-page .company-directory-card-actions .company-directory-action-edit{border-color:#287ba2;background:linear-gradient(110deg,#126b9b,#168cac);color:#f3fbff}
+.company-directory-page .company-directory-card-actions .company-directory-action-orders{background:#10283d}
+.company-directory-page .company-directory-card-actions .company-directory-action-orders span{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#204b68;color:#dff5ff;font:9px 'DM Mono',monospace}
+.company-directory-page .company-directory-card-actions .company-directory-action-archive{border-color:#65434a;background:#251e29;color:#e7b9bd}
+.company-directory-page .company-directory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:11px 2px 2px;color:#8fa9bf;font-size:10px}
+.company-directory-page .company-directory-pagination-controls{display:flex;align-items:center;gap:7px}
+.company-directory-page .company-directory-pagination button{min-height:34px;padding:6px 11px;border:1px solid #315875;border-radius:8px;background:#0d263b;color:#c9e5f5;font-size:10px;font-weight:700}
+.company-directory-page .company-directory-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.company-directory-page .company-directory-page-count{min-width:64px;text-align:center;color:#9db7cb;font:9px 'DM Mono',monospace}
+.company-directory-page[data-ax-vfx="off"] .company-directory-card{animation:none!important;transition:none!important;box-shadow:none}
+.company-directory-page[data-ax-vfx="ambient"] .company-directory-card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+.company-directory-page[data-ax-vfx="ambient"] .company-directory-card:hover{transform:translateY(-2px);border-color:#397b9d;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.company-directory-page[data-ax-vfx="showcase"] .company-directory-card{animation:company-directory-card-enter .28s cubic-bezier(.2,.75,.25,1) both;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.company-directory-page[data-ax-vfx="showcase"] .company-directory-card:hover{transform:translateY(-4px) scale(1.004);border-color:#50a9c9;box-shadow:0 16px 34px rgba(0,0,0,.26),0 0 0 1px rgba(68,175,211,.12)}
+.company-directory-page[data-ax-motion="reduced"] .company-directory-card{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@keyframes company-directory-card-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.company-directory-page .company-directory-card,.company-directory-page .company-directory-card:hover{animation:none!important;transition:none!important;transform:none!important;scroll-behavior:auto!important}}
+@media(max-width:760px){.company-directory-page .workspace-title-row{align-items:stretch}.company-directory-page .workspace-title-actions{width:100%}.company-directory-page .company-directory-add-button{width:100%;justify-content:center}.company-directory-page .company-directory-experience-controls{width:100%;justify-content:flex-start}.company-directory-page .module-records-panel{padding:13px}.company-directory-page .module-record-list.company-directory-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.company-directory-page .company-directory-card{grid-template-columns:36px minmax(0,1fr);gap:9px;padding:12px}.company-directory-page .company-directory-card .module-record-mark{width:36px;height:36px}.company-directory-page .company-directory-card-title>strong{font-size:13px}.company-directory-page .company-directory-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.company-directory-page .company-directory-card-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.company-directory-page .company-directory-card-actions button{min-width:0;padding:6px 4px;font-size:9px}.company-directory-page .company-directory-pagination{align-items:flex-start;flex-direction:column}.company-directory-page .company-directory-pagination-controls{width:100%;justify-content:space-between}.company-directory-page .company-directory-experience-controls label{flex:1 1 0;min-width:0;justify-content:space-between}.company-directory-page .company-directory-experience-controls select{max-width:118px}}
