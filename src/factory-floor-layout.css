@@ -380,3 +380,19 @@
 .ax-factory-map-legend .ax-factory-route-type-legend>b{
   flex:0 0 auto;color:inherit;font-size:9px;line-height:1;
 }
+
+
+/* The edge-label overlay now paints the connector SVG in graph coordinates.
+   Keep it below process cards while preserving the independently positioned arrows. */
+.ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{
+  z-index:1!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+.ax-factory-react-flow-canvas .react-flow__nodes{z-index:2!important}
+.ax-factory-react-flow-canvas .manufacturing-edge-connector-overlay,
+.ax-factory-react-flow-canvas .manufacturing-edge-connector-overlay svg{
+  display:block!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
