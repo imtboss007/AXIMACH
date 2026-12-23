@@ -1601,6 +1601,32 @@ try {
     throw new Error("Company Directory did not return to the Companies register.");
   }
   console.log("PASS Company Directory company/factory tab navigation");
+
+  // Company records link directly into Contact 360 and preserve the return path.
+  const companyCard = page.locator(".company-directory-card").first();
+  if (await companyCard.count()) {
+    const linkedCompanyName = (await companyCard.locator(".company-directory-card-title strong").innerText()).trim();
+    await companyCard.locator(".company-directory-action-contacts").click();
+    await page.locator('main.page-content[data-active-module="contact360"] h1').waitFor({state:"visible",timeout:10000});
+    const linkedCompanyPicker = page.locator("#contact-linked-record");
+    await linkedCompanyPicker.waitFor({state:"visible",timeout:10000});
+    const selectedCompany = (await linkedCompanyPicker.inputValue()).trim();
+    if (selectedCompany !== linkedCompanyName) throw new Error("Company Directory did not preselect its company in Contact 360.");
+    await page.locator(".relationship-workspace .back-link").click();
+    await page.locator('main.page-content[data-active-module="companies"] h1').waitFor({state:"visible",timeout:10000});
+    console.log("PASS Company Directory → Contact 360 company preselection and contextual return");
+  }
+
+  // The Company Directory back action must reveal the Command Centre immediately.
+  await page.locator(".company-directory-page .back-link").click();
+  await page.locator('main.page-content[data-active-module="command-centre"] .command-centre-workspace').waitFor({state:"visible",timeout:10000});
+  await page.locator(".command-centre-workspace .hero-command h1").waitFor({state:"visible",timeout:10000});
+  if (await page.locator("main.page-content > .workspace-loading-state").count()) throw new Error("Returning from Company Directory left the workspace behind a loading surface.");
+  console.log("PASS Company Directory return does not suspend the entire Command Centre");
+  await page.goBack();
+  await page.locator('main.page-content[data-active-module="companies"] h1').waitFor({state:"visible",timeout:10000});
+  console.log("PASS browser Back restores the prior Company Directory workspace");
+
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Customer Directory"]').click();
   const leadsTab = page.getByRole("tab", { name: /Lead Discovery/ });
   await leadsTab.click();
