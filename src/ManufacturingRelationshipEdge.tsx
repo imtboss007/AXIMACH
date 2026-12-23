@@ -73,6 +73,16 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const arrowheadPath=`M ${arrowTipX} ${arrowTipY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
   const requestedStrokeWidth=Number(props.style?.strokeWidth);
   const edgeStrokeWidth=Math.max(2.5,Number.isFinite(requestedStrokeWidth)?requestedStrokeWidth:2.8);
+  // Render the connector path again inside React Flow's transformed HTML edge
+  // layer. This avoids browser/WebView clipping of the per-edge SVG viewport
+  // while keeping the path in the same graph coordinate system as its nodes.
+  const edgeViewPadding=48;
+  const edgeViewLeft=Math.min(props.sourceX,props.targetX)-edgeViewPadding;
+  const edgeViewTop=Math.min(props.sourceY,props.targetY)-edgeViewPadding;
+  const edgeViewWidth=Math.max(1,Math.abs(props.targetX-props.sourceX)+edgeViewPadding*2);
+  const edgeViewHeight=Math.max(1,Math.abs(props.targetY-props.sourceY)+edgeViewPadding*2);
+  const edgeViewBox=`${edgeViewLeft} ${edgeViewTop} ${edgeViewWidth} ${edgeViewHeight}`;
+  const edgeDashArray=typeof props.style?.strokeDasharray==="string"?props.style.strokeDasharray:undefined;
   const denseMarkers=Boolean(props.data?.denseMarkers);
   // Dense graphs suppress repetitive main-route glyphs but retain compact
   // semantic markers for alternate, rework, material and other typed links.
@@ -95,6 +105,24 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
       data-target-position={props.targetPosition} data-arrow-angle={String(arrowAngle)} d={arrowheadPath}
       fill={pulseColour} stroke="none" pointerEvents="none" aria-hidden="true"/>
     <EdgeLabelRenderer>
+      <div data-testid="manufacturing-edge-connector-overlay" className="manufacturing-edge-connector-overlay nodrag nopan"
+        data-edge-id={props.id} aria-hidden="true"
+        style={{position:"absolute",left:edgeViewLeft,top:edgeViewTop,width:edgeViewWidth,height:edgeViewHeight,
+          overflow:"visible",pointerEvents:"none",zIndex:0}}>
+        <svg data-testid="manufacturing-edge-visible-connector-canvas"
+          width={edgeViewWidth} height={edgeViewHeight} viewBox={edgeViewBox}
+          preserveAspectRatio="none" aria-hidden="true"
+          style={{display:"block",width:"100%",height:"100%",overflow:"visible",pointerEvents:"none"}}>
+          <path data-testid="manufacturing-edge-visible-connector-underlay" data-edge-id={props.id}
+            d={path} fill="none" stroke="#06131c" strokeWidth={edgeStrokeWidth+4}
+            strokeDasharray={edgeDashArray} strokeLinecap="round" strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"/>
+          <path data-testid="manufacturing-edge-visible-connector" data-edge-id={props.id}
+            d={path} fill="none" stroke={pulseColour} strokeWidth={edgeStrokeWidth}
+            strokeDasharray={edgeDashArray} strokeLinecap="round" strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"/>
+        </svg>
+      </div>
       <div data-testid="manufacturing-edge-direction-arrow" className="manufacturing-edge-direction-arrow nodrag nopan"
         data-edge-id={props.id} data-target-zone-id={props.target} data-target-position={props.targetPosition}
         data-arrow-angle={String(arrowAngle)} aria-hidden="true"
