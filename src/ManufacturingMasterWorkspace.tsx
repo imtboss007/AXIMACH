@@ -132,6 +132,11 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     if (moduleId === "components") {
       setComponentViewMode("simple");
       setShowComponentOptionalFields(false);
+      setComponentNameFilters([]);
+      setComponentRevisionFilters([]);
+      setComponentDrawingFilters([]);
+      setComponentUnitFilters([]);
+      setSelectedComponentIds([]);
     }
   }, [moduleId]);
   const [poDraft, setPoDraft] = useState(blankPO);
