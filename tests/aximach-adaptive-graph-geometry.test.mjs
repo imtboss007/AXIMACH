@@ -288,3 +288,23 @@ test("compact graph focus keeps only links between visible route nodes",()=>{
  assert.deepEqual(second.edges,first.edges,"re-allocating a focused graph must preserve semantic handle IDs");
  assert.deepEqual(second.portsByNode,first.portsByNode,"re-allocating a focused graph must preserve physical port sides and offsets");
 });
+
+test("manufacturing connector overlay parser includes all routed Bezier control points", () => {
+  const edgeRenderer = read("../src/ManufacturingRelationshipEdge.tsx");
+  const literal = edgeRenderer.match(/path\.match\((\/[^/]+\/[a-z]+)\)/)?.[1];
+  assert.ok(literal, "The edge renderer must expose its SVG coordinate matcher.");
+  const delimiter = literal.lastIndexOf("/");
+  const coordinatePattern = new RegExp(literal.slice(1, delimiter), literal.slice(delimiter + 1));
+  const routedPath = "M 160 140 C 40 140 30 360 240 360";
+  const coordinates = (routedPath.match(coordinatePattern) || []).map(Number);
+  assert.deepEqual(coordinates, [160, 140, 40, 140, 30, 360, 240, 360],
+    "The parser must read source, both Bezier control points and target coordinates.");
+  const xs = coordinates.filter((_, index) => index % 2 === 0);
+  const ys = coordinates.filter((_, index) => index % 2 === 1);
+  assert.equal(Math.min(...xs) - 48, -18, "The viewBox must include the leftmost curve control point.");
+  assert.equal(Math.max(...xs) - Math.min(...xs) + 96, 306, "The viewBox width must include the full routed curve.");
+  assert.equal(Math.min(...ys) - 48, 92, "The viewBox must include the topmost curve control point.");
+  assert.equal(Math.max(...ys) - Math.min(...ys) + 96, 316, "The viewBox height must include the full routed curve.");
+  assert.ok(edgeRenderer.includes("Math.min(...edgeXs)") && edgeRenderer.includes("Math.max(...edgeYs)"),
+    "The overlay bounds must be derived from the parsed path extents, not endpoint coordinates only.");
+});
