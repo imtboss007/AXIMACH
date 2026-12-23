@@ -143,9 +143,9 @@ html[data-theme="light"] .company-directory-page{
   align-items:center;
   gap:3px;
   padding:3px;
-  border:1px solid var(--line-strong,#cbd5e1);
+  border:1px solid #c5d0da;
   border-radius:10px;
-  background:var(--canvas,#f4f7fc);
+  background:#e8edf2;
 }
 .component-master-view-toggle button{
   min-height:34px;
@@ -153,15 +153,28 @@ html[data-theme="light"] .company-directory-page{
   border:1px solid transparent;
   border-radius:7px;
   background:transparent;
-  color:var(--muted,#65748b);
+  color:#354b5f;
   font-size:11px;
   font-weight:700;
 }
 .component-master-view-toggle button.is-active{
-  border-color:var(--line,#e1e8f2);
-  background:var(--panel,#fff);
-  color:var(--ink,#14243b);
+  border-color:#bdcbd7;
+  background:#ffffff;
+  color:#18384f;
   box-shadow:0 1px 3px rgba(15,23,42,.08);
+}
+html[data-theme="dark"] .component-master-view-toggle{
+  border-color:#3a5064;
+  background:#0d1d2b;
+}
+html[data-theme="dark"] .component-master-view-toggle button{
+  color:#c4d5e2;
+}
+html[data-theme="dark"] .component-master-view-toggle button.is-active{
+  border-color:#426782;
+  background:#173b52;
+  color:#f2f7fa;
+  box-shadow:none;
 }
 .component-master-view-toggle button:focus-visible,
 .component-master-simple-actions button:focus-visible,
