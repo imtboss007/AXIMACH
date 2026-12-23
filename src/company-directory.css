@@ -530,3 +530,181 @@ html[data-theme="dark"] .component-master-view-toggle button.is-active{
     padding:10px 12px;
   }
 }
+
+
+/* Component Master simple view is a parts register, not a dashboard of cards. */
+.component-master-page[data-component-view="simple"] .workspace-topline{
+  margin-bottom:14px;
+}
+.component-master-page[data-component-view="simple"] .workspace-title-row{
+  margin-bottom:15px;
+}
+.component-master-page[data-component-view="simple"] .workspace-title-row h1{
+  margin:0 0 5px;
+  font-size:clamp(24px,3vw,30px);
+  letter-spacing:-.7px;
+}
+.component-master-page[data-component-view="simple"] .workspace-title-row p{
+  max-width:520px;
+  font-size:12px;
+  line-height:1.45;
+}
+.component-master-page[data-component-view="simple"] .module-action-bar{
+  margin:0 0 12px;
+  padding:9px 11px;
+  border-radius:10px;
+}
+.component-master-page[data-component-view="simple"] .module-number{
+  font-size:10px;
+  white-space:nowrap;
+}
+.component-master-page[data-component-view="simple"] .module-records-panel{
+  padding:13px 15px;
+}
+.component-master-page[data-component-view="simple"] .module-records-panel>.panel-heading{
+  padding-bottom:9px;
+  border-bottom:1px solid var(--line,#d7e0e8);
+}
+.component-master-page[data-component-view="simple"] .module-records-panel>.panel-heading h3{
+  font-size:15px;
+  font-weight:750;
+}
+.component-master-page[data-component-view="simple"] .module-records-panel>.panel-heading p{
+  display:none;
+}
+.component-master-page .component-master-list.is-simple{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:0;
+  border-top:1px solid var(--line,#d7e0e8);
+}
+.component-master-page[data-component-view="simple"] .component-master-card{
+  display:grid!important;
+  grid-template-columns:34px minmax(0,1fr) auto;
+  grid-template-rows:auto;
+  align-items:center;
+  gap:9px 11px;
+  margin:0;
+  padding:12px 3px;
+  border:0;
+  border-bottom:1px solid var(--line,#d7e0e8);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.component-master-page[data-component-view="simple"] .component-master-card:before{
+  display:none;
+}
+.component-master-page[data-component-view="simple"] .component-master-card .module-record-mark{
+  grid-column:1;
+  grid-row:1;
+  width:32px;
+  height:32px;
+  border:0;
+  border-radius:7px;
+  background:var(--blue-soft,#eaf2fb);
+}
+.component-master-page[data-component-view="simple"] .component-master-copy{
+  grid-column:2;
+  grid-row:1;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
+.component-master-page[data-component-view="simple"] .component-master-copy strong{
+  color:var(--ink,#14243b);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.015em;
+}
+.component-master-page[data-component-view="simple"] .component-master-copy span{
+  color:var(--ink,#14243b);
+  font-size:12px;
+}
+.component-master-page[data-component-view="simple"] .component-master-copy small{
+  color:var(--muted,#65748b);
+  font-size:10px;
+}
+.component-master-page[data-component-view="simple"] .component-master-copy p{
+  margin:2px 0 0;
+  color:var(--muted,#65748b);
+  font-size:10px;
+}
+.component-master-page[data-component-view="simple"] .component-master-simple-actions{
+  grid-column:3;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+  gap:5px;
+  padding:0;
+  border:0;
+}
+.component-master-page[data-component-view="simple"] .component-master-simple-actions>button,
+.component-master-page[data-component-view="simple"] .component-master-simple-actions>details>summary{
+  min-height:32px;
+  padding:5px 9px;
+  border-color:var(--line-strong,#cbd5e1);
+  border-radius:7px;
+  font-size:10px;
+  white-space:nowrap;
+}
+.component-master-page[data-component-view="simple"] .component-master-simple-actions>button.component-master-edit{
+  background:transparent;
+  color:var(--blue,#2468e8);
+}
+.component-master-page[data-component-view="simple"] .component-master-more{
+  margin-left:0;
+}
+.component-master-page[data-component-view="simple"] .component-master-more>div{
+  top:calc(100% + 4px);
+  right:0;
+}
+.component-master-page[data-component-view="simple"] .workspace-title-actions{
+  align-items:stretch;
+}
+.component-master-page[data-component-view="simple"] .component-master-view-toggle{
+  min-width:200px;
+}
+@media(max-width:760px){
+  .component-master-page[data-component-view="simple"] .module-records-panel{
+    padding:11px 13px;
+  }
+  .component-master-page[data-component-view="simple"] .component-master-card{
+    grid-template-columns:30px minmax(0,1fr);
+    gap:7px 9px;
+    padding:11px 1px;
+  }
+  .component-master-page[data-component-view="simple"] .component-master-card .module-record-mark{
+    grid-column:1;
+    width:29px;
+    height:29px;
+  }
+  .component-master-page[data-component-view="simple"] .component-master-copy{
+    grid-column:2;
+  }
+  .component-master-page[data-component-view="simple"] .component-master-simple-actions{
+    grid-column:2;
+    grid-row:2;
+    justify-content:flex-start;
+    padding-top:5px;
+  }
+  .component-master-page[data-component-view="simple"] .component-master-simple-actions>button,
+  .component-master-page[data-component-view="simple"] .component-master-simple-actions>details>summary{
+    min-height:34px;
+  }
+}
+@media(max-width:480px){
+  .component-master-page[data-component-view="simple"] .workspace-title-row h1{
+    font-size:24px;
+  }
+  .component-master-page[data-component-view="simple"] .module-records-panel{
+    padding:9px 11px;
+  }
+  .component-master-page[data-component-view="simple"] .component-master-copy p{
+    line-height:1.4;
+  }
+}
