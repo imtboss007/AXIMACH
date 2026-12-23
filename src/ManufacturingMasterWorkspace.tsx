@@ -123,11 +123,17 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const [showResourceEventForm,setShowResourceEventForm]=useState(false);
   const [componentDraft, setComponentDraft] = useState(blankComponent);
   const [componentPriceInput,setComponentPriceInput]=useState("");
-  const [componentViewMode,setComponentViewMode]=useState<"simple"|"advanced">(()=>{
-    try{return window.localStorage.getItem("aximach.component-master.view.v1")==="advanced"?"advanced":"simple";}
-    catch{return "simple";}
-  });
+  const [componentViewMode,setComponentViewMode]=useState<"simple"|"advanced">("simple");
   const [showComponentOptionalFields,setShowComponentOptionalFields]=useState(false);
+
+  // Returning to Component Master always starts in the quick-entry workspace.
+  // Advanced is an explicit in-page choice, never a sticky preference.
+  useEffect(() => {
+    if (moduleId === "components") {
+      setComponentViewMode("simple");
+      setShowComponentOptionalFields(false);
+    }
+  }, [moduleId]);
   const [poDraft, setPoDraft] = useState(blankPO);
   const [poLines, setPoLines] = useState<Array<PurchaseOrderLine>>([]);
   const [companyEditingId, setCompanyEditingId] = useState("");
@@ -266,7 +272,6 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
 
   const changeComponentViewMode = (mode:"simple"|"advanced") => {
     setComponentViewMode(mode);
-    try { window.localStorage.setItem("aximach.component-master.view.v1",mode); } catch { /* Optional preference. */ }
     if(mode==="simple"){
       setComponentCompanyFilters(navigationContext?.companyId?[navigationContext.companyId]:[]);
       setComponentNumberFilters(navigationContext?.componentId?[components.find(row=>row.id===navigationContext.componentId)?.partNumber||""]:[]);
@@ -721,9 +726,9 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
         <SearchablePicker id="component-company" label="Company *" value={componentDraft.companyId || ""} placeholder="Type company name…" options={companies.map(c=>({id:c.id,label:c.name}))} onChange={companyId=>setComponentDraft({...componentDraft,companyId})}/>
         <label>Component / part number *<input value={componentDraft.partNumber} onChange={e => setComponentDraft({ ...componentDraft, partNumber: e.target.value })} placeholder="Customer or internal part number"/></label>
         <label>Component name *<input value={componentDraft.name} onChange={e => setComponentDraft({ ...componentDraft, name: e.target.value })} placeholder="Actual component name"/></label>
-        <label>Drawing revision<input value={componentDraft.revision} onChange={e => setComponentDraft({ ...componentDraft, revision: e.target.value })} placeholder="e.g. Rev A"/></label>
         <button type="button" className="component-master-optional-toggle module-form-wide" hidden={componentViewMode==="advanced"} aria-expanded={showComponentOptionalFields} onClick={()=>setShowComponentOptionalFields(value=>!value)}>{showComponentOptionalFields?"Hide optional details":"Add optional details"} <span>{showComponentOptionalFields?"−":"+"}</span></button>
         <div className={"component-master-optional-fields module-form-wide"+(componentViewMode==="advanced"||showComponentOptionalFields?" is-open":"")}>
+          <label>Drawing revision<input value={componentDraft.revision} onChange={e => setComponentDraft({ ...componentDraft, revision: e.target.value })} placeholder="e.g. Rev A"/></label>
           <label>Drawing number / file reference<input value={componentDraft.drawingReference} onChange={e => setComponentDraft({ ...componentDraft, drawingReference: e.target.value })} placeholder="Drawing reference"/></label>
           <label>Component price (₹)<input type="text" inputMode="decimal" value={componentPriceInput} onChange={e=>setComponentPriceInput(e.target.value)} placeholder="Leave blank until quoted"/></label>
           <label>Price unit<select value={componentDraft.salePriceUnit || "piece"} onChange={e=>setComponentDraft({...componentDraft,salePriceUnit:e.target.value as "piece"|"set"})}><option value="piece">Per piece</option><option value="set">Per set</option></select></label>
@@ -882,7 +887,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
           </div>}
         </article>;
       })}</div> : <div className="module-empty-state"><Package size={28}/><h3>No components added</h3><p>Add a component using just its company, part number and name. Drawing, revision, price and engineering notes can be filled in later.</p><button className="button-primary" onClick={beginAdd} disabled={!companies.length}><Plus size={14}/> Add component</button>{!companies.length&&<small>Add a Company Directory record first; every component belongs to a company.</small>}</div>)}
-      {moduleId === "components" && componentViewMode==="advanced" && <section className="surface-panel mechanical-icon-inventory"><div className="panel-heading"><div><h3>Mechanical logo inventory</h3><p>{MECHANICAL_ICON_INVENTORY.length} engineering symbols for component identities, machining tools, machines, workholding and inspection. Each component can receive its own saved Logo Studio assignment.</p></div><button className="button-quiet compact-button" onClick={()=>onOpenIconStudio?.(components[0]?.id||"")} disabled={!components.length}>Open Logo Studio</button></div><div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card" key={item.glyph}><MechanicalIconGlyph glyph={item.glyph} label={item.label}/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div></section>}
+      {moduleId === "components" && componentViewMode==="advanced" && <details className="component-master-library-disclosure"><summary>Mechanical icon library <span>{MECHANICAL_ICON_INVENTORY.length} symbols</span></summary><section className="surface-panel mechanical-icon-inventory"><div className="panel-heading"><div><h3>Mechanical logo inventory</h3><p>Optional identity symbols for components, machines, tooling, workholding and inspection.</p></div><button className="button-quiet compact-button" onClick={()=>onOpenIconStudio?.(components[0]?.id||"")} disabled={!components.length}>Open Logo Studio</button></div><div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card" key={item.glyph}><MechanicalIconGlyph glyph={item.glyph} label={item.label}/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div></section></details>}
       {moduleId === "purchasing" && (filteredOrders.length ? <div className="module-record-list">{filteredOrders.map(row => <article className="module-record-card" key={row.id}><div className="module-record-mark"><FileText size={18}/></div><div className="module-record-copy"><strong>{row.number}</strong><span>{companyName(row.companyId||"")} · Buyer: {customerName(row.customerId)}</span><p>{row.lines.length} component line(s) · Due {row.targetDelivery || "not set"}</p><div className="related-row-stack">{row.lines.map(line => <small key={line.id} className="po-component-line-label"><ComponentIcon componentId={line.componentId || undefined} componentName={componentName(line.componentId||"")}/>{componentName(line.componentId||"")}{line.partId?" · "+((componentParts.find(part=>part.id===line.partId)?.partNumber||"")+" "+(componentParts.find(part=>part.id===line.partId)?.name||"")):" · Component-level"} · {quantityLabel(line.quantity, line.componentId||"")} · {line.targetDelivery || row.targetDelivery || "No line date"}</small>)}</div></div><div className="module-record-card-actions"><label className="po-row-select" aria-label={"Select PO "+row.number}><input type="checkbox" checked={selectedPoIds.includes(row.id)} onChange={()=>togglePoSelection(row.id)}/></label><span className="record-state">{row.status}</span><button aria-expanded={openedPoId===row.id} onClick={() => setOpenedPoId(openedPoId===row.id?"":row.id)}>{openedPoId===row.id?"Close":"Open"}</button><button className="button-quiet compact-button" onClick={() => exportPurchaseOrdersPdf([row])}><FileDown size={13}/> PDF</button><button className="button-quiet compact-button" onClick={() => void exportPurchaseOrdersExcel([row])}>Excel</button><button onClick={() => editPO(row)}>Edit</button><button className="button-danger compact-button" onClick={() => deletePurchaseOrders([row.id])}>Delete</button></div></article>)}</div> : <div className="module-empty-state"><FileText size={28}/><h3>No purchase orders added</h3><p>Create a PO and add one or many component lines; the Process Map will take its quantity and dates from the selected line.</p><button className="button-primary" disabled={!companies.length || !components.length} onClick={beginAdd}><Plus size={14}/> Create purchase order</button></div>)}
       {moduleId === "purchasing" && openedOrder && <section id="po-open-detail" className="surface-panel po-open-detail">
         <div className="panel-heading"><div><div className="eyebrow">PURCHASE ORDER DETAIL</div><h3>{openedOrder.number}</h3><p>{companyName(openedOrder.companyId)} · {openedOrder.issueDate || "PO date not set"} · {openedOrder.status}</p></div><button className="button-quiet compact-button" onClick={()=>setOpenedPoId("")}>Close</button></div>
