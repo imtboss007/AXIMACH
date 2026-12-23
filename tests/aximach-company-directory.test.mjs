@@ -6,7 +6,7 @@ const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf
 
 test("Company Directory is a focused, paginated master-data workspace", () => {
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
-  assert.ok(workspace.includes('moduleId==="companies"?"company-directory-page"'));
+  assert.ok(workspace.includes('moduleId==="companies"?"company-directory-page ":""'));
   assert.ok(workspace.includes("company-directory-workbench"));
   assert.ok(workspace.includes("company-directory-grid"));
   assert.ok(workspace.includes("COMPANY_DIRECTORY_PAGE_SIZE = 6"));
