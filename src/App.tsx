@@ -290,6 +290,35 @@ function App() {
     };
   }, [activeModuleId]);
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>({});
+
+  // Keep workspace navigation in browser history. Android's system Back key
+  // and browser Back now restore the previous AXIMACH module instead of
+  // leaving the WebView on an empty/loading surface.
+  useEffect(() => {
+    const current = window.history.state as { aximachWorkspace?: boolean } | null;
+    if (!current?.aximachWorkspace) {
+      window.history.replaceState(
+        { aximachWorkspace: true, moduleId: activeModuleId, context: moduleContext },
+        "",
+        window.location.href
+      );
+    }
+    const restoreWorkspace = (event: PopStateEvent) => {
+      const state = event.state as { aximachWorkspace?: boolean; moduleId?: string; context?: LinkedNavigationContext } | null;
+      setActiveModuleId(typeof state?.moduleId === "string" ? state.moduleId : "dashboard");
+      setModuleContext(state?.aximachWorkspace ? state.context ?? {} : {});
+      setModuleExplorerOpen(false);
+      setMobileNavOpen(false);
+      setCommandOpen(false);
+      setQuery("");
+      setNotice("");
+      setLandscapeCanvasOpen(false);
+      setOrientationLockUnavailable(false);
+      setRouteFlowReturnTarget(null);
+    };
+    window.addEventListener("popstate", restoreWorkspace);
+    return () => window.removeEventListener("popstate", restoreWorkspace);
+  }, []);
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   useEffect(()=>{if(mobileNavOpen)closeAllFloatingMenus();},[mobileNavOpen]);
@@ -456,6 +485,19 @@ function App() {
   }, []);
 
   const selectModule = (id: string, context?: LinkedNavigationContext) => {
+    try {
+      const nextContext = context ?? {};
+      const current = window.history.state as { aximachWorkspace?: boolean; moduleId?: string; context?: LinkedNavigationContext } | null;
+      if (!current?.aximachWorkspace || current.moduleId !== id || JSON.stringify(current.context ?? {}) !== JSON.stringify(nextContext)) {
+        window.history.pushState(
+          { aximachWorkspace: true, moduleId: id, context: nextContext },
+          "",
+          window.location.href
+        );
+      }
+    } catch {
+      // Module selection must continue even when a host WebView disallows history writes.
+    }
     // Route Flow is a drill-down workspace. Return to the module and saved
     // context that opened it, rather than sending every exit to the separate
     // 3D Command Centre. This keeps the Dashboard Atlas return path intact.
@@ -850,7 +892,9 @@ function CommandCentre(props: {
         </div>
         <div className="hero-graphic axim-hero-graphic" aria-label="Interactive AXIMACH 3D operations sphere">
           <div className="graphic-grid" />
-          <AXIMACHOrb surface="command-centre" onSelectModule={onSelectModule} />
+          <Suspense fallback={<div className="axim-orb-load-fallback" role="status" style={{minHeight:260,display:"grid",placeItems:"center",color:"var(--muted,#718096)"}}>Preparing interactive operations view…</div>}>
+            <AXIMACHOrb surface="command-centre" onSelectModule={onSelectModule} />
+          </Suspense>
         </div>
       </section>
 
