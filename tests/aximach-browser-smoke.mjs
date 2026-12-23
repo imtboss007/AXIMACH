@@ -1996,26 +1996,32 @@ try {
       const header=document.querySelector(".command-deck");
       const drawer=document.querySelector("nav.command-rail.mobile-nav-open");
       const backdrop=document.querySelector(".mobile-nav-backdrop");
+      const main=document.querySelector("main.page-content");
       return {
         viewportWidth:document.documentElement.clientWidth,
         viewportHeight:window.innerHeight,
-        header:rect(header),drawer:rect(drawer),backdrop:rect(backdrop),
-        headerZ:Number.parseInt(getComputedStyle(header).zIndex||"0",10),
+        header:rect(header),drawer:rect(drawer),backdrop:rect(backdrop),main:rect(main),
         drawerZ:Number.parseInt(getComputedStyle(drawer).zIndex||"0",10),
         backdropZ:Number.parseInt(getComputedStyle(backdrop).zIndex||"0",10),
+        mainZ:Number.parseInt(getComputedStyle(main).zIndex,10)||0,
         drawerPosition:drawer?getComputedStyle(drawer).position:"missing",
         backdropPosition:backdrop?getComputedStyle(backdrop).position:"missing"
       };
     });
     if(!drawerGeometry.header||!drawerGeometry.drawer||!drawerGeometry.backdrop||
        drawerGeometry.drawerPosition!=="fixed"||drawerGeometry.backdropPosition!=="fixed"||
-       drawerGeometry.drawer.left < -1||drawerGeometry.drawer.top < drawerGeometry.header.bottom-1||
+       drawerGeometry.drawer.left < -1||drawerGeometry.drawer.width < 200||
+       drawerGeometry.drawer.width >= drawerGeometry.viewportWidth*.9||
+       drawerGeometry.drawer.right >= drawerGeometry.viewportWidth||
+       drawerGeometry.drawer.top < drawerGeometry.header.bottom-1||
        drawerGeometry.drawer.bottom < drawerGeometry.viewportHeight-1||
-       drawerGeometry.backdrop.left > 1||drawerGeometry.backdrop.top < drawerGeometry.header.bottom-1||
+       drawerGeometry.backdrop.left < drawerGeometry.drawer.right-1||
+       drawerGeometry.backdrop.width < 1||
+       drawerGeometry.backdrop.top < drawerGeometry.header.bottom-1||
        drawerGeometry.backdrop.right < drawerGeometry.viewportWidth-1||
        drawerGeometry.backdrop.bottom < drawerGeometry.viewportHeight-1||
-       !(drawerGeometry.headerZ>drawerGeometry.drawerZ&&drawerGeometry.drawerZ>drawerGeometry.backdropZ)){
-      throw new Error("Phone navigation drawer is not a full-page overlay in "+moduleId+": "+JSON.stringify(drawerGeometry));
+       !(drawerGeometry.drawerZ>drawerGeometry.backdropZ&&drawerGeometry.backdropZ>drawerGeometry.mainZ)){
+      throw new Error("Phone navigation drawer does not satisfy the off-canvas panel and outside-backdrop contract in "+moduleId+": "+JSON.stringify(drawerGeometry));
     }
     await mobileNavigation.locator('button[title="' + title + '"]').waitFor({ state: "visible" });
     // Use a real touch tap on the touch-enabled mobile page, not only a desktop-style click.
