@@ -51,4 +51,8 @@ test("Simple component cards show core identity and fewer actions; specialist ac
   }
   assert.match(workspace, /component-master-advanced-actions/);
   assert.match(workspace, /linkedPOCount/);
+  assert.match(workspace, /companyName\(c\.companyId\|\|""\)/);
+  assert.match(workspace, /Search part number, name or company/);
+  assert.match(workspace, /setPoComponentFilters\(navigationContext\?\.componentId/);
+  assert.match(workspace, /onSelectModule\("purchasing",componentNavigationContext\(row\.id\)\)/);
 });
