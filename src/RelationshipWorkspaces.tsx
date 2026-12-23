@@ -8,14 +8,14 @@ import { getServerAuthMode, readServerSession } from "./serverAuth";
 
 type LinkedNavigationContext={companyId?:string;poId?:string;poLineId?:string;componentId?:string;operationId?:string;vendorId?:string};
 type Props={onBack:()=>void;onNotice:(value:string)=>void;notice:string;onSelectModule:(id:string,context?:LinkedNavigationContext)=>void};
-type Contact360Props=Props & {initialVendorId?:string;initialSearch?:string;onInitialVendorConsumed?:()=>void};
+type Contact360Props=Props & {initialVendorId?:string;initialCompanyId?:string;initialSearch?:string;onInitialVendorConsumed?:()=>void};
 type ContactRecord=ContactProfileRecord;
 type ContactDraft=Omit<ContactRecord,"id"|"createdAt"|"updatedAt">;
 const CONTACT_KEY="aximach.contact360.v1";
 const blank=():ContactDraft=>({linkedType:"company",linkedId:"",name:"",role:"",group:"",phone:"",whatsapp:"",additionalPhones:[],email:"",address:"",followUpDate:"",history:"",processCategories:[],processTypes:[],processSubcategories:[],processDefinitionIds:[],processSubcategoryIds:[],machineCapabilities:[],materialCapabilities:[]});
 function readContacts():ContactRecord[]{try{const value=JSON.parse(localStorage.getItem(CONTACT_KEY)||"[]");return Array.isArray(value)?value as ContactRecord[]:[];}catch{return[];}}
 
-export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initialVendorId,initialSearch,onInitialVendorConsumed}:Contact360Props){
+export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initialVendorId,initialCompanyId,initialSearch,onInitialVendorConsumed}:Contact360Props){
  const {data,update}=useManufacturingData();const companies=activeRows(data.companies),vendors=activeRows(data.vendors);
  const rows=data.contactProfiles||[];const [search,setSearch]=useState("");const [editingId,setEditingId]=useState("");const [showForm,setShowForm]=useState(false);const [draft,setDraft]=useState<ContactDraft>(blank());
  const [typeFilter,setTypeFilter]=useState("All");
@@ -48,6 +48,7 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
   return()=>window.removeEventListener("aximach-server-session-updated",migrate);
  },[update]);
  useEffect(()=>{if(!initialVendorId)return;setEditingId("");setSearch("");setDraft({...blank(),linkedType:"vendor",linkedId:initialVendorId});setShowForm(true);onInitialVendorConsumed?.();},[initialVendorId]);
+ useEffect(()=>{if(!initialCompanyId)return;setEditingId("");setSearch("");setDraft({...blank(),linkedType:"company",linkedId:initialCompanyId});setShowForm(true);},[initialCompanyId]);
  useEffect(()=>{if(initialSearch){setShowForm(false);setSearch(initialSearch);}},[initialSearch]);
  const relatedLabel=(row:ContactRecord)=>row.linkedType==="company"?companies.find(x=>x.id===row.linkedId)?.name||"Company record missing":vendors.find(x=>x.id===row.linkedId)?.company||"Vendor record missing";
  const generated=[
