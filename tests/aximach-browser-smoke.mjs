@@ -3217,7 +3217,9 @@ try {
     if(!nav||!backdrop)return null;
     const rect=nav.getBoundingClientRect();
     const x=Math.min(window.innerWidth-2,rect.right+12);
-    const y=Math.min(window.innerHeight-2,rect.top+2);
+    const header=document.querySelector(".command-deck");
+    const headerBottom=header?.getBoundingClientRect().bottom??0;
+    const y=Math.min(window.innerHeight-2,Math.max(rect.top+2,headerBottom+12));
     const target=document.elementFromPoint(x,y);
     return {x,y,targetIsBackdrop:target===backdrop||backdrop.contains(target),target:target?.className||target?.tagName||"none"};
   });
