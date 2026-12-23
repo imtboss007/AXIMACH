@@ -24,14 +24,14 @@ test("Simple component creation keeps required identifiers up front and folds aw
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   for (const field of [
     'id="component-company"',
-    'Component \/ part number \*',
-    'Component name \*',
-    'Drawing revision',
-    'Drawing number \/ file reference',
-    'Component price \(₹\)',
-    'Price unit',
-    'Optional engineering \/ purchase notes'
-  ]) assert.match(workspace, new RegExp(field));
+    "Component / part number *",
+    "Component name *",
+    "Drawing revision",
+    "Drawing number / file reference",
+    "Component price (₹)",
+    "Price unit",
+    "Optional engineering / purchase notes"
+  ]) assert.ok(workspace.includes(field), "Missing component form field: " + field);
   assert.match(workspace, /component-master-optional-toggle/);
   assert.match(workspace, /showComponentOptionalFields/);
   assert.match(workspace, /componentViewMode==="advanced"\|\|showComponentOptionalFields/);
