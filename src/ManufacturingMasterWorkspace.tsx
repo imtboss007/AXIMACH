@@ -570,12 +570,12 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     ? tab === "machines" ? "Register owned machines by company and factory, record technical limits and map supported Process Directory operations." : tab === "tooling" ? "Register cutting tools, holders and tooling assets; track tool life, regrinds, inspections, machine/process compatibility and auditable use." : tab === "fixtures" ? "Register jigs, fixtures and workholding; track machine/component compatibility, usage cycles, setup information and inspections." : "Maintain company name, GST, contact person, email and address; records link by stable IDs."
     : moduleId === "purchasing"
       ? "Create each PO once and add multiple component lines; every line stores component ID, quantity and target delivery."
-      : componentViewMode==="simple" ? "Find, add and update parts quickly. Drawing, pricing and engineering notes are optional." : "Create each part number once with drawing revision/reference and a master price per piece or set; reuse the linked record in every order and route.";
+      : componentViewMode==="simple" ? "Search a part, add a new one, or open its process plan." : "Maintain part identity, drawings, revision and pricing once, then reuse the component in purchase orders and production routes.";
 
   return <section className={"workspace-page module-functional-page master-data-page "+(moduleId==="companies"?"company-directory-page ":"")+(moduleId==="components"?"component-master-page":"")} data-component-view={moduleId==="components"?componentViewMode:undefined} data-ax-motion={experiencePreferences.motion} data-ax-vfx={experiencePreferences.vfx}>
     {notice && <div className="notice-banner"><Check size={16}/><span>{notice}</span><button onClick={() => onNotice("")} aria-label="Dismiss notice"><X size={15}/></button></div>}
     <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button><span className={"demo-pill " + (syncStatus === "synced" ? "scheduler-connected" : "")}><i/> {syncStatus === "synced" ? "SHARED SERVER DATA" : syncStatus === "syncing" ? "SYNCING DATA" : syncStatus === "error" ? "SYNC ERROR · LOCAL COPY KEPT" : "LOCAL DATA · SERVER NOT CONNECTED"}</span></div>
-    <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> MASTER RECORDS / LINKED DATA</div><h1>{header}<span>.</span></h1><p>{description}</p></div>
+    <div className="workspace-title-row"><div>{moduleId!=="components" && <div className="eyebrow"><span className="eyebrow-mark"/> MASTER RECORDS / LINKED DATA</div>}<h1>{header}<span>.</span></h1><p>{description}</p></div>
       
       <div className="workspace-title-actions">
         {moduleId === "components" && <div className="component-master-view-toggle" role="group" aria-label="Component Master view"><button type="button" aria-pressed={componentViewMode==="simple"} className={componentViewMode==="simple"?"is-active":""} onClick={()=>changeComponentViewMode("simple")}>Simple</button><button type="button" aria-pressed={componentViewMode==="advanced"} className={componentViewMode==="advanced"?"is-active":""} onClick={()=>changeComponentViewMode("advanced")}>Advanced</button></div>}
@@ -864,7 +864,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
             {componentViewMode==="advanced" ? <p>{row.drawingReference||"Drawing not added"} · {row.salePrice>0?"₹"+row.salePrice.toLocaleString("en-IN")+" / "+(row.salePriceUnit||"piece"):"Price not set"} · {linkedPOCount} linked PO(s)</p> : (row.drawingReference||row.salePrice>0||linkedPOCount>0) && <p>{[row.drawingReference?"Drawing "+row.drawingReference:"",row.salePrice>0?"₹"+row.salePrice.toLocaleString("en-IN")+" / "+(row.salePriceUnit||"piece"):"",linkedPOCount>0?linkedPOCount+" linked PO(s)":""].filter(Boolean).join(" · ")}</p>}
           </div>
           {componentViewMode==="simple" ? <div className="component-master-simple-actions">
-            <button className="component-master-edit" onClick={()=>editComponent(row)}>Edit details</button>
+            <button className="component-master-edit" onClick={()=>editComponent(row)}>Edit</button>
             <button onClick={()=>onSelectModule("process-map",componentNavigationContext(row.id))}>Process Plan</button>
             <details className="component-master-more"><summary>More</summary><div>
               <button onClick={()=>exportComponentsPdf([row])}>Save PDF</button>
