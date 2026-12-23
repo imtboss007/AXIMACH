@@ -1610,9 +1610,9 @@ try {
 
       // Leaving the module and returning must reset the screen, not resurrect Advanced.
       await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Purchase Orders"]').click();
-      await page.getByRole("heading", { name: "Purchase Orders" }).waitFor({ state: "visible", timeout: 10000 });
+      await page.locator('main.page-content[data-active-module="purchasing"] h1').waitFor({ state: "visible", timeout: 10000 });
       await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
-      await page.getByRole("heading", { name: "Component Master" }).waitFor({ state: "visible", timeout: 10000 });
+      await page.locator('main.page-content[data-active-module="components"] h1').waitFor({ state: "visible", timeout: 10000 });
       const reopenedToggle=page.getByRole("group", { name: "Component Master view" });
       if(await reopenedToggle.getByRole("button",{name:"Simple",exact:true}).getAttribute("aria-pressed")!=="true") {
         throw new Error("Reopening Component Master did not reset to Simple.");
