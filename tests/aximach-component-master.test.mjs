@@ -4,7 +4,7 @@ import test from "node:test";
 
 const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("Component Master opens in a persisted Simple view and offers an explicit Advanced view", () => {
+test("Component Master resets to Simple on entry and offers an explicit Advanced view", () => {
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   const css = source("src/company-directory.css");
   assert.match(workspace, /useState<"simple"\|"advanced">\("simple"\)/);
@@ -16,7 +16,7 @@ test("Component Master opens in a persisted Simple view and offers an explicit A
   assert.match(workspace, /data-component-view=\{moduleId==="components"\?componentViewMode:undefined\}/);
   assert.match(workspace, /componentViewMode==="advanced" && <section className="surface-panel master-column-filters"/);
   assert.match(workspace, /componentViewMode==="advanced" && <div className="module-action-bar po-bulk-actions"/);
-  assert.match(workspace, /componentViewMode==="advanced" && <section className="surface-panel mechanical-icon-inventory"/);
+  assert.match(workspace, /componentViewMode==="advanced" && <details className="component-master-library-disclosure"/);
   assert.match(workspace, /moduleId!=="components" \|\| componentViewMode==="advanced"/);
   assert.match(css, /component-master-page\[data-component-view="simple"\]/);
 });
@@ -44,7 +44,7 @@ test("Simple component cards show core identity and fewer actions; specialist ac
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   assert.match(workspace, /component-master-list/);
   assert.match(workspace, /component-master-simple-actions/);
-  assert.match(workspace, /Edit details/);
+  assert.match(workspace, /className="component-master-edit" onClick=\{\(\)=>editComponent\(row\)\}>Edit<\/button>/);
   assert.match(workspace, /Process Plan/);
   assert.match(workspace, /<details className="component-master-more"/);
   for (const action of ["Save PDF","Export Excel","Logo Studio","Inventory","Costing","Delete component"]) {
@@ -54,7 +54,7 @@ test("Simple component cards show core identity and fewer actions; specialist ac
   assert.match(workspace, /linkedPOCount/);
   assert.match(workspace, /component-master-library-disclosure/);
   assert.match(workspace, /Mechanical icon library/);
-  assert.match(workspace, /Find, add and update parts quickly/);
+  assert.match(workspace, /Search a part, add a new one, or open its process plan/);
   assert.match(workspace, /companyName\(c\.companyId\|\|""\)/);
   assert.match(workspace, /Search part number, name or company/);
   assert.match(workspace, /setPoComponentFilters\(navigationContext\?\.componentId/);
