@@ -7,8 +7,9 @@ const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf
 test("Component Master opens in a persisted Simple view and offers an explicit Advanced view", () => {
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   const css = source("src/company-directory.css");
-  assert.match(workspace, /componentViewMode[^;]*"simple"/);
-  assert.match(workspace, /aximach\.component-master\.view\.v1/);
+  assert.match(workspace, /useState<"simple"\|"advanced">\("simple"\)/);
+  assert.doesNotMatch(workspace, /localStorage\.(?:getItem|setItem)\("aximach\.component-master\.view\.v1"/);
+  assert.match(workspace, /if \(moduleId === "components"\) \{\s*setComponentViewMode\("simple"\)/);
   assert.match(workspace, /aria-label="Component Master view"/);
   assert.match(workspace, />Simple<\/button>/);
   assert.match(workspace, />Advanced<\/button>/);
@@ -51,6 +52,9 @@ test("Simple component cards show core identity and fewer actions; specialist ac
   }
   assert.match(workspace, /component-master-advanced-actions/);
   assert.match(workspace, /linkedPOCount/);
+  assert.match(workspace, /component-master-library-disclosure/);
+  assert.match(workspace, /Mechanical icon library/);
+  assert.match(workspace, /Find, add and update parts quickly/);
   assert.match(workspace, /companyName\(c\.companyId\|\|""\)/);
   assert.match(workspace, /Search part number, name or company/);
   assert.match(workspace, /setPoComponentFilters\(navigationContext\?\.componentId/);
