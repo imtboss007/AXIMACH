@@ -1552,6 +1552,44 @@ try {
     if (id === "companies" && followUpDockCount !== 1) throw new Error("Follow-up launcher should remain available in Company Directory.");
     if ((id === "route-flow" || id === "manufacturing-universe") && followUpDockCount !== 0) throw new Error("Follow-up launcher must not cover immersive workspace: " + id);
     console.log("PASS module navigation:", id);
+
+    if (id === "components") {
+      const viewToggle = page.getByRole("group", { name: "Component Master view" });
+      const simpleView = viewToggle.getByRole("button", { name: "Simple", exact: true });
+      const advancedView = viewToggle.getByRole("button", { name: "Advanced", exact: true });
+      await viewToggle.waitFor({ state: "visible" });
+      if (await simpleView.getAttribute("aria-pressed") !== "true") {
+        throw new Error("Component Master must open in Simple view by default.");
+      }
+      if (await page.locator(".master-column-filters, .component-master-advanced-actions, .mechanical-icon-inventory, .module-connection-panel").count()) {
+        throw new Error("Advanced Component Master controls should be hidden in Simple view.");
+      }
+      await advancedView.click();
+      await page.locator(".master-column-filters").waitFor({ state: "visible" });
+      await page.locator(".po-bulk-actions").waitFor({ state: "visible" });
+      await page.locator(".mechanical-icon-inventory").waitFor({ state: "visible" });
+      await simpleView.click();
+      await page.locator(".master-column-filters").waitFor({ state: "detached" });
+      await page.locator(".mechanical-icon-inventory").waitFor({ state: "detached" });
+      if (await simpleView.getAttribute("aria-pressed") !== "true") {
+        throw new Error("Component Master did not return to Simple view.");
+      }
+
+      const addComponent = page.locator("main.page-content .workspace-title-actions .button-primary").filter({ hasText: "Add Component" });
+      await addComponent.click();
+      await page.locator("#component-company").waitFor({ state: "visible" });
+      await page.getByLabel("Component / part number *").waitFor({ state: "visible" });
+      await page.getByLabel("Component name *").waitFor({ state: "visible" });
+      const drawingReference = page.getByLabel("Drawing number / file reference");
+      if (await drawingReference.isVisible()) {
+        throw new Error("Optional drawing, price and notes fields should start collapsed in Simple mode.");
+      }
+      await page.getByRole("button", { name: "Add optional details" }).click();
+      await drawingReference.waitFor({ state: "visible" });
+      await page.getByLabel("Component price (₹)").waitFor({ state: "visible" });
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      console.log("PASS Component Master Simple/Advanced modes and compact add form");
+    }
   }
 
   // Verify supplier AP is available even when no component master has been created yet.
