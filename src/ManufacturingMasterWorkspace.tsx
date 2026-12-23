@@ -759,6 +759,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
       <div className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> ACTIVE MASTER DATA</div><h3>{header}</h3><p>Only records you or your imports have saved appear here.</p></div></div>
       {moduleId === "companies" && (tab === "companies" || tab === "factories") && (tab === "companies" ? filteredCompanies.length ? <> <div className="module-record-list company-directory-grid">{visibleCompanies.map(row => {
           const linkedContacts=companyContacts.filter(person=>person.linkedId===row.id);
+          const linkedContactCount=linkedContacts.length+(row.contactPerson?.trim()?1:0);
           const linkedOrderCount=orders.filter(order=>order.companyId===row.id).length;
           return <article className="module-record-card company-directory-card" key={row.id} data-record-id={row.id}>
             <div className="module-record-mark"><Building2 size={20}/></div>
@@ -779,7 +780,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
             <div className="module-record-card-actions company-directory-card-actions">
               <button type="button" className="company-directory-action-edit" onClick={()=>editCompany(row)}>Edit</button>
               <button type="button" className="company-directory-action-orders" onClick={()=>onSelectModule("purchasing",{companyId:row.id})}>Orders <span>{linkedOrderCount}</span></button>
-              <button type="button" className="company-directory-action-contacts" onClick={()=>onSelectModule("contact360",{companyId:row.id,returnTo:"companies"})}>Contacts <span>{linkedContacts.length}</span></button>
+              <button type="button" className="company-directory-action-contacts" onClick={()=>onSelectModule("contact360",{companyId:row.id,returnTo:"companies"})}>Contact 360 <span>{linkedContactCount}</span></button>
               <button type="button" className="company-directory-action-archive" onClick={()=>archive("companies",row.id)}>Archive</button>
             </div>
           </article>;
