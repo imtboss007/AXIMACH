@@ -77,10 +77,21 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   // layer. This avoids browser/WebView clipping of the per-edge SVG viewport
   // while keeping the path in the same graph coordinate system as its nodes.
   const edgeViewPadding=48;
-  const edgeViewLeft=Math.min(props.sourceX,props.targetX)-edgeViewPadding;
-  const edgeViewTop=Math.min(props.sourceY,props.targetY)-edgeViewPadding;
-  const edgeViewWidth=Math.max(1,Math.abs(props.targetX-props.sourceX)+edgeViewPadding*2);
-  const edgeViewHeight=Math.max(1,Math.abs(props.targetY-props.sourceY)+edgeViewPadding*2);
+  const edgeCoordinates=(path.match(/-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?/gi)||[]).map(Number);
+  const edgeXs:number[]=[];
+  const edgeYs:number[]=[];
+  for(let index=0;index+1<edgeCoordinates.length;index+=2){
+    edgeXs.push(edgeCoordinates[index]);
+    edgeYs.push(edgeCoordinates[index+1]);
+  }
+  const edgeMinX=edgeXs.length?Math.min(...edgeXs):Math.min(props.sourceX,props.targetX);
+  const edgeMaxX=edgeXs.length?Math.max(...edgeXs):Math.max(props.sourceX,props.targetX);
+  const edgeMinY=edgeYs.length?Math.min(...edgeYs):Math.min(props.sourceY,props.targetY);
+  const edgeMaxY=edgeYs.length?Math.max(...edgeYs):Math.max(props.sourceY,props.targetY);
+  const edgeViewLeft=edgeMinX-edgeViewPadding;
+  const edgeViewTop=edgeMinY-edgeViewPadding;
+  const edgeViewWidth=Math.max(1,edgeMaxX-edgeMinX+edgeViewPadding*2);
+  const edgeViewHeight=Math.max(1,edgeMaxY-edgeMinY+edgeViewPadding*2);
   const edgeViewBox=`${edgeViewLeft} ${edgeViewTop} ${edgeViewWidth} ${edgeViewHeight}`;
   const edgeDashArray=typeof props.style?.strokeDasharray==="string"?props.style.strokeDasharray:undefined;
   const denseMarkers=Boolean(props.data?.denseMarkers);
