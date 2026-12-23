@@ -1489,6 +1489,10 @@ try {
   };
   for (const [title, id] of modules) {
     const button = page.locator('nav[aria-label="AXIMACH navigation"] button[title="' + title + '"]');
+    if (id === "components") {
+      // Simulate a device carrying the old persisted Advanced preference from a previous build.
+      await page.evaluate(() => localStorage.setItem("aximach.component-master.view.v1", "advanced"));
+    }
     await button.click();
     await page.waitForFunction(expected => {
       const active = document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active');
@@ -1561,6 +1565,9 @@ try {
       if (await simpleView.getAttribute("aria-pressed") !== "true") {
         throw new Error("Component Master must open in Simple view by default.");
       }
+      if (await page.evaluate(() => localStorage.getItem("aximach.component-master.view.v1")) !== "advanced") {
+        throw new Error("Browser fixture failed to simulate the previous Advanced preference.");
+      }
       if (await page.locator(".master-column-filters, .component-master-advanced-actions, .mechanical-icon-inventory, .component-master-library-disclosure, .module-connection-panel").count()) {
         throw new Error("Advanced Component Master controls should be hidden in Simple view.");
       }
@@ -1600,7 +1607,17 @@ try {
       await drawingReference.waitFor({ state: "visible" });
       await page.getByLabel("Component price (₹)").waitFor({ state: "visible" });
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
-      console.log("PASS Component Master Simple/Advanced modes and compact add form");
+
+      // Leaving the module and returning must reset the screen, not resurrect Advanced.
+      await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Purchase Orders"]').click();
+      await page.getByRole("heading", { name: "Purchase Orders" }).waitFor({ state: "visible", timeout: 10000 });
+      await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
+      await page.getByRole("heading", { name: "Component Master" }).waitFor({ state: "visible", timeout: 10000 });
+      const reopenedToggle=page.getByRole("group", { name: "Component Master view" });
+      if(await reopenedToggle.getByRole("button",{name:"Simple",exact:true}).getAttribute("aria-pressed")!=="true") {
+        throw new Error("Reopening Component Master did not reset to Simple.");
+      }
+      console.log("PASS Component Master Simple/Advanced modes, stale preference recovery and compact add form");
     }
   }
 
