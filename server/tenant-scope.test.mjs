@@ -162,13 +162,13 @@ const toolingA={
  id:"tooling-a",companyId:"company-a",factoryId:"factory-a",assetCode:"EM-10",name:"10 mm carbide end mill",toolType:"Solid carbide end mill",
  compatibleMachineIds:["machine-a"],machineTypeCapabilities:["VMC"],processDefinitionIds:["process-vmc"],materialCapabilities:["EN24"],
  toolLifeLimitMinutes:100,toolLifeUsedMinutes:20,toolLifeLimitCycles:1000,toolLifeUsedCycles:100,regrindCount:0,maxRegrinds:3,
- status:"Available",inspectionDueAt:"2026-12-20",storageLocation:"Tool crib",notes:"",createdAt:"2026-11-20T08:00:00.000Z",updatedAt:"2026-11-20T08:00:00.000Z"
+ status:"Available",inspectionDueAt:"2099-12-20",storageLocation:"Tool crib",notes:"",createdAt:"2026-11-20T08:00:00.000Z",updatedAt:"2026-11-20T08:00:00.000Z"
 };
 const toolingB={...toolingA,id:"tooling-b",companyId:"company-b",factoryId:"factory-b",assetCode:"EM-10"};
 const fixtureA={
  id:"fixture-a",companyId:"company-a",factoryId:"factory-a",assetCode:"FIX-01",name:"Spindle sleeve fixture",fixtureType:"Dedicated fixture",
  compatibleMachineIds:["machine-a"],machineTypeCapabilities:["VMC"],processDefinitionIds:["process-vmc"],componentIds:["component-resource"],
- usageCycles:20,maxUsageCycles:500,status:"Available",inspectionDueAt:"2026-12-20",storageLocation:"Fixture rack",setupNotes:"Datum A/B",notes:"",
+ usageCycles:20,maxUsageCycles:500,status:"Available",inspectionDueAt:"2099-12-20",storageLocation:"Fixture rack",setupNotes:"Datum A/B",notes:"",
  createdAt:"2026-11-20T08:00:00.000Z",updatedAt:"2026-11-20T08:00:00.000Z"
 };
 const componentResource={id:"component-resource",companyId:"company-a",partNumber:"RESOURCE-01",material:"EN24"};
