@@ -1561,16 +1561,26 @@ try {
       if (await simpleView.getAttribute("aria-pressed") !== "true") {
         throw new Error("Component Master must open in Simple view by default.");
       }
-      if (await page.locator(".master-column-filters, .component-master-advanced-actions, .mechanical-icon-inventory, .module-connection-panel").count()) {
+      if (await page.locator(".master-column-filters, .component-master-advanced-actions, .mechanical-icon-inventory, .component-master-library-disclosure, .module-connection-panel").count()) {
         throw new Error("Advanced Component Master controls should be hidden in Simple view.");
+      }
+      if (await page.getByRole("button", { name: /Component costing/ }).count()) {
+        throw new Error("Component costing must not occupy the Simple-mode toolbar.");
       }
       await advancedView.click();
       await page.locator(".master-column-filters").waitFor({ state: "visible" });
       await page.locator(".po-bulk-actions").waitFor({ state: "visible" });
+      const libraryDisclosure = page.locator(".component-master-library-disclosure");
+      await libraryDisclosure.waitFor({ state: "visible" });
+      if (await libraryDisclosure.evaluate(node => node.open)) throw new Error("The mechanical icon library must remain collapsed by default.");
+      await libraryDisclosure.locator("summary").click();
       await page.locator(".mechanical-icon-inventory").waitFor({ state: "visible" });
+      if (!(await page.getByRole("button", { name: /Component costing/ }).count())) {
+        throw new Error("Component costing should be available in Advanced mode.");
+      }
       await simpleView.click();
       await page.locator(".master-column-filters").waitFor({ state: "detached" });
-      await page.locator(".mechanical-icon-inventory").waitFor({ state: "detached" });
+      await page.locator(".component-master-library-disclosure").waitFor({ state: "detached" });
       if (await simpleView.getAttribute("aria-pressed") !== "true") {
         throw new Error("Component Master did not return to Simple view.");
       }
@@ -1581,10 +1591,12 @@ try {
       await page.getByLabel("Component / part number *").waitFor({ state: "visible" });
       await page.getByLabel("Component name *").waitFor({ state: "visible" });
       const drawingReference = page.getByLabel("Drawing number / file reference");
-      if (await drawingReference.isVisible()) {
-        throw new Error("Optional drawing, price and notes fields should start collapsed in Simple mode.");
+      const drawingRevision = page.getByLabel("Drawing revision");
+      if (await drawingReference.isVisible() || await drawingRevision.isVisible()) {
+        throw new Error("Optional revision, drawing, price and notes fields should start collapsed in Simple mode.");
       }
       await page.getByRole("button", { name: "Add optional details" }).click();
+      await drawingRevision.waitFor({ state: "visible" });
       await drawingReference.waitFor({ state: "visible" });
       await page.getByLabel("Component price (₹)").waitFor({ state: "visible" });
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
