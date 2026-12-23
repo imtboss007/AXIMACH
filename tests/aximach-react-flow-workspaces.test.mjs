@@ -899,11 +899,19 @@ test("browser and Android graph acceptance inspect rendered endpoint-local SVG a
   const browser=source("tests/aximach-browser-smoke.mjs");
   const android=source("scripts/aximach-android-webview-probe.mjs");
   const edge=source("src/ManufacturingRelationshipEdge.tsx");
+  const factoryCss=source("src/factory-floor-layout.css");
+  assert.ok(factoryCss.includes(".ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{\n  z-index:1!important;")&&
+    factoryCss.includes(".ax-factory-react-flow-canvas .react-flow__nodes{z-index:2!important}"),
+    "Factory connector overlays must stay below process cards.");
   for(const script of [browser,android]) {
     assert.ok(script.includes("manufacturing-edge-arrowhead-shape"),"Graph acceptance must inspect the rendered SVG arrowhead shape.");
     assert.ok(!script.includes("manufacturing-edge-marker-symbol"),"Graph acceptance must not depend on cross-SVG marker IDs.");
   }
   assert.ok(edge.includes('data-testid="manufacturing-edge-arrowhead-shape"'));
+  assert.ok(edge.includes('data-testid="manufacturing-edge-visible-connector"')&&edge.includes("viewBox={edgeViewBox}"),
+    "Every relationship must paint its complete coloured connector in the transformed HTML edge layer.");
+  assert.ok(edge.includes("edgeViewPadding=48")&&edge.includes("strokeDasharray={edgeDashArray}"),
+    "Visible connectors must retain a padded viewBox and each relationship's dash pattern.");
   assert.ok(edge.includes("props.targetPosition")&&edge.includes("const arrowheadPath="));
   assert.ok(android.includes("routeMetrics.visibleArrowheads<2"),"Android Route Flow must require visible directional arrowheads.");
   assert.ok(android.includes("processMetrics.visibleArrowheads<1"),"Android Process Map must require a visible focused-route arrowhead.");
