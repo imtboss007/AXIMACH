@@ -2,6 +2,7 @@
    Motion and visual preferences remain global; this surface avoids decorative
    motion so records stay readable and controls remain stable on touch devices. */
 .company-directory-page{
+  padding-bottom:108px; /* keep the floating follow-up launcher clear of the final record */
   --cd-surface:#132333;
   --cd-surface-raised:#182b3c;
   --cd-surface-soft:#0e1d2b;
