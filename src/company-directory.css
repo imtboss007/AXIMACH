@@ -429,3 +429,104 @@ html[data-theme="dark"] .component-master-view-toggle button.is-active{
     grid-column:1/-1!important;
   }
 }
+
+
+/* Final mobile layout: no overlapping controls and no unrequested catalogue scroll. */
+.component-master-page .workspace-title-actions{
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  min-width:0;
+}
+.component-master-page .component-master-view-toggle{
+  flex:0 0 auto;
+  min-width:180px;
+}
+.component-master-page .workspace-title-actions>.button-primary,
+.component-master-page .workspace-title-actions>.button-quiet{
+  min-height:42px;
+}
+.component-master-library-disclosure{
+  margin-top:12px;
+  border:1px solid var(--line,#d7e0e8);
+  border-radius:11px;
+  background:var(--panel,#fff);
+  overflow:hidden;
+}
+.component-master-library-disclosure>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:45px;
+  padding:9px 13px;
+  color:var(--ink,#1b2d3f);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  list-style:none;
+}
+.component-master-library-disclosure>summary::-webkit-details-marker{
+  display:none;
+}
+.component-master-library-disclosure>summary:after{
+  content:"+";
+  color:var(--blue,#2468e8);
+  font-size:18px;
+  line-height:1;
+}
+.component-master-library-disclosure[open]>summary:after{
+  content:"−";
+}
+.component-master-library-disclosure>summary span{
+  margin-left:auto;
+  color:var(--muted,#65748b);
+  font-size:10px;
+  font-weight:600;
+}
+.component-master-library-disclosure .mechanical-icon-inventory{
+  margin:0;
+  border:0;
+  border-top:1px solid var(--line,#d7e0e8);
+  border-radius:0;
+  box-shadow:none;
+}
+@media(max-width:760px){
+  .component-master-page .workspace-title-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    width:100%;
+    gap:8px;
+  }
+  .component-master-page .component-master-view-toggle{
+    display:flex;
+    width:100%;
+    min-width:0;
+    min-height:46px;
+    grid-column:1;
+  }
+  .component-master-page .component-master-view-toggle button{
+    flex:1 1 50%;
+    min-height:40px;
+    font-size:12px;
+  }
+  .component-master-page .workspace-title-actions>.button-primary,
+  .component-master-page .workspace-title-actions>.button-quiet{
+    width:100%;
+    min-height:45px;
+    justify-content:center;
+    grid-column:1;
+  }
+}
+@media(max-width:480px){
+  .component-master-page .component-master-view-toggle{
+    padding:3px;
+  }
+  .component-master-page .component-master-view-toggle button{
+    min-height:42px;
+  }
+  .component-master-library-disclosure>summary{
+    min-height:48px;
+    padding:10px 12px;
+  }
+}
