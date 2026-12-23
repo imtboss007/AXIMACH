@@ -6,7 +6,7 @@ import SearchablePicker from "./SearchablePicker";
 import { ProcessIcon } from "./IconStudio";
 import { getServerAuthMode, readServerSession } from "./serverAuth";
 
-type LinkedNavigationContext={companyId?:string;poId?:string;poLineId?:string;componentId?:string;operationId?:string;vendorId?:string};
+type LinkedNavigationContext={companyId?:string;poId?:string;poLineId?:string;componentId?:string;operationId?:string;vendorId?:string;returnTo?:string};
 type Props={onBack:()=>void;onNotice:(value:string)=>void;notice:string;onSelectModule:(id:string,context?:LinkedNavigationContext)=>void};
 type Contact360Props=Props & {initialVendorId?:string;initialCompanyId?:string;initialSearch?:string;onInitialVendorConsumed?:()=>void};
 type ContactRecord=ContactProfileRecord;
