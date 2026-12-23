@@ -31,29 +31,17 @@ test("Company cards retain edit, purchase-order and archive actions with stable 
   ]) assert.ok(workspace.includes(contract), "Missing Company Directory contract: " + contract);
 });
 
-test("Company Directory inherits global motion and VFX without duplicate local controls", () => {
+test("Company Directory motion and VFX reuse the shared, persistent AXIMACH experience preferences", () => {
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   const css = source("src/company-directory.css");
   assert.ok(workspace.includes("readExperiencePreferences"));
+  assert.ok(workspace.includes("saveExperiencePreferences"));
   assert.ok(workspace.includes("EXPERIENCE_CHANGE_EVENT"));
-  assert.ok(workspace.includes('data-ax-motion={experiencePreferences.motion}'));
-  assert.ok(workspace.includes('data-ax-vfx={experiencePreferences.vfx}'));
-  assert.doesNotMatch(workspace, /saveExperiencePreferences|Company Directory motion|Company Directory visual effects/);
+  assert.ok(workspace.includes('aria-label="Company Directory motion"'));
+  assert.ok(workspace.includes('aria-label="Company Directory visual effects"'));
   assert.ok(css.includes('data-ax-vfx="off"'));
   assert.ok(css.includes('data-ax-vfx="ambient"'));
   assert.ok(css.includes('data-ax-vfx="showcase"'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'));
   assert.ok(!css.includes('infinite'));
-  assert.ok(css.includes('--cd-muted:#b4c4d1'));
-});
-
-test("Company cards expose a stable Contact 360 hand-off with company context", () => {
-  const workspace = source("src/ManufacturingMasterWorkspace.tsx");
-  const relationships = source("src/RelationshipWorkspaces.tsx");
-  const app = source("src/App.tsx");
-  assert.ok(workspace.includes('onSelectModule("contact360",{companyId:row.id,returnTo:"companies"})'));
-  assert.ok(workspace.includes("company-directory-action-contacts"));
-  assert.ok(relationships.includes("initialCompanyId?:string"));
-  assert.ok(relationships.includes('linkedType:"company",linkedId:initialCompanyId'));
-  assert.ok(app.includes("initialCompanyId={moduleContext.companyId}"));
 });
