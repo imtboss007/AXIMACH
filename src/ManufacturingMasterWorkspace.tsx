@@ -39,7 +39,7 @@ async function componentLogoPngBase64(component: Pick<ComponentRecord, "id" | "n
   return canvas.toDataURL("image/png").split(",")[1];
 }
 
-type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; subtab?:string };
+type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; subtab?:string; returnTo?:string };
 type Props = {
   navigationContext?: LinkedNavigationContext;
   moduleId: "companies" | "purchasing" | "components";
@@ -779,7 +779,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
             <div className="module-record-card-actions company-directory-card-actions">
               <button type="button" className="company-directory-action-edit" onClick={()=>editCompany(row)}>Edit</button>
               <button type="button" className="company-directory-action-orders" onClick={()=>onSelectModule("purchasing",{companyId:row.id})}>Orders <span>{linkedOrderCount}</span></button>
-              <button type="button" className="company-directory-action-contacts" onClick={()=>onSelectModule("contact360",{companyId:row.id})}>Contacts <span>{linkedContacts.length}</span></button>
+              <button type="button" className="company-directory-action-contacts" onClick={()=>onSelectModule("contact360",{companyId:row.id,returnTo:"companies"})}>Contacts <span>{linkedContacts.length}</span></button>
               <button type="button" className="company-directory-action-archive" onClick={()=>archive("companies",row.id)}>Archive</button>
             </div>
           </article>;
