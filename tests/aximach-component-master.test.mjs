@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+
+test("Component Master opens in a persisted Simple view and offers an explicit Advanced view", () => {
+  const workspace = source("src/ManufacturingMasterWorkspace.tsx");
+  const css = source("src/company-directory.css");
+  assert.match(workspace, /componentViewMode[^;]*"simple"/);
+  assert.match(workspace, /aximach\.component-master\.view\.v1/);
+  assert.match(workspace, /aria-label="Component Master view"/);
+  assert.match(workspace, />Simple<\/button>/);
+  assert.match(workspace, />Advanced<\/button>/);
+  assert.match(workspace, /data-component-view=\{moduleId==="components"\?componentViewMode:undefined\}/);
+  assert.match(workspace, /componentViewMode==="advanced" && <section className="surface-panel master-column-filters"/);
+  assert.match(workspace, /componentViewMode==="advanced" && <div className="module-action-bar po-bulk-actions"/);
+  assert.match(workspace, /componentViewMode==="advanced" && <section className="surface-panel mechanical-icon-inventory"/);
+  assert.match(workspace, /moduleId!=="components" \|\| componentViewMode==="advanced"/);
+  assert.match(css, /component-master-page\[data-component-view="simple"\]/);
+});
+
+test("Simple component creation keeps required identifiers up front and folds away optional fields", () => {
+  const workspace = source("src/ManufacturingMasterWorkspace.tsx");
+  for (const field of [
+    'id="component-company"',
+    'Component \/ part number \*',
+    'Component name \*',
+    'Drawing revision',
+    'Drawing number \/ file reference',
+    'Component price \(₹\)',
+    'Price unit',
+    'Optional engineering \/ purchase notes'
+  ]) assert.match(workspace, new RegExp(field));
+  assert.match(workspace, /component-master-optional-toggle/);
+  assert.match(workspace, /showComponentOptionalFields/);
+  assert.match(workspace, /componentViewMode==="advanced"\|\|showComponentOptionalFields/);
+  assert.match(workspace, /setShowComponentOptionalFields\(false\)/);
+  assert.match(workspace, /salePrice: Math\.max\(0, Number\(componentPriceInput\) \|\| 0\)/);
+});
+
+test("Simple component cards show core identity and fewer actions; specialist actions remain available under More or Advanced", () => {
+  const workspace = source("src/ManufacturingMasterWorkspace.tsx");
+  assert.match(workspace, /component-master-list/);
+  assert.match(workspace, /component-master-simple-actions/);
+  assert.match(workspace, /Edit details/);
+  assert.match(workspace, /Process Plan/);
+  assert.match(workspace, /<details className="component-master-more"/);
+  for (const action of ["Save PDF","Export Excel","Logo Studio","Inventory","Costing","Delete component"]) {
+    assert.ok(workspace.includes(action), "Missing More action: " + action);
+  }
+  assert.match(workspace, /component-master-advanced-actions/);
+  assert.match(workspace, /linkedPOCount/);
+});
