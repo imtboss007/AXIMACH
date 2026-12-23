@@ -10,7 +10,7 @@ import { mechanicalComponentSvgForName } from "./MechanicalOperationIcon";
 import { removeComponentDependents, removePurchaseOrderDependents } from "./manufacturingDeletion.mjs";
 import MachineMaintenanceWorkspace from "./MachineMaintenanceWorkspace";
 import { applyResourceUsageEvent } from "./manufacturingResourceCompatibility.mjs";
-import { EXPERIENCE_CHANGE_EVENT, readExperiencePreferences, saveExperiencePreferences, type AxExperiencePreferences, type AxMotionMode, type AxVfxMode } from "./experience/experiencePreferences";
+import { EXPERIENCE_CHANGE_EVENT, readExperiencePreferences, type AxExperiencePreferences } from "./experience/experiencePreferences";
 import "./company-directory.css";
 
 function componentLogoSource(component: Pick<ComponentRecord, "id" | "name" | "partNumber">): string {
@@ -111,7 +111,6 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     window.addEventListener(EXPERIENCE_CHANGE_EVENT, refresh);
     return () => window.removeEventListener(EXPERIENCE_CHANGE_EVENT, refresh);
   }, []);
-  const updateExperiencePreference = (patch: Partial<AxExperiencePreferences>) => setExperiencePreferences(saveExperiencePreferences(patch));
   const [companyDraft, setCompanyDraft] = useState(blankCompany);
   const [factoryDraft, setFactoryDraft] = useState(blankFactory);
   const [machineDraft, setMachineDraft] = useState(blankMachine);
@@ -551,10 +550,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     {notice && <div className="notice-banner"><Check size={16}/><span>{notice}</span><button onClick={() => onNotice("")} aria-label="Dismiss notice"><X size={15}/></button></div>}
     <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button><span className={"demo-pill " + (syncStatus === "synced" ? "scheduler-connected" : "")}><i/> {syncStatus === "synced" ? "SHARED SERVER DATA" : syncStatus === "syncing" ? "SYNCING DATA" : syncStatus === "error" ? "SYNC ERROR · LOCAL COPY KEPT" : "LOCAL DATA · SERVER NOT CONNECTED"}</span></div>
     <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> MASTER RECORDS / LINKED DATA</div><h1>{header}<span>.</span></h1><p>{description}</p></div>
-      {moduleId === "companies" && <div className="company-directory-experience-controls" aria-label="Company Directory motion and visual effects settings">
-        <label>Motion<select aria-label="Company Directory motion" value={experiencePreferences.motion} onChange={event=>updateExperiencePreference({motion:event.target.value as AxMotionMode})}><option value="system">System</option><option value="reduced">Reduced</option><option value="balanced">Balanced</option><option value="expressive">Expressive</option></select></label>
-        <label>VFX<select aria-label="Company Directory visual effects" value={experiencePreferences.vfx} onChange={event=>updateExperiencePreference({vfx:event.target.value as AxVfxMode})}><option value="off">Off</option><option value="ambient">Subtle</option><option value="showcase">Showcase</option></select></label>
-      </div>}
+      
       <div className="workspace-title-actions">
         {moduleId === "components" && <button className="button-quiet" disabled={!selectedComponentForNavigation} onClick={() => onSelectModule("costing",selectedComponentContext)}><CircleDollarSign size={15}/> Component costing</button>}
         {moduleId === "purchasing" && <button className="button-quiet" disabled={!selectedPOForNavigation} onClick={() => onSelectModule("process-map",selectedPOContext)}><ArrowRight size={15}/> Open Process Map</button>}
@@ -782,7 +778,8 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
             </div>
             <div className="module-record-card-actions company-directory-card-actions">
               <button type="button" className="company-directory-action-edit" onClick={()=>editCompany(row)}>Edit</button>
-              <button type="button" className="company-directory-action-orders" onClick={()=>onSelectModule("purchasing",{companyId:row.id})}>Purchase Orders <span>{linkedOrderCount}</span></button>
+              <button type="button" className="company-directory-action-orders" onClick={()=>onSelectModule("purchasing",{companyId:row.id})}>Orders <span>{linkedOrderCount}</span></button>
+              <button type="button" className="company-directory-action-contacts" onClick={()=>onSelectModule("contact360",{companyId:row.id})}>Contacts <span>{linkedContacts.length}</span></button>
               <button type="button" className="company-directory-action-archive" onClick={()=>archive("companies",row.id)}>Archive</button>
             </div>
           </article>;
