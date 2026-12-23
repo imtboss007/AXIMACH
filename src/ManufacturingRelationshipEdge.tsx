@@ -77,7 +77,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   // layer. This avoids browser/WebView clipping of the per-edge SVG viewport
   // while keeping the path in the same graph coordinate system as its nodes.
   const edgeViewPadding=48;
-  const edgeCoordinates=(path.match(/-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?/gi)||[]).map(Number);
+  const edgeCoordinates=(path.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi)||[]).map(Number);
   const edgeXs:number[]=[];
   const edgeYs:number[]=[];
   for(let index=0;index+1<edgeCoordinates.length;index+=2){
