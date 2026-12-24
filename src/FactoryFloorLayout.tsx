@@ -233,14 +233,20 @@ function FactoryGraphCamera({revision}:{revision:string}) {
   const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
   useEffect(()=>{
     if(!nodesInitialized)return;
-    const frame=window.requestAnimationFrame(()=>{
-      const nodes=getNodes();
-      if(nodes.length)void fitView({nodes,padding:.08,minZoom:.22,maxZoom:1.2,duration:260});
+    let secondFrame=0;
+    const firstFrame=window.requestAnimationFrame(()=>{
+      secondFrame=window.requestAnimationFrame(()=>{
+        const nodes=getNodes();
+        if(nodes.length)void fitView({nodes,padding:.04,minZoom:.12,maxZoom:1.2,duration:260});
+      });
     });
-    return ()=>window.cancelAnimationFrame(frame);
+    return ()=>{
+      window.cancelAnimationFrame(firstFrame);
+      if(secondFrame)window.cancelAnimationFrame(secondFrame);
+    };
   },[fitView,getNodes,nodesInitialized,revision]);
   return <button type="button" className="ax-factory-graph-fit nodrag nopan"
-    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.08,minZoom:.22,maxZoom:1.2,duration:220});}}>
+    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.04,minZoom:.12,maxZoom:1.2,duration:220});}}>
     Fit graph
   </button>;
 }

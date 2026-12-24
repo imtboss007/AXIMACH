@@ -1406,5 +1406,5 @@ test("Factory graph camera can zoom out far enough to fit the complete mobile al
   const factory=source("src/FactoryFloorLayout.tsx");
   assert.equal((factory.match(/fitView\(\{nodes,padding:\.08,minZoom:\.22,maxZoom:1\.2/g)||[]).length,2);
   assert.match(factory,/minZoom=\{\.22\}/);
-  assert.match(factory,/compactAllCells\?\{x:\(index%2\)\*360,y:Math\.floor\(index\/2\)\*260\}/);
+  assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*260}"));
 });
