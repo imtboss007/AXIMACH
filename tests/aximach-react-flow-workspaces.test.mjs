@@ -246,7 +246,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
   assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*260"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
-  assert.ok(factory.includes("minZoom={.22}"));
+  assert.ok(factory.includes("minZoom={.12}"));
   assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
   assert.ok(factoryVisual.includes(".ax-factory-graph-node")&&factoryVisual.includes(".ax-factory-react-flow-canvas"));
   assert.ok(factory.includes("onSelectOperation(operation.id)"));
