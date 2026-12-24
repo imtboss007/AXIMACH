@@ -1580,7 +1580,7 @@ try {
       const columnFilters = page.locator(".component-master-filters-disclosure");
       await columnFilters.waitFor({ state: "visible" });
       if (await columnFilters.evaluate(node => node.open)) throw new Error("Advanced column filters should be collapsed until requested.");
-      if (await columnFilters.locator(".ax-search-multi-trigger").count() !== 0) throw new Error("Collapsed column filters should not expose all six controls at once.");
+      if (await columnFilters.locator(".ax-search-multi-trigger:visible").count() !== 0) throw new Error("Collapsed column filters should not expose all six controls at once.");
       await columnFilters.locator("summary").click();
       if (!await columnFilters.evaluate(node => node.open)) throw new Error("Column filter disclosure did not open.");
       if (await columnFilters.locator(".ax-search-multi-trigger").count() !== 6) throw new Error("Column filter tray should expose all six searchable filters when opened.");
