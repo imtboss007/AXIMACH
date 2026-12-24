@@ -438,7 +438,7 @@ export default function FactoryFloorLayout({
       aria-label="Interactive factory process graph">
       {zones.length>0?<ManufacturingGraphCanvas
         nodes={graphNodes} edges={graphEdges} nodeTypes={FACTORY_CELL_NODE_TYPES}
-        fitView={false} minZoom={.22} maxZoom={2.4}
+        fitView={false} minZoom={.12} maxZoom={2.4}
         nodesDraggable={true} nodesConnectable={false} elementsSelectable={false}
         nodesFocusable={true} edgesFocusable={false}
         panOnDrag={true} zoomOnScroll={true} zoomOnPinch={true} zoomOnDoubleClick={true}

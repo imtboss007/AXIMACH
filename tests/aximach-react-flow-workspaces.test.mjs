@@ -1404,7 +1404,8 @@ test("AXIMACH precision brand mark is shared by desktop, mobile, web and native 
 
 test("Factory graph camera can zoom out far enough to fit the complete mobile all-cells graph",()=>{
   const factory=source("src/FactoryFloorLayout.tsx");
-  assert.equal((factory.match(/fitView\(\{nodes,padding:\.08,minZoom:\.22,maxZoom:1\.2/g)||[]).length,2);
-  assert.match(factory,/minZoom=\{\.22\}/);
+  assert.equal((factory.match(/fitView\(\{nodes,padding:\.04,minZoom:\.12,maxZoom:1\.2/g)||[]).length,2);
+  assert.match(factory,/minZoom=\{\.12\}/);
+  assert.ok(factory.includes("secondFrame=window.requestAnimationFrame"));
   assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*260}"));
 });
