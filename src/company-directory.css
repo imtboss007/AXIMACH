@@ -654,7 +654,10 @@ html[data-theme="dark"] .component-master-view-toggle button.is-active{
 }
 .component-master-page[data-component-view="simple"] .component-master-simple-actions>button.component-master-edit{
   background:transparent;
-  color:var(--blue,#2468e8);
+  color:#174f82;
+}
+html[data-theme="dark"] .component-master-page[data-component-view="simple"] .component-master-simple-actions>button.component-master-edit{
+  color:#9ccaff;
 }
 .component-master-page[data-component-view="simple"] .component-master-more{
   margin-left:0;
