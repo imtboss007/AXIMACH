@@ -21,6 +21,22 @@ test("Component Master resets to Simple on entry and offers an explicit Advanced
   assert.match(css, /component-master-page\[data-component-view="simple"\]/);
 });
 
+test("Advanced column filters are progressive and component actions are compact at every viewport", () => {
+  const workspace = source("src/ManufacturingMasterWorkspace.tsx");
+  const css = source("src/company-directory.css");
+  assert.match(workspace, /component-master-filters-disclosure/);
+  assert.match(workspace, /activeComponentFilterCount/);
+  assert.match(workspace, /No filters applied/);
+  assert.match(workspace, /6 fields/);
+  assert.match(workspace, /component-master-simple-actions component-master-advanced-actions/);
+  assert.match(workspace, /<summary aria-label=\{\"More actions for \"\+row\.partNumber\}>More<\/summary>/);
+  assert.doesNotMatch(workspace, /module-record-card-actions component-master-advanced-actions/);
+  assert.match(css, /component-master-filters-disclosure\[open\] \.component-master-filter-grid/);
+  assert.match(css, /grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,155px\),1fr\)\)/);
+  assert.match(css, /component-master-page\[data-component-view=\"advanced\"\] \.component-master-advanced-actions\{[\s\S]*?grid-column:1\/-1/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
 test("Simple component creation keeps required identifiers up front and folds away optional fields", () => {
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   for (const field of [
