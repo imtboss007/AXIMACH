@@ -13,7 +13,7 @@ permissions:
 jobs:
   candidate-lockfile:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -23,12 +23,21 @@ jobs:
           node-version: 22
           cache: npm
       - name: Regenerate lockfile from manifest and local security overrides
+        id: regenerate-lock
         run: |
-          rm -f package-lock.json
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cp package-lock.json /tmp/aximach-package-lock-before.json
+          rm package-lock.json
+          if npm install --package-lock-only --ignore-scripts --no-audit --no-fund; then
+            echo "success=true" >> "$GITHUB_OUTPUT"
+          else
+            cp /tmp/aximach-package-lock-before.json package-lock.json
+            exit 1
+          fi
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Apply compatible dependency security updates
+        id: audit-fix
+        continue-on-error: true
         run: npm audit fix --package-lock-only --ignore-scripts --no-fund
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
@@ -38,7 +47,7 @@ jobs:
         run: npm audit --json > npm-audit-after.json
       - name: Commit compatible lockfile updates
         id: commit
-        if: always()
+        if: steps.regenerate-lock.outputs.success == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
