@@ -470,7 +470,7 @@ export default function FactoryFloorLayout({
         <b aria-hidden="true">{item.symbol}</b> {item.label} · {item.count}
       </span>)}
       {sequenceConnections.length>0&&<span className="ax-factory-route-type-legend ax-factory-sequence-legend" title="Adjacent saved operation order only; not a saved route relationship or dependency."><i className="ax-factory-sequence-sample"/> Sequence only</span>}
-      <small>{routeConnections.length?"Typed arrows represent saved route relationships.":"No explicit route relationships are saved between these cells."} {sequenceConnections.length?"Muted dashed arrows show adjacent saved operation sequence only; they do not imply a process dependency.":"Use the graph controls, pinch or scroll to zoom, and drag to pan."}</small>
+      <small>{routeConnections.length?"Curved arrows are generated from saved route relationships.":"No explicit route relationships are saved between these cells."} {sequenceConnections.length?"Muted dashed arrows show adjacent saved operation sequence only; they do not imply a process dependency.":"Use the graph controls, pinch or scroll to zoom, and drag to pan."}</small>
     </div>
     {selectedOperation&&<section className="ax-factory-operation-detail" data-testid="factory-selected-operation" aria-live="polite">
       <div className="ax-factory-operation-head">
