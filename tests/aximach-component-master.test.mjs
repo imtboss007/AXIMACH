@@ -25,14 +25,22 @@ test("Advanced column filters are progressive and component actions are compact 
   const workspace = source("src/ManufacturingMasterWorkspace.tsx");
   const css = source("src/company-directory.css");
   assert.match(workspace, /component-master-filters-disclosure/);
+  assert.match(workspace, /onToggle=\{event=>setComponentFiltersOpen\(event\.currentTarget\.open\)\}/);
+  assert.match(workspace, /componentFiltersOpen&&<div className="contact360-filter-grid ax-search-filter-columns component-master-filter-grid"/);
+  assert.match(workspace, /id="component-master-filter-field"/);
+  assert.match(workspace, /componentFilterOptions\[componentFilterField\]/);
+  assert.match(workspace, /id=\{"component-master-"\+componentFilterField\+"-filter"\}/);
+  const filterPanel = workspace.slice(workspace.indexOf("componentFiltersOpen&&<div className=\"contact360-filter-grid"), workspace.indexOf("</details>", workspace.indexOf("componentFiltersOpen&&<div className=\"contact360-filter-grid")));
+  assert.equal((filterPanel.match(/<SearchableMultiSelect/g)||[]).length, 1, "Only one searchable picker may mount in the Component Master filter panel.");
   assert.match(workspace, /activeComponentFilterCount/);
   assert.match(workspace, /No filters applied/);
   assert.match(workspace, /6 fields/);
   assert.match(workspace, /component-master-simple-actions component-master-advanced-actions/);
   assert.match(workspace, /aria-label=\{"More actions for "\+row\.partNumber\}/);
   assert.doesNotMatch(workspace, /module-record-card-actions component-master-advanced-actions/);
-  assert.match(css, /component-master-filters-disclosure\[open\] \.component-master-filter-grid/);
-  assert.match(css, /grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,155px\),1fr\)\)/);
+  assert.match(css, /component-master-filters-disclosure/);
+  assert.match(css, /component-master-filter-field select/);
+  assert.match(css, /grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /component-master-page\[data-component-view=\"advanced\"\] \.component-master-advanced-actions\{[\s\S]*?grid-column:1\/-1/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
@@ -90,4 +98,13 @@ test("Component Master paginates long result sets without hiding filtered matche
   assert.match(workspace,/setComponentPage\(0\)/);
   assert.match(workspace,/Select all matching/);
   assert.match(css,/\.component-master-page \.component-master-pagination/);
+});
+
+
+test("Searchable multi-select summaries avoid repeated full-option scans for large selections",()=>{
+  const picker=source("src/SearchableMultiSelect.tsx");
+  assert.match(picker,/useMemo\(\(\)=>new Set\(selected\),\[selected\]\)/);
+  assert.match(picker,/new Map\(options\.map\(option => \[option\.id, option\.label\]\)\)/);
+  assert.match(picker,/selected\.length > 2 \? selected\.length \+ \" selected\"/);
+  assert.doesNotMatch(picker,/selected\.map\(idValue => options\.find/);
 });

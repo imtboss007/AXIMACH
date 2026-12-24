@@ -88,7 +88,7 @@ const blankLine = (): Omit<PurchaseOrderLine, "id"> => ({ componentId: "", quant
 
 export default function ManufacturingMasterWorkspace({ moduleId, navigationContext, onBack, onNotice, notice, onSelectModule, onOpenIconStudio }: Props) {
   const { data, update, syncStatus } = useManufacturingData();
-  const companies = activeRows(data.companies);
+  const companies = useMemo(() => activeRows(data.companies), [data.companies]);
   const customers = activeRows(data.customers || []);
   const factories = activeRows(data.factories);
   const machines = activeRows(data.machines || []);
@@ -99,7 +99,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const maintenanceWorkOrders = activeRows(data.maintenanceWorkOrders || []);
   const machineDowntime = activeRows(data.machineDowntime || []);
   const processDefinitions = activeRows(data.processDefinitions || []);
-  const components = activeRows(data.components);
+  const components = useMemo(() => activeRows(data.components), [data.components]);
   const componentParts = activeRows(data.componentParts || []);
   const orders = activeRows(data.purchaseOrders);
   const [tab, setTab] = useState<"companies" | "factories" | "machines" | "tooling" | "fixtures">("companies");
@@ -125,6 +125,8 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const [componentDraft, setComponentDraft] = useState(blankComponent);
   const [componentPriceInput,setComponentPriceInput]=useState("");
   const [componentViewMode,setComponentViewMode]=useState<"simple"|"advanced">("simple");
+  const [componentFiltersOpen,setComponentFiltersOpen]=useState(false);
+  const [componentFilterField,setComponentFilterField]=useState<"company"|"number"|"name"|"revision"|"drawing"|"unit">("company");
   const [showComponentOptionalFields,setShowComponentOptionalFields]=useState(false);
 
   // Returning to Component Master always starts in the quick-entry workspace.
@@ -133,6 +135,8 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     if (moduleId === "components") {
       setComponentViewMode("simple");
       setComponentPage(0);
+      setComponentFiltersOpen(false);
+      setComponentFilterField("company");
       setShowComponentOptionalFields(false);
       setComponentNameFilters([]);
       setComponentRevisionFilters([]);
@@ -267,6 +271,31 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   useEffect(()=>setComponentPage(current=>Math.min(current,Math.max(0,componentPageCount-1))),[componentPageCount]);
   useEffect(()=>{setComponentPage(0);},[search,componentCompanyFilters,componentNumberFilters,componentNameFilters,componentRevisionFilters,componentDrawingFilters,componentUnitFilters]);
   const activeComponentFilterCount = [componentCompanyFilters, componentNumberFilters, componentNameFilters, componentRevisionFilters, componentDrawingFilters, componentUnitFilters].filter(filters => filters.length > 0).length;
+  const componentFilterOptions = useMemo(() => ({
+    company: companies.map(row=>({id:row.id,label:row.name})),
+    number: [...new Set(components.map(row=>row.partNumber).filter(Boolean))].sort().map(value=>({id:value,label:value})),
+    name: [...new Set(components.map(row=>row.name).filter(Boolean))].sort().map(value=>({id:value,label:value})),
+    revision: [...new Set(components.map(row=>row.revision||"—"))].sort().map(value=>({id:value,label:value})),
+    drawing: [...new Set(components.map(row=>row.drawingReference||"—"))].sort().map(value=>({id:value,label:value})),
+    unit: ["piece","set"].map(value=>({id:value,label:value==="piece"?"Per piece":"Per set"}))
+  }),[companies,components]);
+  const componentFilterFieldLabels = {
+    company:"Company",number:"Component number",name:"Component name",
+    revision:"Revision",drawing:"Drawing reference",unit:"Unit"
+  };
+  const selectedComponentFilterValues = componentFilterField==="company"?componentCompanyFilters:
+    componentFilterField==="number"?componentNumberFilters:
+    componentFilterField==="name"?componentNameFilters:
+    componentFilterField==="revision"?componentRevisionFilters:
+    componentFilterField==="drawing"?componentDrawingFilters:componentUnitFilters;
+  const setActiveComponentFilterValues = (next:string[]) => {
+    if(componentFilterField==="company")setComponentCompanyFilters(next);
+    else if(componentFilterField==="number")setComponentNumberFilters(next);
+    else if(componentFilterField==="name")setComponentNameFilters(next);
+    else if(componentFilterField==="revision")setComponentRevisionFilters(next);
+    else if(componentFilterField==="drawing")setComponentDrawingFilters(next);
+    else setComponentUnitFilters(next);
+  };
   const filteredOrders = useMemo(() => orders.filter(p => (p.number + " " + companyName(p.companyId) + " " + customerName(p.customerId) + " " + p.lines.map(l => componentName(l.componentId)).join(" ")).toLowerCase().includes(search.toLowerCase().trim())
     &&(!poCompanyFilters.length||poCompanyFilters.includes(p.companyId||""))
     &&(!poNumberFilters.length||poNumberFilters.includes(p.number))
@@ -286,6 +315,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const changeComponentViewMode = (mode:"simple"|"advanced") => {
     setComponentViewMode(mode);
     setComponentPage(0);
+    setComponentFiltersOpen(false);
     if(mode==="simple"){
       setComponentCompanyFilters(navigationContext?.companyId?[navigationContext.companyId]:[]);
       setComponentNumberFilters(navigationContext?.componentId?[components.find(row=>row.id===navigationContext.componentId)?.partNumber||""]:[]);
@@ -611,16 +641,30 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
         <div><h3>Filter components</h3><p>Refine the register by company, part number, name, revision, drawing or unit.</p></div>
         <button className="button-quiet compact-button" disabled={!search && activeComponentFilterCount===0} onClick={()=>{setSearch("");setComponentCompanyFilters([]);setComponentNumberFilters([]);setComponentNameFilters([]);setComponentRevisionFilters([]);setComponentDrawingFilters([]);setComponentUnitFilters([]);}}>Clear filters</button>
       </div>
-      <details className="component-master-filters-disclosure">
+      <details className="component-master-filters-disclosure" onToggle={event=>setComponentFiltersOpen(event.currentTarget.open)}>
         <summary><strong>Column filters</strong><span className="component-master-filter-status">{activeComponentFilterCount===0?"No filters applied":activeComponentFilterCount+" active"}</span><span className="component-master-filter-count">6 fields</span></summary>
-        <div className="contact360-filter-grid ax-search-filter-columns component-master-filter-grid">
-          <SearchableMultiSelect id="component-master-company-filter" label="Company" options={companies.map(row=>({id:row.id,label:row.name}))} selected={componentCompanyFilters} onChange={setComponentCompanyFilters} emptyMeansAll/>
-          <SearchableMultiSelect id="component-master-number-filter" label="Component number" options={[...new Set(components.map(row=>row.partNumber).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={componentNumberFilters} onChange={setComponentNumberFilters} emptyMeansAll/>
-          <SearchableMultiSelect id="component-master-name-filter" label="Component name" options={[...new Set(components.map(row=>row.name).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={componentNameFilters} onChange={setComponentNameFilters} emptyMeansAll/>
-          <SearchableMultiSelect id="component-master-revision-filter" label="Revision" options={[...new Set(components.map(row=>row.revision||"—"))].sort().map(value=>({id:value,label:value}))} selected={componentRevisionFilters} onChange={setComponentRevisionFilters} emptyMeansAll/>
-          <SearchableMultiSelect id="component-master-drawing-filter" label="Drawing reference" options={[...new Set(components.map(row=>row.drawingReference||"—"))].sort().map(value=>({id:value,label:value}))} selected={componentDrawingFilters} onChange={setComponentDrawingFilters} emptyMeansAll/>
-          <SearchableMultiSelect id="component-master-unit-filter" label="Unit" options={["piece","set"].map(value=>({id:value,label:value==="piece"?"Per piece":"Per set"}))} selected={componentUnitFilters} onChange={setComponentUnitFilters} emptyMeansAll/>
-        </div>
+        {componentFiltersOpen&&<div className="contact360-filter-grid ax-search-filter-columns component-master-filter-grid">
+          <label className="component-master-filter-field" htmlFor="component-master-filter-field">
+            <span>Filter field</span>
+            <select id="component-master-filter-field" value={componentFilterField} onChange={event=>setComponentFilterField(event.target.value as typeof componentFilterField)}>
+              <option value="company">Company</option>
+              <option value="number">Component number</option>
+              <option value="name">Component name</option>
+              <option value="revision">Revision</option>
+              <option value="drawing">Drawing reference</option>
+              <option value="unit">Unit</option>
+            </select>
+          </label>
+          <SearchableMultiSelect
+            id={"component-master-"+componentFilterField+"-filter"}
+            label={componentFilterFieldLabels[componentFilterField]}
+            options={componentFilterOptions[componentFilterField]}
+            selected={selectedComponentFilterValues}
+            onChange={setActiveComponentFilterValues}
+            emptyMeansAll
+            maxResults={100}
+          />
+        </div>}
       </details>
     </section>}
     {moduleId === "purchasing" && <section className="surface-panel master-column-filters"><div className="panel-heading"><div><h3>Purchase Orders filters</h3><p>Column-wise search and multi-select for PO number, company, issue date, target delivery, component and status.</p></div><button className="button-quiet compact-button" onClick={()=>{setSearch("");setPoCompanyFilters([]);setPoNumberFilters([]);setPoIssueDateFilters([]);setPoDeliveryFilters([]);setPoComponentFilters([]);setPoCustomerFilters([]);setPoStatusFilters([]);}}>Clear all filters</button></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="purchase-order-number-filter" label="PO number" options={[...new Set(orders.map(row=>row.number).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={poNumberFilters} onChange={setPoNumberFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-company-filter" label="Company" options={companies.map(row=>({id:row.id,label:row.name}))} selected={poCompanyFilters} onChange={setPoCompanyFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-issue-date-filter" label="Issue date" options={[...new Set(orders.map(row=>row.issueDate||"—"))].sort().map(value=>({id:value,label:value}))} selected={poIssueDateFilters} onChange={setPoIssueDateFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-delivery-filter" label="Target delivery" options={[...new Set(orders.map(row=>row.targetDelivery||"—"))].sort().map(value=>({id:value,label:value}))} selected={poDeliveryFilters} onChange={setPoDeliveryFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-component-filter" label="Component" options={components.map(row=>({id:row.id,label:row.partNumber+" · "+row.name}))} selected={poComponentFilters} onChange={setPoComponentFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-customer-filter" label="Customer / buyer" options={customers.map(row=>({id:row.id,label:row.displayName||row.legalName}))} selected={poCustomerFilters} onChange={setPoCustomerFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-status-filter" label="PO status" options={[...new Set(orders.map(row=>row.status).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={poStatusFilters} onChange={setPoStatusFilters} emptyMeansAll/></div></section>}

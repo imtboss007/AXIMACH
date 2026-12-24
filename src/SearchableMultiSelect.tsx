@@ -26,9 +26,10 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
     document.addEventListener("pointerdown", closeOnOutsidePointer, true);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePointer, true);
   }, [open]);
-  const selectedSet = new Set(selected);
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
+  const optionLabels = useMemo(() => new Map(options.map(option => [option.id, option.label])), [options]);
   const filtered = useMemo(() => { const needle = query.trim().toLocaleLowerCase(); const rows = needle ? options.filter(option => option.label.toLocaleLowerCase().includes(needle)) : options; return rows.slice(0, maxResults); }, [options, query, maxResults]);
-  const summary = emptyMeansAll && selected.length === 0 ? "All " + label.toLowerCase() : selected.length ? selected.map(idValue => options.find(option => option.id === idValue)?.label).filter(Boolean).join(", ") : "None selected";
+  const summary = emptyMeansAll && selected.length === 0 ? "All " + label.toLowerCase() : selected.length > 2 ? selected.length + " selected" : selected.length ? selected.slice(0, 2).map(idValue => optionLabels.get(idValue)).filter(Boolean).join(", ") : "None selected";
   const toggle = (idValue: string) => onChange(selectedSet.has(idValue) ? selected.filter(value => value !== idValue) : [...selected, idValue]);
   return <div ref={anchorRef} className={"ax-search-multi" + (disabled ? " is-disabled" : "")}>
     <label htmlFor={id}>{label}</label>
