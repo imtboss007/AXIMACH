@@ -1577,6 +1577,30 @@ try {
       await advancedView.click();
       await page.locator(".master-column-filters").waitFor({ state: "visible" });
       await page.locator(".po-bulk-actions").waitFor({ state: "visible" });
+      const columnFilters = page.locator(".component-master-filters-disclosure");
+      await columnFilters.waitFor({ state: "visible" });
+      if (await columnFilters.evaluate(node => node.open)) throw new Error("Advanced column filters should be collapsed until requested.");
+      if (await columnFilters.locator(".ax-search-multi-trigger").count() !== 0) throw new Error("Collapsed column filters should not expose all six controls at once.");
+      await columnFilters.locator("summary").click();
+      if (!await columnFilters.evaluate(node => node.open)) throw new Error("Column filter disclosure did not open.");
+      if (await columnFilters.locator(".ax-search-multi-trigger").count() !== 6) throw new Error("Column filter tray should expose all six searchable filters when opened.");
+      const activeFilterLabel = await columnFilters.locator(".component-master-filter-status").innerText();
+      if (!/No filters applied|[1-6] active/.test(activeFilterLabel)) throw new Error("Column filter summary must report the active-filter state.");
+      const componentCards = page.locator(".component-master-card");
+      if (await componentCards.count()) {
+        const actions = componentCards.first().locator(".component-master-advanced-actions");
+        await actions.waitFor({ state: "visible" });
+        if (await actions.locator(":scope > button").count() !== 2 || await actions.locator("details.component-master-more").count() !== 1) {
+          throw new Error("Advanced component cards should expose Edit and Process Plan, with specialist actions under More.");
+        }
+        const actionLayout = await actions.evaluate(node => {
+          const style = getComputedStyle(node);
+          return { display: style.display, gridColumn: style.gridColumn, flexWrap: style.flexWrap };
+        });
+        if (actionLayout.display !== "flex" || !actionLayout.gridColumn.includes("-1") || actionLayout.flexWrap !== "wrap") {
+          throw new Error("Advanced component actions must span the card and wrap horizontally on mobile.");
+        }
+      }
       const libraryDisclosure = page.locator(".component-master-library-disclosure");
       await libraryDisclosure.waitFor({ state: "visible" });
       if (await libraryDisclosure.evaluate(node => node.open)) throw new Error("The mechanical icon library must remain collapsed by default.");
