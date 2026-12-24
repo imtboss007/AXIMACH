@@ -253,7 +253,7 @@ function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:numb
     return ()=>window.cancelAnimationFrame(frame);
   },[fitView,getNodes,nodesInitialized,nodeCount,revision]);
   return <button type="button" className="ax-factory-graph-fit nodrag nopan"
-    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:220);}}>
+    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:220});}}>
     Fit graph
   </button>;
 }
