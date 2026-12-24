@@ -319,14 +319,20 @@ export default function FactoryFloorLayout({
     return [selectedZone,...connected.filter(zone=>zone.id!==selectedZone.id)];
   },[focusAnchor,graphConnections,selectedZone,zones]);
   const focusOnly=compactGraphViewport&&!showAllCells;
+  const compactAllCells=compactGraphViewport&&showAllCells;
   const displayedZones=focusOnly?focusZones:zones;
   const graphPositions=useMemo(()=>{
     const positions=new Map<string,{x:number;y:number}>();
     displayedZones.forEach((zone,index)=>{
-      positions.set(zone.id,focusOnly?{x:0,y:index*202}:{x:(index%3)*340,y:Math.floor(index/3)*220});
+      const position=focusOnly
+        ?{x:0,y:index*202}
+        :compactAllCells
+          ?{x:(index%2)*300,y:Math.floor(index/2)*190}
+          :{x:(index%3)*340,y:Math.floor(index/3)*220};
+      positions.set(zone.id,position);
     });
     return positions;
-  },[displayedZones,focusOnly]);
+  },[displayedZones,focusOnly,compactAllCells]);
   const graphNodeIds=useMemo(()=>new Set(displayedZones.map(zone=>zone.id)),[displayedZones]);
   const graphRouting=useMemo(()=>{
     const parallelEdgeCounts=new Map<string,number>();
@@ -389,7 +395,7 @@ export default function FactoryFloorLayout({
     } as FactoryCellGraphNode;
   }),[displayedZones,zones,graphPositions,graphRouting,selectedZone]);
   const graphEdges=graphRouting.edges;
-  const graphRevision=displayedZones.map(zone=>zone.id).join("|")+":"+graphEdges.length+":"+(focusOnly?"focus":"all");
+  const graphRevision=displayedZones.map(zone=>zone.id).join("|")+":"+graphEdges.length+":"+(focusOnly?"focus":compactAllCells?"mobile-all":"desktop-all");
   const dateText=(value?:string)=>{
     if(!value)return "Not recorded";
     const date=new Date(value.length===10?value+"T00:00:00":value);
@@ -426,7 +432,7 @@ export default function FactoryFloorLayout({
       aria-label="Interactive factory process graph">
       {zones.length>0?<ManufacturingGraphCanvas
         nodes={graphNodes} edges={graphEdges} nodeTypes={FACTORY_CELL_NODE_TYPES}
-        fitView={false} minZoom={.28} maxZoom={2.4}
+        fitView={false} minZoom={.22} maxZoom={2.4}
         nodesDraggable={true} nodesConnectable={false} elementsSelectable={false}
         nodesFocusable={true} edgesFocusable={false}
         panOnDrag={true} zoomOnScroll={true} zoomOnPinch={true} zoomOnDoubleClick={true}

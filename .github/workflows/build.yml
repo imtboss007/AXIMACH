@@ -348,6 +348,10 @@ jobs:
                   indent = match.group(1)
                   lines = [
                       indent + 'maven {',
+                      indent + '    name = "AXIMACHGoogleCentralMirror"',
+                      indent + '    url = uri("https://maven-central.storage-download.googleapis.com/maven2/")',
+                      indent + '}',
+                      indent + 'maven {',
                       indent + '    name = "AXIMACHHuaweiMavenMirror"',
                       indent + '    url = uri("https://repo.huaweicloud.com/repository/maven/")',
                       indent + '}',
@@ -371,6 +375,8 @@ jobs:
       - name: Install AXIMACH native Downloads and PrintManager bridge
         run: python scripts/patch-android-download-bridge.py
       - name: Build debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2"
         run: |
           cd android
           chmod +x gradlew
@@ -387,11 +393,7 @@ jobs:
           print("Using the pinned Gradle 8.11.1 distribution mirror.")
           PY
           for attempt in 1 2 3 4 5; do
-            if [ "$attempt" -eq 1 ]; then
-              ./gradlew assembleDebug && exit 0
-            else
-              ./gradlew --refresh-dependencies assembleDebug && exit 0
-            fi
+            ./gradlew --no-daemon --no-parallel --max-workers=2 assembleDebug && exit 0
             status=$?
             if [ "$attempt" -eq 1 ]; then
               python - <<'PY'
@@ -409,7 +411,7 @@ jobs:
             fi
             if [ "$attempt" -eq 5 ]; then exit "$status"; fi
             echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 5)."
-            delay=$((30 << (attempt - 1)))
+            delay=$((15 << (attempt - 1)))
             echo "Waiting ${delay}s before retry."
             sleep "$delay"
           done
