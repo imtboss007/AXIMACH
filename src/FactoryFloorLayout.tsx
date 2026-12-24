@@ -235,12 +235,12 @@ function FactoryGraphCamera({revision}:{revision:string}) {
     if(!nodesInitialized)return;
     const frame=window.requestAnimationFrame(()=>{
       const nodes=getNodes();
-      if(nodes.length)void fitView({nodes,padding:.16,minZoom:.34,maxZoom:1.2,duration:260});
+      if(nodes.length)void fitView({nodes,padding:.08,minZoom:.22,maxZoom:1.2,duration:260});
     });
     return ()=>window.cancelAnimationFrame(frame);
   },[fitView,getNodes,nodesInitialized,revision]);
   return <button type="button" className="ax-factory-graph-fit nodrag nopan"
-    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.16,minZoom:.34,maxZoom:1.2,duration:220});}}>
+    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.08,minZoom:.22,maxZoom:1.2,duration:220});}}>
     Fit graph
   </button>;
 }

@@ -1400,3 +1400,11 @@ test("AXIMACH precision brand mark is shared by desktop, mobile, web and native 
   assert.ok(workflow.includes("Generate AXIMACH Windows application and installer icons")&&
     workflow.includes("Generate AXIMACH Android launcher and adaptive icons"));
 });
+
+
+test("Factory graph camera can zoom out far enough to fit the complete mobile all-cells graph",()=>{
+  const factory=source("src/FactoryFloorLayout.tsx");
+  assert.equal((factory.match(/fitView\(\{nodes,padding:\.08,minZoom:\.22,maxZoom:1\.2/g)||[]).length,2);
+  assert.match(factory,/minZoom=\{\.22\}/);
+  assert.match(factory,/compactAllCells\?\{x:\(index%2\)\*360,y:Math\.floor\(index\/2\)\*260\}/);
+});
