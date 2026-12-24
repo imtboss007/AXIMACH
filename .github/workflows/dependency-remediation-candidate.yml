@@ -23,7 +23,9 @@ jobs:
           node-version: 22
           cache: npm
       - name: Regenerate lockfile from manifest and local security overrides
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Apply compatible dependency security updates
