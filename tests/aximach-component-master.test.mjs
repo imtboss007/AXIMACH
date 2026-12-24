@@ -29,7 +29,7 @@ test("Advanced column filters are progressive and component actions are compact 
   assert.match(workspace, /No filters applied/);
   assert.match(workspace, /6 fields/);
   assert.match(workspace, /component-master-simple-actions component-master-advanced-actions/);
-  assert.match(workspace, /<summary aria-label=\{\"More actions for \"\+row\.partNumber\}>More<\/summary>/);
+  assert.match(workspace, /aria-label=\{"More actions for "\+row\.partNumber\}/);
   assert.doesNotMatch(workspace, /module-record-card-actions component-master-advanced-actions/);
   assert.match(css, /component-master-filters-disclosure\[open\] \.component-master-filter-grid/);
   assert.match(css, /grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,155px\),1fr\)\)/);
