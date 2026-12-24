@@ -327,7 +327,7 @@ export default function FactoryFloorLayout({
       const position=focusOnly
         ?{x:0,y:index*202}
         :compactAllCells
-          ?{x:(index%2)*300,y:Math.floor(index/2)*190}
+          ?{x:(index%2)*340,y:Math.floor(index/2)*240}
           :{x:(index%3)*340,y:Math.floor(index/3)*220};
       positions.set(zone.id,position);
     });
