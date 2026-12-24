@@ -22,9 +22,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Apply compatible, non-major dependency security updates
-        continue-on-error: true
-        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Regenerate lockfile from manifest and local security overrides
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Apply compatible dependency security updates
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Capture post-remediation audit report
         if: always()
         continue-on-error: true
