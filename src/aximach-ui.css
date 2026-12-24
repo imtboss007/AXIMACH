@@ -5712,3 +5712,13 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   .linked-process-page .linked-route-canvas{width:100%;max-width:none!important;min-width:0}
 }
 
+
+
+/* Keep the command header interactive above the floating route/workspace rail. */
+/* The route rail floats over page content, never over the global search or header actions. */
+.app-shell:has(.route-flow-workspace) .command-deck,
+.app-shell:has(.manufacturing-universe-workspace) .command-deck {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+}
