@@ -18,6 +18,7 @@ type ManufacturingRelationshipData = {
   selected?:boolean;
   suppressDenseMarkers?:boolean;
   routingLaneIndex?:number;
+  sequenceOnly?:boolean;
 };
 
 type ManufacturingRelationshipEdgeModel = Edge<ManufacturingRelationshipData,"manufacturing">;
@@ -106,7 +107,9 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   // cannot lose a fragment reference when SVGs are independently mounted.
   // This is more reliable than positioning an HTML triangle over the canvas.
   return <g data-testid="manufacturing-edge-arrowhead" data-relationship={relationshipType}
+    data-sequence-only={String(Boolean(props.data?.sequenceOnly))}
     data-edge-id={props.id} data-source={props.source} data-target={props.target}>
+    {props.data?.sequenceOnly&&<title>Saved operation sequence only; no explicit route relationship is recorded.</title>}
     <BaseEdge id={props.id} path={path} markerStart={props.markerStart}
       style={{...props.style,stroke:pulseColour,strokeWidth:edgeStrokeWidth,strokeOpacity:1,opacity:1,fill:"none",vectorEffect:"non-scaling-stroke"}}
       interactionWidth={props.interactionWidth??22} label={props.label} labelX={labelX} labelY={labelY}

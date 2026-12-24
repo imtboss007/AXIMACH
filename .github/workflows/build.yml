@@ -484,6 +484,7 @@ jobs:
   # not an application build or release-acceptance requirement.
   pages-preview:
     name: Optional demo-only GitHub Pages preview
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     continue-on-error: true
     needs: frontend
     runs-on: ubuntu-latest

@@ -5,7 +5,7 @@ import type { Edge, Node, NodeProps, NodeTypes } from "@xyflow/react";
 import { ManufacturingGraphCanvas } from "./ManufacturingGraphCanvas";
 import { ManufacturingGraphPorts } from "./ManufacturingGraphPorts";
 import { getFactoryProcessZones } from "./ProcessScene3D";
-import { assignManufacturingGraphPorts, groupFactoryCellRelationshipRecords, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, groupFactoryCellRelationshipRecords, groupFactoryCellSequenceRecords, routeRelationshipEdgeGeometry } from "./manufacturingGraphLayout.mjs";
 import { getRelationshipConnectorStyle } from "./routeRelationshipStyles.mjs";
 import type { OperationRecord, RouteRelationshipRecord } from "./manufacturingData";
 
@@ -275,6 +275,15 @@ export default function FactoryFloorLayout({
     selected: link.records.some(record => record.fromOperationId === selectedOperationId || record.toOperationId === selectedOperationId),
     active: link.records.some(record => record.status === "Active")
   })),[routeRelationships,zoneByOperationId,selectedOperationId]);
+  const sequenceConnections = useMemo(()=>groupFactoryCellSequenceRecords(operations,zoneByOperationId,routeRelationships).map(link=>({
+    ...link,
+    selected:link.records.some(record=>record.fromOperationId===selectedOperationId||record.toOperationId===selectedOperationId),
+    active:false
+  })),[operations,zoneByOperationId,routeRelationships,selectedOperationId]);
+  const graphConnections = useMemo(()=>[
+    ...routeConnections.map(connection=>({...connection,sequenceOnly:false})),
+    ...sequenceConnections.map(connection=>({...connection,sequenceOnly:true}))
+  ],[routeConnections,sequenceConnections]);
   const connectionTypeLegend = useMemo(()=>{
     const counts=new Map<string,number>();
     routeConnections.forEach(connection=>{
@@ -287,28 +296,28 @@ export default function FactoryFloorLayout({
   },[routeConnections]);
   const focusAnchor = useMemo(()=>{
     if(!selectedZone)return zones[0];
-    const degree=(zoneId:string)=>routeConnections.reduce((count,connection)=>
+    const degree=(zoneId:string)=>graphConnections.reduce((count,connection)=>
       count+(connection.from===zoneId||connection.to===zoneId?1:0),0);
     if(degree(selectedZone.id)>0)return selectedZone;
     let anchor=zones[0]||selectedZone;
     for(const zone of zones)if(degree(zone.id)>degree(anchor.id))anchor=zone;
     return anchor;
-  },[routeConnections,selectedZone,zones]);
+  },[graphConnections,selectedZone,zones]);
   const focusZones = useMemo(()=>{
     if(!selectedZone)return zones.slice(0,1);
     if(!focusAnchor||focusAnchor.id===selectedZone.id){
-      const incoming=new Set(routeConnections.filter(connection=>connection.to===selectedZone.id).map(connection=>connection.from));
-      const outgoing=new Set(routeConnections.filter(connection=>connection.from===selectedZone.id).map(connection=>connection.to));
+      const incoming=new Set(graphConnections.filter(connection=>connection.to===selectedZone.id).map(connection=>connection.from));
+      const outgoing=new Set(graphConnections.filter(connection=>connection.from===selectedZone.id).map(connection=>connection.to));
       const upstream=zones.filter(zone=>incoming.has(zone.id));
       const downstream=zones.filter(zone=>outgoing.has(zone.id)&&zone.id!==selectedZone.id);
       return [...upstream,selectedZone,...downstream];
     }
-    const incoming=new Set(routeConnections.filter(connection=>connection.to===focusAnchor.id).map(connection=>connection.from));
-    const outgoing=new Set(routeConnections.filter(connection=>connection.from===focusAnchor.id).map(connection=>connection.to));
+    const incoming=new Set(graphConnections.filter(connection=>connection.to===focusAnchor.id).map(connection=>connection.from));
+    const outgoing=new Set(graphConnections.filter(connection=>connection.from===focusAnchor.id).map(connection=>connection.to));
     const connected=[...zones.filter(zone=>incoming.has(zone.id)),focusAnchor,
       ...zones.filter(zone=>outgoing.has(zone.id)&&zone.id!==focusAnchor.id)];
     return [selectedZone,...connected.filter(zone=>zone.id!==selectedZone.id)];
-  },[focusAnchor,routeConnections,selectedZone,zones]);
+  },[focusAnchor,graphConnections,selectedZone,zones]);
   const focusOnly=compactGraphViewport&&!showAllCells;
   const displayedZones=focusOnly?focusZones:zones;
   const graphPositions=useMemo(()=>{
@@ -323,7 +332,7 @@ export default function FactoryFloorLayout({
     const parallelEdgeCounts=new Map<string,number>();
     const sourceFanoutCounts=new Map<string,number>();
     const targetFaninCounts=new Map<string,number>();
-    const edges:Edge[]=routeConnections.filter(connection=>graphNodeIds.has(connection.from)&&graphNodeIds.has(connection.to)).map(connection=>{
+    const edges:Edge[]=graphConnections.filter(connection=>graphNodeIds.has(connection.from)&&graphNodeIds.has(connection.to)).map(connection=>{
       const from=graphPositions.get(connection.from)||{x:0,y:0};
       const to=graphPositions.get(connection.to)||{x:0,y:0};
       const pairKey=connection.from+"::"+connection.to;
@@ -335,25 +344,28 @@ export default function FactoryFloorLayout({
       targetFaninCounts.set(connection.to,targetLane+1);
       const routingLaneIndex=Math.max(parallelIndex,sourceLane,targetLane);
       const geometry=routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve",parallelIndex,routingLaneIndex);
-      const connector=getRelationshipConnectorStyle(connection.relationshipType,true);
-      const colour=connection.selected?"#c4fbfa":connector.color;
+      const semanticConnector=getRelationshipConnectorStyle(connection.relationshipType,true);
+      const connector=connection.sequenceOnly?{color:"#9eacb8",dash:"8 7"}:semanticConnector;
+      const colour=connection.selected&&!connection.sequenceOnly?"#c4fbfa":connector.color;
       return {
-        id:"factory-route-"+connection.from+"-"+connection.to+"-"+connection.relationshipType,
+        id:(connection.sequenceOnly?"factory-sequence-":"factory-route-")+connection.from+"-"+connection.to+"-"+(connection.relationshipType||"main"),
         source:connection.from,target:connection.to,
         type:geometry.edgeType,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle,
         data:{
           relationshipType:connection.relationshipType,
+          sequenceOnly:Boolean(connection.sequenceOnly),
           pathOptions:geometry.pathOptions,
           denseMarkers:true,suppressDenseMarkers:true,selected:connection.selected,
-          flowMotion:connection.active||connection.selected||vfxEnabled,motionArrow:true
+          flowMotion:!connection.sequenceOnly&&(connection.active||connection.selected||vfxEnabled),
+          motionArrow:!connection.sequenceOnly
         },
-        style:{stroke:colour,strokeWidth:connection.selected?3.6:3,
+        style:{stroke:colour,strokeWidth:connection.sequenceOnly?2.3:connection.selected?3.6:3,
           strokeDasharray:connector.dash||"none",strokeOpacity:1,opacity:1},
-        zIndex:connection.selected?3:1
+        zIndex:connection.selected&&!connection.sequenceOnly?3:1
       };
     });
     return assignManufacturingGraphPorts(edges);
-  },[routeConnections,graphPositions,graphNodeIds,vfxEnabled]);
+  },[graphConnections,graphPositions,graphNodeIds,vfxEnabled]);
   const graphNodes=useMemo<FactoryCellGraphNode[]>(()=>displayedZones.map(zone=>{
     const index=zones.findIndex(item=>item.id===zone.id);
     const tone=statusTone(zone.operations);
@@ -400,7 +412,7 @@ export default function FactoryFloorLayout({
         <span>LIVE PROCESS GRAPH</span>
         <strong>{focusOnly&&focusAnchor&&focusAnchor.id!==selectedZone?.id
           ?"Connected route cluster · "+focusAnchor.label+" · "+displayedZones.length+"/"+zones.length+" cells"
-          :displayedZones.length+" of "+zones.length+" cells"} <i/> {graphEdges.length} saved links</strong>
+          :displayedZones.length+" of "+zones.length+" cells"} <i/> {routeConnections.length} saved links <i/> {sequenceConnections.length} sequence-only arrows</strong>
       </div>
       {compactGraphViewport&&<button type="button" className="ax-factory-graph-scope"
         onClick={()=>setShowAllCells(value=>!value)} aria-pressed={showAllCells}>
@@ -410,7 +422,7 @@ export default function FactoryFloorLayout({
     </div>
     <div className="ax-factory-graph-shell" data-testid="factory-react-graph"
       data-node-count={graphNodes.length} data-total-node-count={zones.length}
-      data-edge-count={graphEdges.length} data-focus-only={String(focusOnly)}
+      data-edge-count={graphEdges.length} data-sequence-edge-count={sequenceConnections.length} data-focus-only={String(focusOnly)}
       aria-label="Interactive factory process graph">
       {zones.length>0?<ManufacturingGraphCanvas
         nodes={graphNodes} edges={graphEdges} nodeTypes={FACTORY_CELL_NODE_TYPES}
@@ -423,7 +435,7 @@ export default function FactoryFloorLayout({
         className="ax-factory-react-flow-canvas"
         style={{width:"100%",height:"100%"}}
         testId="factory-react-flow"
-        ariaLabel="AXIMACH process cells connected by saved curved route relationships">
+        ariaLabel="AXIMACH process cells connected by saved route relationships and sequence-only arrows">
         <FactoryGraphCamera revision={graphRevision}/>
       </ManufacturingGraphCanvas>:<div className="ax-factory-graph-empty">
         No saved production operations yet. Saved process cells will appear here.
@@ -457,7 +469,8 @@ export default function FactoryFloorLayout({
         <i style={{color:item.color,borderTopColor:item.color,borderTopStyle:item.dash?"dashed":"solid"}}/>
         <b aria-hidden="true">{item.symbol}</b> {item.label} · {item.count}
       </span>)}
-      <small>{routeConnections.length?"Curved arrows are generated from saved route relationships. Arrowheads point to receiving cells; line colour and pattern identify the relationship type.":"No explicit route relationships are saved between these cells."} Use the graph controls, pinch or scroll to zoom, and drag to pan.</small>
+      {sequenceConnections.length>0&&<span className="ax-factory-route-type-legend ax-factory-sequence-legend" title="Adjacent saved operation order only; not a saved route relationship or dependency."><i className="ax-factory-sequence-sample"/> Sequence only</span>}
+      <small>{routeConnections.length?"Typed arrows represent saved route relationships.":"No explicit route relationships are saved between these cells."} {sequenceConnections.length?"Muted dashed arrows show adjacent saved operation sequence only; they do not imply a process dependency.":"Use the graph controls, pinch or scroll to zoom, and drag to pan."}</small>
     </div>
     {selectedOperation&&<section className="ax-factory-operation-detail" data-testid="factory-selected-operation" aria-live="polite">
       <div className="ax-factory-operation-head">

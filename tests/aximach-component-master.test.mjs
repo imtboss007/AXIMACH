@@ -76,3 +76,18 @@ test("Simple component cards show core identity and fewer actions; specialist ac
   assert.match(workspace, /setPoComponentFilters\(navigationContext\?\.componentId/);
   assert.match(workspace, /onSelectModule\("purchasing",componentNavigationContext\(row\.id\)\)/);
 });
+
+
+test("Component Master paginates long result sets without hiding filtered matches",()=>{
+  const workspace=source("src/ManufacturingMasterWorkspace.tsx"),css=source("src/company-directory.css");
+  assert.match(workspace,/const COMPONENT_MASTER_PAGE_SIZE = 6/);
+  assert.match(workspace,/const visibleComponents = filteredComponents\.slice\(componentPage\*COMPONENT_MASTER_PAGE_SIZE/);
+  assert.match(workspace,/visibleComponents\.map\(row =>/);
+  assert.doesNotMatch(workspace,/\{filteredComponents\.map\(row =>/);
+  assert.match(workspace,/aria-label="Component pages"/);
+  assert.match(workspace,/Previous component page/);
+  assert.match(workspace,/Next component page/);
+  assert.match(workspace,/setComponentPage\(0\)/);
+  assert.match(workspace,/Select all matching/);
+  assert.match(css,/\.component-master-page \.component-master-pagination/);
+});

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, groupFactoryCellRelationshipRecords, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, groupFactoryCellRelationshipRecords, groupFactoryCellSequenceRecords, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
 import { buildRouteFlowOperationPositions } from "../src/routeFlowLayout.js";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "../src/routeRelationshipValidation.mjs";
 
@@ -307,4 +307,38 @@ test("manufacturing connector overlay parser includes all routed Bezier control 
   assert.equal(Math.max(...ys) - Math.min(...ys) + 96, 316, "The viewBox height must include the full routed curve.");
   assert.ok(edgeRenderer.includes("Math.min(...edgeXs)") && edgeRenderer.includes("Math.max(...edgeYs)"),
     "The overlay bounds must be derived from the parsed path extents, not endpoint coordinates only.");
+});
+
+test("Factory graph shows sequence-only arrows without presenting them as saved route relationships", () => {
+  const zones = new Map([
+    ["cut-a","cell-cut"],["mill-a","cell-mill"],["turn-a","cell-turn"],
+    ["cut-b","cell-cut"],["mill-b","cell-mill"],["inspect-b","cell-inspection"],
+    ["cut-alt","cell-cut"],["edm-alt","cell-edm"]
+  ]);
+  const operations = [
+    {id:"cut-a",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Main route",sequence:1},
+    {id:"mill-a",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Main route",sequence:2},
+    {id:"turn-a",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Main route",sequence:3},
+    {id:"cut-b",poId:"po-b",poLineId:"line-b",componentId:"component-b",branch:"Main route",sequence:1},
+    {id:"mill-b",poId:"po-b",poLineId:"line-b",componentId:"component-b",branch:"Main route",sequence:2},
+    {id:"inspect-b",poId:"po-b",poLineId:"line-b",componentId:"component-b",branch:"Main route",sequence:3},
+    {id:"cut-alt",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Alternate route",sequence:1},
+    {id:"edm-alt",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Alternate route",sequence:2}
+  ];
+  const explicit = [{id:"saved-mill-turn",fromOperationId:"mill-a",toOperationId:"turn-a",relationshipType:"main",status:"Active"}];
+  const connectors = groupFactoryCellSequenceRecords(operations,zones,explicit);
+  assert.deepEqual(connectors.map(link=>[link.from,link.to,link.sequenceOnly,link.records.length]),[
+    ["cell-cut","cell-edm",true,1],["cell-cut","cell-mill",true,2],["cell-mill","cell-inspection",true,1]
+  ]);
+  assert.ok(!connectors.some(link=>link.from==="cell-mill"&&link.to==="cell-turn"),"An explicit relationship must not be duplicated.");
+  assert.ok(connectors.every(link=>link.records.every(record=>record.poLineId&&record.componentId&&record.branch)),"Sequence links retain PO-line/component/branch provenance.");
+  const ambiguous=groupFactoryCellSequenceRecords([
+    {id:"parallel-a",poId:"po-c",poLineId:"line-c",componentId:"component-c",branch:"Main route",sequence:1},
+    {id:"parallel-b",poId:"po-c",poLineId:"line-c",componentId:"component-c",branch:"Main route",sequence:1},
+    {id:"next",poId:"po-c",poLineId:"line-c",componentId:"component-c",branch:"Main route",sequence:2}
+  ],new Map([["parallel-a","cell-cut"],["parallel-b","cell-edm"],["next","cell-mill"]]));
+  assert.equal(ambiguous.length,0,"Parallel operations must not receive an invented predecessor.");
+  const factory=read("../src/FactoryFloorLayout.tsx"),edge=read("../src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(factory.includes("groupFactoryCellSequenceRecords")&&factory.includes("ax-factory-sequence-sample"));
+  assert.ok(factory.includes("sequenceOnly:Boolean(connection.sequenceOnly)")&&edge.includes("data-sequence-only="));
 });
