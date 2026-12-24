@@ -39,3 +39,19 @@ export function assignManufacturingGraphPorts<T extends {
   edges:T[];
   portsByNode:Record<string,ManufacturingGraphPort[]>;
 };
+
+export type FactoryCellSequenceOperation = {
+  id:string; poId?:string; poLineId?:string; componentId?:string; branch?:string;
+  sequence:number; deletedAt?:string;
+};
+export type FactoryCellSequenceRecord = {
+  fromOperationId:string; toOperationId:string; poId:string; poLineId:string; componentId:string; branch:string;
+};
+export type FactoryCellSequenceGroup = {
+  from:string; to:string; relationshipType:"main"; sequenceOnly:true; records:FactoryCellSequenceRecord[];
+};
+export function groupFactoryCellSequenceRecords(
+  operations:FactoryCellSequenceOperation[],
+  zoneByOperationId:ReadonlyMap<string,string>,
+  routeRelationships?:FactoryCellRouteRelationshipRecord[]
+):FactoryCellSequenceGroup[];

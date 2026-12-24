@@ -235,10 +235,10 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(factory.includes("MachineGlyph")&&factory.includes("ManufacturingGraphCanvas"));
   assert.ok(factory.includes('data-testid="factory-react-graph"')&&factory.includes('data-testid="factory-graph-node"'));
   assert.ok(factory.includes("STAGES IN THIS CELL"));
-  assert.ok(factory.includes("routeConnections.filter(connection=>connection.to===selectedZone.id)")&&
-    factory.includes("routeConnections.filter(connection=>connection.from===selectedZone.id)"));
+  assert.ok(factory.includes("graphConnections.filter(connection=>connection.to===selectedZone.id)")&&
+    factory.includes("graphConnections.filter(connection=>connection.from===selectedZone.id)"));
   assert.ok(factory.includes('routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve"')&&
-    factory.includes("flowMotion:connection.active||connection.selected"),
+    factory.includes("flowMotion:!connection.sequenceOnly&&(connection.active||connection.selected||vfxEnabled)"),
     "Factory cell links must use the shared relationship-aware Bezier router and retain their active flow indicator.");
   assert.ok(factory.includes("zoomOnScroll={true}")&&factory.includes("zoomOnPinch={true}")&&
     factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
@@ -1346,7 +1346,7 @@ test("Shop Floor factory cell graph retains illustrated nodes, saved Bezier edge
     factory.includes('panOnDrag={true}')&&factory.includes("onNodeClick"),
     "Factory graph must support zoom, pan and direct node selection without transparent click overlays.");
   assert.ok(factory.includes('routeRelationshipEdgeGeometry(connection.relationshipType,from,to,"s-curve"')&&
-    factory.includes("flowMotion:connection.active||connection.selected"),
+    factory.includes("flowMotion:!connection.sequenceOnly&&(connection.active||connection.selected||vfxEnabled)"),
     "Saved process relationships must use semantic, geometry-aware curved edges with moving flow markers.");
   assert.ok(factory.includes("groupFactoryCellRelationshipRecords(routeRelationships,zoneByOperationId)")&&
     factory.includes("assignManufacturingGraphPorts(edges)")&&
