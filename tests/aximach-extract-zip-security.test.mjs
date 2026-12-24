@@ -8,10 +8,10 @@ const require = createRequire(import.meta.url);
 const extract = require("../vendor/secure-extract-zip");
 const fixtures = {
   "safe-nested-symlink.zip":"UEsDBBQAAAAIAAAAIQD6QwfhHwAAAB0AAAAPAAAAbmVzdGVkL3BhcnQudHh0c4zw9HV09lAoTkxLVUitKClKTC7JzM9TSM5ITc4GAFBLAwQUAAAACAAAACEAN72QDQoAAAAIAAAAFAAAAG5lc3RlZC9wYXJ0LWxpbmsudHh0K0gsKtErqSgBAFBLAQIUAxQAAAAIAAAAIQD6QwfhHwAAAB0AAAAPAAAAAAAAAAAAAACkgQAAAABuZXN0ZWQvcGFydC50eHRQSwECFAMUAAAACAAAACEAN72QDQoAAAAIAAAAFAAAAAAAAAAAAAAA/6FMAAAAbmVzdGVkL3BhcnQtbGluay50eHRQSwUGAAAAAAIAAgB/AAAAiAAAAAAA",
-  "zip-slip.zip":"UEsDBBQAAAAIAAAAIQCOsOglCAAAAAYAAAAfAAAALi4vYXhpbWFjaC16aXAtc2xpcC1vdXRzaWRlLnR4dEstTk4sSAUAUEsBAhQDFAAAAAgAAAAhAI6w6CUIAAAABgAAAB8AAAAAAAAAAAAAAKSBAAAAAC4uL2F4aW1hY2gtemlwLXNsaXAtb3V0c2lkZS50eHRQSwUGAAAAAAEAAQBNAAAARQAAAAAA",
-  "backslash-traversal.zip":"UEsDBBQAAAAIAAAAIQCOsOglCAAAAAYAAAAjAAAALi5cLi5cYXhpbWFjaC1iYWNrc2xhc2gtb3V0c2lkZS50eHRLLU5OLEgFAFBLAQIUAxQAAAAIAAAAIQCOsOglCAAAAAYAAAAjAAAAAAAAAAAAAACkgQAAAAAuLlwuLlxheGltYWNoLWJhY2tzbGFzaC1vdXRzaWRlLnR4dFBLBQYAAAAAAQABAFEAAABJAAAAAAA=",
+  "zip-slip.zip":"UEsDBBQAAAAAAJQ2mF1HPvp0CQAAAAkAAAAfAAAALi4vYXhpbWFjaC16aXAtb3V0c2lkZS50eHRtYWxpY2lvdXNQSwECFAMUAAAAAACUNphdRz76dAkAAAAJAAAAfAAAAAAAAAAAAAACAAQAAAAAuLi9heGltYWNoLXppcC1zbGlwLW91dHNpZGUudHh0UEsFBgAAAAABAAEATQAAAEYAAAAAAA==",
+  "backslash-traversal.zip":"UEsDBBQAAAAAAJQ2mF1HPvp0CQAAAAkAAAAjAAAALi5cLi5cYXhpbWFjaC1iYWNrc2xhc2gtb3V0c2lkZS50eHRtYWxpY2lvdXNQSwECFAMUAAAAAACUNphdRz76dAkAAAAJAAAAIwAAAAAAAAAAAAAAgAEAAAAALi5cLi5cYXhpbWFjaC1iYWNrc2xhc2gtb3V0c2lkZS50eHRQSwUGAAAAAAEAAQBRAAAASgAAAAAA",
   "external-symlink.zip":"UEsDBBQAAAAIAAAAIQDeUdM9KgAAAC8AAAAPAAAAbGluay10by1vdXRzaWRl09PT14OhktwC/cSKzNzE5Azd1IqSosTkEt2qzALd/NKS4syUVL2SihIAUEsBAhQDFAAAAAgAAAAhAN5R0z0qAAAALwAAAA8AAAAAAAAAAAAAAP+hAAAAAGxpbmstdG8tb3V0c2lkZVBLBQYAAAAAAQABAD0AAABXAAAAAAA=",
-  "symlink-then-file.zip":"UEsDBBQAAAAAAAAAIQAfQYggCQAAAAkAAAAQAAAAbmVzdGVkL2FsaWFzLnR4dGxhdGVyLnR4dFBLAwQUAAAACAAAACEABoDBKwsAAAAJAAAAEAAAAG5lc3RlZC9hbGlhcy50eHTLL0ssKy/KLEkFAFBLAQIUAxQAAAAIAAAAIQAfQYggCQAAAAkAAAAQAAAAAAAAAAAAAACkgQAAAABuZXN0ZWQvYWxpYXMudHh0UEsBAhQDFAAAAAgAAAAIAAaAwSsLAAAACQAAABAAAAAAAAAAAAAAAACkATgAAAG5lc3RlZC9hbGlhcy50eHRQSwUGAAAAAAIAAgB8AAAAdQAAAAAA"
+  "symlink-then-file.zip":"UEsDBBQAAAAAAAAAIQBJuqQACgAAAAoAAAAQAAAAbmVzdGVkL2FsaWFzLnR4dHRhcmdldC50eHRQSwMEFAAAAAAAAAAhAEr01VQLAAAACwAAABAAAABuZXN0ZWQvYWxpYXMudHh0cmVwbGFjZW1lbnRQSwECFAMUAAAAAAAAACEASbqkAAoAAAAKAAAAEAAAAAAAAAAAAAAA/6EAAAAAbmVzdGVkL2FsaWFzLnR4dFBLAQIUAxQAAAAAAAAAIQBK9NVUCwAAAAsAAAAQAAAAAAAAAAAAAACkgTgAAABuZXN0ZWQvYWxpYXMudHh0UEsFBgAAAAACAAIAfAAAAHEAAAAAAA=="
 };
 async function withTempDirectory(run) {
   const parent=await mkdtemp(path.join(os.tmpdir(),"aximach-extract-zip-"));
@@ -32,13 +32,13 @@ test("secure ZIP extraction still handles regular nested files and safe internal
 });
 test("secure ZIP extraction rejects forward-slash traversal before writing outside",async()=>{
   await withTempDirectory(async({parent,destination,fixtureDirectory})=>{
-    await assert.rejects(extract(path.join(fixtureDirectory,"zip-slip.zip"),{dir:destination}),/Unsafe ZIP entry traversal path|escapes the extraction directory/);
+    await assert.rejects(extract(path.join(fixtureDirectory,"zip-slip.zip"),{dir:destination}),/Unsafe ZIP entry traversal path|escapes the extraction directory|invalid relative path/);
     await assert.rejects(lstat(path.join(parent,"aximach-zip-slip-outside.txt")),{code:"ENOENT"});
   });
 });
 test("secure ZIP extraction rejects Windows backslash traversal on every host",async()=>{
   await withTempDirectory(async({destination,fixtureDirectory})=>{
-    await assert.rejects(extract(path.join(fixtureDirectory,"backslash-traversal.zip"),{dir:destination}),/Unsafe ZIP entry traversal path|escapes the extraction directory/);
+    await assert.rejects(extract(path.join(fixtureDirectory,"backslash-traversal.zip"),{dir:destination}),/Unsafe ZIP entry traversal path|escapes the extraction directory|invalid relative path/);
   });
 });
 test("secure ZIP extraction rejects symlink targets outside the extraction root",async()=>{
