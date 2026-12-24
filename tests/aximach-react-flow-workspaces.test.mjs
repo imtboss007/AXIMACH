@@ -244,7 +244,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
     factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
-  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*260"));
+  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*220"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
   assert.ok(factory.includes("minZoom={.12}"));
   assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
@@ -1406,6 +1406,8 @@ test("Factory graph camera can zoom out far enough to fit the complete mobile al
   const factory=source("src/FactoryFloorLayout.tsx");
   assert.equal((factory.match(/fitView\(\{nodes,padding:\.04,minZoom:\.12,maxZoom:1\.2/g)||[]).length,2);
   assert.match(factory,/minZoom=\{\.12\}/);
-  assert.ok(factory.includes("secondFrame=window.requestAnimationFrame"));
+  assert.ok(factory.includes("fitWhenStable"));
+  assert.ok(factory.includes("nodeCount={graphNodes.length}"));
+  assert.ok(factory.includes("attempt<16"));
   assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*260}"));
 });

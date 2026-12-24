@@ -228,25 +228,32 @@ function FactoryCellGraphNodeView({data}:NodeProps<FactoryCellGraphNode>) {
 }
 const FACTORY_CELL_NODE_TYPES = {factoryCell:FactoryCellGraphNodeView} satisfies NodeTypes;
 
-function FactoryGraphCamera({revision}:{revision:string}) {
+function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:number}) {
   const {fitView,getNodes}=useReactFlow<FactoryCellGraphNode,Edge>();
   const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
   useEffect(()=>{
-    if(!nodesInitialized)return;
-    let secondFrame=0;
-    const firstFrame=window.requestAnimationFrame(()=>{
-      secondFrame=window.requestAnimationFrame(()=>{
-        const nodes=getNodes();
-        if(nodes.length)void fitView({nodes,padding:.04,minZoom:.12,maxZoom:1.2,duration:260});
-      });
-    });
-    return ()=>{
-      window.cancelAnimationFrame(firstFrame);
-      if(secondFrame)window.cancelAnimationFrame(secondFrame);
+    if(!nodesInitialized||!nodeCount)return;
+    let frame=0,attempt=0,previousSignature="";
+    const fitWhenStable=()=>{
+      const nodes=getNodes();
+      const signature=nodes.map(node=>[
+        node.id,node.position.x,node.position.y,
+        node.measured?.width||0,node.measured?.height||0
+      ].join(":")).join("|");
+      const ready=nodes.length===nodeCount&&nodes.every(node=>Boolean(node.measured?.width&&node.measured?.height));
+      if(ready&&signature===previousSignature){
+        void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:220});
+        return;
+      }
+      previousSignature=signature;
+      attempt+=1;
+      if(attempt<16)frame=window.requestAnimationFrame(fitWhenStable);
     };
-  },[fitView,getNodes,nodesInitialized,revision]);
+    frame=window.requestAnimationFrame(fitWhenStable);
+    return ()=>window.cancelAnimationFrame(frame);
+  },[fitView,getNodes,nodesInitialized,nodeCount,revision]);
   return <button type="button" className="ax-factory-graph-fit nodrag nopan"
-    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.04,minZoom:.12,maxZoom:1.2,duration:220});}}>
+    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:220);}}>
     Fit graph
   </button>;
 }
@@ -333,7 +340,7 @@ export default function FactoryFloorLayout({
       const position=focusOnly
         ?{x:0,y:index*202}
         :compactAllCells
-          ?{x:(index%2)*360,y:Math.floor(index/2)*260}
+          ?{x:(index%2)*360,y:Math.floor(index/2)*220}
           :{x:(index%3)*340,y:Math.floor(index/3)*220};
       positions.set(zone.id,position);
     });
@@ -448,7 +455,7 @@ export default function FactoryFloorLayout({
         style={{width:"100%",height:"100%"}}
         testId="factory-react-flow"
         ariaLabel="AXIMACH process cells connected by saved route relationships and sequence-only arrows">
-        <FactoryGraphCamera revision={graphRevision}/>
+        <FactoryGraphCamera revision={graphRevision} nodeCount={graphNodes.length}/>
       </ManufacturingGraphCanvas>:<div className="ax-factory-graph-empty">
         No saved production operations yet. Saved process cells will appear here.
       </div>}
