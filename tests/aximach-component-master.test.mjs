@@ -103,7 +103,7 @@ test("Component Master paginates long result sets without hiding filtered matche
 
 test("Searchable multi-select summaries avoid repeated full-option scans for large selections",()=>{
   const picker=source("src/SearchableMultiSelect.tsx");
-  assert.match(picker,/useMemo\(\(\)=>new Set\(selected\),\[selected\]\)/);
+  assert.match(picker,/useMemo\(\(\) => new Set\(selected\), \[selected\]\)/);
   assert.match(picker,/new Map\(options\.map\(option => \[option\.id, option\.label\]\)\)/);
   assert.match(picker,/selected\.length > 2 \? selected\.length \+ \" selected\"/);
   assert.doesNotMatch(picker,/selected\.map\(idValue => options\.find/);

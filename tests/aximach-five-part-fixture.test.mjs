@@ -478,9 +478,11 @@ test("Component Master exposes column-wise searchable filters for company, part 
   assert.ok(workspace.includes("componentNumberFilters.includes(c.partNumber)"));
   assert.ok(workspace.includes("componentNameFilters.includes(c.name)"));
   assert.ok(workspace.includes("componentDrawingFilters.includes(c.drawingReference||\"—\")"));
-  assert.ok(workspace.includes('id="component-master-number-filter"'));
-  assert.ok(workspace.includes('id="component-master-name-filter"'));
-  assert.ok(workspace.includes('id="component-master-drawing-filter"'));
+  assert.ok(workspace.includes('id={"component-master-"+componentFilterField+"-filter"}'));
+  assert.ok(workspace.includes("componentFilterOptions[componentFilterField]"));
+  for (const field of ["company","number","name","revision","drawing","unit"]) {
+    assert.ok(workspace.includes('<option value="'+field+'">'),"missing selectable Component Master field: "+field);
+  }
 });
 
 test("Purchase Orders exposes column-wise searchable filters and guarded delete-all controls", () => {
