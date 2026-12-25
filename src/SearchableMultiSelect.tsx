@@ -39,13 +39,25 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
   const summary = emptyMeansAll && selected.length === 0 ? "All " + label.toLowerCase() : selected.length > 2 ? selected.length + " selected" : selected.length ? selected.slice(0, 2).map(idValue => optionLabels.get(idValue)).filter(Boolean).join(", ") : "None selected";
   const toggle = (idValue: string) => onChange(selectedSet.has(idValue) ? selected.filter(value => value !== idValue) : [...selected, idValue]);
   const selectAllVisible = () => {
-    if (emptyMeansAll && selected.length === 0) return;
-    const visibleIds = filtered.map(option => option.id);
+    const visibleIds = (query.trim() ? filtered : options).map(option => option.id);
+    if (!visibleIds.length) return;
+    if (emptyMeansAll && selected.length === 0 && query.trim()) {
+      onChange(visibleIds);
+      return;
+    }
     onChange([...new Set([...selected, ...visibleIds])]);
+  };
+  const toggleMenu = () => {
+    const nextOpen=!open;
+    if(nextOpen){
+      const appearance=document.querySelector<HTMLElement>(".app-shell")?.dataset.theme;
+      setMenuTheme(appearance==="light"?"light":"dark");
+    }
+    setOpen(nextOpen);
   };
   return <div ref={anchorRef} className={"ax-search-multi" + (disabled ? " is-disabled" : "")}>
     <label htmlFor={id}>{label}</label>
-    <button type="button" id={id} className="ax-search-multi-trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={id + "-menu"} onClick={() => setOpen(value => !value)}><span>{summary}</span><i>⌄</i></button>
+    <button type="button" id={id} className="ax-search-multi-trigger" disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={id + "-menu"} onClick={toggleMenu}><span>{summary}</span><i>⌄</i></button>
     {open && !disabled && menuPosition && createPortal(
       <div
         ref={menuRef}
@@ -69,7 +81,7 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
           placeholder={placeholder}
           aria-label={"Search " + label}
         />
-        <div className="ax-search-multi-actions"><button type="button" title={query.trim()?"Select all matching options":"Select all options"} onClick={selectAllVisible}>Select all</button><button type="button" onClick={() => onChange([])}>{emptyMeansAll?"Show all":"Clear"}</button><button type="button" onClick={() => { setOpen(false); setQuery(""); }}>Done</button></div>
+        <div className="ax-search-multi-actions"><button type="button" disabled={query.trim().length>0&&filtered.length===0} title={query.trim()?"Select all matching options":"Select all options"} onClick={selectAllVisible}>{query.trim()?"Select matches":"Select all"}</button><button type="button" onClick={() => onChange([])}>{emptyMeansAll?"Show all":"Clear"}</button><button type="button" onClick={() => { setOpen(false); setQuery(""); }}>Done</button></div>
         <div className="ax-search-multi-options" role="listbox" aria-multiselectable="true">
           {filtered.length ? filtered.map(option => <label key={option.id}><input type="checkbox" checked={emptyMeansAll ? selected.length === 0 || selectedSet.has(option.id) : selectedSet.has(option.id)} onChange={() => { if (emptyMeansAll && selected.length === 0) onChange(options.filter(item => item.id !== option.id).map(item => item.id)); else toggle(option.id); }}/><span>{option.label}</span></label>) : <small>No matching records.</small>}
         </div>
