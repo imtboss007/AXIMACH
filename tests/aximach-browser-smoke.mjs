@@ -1708,7 +1708,7 @@ try {
       if(poMobileLayout.fieldsRight>poMobileLayout.viewport+1||poMobileLayout.pickerRight>poMobileLayout.viewport+1) throw new Error("Purchase Order filter facets or active picker exceed the phone viewport: "+JSON.stringify(poMobileLayout));
       await poFilters.locator(".po-filter-panel-heading button").click();
       const resetSummary=await poFilters.locator(".po-filter-result").innerText();
-      const resetCounts=resetSummary.match(/Showing (\\d+) of (\\d+) saved purchase orders/);
+      const resetCounts=resetSummary.match(/Showing (\d+) of (\d+) saved purchase orders/);
       if(!resetCounts||resetCounts[1]!==resetCounts[2]) throw new Error("Reset filters did not restore all saved purchase orders: "+resetSummary);
       await page.setViewportSize({width:1440,height:1000});
       await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
