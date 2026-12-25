@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
 import { Contact360Workspace, VendorNetworkWorkspace } from "./RelationshipWorkspaces";
+import { syncWhatsAppContactsIntoData, getWhatsAppContactPhone, normalizeWhatsAppPhone } from "./contact360Sync.mjs";
 import ThemeStudio from "./ThemeStudio";
 import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, THEME_PRESETS, type ThemePreference } from "./aximachThemeStudio";
 import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerCredentials, readServerSession, saveServerSession, setServerAuthMode, type ServerSession } from "./serverAuth";
@@ -393,6 +394,10 @@ function App() {
     setFollowUpSeed({name:vendor.contact,phone:vendor.whatsappNumber||vendor.phone,company:vendor.company,vendorId:vendor.id,process:processName||vendor.processes||"",operationId});
     selectModule("communications");
   };
+  const openContactFollowUp = (contact:{name:string;phone:string;company:string;vendorId:string;process:string;operationId:string}) => {
+    setFollowUpSeed(contact);
+    selectModule("communications");
+  };
   useEffect(()=>{
     const media=window.matchMedia("(prefers-color-scheme: dark)");
     const update=(event:MediaQueryListEvent)=>setSystemDark(event.matches);
@@ -736,7 +741,7 @@ function App() {
         ) : activeModuleId === "quality" ? (
           <QualityInspectionWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "contact360" ? (
-          <Contact360Workspace onBack={() => selectModule(moduleContext.returnTo === "companies" ? "companies" : "command-centre", moduleContext.returnTo === "companies" ? { companyId: moduleContext.companyId } : undefined)} onNotice={setNotice} notice={notice} onSelectModule={selectModule} initialVendorId={moduleContext.vendorId||contactVendorSeed} initialCompanyId={moduleContext.companyId} initialSearch={moduleContext.searchText} onInitialVendorConsumed={()=>setContactVendorSeed("")} />
+          <Contact360Workspace onBack={() => selectModule(moduleContext.returnTo === "companies" ? "companies" : "command-centre", moduleContext.returnTo === "companies" ? { companyId: moduleContext.companyId } : undefined)} onNotice={setNotice} notice={notice} onSelectModule={selectModule} initialVendorId={moduleContext.vendorId||contactVendorSeed} initialCompanyId={moduleContext.companyId} initialSearch={moduleContext.searchText} onInitialVendorConsumed={()=>setContactVendorSeed("")} onScheduleContact={openContactFollowUp} />
         ) : activeModuleId === "vendor-capability" ? (
           <VendorNetworkWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "vendors" ? (
@@ -1179,7 +1184,7 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
     const subject=initialRecipient.process||"manufacturing follow-up";
     const operationRef=initialRecipient.operationId?" (AXIMACH operation "+initialRecipient.operationId.slice(0,8)+")":"";
     setWaMessage("Hello "+(initialRecipient.name||"")+", regarding "+subject+operationRef+" for "+initialRecipient.company+". Please share the current status and expected completion / delivery time. Thank you.");
-  },[initialRecipient?.vendorId,initialRecipient?.operationId,waContacts.length]);
+  },[initialRecipient?.vendorId,initialRecipient?.operationId,initialRecipient?.phone,initialRecipient?.name,initialRecipient?.company,initialRecipient?.process,waContacts.length]);
   useEffect(()=>{
     if(!initialRecipient?.phone)return;
     const digits=String(initialRecipient.phone).replace(/\D/g,"");
@@ -1188,7 +1193,7 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
     const subject=initialRecipient.process||"manufacturing follow-up";
     const operationRef=initialRecipient.operationId?" (AXIMACH operation "+initialRecipient.operationId.slice(0,8)+")":"";
     setMessage("Hello "+(initialRecipient.name||"")+", regarding "+subject+operationRef+" for "+initialRecipient.company+". Please share the current status and expected completion / delivery time. Thank you.");
-  },[initialRecipient?.vendorId,initialRecipient?.operationId,contacts.length]);
+  },[initialRecipient?.vendorId,initialRecipient?.operationId,initialRecipient?.phone,initialRecipient?.name,initialRecipient?.company,initialRecipient?.process,contacts.length]);
 
   const waBase=waUrl.trim().replace(/\/+$/,"");
   const isScopedUser = authMode==="users" && serverSession?.user.role!=="admin";
@@ -1204,69 +1209,24 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
   };
   const waApiKey=apiKey;
   const waRequest=async(path:string,init:RequestInit={})=>{const response=await fetch(waBase+path,{...init,headers:{"content-type":"application/json","x-aximach-key":waApiKey,...(init.headers||{})}});const data=await response.json().catch(()=>({error:"WhatsApp bridge returned an unreadable response."}));if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data;};
-  const verifiedWhatsAppPhone=(value:unknown)=>{
-    const raw=String(value||"").trim();
-    if(!raw||/@(lid|g\.us|broadcast)(?:$|[.:])/i.test(raw))return "";
-    const digits=raw.split("@")[0].split(":")[0].replace(/\D/g,"");
-    return digits.length>=8&&digits.length<=15?digits:"";
-  };
-  const whatsappContactPhone=(contact:WhatsAppContact)=>{
-    const candidates=[contact.phone,contact.phoneNumber,contact.phone_number,contact.number,contact.pn,contact.senderPn,contact.participantPn,contact.remoteJidAlt,contact.participantAlt,contact.remoteJid,contact.jid,contact.id];
-    for(const candidate of candidates){const number=verifiedWhatsAppPhone(candidate);if(number)return number;}
-    return "";
-  };
-  const syncWhatsAppContactsToVendors=(incoming:WhatsAppContact[])=>{if(isScopedUser)return {added:0,updated:0};
-    if(!incoming.length)return {added:0,updated:0};
+  const verifiedWhatsAppPhone=normalizeWhatsAppPhone;
+  const whatsappContactPhone=getWhatsAppContactPhone;
+  const syncWhatsAppContactsToContact360=(incoming:WhatsAppContact[])=>{
+    if(isScopedUser)return {added:0,updated:0,linkedToMaster:0,unassigned:0,withoutNumber:0};
+    if(!incoming.length)return {added:0,updated:0,linkedToMaster:0,unassigned:0,withoutNumber:0};
     const current=readManufacturingData();
-    const next=[...current.vendors];
-    const syncedAt=nowIso();
-    let added=0;
-    let updated=0;
-    for(const contact of incoming){
-      const phone=whatsappContactPhone(contact);
-      const label=String(contact.name||contact.notify||"WhatsApp contact").trim();
-      const identityKeys=[contact.id,contact.lid].filter(Boolean);
-      const index=next.findIndex(v=>identityKeys.includes(v.sourceContactId)||(phone&&([v.phone,v.whatsappNumber].some(value=>verifiedWhatsAppPhone(value)===phone))));
-      if(index>=0){
-        const old=next[index];
-        const sameIdentity=identityKeys.includes(old.sourceContactId);
-        const sourceWasLid=String(old.sourceContactId||"").endsWith("@lid");
-        const oldLidDigits=String(old.sourceContactId||"").split("@")[0].replace(/\D/g,"");
-        const oldPhoneLooksLikeLid=sourceWasLid&&oldLidDigits&&oldLidDigits===String(old.phone||"").replace(/\D/g,"");
-        const oldWhatsAppLooksLikeLid=sourceWasLid&&oldLidDigits&&oldLidDigits===String(old.whatsappNumber||"").replace(/\D/g,"");
-        const oldPhone=oldPhoneLooksLikeLid?"":verifiedWhatsAppPhone(old.phone);
-        const oldWhatsApp=oldWhatsAppLooksLikeLid?"":verifiedWhatsAppPhone(old.whatsappNumber);
-        const patch:VendorRecord={
-          ...old,
-          sourceContactId:old.sourceContactId||contact.id,
-          phone:phone&&sameIdentity?phone:(oldPhone||phone),
-          whatsappNumber:phone&&sameIdentity?phone:(oldWhatsApp||phone),
-          contact:old.contact||label
-        };
-        const changed=patch.sourceContactId!==old.sourceContactId||patch.phone!==old.phone||patch.whatsappNumber!==old.whatsappNumber||patch.contact!==old.contact;
-        if(changed){patch.whatsappSyncedAt=syncedAt;patch.updatedAt=syncedAt;next[index]=patch;updated++;}
-      }else{
-        next.push({
-          id:makeId("vendor"),company:label,contact:label,role:"WhatsApp contact",
-          phone,whatsappNumber:phone,email:"",address:"",processes:"",machines:"",materials:"",
-          notes:"Imported from WhatsApp linked devices. Verify the real vendor identity, process capabilities and consent before approval.",
-          status:"Unverified contact — review",sourceContactId:contact.id,whatsappSyncedAt:syncedAt,
-          createdAt:syncedAt,updatedAt:syncedAt
-        });
-        added++;
-      }
-    }
-    if(added||updated)updateManufacturingData(currentData=>({...currentData,vendors:next}));
-    return {added,updated};
+    const result=syncWhatsAppContactsIntoData(current,incoming,nowIso(),makeId);
+    if(result.added||result.updated)updateManufacturingData(()=>result.data);
+    return result;
   };
-  const refreshWhatsApp=async()=>{if(isScopedUser){clearUserLocalCache();setWaError("WhatsApp bridge access is restricted to AXIMACH administrators.");return;}setBusy(true);setWaError("");try{if(!waApiKey.trim())throw new Error("AXIMACH shared API key is missing.");if(!isAllowedAxMachServiceUrl(waBase))throw new Error("Use HTTPS, localhost, or a private Wi-Fi address (10.x, 172.16–31.x, or 192.168.x). Public HTTP is blocked.");const h=await fetch(waBase+"/health");if(!h.ok)throw new Error("WhatsApp bridge health check failed.");const [st,co,gr,sc]=await Promise.all([waRequest("/api/whatsapp/status"),waRequest("/api/whatsapp/contacts"),waRequest("/api/whatsapp/groups"),waRequest("/api/whatsapp/schedules")]);setWaConnected(Boolean(st.connected));setWaQr(st.qrDataUrl||"");setWaUser(st.user||"");const contactRows:WhatsAppContact[]=co.contacts||[];setWaContacts(contactRows);setWaGroups(gr.groups||[]);setWaSchedules(sc.schedules||[]);const synced=syncWhatsAppContactsToVendors(contactRows);window.localStorage.setItem("aximach.whatsapp.url",waBase);window.localStorage.setItem("aximach.scheduler.key",apiKey);setApiError("");onNotice(st.connected?"WhatsApp linked-device bridge connected; "+synced.added+" new contacts added to the AXIMACH vendor master and "+synced.updated+" existing records refreshed. They stay unverified until reviewed; cross-device persistence depends on the scheduler data server being connected.":"Bridge reachable. Scan the QR code below from WhatsApp > Linked devices.");}catch(e){setWaConnected(false);setWaError(e instanceof Error?e.message:"Could not connect to WhatsApp bridge.");}finally{setBusy(false);}};
+  const refreshWhatsApp=async()=>{if(isScopedUser){clearUserLocalCache();setWaError("WhatsApp bridge access is restricted to AXIMACH administrators.");return;}setBusy(true);setWaError("");try{if(!waApiKey.trim())throw new Error("AXIMACH shared API key is missing.");if(!isAllowedAxMachServiceUrl(waBase))throw new Error("Use HTTPS, localhost, or a private Wi-Fi address (10.x, 172.16–31.x, or 192.168.x). Public HTTP is blocked.");const h=await fetch(waBase+"/health");if(!h.ok)throw new Error("WhatsApp bridge health check failed.");const [st,co,gr,sc]=await Promise.all([waRequest("/api/whatsapp/status"),waRequest("/api/whatsapp/contacts"),waRequest("/api/whatsapp/groups"),waRequest("/api/whatsapp/schedules")]);setWaConnected(Boolean(st.connected));setWaQr(st.qrDataUrl||"");setWaUser(st.user||"");const contactRows:WhatsAppContact[]=co.contacts||[];setWaContacts(contactRows);setWaGroups(gr.groups||[]);setWaSchedules(sc.schedules||[]);const synced=syncWhatsAppContactsToContact360(contactRows);window.localStorage.setItem("aximach.whatsapp.url",waBase);window.localStorage.setItem("aximach.scheduler.key",apiKey);setApiError("");onNotice(st.connected?"WhatsApp connected. Contact 360: "+synced.added+" added, "+synced.updated+" updated, "+synced.linkedToMaster+" matched to existing accounts, "+synced.unassigned+" unassigned. No vendor records were created. Cross-device persistence depends on the scheduler data server being connected.":"Bridge reachable. Scan the QR code below from WhatsApp > Linked devices.");}catch(e){setWaConnected(false);setWaError(e instanceof Error?e.message:"Could not connect to WhatsApp bridge.");}finally{setBusy(false);}};
   const addWhatsAppSchedule=async()=>{setBusy(true);setWaError("");try{if(!waOptIn)throw new Error("Confirm you have permission to message this recipient.");const d=await waRequest("/api/whatsapp/schedules",{method:"POST",body:JSON.stringify({to:waTarget,message:waMessage,nextRunAt:new Date(waDue).toISOString(),repeat:waRepeat,optedIn:true,vendorId:initialRecipient?.vendorId||"",operationId:initialRecipient?.operationId||"",process:initialRecipient?.process||"",company:initialRecipient?.company||""})});setWaSchedules(prev=>[d.schedule,...prev]);setWaMessage("");onNotice("WhatsApp automation saved to the bridge server.");}catch(e){setWaError(e instanceof Error?e.message:"Could not save WhatsApp automation.");}finally{setBusy(false);}};
   const toggleWhatsAppSchedule=async(task:{id:string;enabled:boolean})=>{setBusy(true);setWaError("");try{const d=await waRequest("/api/whatsapp/schedules/"+task.id,{method:"PATCH",body:JSON.stringify({enabled:!task.enabled})});setWaSchedules(prev=>prev.map(x=>x.id===task.id?d.schedule:x));}catch(e){setWaError(e instanceof Error?e.message:"Could not update WhatsApp schedule.");}finally{setBusy(false);}};
   const visibleWaContacts=waContacts.filter(c=>(c.name+" "+c.notify+" "+whatsappContactPhone(c)).toLowerCase().includes(waSearch.toLowerCase().trim()));
   const visibleWaGroups=waGroups.filter(group=>(group.name+" "+group.id+" "+group.participants).toLowerCase().includes(waSearch.toLowerCase().trim()));
-  const importWhatsAppContactsToVendors=()=>{if(isScopedUser){setWaError("WhatsApp contact import is administrator-only.");return;}if(!waContacts.length){setWaError("No WhatsApp contacts are synced yet. Link WhatsApp and refresh contacts first.");return;}const result=syncWhatsAppContactsToVendors(waContacts);const withoutNumber=waContacts.filter(c=>!whatsappContactPhone(c)).length;onNotice("Contact 360 sync complete: "+result.added+" new contacts added, "+result.updated+" existing records refreshed. "+withoutNumber+" contacts did not have a phone number shared by WhatsApp and were not assigned a fabricated number.");};
+  const importWhatsAppContactsToContact360=()=>{if(isScopedUser){setWaError("WhatsApp contact import is administrator-only.");return;}if(!waContacts.length){setWaError("No WhatsApp contacts are synced yet. Link WhatsApp and refresh contacts first.");return;}const result=syncWhatsAppContactsToContact360(waContacts);onNotice("Contact 360 sync: "+result.added+" added, "+result.updated+" updated, "+result.linkedToMaster+" matched to existing company/customer/vendor records, "+result.unassigned+" kept unassigned, "+result.withoutNumber+" without a shared phone number. No vendor records were created.");};
   useEffect(()=>{if(isScopedUser){clearUserLocalCache();return;}if((window.location.protocol==="file:"||window.location.protocol==="aximach:")){if(apiUrl)window.localStorage.setItem("aximach.scheduler.url",apiUrl);if(apiKey)window.localStorage.setItem("aximach.scheduler.key",apiKey);if(waUrl)window.localStorage.setItem("aximach.whatsapp.url",waUrl);const timer=window.setTimeout(()=>{void refreshWhatsApp();},1800);return()=>window.clearTimeout(timer);}if(window.localStorage.getItem("aximach.scheduler.key"))void refreshWhatsApp();},[]);
-  useEffect(()=>{if(isScopedUser){clearUserLocalCache();return;}const local=(window.location.protocol==="file:"||window.location.protocol==="aximach:");const pollBase=local?"http://127.0.0.1:8789":waBase;const pollKey=apiKey;if(!pollKey.trim())return;let cancelled=false;const poll=async()=>{try{const headers={"x-aximach-key":pollKey};const statusResponse=await fetch(pollBase+"/api/whatsapp/status",{headers});if(!statusResponse.ok)return;const status=await statusResponse.json();if(cancelled)return;setWaConnected(Boolean(status.connected));setWaQr(status.qrDataUrl||"");setWaUser(status.user||"");if(!status.connected)return;const [co,gr,sc]=await Promise.all([fetch(pollBase+"/api/whatsapp/contacts",{headers}),fetch(pollBase+"/api/whatsapp/groups",{headers}),fetch(pollBase+"/api/whatsapp/schedules",{headers})]);if(cancelled)return;if(co.ok){const rows:WhatsAppContact[]=(await co.json()).contacts||[];setWaContacts(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);syncWhatsAppContactsToVendors(rows);}if(gr.ok){const rows=(await gr.json()).groups||[];setWaGroups(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}if(sc.ok){const rows=(await sc.json()).schedules||[];setWaSchedules(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}}catch{/* bridge may be unavailable while starting */}};void poll();const timer=window.setInterval(()=>void poll(),3000);return()=>{cancelled=true;window.clearInterval(timer);};},[waBase,apiKey,isScopedUser]);
+  useEffect(()=>{if(isScopedUser){clearUserLocalCache();return;}const local=(window.location.protocol==="file:"||window.location.protocol==="aximach:");const pollBase=local?"http://127.0.0.1:8789":waBase;const pollKey=apiKey;if(!pollKey.trim())return;let cancelled=false;const poll=async()=>{try{const headers={"x-aximach-key":pollKey};const statusResponse=await fetch(pollBase+"/api/whatsapp/status",{headers});if(!statusResponse.ok)return;const status=await statusResponse.json();if(cancelled)return;setWaConnected(Boolean(status.connected));setWaQr(status.qrDataUrl||"");setWaUser(status.user||"");if(!status.connected)return;const [co,gr,sc]=await Promise.all([fetch(pollBase+"/api/whatsapp/contacts",{headers}),fetch(pollBase+"/api/whatsapp/groups",{headers}),fetch(pollBase+"/api/whatsapp/schedules",{headers})]);if(cancelled)return;if(co.ok){const rows:WhatsAppContact[]=(await co.json()).contacts||[];setWaContacts(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);syncWhatsAppContactsToContact360(rows);}if(gr.ok){const rows=(await gr.json()).groups||[];setWaGroups(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}if(sc.ok){const rows=(await sc.json()).schedules||[];setWaSchedules(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}}catch{/* bridge may be unavailable while starting */}};void poll();const timer=window.setInterval(()=>void poll(),3000);return()=>{cancelled=true;window.clearInterval(timer);};},[waBase,apiKey,isScopedUser]);
 
   const base=apiUrl.trim().replace(/\/+$/,"");
   const visibleContacts=contacts.filter(c=>(c.name+" "+c.company+" "+c.phone).toLowerCase().includes(contactSearch.toLowerCase().trim()));
@@ -1450,7 +1410,7 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
       {waQr&&!waConnected&&<div className="wa-pairing-box"><img src={waQr} alt="WhatsApp linked-device QR code"/><div><strong>Scan with your phone</strong><p>WhatsApp → Settings → Linked devices → Link a device. Keep this page private; QR codes grant account access.</p></div></div>}
       {waConnected&&<div className="module-safety-note"><ShieldCheck size={15}/><span>WhatsApp linked. {waUser?"Session: "+waUser+". ":""}The phone and AXIMACH UI can be closed while the bridge server remains online. WhatsApp only shares phone numbers when the linked-device sync provides a phone-number JID or sender phone field; contacts with an internal LID and no number stay visibly unnumbered. This uses an unofficial WhatsApp Web library.</span></div>}
       <div className="wa-sync-grid">
-        <div><div className="scheduler-subheading"><strong>Contact 360 · WhatsApp contacts</strong><span>{visibleWaContacts.length} / {waContacts.length} · {waContacts.filter(c=>whatsappContactPhone(c)).length} with numbers</span><button className="button-quiet compact-button" disabled={!waConnected||!waContacts.length} onClick={importWhatsAppContactsToVendors}><Users size={13}/> Import to Contact 360</button></div><label className="vendor-search scheduler-contact-search"><Search size={16}/><input value={waSearch} onChange={e=>setWaSearch(e.target.value)} placeholder="Search synced contacts and groups…"/></label><div className="wa-scroll-list">{visibleWaContacts.map(c=><button key={c.id} className={"scheduler-contact "+(waTarget===c.id?"scheduler-contact-active":"")} onClick={()=>setWaTarget(c.id)}><span className="scheduler-avatar"><Users size={15}/></span><span><strong>{c.name}</strong><small>{whatsappContactPhone(c) ? "+"+whatsappContactPhone(c) : "Phone number not shared by WhatsApp"}</small></span></button>)}{!visibleWaContacts.length&&<div className="vendor-empty">{waContacts.length?"No WhatsApp contacts match this search.":"No synced contacts yet. Pair the device and refresh after WhatsApp syncs contact history."}</div>}</div></div>
+        <div><div className="scheduler-subheading"><strong>Contact 360 · WhatsApp contacts</strong><span>{visibleWaContacts.length} / {waContacts.length} · {waContacts.filter(c=>whatsappContactPhone(c)).length} with numbers</span><button className="button-quiet compact-button" disabled={!waConnected||!waContacts.length} onClick={importWhatsAppContactsToContact360}><Users size={13}/> Import to Contact 360</button></div><label className="vendor-search scheduler-contact-search"><Search size={16}/><input value={waSearch} onChange={e=>setWaSearch(e.target.value)} placeholder="Search synced contacts and groups…"/></label><div className="wa-scroll-list">{visibleWaContacts.map(c=><button key={c.id} className={"scheduler-contact "+(waTarget===c.id?"scheduler-contact-active":"")} onClick={()=>setWaTarget(c.id)}><span className="scheduler-avatar"><Users size={15}/></span><span><strong>{c.name}</strong><small>{whatsappContactPhone(c) ? "+"+whatsappContactPhone(c) : "Phone number not shared by WhatsApp"}</small></span></button>)}{!visibleWaContacts.length&&<div className="vendor-empty">{waContacts.length?"No WhatsApp contacts match this search.":"No synced contacts yet. Pair the device and refresh after WhatsApp syncs contact history."}</div>}</div></div>
         <div><div className="scheduler-subheading"><strong>WhatsApp groups</strong><span>{visibleWaGroups.length} of {waGroups.length} groups</span></div><div className="wa-scroll-list">{visibleWaGroups.map(g=><button key={g.id} className={"scheduler-contact "+(waTarget===g.id?"scheduler-contact-active":"")} onClick={()=>setWaTarget(g.id)}><span className="scheduler-avatar"><Users size={15}/></span><span><strong>{g.name}</strong><small>{g.participants} participants</small></span></button>)}{!visibleWaGroups.length&&<div className="vendor-empty">{waGroups.length?"No WhatsApp groups match this search.":"No groups loaded. Refresh after pairing."}</div>}</div></div>
       </div>
       <div className="scheduler-grid">
