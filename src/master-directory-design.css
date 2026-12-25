@@ -845,3 +845,94 @@
   color:var(--ax-theme-text)!important;
   -webkit-text-fill-color:var(--ax-theme-text)!important;
 }
+
+
+/* Contact 360 — contact-first cards, clear relationship state and useful actions. */
+.relationship-workspace .contact360-toolbar{align-items:flex-end;gap:9px}
+.relationship-workspace .contact360-relationship-filter{display:flex;flex-direction:column;gap:5px;min-width:150px;color:var(--ax-theme-muted,var(--muted));font-size:11px}
+.relationship-workspace .contact360-relationship-filter select{
+  min-height:38px;padding:8px 10px;border:1px solid var(--ax-theme-border,var(--line));
+  border-radius:9px;background:var(--ax-theme-surface,var(--panel));color:var(--ax-theme-text,var(--ink));
+}
+.relationship-workspace .contact360-filter-disclosure{
+  border:1px solid var(--ax-theme-border,var(--line));border-radius:12px;
+  background:var(--ax-theme-panel,var(--panel));overflow:visible;
+}
+.relationship-workspace .contact360-filter-disclosure>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;padding:10px 13px;list-style:none;cursor:pointer;
+  color:var(--ax-theme-text,var(--ink));font-size:12px;font-weight:650;
+}
+.relationship-workspace .contact360-filter-disclosure>summary::-webkit-details-marker{display:none}
+.relationship-workspace .contact360-filter-disclosure>summary:after{content:"+";font-size:18px;color:var(--ax-theme-muted,var(--muted))}
+.relationship-workspace .contact360-filter-disclosure[open]>summary:after{content:"−"}
+.relationship-workspace .contact360-filter-disclosure>summary span{margin-left:auto;color:var(--ax-theme-muted,var(--muted));font-size:10px;font-weight:500}
+.relationship-workspace .contact360-filter-panel{margin:0;border:0;border-top:1px solid var(--ax-theme-border,var(--line));border-radius:0;background:transparent}
+.relationship-workspace .contact360-results-panel{min-width:0}
+.relationship-workspace .contact360-list{display:grid;gap:9px}
+.relationship-workspace .contact360-card{
+  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
+  padding:13px;border:1px solid var(--ax-theme-border,var(--line));
+  border-radius:12px;background:var(--ax-theme-surface,var(--panel));color:var(--ax-theme-text,var(--ink));
+}
+.relationship-workspace .contact360-card-main{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:10px;min-width:0}
+.relationship-workspace .contact360-avatar{
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid var(--ax-theme-border,var(--line));border-radius:11px;
+  background:var(--ax-theme-selected,var(--surface));color:var(--ax-theme-accent,var(--blue));
+}
+.relationship-workspace .contact360-card-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.relationship-workspace .contact360-card-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.relationship-workspace .contact360-card-heading>strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.relationship-workspace .contact360-link-status{
+  display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;
+  border:1px solid var(--ax-theme-border,var(--line));border-radius:20px;
+  background:var(--ax-theme-selected,var(--surface));color:var(--ax-theme-muted,var(--muted));
+  font-size:9px;font-weight:650;text-transform:capitalize;
+}
+.relationship-workspace .contact360-link-status.is-unassigned{border-color:#d6a04b;background:#fff6e6;color:#80500c}
+.relationship-workspace .contact360-account{color:var(--ax-theme-muted,var(--muted));font-size:11px;line-height:1.4}
+.relationship-workspace .contact360-contact-facts{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--ax-theme-text,var(--ink));font-size:11px}
+.relationship-workspace .contact360-contact-facts>span{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.relationship-workspace .contact360-muted{color:var(--ax-theme-muted,var(--muted))}
+.relationship-workspace .contact360-capabilities{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.relationship-workspace .contact360-capabilities>span{
+  padding:3px 6px;border:1px solid var(--ax-theme-border,var(--line));
+  border-radius:6px;background:var(--ax-theme-panel,var(--panel));
+  color:var(--ax-theme-muted,var(--muted));font-size:9px;line-height:1.3;
+}
+.relationship-workspace .contact360-history{
+  margin:2px 0 0;padding:8px 9px;border-left:2px solid var(--ax-theme-accent,var(--blue));
+  border-radius:0 7px 7px 0;background:var(--ax-theme-panel,var(--panel));
+  color:var(--ax-theme-muted,var(--muted));font-size:10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.relationship-workspace .contact360-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.relationship-workspace .contact360-actions a{text-decoration:none}
+.relationship-workspace .contact360-activity-editor{
+  display:grid;gap:8px;margin-top:8px;padding:10px;
+  border:1px solid var(--ax-theme-border,var(--line));border-radius:9px;
+  background:var(--ax-theme-panel,var(--panel));
+}
+.relationship-workspace .contact360-activity-editor label{display:flex;flex-direction:column;gap:5px;color:var(--ax-theme-muted,var(--muted));font-size:10px}
+.relationship-workspace .contact360-activity-editor select,
+.relationship-workspace .contact360-activity-editor textarea{
+  width:100%;min-width:0;box-sizing:border-box;padding:8px 9px;
+  border:1px solid var(--ax-theme-border,var(--line));border-radius:8px;
+  background:var(--ax-theme-surface,var(--panel));color:var(--ax-theme-text,var(--ink));
+  font:inherit;font-size:11px;
+}
+.relationship-workspace .contact360-activity-editor>div{display:flex;gap:7px;flex-wrap:wrap}
+.relationship-workspace .contact360-unassigned-hint{
+  align-self:center;padding:9px 10px;border:1px dashed var(--ax-theme-border,var(--line));
+  border-radius:8px;background:var(--ax-theme-panel,var(--panel));color:var(--ax-theme-muted,var(--muted));font-size:11px;
+}
+@media(max-width:680px){
+  .relationship-workspace .contact360-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+  .relationship-workspace .contact360-toolbar .module-record-search{grid-column:1/-1}
+  .relationship-workspace .contact360-relationship-filter{min-width:0}
+  .relationship-workspace .contact360-actions{gap:5px}
+  .relationship-workspace .contact360-actions .compact-button{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .relationship-workspace .contact360-card{animation:none!important;transition:none!important}
+}
