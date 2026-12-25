@@ -2329,8 +2329,9 @@ try {
     if (phoneLayout.dock &&
         (phoneLayout.dock.left < 0 || phoneLayout.dock.top < 0 ||
          phoneLayout.dock.right > phoneLayout.viewportWidth ||
-         phoneLayout.dock.bottom > 844)) {
-      throw new Error("Phone follow-up dock escapes the viewport in " + moduleId + ": " + JSON.stringify(phoneLayout.dock));
+         phoneLayout.dock.bottom > 844 ||
+         phoneLayout.dock.width > 52 || phoneLayout.dock.height > 52)) {
+      throw new Error("Phone follow-up launcher must remain a compact, viewport-safe 48px control in " + moduleId + ": " + JSON.stringify(phoneLayout.dock));
     }
     console.log("PASS phone workspace shell and first-content offset:", moduleId, phoneLayout.firstContentGap);
   }
