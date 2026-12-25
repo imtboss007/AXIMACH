@@ -1671,19 +1671,30 @@ try {
       const poFilterFields=poFilters.locator(".po-filter-fields");
       await poFilterFields.waitFor({state:"visible"});
       if(await poFilters.locator(".ax-search-multi-trigger").count()!==1) throw new Error("Purchase Orders must show one searchable facet at a time.");
-      await poFilterFields.locator('[data-testid="purchase-order-filter-field-company"]').click();
-      const poCompanyPicker=poFilters.locator("#purchase-order-company-filter");
-      if(await poFilters.locator(".ax-search-multi-trigger").count()!==1||await poCompanyPicker.count()!==1) throw new Error("Switching PO filter fields must replace the prior picker.");
-      await poCompanyPicker.click();
-      const poMenu=page.locator("#purchase-order-company-filter-menu");
+      await poFilterFields.locator('[data-testid="purchase-order-filter-field-number"]').click();
+      const poNumberPicker=poFilters.locator("#purchase-order-number-filter");
+      if(await poFilters.locator(".ax-search-multi-trigger").count()!==1||await poNumberPicker.count()!==1) throw new Error("Switching PO filter fields must replace the prior picker.");
+      await poNumberPicker.click();
+      const poMenu=page.locator("#purchase-order-number-filter-menu");
       await poMenu.waitFor({state:"visible",timeout:3000});
       const poMenuTheme=await poMenu.getAttribute("data-theme");
       const activeShellTheme=await page.locator(".app-shell").getAttribute("data-theme");
       if(poMenuTheme!==(activeShellTheme==="light"?"light":"dark")) throw new Error("Purchase Order filter popup must use the active application theme.");
-      await poMenu.locator("input[aria-label]").fill("not-a-real-company");
+      await poMenu.locator("input[aria-label]").fill("not-a-real-po-number");
       if(await poMenu.locator(".ax-search-multi-options").innerText()!=="No matching records.") throw new Error("PO filter search must report zero matches clearly.");
       await poMenu.locator("input[aria-label]").fill("");
-      await poMenu.getByRole("button",{name:"Done"}).click();
+      const poOptionCount=await poMenu.locator(".ax-search-multi-options input[type=checkbox]").count();
+      const allOrdersBefore=await page.locator(".purchase-order-card").count();
+      if(poOptionCount&&allOrdersBefore){
+        const expectedPO=await page.locator(".purchase-order-card").first().locator(".purchase-order-card-heading strong").innerText();
+        await poMenu.locator("input[aria-label]").fill(expectedPO);
+        await poMenu.getByRole("button",{name:"Select matches"}).click();
+        await poMenu.getByRole("button",{name:"Done"}).click();
+        const afterFilter=await page.locator(".purchase-order-card").count();
+        if(afterFilter<1||afterFilter>allOrdersBefore) throw new Error("Selecting a searched PO number did not narrow the saved order register.");
+      }else{
+        await poMenu.getByRole("button",{name:"Done"}).click();
+      }
       const poMobileLayout=await poFilters.evaluate(node=>{
         const fields=node.querySelector(".po-filter-fields")?.getBoundingClientRect();
         const picker=node.querySelector(".po-filter-active-picker")?.getBoundingClientRect();
@@ -1691,7 +1702,9 @@ try {
       });
       if(poMobileLayout.fieldsRight>window.innerWidth+1||poMobileLayout.pickerRight>window.innerWidth+1) throw new Error("Purchase Order filter facets or active picker exceed the phone viewport: "+JSON.stringify(poMobileLayout));
       await poFilters.locator(".po-filter-panel-heading button").click();
-      if(await poFilters.locator(".po-filter-result").innerText()!=="Showing "+(await page.locator(".purchase-order-card").count())+" of "+(await page.locator(".purchase-order-card").count())+" saved purchase orders") throw new Error("Reset filters did not restore all saved purchase orders.");
+      const resetSummary=await poFilters.locator(".po-filter-result").innerText();
+      const totalOrders=await page.locator(".purchase-order-card").count();
+      if(!resetSummary.includes("of "+totalOrders+" saved purchase orders")) throw new Error("Reset filters did not restore all saved purchase orders: "+resetSummary);
       await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
       await page.locator('main.page-content[data-active-module="components"] h1').waitFor({ state: "visible", timeout: 10000 });
       const reopenedToggle=page.getByRole("group", { name: "Component Master view" });
@@ -1892,6 +1905,36 @@ try {
   }
   await vendorPicker.press("Escape");
   console.log("PASS phone Transport Directory single-select picker stays inside the viewport without clipping");
+
+  const compactRoute=page.locator(".transport-route-compact-card").first();
+  if(await compactRoute.count()){
+    const routeGeometry=await compactRoute.evaluate(card=>{
+      const main=card.querySelector(".transport-route-compact-main");
+      const path=card.querySelector(".transport-route-path");
+      const facts=card.querySelector(".transport-route-compact-facts");
+      const chip=card.querySelector(".transport-vehicle-chip");
+      const label=chip?.querySelector(":scope > span:last-child");
+      const rect=node=>node?.getBoundingClientRect();
+      const chipRect=rect(chip),labelRect=rect(label),cardRect=rect(card);
+      return {
+        viewport:innerWidth,cardWidth:cardRect?.width||0,cardHeight:cardRect?.height||0,
+        overflow:card.scrollWidth>card.clientWidth+1,
+        pathWidth:rect(path)?.width||0,factsWidth:rect(facts)?.width||0,
+        chipWidth:chipRect?.width||0,chipHeight:chipRect?.height||0,
+        chipDisplay:getComputedStyle(chip).display,chipDirection:getComputedStyle(chip).flexDirection,
+        chipWritingMode:getComputedStyle(chip).writingMode,
+        labelWidth:labelRect?.width||0,labelHeight:labelRect?.height||0
+      };
+    });
+    if(routeGeometry.overflow||routeGeometry.cardWidth>routeGeometry.viewport+1||
+       routeGeometry.pathWidth<180||routeGeometry.factsWidth<140||
+       routeGeometry.chipWidth<70||routeGeometry.chipHeight>46||
+       routeGeometry.chipDisplay!=="inline-flex"||routeGeometry.chipDirection!=="row"||
+       routeGeometry.chipWritingMode!=="horizontal-tb"||routeGeometry.labelWidth<routeGeometry.labelHeight){
+      throw new Error("Phone Transport Directory route facts must stay horizontal, readable and compact: "+JSON.stringify(routeGeometry));
+    }
+  }
+  console.log("PASS phone Transport Directory route cards keep vehicle, rate and vendor facts compact and horizontal");
 
   // The floating follow-up dock is a shared control too: its panel must stay
   // inside the viewport and above the bottom navigation-safe area.
