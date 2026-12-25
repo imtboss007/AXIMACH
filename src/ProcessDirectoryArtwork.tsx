@@ -98,6 +98,37 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <circle cx="98" cy="75" r="3" fill={cyan}/>
     </> : null}
 
+    {kind === "hmc" ? <>
+      <path d="m25 31 18-11 85 8-18 12Z" fill="#e2ebf0" stroke="#718b9d"/>
+      <path d="M25 31 110 40v40l-85-9Z" fill={steel} stroke="#9fb6c3"/>
+      <path d="m110 40 18-12v40L110 80Z" fill={dark} stroke="#7d98a9"/>
+      <path d="m36 43 37 4v24l-37-4Z" fill="#183247" stroke="#d3e1e8" strokeWidth="2"/>
+      <circle cx="56" cy="55" r="9" fill="#b8cbd5" stroke="#dce8ed" strokeWidth="2"/><circle cx="56" cy="55" r="3" fill="#21394c"/>
+      <path d="m77 49 27 3v9l-27-3Z" fill="#819aaa" stroke="#dce8ed"/>
+      <path d="m98 47 12 2v15l-12-2Z" fill="#243f53"/>
+      <path d="m39 74 65 7" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+    {kind === "fiveAxis" ? <>
+      <path d="m24 79 94 11-23 12-94-12Z" fill="#193448" stroke="#829bab"/>
+      <path d="m39 29 18-11 69 8-18 12Z" fill="#e0eaf0" stroke="#7a95a6"/>
+      <path d="M39 29 108 38v35l-69-8Z" fill={steel} stroke="#9fb6c3"/>
+      <path d="m108 38 18-12v35l-18 12Z" fill={dark}/>
+      <path d="m53 41 40 5v21l-40-5Z" fill="#172f43" stroke="#d9e7ed" strokeWidth="2"/>
+      <path d="m61 66 24-13 15 9-24 14Z" fill="#9eb5c2" stroke="#e5eef2"/>
+      <path d="m67 47 8-5 14 7-8 7Z" fill={cyan}/>
+      <path d="m74 17 10 2-6 21-10-1Z" fill="#dbe7ed" stroke="#718b9b"/>
+      <path d="m77 39 6 1-4 13-6-2Z" fill="#435f74"/>
+    </> : null}
+    {kind === "swiss" ? <>
+      <path d="m22 39 20-12 96 10-20 13Z" fill="#e2ebf0" stroke="#718b9d"/>
+      <path d="M22 39 118 50v28L22 67Z" fill={steel} stroke="#a6bbc8"/>
+      <path d="m118 50 20-13v28l-20 13Z" fill={dark} stroke="#8ba6b7"/>
+      <path d="m35 43 24 3v19l-24-3Z" fill="#233d52"/>
+      <circle cx="66" cy="58" r="10" fill="#273f51" stroke="#dce9f0" strokeWidth="2"/><circle cx="66" cy="58" r="4" fill="#a9c0cc"/>
+      <path d="m76 55 49 6 0 5-49-6Z" fill="#d9e5eb" stroke="#536f82"/>
+      <path d="m113 51 8 1v15l-8-1Z" fill="#253e52"/>
+      <path d="m28 71 92 10" stroke={cyan} strokeWidth="2"/>
+    </> : null}
     {kind === "lathe" ? <>
       <path d="m22 34 18-11 86 9-18 12Z" fill="#e2ebf0" stroke="#6e8799"/>
       <path d="M22 34 108 43v34l-86-9Z" fill={steel} stroke="#a6bbc8"/>
@@ -122,6 +153,36 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <path d="m52 55 27 4" stroke={cyan} strokeWidth="2"/>
     </> : null}
 
+    {kind === "surfaceGrinder" ? <>
+      <path d="m20 78 108 12-24 12L-4 90Z" fill="#1c3549" stroke="#8199aa"/>
+      <path d="m39 28 15-9 58 6-16 10Z" fill="#e1ebf0" stroke="#8098a8"/>
+      <path d="M39 28 96 35v39l-57-7Z" fill={steel} stroke="#a6bbc8"/>
+      <path d="m96 35 16-10v39L96 74Z" fill={dark}/>
+      <path d="m51 39 35 4v22l-35-4Z" fill="#172f43" stroke="#d8e6ec" strokeWidth="2"/>
+      <circle cx="92" cy="46" r="10" fill="#d2e0e7" stroke="#557286" strokeWidth="2"/><circle cx="92" cy="46" r="3" fill="#314d62"/>
+      <path d="m28 72 75 8" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+    {kind === "cylGrinder" ? <>
+      <path d="m20 77 107 12-25 12L-5 89Z" fill="#1c3549" stroke="#8199aa"/>
+      <path d="m29 44 16-9 75 9-17 10Z" fill="#dce8ee" stroke="#718c9e"/>
+      <path d="M29 44 103 54v23L29 67Z" fill={steel} stroke="#a6bbc8"/>
+      <path d="m103 54 17-10v23l-17 10Z" fill={dark}/>
+      <circle cx="44" cy="53" r="9" fill="#2a465b" stroke="#dce8ed" strokeWidth="2"/>
+      <path d="m54 51 41 6v7l-41-6Z" fill="#d4e1e8" stroke="#637f91"/>
+      <circle cx="107" cy="53" r="11" fill="#d0dfe6" stroke="#607e91" strokeWidth="2"/>
+      <path d="m54 70 44 5" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+    {kind === "gearGrinder" ? <>
+      <path d="m23 79 105 11-23 12L0 91Z" fill="#1d3549" stroke="#819bab"/>
+      <path d="m35 41 17-10 65 7-17 12Z" fill="#dce8ee" stroke="#728d9e"/>
+      <path d="M35 41 100 50v30l-65-8Z" fill={steel} stroke="#9fb7c4"/>
+      <path d="m100 50 17-12v30l-17 12Z" fill={dark}/>
+      <path d="m53 60 19-12 18 4-20 13Z" fill="#c9d8e0" stroke="#6f8b9d"/>
+      <path d="m53 60 19 5v18l-19-5Z" fill="#304d62"/>
+      <path d="m72 65 18-13v18L72 83Z" fill="#6f8a9c"/>
+      <circle cx="92" cy="43" r="9" fill="#d6e3e9" stroke="#526f83" strokeWidth="2"/>
+      <path d="m53 83 42 5" stroke={cyan} strokeWidth="2"/>
+    </> : null}
     {kind === "edm" ? <>
       <path d="m27 28 17-10 68 7-18 12Z" fill="#dce8ee" stroke="#7893a4"/>
       <path d="M27 28 94 37v43l-67-8Z" fill={steel} stroke="#9bb3c1"/>
@@ -165,6 +226,54 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       {kind === "weldStation" ? <path d="m36 80 70 8" stroke="#9cb3c1" strokeWidth="2"/> : null}
     </> : null}
 
+    {kind === "hydraulicPress" ? <>
+      <path d="m24 28 17-10 83 8-18 12Z" fill="#e1ebf0" stroke="#7893a4"/>
+      <path d="M24 28 106 38v43l-82-9Z" fill={steel} stroke="#a2b9c5"/>
+      <path d="m106 38 18-12v43l-18 12Z" fill={dark}/>
+      <path d="m41 38 12 2v37l-12-2Zm54 6 12 1v36l-12-1Z" fill="#405f74"/>
+      <path d="m52 42 47 5v9l-47-5Z" fill="#cbd9e0" stroke="#647f91"/>
+      <path d="m68 55 16 2v17l-16-2Z" fill="#20394d" stroke="#e0eaf0"/>
+      <path d="m38 74 70 8-8 7-70-8Z" fill="#97afbc"/>
+    </> : null}
+    {kind === "brake" ? <>
+      <path d="m22 77 110 12-25 12L-3 89Z" fill="#1a3348" stroke="#829cac"/>
+      <path d="m31 34 94 10v12l-94-10Z" fill="#e4edf1" stroke="#718c9e"/>
+      <path d="M38 45v33m78-25v33" stroke={steel} strokeWidth="9"/>
+      <path d="m42 72 72 8-14 8-72-8Z" fill="#536f83" stroke="#d8e5eb"/>
+      <path d="m51 51 57 6-10 16-57-6Z" fill={dark} stroke="#a3bac7"/>
+      <path d="m49 64 60 7" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+    {kind === "plasma" ? <>
+      <path d="m20 79 108 12-26 12L-6 91Z" fill="#1b3448" stroke="#839eae"/>
+      <path d="m35 27 92 10v9l-92-10Z" fill="#e2ebf0" stroke="#7b95a5"/>
+      <path d="M43 36v43m76-35v43" stroke={steel} strokeWidth="8"/>
+      <path d="m69 39 23 3v17l-23-3Z" fill={dark} stroke="#c1d1da"/>
+      <path d="m79 58 0 15-8 10 8 9 8-9-8-10" fill="none" stroke="#ffcc72" strokeWidth="2.5"/>
+    </> : null}
+    {kind === "waterjet" ? <>
+      <path d="m19 79 112 12-27 12L-8 91Z" fill="#1c3548" stroke="#819bac"/>
+      <path d="m32 29 96 10v8l-96-10Z" fill="#e1ebf0" stroke="#7b96a7"/>
+      <path d="M39 37v45m80-37v45" stroke={steel} strokeWidth="8"/>
+      <path d="m70 40 21 2v17l-21-2Z" fill={dark} stroke="#d0dce3"/>
+      <path d="M81 58v27m-6-10 6 10 6-10" fill="none" stroke="#64d9e6" strokeWidth="2.5"/>
+    </> : null}
+    {kind === "router" ? <>
+      <path d="m22 79 108 12-25 12L-3 91Z" fill="#1b3448" stroke="#819bac"/>
+      <path d="m34 25 94 10v8l-94-10Z" fill="#e1ebf0" stroke="#7b96a7"/>
+      <path d="M41 33v47m79-39v47" stroke={steel} strokeWidth="8"/>
+      <path d="m67 37 26 3v16l-26-3Z" fill={dark} stroke="#d8e5eb"/>
+      <path d="m76 55 9 1v18l-9-1Z" fill="#c4d4dc"/>
+      <path d="m80 74v12" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+    {kind === "injectionMolding" ? <>
+      <path d="m22 35 20-12 53 6-20 13Z" fill="#dce8ee" stroke="#718c9e"/>
+      <path d="M22 35 75 42v39l-53-7Z" fill={steel} stroke="#a6bac6"/>
+      <path d="m75 42 20-13v39L75 81Z" fill={dark}/>
+      <path d="m37 45 28 4v23l-28-4Z" fill="#183247" stroke="#d4e2e9" strokeWidth="2"/>
+      <path d="m70 53 33 4v9l-33-4Z" fill="#c4d4dc" stroke="#718c9d"/>
+      <path d="m101 58 18 2v8l-18-2Z" fill={cyan}/>
+      <path d="m42 81 51 6" stroke="#b7cad4" strokeWidth="3"/>
+    </> : null}
     {kind === "press" ? <>
       <path d="m27 27 17-10 72 7-17 12Z" fill="#dce8ee" stroke="#7993a4"/>
       <path d="M27 27 99 36v43l-72-9Z" fill={steel} stroke="#96adbb"/>
@@ -175,6 +284,14 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <path d="m35 70 59 7-7 6-59-7Z" fill="#8ca5b4"/>
     </> : null}
 
+    {kind === "coatingGun" ? <>
+      <path d="m31 33 47 5-7 12-40-5Z" fill={steel} stroke="#dce8ef"/>
+      <path d="m76 38 28-11 8 10-29 15Z" fill={dark} stroke="#9bb2c1"/>
+      <path d="m42 46 18 2-5 20-15-3Z" fill="#526f84" stroke="#c5d5de"/>
+      <path d="m56 66 18 3 8 16-22-4Z" fill={steel} stroke="#e0eaf0"/>
+      <path d="m108 35 13-7m-10 15 15 2m-23 5 10 8" stroke={cyan} strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="125" cy="28" r="2" fill="#9bdaef"/><circle cx="128" cy="40" r="1.6" fill="#9bdaef"/>
+    </> : null}
     {kind === "furnace" ? <>
       <path d="m25 28 18-11 82 8-18 12Z" fill="#e2edf1" stroke="#7a95a6"/>
       <path d="M25 28 107 37v47l-82-9Z" fill={steel} stroke="#aec1ca"/>
@@ -413,6 +530,35 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <path d="m38 39 17-5m-17 15 17 7" stroke="#dfe9ef" strokeWidth="2"/>
     </> : null}
 
+    {kind === "hydraulicPump" || kind === "compressor" || kind === "pump" || kind === "motor" ? <>
+      <path d="m25 43 73-22 31 10-75 24Z" fill="#e1ebf0" stroke="#7d98a9"/>
+      <path d="m25 43 29 12v38L25 81Z" fill={dark} stroke="#819bac"/>
+      <path d="m54 55 75-24v40L54 95Z" fill={steel} stroke="#bacbd4"/>
+      {kind === "compressor" ? <>
+        <ellipse cx="92" cy="56" rx="21" ry="14" fill="#274459" stroke="#d8e5eb" strokeWidth="2"/>
+        <path d="m74 56h36m-18-15v30" stroke="#9fb7c3" strokeWidth="2"/>
+        <circle cx="115" cy="40" r="7" fill="#233d51" stroke="#d6e4ea" strokeWidth="2"/>
+        <path d="m115 40 3-4" stroke={cyan} strokeWidth="2"/>
+      </> : null}
+      {kind === "hydraulicPump" ? <>
+        <circle cx="94" cy="62" r="18" fill="#223e53" stroke="#d9e6ec" strokeWidth="2"/>
+        <circle cx="94" cy="62" r="9" fill="#a9bdc8" stroke="#eff5f8"/>
+        <path d="m94 44v-10h20m-2 28h12" stroke="#dbe7ed" strokeWidth="3"/>
+        <path d="m42 44 15 6" stroke={cyan} strokeWidth="2"/>
+      </> : null}
+      {kind === "pump" ? <>
+        <path d="m74 42 25 4 12 20-22 13-18-14Z" fill="#38566c" stroke="#dfeaf0" strokeWidth="2"/>
+        <circle cx="88" cy="57" r="11" fill="#9bb3c0" stroke="#e7eff3" strokeWidth="2"/>
+        <path d="m97 54 26 4v11l-26-4Z" fill="#263f53" stroke="#dce8ed"/>
+      </> : null}
+      {kind === "motor" ? <>
+        <path d="m65 42 50 5v27l-50-5Z" fill="#334f64" stroke="#d6e4ea" strokeWidth="2"/>
+        <path d="m65 42 10-7 50 5-10 7Z" fill="#e2ecf1" stroke="#6e8a9b"/>
+        <path d="m115 47 10-7v27l-10 7Z" fill={dark}/>
+        <ellipse cx="84" cy="56" rx="11" ry="8" fill="#203b50" stroke="#d4e1e8" strokeWidth="2"/>
+        <path d="m39 54 26 3" stroke={cyan} strokeWidth="2"/>
+      </> : null}
+    </> : null}
     {kind === "bearing" || kind === "gear" ? <>
       {kind === "bearing" ? <><ellipse cx="70" cy="56" rx="42" ry="31" fill={dark} stroke="#dce8ee" strokeWidth="2"/><ellipse cx="70" cy="50" rx="42" ry="31" fill={steel} stroke="#f0f5f8" strokeWidth="2"/><ellipse cx="70" cy="50" rx="28" ry="20" fill="#617f93" stroke="#e1ebf0" strokeWidth="2"/><ellipse cx="70" cy="50" rx="14" ry="10" fill="#152b3d" stroke="#cfdee6" strokeWidth="2"/><circle cx="70" cy="50" r="3" fill={cyan}/></> :
       <><path d="m70 12 10 10 14-2 4 14 13 6-6 13 6 13-13 6-4 14-14-2-10 10-10-10-14 2-4-14-13-6 6-13-6-13 13-6 4-14 14 2Z" fill={steel} stroke="#e2edf2" strokeWidth="2"/><circle cx="70" cy="54" r="20" fill="#284359" stroke="#d3e1e8" strokeWidth="3"/><circle cx="70" cy="54" r="7" fill="#132a3d" stroke={cyan} strokeWidth="2"/></>}
