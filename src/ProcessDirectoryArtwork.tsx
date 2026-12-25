@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MechanicalIconGlyph, mechanicalGlyphForOperation, type ToolGlyph } from "./MechanicalOperationIcon";
 
 type ArtKind =
   | "vmc" | "lathe" | "grinder" | "edm" | "laserCutter" | "laserHead" | "weldStation" | "weldTorch"
@@ -590,11 +591,16 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
   </svg>;
 }
 
-export function ProcessDirectoryArtwork({ label, category = "", className = "" }: { label: string; category?: string; className?: string }) {
+export function ProcessDirectoryArtwork({ label, category = "", className = "", glyph }: { label: string; category?: string; className?: string; glyph?: ToolGlyph }) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const description = (label + (category ? " · " + category : "")).trim();
+  // Prefer the checked mechanical pictogram catalogue. Every known machine/tool
+  // gets its own silhouette; custom isometric artwork is only the last fallback.
+  const resolvedGlyph = glyph || mechanicalGlyphForOperation(description);
   return <span className={"pd-artwork " + className} role="img" aria-label={description}>
-    <ArtworkSvg label={label} category={category} id={"pd" + reactId}/>
+    {resolvedGlyph
+      ? <MechanicalIconGlyph glyph={resolvedGlyph} label={description} className="pd-mechanical-art-glyph"/>
+      : <ArtworkSvg label={label} category={category} id={"pd" + reactId}/>}
   </span>;
 }
 
