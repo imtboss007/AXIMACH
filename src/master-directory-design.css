@@ -1911,3 +1911,74 @@
     width:54px!important;height:54px!important;
   }
 }
+
+
+/* Final screenshot pass: force readable text at the actual content nodes and hide empty category pills. */
+.process-directory-vfx .specialized-record-copy>.process-record-category{
+  display:inline-flex!important;align-items:center!important;min-height:28px!important;
+  width:max-content!important;max-width:100%!important;
+  padding:5px 10px!important;margin:0!important;
+  border:1px solid rgba(91,210,232,.62)!important;
+  border-radius:6px 10px 6px 10px!important;
+  background:rgba(10,86,111,.5)!important;
+  color:#b7f5ff!important;-webkit-text-fill-color:#b7f5ff!important;
+  opacity:1!important;text-shadow:0 1px 4px rgba(0,0,0,.65)!important;
+  font:850 11px/1.25 'DM Mono','DM Sans',sans-serif!important;
+  letter-spacing:.09em!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-category:empty{display:none!important}
+.process-directory-vfx .specialized-record-copy>.process-subcategory-logo-list{
+  min-height:0!important;height:auto!important;
+  color:#f1f7fc!important;-webkit-text-fill-color:#f1f7fc!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-subcategory-logo-list:empty{display:none!important}
+.process-directory-vfx .specialized-record-copy .process-subcategory-empty{
+  display:inline-flex!important;align-items:center!important;
+  color:#a8bdcf!important;-webkit-text-fill-color:#a8bdcf!important;
+  font-size:12px!important;opacity:1!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
+  align-items:start!important;gap:8px!important;
+  width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+  color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important;
+  font-size:13px!important;font-weight:600!important;line-height:1.55!important;
+  opacity:1!important;text-shadow:0 1px 3px rgba(0,0,0,.72)!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta>b{
+  color:#9aeaf5!important;-webkit-text-fill-color:#9aeaf5!important;
+  font:850 10px/1.6 'DM Mono','DM Sans',sans-serif!important;
+  letter-spacing:.12em!important;opacity:1!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta>span{
+  display:block!important;min-width:0!important;
+  color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important;
+  font-size:13px!important;font-weight:600!important;line-height:1.55!important;
+  opacity:1!important;overflow-wrap:anywhere!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.72)!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta>span:empty{display:none!important}
+.process-directory-vfx .specialized-record-copy>.process-record-meta>span,
+.process-directory-vfx .specialized-record-copy>.process-record-meta>b{
+  visibility:visible!important;
+}
+.process-directory-vfx .specialized-record-icon .pd-artwork{
+  width:88px!important;height:78px!important;
+}
+.process-directory-vfx .specialized-record-icon .pd-art-svg{
+  width:100%!important;height:100%!important;
+  max-width:132px!important;max-height:104px!important;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.24))!important;
+}
+.process-directory-vfx .mechanical-icon-card .pd-art-svg{
+  width:100%!important;height:100%!important;
+  max-width:112px!important;max-height:88px!important;
+}
+@media(max-width:760px){
+  .process-directory-vfx .specialized-record-copy>.process-record-meta>span{
+    font-size:12.5px!important;line-height:1.55!important;
+  }
+  .process-directory-vfx .specialized-record-copy>.process-record-category{
+    font-size:10.5px!important;
+  }
+}
