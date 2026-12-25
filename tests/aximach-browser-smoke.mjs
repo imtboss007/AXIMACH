@@ -405,7 +405,6 @@ try {
   await contact360Page.getByRole("button",{name:"Add contact"}).click();
   await contact360Page.getByLabel("Relationship type").selectOption("unassigned");
   await contact360Page.getByLabel("Contact person *").fill("Contact 360 New Browser Person");
-  await contact360Page.getByLabel("Role / designation").fill("Browser acceptance");
   await contact360Page.getByLabel("Phone", {exact:true}).fill("+91 9100000033");
   await contact360Page.getByLabel("WhatsApp", {exact:true}).fill("+91 9100000033");
   await contact360Page.getByRole("button",{name:"Save contact"}).click();
