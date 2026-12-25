@@ -6,10 +6,12 @@ on:
       - feat/aximach-creative-technique-intelligence
     paths:
       - ".github/workflows/aximach-specialist-review.md"
+      - ".github/workflows/aximach-agentic-compile.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+  workflows: write
 
 concurrency:
   group: aximach-agentic-compile-${{ github.ref }}
