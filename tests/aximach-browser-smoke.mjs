@@ -2302,6 +2302,7 @@ try {
         firstContentGap:pageRect&&firstContentRect?firstContentRect.top-pageRect.top:Number.POSITIVE_INFINITY,
         controls,
         brandLabel:document.querySelector(".brand-copy strong")?.textContent?.trim()||"",
+        dockLabelVisible:isVisible(dock?.querySelector(".ax-followup-assignment-trigger-label")),
 
         dock: isVisible(dock) ? rect(dock) : null
       };
@@ -2330,7 +2331,8 @@ try {
         (phoneLayout.dock.left < 0 || phoneLayout.dock.top < 0 ||
          phoneLayout.dock.right > phoneLayout.viewportWidth ||
          phoneLayout.dock.bottom > 844 ||
-         phoneLayout.dock.width > 52 || phoneLayout.dock.height > 52)) {
+         phoneLayout.dock.width > 52 || phoneLayout.dock.height > 52 ||
+         phoneLayout.dockLabelVisible)) {
       throw new Error("Phone follow-up launcher must remain a compact, viewport-safe 48px control in " + moduleId + ": " + JSON.stringify(phoneLayout.dock));
     }
     console.log("PASS phone workspace shell and first-content offset:", moduleId, phoneLayout.firstContentGap);
