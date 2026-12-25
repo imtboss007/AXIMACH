@@ -633,7 +633,9 @@ try {
   // Test the real Transport Directory phone form and vehicle selector bottom sheet.
   await openMobileNavigation();
   await clickSelector('nav[aria-label="AXIMACH navigation"] button[title="Transport Directory"]',"Transport Directory form navigation");
-  await waitFor("!!document.querySelector('.module-form-grid')","Transport Directory form");
+  await waitFor("!!document.querySelector('.transport-directory-page')","Transport Directory workspace");
+  await clickSelector('.transport-search-bar button[aria-controls="transport-route-form"]',"open Add route form");
+  await waitFor("!!document.querySelector('.module-form-grid')","Transport Directory add-route form");
   await evaluate("document.querySelector('.module-form-grid')?.scrollIntoView({block:'start',inline:'nearest'})");
   await pause(350);
   const transportFormMetrics=await evaluate("(()=>{const grid=document.querySelector('.module-form-grid');if(!grid)return null;const fields=[...grid.querySelectorAll(':scope > label')].map(label=>{const input=label.querySelector('input,select,textarea');const l=label.getBoundingClientRect(),r=input?.getBoundingClientRect();return {label:(label.innerText||'').replace(/\\s+/g,' ').trim(),labelRect:{left:l.left,right:l.right,top:l.top,bottom:l.bottom},inputRect:r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null};}).filter(item=>item.inputRect);return {viewport:{width:innerWidth,height:innerHeight},fields,overlaps:fields.filter(item=>item.inputRect.top<item.labelRect.top+14||item.inputRect.left<item.labelRect.left-1||item.inputRect.right>item.labelRect.right+1).map(item=>item.label)};})()");
