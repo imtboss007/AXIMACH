@@ -29,7 +29,7 @@ function phonesFor(record) {
     .map(normalizeWhatsAppPhone).filter(Boolean);
 }
 
-function masterMatchesByPhone(data, phone) {
+function masterMatchesByPhone(data, phone, identityKeys = []) {
   if (!phone) return [];
   const matches = [];
   for (const row of data.companies || []) {
@@ -45,7 +45,8 @@ function masterMatchesByPhone(data, phone) {
   for (const row of data.vendors || []) {
     if (row.deletedAt) continue;
     const vendorPhones = [row.phone, row.whatsappNumber, ...(row.additionalPhones || [])].map(normalizeWhatsAppPhone);
-    if (vendorPhones.includes(phone) && (row.contact?.trim() || row.company)) {
+    const identityMatch = Boolean(row.sourceContactId && identityKeys.includes(clean(row.sourceContactId)));
+    if ((identityMatch || (phone && vendorPhones.includes(phone))) && (row.contact?.trim() || row.company)) {
       matches.push({ linkedType: "vendor", linkedId: row.id, name: row.contact?.trim() || row.company, role: row.role || "Vendor contact", email: row.email || "", address: row.address || "", phone: row.phone || row.whatsappNumber || "" });
     }
   }
@@ -91,7 +92,7 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
     if (archivedByIdentity) continue;
 
     const profileIndex = findExistingProfile(data.contactProfiles, keys, phone);
-    const masterMatches = masterMatchesByPhone(data, phone);
+    const masterMatches = masterMatchesByPhone(data, phone, keys);
     const masterMatch = masterMatches.length === 1 ? masterMatches[0] : null;
 
     if (profileIndex >= 0) {
@@ -117,7 +118,7 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
         data.contactProfiles[profileIndex] = { ...candidate, whatsappSyncedAt: stamp, updatedAt: stamp };
         counts.updated++;
       }
-      if (next.linkedType === "unassigned") counts.unassigned++;
+      if (candidate.linkedType === "unassigned") counts.unassigned++;
       else counts.linkedToMaster++;
       continue;
     }
@@ -130,7 +131,7 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
       name: linked.name || label,
       role: linked.role || "WhatsApp contact",
       group: "",
-      phone: phone || linked.phone || "",
+      phone: phone || normalizeWhatsAppPhone(linked.phone) || "",
       whatsapp: phone || "",
       additionalPhones: [],
       email: linked.email || "",
