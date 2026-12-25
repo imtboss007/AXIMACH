@@ -244,7 +244,9 @@ test("factory floor groups saved operations into an interactive illustrated proc
     factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
-  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*194"));
+  assert.ok(factory.includes("const mobileSlotIndex=compactAllCells&&machiningIndex>=0&&laserIndex>=0"));
+  assert.ok(factory.includes('zone.kind==="machining"?laserIndex:zone.kind==="laser"?machiningIndex:index'));
+  assert.ok(factory.includes("x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*194"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
   assert.ok(factory.includes("y:Math.floor(index/3)*184"),"Desktop Factory cells must keep a compact vertical pitch so the initial camera preserves readable node dimensions.");
   assert.ok(factory.includes("minZoom={.12}"));
@@ -1414,5 +1416,6 @@ test("Factory graph camera can zoom out far enough to fit the complete mobile al
   assert.ok(factory.includes("attempt<60"));
   assert.ok(factory.includes("paneWidth>320&&paneHeight>430"));
   assert.ok(factory.includes("setViewport({x,y,zoom},{duration:0}"));
-  assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*194}"));
+  assert.ok(factory.includes("?{x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*194}"));
+  assert.ok(factory.includes("positions.set(zone.id,position)"));
 });
