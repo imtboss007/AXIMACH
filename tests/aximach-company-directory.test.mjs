@@ -12,7 +12,7 @@ test("Company Directory is a focused, paginated master-data workspace", () => {
   assert.ok(workspace.includes("COMPANY_DIRECTORY_PAGE_SIZE = 6"));
   assert.ok(workspace.includes("visibleCompanies.map"));
   assert.ok(workspace.includes("company-directory-pagination"));
-  assert.ok(workspace.includes('moduleId !== "companies" && moduleId !== "purchasing" && (moduleId!=="components" || componentViewMode==="advanced") && <aside className="surface-panel module-connection-panel">'));
+  assert.ok(workspace.includes('moduleId !== "companies" && moduleId !== "purchasing" && moduleId !== "components" && <aside className="surface-panel module-connection-panel">'));
 });
 
 test("Company cards retain edit, purchase-order and archive actions with stable record identity", () => {

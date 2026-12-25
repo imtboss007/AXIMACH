@@ -921,9 +921,15 @@ try {
       invalidConnectorPaths:connectorDetails.filter(item=>item.length<30||item.stroke==="none"||
         item.stroke==="rgba(0, 0, 0, 0)"||item.opacity<.95||item.strokeOpacity<.95||
         item.strokeWidth<2.5||(item.bothEndpointsVisible&&!item.visibleInPane)).length,
+      invalidConnectorSamples:connectorDetails.filter(item=>item.length<30||item.stroke==="none"||
+        item.stroke==="rgba(0, 0, 0, 0)"||item.opacity<.95||item.strokeOpacity<.95||
+        item.strokeWidth<2.5||(item.bothEndpointsVisible&&!item.visibleInPane)).slice(0,12),
       hiddenOrClipped:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
         item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
         !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).length,
+      hiddenArrowheadSamples:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
+        item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
+        !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).slice(0,12),
       sample:visibleTargets.slice(0,8),connectorSample:connectorDetails.slice(0,8),
       offscreen:details.filter(item=>!item.targetFullyVisible).slice(0,3)
     };
