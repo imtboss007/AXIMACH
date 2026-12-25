@@ -136,6 +136,7 @@ test("Transport Directory uses search, collapsible location filters and compact 
   assert.ok(visual.includes(".transport-filter-disclosure>summary"));
   assert.ok(visual.includes(".transport-route-grid.transport-route-list{display:flex;flex-direction:column;"));
   assert.ok(visual.includes(".transport-route-compact-main{display:grid;"));
+  assert.ok(workspace.includes("selectedFromLocations, selectedToLocations, routeFilterIds"),"From/To location filters must invalidate the filtered-route memo.");
   assert.ok(visual.includes(".transport-route-compact-main>.transport-route-path"));
   assert.ok(visual.includes("writing-mode:horizontal-tb!important"));
   const theme=source("src/aximach-theme-studio.css");
