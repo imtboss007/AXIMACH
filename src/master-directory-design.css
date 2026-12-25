@@ -717,3 +717,55 @@
 }
 
 .transport-directory-page .transport-route-compact-facts .transport-vehicle-chip>span:last-child{writing-mode:horizontal-tb!important;word-break:normal!important;white-space:normal!important;overflow-wrap:normal!important}
+
+
+/* V11 acceptance overrides: keep these final so earlier legacy rules cannot narrow the phone layout. */
+.ax-search-multi-menu[data-theme="dark"]{background:#142733!important;color:#e8f1f6!important;border:1px solid #36505f!important}
+.ax-search-multi-menu[data-theme="light"]{background:#fff!important;color:#1e3348!important;border:1px solid #d4dfe9!important}
+.component-master-filter-fields,.po-filter-fields{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+.component-master-page .component-master-filter-content,
+.purchase-order-page .po-filter-active-picker{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.component-master-page .module-connection-panel,
+.purchase-order-page .module-connection-panel{display:none!important}
+.transport-directory-page .transport-route-grid.transport-route-list{display:flex!important;flex-direction:column!important;gap:7px!important}
+.transport-directory-page .transport-route-compact-card{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;min-width:0!important;max-width:100%!important;padding:9px 10px!important}
+.transport-directory-page .transport-route-compact-main{
+  display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;align-items:start!important;gap:6px 8px!important;min-width:0!important;
+}
+.transport-directory-page .transport-route-compact-main>.transport-route-select{
+  grid-column:1!important;grid-row:1 / span 2!important;align-self:center!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+}
+.transport-directory-page .transport-route-compact-main>.transport-route-path{
+  grid-column:2!important;grid-row:1!important;display:grid!important;width:100%!important;min-width:0!important;
+}
+.transport-directory-page .transport-route-compact-main>.transport-route-compact-facts{
+  grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;
+  gap:6px!important;width:100%!important;min-width:0!important;padding:0!important;
+}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip{
+  display:inline-flex!important;flex:0 1 auto!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+  width:auto!important;min-width:0!important;max-width:min(100%,220px)!important;
+  color:var(--vehicle-color)!important;white-space:normal!important;
+  writing-mode:horizontal-tb!important;text-orientation:mixed!important;overflow:visible!important;
+  line-height:1.25!important;
+}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip>span:last-child{
+  display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;
+  writing-mode:horizontal-tb!important;text-orientation:mixed!important;word-break:normal!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;
+}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip svg,
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip .vehicle-custom-glyph{
+  display:inline-flex!important;flex:0 0 auto!important;width:auto!important;height:auto!important;max-width:32px!important;
+}
+.transport-directory-page .transport-route-compact-rate{margin-left:auto!important;flex:0 0 auto!important;white-space:nowrap!important}
+.transport-directory-page .transport-route-compact-vendor{flex:1 1 100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+@media(max-width:620px){
+  .transport-directory-page .transport-route-compact-main{grid-template-columns:42px minmax(0,1fr)!important;gap:6px 8px!important}
+  .transport-directory-page .transport-route-details>summary{min-height:32px;padding:6px 2px!important}
+}
