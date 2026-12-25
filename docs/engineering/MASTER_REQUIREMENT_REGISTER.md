@@ -309,3 +309,25 @@ No independent coding-agent processes, isolated agent worktrees, local inference
 **Active engineering gate:** the latest completed product acceptance at the time of the source audit was run **#7386** on head `50777d3`. Manufacturing regression, dependency audit, Windows installer, Android APK and Android 12 API 31 emulator acceptance passed. Browser acceptance retained one failure: the Machining-to-Grinding follow-on arrowhead overlaps its target Grinding cell. The factory specialist is scoped to correct this actual geometry without deleting the saved relationship or weakening the test.
 
 **Remaining:** configure `COPILOT_GITHUB_TOKEN`; then commit the activation marker, verify the three sub-agent invocations from actual Actions logs, review any resulting draft PR, and run full exact-head CI. Keep all changes on the existing AXIMACH branch/PR. No merge, deployment or release is authorised.
+
+## 20. Local open-source agent execution path — 25 Dec 2026
+
+**Purpose:** remove the Copilot secret dependency from specialist execution while retaining a pinned, open-source coding runtime and permission-separated agents.
+
+**Implementation on the existing feature branch:**
+- `.github/workflows/aximach-open-source-agent-team.yml` installs OpenCode CLI v2.6.7 and Ollama v0.40.26, then starts local inference with `qwen3.5:4b`. The model runs on the Actions runner at localhost; the workflow needs no Copilot token or external model API key.
+- `.opencode/agents/factory-arrow-fixer.md` is the only agent allowed to edit `src/FactoryFloorLayout.tsx` and `src/factory-floor-layout.css`. Filter and transport reviewers are independently invoked and read-only.
+- The agent job has `contents: read`, does not persist checkout credentials, and has no push token exposed to the model process.
+- The write-back job runs only after the agent/review and the required functional, build, and Playwright checks succeed. It rechecks that the branch has not advanced, restricts the patch to the two Factory files, commits to the existing feature branch, then dispatches `.github/workflows/build.yml` for the full Windows/Android/browser acceptance.
+- Reports and any generated patch are uploaded as a run artifact. Empty diffs do not create speculative commits.
+- `docs/engineering/AXIMACH_AGENT_REVIEW_SETUP.md` documents the local path and retains the optional Copilot/GH-AW route for a future configured token.
+
+**Critical status distinction:** the GH-AW Copilot workflow activation run **#1** (`51758488559`) reached its validation stage but failed because `COPILOT_GITHUB_TOKEN` was absent; the agent job was skipped. No Copilot agents ran. The replacement local workflow **#1** (`51760062807`) was queued at this register update; its OpenCode/Ollama installation, model inference, specialist invocations and test results remain **PENDING / NOT YET VERIFIED**. Do not mark the local agents executed until the Actions job logs prove each invocation completed.
+
+**Product corrections already committed before local-agent execution:**
+- The Purchase Order and Component Master searchable multi-select now maintains the full matching option set separately from the capped rendered list; “Select matches” therefore applies to all matching records, not only the first rendered page.
+- Transport Directory's filtered-route memo now depends on From and To location selections, avoiding stale route results after those selectors change.
+- The compact mobile Factory all-cells graph swaps the visual slots of Machining and Laser so the saved Machining-to-Grinding follow-on arrow can enter Grinding without landing on the Laser node. This is a presentation-only reorder; saved operations, relationships, route directions and sequence numbers are unchanged.
+- The Factory browser geometry assertion remains strict and now reports overlapping node IDs and arrow coordinates. No arrowhead or route relationship was removed and no test threshold was reduced.
+
+**Current branch gate:** PR #34 remains **OPEN / DRAFT / NOT MERGED**. The local agent workflow has a separate no-secret execution path, but merge, deployment and release remain explicitly unauthorised. Final acceptance must come from a completed exact-head build, Playwright browser smoke, Windows installer, Android APK, and Android 12 API 31 emulator result.
