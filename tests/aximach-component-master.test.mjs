@@ -27,8 +27,9 @@ test("Advanced column filters are progressive and component actions are compact 
   const css = source("src/company-directory.css");
   assert.match(workspace, /component-master-filters-disclosure/);
   assert.match(workspace, /onToggle=\{event=>setComponentFiltersOpen\(event\.currentTarget\.open\)\}/);
-  assert.match(workspace, /componentFiltersOpen&&<div className="contact360-filter-grid ax-search-filter-columns component-master-filter-grid"/);
-  assert.match(workspace, /id="component-master-filter-field"/);
+  assert.match(workspace, /componentFiltersOpen&&<div className="component-master-filter-content"/);
+  assert.match(workspace, /component-master-filter-fields/);
+  assert.match(workspace, /data-testid=\{"component-master-filter-field-"\+field\.id\}/);
   assert.match(workspace, /componentFilterOptions\[componentFilterField\]/);
   assert.match(workspace, /id=\{"component-master-"\+componentFilterField\+"-filter"\}/);
   const filterPanel = workspace.slice(workspace.indexOf("componentFiltersOpen&&<div className=\"contact360-filter-grid"), workspace.indexOf("</details>", workspace.indexOf("componentFiltersOpen&&<div className=\"contact360-filter-grid")));
@@ -40,7 +41,9 @@ test("Advanced column filters are progressive and component actions are compact 
   assert.match(workspace, /aria-label=\{"More actions for "\+row\.partNumber\}/);
   assert.doesNotMatch(workspace, /module-record-card-actions component-master-advanced-actions/);
   assert.match(css, /component-master-filters-disclosure/);
-  assert.match(css, /component-master-filter-field select/);
+  const masterCss=source("src/master-directory-design.css");
+  assert.match(masterCss, /component-master-filter-fields/);
+  assert.match(masterCss, /\.component-master-filter-fields button\.is-active/);
   assert.match(css, /grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css, /component-master-page\[data-component-view=\"advanced\"\] \.component-master-advanced-actions\{[\s\S]*?grid-column:1\/-1/);
   assert.match(css, /prefers-reduced-motion:reduce/);
@@ -133,3 +136,32 @@ test("Transport Directory uses search, collapsible location filters and compact 
   assert.ok(visual.includes(".transport-route-grid.transport-route-list{display:flex;flex-direction:column;"));
   assert.ok(visual.includes(".transport-route-compact-main{display:grid;"));
 });
+
+
+test("Purchase Orders uses a single searchable filter field and keeps reset semantics intact",()=>{
+  const workspace=source("src/ManufacturingMasterWorkspace.tsx");
+  const visual=source("src/master-directory-design.css");
+  assert.match(workspace,/poFilterFields\.map\(field=>/);
+  assert.match(workspace,/data-testid=\{"purchase-order-filter-field-"\+field\.id\}/);
+  assert.match(workspace,/poFilterOptions\[poFilterField\]/);
+  assert.match(workspace,/selectedPoFilterValues/);
+  assert.match(workspace,/setActivePoFilterValues/);
+  assert.match(workspace,/const clearPoFilters = \(\) =>/);
+  const panel=workspace.slice(workspace.indexOf('className="po-filter-fields"'),workspace.indexOf('</details>',workspace.indexOf('className="po-filter-fields"')));
+  assert.equal((panel.match(/<SearchableMultiSelect/g)||[]).length,1,"Purchase Orders must mount only the currently selected searchable filter.");
+  assert.match(visual,/\.po-filter-fields/);
+  assert.match(visual,/\.po-filter-fields button\.is-active/);
+});
+
+test("Searchable multi-select portal explicitly inherits the shell theme without relying on :has selectors",()=>{
+  const picker=source("src/SearchableMultiSelect.tsx");
+  const visual=source("src/master-directory-design.css");
+  assert.match(picker,/data-theme=\{menuTheme\}/);
+  assert.match(picker,/setMenuTheme\(appearance === "light" \? "light" : "dark"\)/);
+  assert.doesNotMatch(picker,/autoFocus/);
+  assert.match(picker,/const selectAllVisible = \(\) =>/);
+  assert.match(visual,/\.ax-search-multi-menu\[data-theme="dark"\]/);
+  assert.match(visual,/\.ax-search-multi-menu\[data-theme="light"\]/);
+  assert.doesNotMatch(visual,/body:has\(\.app-shell/);
+});
+
