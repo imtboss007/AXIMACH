@@ -805,3 +805,43 @@
   color:#1d5274!important;
   -webkit-text-fill-color:#1d5274!important;
 }
+
+
+/* V11 accessibility correction — directory surfaces use the active directory
+   tokens; legacy dark-register text overrides must not leak into these light
+   theme-aware registers. Keep vehicle glyph accents, but use readable text. */
+.app-shell[data-theme] .page-content .master-data-page.purchase-order-page .workspace-title-row h1,
+.app-shell[data-theme] .page-content .master-data-page.purchase-order-page .workspace-title-row h1 span,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .workspace-title-row h1,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .workspace-title-row h1 span{
+  color:var(--dir-text)!important;
+  -webkit-text-fill-color:var(--dir-text)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page.purchase-order-page .workspace-title-row p,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .workspace-title-row p{
+  color:var(--dir-muted)!important;
+  -webkit-text-fill-color:var(--dir-muted)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .master-data-page.purchase-order-page .workspace-title-row .eyebrow,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .workspace-title-row .eyebrow{
+  color:var(--dir-text)!important;
+  -webkit-text-fill-color:var(--dir-text)!important;
+  opacity:1!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .vendor-record-copy>strong,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .vendor-contact-grid strong{
+  color:var(--dir-text)!important;
+  -webkit-text-fill-color:var(--dir-text)!important;
+}
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .vendor-record-copy>small,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .vendor-contact-grid small,
+.app-shell[data-theme] .page-content .vendor-master-page.vendor-directory-clean .vendor-process-logo-chip small{
+  color:var(--dir-muted)!important;
+  -webkit-text-fill-color:var(--dir-muted)!important;
+}
+.app-shell[data-theme] .page-content .transport-directory-page .transport-route-compact-facts .transport-vehicle-chip>span:last-child{
+  color:var(--dir-text)!important;
+  -webkit-text-fill-color:var(--dir-text)!important;
+}
