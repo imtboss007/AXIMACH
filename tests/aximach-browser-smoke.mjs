@@ -2190,16 +2190,19 @@ try {
   await mobilePage.getByRole("button",{name:"Open navigation menu"}).click();
   await mobileNavigation.locator('button[title="Transport Directory"]').click();
   await mobilePage.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Transport Directory",undefined,{timeout:10000});
-  const demoToggle=mobilePage.getByRole("button",{name:"Preview multi-route demo"});
+  const demoDisclosure=mobilePage.locator(".transport-demo-disclosure");
+  const demoToggle=demoDisclosure.locator(":scope > summary");
   await demoToggle.waitFor({state:"visible",timeout:10000});
   await demoToggle.click();
   try {
-    await mobilePage.getByRole("button",{name:"Close route demo"}).waitFor({state:"visible",timeout:10000});
+    await mobilePage.getByRole("button",{name:"Close transport demo"}).waitFor({state:"visible",timeout:10000});
     await mobilePage.locator("#transport-demo-preview .transport-demo-panel").waitFor({state:"visible",timeout:15000});
   } catch(error) {
     const diagnostic=await mobilePage.evaluate(()=>({
       activeModule:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||"",
       demoButtons:[...document.querySelectorAll("button")].filter(button=>/multi-route demo|Close route demo|Close transport demo/i.test(button.textContent+" "+button.getAttribute("aria-label"))).map(button=>({text:button.textContent?.trim(),label:button.getAttribute("aria-label"),expanded:button.getAttribute("aria-expanded"),visible:!!(button.getBoundingClientRect().width&&button.getBoundingClientRect().height)})),
+      demoDisclosureFound:Boolean(document.querySelector(".transport-demo-disclosure")),
+      demoDisclosureOpen:Boolean(document.querySelector(".transport-demo-disclosure")?.open),
       demoPanelCount:document.querySelectorAll("#transport-demo-preview .transport-demo-panel").length,
       demoHeadingCount:document.querySelectorAll("#transport-demo-preview .transport-demo-heading").length
     }));
