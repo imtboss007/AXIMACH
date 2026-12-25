@@ -140,6 +140,7 @@ test("Transport Directory uses search, collapsible location filters and compact 
   assert.ok(visual.includes("writing-mode:horizontal-tb!important"));
   const theme=source("src/aximach-theme-studio.css");
   assert.ok(!theme.includes(".transport-vehicle-chip>span:last-child{color:#26394d!important"));
+  assert.ok(!theme.includes(".transport-vehicle-chip.vehicle-heavy-tempo{"));
 });
 
 
