@@ -84,10 +84,15 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
     if (!phone) counts.withoutNumber++;
     if (!keys.length && !phone) continue;
 
+    const sourceContactId = keys[0] || "";
+    const archivedByIdentity = data.contactProfiles.some(row => row.deletedAt
+      && ((sourceContactId && clean(row.sourceContactId) === sourceContactId)
+        || (phone && phonesFor(row).includes(phone))));
+    if (archivedByIdentity) continue;
+
     const profileIndex = findExistingProfile(data.contactProfiles, keys, phone);
     const masterMatches = masterMatchesByPhone(data, phone);
     const masterMatch = masterMatches.length === 1 ? masterMatches[0] : null;
-    const sourceContactId = keys[0] || "";
 
     if (profileIndex >= 0) {
       const old = data.contactProfiles[profileIndex];
