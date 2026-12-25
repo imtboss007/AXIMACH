@@ -1968,7 +1968,23 @@ try {
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Component Directory");
+  await page.locator(".component-master-page").waitFor({state:"visible",timeout:10000});
   const followUpTrigger = page.getByRole("button", { name: /Follow-up people/ });
+  const followUpDockState = await page.evaluate(() => {
+    const shell=document.querySelector(".app-shell");
+    const dock=shell?.querySelector(".ax-followup-assignment-dock");
+    const style=dock?getComputedStyle(dock):null;
+    return {
+      activeTitle:document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title")||null,
+      componentPageVisible:Boolean(document.querySelector(".component-master-page")?.getBoundingClientRect().height),
+      dockFound:Boolean(dock),
+      display:style?.display||null,
+      visibility:style?.visibility||null,
+      routeFlowInstances:shell?.querySelectorAll(".route-flow-workspace").length||0,
+      manufacturingUniverseInstances:shell?.querySelectorAll(".manufacturing-universe-workspace").length||0
+    };
+  });
+  console.log("FOLLOW-UP DOCK STATE AFTER COMPONENT DIRECTORY MOUNT",JSON.stringify(followUpDockState));
   await followUpTrigger.waitFor({ state: "visible", timeout: 10000 });
   await followUpTrigger.click();
   const followUpPanel = page.locator(".ax-followup-assignment-panel");
