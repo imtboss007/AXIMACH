@@ -347,11 +347,6 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:#126747!important;
   -webkit-text-fill-color:#126747!important;
 }
-.app-shell[data-theme] .page-content .transport-vehicle-chip.vehicle-heavy-tempo{
-  color:#7b2b40!important;
-  -webkit-text-fill-color:#7b2b40!important;
-}
-
 
 /* WCAG AA fixes for remaining dense operational and manufacturing summaries. */
 .app-shell[data-theme] .page-content .vendor-record-copy .vendor-process-logo-chip small{color:#c5d4e3!important;-webkit-text-fill-color:#c5d4e3!important}
