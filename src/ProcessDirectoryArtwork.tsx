@@ -397,7 +397,7 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <path d="m118 20 12-9 5 5-9 12-6 1Z" fill="#92aab9" stroke="#d1e1e8"/>
     </> : null}
 
-    {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" || kind === "reamer" || kind === "tap" || kind === "threadMill" || kind === "boring" || kind === "counterbore" || kind === "countersink" || kind === "endMill" || kind === "faceMill" || kind === "ballMill" || kind === "slotMill" || kind === "chamfer" || kind === "insert" || kind === "grooving" || kind === "parting" || kind === "knurl" || kind === "broach" || kind === "hob" || kind === "saw" || kind === "grindingWheel" || kind === "honing" || kind === "lapping" || kind === "weldTorch" || kind === "laserHead" || kind === "pressTool" || kind === "assembly" || kind === "torque" ? <>
+    {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" || kind === "reamer" || kind === "tap" || kind === "threadMill" || kind === "boring" || kind === "counterbore" || kind === "countersink" || kind === "endMill" || kind === "faceMill" || kind === "ballMill" || kind === "slotMill" || kind === "chamfer" || kind === "insert" || kind === "grooving" || kind === "parting" || kind === "knurl" || kind === "broach" || kind === "hob" || kind === "saw" || kind === "grindingWheel" || kind === "honing" || kind === "lapping" || kind === "pressTool" || kind === "assembly" || kind === "torque" ? <>
       {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" ? <>
         <path d="m65 13 18 4 1 17-9 52-9 14-8-15 7-51Z" fill={steel} stroke="#d9e7ed" strokeWidth="1.7"/>
         <path d="m68 33 16 5-9 36-9-7Z" fill="#29485e"/>
