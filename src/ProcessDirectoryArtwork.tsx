@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 type ArtKind =
   | "vmc" | "lathe" | "grinder" | "edm" | "laserCutter" | "laserHead" | "weldStation" | "weldTorch"
-  | "press" | "pressTool" | "furnace" | "coatingGun" | "cmm" | "inspection" | "robot"
-  | "forklift" | "conveyor" | "freight" | "package" | "microscope" | "profilometer" | "spectrometer"
+  | "press" | "hydraulicPress" | "brake" | "plasma" | "waterjet" | "router" | "injectionMolding" | "pressTool" | "furnace" | "coatingGun" | "cmm" | "inspection" | "robot"
+  | "forklift" | "conveyor" | "freight" | "package" | "microscope" | "profilometer" | "spectrometer" | "hmc" | "fiveAxis" | "swiss" | "surfaceGrinder" | "cylGrinder" | "gearGrinder"
   | "hardness" | "caliper" | "micrometer" | "heightGauge" | "gaugeBlock" | "anodizing" | "plating"
   | "paintBooth" | "quench" | "ultrasonic" | "shotBlast" | "additive" | "foundry" | "forging"
   | "stamping" | "hydraulicPump" | "compressor" | "pump" | "motor" | "bearing" | "gear" | "shaft"
@@ -36,16 +36,16 @@ function classify(label: string, category = ""): ArtKind {
     [/forging press|forging/, "forging"], [/stamping press|stamping/, "stamping"],
     [/riveter|riveting/, "pressTool"], [/torque wrench|torque tightening/, "torque"],
     [/assembly tool|assembly/, "assembly"], [/^vmc|vertical machining/, "vmc"],
-    [/five.axis|5.axis|horizontal machining|^hmc/, "vmc"], [/cnc machining centre|cnc machining center|cnc machine|machining centre|machining center/, "vmc"],
-    [/swiss.type lathe|swiss lathe|sliding.headstock|cnc lathe|turning centre|turning center|lathe machine/, "lathe"],
-    [/gear grinder|cylindrical grinder|surface grinder|grinding machine|^grinding/, "grinder"],
+    [/five.axis|5.axis/, "fiveAxis"], [/horizontal machining|^hmc/, "hmc"], [/cnc machining centre|cnc machining center|cnc machine|machining centre|machining center/, "vmc"],
+    [/swiss.type lathe|swiss lathe|sliding.headstock/, "swiss"], [/cnc lathe|turning centre|turning center|lathe machine/, "lathe"],
+    [/gear grinder/, "gearGrinder"], [/cylindrical grinder/, "cylGrinder"], [/surface grinder/, "surfaceGrinder"], [/grinding machine|^grinding/, "grinder"],
     [/edm machine|spark erosion|wire edm/, "edm"], [/laser cutting machine|laser cutter/, "laserCutter"],
-    [/welding station|welding cell|welding machine/, "weldStation"], [/hydraulic press|press brake|sheet.metal brake|plasma cutter|waterjet|cnc router/, "press"],
+    [/welding station|welding cell|welding machine/, "weldStation"], [/hydraulic press/, "hydraulicPress"], [/press brake|sheet.metal brake/, "brake"], [/plasma cutter|plasma cutting/, "plasma"], [/waterjet/, "waterjet"], [/cnc router/, "router"], [/injection mould|injection mold|injection molding/, "injectionMolding"],
     [/robot arm|robotic/, "robot"], [/cmm machine|coordinate measuring/, "cmm"],
     [/forklift/, "forklift"], [/chip conveyor|swarf conveyor|conveyor/, "conveyor"],
     [/sea freight|shipping container|ocean freight|air freight|air cargo|rail freight|rail cargo|transport|dispatch/, "freight"],
     [/warehouse rack|storage rack|packaging box|packing carton|packaging/, "package"],
-    [/hydraulic power unit|hydraulic pump|coolant pump|air compressor|compressor/, "hydraulicPump"],
+    [/hydraulic power unit|hydraulic pump|coolant pump/, "hydraulicPump"], [/air compressor|compressor/, "compressor"],
     [/industrial pump|pump/, "pump"], [/electric motor|motor/, "motor"], [/bearing/, "bearing"],
     [/precision gear|^gear$/, "gear"], [/precision shaft|^shaft$/, "shaft"], [/fastener|bolt|stud|nut|washer/, "fastener"],
     [/valve/, "valve"], [/raw material stock|material stock|bar stock/, "stock"], [/component block|machined component/, "component"]
@@ -62,7 +62,7 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
   const cyan = "url(#" + id + "-cyan)";
   const glass = "url(#" + id + "-glass)";
   const machineKinds: ArtKind[] = [
-    "vmc","lathe","grinder","edm","laserCutter","weldStation","press","furnace","cmm","robot",
+    "vmc","hmc","fiveAxis","lathe","swiss","grinder","surfaceGrinder","cylGrinder","gearGrinder","edm","laserCutter","weldStation","press","hydraulicPress","brake","plasma","waterjet","router","injectionMolding","furnace","cmm","robot",
     "forklift","conveyor","freight","package","anodizing","plating","paintBooth","quench","ultrasonic",
     "shotBlast","additive","foundry","forging","stamping","hydraulicPump","compressor","pump","motor"
   ];
