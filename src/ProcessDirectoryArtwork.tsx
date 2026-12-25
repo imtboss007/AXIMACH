@@ -471,8 +471,6 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
         {kind === "honing" ? <><path d="m53 15 38 8-2 12-31-6-10 50-12 17-7-17 15-56Z" fill={steel} stroke="#e0eaf0" strokeWidth="2"/><path d="m48 52 32 6-4 20-32-6Z" fill="#708b9e" stroke="#d5e2e9"/><path d="m47 59 29 6m-31 5 27 6" stroke="#dbe8ed" strokeWidth="2"/></> :
         <><path d="m22 63 49-26 57 10-50 27Z" fill="#e3edf1" stroke="#708b9d"/><path d="m22 63 56 11v22L22 84Z" fill={steel} stroke="#a5bbc7"/><path d="m78 74 50-27v22L78 96Z" fill={dark} stroke="#7996a8"/><path d="m38 65 40 9m-31 4 34 8" stroke="#526f83" strokeWidth="2"/></>}
       </> : null}
-      {kind === "weldTorch" ? <path d="m30 22 22-12 22 12-14 17-18-4-12 23-14-7Z" fill={steel} stroke="#e3edf1" strokeWidth="2"/> : null}
-      {kind === "laserHead" ? <path d="m49 17 34 8-12 17-26-8Zm-4 33 23 7-8 20-21-7Zm8 42 10 3-5 10-9-3Z" fill={steel} stroke="#e3edf1" strokeWidth="2"/> : null}
       {kind === "pressTool" ? <path d="m32 25 80 10v17l-80-10Zm15 17 50 6v24l-50-6Zm20 23 10 1v20l-10-1Z" fill={steel} stroke="#dbe7ed" strokeWidth="2"/> : null}
       {kind === "assembly" || kind === "torque" ? <><path d="m39 26 22-15 19 21-16 15Z" fill={steel} stroke="#e2edf1"/><path d="m64 42 22 21-13 13-21-24Z" fill={dark} stroke="#c0d1da"/><path d="m79 60 29 26-10 10-29-27Z" fill="#9bb2bf" stroke="#e5edf2"/></> : null}
     </> : null}
