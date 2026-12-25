@@ -99,10 +99,11 @@ jobs:
         shell: bash
         env:
           OLLAMA_CONTEXT_LENGTH: "65536"
+          HERMES_HOME: ${{ runner.temp }}/hermes-home
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.hermes"
-          cat > "$HOME/.hermes/config.yaml" <<'YAML'
+          mkdir -p "$HERMES_HOME"
+          cat > "$HERMES_HOME/config.yaml" <<'YAML'
           model:
             default: qwen3.5:4b
             provider: custom
@@ -140,7 +141,7 @@ jobs:
           HERMES_HOME: ${{ runner.temp }}/hermes-home
         run: |
           set -euo pipefail
-          mkdir -p "$HERMES_HOME"
+          test -s "$HERMES_HOME/config.yaml"
           cat > "$RUNNER_TEMP/aximach-hermes-review-prompt.md" <<'PROMPT'
           You are the AXIMACH review coordinator on the exact checked-out PR #34 commit.
 
