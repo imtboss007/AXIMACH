@@ -362,11 +362,19 @@ export default function FactoryFloorLayout({
   const displayedZones=focusOnly?focusZones:zones;
   const graphPositions=useMemo(()=>{
     const positions=new Map<string,{x:number;y:number}>();
+    // In the mobile all-cell grid, keep the saved Machining → Grinding route
+    // adjacent. Laser takes Machining's former final slot so it no longer sits
+    // directly under Grinding's bottom arrowhead. This changes presentation only.
+    const machiningIndex=displayedZones.findIndex(zone=>zone.kind==="machining");
+    const laserIndex=displayedZones.findIndex(zone=>zone.kind==="laser");
     displayedZones.forEach((zone,index)=>{
+      const mobileSlotIndex=compactAllCells&&machiningIndex>=0&&laserIndex>=0
+        ?zone.kind==="machining"?laserIndex:zone.kind==="laser"?machiningIndex:index
+        :index;
       const position=focusOnly
         ?{x:0,y:index*202}
         :compactAllCells
-          ?{x:(index%2)*360,y:Math.floor(index/2)*194}
+          ?{x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*194}
           :{x:(index%3)*340,y:Math.floor(index/3)*184};
       positions.set(zone.id,position);
     });
