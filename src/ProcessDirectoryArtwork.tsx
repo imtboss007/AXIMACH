@@ -8,6 +8,8 @@ type ArtKind =
 
 function classify(label: string, category = ""): ArtKind {
   const value = (label + " " + category).toLowerCase().replace(/[_-]+/g, " ");
+  const identity = label.toLowerCase().replace(/[_-]+/g, " ").trim();
+  if (/^(turning insert|threading insert|grooving tool|parting tool)$/.test(identity)) return "insert";
   // Explicit equipment identities take precedence over the operation/tool terms that may follow them.
   if (/\bvmc\b|vertical machining|five axis|5 axis|\bhmc\b|horizontal machining|cnc machining|machining centre|machining center|cnc machine|milling machine/.test(value)) return "vmc";
   if (/cnc turning|lathe|turning centre|turning center|swiss type/.test(value)) return "lathe";
