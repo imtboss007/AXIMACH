@@ -15,7 +15,7 @@ test("Component Master resets to Simple on entry and offers an explicit Advanced
   assert.match(workspace, />Advanced<\/button>/);
   assert.match(workspace, /data-component-view=\{moduleId==="components"\?componentViewMode:undefined\}/);
   assert.match(workspace, /componentViewMode==="advanced" && <section className="surface-panel master-column-filters"/);
-  assert.match(workspace, /componentViewMode==="advanced" && <div className="module-action-bar po-bulk-actions"/);
+  assert.match(workspace, /componentViewMode==="advanced" && <details className="component-master-bulk-disclosure"/);
   assert.match(workspace, /componentViewMode==="advanced" && <details className="component-master-library-disclosure"/);
   assert.match(workspace, /moduleId !== "companies" && moduleId !== "purchasing" && moduleId !== "components"/);
   assert.match(workspace, /component-master-bulk-disclosure/);

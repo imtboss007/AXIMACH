@@ -251,7 +251,7 @@ function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:numb
             right:Math.max(value.right,x+width),bottom:Math.max(value.bottom,y+height)};
         },{left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
         const graphWidth=Math.max(1,bounds.right-bounds.left),graphHeight=Math.max(1,bounds.bottom-bounds.top);
-        const padding=22;
+        const padding=30;
         const zoom=Math.max(.12,Math.min(1.2,(paneWidth-padding*2)/graphWidth,(paneHeight-padding*2)/graphHeight));
         const x=(paneWidth-graphWidth*zoom)/2-bounds.left*zoom;
         const y=(paneHeight-graphHeight*zoom)/2-bounds.top*zoom;
@@ -276,7 +276,7 @@ function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:numb
         right:Math.max(value.right,x+width),bottom:Math.max(value.bottom,y+height)};
     },{left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
     const graphWidth=Math.max(1,bounds.right-bounds.left),graphHeight=Math.max(1,bounds.bottom-bounds.top);
-    const padding=22,paneWidth=pane.clientWidth,paneHeight=pane.clientHeight;
+    const padding=30,paneWidth=pane.clientWidth,paneHeight=pane.clientHeight;
     const zoom=Math.max(.12,Math.min(1.2,(paneWidth-padding*2)/graphWidth,(paneHeight-padding*2)/graphHeight));
     void setViewport({x:(paneWidth-graphWidth*zoom)/2-bounds.left*zoom,
       y:(paneHeight-graphHeight*zoom)/2-bounds.top*zoom,zoom},{duration:0});
