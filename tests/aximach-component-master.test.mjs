@@ -136,6 +136,10 @@ test("Transport Directory uses search, collapsible location filters and compact 
   assert.ok(visual.includes(".transport-filter-disclosure>summary"));
   assert.ok(visual.includes(".transport-route-grid.transport-route-list{display:flex;flex-direction:column;"));
   assert.ok(visual.includes(".transport-route-compact-main{display:grid;"));
+  assert.ok(visual.includes(".transport-route-compact-main>.transport-route-path"));
+  assert.ok(visual.includes("writing-mode:horizontal-tb!important"));
+  const theme=source("src/aximach-theme-studio.css");
+  assert.ok(!theme.includes(".transport-vehicle-chip>span:last-child{color:#26394d!important"));
 });
 
 
