@@ -112,7 +112,7 @@ export default function TransportDirectoryWorkspace({ onBack, onNotice, notice, 
   };
   const edit = (route: TransportRouteRecord) => {
     setEditingId(route.id); setVendorId(route.vendorId); setFromLocation(route.fromLocation); setToLocation(route.toLocation);
-    setTripDirection(route.tripDirection||"One-way"); setWaypointsText((route.waypoints||[]).join("\n")); setVehicleType(route.vehicleType); setFixedAmount(String(route.fixedAmount || "")); setNotes(route.notes || ""); setRouteFormOpen(true);
+    setTripDirection(route.tripDirection||"One-way"); setWaypointsText((route.waypoints||[]).join("\n")); setVehicleType(route.vehicleType); setFixedAmount(String(route.fixedAmount || "")); setNotes(route.notes || ""); setRouteFormOpen(true); window.requestAnimationFrame(()=>document.getElementById("transport-route-form")?.scrollIntoView({behavior:"smooth",block:"start"}));
   };
   const archive = (route: TransportRouteRecord) => {
     if (!window.confirm("Archive this transport route? Existing component transport entries and their saved rates will remain unchanged.")) return;
@@ -144,6 +144,22 @@ export default function TransportDirectoryWorkspace({ onBack, onNotice, notice, 
         <p className="transport-filter-result">Showing {filtered.length} of {routes.length} saved routes</p>
       </section>
     </details>
+    {routeFormOpen && (
+    <section id="transport-route-form" className="surface-panel transport-route-form-panel">
+      <div className="panel-heading"><div><h3>{editingId ? "Edit fixed route rate" : "Add transport route"}</h3><p>Save one rate for each route, vehicle and trip pattern. Multi-stop routes can include ordered pickup, drop and transfer locations.</p></div><Truck size={19}/></div>
+      <div className="module-form-grid">
+        <SearchablePicker id="transport-route-vendor" label="Transport vendor *" value={vendorId} placeholder="Type vendor name or contact…" options={vendors.map(vendor=>({id:vendor.id,label:vendor.company+" · "+(vendor.contact||"Contact not set")}))} onChange={setVendorId}/>
+        <label>From location *<input value={fromLocation} onChange={event => setFromLocation(event.target.value)} placeholder="Pickup location"/></label>
+        <label>To location *<input value={toLocation} onChange={event => setToLocation(event.target.value)} placeholder="Delivery location"/></label>
+        <SearchablePicker id="transport-route-direction" label="Trip pattern *" value={tripDirection} options={tripDirectionOptions} onChange={value=>setTripDirection(value as TransportTripDirection)}/>
+        {tripDirection==="Multi-stop"&&<label className="module-form-wide">Intermediate stops *<textarea rows={4} value={waypointsText} onChange={event=>setWaypointsText(event.target.value)} placeholder={"Enter one stop per line, in travel order\nExample: Supplier A\nSubcontractor B\nInspection Hub"}/><small>These stops are saved with this rate and copied into each new component transport leg that uses it.</small></label>}
+         <VehicleTypePicker id="transport-route-vehicle" label="Vehicle type *" value={vehicleType} placeholder="Search vehicle class…" options={vehicleOptions} onChange={setVehicleType}/>
+        <label>Fixed amount (₹) *<input inputMode="decimal" type="number" min="0" step="0.01" value={fixedAmount} onChange={event => setFixedAmount(event.target.value)} placeholder="Enter agreed route rate"/></label>
+        <label className="editor-wide">Notes<input value={notes} onChange={event => setNotes(event.target.value)} placeholder="Validity, loading terms, waiting charges or agreement reference"/></label>
+      </div>
+      <div className="module-form-actions"><button className="button-primary" onClick={save}><Plus size={14}/>{editingId ? "Save route rate" : "Add route rate"}</button>{editingId && <button className="button-quiet" onClick={reset}>Cancel edit</button>}</div>
+    </section>
+    )}
     <div className="module-action-bar po-bulk-actions transport-selection-toolbar">
       <label><input type="checkbox" checked={filtered.length>0&&filtered.every(route=>selectedRouteIds.includes(route.id))} onChange={event=>selectVisibleRoutes(event.target.checked)}/> Select visible routes</label>
       <span className="module-number">{selectedRouteIds.filter(id=>routes.some(route=>route.id===id)).length} SELECTED</span>
@@ -189,22 +205,6 @@ export default function TransportDirectoryWorkspace({ onBack, onNotice, notice, 
         </article>;
       })}</div> : <div className="module-empty-state"><MapPin size={24}/><h3>{search?"No matching routes":"No transport routes yet"}</h3><p>Add a route and agreed amount. No vendor, route or rate is fabricated.</p></div>}
     </section>
-    {routeFormOpen && (
-    <section id="transport-route-form" className="surface-panel transport-route-form-panel">
-      <div className="panel-heading"><div><h3>{editingId ? "Edit fixed route rate" : "Add transport route"}</h3><p>Save one rate for each route, vehicle and trip pattern. Multi-stop routes can include ordered pickup, drop and transfer locations.</p></div><Truck size={19}/></div>
-      <div className="module-form-grid">
-        <SearchablePicker id="transport-route-vendor" label="Transport vendor *" value={vendorId} placeholder="Type vendor name or contact…" options={vendors.map(vendor=>({id:vendor.id,label:vendor.company+" · "+(vendor.contact||"Contact not set")}))} onChange={setVendorId}/>
-        <label>From location *<input value={fromLocation} onChange={event => setFromLocation(event.target.value)} placeholder="Pickup location"/></label>
-        <label>To location *<input value={toLocation} onChange={event => setToLocation(event.target.value)} placeholder="Delivery location"/></label>
-        <SearchablePicker id="transport-route-direction" label="Trip pattern *" value={tripDirection} options={tripDirectionOptions} onChange={value=>setTripDirection(value as TransportTripDirection)}/>
-        {tripDirection==="Multi-stop"&&<label className="module-form-wide">Intermediate stops *<textarea rows={4} value={waypointsText} onChange={event=>setWaypointsText(event.target.value)} placeholder={"Enter one stop per line, in travel order\nExample: Supplier A\nSubcontractor B\nInspection Hub"}/><small>These stops are saved with this rate and copied into each new component transport leg that uses it.</small></label>}
-         <VehicleTypePicker id="transport-route-vehicle" label="Vehicle type *" value={vehicleType} placeholder="Search vehicle class…" options={vehicleOptions} onChange={setVehicleType}/>
-        <label>Fixed amount (₹) *<input inputMode="decimal" type="number" min="0" step="0.01" value={fixedAmount} onChange={event => setFixedAmount(event.target.value)} placeholder="Enter agreed route rate"/></label>
-        <label className="editor-wide">Notes<input value={notes} onChange={event => setNotes(event.target.value)} placeholder="Validity, loading terms, waiting charges or agreement reference"/></label>
-      </div>
-      <div className="module-form-actions"><button className="button-primary" onClick={save}><Plus size={14}/>{editingId ? "Save route rate" : "Add route rate"}</button>{editingId && <button className="button-quiet" onClick={reset}>Cancel edit</button>}</div>
-    </section>
-    )}
     <details className="transport-demo-disclosure" onToggle={event=>setShowTransportDemo(event.currentTarget.open)}>
       <summary>Preview multi-route demo</summary>
       {showTransportDemo && <div id="transport-demo-preview"><TransportRoutingDemo onClose={()=>setShowTransportDemo(false)}/></div>}
