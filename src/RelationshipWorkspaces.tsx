@@ -247,7 +247,7 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,onSch
         {row.linkedType==="unassigned"&&<small className="contact360-muted">Imported / saved without a verified company, customer or vendor link.</small>}
         {row.history&&<p className="contact360-history">{row.history}</p>}
         <div className="contact360-actions">
-         {row.phone&&<a className="button-quiet compact-button" href={"tel:"+row.phone}><Phone size={13}/> Call</a>}
+         {hasPhone&&<a className="button-quiet compact-button" href={"tel:"+phone}><Phone size={13}/> Call</a>}
          {hasPhone&&<a className="button-quiet compact-button" href={"https://wa.me/"+phoneDigits} target="_blank" rel="noreferrer"><MessageCircle size={13}/> WhatsApp</a>}
          {row.email&&<a className="button-quiet compact-button" href={"mailto:"+row.email}><Mail size={13}/> Email</a>}
          {hasPhone&&onScheduleContact&&<button className="button-primary compact-button" onClick={()=>scheduleContact(row)}><CalendarClock size={13}/> Follow up</button>}
