@@ -30,15 +30,15 @@ function phonesFor(record) {
 }
 
 function masterMatchesByPhone(data, phone, identityKeys = []) {
-  if (!phone) return [];
+  if (!phone && !identityKeys.length) return [];
   const matches = [];
   for (const row of data.companies || []) {
-    if (!row.deletedAt && normalizeWhatsAppPhone(row.phone) === phone && row.contactPerson?.trim()) {
+    if (phone && !row.deletedAt && normalizeWhatsAppPhone(row.phone) === phone && row.contactPerson?.trim()) {
       matches.push({ linkedType: "company", linkedId: row.id, name: row.contactPerson.trim(), role: "Company contact", email: row.email || "", address: row.address || "", phone: row.phone || "" });
     }
   }
   for (const row of data.customers || []) {
-    if (!row.deletedAt && normalizeWhatsAppPhone(row.phone) === phone && (row.primaryContact?.trim() || row.displayName || row.legalName)) {
+    if (phone && !row.deletedAt && normalizeWhatsAppPhone(row.phone) === phone && (row.primaryContact?.trim() || row.displayName || row.legalName)) {
       matches.push({ linkedType: "customer", linkedId: row.id, name: row.primaryContact?.trim() || row.displayName || row.legalName, role: "Customer contact", email: row.email || "", address: row.shippingAddress || row.billingAddress || "", phone: row.phone || "" });
     }
   }
