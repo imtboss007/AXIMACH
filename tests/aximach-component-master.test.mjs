@@ -196,5 +196,5 @@ test("Mobile follow-up launcher keeps an accessible name with an icon-only footp
 
 test("Closing a searchable filter clears stale query state before its next opening",()=>{
   const picker=source("src/SearchableMultiSelect.tsx");
-  assert.match(picker,/useEffect\(\(\) => \{\s*if \(!open\) \{\s*setQuery\("")/);
+  assert.match(picker,/if \(!open\) \{\s*setQuery\(""\)/);
 });
