@@ -262,3 +262,20 @@ The superseding execution ledger is [P0–P7_EXECUTION_STATUS.md](P0-P7_EXECUTIO
 - P7 the line-item register and source/quality records remain the authoritative traceability sources; per-leaf evidence reconciliation is open.
 
 No independent coding-agent processes, isolated agent worktrees, local inference runtime, paid model provider, merge, release or deployment are claimed.
+
+
+## 11. User V11 screenshot-correction addendum — 25 Dec 2026
+
+**Source / recovery boundary:** the current conversation contains the user-supplied Universal Master Prompt V11 and five screenshots. The exact full prior AXIMACH chat transcript remains unavailable; conversation recovery is PARTIAL. Repository source and current workflow evidence are verified separately. Do not treat old screenshot claims as proof of the present build.
+
+**Selected implementation principles:** P0/P1 first; one searchable filter field at a time; progressive disclosure; predictable empty/all/selected states; visible theme inheritance; compact scan hierarchy; horizontal vehicle badges; responsive content-first card geometry. No new styling framework, paid service or runtime dependency was introduced. VFX, shader, 3D, agent-framework and launch-directory catalogue items are not suitable for this focused data-register repair and remain separate assessment work.
+
+| Task | Scope | Status at commit eca6242 | Evidence / next verification |
+|---|---|---|---|
+| V11-PO-01 | Replace seven stacked Purchase Order pickers with seven field facets and one searchable multi-select | IMPLEMENTED | src/ManufacturingMasterWorkspace.tsx; new browser acceptance checks selection and reset; await Actions. |
+| V11-COMP-01 | Replace Component Master native filter-field select with six compact field facets and one searchable multi-select | IMPLEMENTED | src/ManufacturingMasterWorkspace.tsx; source regression and browser acceptance updated; await Actions. |
+| V11-PORTAL-01 | Make search popup theme explicit on portal and avoid auto-focusing mobile keyboard | IMPLEMENTED | src/SearchableMultiSelect.tsx, src/master-directory-design.css; browser theme/empty-result checks added; await Actions. |
+| V11-TRANSPORT-01 | Force a horizontal vehicle badge, keep rate/vendor facts in the content column, and prevent narrow vertical card strips | IMPLEMENTED | src/master-directory-design.css, src/aximach-theme-studio.css; mobile geometry acceptance added; await Actions. |
+| V11-NEXT-01 | Keep Component Master and Purchase Orders free of the unrelated Next Workflow panel | EXISTING IMPLEMENTATION RETAINED | React render conditions already exclude both modules; CSS also hides any stray connection panel. Recheck browser screenshot. |
+
+**Not yet verified:** all newly committed UI, visual and mobile acceptance changes until the latest-head GitHub Actions workflows complete. The earlier run #7351 is historical and cannot validate these newer commits. No merge, release or deployment is authorised.
