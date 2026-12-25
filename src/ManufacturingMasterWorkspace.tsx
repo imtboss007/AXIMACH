@@ -168,6 +168,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const [poComponentFilters, setPoComponentFilters] = useState<string[]>([]);
   const [poCustomerFilters, setPoCustomerFilters] = useState<string[]>([]);
   const [poStatusFilters, setPoStatusFilters] = useState<string[]>([]);
+  const [poFilterField, setPoFilterField] = useState<"number"|"company"|"issueDate"|"delivery"|"component"|"customer"|"status">("number");
   const [openedPoId, setOpenedPoId] = useState("");
   useEffect(() => {
     if (moduleId === "companies") {
@@ -178,6 +179,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
       setSearch(navigationContext?.subtab==="machines"?"":target?.name||"");
     }
     if (moduleId === "purchasing") {
+      setPoFilterField("number");
       setPoCompanyFilters(navigationContext?.companyId ? [navigationContext.companyId] : []);
       setPoComponentFilters(navigationContext?.componentId ? [navigationContext.componentId] : []);
       setSearch("");
@@ -296,7 +298,66 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     else if(componentFilterField==="drawing")setComponentDrawingFilters(next);
     else setComponentUnitFilters(next);
   };
-  const filteredOrders = useMemo(() => orders.filter(p => (p.number + " " + companyName(p.companyId) + " " + customerName(p.customerId) + " " + p.lines.map(l => componentName(l.componentId)).join(" ")).toLowerCase().includes(search.toLowerCase().trim())
+  const componentFilterCounts = {
+    company:componentCompanyFilters.length,number:componentNumberFilters.length,name:componentNameFilters.length,
+    revision:componentRevisionFilters.length,drawing:componentDrawingFilters.length,unit:componentUnitFilters.length
+  };
+  const componentFilterFields:Array<{id:typeof componentFilterField;label:string}>=[
+    {id:"company",label:"Company"},{id:"number",label:"Part number"},{id:"name",label:"Name"},
+    {id:"revision",label:"Revision"},{id:"drawing",label:"Drawing"},{id:"unit",label:"Unit"}
+  ];
+  const poFilterFieldLabels = {
+    number:"PO number",company:"Company",issueDate:"Issue date",delivery:"Target delivery",
+    component:"Component",customer:"Customer / buyer",status:"PO status"
+  } as const;
+  const poFilterOptions = useMemo(() => ({
+    number:[...new Set(orders.map(row=>row.number).filter(Boolean))].sort().map(value=>({id:value,label:value})),
+    company:companies.map(row=>({id:row.id,label:row.name})),
+    issueDate:[...new Set(orders.map(row=>row.issueDate||"—"))].sort().map(value=>({id:value,label:value})),
+    delivery:[...new Set(orders.map(row=>row.targetDelivery||"—"))].sort().map(value=>({id:value,label:value})),
+    component:components.map(row=>({id:row.id,label:row.partNumber+" · "+row.name})),
+    customer:customers.map(row=>({id:row.id,label:row.displayName||row.legalName})),
+    status:[...new Set(orders.map(row=>row.status).filter(Boolean))].sort().map(value=>({id:value,label:value}))
+  }),[orders,companies,components,customers]);
+  const poFilterFieldIds = {
+    number:"number",company:"company",issueDate:"issue-date",delivery:"delivery",
+    component:"component",customer:"customer",status:"status"
+  } as const;
+  const poFilterCounts = {
+    number:poNumberFilters.length,company:poCompanyFilters.length,issueDate:poIssueDateFilters.length,
+    delivery:poDeliveryFilters.length,component:poComponentFilters.length,customer:poCustomerFilters.length,
+    status:poStatusFilters.length
+  };
+  const poFilterSelectionCount = Object.values(poFilterCounts).reduce((sum,value)=>sum+value,0);
+  const selectedPoFilterValues = poFilterField==="number"?poNumberFilters:
+    poFilterField==="company"?poCompanyFilters:
+    poFilterField==="issueDate"?poIssueDateFilters:
+    poFilterField==="delivery"?poDeliveryFilters:
+    poFilterField==="component"?poComponentFilters:
+    poFilterField==="customer"?poCustomerFilters:poStatusFilters;
+  const setActivePoFilterValues = (next:string[]) => {
+    if(poFilterField==="number")setPoNumberFilters(next);
+    else if(poFilterField==="company")setPoCompanyFilters(next);
+    else if(poFilterField==="issueDate")setPoIssueDateFilters(next);
+    else if(poFilterField==="delivery")setPoDeliveryFilters(next);
+    else if(poFilterField==="component")setPoComponentFilters(next);
+    else if(poFilterField==="customer")setPoCustomerFilters(next);
+    else setPoStatusFilters(next);
+  };
+  const clearPoFilters = () => {
+    setSearch("");setPoCompanyFilters([]);setPoNumberFilters([]);setPoIssueDateFilters([]);
+    setPoDeliveryFilters([]);setPoComponentFilters([]);setPoCustomerFilters([]);setPoStatusFilters([]);
+    setPoFilterField("number");
+  };
+  const poFilterFields:Array<{id:typeof poFilterField;label:string}>=[
+    {id:"number",label:"PO no."},{id:"company",label:"Company"},{id:"issueDate",label:"Issue date"},
+    {id:"delivery",label:"Delivery"},{id:"component",label:"Component"},{id:"customer",label:"Buyer"},
+    {id:"status",label:"Status"}
+  ];
+  const filteredOrders = useMemo(() => orders.filter(p => [
+      p.number,companyName(p.companyId),customerName(p.customerId),p.status,p.issueDate,p.targetDelivery,
+      ...p.lines.map(line=>componentName(line.componentId))
+    ].join(" ").toLowerCase().includes(search.toLowerCase().trim())
     &&(!poCompanyFilters.length||poCompanyFilters.includes(p.companyId||""))
     &&(!poNumberFilters.length||poNumberFilters.includes(p.number))
     &&(!poIssueDateFilters.length||poIssueDateFilters.includes(p.issueDate||"—"))
@@ -639,22 +700,21 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     {moduleId === "components" && componentViewMode==="advanced" && <section className="surface-panel master-column-filters">
       <div className="component-master-filter-header">
         <div><h3>Filter components</h3><p>Refine the register by company, part number, name, revision, drawing or unit.</p></div>
-        <button className="button-quiet compact-button" disabled={!search && activeComponentFilterCount===0} onClick={()=>{setSearch("");setComponentCompanyFilters([]);setComponentNumberFilters([]);setComponentNameFilters([]);setComponentRevisionFilters([]);setComponentDrawingFilters([]);setComponentUnitFilters([]);}}>Clear filters</button>
+        <button className="button-quiet compact-button" disabled={!search && activeComponentFilterCount===0} onClick={()=>{setSearch("");setComponentCompanyFilters([]);setComponentNumberFilters([]);setComponentNameFilters([]);setComponentRevisionFilters([]);setComponentDrawingFilters([]);setComponentUnitFilters([]);setComponentFilterField("company");}}>Clear filters</button>
       </div>
       <details className="component-master-filters-disclosure" onToggle={event=>setComponentFiltersOpen(event.currentTarget.open)}>
         <summary><strong>Column filters</strong><span className="component-master-filter-status">{activeComponentFilterCount===0?"No filters applied":activeComponentFilterCount+" active"}</span><span className="component-master-filter-count">6 fields</span></summary>
-        {componentFiltersOpen&&<div className="contact360-filter-grid ax-search-filter-columns component-master-filter-grid">
-          <label className="component-master-filter-field" htmlFor="component-master-filter-field">
-            <span>Filter field</span>
-            <select id="component-master-filter-field" value={componentFilterField} onChange={event=>setComponentFilterField(event.target.value as typeof componentFilterField)}>
-              <option value="company">Company</option>
-              <option value="number">Component number</option>
-              <option value="name">Component name</option>
-              <option value="revision">Revision</option>
-              <option value="drawing">Drawing reference</option>
-              <option value="unit">Unit</option>
-            </select>
-          </label>
+        {componentFiltersOpen&&<div className="component-master-filter-content">
+          <div className="component-master-filter-fields" role="group" aria-label="Filter component records by">
+            {componentFilterFields.map(field=>{
+              const count=componentFilterCounts[field.id];
+              return <button type="button" key={field.id} className={componentFilterField===field.id?"is-active":""}
+                aria-pressed={componentFilterField===field.id}
+                onClick={()=>setComponentFilterField(field.id)}>
+                <span>{field.label}</span>{count>0&&<b>{count}</b>}
+              </button>;
+            })}
+          </div>
           <SearchableMultiSelect
             id={"component-master-"+componentFilterField+"-filter"}
             label={componentFilterFieldLabels[componentFilterField]}
@@ -667,7 +727,37 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
         </div>}
       </details>
     </section>}
-    {moduleId === "purchasing" && <details className="directory-filter-disclosure po-filter-disclosure" data-testid="purchase-order-filter-disclosure"><summary><span>Filter purchase orders</span><small>{poCompanyFilters.length+poNumberFilters.length+poIssueDateFilters.length+poDeliveryFilters.length+poComponentFilters.length+poCustomerFilters.length+poStatusFilters.length} filter selections · {filteredOrders.length} matching orders</small></summary><section className="surface-panel master-column-filters"><div className="panel-heading"><div><h3>Purchase order filters</h3><p>Combine fields to narrow the saved order register.</p></div><button className="button-quiet compact-button" type="button" onClick={()=>{setSearch("");setPoCompanyFilters([]);setPoNumberFilters([]);setPoIssueDateFilters([]);setPoDeliveryFilters([]);setPoComponentFilters([]);setPoCustomerFilters([]);setPoStatusFilters([]);}}>Reset filters</button></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="purchase-order-number-filter" label="PO number" options={[...new Set(orders.map(row=>row.number).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={poNumberFilters} onChange={setPoNumberFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-company-filter" label="Company" options={companies.map(row=>({id:row.id,label:row.name}))} selected={poCompanyFilters} onChange={setPoCompanyFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-issue-date-filter" label="Issue date" options={[...new Set(orders.map(row=>row.issueDate||"—"))].sort().map(value=>({id:value,label:value}))} selected={poIssueDateFilters} onChange={setPoIssueDateFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-delivery-filter" label="Target delivery" options={[...new Set(orders.map(row=>row.targetDelivery||"—"))].sort().map(value=>({id:value,label:value}))} selected={poDeliveryFilters} onChange={setPoDeliveryFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-component-filter" label="Component" options={components.map(row=>({id:row.id,label:row.partNumber+" · "+row.name}))} selected={poComponentFilters} onChange={setPoComponentFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-customer-filter" label="Customer / buyer" options={customers.map(row=>({id:row.id,label:row.displayName||row.legalName}))} selected={poCustomerFilters} onChange={setPoCustomerFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-status-filter" label="PO status" options={[...new Set(orders.map(row=>row.status).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={poStatusFilters} onChange={setPoStatusFilters} emptyMeansAll/></div></section></details>}
+    {moduleId === "purchasing" && <details className="directory-filter-disclosure po-filter-disclosure" data-testid="purchase-order-filter-disclosure">
+      <summary><span>Filter purchase orders</span><small>{poFilterSelectionCount} selections · {filteredOrders.length} matching orders</small></summary>
+      <section className="surface-panel master-column-filters">
+        <div className="po-filter-panel-heading">
+          <div><h3>Filter purchase orders</h3><p>Choose a field, then search and select matching values.</p></div>
+          <button className="button-quiet compact-button" type="button" onClick={clearPoFilters}>Reset filters</button>
+        </div>
+        <div className="po-filter-fields" role="group" aria-label="Purchase order filter field">
+          {poFilterFields.map(field=>{
+            const count=poFilterCounts[field.id];
+            return <button type="button" key={field.id} className={poFilterField===field.id?"is-active":""}
+              aria-pressed={poFilterField===field.id} data-testid={"purchase-order-filter-field-"+field.id}
+              onClick={()=>setPoFilterField(field.id)}>
+              <span>{field.label}</span>{count>0&&<b>{count}</b>}
+            </button>;
+          })}
+        </div>
+        <div className="po-filter-active-picker">
+          <SearchableMultiSelect
+            id={"purchase-order-"+poFilterFieldIds[poFilterField]+"-filter"}
+            label={poFilterFieldLabels[poFilterField]}
+            options={poFilterOptions[poFilterField]}
+            selected={selectedPoFilterValues}
+            onChange={setActivePoFilterValues}
+            emptyMeansAll
+            maxResults={100}
+          />
+        </div>
+        <p className="po-filter-result">Showing {filteredOrders.length} of {orders.length} saved purchase orders</p>
+      </section>
+    </details>}
     
 
 
