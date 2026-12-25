@@ -4,6 +4,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Heart, Layers3, Search, 
 import { MechanicalComponentIcon, MechanicalOperationIcon, MechanicalIconGlyph, MECHANICAL_ICON_INVENTORY, mechanicalGlyphForOperation, type ToolGlyph } from "./MechanicalOperationIcon";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import SearchablePicker from "./SearchablePicker";
+import { ProcessDirectoryArtwork } from "./ProcessDirectoryArtwork";
 
 type IconMeta = { name: string; category?: string; tags?: string[]; version?: string; unicode?: string; variant: "outline" | "filled"; glyph?: ToolGlyph; label?: string };
 type IconAssignment = { iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number; history?: Array<{ iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number }> };
@@ -192,7 +193,7 @@ function assignedIcon(assignment: IconAssignment, title: string, className: stri
   </span>;
 }
 
-export function ProcessIcon({ processName, fallback, processId, category, subcategory }: { processName: string; fallback: ReactNode; processId?: string; category?: string; subcategory?: string }) {
+export function ProcessIcon({ processName, fallback, processId, category, subcategory, artwork = false }: { processName: string; fallback: ReactNode; processId?: string; category?: string; subcategory?: string; artwork?: boolean }) {
   const { data } = useManufacturingData();
   const assignments = useIconAssignments();
   const family = processFamilyForName(processName);
@@ -209,6 +210,11 @@ export function ProcessIcon({ processName, fallback, processId, category, subcat
   const assignment = (subcategoryId ? assignments["subcategory:" + subcategoryId] : undefined)
     || (stableId ? assignments["process:" + stableId] : undefined)
     || assignments["process:" + normaliseWords(processName)] || assignments[family];
+  // Process Directory uses the detailed industrial illustration system by default.
+  // An explicitly uploaded custom asset remains authoritative and is never overwritten.
+  if (artwork && !assignment?.customAsset) {
+    return <ProcessDirectoryArtwork label={processName + (subcategory ? " · " + subcategory : "")} category={category} className="linked-node-icon linked-node-icon-3d pd-process-artwork" />;
+  }
   if (!assignment || !isMechanicalStudioIcon(assignment.iconName)) {
     const knownMechanicalGlyph = mechanicalGlyphForOperation([processName, category, subcategory].filter(Boolean).join(" "));
     return <span className="linked-node-icon linked-node-icon-3d">{knownMechanicalGlyph ? <MechanicalIconGlyph glyph={knownMechanicalGlyph} label={[processName, category, subcategory].filter(Boolean).join(" · ")}/> : (fallback || <Workflow size={16} />)}</span>;
