@@ -468,7 +468,7 @@ test("partial batch details expose not-handed-over and unreconciled quantities w
 
 
 test("Transport route facts stay in the content column beside the select control",()=>{
-  const visual=source("src/master-directory-design.css");
+  const visual=readFileSync(new URL("../src/master-directory-design.css",import.meta.url),"utf8");
   assert.ok(visual.includes(".transport-route-compact-main>.transport-route-compact-facts{"));
   assert.ok(visual.includes("grid-column:2!important;grid-row:2!important"));
   assert.ok(visual.includes("writing-mode:horizontal-tb!important"));

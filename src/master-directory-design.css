@@ -604,3 +604,5 @@ body:has(.app-shell[data-theme="light"]) .ax-search-multi-hint{color:#697f91!imp
   .vendor-directory-clean .vendor-directory-pagination{align-items:flex-start;flex-direction:column}
   .vendor-directory-clean .vendor-directory-pagination>div{width:100%;justify-content:space-between}
 }
+
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip>span:last-child{writing-mode:horizontal-tb!important;word-break:normal!important;white-space:normal!important;overflow-wrap:normal!important}
