@@ -75,7 +75,7 @@ export default function TransportDirectoryWorkspace({ onBack, onNotice, notice, 
       (!selectedFromLocations.length || selectedFromLocations.includes(route.fromLocation)) &&
       (!selectedToLocations.length || selectedToLocations.includes(route.toLocation)) &&
       (!routeFilterIds.length || routeFilterIds.includes(route.id));
-  }), [routes, vendors, search, selectedVehicles, selectedDirections, selectedVendors, routeFilterIds]);
+  }), [routes, vendors, search, selectedVehicles, selectedDirections, selectedVendors, selectedFromLocations, selectedToLocations, routeFilterIds]);
   const toggleFilter = (value: string, selected: string[], setter: (next: string[]) => void) =>
     setter(selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value]);
   const clearFilters = () => { setSearch(""); setSelectedVehicles([]); setSelectedDirections([]); setSelectedVendors([]); setSelectedFromLocations([]); setSelectedToLocations([]); setRouteFilterIds([]); };
