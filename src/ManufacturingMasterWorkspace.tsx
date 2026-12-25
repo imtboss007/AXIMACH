@@ -728,7 +728,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
       </details>
     </section>}
     {moduleId === "purchasing" && <details className="directory-filter-disclosure po-filter-disclosure" data-testid="purchase-order-filter-disclosure">
-      <summary><span>Filter purchase orders</span><small>{poFilterSelectionCount} selections · {filteredOrders.length} matching orders</small></summary>
+      <summary><span>Filter purchase orders</span><small>{poFilterSelectionCount}{poFilterSelectionCount===1?" selection":" selections"} · {filteredOrders.length} matching orders</small></summary>
       <section className="surface-panel master-column-filters">
         <div className="po-filter-panel-heading">
           <div><h3>Filter purchase orders</h3><p>Choose a field, then search and select matching values.</p></div>
