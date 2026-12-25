@@ -38,11 +38,16 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
   }, [open]);
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const optionLabels = useMemo(() => new Map(options.map(option => [option.id, option.label])), [options]);
-  const filtered = useMemo(() => { const needle = query.trim().toLocaleLowerCase(); const rows = needle ? options.filter(option => option.label.toLocaleLowerCase().includes(needle)) : options; return rows.slice(0, maxResults); }, [options, query, maxResults]);
+  const matchingOptions = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return needle ? options.filter(option => option.label.toLocaleLowerCase().includes(needle)) : options;
+  }, [options, query]);
+  // Limit rendering for speed, but keep the full match set for Select matches.
+  const filtered = useMemo(() => matchingOptions.slice(0, maxResults), [matchingOptions, maxResults]);
   const summary = emptyMeansAll && selected.length === 0 ? "All " + label.toLowerCase() : selected.length > 2 ? selected.length + " selected" : selected.length ? selected.slice(0, 2).map(idValue => optionLabels.get(idValue)).filter(Boolean).join(", ") : "None selected";
   const toggle = (idValue: string) => onChange(selectedSet.has(idValue) ? selected.filter(value => value !== idValue) : [...selected, idValue]);
   const selectAllVisible = () => {
-    const visibleIds = (query.trim() ? filtered : options).map(option => option.id);
+    const visibleIds = (query.trim() ? matchingOptions : options).map(option => option.id);
     if (!visibleIds.length) return;
     if (emptyMeansAll && selected.length === 0 && query.trim()) {
       onChange(visibleIds);
@@ -88,7 +93,7 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
         <div className="ax-search-multi-options" role="listbox" aria-multiselectable="true">
           {filtered.length ? filtered.map(option => <label key={option.id}><input type="checkbox" checked={emptyMeansAll ? selected.length === 0 || selectedSet.has(option.id) : selectedSet.has(option.id)} onChange={() => { if (emptyMeansAll && selected.length === 0) onChange(options.filter(item => item.id !== option.id).map(item => item.id)); else toggle(option.id); }}/><span>{option.label}</span></label>) : <small>No matching records.</small>}
         </div>
-        {filtered.length === maxResults && <small className="ax-search-multi-hint">Showing first {maxResults}; type more to narrow.</small>}
+        {matchingOptions.length > filtered.length && <small className="ax-search-multi-hint">Showing first {maxResults}; type more to narrow.</small>}
       </div>,
       document.body
     )}
