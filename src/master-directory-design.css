@@ -841,7 +841,7 @@
   color:var(--dir-muted)!important;
   -webkit-text-fill-color:var(--dir-muted)!important;
 }
-.app-shell[data-theme] .page-content .transport-directory-page .transport-route-compact-facts .transport-vehicle-chip>span:last-child{
-  color:var(--dir-text)!important;
-  -webkit-text-fill-color:var(--dir-text)!important;
+.app-shell[data-theme] .page-content .transport-vehicle-chip>span:last-child{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
 }
