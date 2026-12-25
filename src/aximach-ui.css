@@ -7305,7 +7305,6 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
   .ax-followup-assignment-panel{
     width:min(410px,calc(100vw - 24px))!important;
     max-height:min(70vh,600px)!important;
-    max-height:min(70dvh,600px)!important;
     padding:12px!important;border-radius:13px!important;
   }
   .purchase-order-page,.component-master-page,.transport-directory-page{
