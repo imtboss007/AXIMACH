@@ -5,7 +5,6 @@ on:
     branches:
       - feat/aximach-creative-technique-intelligence
     paths:
-      - ".github/workflows/aximach-open-source-agent-team.yml"
       - ".opencode/agents/**"
       - "docs/engineering/AXIMACH_AGENT_REVIEW_PROTOCOL.md"
   workflow_dispatch:
@@ -190,10 +189,20 @@ jobs:
         run: |
           set -euo pipefail
           branch="feat/aximach-creative-technique-intelligence"
-          latest="$(git ls-remote origin "refs/heads/$branch" | awk 'NR==1 {print $1}')"
+          git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+          latest="$(git rev-parse "origin/$branch")"
           if [ "$latest" != "$GITHUB_SHA" ]; then
-            echo "::error::Branch advanced during agent execution; refusing to apply a stale patch."
-            exit 1
+            changed_since_run="$(git diff --name-only "$GITHUB_SHA" "$latest")"
+            while IFS= read -r path; do
+              [ -z "$path" ] && continue
+              case "$path" in
+                docs/engineering/AXIMACH_AGENT_REVIEW_SETUP.md|docs/engineering/MASTER_REQUIREMENT_REGISTER.md) ;;
+                *)
+                  echo "::error::Branch advanced in a product/workflow file during agent execution; refusing stale patch: $path"
+                  exit 1
+                  ;;
+              esac
+            done <<< "$changed_since_run"
           fi
           patch="agent-reports/agent.patch"
           test -s "$patch"
@@ -230,6 +239,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- src/FactoryFloorLayout.tsx src/factory-floor-layout.css
           git commit -m "fix: apply validated local Factory specialist changes"
+          git rebase --onto "origin/feat/aximach-creative-technique-intelligence" "$GITHUB_SHA" HEAD
           git push origin HEAD:refs/heads/feat/aximach-creative-technique-intelligence
           echo "committed=true" >> "$GITHUB_OUTPUT"
           echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
