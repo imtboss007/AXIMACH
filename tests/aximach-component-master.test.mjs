@@ -181,3 +181,14 @@ test("Select matches narrows an all-values filter to the current search results"
   assert.match(picker,/data-theme=\{menuTheme\}/);
   assert.doesNotMatch(picker,/autoFocus/);
 });
+
+
+test("Mobile follow-up launcher keeps an accessible name with an icon-only footprint",()=>{
+  const component=source("src/FollowUpAssignments.tsx");
+  const visual=source("src/aximach-ui.css");
+  assert.match(component,/aria-label=\{open\?"Close follow-up people":"Open follow-up people"\}/);
+  assert.match(component,/className="ax-followup-assignment-trigger-label"/);
+  assert.match(visual,/@media\(max-width:560px\)[\s\S]*?\.ax-followup-assignment-trigger\{[\s\S]*?width:48px!important;height:48px!important/);
+  assert.match(visual,/bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ 68px\)!important/);
+  assert.match(visual,/\.purchase-order-page,.component-master-page,.transport-directory-page\{\s*padding-bottom:76px!important/);
+});
