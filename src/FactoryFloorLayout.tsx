@@ -229,33 +229,59 @@ function FactoryCellGraphNodeView({data}:NodeProps<FactoryCellGraphNode>) {
 const FACTORY_CELL_NODE_TYPES = {factoryCell:FactoryCellGraphNodeView} satisfies NodeTypes;
 
 function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:number}) {
-  const {fitView,getNodes}=useReactFlow<FactoryCellGraphNode,Edge>();
+  const {setViewport,getNodes}=useReactFlow<FactoryCellGraphNode,Edge>();
   const nodesInitialized=useNodesInitialized({includeHiddenNodes:true});
   useEffect(()=>{
     if(!nodesInitialized||!nodeCount)return;
     let frame=0,attempt=0,previousSignature="";
     const fitWhenStable=()=>{
       const nodes=getNodes();
+      const pane=document.querySelector<HTMLElement>("[data-testid='factory-react-graph'] .react-flow");
+      const paneWidth=pane?.clientWidth||0,paneHeight=pane?.clientHeight||0;
       const signature=nodes.map(node=>[
         node.id,node.position.x,node.position.y,
         node.measured?.width||0,node.measured?.height||0
-      ].join(":")).join("|");
-      const ready=nodes.length===nodeCount&&nodes.every(node=>Boolean(node.measured?.width&&node.measured?.height));
+      ].join(":")).join("|")+":"+paneWidth+"x"+paneHeight;
+      const ready=nodes.length===nodeCount&&nodes.every(node=>Boolean(node.measured?.width&&node.measured?.height))&&paneWidth>320&&paneHeight>430;
       if(ready&&signature===previousSignature){
-        void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:0});
+        const bounds=nodes.reduce((value,node)=>{
+          const x=node.position.x,y=node.position.y;
+          const width=node.measured?.width||260,height=node.measured?.height||154;
+          return {left:Math.min(value.left,x),top:Math.min(value.top,y),
+            right:Math.max(value.right,x+width),bottom:Math.max(value.bottom,y+height)};
+        },{left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
+        const graphWidth=Math.max(1,bounds.right-bounds.left),graphHeight=Math.max(1,bounds.bottom-bounds.top);
+        const padding=30;
+        const zoom=Math.max(.12,Math.min(1.2,(paneWidth-padding*2)/graphWidth,(paneHeight-padding*2)/graphHeight));
+        const x=(paneWidth-graphWidth*zoom)/2-bounds.left*zoom;
+        const y=(paneHeight-graphHeight*zoom)/2-bounds.top*zoom;
+        void setViewport({x,y,zoom},{duration:0});
         return;
       }
       previousSignature=signature;
       attempt+=1;
-      if(attempt<16)frame=window.requestAnimationFrame(fitWhenStable);
+      if(attempt<60)frame=window.requestAnimationFrame(fitWhenStable);
     };
     frame=window.requestAnimationFrame(fitWhenStable);
     return ()=>window.cancelAnimationFrame(frame);
-  },[fitView,getNodes,nodesInitialized,nodeCount,revision]);
-  return <button type="button" className="ax-factory-graph-fit nodrag nopan"
-    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:0});}}>
-    Fit graph
-  </button>;
+  },[setViewport,getNodes,nodesInitialized,nodeCount,revision]);
+  const fitAll=()=>{
+    const nodes=getNodes();
+    const pane=document.querySelector<HTMLElement>("[data-testid='factory-react-graph'] .react-flow");
+    if(!nodes.length||!pane)return;
+    const bounds=nodes.reduce((value,node)=>{
+      const x=node.position.x,y=node.position.y;
+      const width=node.measured?.width||260,height=node.measured?.height||154;
+      return {left:Math.min(value.left,x),top:Math.min(value.top,y),
+        right:Math.max(value.right,x+width),bottom:Math.max(value.bottom,y+height)};
+    },{left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
+    const graphWidth=Math.max(1,bounds.right-bounds.left),graphHeight=Math.max(1,bounds.bottom-bounds.top);
+    const padding=30,paneWidth=pane.clientWidth,paneHeight=pane.clientHeight;
+    const zoom=Math.max(.12,Math.min(1.2,(paneWidth-padding*2)/graphWidth,(paneHeight-padding*2)/graphHeight));
+    void setViewport({x:(paneWidth-graphWidth*zoom)/2-bounds.left*zoom,
+      y:(paneHeight-graphHeight*zoom)/2-bounds.top*zoom,zoom},{duration:0});
+  };
+  return <button type="button" className="ax-factory-graph-fit nodrag nopan" onClick={fitAll}>Fit graph</button>;
 }
 
 export default function FactoryFloorLayout({

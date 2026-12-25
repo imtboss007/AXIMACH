@@ -62,7 +62,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const arrowHalfWidth=5.5*screenScale;
   // Keep the complete triangle in the open gap before the receiving card.
   // The old tip sat exactly on the target handle and could be covered by the node layer.
-  const arrowTipOffset=17*screenScale;
+  const arrowTipOffset=24*screenScale;
   const arrowTipX=props.targetX-Math.cos(arrowAngle)*arrowTipOffset;
   const arrowTipY=props.targetY-Math.sin(arrowAngle)*arrowTipOffset;
   const arrowBaseX=arrowTipX-Math.cos(arrowAngle)*arrowLength;

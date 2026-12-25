@@ -1408,6 +1408,8 @@ test("Factory graph camera can zoom out far enough to fit the complete mobile al
   assert.match(factory,/minZoom=\{\.12\}/);
   assert.ok(factory.includes("fitWhenStable"));
   assert.ok(factory.includes("nodeCount={graphNodes.length}"));
-  assert.ok(factory.includes("attempt<16"));
+  assert.ok(factory.includes("attempt<60"));
+  assert.ok(factory.includes("paneWidth>320&&paneHeight>430"));
+  assert.ok(factory.includes("setViewport({x,y,zoom},{duration:0}"));
   assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*188}"));
 });
