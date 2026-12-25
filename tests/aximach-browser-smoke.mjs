@@ -1695,16 +1695,18 @@ try {
       }else{
         await poMenu.getByRole("button",{name:"Done"}).click();
       }
+      await page.setViewportSize({width:390,height:844});
       const poMobileLayout=await poFilters.evaluate(node=>{
         const fields=node.querySelector(".po-filter-fields")?.getBoundingClientRect();
         const picker=node.querySelector(".po-filter-active-picker")?.getBoundingClientRect();
         return {viewport:window.innerWidth,fieldsRight:fields?.right??0,pickerRight:picker?.right??0};
       });
-      if(poMobileLayout.fieldsRight>window.innerWidth+1||poMobileLayout.pickerRight>window.innerWidth+1) throw new Error("Purchase Order filter facets or active picker exceed the phone viewport: "+JSON.stringify(poMobileLayout));
+      if(poMobileLayout.fieldsRight>poMobileLayout.viewport+1||poMobileLayout.pickerRight>poMobileLayout.viewport+1) throw new Error("Purchase Order filter facets or active picker exceed the phone viewport: "+JSON.stringify(poMobileLayout));
       await poFilters.locator(".po-filter-panel-heading button").click();
       const resetSummary=await poFilters.locator(".po-filter-result").innerText();
-      const totalOrders=await page.locator(".purchase-order-card").count();
-      if(!resetSummary.includes("of "+totalOrders+" saved purchase orders")) throw new Error("Reset filters did not restore all saved purchase orders: "+resetSummary);
+      const resetCounts=resetSummary.match(/Showing (\\d+) of (\\d+) saved purchase orders/);
+      if(!resetCounts||resetCounts[1]!==resetCounts[2]) throw new Error("Reset filters did not restore all saved purchase orders: "+resetSummary);
+      await page.setViewportSize({width:1440,height:1000});
       await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
       await page.locator('main.page-content[data-active-module="components"] h1').waitFor({ state: "visible", timeout: 10000 });
       const reopenedToggle=page.getByRole("group", { name: "Component Master view" });
