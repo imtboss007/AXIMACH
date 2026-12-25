@@ -57,3 +57,15 @@ test("Company cards expose a stable Contact 360 hand-off with company context", 
   assert.ok(relationships.includes('linkedType:"company",linkedId:initialCompanyId'));
   assert.ok(app.includes("initialCompanyId={moduleContext.companyId}"));
 });
+
+
+test("Vendor Directory uses indexed filters, compact paging and no nested record scroller",()=>{
+  const app=source("src/App.tsx");
+  const visual=source("src/master-directory-design.css");
+  assert.ok(app.includes("const vendorPeopleById=useMemo"));
+  assert.ok(app.includes("const vendorProcessesById=useMemo"));
+  assert.ok(app.includes("const visibleVendors=filtered.slice"));
+  assert.ok(app.includes("vendor-directory-pagination"));
+  assert.ok(!app.includes('<details className="vendor-sync-disclosure">'));
+  assert.ok(visual.includes("max-height:none!important;height:auto!important;overflow:visible!important"));
+});
