@@ -13,7 +13,8 @@ permissions:
 concurrency:
   group: aximach-build-${{ github.workflow }}-${{ github.ref }}
   # Let an active feature-branch build complete; GitHub retains the newest pending run.
-  cancel-in-progress: false
+  # Keep feature-branch validation focused on the newest commit; never cancel main-branch builds.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   dependency-audit:
