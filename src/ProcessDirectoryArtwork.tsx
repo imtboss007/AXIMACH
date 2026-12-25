@@ -8,11 +8,15 @@ type ArtKind =
 
 function classify(label: string, category = ""): ArtKind {
   const value = (label + " " + category).toLowerCase().replace(/[_-]+/g, " ");
+  // Explicit equipment identities take precedence over the operation/tool terms that may follow them.
+  if (/\\bvmc\\b|vertical machining|five axis|5 axis|\\bhmc\\b|horizontal machining|cnc machining|machining centre|machining center|cnc machine|milling machine/.test(value)) return "vmc";
+  if (/cnc turning|lathe|turning centre|turning center|swiss type/.test(value)) return "lathe";
+  if (/surface grinder|cylindrical grinder|gear grinder|grinding machine|^grinding$|grinding process/.test(value)) return "grinder";
   if (/twist drill|spot drill|gun drill|drill|drilling|centre drill/.test(value)) return "drill";
   if (/reamer|reaming/.test(value)) return "reamer";
   if (/tap|thread mill|threading|thread cut/.test(value)) return "tap";
   if (/boring bar|boring|counterbore|countersink/.test(value)) return "boring";
-  if (/face mill|end mill|ball nose|ball mill|slot mill|gear hob|broach|saw|slitting|grinding wheel|honing|lapping/.test(value)) return "mill";
+  if (/face mill|face milling|end mill|end milling|ball nose|ball mill|ball milling|slot mill|slot milling|pocket milling|profile milling|gear hob|broach|saw|slitting|grinding wheel|honing|lapping/.test(value)) return "mill";
   if (/turning insert|threading insert|grooving tool|parting tool|insert/.test(value)) return "insert";
   if (/^cmm|cmm .*machine|coordinate measuring machine/.test(value)) return "cmm";
   if (/caliper|micrometer|height gauge|gauge block|profilometer|spectrometer|hardness tester|microscope|inspection|metrology|measurement/.test(value)) return "gauge";
