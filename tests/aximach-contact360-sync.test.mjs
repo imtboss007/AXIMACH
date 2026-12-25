@@ -83,3 +83,44 @@ test("existing manually assigned contact identity is preserved when WhatsApp det
   assert.equal(result.data.contactProfiles[0].history, "Existing notes");
   assert.equal(result.data.contactProfiles[0].linkedType, "vendor");
 });
+
+
+test("legacy WhatsApp vendor identities are linked without guessing a phone number", () => {
+  const current = base();
+  current.vendors[0].phone = "";
+  current.vendors[0].whatsappNumber = "";
+  current.vendors[0].sourceContactId = "opaque-user@lid";
+  const result = syncWhatsAppContactsIntoData(current, [{ id: "opaque-user@lid", lid: "opaque-user@lid", name: "Mohan" }], "2026-12-25T10:00:00.000Z", idFactory);
+  assert.equal(result.added, 1);
+  assert.equal(result.linkedToMaster, 1);
+  assert.equal(result.data.vendors.length, 1);
+  assert.equal(result.data.contactProfiles[0].id, "vendor:vendor-1");
+  assert.equal(result.data.contactProfiles[0].linkedType, "vendor");
+  assert.equal(result.data.contactProfiles[0].phone, "");
+});
+
+test("unchanged linked-device polling does not rewrite a contact every poll", () => {
+  const current = base();
+  const first = syncWhatsAppContactsIntoData(current, [{ id: "stable-contact", name: "Stable Person", phone: "919111111111" }], "2026-12-25T10:00:00.000Z", idFactory);
+  const second = syncWhatsAppContactsIntoData(first.data, [{ id: "stable-contact", name: "Stable Person", phone: "919111111111" }], "2026-12-25T10:00:03.000Z", idFactory);
+  assert.equal(second.updated, 0);
+  assert.equal(second.added, 0);
+  assert.equal(second.data.contactProfiles[0].whatsappSyncedAt, "2026-12-25T10:00:00.000Z");
+  assert.equal(second.data.contactProfiles[0].updatedAt, "2026-12-25T10:00:00.000Z");
+});
+
+test("archived Contact 360 profiles are not recreated by the next WhatsApp poll", () => {
+  const current = base();
+  current.contactProfiles.push({
+    id: "archived-contact", linkedType: "unassigned", linkedId: "", name: "Do not restore",
+    role: "WhatsApp contact", phone: "919111111111", whatsapp: "919111111111",
+    additionalPhones: [], email: "", address: "", followUpDate: "", history: "",
+    sourceContactId: "archived-wa-id", createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z", deletedAt: "2026-12-02T00:00:00.000Z"
+  });
+  const result = syncWhatsAppContactsIntoData(current, [{ id: "archived-wa-id", name: "Do not restore", phone: "919111111111" }], "2026-12-25T10:00:00.000Z", idFactory);
+  assert.equal(result.added, 0);
+  assert.equal(result.updated, 0);
+  assert.equal(result.data.contactProfiles.length, 1);
+  assert.ok(result.data.contactProfiles[0].deletedAt);
+});
