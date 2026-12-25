@@ -244,7 +244,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
     factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
-  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*220"));
+  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*188"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
   assert.ok(factory.includes("minZoom={.12}"));
   assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));

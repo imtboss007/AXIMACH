@@ -242,7 +242,7 @@ function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:numb
       ].join(":")).join("|");
       const ready=nodes.length===nodeCount&&nodes.every(node=>Boolean(node.measured?.width&&node.measured?.height));
       if(ready&&signature===previousSignature){
-        void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:220});
+        void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:0});
         return;
       }
       previousSignature=signature;
@@ -253,7 +253,7 @@ function FactoryGraphCamera({revision,nodeCount}:{revision:string;nodeCount:numb
     return ()=>window.cancelAnimationFrame(frame);
   },[fitView,getNodes,nodesInitialized,nodeCount,revision]);
   return <button type="button" className="ax-factory-graph-fit nodrag nopan"
-    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:220});}}>
+    onClick={()=>{const nodes=getNodes();if(nodes.length)void fitView({nodes,padding:.02,minZoom:.12,maxZoom:1.2,duration:0});}}>
     Fit graph
   </button>;
 }
