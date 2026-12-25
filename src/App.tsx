@@ -1170,6 +1170,7 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
   const [waTarget,setWaTarget]=useState("");
   const [waMessage,setWaMessage]=useState("");
   const [waOptIn,setWaOptIn]=useState(false);
+  useEffect(()=>{setWaOptIn(false);},[waTarget]);
   const [waSchedules,setWaSchedules]=useState<Array<{id:string;to:string;message:string;nextRunAt:string|null;repeat:"once"|"daily"|"weekly";enabled:boolean;lastError?:string;vendorId?:string;operationId?:string;process?:string;company?:string}>>([]);
   const [waDue,setWaDue]=useState(()=>{const d=new Date(Date.now()+3600000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);});
   const [waRepeat,setWaRepeat]=useState<"once"|"daily"|"weekly">("once");
