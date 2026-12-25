@@ -1,52 +1,54 @@
-# AXIMACH — GitHub-native specialist agents
+# AXIMACH — GitHub-native open-source specialist agents
 
-AXIMACH uses GitHub Agentic Workflows (`github/gh-aw`, MIT) for specialist code work. TinyFish is not part of this workflow.
+AXIMACH now has a **local, no-secret specialist runtime** as its default agent path. It uses OpenCode CLI with Ollama local inference on a GitHub Actions runner. TinyFish is not used.
 
-## What is installed
+## Default execution path — no model API key or Copilot secret
 
-- Source workflow: `.github/workflows/aximach-specialist-review.md`
-- Compiled GitHub Actions workflow: `.github/workflows/aximach-specialist-review.lock.yml`
-- Pinned compiler: `github/gh-aw v1.4.8`
+- Workflow: `.github/workflows/aximach-open-source-agent-team.yml`
+- Agent definitions: `.opencode/agents/`
+- Coding agent: OpenCode CLI **v2.6.7** (open source)
+- Local model runtime: Ollama **v0.40.26**
+- Model: `qwen3.5:4b` (Apache 2.0)
+- Model endpoint: local runner only, `127.0.0.1:11434`; no third-party inference API key is required.
+- Trigger: a push changing the local workflow, the specialist definitions, or the AXIMACH activation protocol; the workflow also supports GitHub `workflow_dispatch`.
+
+Three separately invoked specialists run in the isolated agent job:
+
+1. **factory-arrow-fixer** — may edit only `src/FactoryFloorLayout.tsx` and `src/factory-floor-layout.css`.
+2. **filter-acceptance-reviewer** — read-only Purchase Order and Component Master review.
+3. **transport-device-reviewer** — read-only Transport Directory and Android/WebView review.
+
+The agent job receives only read access and checks out the exact triggering SHA without persisting checkout credentials. It runs the functional suite, app build and Playwright browser smoke tests after the specialists. The local model is stopped before application acceptance tests to release runner memory.
+
+### Controlled write-back
+
+Only after the local agent job and acceptance tests succeed can the separate write-back job run. It:
+- rejects a branch that advanced while the agents were working;
+- accepts a patch only for the two allowlisted Factory source/style files;
+- checks patch size and whitespace, applies it, then commits to the existing feature branch;
+- dispatches the full `.github/workflows/build.yml` acceptance workflow, including Windows packaging, Android APK and Android 12 API 31 emulator checks.
+
+The model process never receives the write-enabled token. It cannot push, merge, deploy or change workflows, tests, dependencies, schemas or other product files. No automatic merge is configured. An empty Factory diff is valid and does not force a speculative change.
+
+## Optional Copilot / GitHub Agentic Workflows path
+
+The separate `github/gh-aw` MIT compiler setup remains available:
+- Source: `.github/workflows/aximach-specialist-review.md`
+- Compiled lock: `.github/workflows/aximach-specialist-review.lock.yml`
 - Compiler workflow: `.github/workflows/aximach-agentic-compile.yml`
-- Browser automation: existing `microsoft/playwright` package and AXIMACH browser smoke test
+- Compiler version: `gh-aw v1.4.8`
 
-The source contains three isolated specialist roles:
-1. Factory Floor geometry fixer — only `src/FactoryFloorLayout.tsx` and `src/factory-floor-layout.css` may be changed.
-2. Filter acceptance reviewer — read-only review of Purchase Orders and Component Master.
-3. Transport/device reviewer — read-only review of Transport Directory and Windows/Android evidence.
+That Copilot-backed workflow needs the `COPILOT_GITHUB_TOKEN` Actions secret in this personal-owner repository. It is not required for the local OpenCode/Ollama workflow. An attempted Copilot activation was accurately stopped by GitHub because that secret was absent; no Copilot sub-agent was claimed as executed.
 
-The factory agent must fix the actual mobile Machining-to-Grinding arrowhead overlap. It must not remove the saved route edge, hide the arrow, or weaken the geometry assertion. The two reviewers are read-only.
+## Browser automation
 
-## One-time credential setup
+Do not add a second browser automation product. AXIMACH already uses Microsoft Playwright in `tests/aximach-browser-smoke.mjs` and in the full build workflow. Keep browser and screenshot acceptance there.
 
-The workflow uses Copilot inference with PAT-based authentication. Before the specialist workflow is triggered, add a repository Actions secret:
+## Safety and evidence rules
 
-- Secret name: `COPILOT_GITHUB_TOKEN`
-- Token type: fine-grained GitHub personal access token
-- Required permission: Copilot Requests (read)
-- Scope: only the AXIMACH repository where possible
-
-Add it using GitHub:
-**AXIMACH → Settings → Secrets and variables → Actions → New repository secret**.
-
-Never paste the token in a chat, issue, PR comment, workflow file, or commit. The open-source GH-AW runner is MIT-licensed; model inference is separate and subject to the Copilot account's entitlement/usage.
-
-## Activation
-
-The specialist workflow has a deliberately separate push trigger on:
-
-`docs/engineering/AXIMACH_AGENT_REVIEW_PROTOCOL.md`
-
-That activation marker is intentionally not committed yet. Once the secret above is saved, tell the maintainer to create/push that marker on `feat/aximach-creative-technique-intelligence`; this triggers the compiled workflow. The marker should contain only:
-
-```md
-# AXIMACH specialist review activation
-
-Run the compiled AXIMACH specialist repair team against the live PR #34 head. Verify the Factory Floor mobile arrowhead overlap first, then complete the read-only filter and transport/device reviews. Preserve the workflow's file ownership and no-merge/no-deploy rules.
-```
-
-After activation, verify the run has a real `agent` job and review the run logs for three actual specialist invocations. A successful compile is not proof that agents executed. Any code change must be delivered as a separate draft PR targeting the existing feature branch; it must not auto-merge.
-
-## Browser testing
-
-Do not add a second browser automation product. AXIMACH already uses Playwright in `tests/aximach-browser-smoke.mjs` and its GitHub Actions workflow. Keep browser testing and visual evidence there.
+- A workflow compile is not agent execution.
+- A queued/running workflow is not a completed agent result.
+- A reviewer report is not runtime acceptance.
+- Report actual agent job and exact-head tests separately.
+- Preserve all saved operations and routes; never delete links or weaken geometric tests to make a build green.
+- PR #34 must remain open and draft until the user explicitly authorises a merge. No release or deployment is authorised.
