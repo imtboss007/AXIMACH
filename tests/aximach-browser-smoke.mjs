@@ -1969,7 +1969,7 @@ try {
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Component Directory"]').click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Component Directory");
   await page.locator(".component-master-page").waitFor({state:"visible",timeout:10000});
-  const followUpTrigger = page.getByRole("button", { name: /Follow-up people/ });
+  const followUpTrigger = page.getByRole("button", { name: /follow-up people/i });
   const followUpDockState = await page.evaluate(() => {
     const shell=document.querySelector(".app-shell");
     const dock=shell?.querySelector(".ax-followup-assignment-dock");
@@ -1980,12 +1980,32 @@ try {
       dockFound:Boolean(dock),
       display:style?.display||null,
       visibility:style?.visibility||null,
+      trigger:(()=>{
+        const button=dock?.querySelector(".ax-followup-assignment-trigger");
+        if(!button)return null;
+        const rect=button.getBoundingClientRect(),buttonStyle=getComputedStyle(button);
+        return {ariaLabel:button.getAttribute("aria-label"),width:Number(rect.width.toFixed(2)),
+          height:Number(rect.height.toFixed(2)),display:buttonStyle.display,visibility:buttonStyle.visibility,
+          right:Number(rect.right.toFixed(2)),bottom:Number(rect.bottom.toFixed(2))};
+      })(),
       routeFlowInstances:shell?.querySelectorAll(".route-flow-workspace").length||0,
       manufacturingUniverseInstances:shell?.querySelectorAll(".manufacturing-universe-workspace").length||0
     };
   });
   console.log("FOLLOW-UP DOCK STATE AFTER COMPONENT DIRECTORY MOUNT",JSON.stringify(followUpDockState));
   await followUpTrigger.waitFor({ state: "visible", timeout: 10000 });
+  const followUpTriggerGeometry=await followUpTrigger.evaluate(button=>{
+    const rect=button.getBoundingClientRect();
+    return {left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,
+      width:rect.width,height:rect.height,viewportWidth:innerWidth,viewportHeight:innerHeight,
+      label:button.getAttribute("aria-label")};
+  });
+  if(followUpTriggerGeometry.width<44||followUpTriggerGeometry.height<44||
+    followUpTriggerGeometry.left<0||followUpTriggerGeometry.top<0||
+    followUpTriggerGeometry.right>followUpTriggerGeometry.viewportWidth||
+    followUpTriggerGeometry.bottom>followUpTriggerGeometry.viewportHeight){
+    throw new Error("Phone follow-up launcher must remain an accessible 44px+ touch target inside the viewport: "+JSON.stringify(followUpTriggerGeometry));
+  }
   await followUpTrigger.click();
   const followUpPanel = page.locator(".ax-followup-assignment-panel");
   await followUpPanel.waitFor({ state: "visible", timeout: 5000 });
