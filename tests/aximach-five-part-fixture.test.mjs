@@ -349,7 +349,7 @@ test("shared searchable pickers support exact, partial and numeric searches plus
   assert.ok(picker.includes("exact or partial match"));
   assert.ok(multi.includes("option.label.toLocaleLowerCase().includes(needle)"));
   assert.ok(multi.includes("const selectAllVisible = () =>"));
-  assert.ok(multi.includes("const visibleIds = (query.trim() ? filtered : options).map(option => option.id)"));
+  assert.ok(multi.includes("const visibleIds = (query.trim() ? matchingOptions : options).map(option => option.id)"));
   assert.ok(multi.includes("onChange(visibleIds)"));
   assert.ok(multi.includes('query.trim()?"Select matches":"Select all"'));
   assert.ok(multi.includes("onChange([])"));
