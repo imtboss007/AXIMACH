@@ -348,7 +348,10 @@ test("shared searchable pickers support exact, partial and numeric searches plus
   assert.ok(picker.includes("startsWith(needle)"));
   assert.ok(picker.includes("exact or partial match"));
   assert.ok(multi.includes("option.label.toLocaleLowerCase().includes(needle)"));
-  assert.ok(multi.includes('onChange(options.map(option => option.id))'));
+  assert.ok(multi.includes("const selectAllVisible = () =>"));
+  assert.ok(multi.includes("const visibleIds = (query.trim() ? filtered : options).map(option => option.id)"));
+  assert.ok(multi.includes("onChange(visibleIds)"));
+  assert.ok(multi.includes('query.trim()?"Select matches":"Select all"'));
   assert.ok(multi.includes("onChange([])"));
   assert.ok(multi.includes("Select all"));
   assert.ok(multi.includes("Clear"));
@@ -480,8 +483,10 @@ test("Component Master exposes column-wise searchable filters for company, part 
   assert.ok(workspace.includes("componentDrawingFilters.includes(c.drawingReference||\"—\")"));
   assert.ok(workspace.includes('id={"component-master-"+componentFilterField+"-filter"}'));
   assert.ok(workspace.includes("componentFilterOptions[componentFilterField]"));
+  assert.ok(workspace.includes("componentFilterFields.map(field=>"));
+  assert.ok(workspace.includes('data-testid={"component-master-filter-field-"+field.id}'));
   for (const field of ["company","number","name","revision","drawing","unit"]) {
-    assert.ok(workspace.includes('<option value="'+field+'">'),"missing selectable Component Master field: "+field);
+    assert.ok(workspace.includes('id:"'+field+'",label:'),"missing Component Master filter facet: "+field);
   }
 });
 
@@ -494,6 +499,8 @@ test("Purchase Orders exposes column-wise searchable filters and guarded delete-
   assert.ok(workspace.includes("poIssueDateFilters.includes(p.issueDate||\"—\")"));
   assert.ok(workspace.includes("poDeliveryFilters.includes(p.targetDelivery||\"—\")"));
   assert.ok(workspace.includes("p.lines.some(line=>poComponentFilters.includes(line.componentId))"));
+  assert.ok(workspace.includes('id={"purchase-order-"+poFilterFieldIds[poFilterField]+"-filter"}'));
+  assert.ok(workspace.includes('customer:"customer"'));
   assert.ok(workspace.includes("Delete all Purchase Orders"));
   assert.ok(workspace.includes("Delete all components"));
 });
