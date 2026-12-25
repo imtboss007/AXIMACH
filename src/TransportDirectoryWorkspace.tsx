@@ -180,7 +180,8 @@ export default function TransportDirectoryWorkspace({ onBack, onNotice, notice, 
               {route.notes&&<p className="transport-route-notes">{route.notes}</p>}
               <div className="transport-route-actions">
                 <button type="button" className="button-quiet compact-button" onClick={()=>edit(route)}><Edit3 size={13}/> Edit rate</button>
-                <button type="button" className="button-quiet compact-button" onClick={()=>onSelectModule("vendors",{vendorId:route.vendorId})}><Users size={13}/> Vendor</button>
+                <button type="button" className="button-quiet compact-button" onClick={()=>onSelectModule("vendors",{...initialContext,vendorId:route.vendorId})}><Users size={13}/> Vendor</button>
+                {onOpenContact360&&<button type="button" className="button-quiet compact-button" onClick={()=>onOpenContact360(route.vendorId)}><Users size={13}/> Contact 360</button>}
                 <button type="button" className="button-danger compact-button" onClick={()=>archive(route)}><X size={13}/> Archive</button>
               </div>
             </div>
