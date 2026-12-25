@@ -1884,6 +1884,10 @@ try {
   console.log("PASS phone Transport Directory multi-select stays inside the viewport without clipping");
 
   // Exercise the same viewport-safe positioning with the single-select picker.
+  // The route form is intentionally collapsed until the user requests Add route.
+  const addRouteButton=page.getByRole("button",{name:"Add route",exact:true});
+  await addRouteButton.click();
+  await page.locator("#transport-route-form").waitFor({state:"visible",timeout:5000});
   const vendorPicker = page.locator("#transport-route-vendor");
   await vendorPicker.waitFor({ state: "visible", timeout: 10000 });
   const vendorPickerAnchor = vendorPicker.locator("xpath=../..");
