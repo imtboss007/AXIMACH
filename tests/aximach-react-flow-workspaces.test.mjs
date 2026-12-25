@@ -244,7 +244,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
     factory.includes("panOnDrag={true}")&&factory.includes("nodesDraggable={true}")&&factory.includes("onNodeClick"));
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
-  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*188"));
+  assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*194"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
   assert.ok(factory.includes("y:Math.floor(index/3)*184"),"Desktop Factory cells must keep a compact vertical pitch so the initial camera preserves readable node dimensions.");
   assert.ok(factory.includes("minZoom={.12}"));
@@ -256,6 +256,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(visual.includes(".axdash-sequence-step-title"));
   assert.ok(graphCanvas.includes("<Controls")&&graphCanvas.includes("<MiniMap"));
   assert.ok(relationshipEdge.includes("getBezierPath")&&relationshipEdge.includes("animateMotion"));
+  assert.ok(relationshipEdge.includes("const arrowTipOffset=3*screenScale;"),"Directional arrows must stay inside narrow mobile gaps without covering receiving cards.");
   assert.ok(factory.includes("suppressDenseMarkers:true")&&factory.includes("selected:connection.selected"),
     "Dense Factory edges must reserve semantic badges for the selected saved relationship.");
   assert.ok(relationshipEdge.includes('data-testid="manufacturing-edge-direction-arrow"')&&
@@ -1413,5 +1414,5 @@ test("Factory graph camera can zoom out far enough to fit the complete mobile al
   assert.ok(factory.includes("attempt<60"));
   assert.ok(factory.includes("paneWidth>320&&paneHeight>430"));
   assert.ok(factory.includes("setViewport({x,y,zoom},{duration:0}"));
-  assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*188}"));
+  assert.ok(factory.includes("?{x:(index%2)*360,y:Math.floor(index/2)*194}"));
 });
