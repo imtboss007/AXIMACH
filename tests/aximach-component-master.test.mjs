@@ -108,3 +108,27 @@ test("Searchable multi-select summaries avoid repeated full-option scans for lar
   assert.match(picker,/selected\.length > 2 \? selected\.length \+ \" selected\"/);
   assert.doesNotMatch(picker,/selected\.map\(idValue => options\.find/);
 });
+
+
+test("Purchase Orders leads with the saved register; bulk actions and More actions remain touch-accessible",()=>{
+  const workspace=source("src/ManufacturingMasterWorkspace.tsx");
+  const visual=source("src/master-directory-design.css");
+  const register=workspace.indexOf('PURCHASE ORDER REGISTER');
+  const list=workspace.indexOf('moduleId === "purchasing" && (filteredOrders.length ? <div className="module-record-list">');
+  const bulk=workspace.indexOf('data-testid="purchase-order-bulk-actions"');
+  assert.ok(register>=0&&list>register,"The Purchase Orders register must follow the filters.");
+  assert.ok(bulk>list,"Bulk actions must follow the order list.");
+  assert.ok(workspace.includes('moduleId !== "companies" && moduleId !== "purchasing"'),"Purchasing must not render the Next Workflow sidebar.");
+  assert.ok(workspace.includes('aria-label={"More actions for "+row.number}'));
+  assert.ok(visual.includes(".purchase-order-more>div{position:static;"));
+  assert.ok(visual.includes(".purchase-order-more[open]{flex:1 0 100%;"));
+});
+
+test("Transport Directory uses search, collapsible location filters and compact selectable route rows",()=>{
+  const workspace=source("src/TransportDirectoryWorkspace.tsx");
+  const visual=source("src/master-directory-design.css");
+  for(const token of ["selectedFromLocations","selectedToLocations","transport-filter-from","transport-filter-to","transport-selection-toolbar","transport-route-compact-card","routeFormOpen","transport-demo-disclosure"]) assert.ok(workspace.includes(token),"Missing compact transport element: "+token);
+  assert.ok(visual.includes(".transport-filter-disclosure>summary"));
+  assert.ok(visual.includes(".transport-route-grid.transport-route-list{display:flex;flex-direction:column;"));
+  assert.ok(visual.includes(".transport-route-compact-main{display:grid;"));
+});

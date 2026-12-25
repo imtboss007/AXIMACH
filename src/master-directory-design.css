@@ -388,3 +388,104 @@
 .vendor-sync-disclosure>summary{flex-wrap:wrap}
 .vendor-sync-disclosure>summary span{flex-basis:100%;margin-left:23px}
 }
+
+
+/* Purchase Orders: the order register leads; bulk tools and card actions expand in-flow. */
+.purchase-order-page .module-workbench-grid{display:block!important;width:100%;max-width:100%}
+.purchase-order-page .module-records-panel{width:100%;min-width:0}
+.purchase-order-page .po-bulk-action-disclosure{margin-top:12px;border:1px solid var(--dir-border);border-radius:11px;background:var(--dir-surface);overflow:hidden}
+.purchase-order-page .po-bulk-action-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:10px 12px;list-style:none;cursor:pointer;color:var(--dir-text);font:650 11px/1.35 Inter,ui-sans-serif,sans-serif}
+.purchase-order-page .po-bulk-action-disclosure>summary::-webkit-details-marker{display:none}
+.purchase-order-page .po-bulk-action-disclosure>summary:after{content:"＋";color:var(--dir-accent);font-size:15px}
+.purchase-order-page .po-bulk-action-disclosure[open]>summary:after{content:"−"}
+.purchase-order-page .po-bulk-action-disclosure>summary span{margin-left:auto;color:var(--dir-muted);font-size:10px;font-weight:550}
+.purchase-order-page .po-bulk-action-grid{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--dir-border)}
+.purchase-order-page .purchase-order-card-actions .purchase-order-more{position:static;flex:0 0 auto;min-width:112px}
+.purchase-order-page .purchase-order-more[open]{flex:1 0 100%;width:100%;min-width:0}
+.purchase-order-page .purchase-order-more>summary{display:flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid var(--dir-border);border-radius:9px;background:var(--dir-surface);color:var(--dir-text);font:650 11px/1.2 Inter,ui-sans-serif,sans-serif;cursor:pointer;list-style:none}
+.purchase-order-page .purchase-order-more>summary::-webkit-details-marker{display:none}
+.purchase-order-page .purchase-order-more>summary:after{content:"⌄";margin-left:6px;color:var(--dir-muted)}
+.purchase-order-page .purchase-order-more[open]>summary:after{content:"⌃"}
+.purchase-order-page .purchase-order-more>div{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;width:100%;min-width:0;margin-top:7px;padding:8px;border:1px solid var(--dir-border);border-radius:10px;background:var(--dir-surface);box-shadow:none}
+.purchase-order-page .purchase-order-more>div button{display:flex;align-items:center;justify-content:flex-start;min-height:38px;width:100%;min-width:0;padding:8px 10px;border:1px solid var(--dir-border);border-radius:8px;background:var(--dir-panel);color:var(--dir-text);font:600 10.5px/1.3 Inter,ui-sans-serif,sans-serif;white-space:normal;text-align:left}
+.purchase-order-page .purchase-order-more>div .purchase-order-delete{color:#c04b58}
+.purchase-order-page .purchase-order-card-actions .purchase-order-open{flex:1 1 118px}
+.purchase-order-page .purchase-order-card-actions .purchase-order-edit{flex:0 1 78px}
+@media(max-width:620px){
+  .purchase-order-page .po-bulk-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .purchase-order-page .purchase-order-more[open]>div{grid-template-columns:minmax(0,1fr)}
+  .purchase-order-page .purchase-order-card-actions .purchase-order-more[open]{flex-basis:100%}
+}
+
+/* Transport Directory: search first, optional filter drawer, compact selectable route rows. */
+.transport-directory-page .transport-search-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 12px}
+.transport-directory-page .transport-search-bar .module-record-search{flex:1 1 220px;min-width:0}
+.transport-directory-page .transport-search-bar>.module-number{flex:0 0 auto}
+.transport-directory-page .transport-search-bar>button{min-height:40px;flex:0 0 auto}
+.transport-directory-page .transport-filter-disclosure{width:100%;margin:0 0 9px;border:1px solid var(--dir-border);border-radius:11px;background:var(--dir-panel);overflow:visible}
+.transport-directory-page .transport-filter-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:10px 12px;list-style:none;cursor:pointer;color:var(--dir-text);font:650 11px/1.35 Inter,ui-sans-serif,sans-serif}
+.transport-directory-page .transport-filter-disclosure>summary::-webkit-details-marker{display:none}
+.transport-directory-page .transport-filter-disclosure>summary:after{content:"＋";margin-left:auto;color:var(--dir-accent);font-size:15px}
+.transport-directory-page .transport-filter-disclosure[open]>summary:after{content:"−"}
+.transport-directory-page .transport-filter-disclosure>summary span{margin-left:auto;color:var(--dir-muted);font-size:10px;font-weight:550;text-align:right}
+.transport-directory-page .transport-filter-disclosure .transport-filter-panel{margin:0;border:0!important;border-top:1px solid var(--dir-border)!important;border-radius:0 0 11px 11px!important;padding:12px!important}
+.transport-directory-page .transport-filter-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.transport-directory-page .transport-filter-groups .ax-search-multi-trigger{min-height:40px;width:100%}
+.transport-directory-page .transport-selection-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid var(--dir-border);border-radius:10px;background:var(--dir-panel)}
+.transport-directory-page .transport-selection-toolbar>label{display:flex;align-items:center;gap:7px;margin-right:auto;color:var(--dir-text);font-size:10.5px;font-weight:650}
+.transport-directory-page .transport-selection-toolbar .module-number{padding:5px 7px}
+.transport-directory-page .transport-selection-toolbar button{min-height:34px}
+.transport-directory-page .transport-rate-register{padding:12px!important}
+.transport-directory-page .transport-rate-register>.panel-heading{margin-bottom:9px}
+.transport-directory-page .transport-rate-register>.panel-heading h3{font-size:15px!important}
+.transport-directory-page .transport-route-grid.transport-route-list{display:flex;flex-direction:column;gap:7px;margin-top:0}
+.transport-directory-page .transport-route-compact-card{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px 10px!important;border-radius:11px!important;animation:none!important}
+.transport-directory-page .transport-route-compact-main{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:9px;min-width:0}
+.transport-directory-page .transport-route-select{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;color:var(--dir-muted)!important;font:600 9.5px Inter,ui-sans-serif,sans-serif!important}
+.transport-directory-page .transport-route-select input{width:17px;height:17px;margin:0;accent-color:var(--dir-accent)}
+.transport-directory-page .transport-route-path{display:grid;grid-template-columns:minmax(0,1fr) 17px minmax(0,1fr);align-items:center;gap:6px;min-width:0;padding:7px 8px;border:1px solid var(--dir-border);border-radius:8px;background:var(--dir-surface)}
+.transport-directory-page .transport-route-path>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.transport-directory-page .transport-route-path small{color:var(--dir-muted)!important;font:650 8px/1.2 Inter,ui-sans-serif,sans-serif!important;letter-spacing:.05em}
+.transport-directory-page .transport-route-path strong{color:var(--dir-text)!important;font:650 10.5px/1.3 Inter,ui-sans-serif,sans-serif!important;overflow-wrap:anywhere}
+.transport-directory-page .transport-route-arrow{font-size:14px!important;color:var(--dir-accent)}
+.transport-directory-page .transport-route-compact-facts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;padding-left:65px}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 7px;border:1px solid var(--dir-border);border-radius:7px;background:var(--dir-surface);font-size:9px;line-height:1.2;white-space:normal}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip svg,
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip .vehicle-custom-glyph{width:auto!important;max-width:25px;flex:0 0 auto}
+.transport-directory-page .transport-route-compact-facts .transport-route-direction{padding:3px 7px;font-size:9px}
+.transport-directory-page .transport-route-compact-rate{margin-left:auto;color:var(--dir-accent)!important;font:750 13px/1.2 Inter,ui-sans-serif,sans-serif}
+.transport-directory-page .transport-route-compact-vendor{flex-basis:100%;overflow:hidden;color:var(--dir-muted)!important;font:550 9px/1.3 Inter,ui-sans-serif,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.transport-directory-page .transport-route-details{min-width:0;border:0;border-top:1px solid var(--dir-border);border-radius:0;background:transparent}
+.transport-directory-page .transport-route-details>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:6px 2px 1px;list-style:none;cursor:pointer;color:var(--dir-muted)!important;font:600 9.5px/1.3 Inter,ui-sans-serif,sans-serif}
+.transport-directory-page .transport-route-details>summary::-webkit-details-marker{display:none}
+.transport-directory-page .transport-route-details>summary:after{content:"＋";margin-left:auto;color:var(--dir-accent)}
+.transport-directory-page .transport-route-details[open]>summary:after{content:"−"}
+.transport-directory-page .transport-route-details>summary span{margin-left:auto;max-width:55%;overflow:hidden;color:var(--dir-muted);font-size:9px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.transport-directory-page .transport-route-details-body{display:grid;gap:8px;padding:8px 2px 3px;border-top:1px solid var(--dir-border)}
+.transport-directory-page .transport-route-details-body>div:not(.transport-route-stops){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.transport-directory-page .transport-route-details-body>div small{color:var(--dir-muted)!important;font-size:8.5px!important;font-weight:700;letter-spacing:.04em}
+.transport-directory-page .transport-route-details-body strong{color:var(--dir-text)!important;font-size:10px;overflow-wrap:anywhere}
+.transport-directory-page .transport-route-details-body span{color:var(--dir-muted);font-size:9.5px;overflow-wrap:anywhere}
+.transport-directory-page .transport-route-details-body .transport-route-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--dir-border)}
+.transport-directory-page .transport-route-details-body .transport-route-actions button{min-height:34px;flex:1 1 100px;font-size:10px!important}
+.transport-directory-page .transport-demo-disclosure{margin:9px 0;border:1px solid var(--dir-border);border-radius:10px;background:var(--dir-surface)}
+.transport-directory-page .transport-demo-disclosure>summary{padding:10px 12px;list-style:none;cursor:pointer;color:var(--dir-muted);font:600 10px Inter,ui-sans-serif,sans-serif}
+.transport-directory-page .transport-demo-disclosure>summary::-webkit-details-marker{display:none}
+.transport-directory-page .transport-route-form-panel{scroll-margin-top:90px}
+.transport-directory-page .transport-route-form-panel .module-form-grid{gap:10px}
+@media(max-width:620px){
+  .transport-directory-page .transport-filter-groups{grid-template-columns:minmax(0,1fr)}
+  .transport-directory-page .transport-selection-toolbar>label{flex:1 1 100%;margin-right:0}
+  .transport-directory-page .transport-selection-toolbar button{flex:1 1 120px}
+  .transport-directory-page .transport-route-compact-main{grid-template-columns:48px minmax(0,1fr);gap:7px}
+  .transport-directory-page .transport-route-compact-facts{padding-left:55px;gap:5px}
+  .transport-directory-page .transport-route-path{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);padding:6px}
+  .transport-directory-page .transport-route-path strong{font-size:10px!important}
+  .transport-directory-page .transport-route-details-body .transport-route-actions button{flex:1 1 0;min-width:0;padding-inline:6px!important}
+  .transport-directory-page .transport-search-bar>.module-number{display:none}
+}
+@media(max-width:380px){
+  .transport-directory-page .transport-route-compact-main{grid-template-columns:43px minmax(0,1fr)}
+  .transport-directory-page .transport-route-compact-facts{padding-left:49px}
+  .transport-directory-page .transport-route-select{flex-direction:column;gap:2px}
+}
