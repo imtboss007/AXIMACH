@@ -57,7 +57,7 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
           autoFocus
           aria-label={"Search " + label}
         />
-        <div className="ax-search-multi-actions"><button type="button" onClick={() => onChange(options.map(option => option.id))}>Select all</button><button type="button" onClick={() => onChange([])}>Clear</button><button type="button" onClick={() => { setOpen(false); setQuery(""); }}>Done</button></div>
+        <div className="ax-search-multi-actions"><button type="button" onClick={() => onChange(options.map(option => option.id))}>Select all</button><button type="button" onClick={() => onChange([])}>{emptyMeansAll?"Show all":"Clear"}</button><button type="button" onClick={() => { setOpen(false); setQuery(""); }}>Done</button></div>
         <div className="ax-search-multi-options" role="listbox" aria-multiselectable="true">
           {filtered.length ? filtered.map(option => <label key={option.id}><input type="checkbox" checked={emptyMeansAll ? selected.length === 0 || selectedSet.has(option.id) : selectedSet.has(option.id)} onChange={() => { if (emptyMeansAll && selected.length === 0) onChange(options.filter(item => item.id !== option.id).map(item => item.id)); else toggle(option.id); }}/><span>{option.label}</span></label>) : <small>No matching records.</small>}
         </div>
