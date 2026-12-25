@@ -14,7 +14,8 @@ function classify(label: string, category = ""): ArtKind {
   if (/boring bar|boring|counterbore|countersink/.test(value)) return "boring";
   if (/face mill|end mill|ball nose|ball mill|slot mill|gear hob|broach|saw|slitting|grinding wheel|honing|lapping/.test(value)) return "mill";
   if (/turning insert|threading insert|grooving tool|parting tool|insert/.test(value)) return "insert";
-  if (/caliper|micrometer|height gauge|gauge block|profilometer|spectrometer|hardness tester|microscope|inspection|metrology|measurement|cmm/.test(value)) return "gauge";
+  if (/^cmm|cmm .*machine|coordinate measuring machine/.test(value)) return "cmm";
+  if (/caliper|micrometer|height gauge|gauge block|profilometer|spectrometer|hardness tester|microscope|inspection|metrology|measurement/.test(value)) return "gauge";
   if (/\bvmc\b|vertical machining|five axis|5 axis|hmc|horizontal machining|cnc machining|machining centre|machining center|cnc machine|milling machine/.test(value)) return "vmc";
   if (/lathe|turning centre|turning center|swiss type/.test(value)) return "lathe";
   if (/grinding machine|surface grinder|cylindrical grinder|gear grinder|grinding process/.test(value)) return "grinder";
