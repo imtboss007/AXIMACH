@@ -1949,6 +1949,14 @@ try {
   }
   console.log("PASS phone Transport Directory route cards keep vehicle, rate and vendor facts compact and horizontal");
 
+  // Capture the actual saved-route register on a phone viewport after closing
+  // optional setup drawers, so the regression artifact reflects the user workflow.
+  await page.getByRole("button",{name:"Close route form",exact:true}).click();
+  if(await transportFilterDisclosure.evaluate(node=>node.open)) await transportFilterDisclosure.locator("summary").click();
+  await page.locator(".transport-rate-register").scrollIntoViewIfNeeded();
+  await page.screenshot({path:"artifacts/dashboard-visual-regression/transport-directory-mobile-390.png"});
+  console.log("PASS phone Transport Directory saved-route register screenshot captured");
+
   // The floating follow-up dock is a shared control too: its panel must stay
   // inside the viewport and above the bottom navigation-safe area.
   await page.getByRole("button", { name: "Open navigation menu" }).click();
