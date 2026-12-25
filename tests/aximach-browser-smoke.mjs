@@ -903,9 +903,15 @@ try {
         target.rect.top>=pane.top&&target.rect.bottom<=pane.bottom;
       const overlapsNode=nodeEntries.some(node=>x>=node.rect.left&&x<=node.rect.right&&
         y>=node.rect.top&&y<=node.rect.bottom);
+      const overlappingNodes=nodeEntries.filter(node=>x>=node.rect.left&&x<=node.rect.right&&
+        y>=node.rect.top&&y<=node.rect.bottom).map(node=>node.id);
       return {
         edgeId:arrow.getAttribute("data-edge-id"),targetZoneId:arrow.getAttribute("data-target-zone-id"),
-        width:rect.width,height:rect.height,opacity:Number(style.opacity),visibility:style.visibility,
+        targetPosition:arrow.getAttribute("data-target-position"),
+        center:{x:Number(x.toFixed(2)),y:Number(y.toFixed(2))},
+        targetBounds:target?{left:Number(target.rect.left.toFixed(2)),top:Number(target.rect.top.toFixed(2)),
+          right:Number(target.rect.right.toFixed(2)),bottom:Number(target.rect.bottom.toFixed(2))}:null,
+        overlappingNodes,width:rect.width,height:rect.height,opacity:Number(style.opacity),visibility:style.visibility,
         display:style.display,background:style.backgroundColor,clipPath:style.clipPath,
         insidePane:x>=pane.left&&x<=pane.right&&y>=pane.top&&y<=pane.bottom,
         targetFullyVisible,overlapsNode
