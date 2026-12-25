@@ -2,196 +2,433 @@ import { useId } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 type ArtKind =
-  | "vmc" | "lathe" | "grinder" | "edm" | "laser" | "weld" | "press"
-  | "cmm" | "finish" | "robot" | "drill" | "tap" | "reamer" | "boring"
-  | "mill" | "insert" | "gauge" | "component" | "generic";
+  | "vmc" | "lathe" | "grinder" | "edm" | "laserCutter" | "laserHead" | "weldStation" | "weldTorch"
+  | "press" | "pressTool" | "furnace" | "coatingGun" | "cmm" | "inspection" | "robot"
+  | "forklift" | "conveyor" | "freight" | "package" | "microscope" | "profilometer" | "spectrometer"
+  | "hardness" | "caliper" | "micrometer" | "heightGauge" | "gaugeBlock" | "anodizing" | "plating"
+  | "paintBooth" | "quench" | "ultrasonic" | "shotBlast" | "additive" | "foundry" | "forging"
+  | "stamping" | "hydraulicPump" | "compressor" | "pump" | "motor" | "bearing" | "gear" | "shaft"
+  | "fastener" | "valve" | "stock" | "component" | "drill" | "spotDrill" | "gunDrill" | "reamer"
+  | "tap" | "threadMill" | "boring" | "counterbore" | "countersink" | "endMill" | "faceMill"
+  | "ballMill" | "slotMill" | "chamfer" | "insert" | "grooving" | "parting" | "knurl" | "broach"
+  | "hob" | "saw" | "grindingWheel" | "honing" | "lapping" | "assembly" | "torque" | "generic";
 
 function classify(label: string, category = ""): ArtKind {
-  const value = (label + " " + category).toLowerCase().replace(/[_-]+/g, " ");
-  const identity = label.toLowerCase().replace(/[_-]+/g, " ").trim();
-  if (/^(turning insert|threading insert|grooving tool|parting tool)$/.test(identity)) return "insert";
-  // Explicit equipment identities take precedence over the operation/tool terms that may follow them.
-  if (/\bvmc\b|vertical machining|five axis|5 axis|\bhmc\b|horizontal machining|cnc machining|machining centre|machining center|cnc machine|milling machine/.test(value)) return "vmc";
-  if (/cnc turning|lathe|turning centre|turning center|swiss type/.test(value)) return "lathe";
-  if (/surface grinder|cylindrical grinder|gear grinder|grinding machine|^grinding$|grinding process/.test(value)) return "grinder";
-  if (/twist drill|spot drill|gun drill|drill|drilling|centre drill/.test(value)) return "drill";
-  if (/reamer|reaming/.test(value)) return "reamer";
-  if (/tap|thread mill|threading|thread cut/.test(value)) return "tap";
-  if (/boring bar|boring|counterbore|countersink/.test(value)) return "boring";
-  if (/face mill|face milling|end mill|end milling|ball nose|ball mill|ball milling|slot mill|slot milling|pocket milling|profile milling|gear hob|broach|saw|slitting|grinding wheel|honing|lapping/.test(value)) return "mill";
-  if (/turning insert|threading insert|grooving tool|parting tool|insert/.test(value)) return "insert";
-  if (/^cmm|cmm .*machine|coordinate measuring machine/.test(value)) return "cmm";
-  if (/caliper|micrometer|height gauge|gauge block|profilometer|spectrometer|hardness tester|microscope|inspection|metrology|measurement/.test(value)) return "gauge";
-  if (/\bvmc\b|vertical machining|five axis|5 axis|hmc|horizontal machining|cnc machining|machining centre|machining center|cnc machine|milling machine/.test(value)) return "vmc";
-  if (/lathe|turning centre|turning center|swiss type/.test(value)) return "lathe";
-  if (/grinding machine|surface grinder|cylindrical grinder|gear grinder|grinding process/.test(value)) return "grinder";
-  if (/edm|spark erosion|wire cut/.test(value)) return "edm";
-  if (/laser/.test(value)) return "laser";
-  if (/weld|braz|solder/.test(value)) return "weld";
-  if (/press brake|hydraulic press|stamping|forging|sheet metal|fabrication|punch|shear/.test(value)) return "press";
-  if (/cmm machine|coordinate measuring/.test(value)) return "cmm";
-  if (/anod|plating|powder coat|coating|paint booth|quench|heat treat|shot blast|cleaning|finishing/.test(value)) return "finish";
-  if (/robot|automation/.test(value)) return "robot";
-  if (/bearing|gear|shaft|fastener|valve|pump|motor|component|part block/.test(value)) return "component";
-  return "generic";
+  const name = label.toLowerCase().replace(/[_-]+/g, " ").trim();
+  const value = (name + " " + category.toLowerCase().replace(/[_-]+/g, " ")).trim();
+  const exact: Array<[RegExp, ArtKind]> = [
+    [/^twist drill/, "drill"], [/^spot|centre drill|center drill/, "spotDrill"], [/gun drill/, "gunDrill"],
+    [/^reamer/, "reamer"], [/^tap$/, "tap"], [/thread mill/, "threadMill"], [/boring bar/, "boring"],
+    [/counterbore/, "counterbore"], [/countersink/, "countersink"], [/^end mill/, "endMill"],
+    [/^face mill/, "faceMill"], [/ball.?nose|ball mill/, "ballMill"], [/slot mill/, "slotMill"],
+    [/chamfer tool/, "chamfer"], [/turning insert|threading insert/, "insert"], [/grooving tool/, "grooving"],
+    [/parting tool/, "parting"], [/knurl/, "knurl"], [/broach/, "broach"], [/gear hob|^hob/, "hob"],
+    [/^saw|slitting blade/, "saw"], [/grinding wheel/, "grindingWheel"], [/honing tool/, "honing"],
+    [/lapping plate/, "lapping"], [/welding torch/, "weldTorch"], [/laser head/, "laserHead"],
+    [/laser marker/, "laserHead"], [/^press tool/, "pressTool"], [/^inspection|metrology/, "inspection"],
+    [/microscope/, "microscope"], [/profilometer/, "profilometer"], [/spectrometer/, "spectrometer"],
+    [/hardness tester/, "hardness"], [/micrometer/, "micrometer"], [/height gauge/, "heightGauge"],
+    [/gauge block/, "gaugeBlock"], [/caliper|dimensional gauge/, "caliper"],
+    [/heat.?treatment furnace|heat treatment/, "furnace"], [/coating.*gun|powder coating/, "coatingGun"],
+    [/anodising tank|anodizing tank|anodiz/, "anodizing"], [/electroplating tank|plating tank/, "plating"],
+    [/paint booth/, "paintBooth"], [/quench tank|quenching/, "quench"], [/ultrasonic clean/, "ultrasonic"],
+    [/shot blast/, "shotBlast"], [/additive.*printer|3d print/, "additive"], [/foundry|casting/, "foundry"],
+    [/forging press|forging/, "forging"], [/stamping press|stamping/, "stamping"],
+    [/riveter|riveting/, "pressTool"], [/torque wrench|torque tightening/, "torque"],
+    [/assembly tool|assembly/, "assembly"], [/^vmc|vertical machining/, "vmc"],
+    [/five.axis|5.axis|horizontal machining|^hmc/, "vmc"], [/cnc machining centre|cnc machining center|cnc machine|machining centre|machining center/, "vmc"],
+    [/swiss.type lathe|swiss lathe|sliding.headstock|cnc lathe|turning centre|turning center|lathe machine/, "lathe"],
+    [/gear grinder|cylindrical grinder|surface grinder|grinding machine|^grinding/, "grinder"],
+    [/edm machine|spark erosion|wire edm/, "edm"], [/laser cutting machine|laser cutter/, "laserCutter"],
+    [/welding station|welding cell|welding machine/, "weldStation"], [/hydraulic press|press brake|sheet.metal brake|plasma cutter|waterjet|cnc router/, "press"],
+    [/robot arm|robotic/, "robot"], [/cmm machine|coordinate measuring/, "cmm"],
+    [/forklift/, "forklift"], [/chip conveyor|swarf conveyor|conveyor/, "conveyor"],
+    [/sea freight|shipping container|ocean freight|air freight|air cargo|rail freight|rail cargo|transport|dispatch/, "freight"],
+    [/warehouse rack|storage rack|packaging box|packing carton|packaging/, "package"],
+    [/hydraulic power unit|hydraulic pump|coolant pump|air compressor|compressor/, "hydraulicPump"],
+    [/industrial pump|pump/, "pump"], [/electric motor|motor/, "motor"], [/bearing/, "bearing"],
+    [/precision gear|^gear$/, "gear"], [/precision shaft|^shaft$/, "shaft"], [/fastener|bolt|stud|nut|washer/, "fastener"],
+    [/valve/, "valve"], [/raw material stock|material stock|bar stock/, "stock"], [/component block|machined component/, "component"]
+  ];
+  return exact.find(([pattern]) => pattern.test(name))?.[1]
+    || exact.find(([pattern]) => pattern.test(value))?.[1]
+    || "generic";
 }
 
 function ArtworkSvg({ label, category, id }: { label: string; category?: string; id: string }) {
   const kind = classify(label, category);
-  const machine = ["vmc", "lathe", "grinder", "edm", "laser", "weld", "press", "cmm", "finish", "robot", "generic"].includes(kind);
-  const gradient = id + "-metal";
-  const dark = id + "-shadow";
-  const cyan = id + "-cyan";
-  const glass = id + "-glass";
-
-  return <svg xmlns="http://www.w3.org/2000/svg" className="pd-art-svg" viewBox="0 0 132 104" width="132" height="104" role="presentation" aria-hidden="true">
+  const steel = "url(#" + id + "-steel)";
+  const dark = "url(#" + id + "-dark)";
+  const cyan = "url(#" + id + "-cyan)";
+  const glass = "url(#" + id + "-glass)";
+  const machineKinds: ArtKind[] = [
+    "vmc","lathe","grinder","edm","laserCutter","weldStation","press","furnace","cmm","robot",
+    "forklift","conveyor","freight","package","anodizing","plating","paintBooth","quench","ultrasonic",
+    "shotBlast","additive","foundry","forging","stamping","hydraulicPump","compressor","pump","motor"
+  ];
+  const machine = machineKinds.includes(kind);
+  return <svg xmlns="http://www.w3.org/2000/svg" className="pd-art-svg" viewBox="0 0 140 108" width="140" height="108" role="presentation" aria-hidden="true">
     <defs>
-      <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#f0f7fb"/><stop offset=".24" stopColor="#9fb8c9"/><stop offset=".57" stopColor="#526e83"/><stop offset="1" stopColor="#243d52"/>
+      <linearGradient id={id + "-steel"} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#f4f8fb"/><stop offset=".22" stopColor="#b8cbd5"/><stop offset=".58" stopColor="#68869a"/><stop offset="1" stopColor="#253e52"/>
       </linearGradient>
-      <linearGradient id={dark} x1="0" y1="0" x2=".9" y2="1">
-        <stop offset="0" stopColor="#527187"/><stop offset="1" stopColor="#172a3a"/>
+      <linearGradient id={id + "-dark"} x1="0" y1="0" x2=".9" y2="1">
+        <stop offset="0" stopColor="#58768a"/><stop offset="1" stopColor="#14293b"/>
       </linearGradient>
-      <linearGradient id={cyan} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#9cf5f1"/><stop offset=".45" stopColor="#36c5d1"/><stop offset="1" stopColor="#167aa5"/>
+      <linearGradient id={id + "-cyan"} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#aafff6"/><stop offset=".45" stopColor="#41d0df"/><stop offset="1" stopColor="#167da9"/>
       </linearGradient>
-      <linearGradient id={glass} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#b9f5fb" stopOpacity=".88"/><stop offset="1" stopColor="#207eaa" stopOpacity=".38"/>
+      <linearGradient id={id + "-glass"} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#d6fbff" stopOpacity=".95"/><stop offset="1" stopColor="#217da5" stopOpacity=".3"/>
       </linearGradient>
-      <filter id={id + "-blur"} x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id={id + "-shadow"} x="-35%" y="-40%" width="170%" height="190%"><feGaussianBlur stdDeviation="3"/></filter>
     </defs>
-    <ellipse cx="66" cy="88" rx="47" ry="8" fill="#061522" opacity=".52" filter={`url(#${id}-blur)`}/>
-    <path d="M17 80 52 62 116 73 80 94Z" fill="#152d40" stroke="#63859b" strokeWidth="1.3"/>
-    <path d="m17 80 63 11v4L17 84Z" fill="#263f51"/>
-    <path d="m80 91 36-18v4L80 95Z" fill="#0d2131"/>
-    {machine ? <>
-      {kind === "vmc" || kind === "generic" ? <>
-        <path d="m31 26 17-10 52 6-17 11Z" fill="#d6e4ec" stroke="#668397" strokeWidth="1.4"/>
-        <path d="M31 26 83 33v43l-52-7Z" fill={`url(#${gradient})`} stroke="#91adbd" strokeWidth="1.4"/>
-        <path d="m83 33 17-11v43L83 76Z" fill={`url(#${dark})`} stroke="#7897aa" strokeWidth="1.2"/>
-        <path d="m40 31 35 5v27l-35-5Z" fill="#172c3e" stroke="#d1e2e9" strokeWidth="2"/>
-        <path d="m44 35 27 4v19l-27-4Z" fill={`url(#${glass})`} stroke="#68c8d6" strokeWidth="1"/>
-        <path d="m60 19 8 1v12l-8-1Z" fill="#405e73" stroke="#d8e8ef" strokeWidth="1"/>
-        <path d="m63 32 4 1v13l-4 4Z" fill="#dbe8ef" stroke="#536f82" strokeWidth="1"/>
-        <path d="m58 51 14 2-2 6-14-2Z" fill="#7b94a7"/>
-        <path d="m45 67 29 4-4 5-29-4Z" fill="#91aab8" stroke="#d5e3e9"/>
-        <path d="m94 38 4-3v24l-4 3Z" fill="#1b3447"/>
-        <circle cx="89" cy="69" r="2" fill={`url(#${cyan})`}/>
+    <ellipse cx="70" cy="93" rx="50" ry="7" fill="#061521" opacity=".42" filter={"url(#" + id + "-shadow)"}/>
+    {machine ? <path d="m15 82 54-20 64 11-55 23Z" fill="#142b3d" stroke="#638296" strokeWidth="1.3"/> : null}
+
+    {kind === "vmc" ? <>
+      <path d="m30 27 18-11 63 8-19 12Z" fill="#dce8ee" stroke="#718c9e"/>
+      <path d="M30 27 92 36v44l-62-9Z" fill={steel} stroke="#a7bdc9" strokeWidth="1.5"/>
+      <path d="m92 36 19-12v44L92 80Z" fill={dark} stroke="#7896a8"/>
+      <path d="m40 35 42 6v28l-42-6Z" fill="#172e41" stroke="#e4eef3" strokeWidth="2"/>
+      <path d="m45 40 32 5v20l-32-5Z" fill={glass} stroke="#70d0dd"/>
+      <path d="m63 19 9 1v17l-9-1Z" fill="#405d72" stroke="#d7e6ec"/>
+      <path d="m66 37 4 1v14l-4 6Z" fill="#e8f1f5" stroke="#58758a"/>
+      <path d="m50 68 30 4-5 6-30-4Z" fill="#93adba" stroke="#d9e6ec"/>
+      <circle cx="98" cy="75" r="3" fill={cyan}/>
+    </> : null}
+
+    {kind === "lathe" ? <>
+      <path d="m22 34 18-11 86 9-18 12Z" fill="#e2ebf0" stroke="#6e8799"/>
+      <path d="M22 34 108 43v34l-86-9Z" fill={steel} stroke="#a6bbc8"/>
+      <path d="m108 43 18-11v34l-18 11Z" fill={dark} stroke="#8ba6b7"/>
+      <path d="m34 41 14-6 13 2-14 7Z" fill="#233d52"/>
+      <ellipse cx="69" cy="54" rx="14" ry="12" fill="#273f51" stroke="#dce9f0" strokeWidth="2"/>
+      <ellipse cx="69" cy="54" rx="7.5" ry="6.5" fill="#839cab" stroke="#c5d6df"/>
+      <circle cx="69" cy="54" r="2.6" fill="#1a3041"/>
+      <path d="m83 51 24 3v7l-24-3Z" fill="#c1d1da" stroke="#587487"/>
+      <path d="m91 47 8 1-1 14-8-1Z" fill="#293f51"/>
+      <path d="m30 72 82 9" stroke={cyan} strokeWidth="1.6"/>
+    </> : null}
+
+    {kind === "grinder" ? <>
+      <path d="m22 76 97 11-25 12-97-12Z" fill="#203a4e" stroke="#8099a9"/>
+      <path d="m34 37 17-10 47 5-17 11Z" fill="#d8e5eb" stroke="#7894a6"/>
+      <path d="M34 37 81 43v31l-47-6Z" fill={dark} stroke="#8ca7b6"/>
+      <path d="m81 43 17-11v30L81 74Z" fill="#294356" stroke="#7691a3"/>
+      <circle cx="96" cy="51" r="11" fill="#cbdbe2" stroke="#58778d" strokeWidth="2"/>
+      <circle cx="96" cy="51" r="4.5" fill="#415e73"/>
+      <path d="m47 69 29 4-4 5-29-3Z" fill="#8ba4b3"/>
+      <path d="m52 55 27 4" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+
+    {kind === "edm" ? <>
+      <path d="m27 28 17-10 68 7-18 12Z" fill="#dce8ee" stroke="#7893a4"/>
+      <path d="M27 28 94 37v43l-67-8Z" fill={steel} stroke="#9bb3c1"/>
+      <path d="m94 37 18-12v43L94 80Z" fill={dark} stroke="#7895a6"/>
+      <path d="m38 38 45 6v24l-45-6Z" fill="#193349" stroke="#b9d3df" strokeWidth="2"/>
+      <path d="m44 43 33 4v15l-33-4Z" fill={glass}/>
+      <path d="M65 19v28" stroke={cyan} strokeWidth="2.5" strokeDasharray="3 3"/>
+      <path d="m58 65 17 2-5 7-17-2Z" fill="#c8d9e1"/>
+      <circle cx="99" cy="74" r="2.5" fill={cyan}/>
+    </> : null}
+
+    {kind === "laserCutter" ? <>
+      <path d="m15 78 112 12-25 12L-10 90Z" fill="#172f43" stroke="#819cab"/>
+      <path d="M31 26h10v54H31zM105 31h10v50h-10z" fill={steel} stroke="#d4e2e9"/>
+      <path d="m31 26 10-6 74 5-10 6Z" fill="#e3edf1" stroke="#7d98a9"/>
+      <path d="m41 20 74 5v6l-74-5Z" fill="#819cac"/>
+      <path d="m62 32 21 2v15l-21-2Z" fill="#213d52" stroke="#d6e6ec"/>
+      <path d="m69 49 7 1-3 19h-5Z" fill="#b5c9d3"/>
+      <path d="m72 68v12" stroke={cyan} strokeWidth="2.5"/>
+      <path d="m62 80 10 5 10-4" stroke="#6de1e4" strokeWidth="1.8"/>
+    </> : null}
+
+    {kind === "laserHead" ? <>
+      <path d="m49 17 34 8-10 16-28-8Z" fill={steel} stroke="#e4edf2" strokeWidth="1.5"/>
+      <path d="m48 32 28 8-13 22-24-8Z" fill={dark} stroke="#91aaba"/>
+      <path d="m45 53 18 6-6 18-17-6Z" fill="#d4e2e9" stroke="#637f92"/>
+      <path d="m47 75 10 3-4 12-9-3Z" fill="#425e72"/>
+      <path d="m48 90 7 2-4 8-6-2Z" fill={cyan}/>
+      <path d="M42 102h35" stroke="#7edee3" strokeWidth="2" strokeLinecap="round"/>
+      <path d="m80 23 19-8m-15 18 20 1" stroke="#87a2b2" strokeWidth="2"/>
+    </> : null}
+
+    {kind === "weldStation" || kind === "weldTorch" ? <>
+      {kind === "weldStation" ? <path d="m18 86 98 10-24 10-98-11Z" fill="#1c3549" stroke="#829bab"/> : null}
+      <path d="m45 23 17-12 19 11-13 16-17-4Z" fill={steel} stroke="#dce8ee" strokeWidth="2"/>
+      <path d="m68 35 15 7-13 24-16-7Z" fill={dark} stroke="#c7d8e1"/>
+      <path d="m67 63 13 5-7 19-12-5Z" fill="#c8d7df" stroke="#607d90"/>
+      <path d="m70 84 7 3-3 11-7-3Z" fill="#506d82"/>
+      <path d="m71 98 4 2 5-10-5-3Z" fill="#ffcf77"/>
+      <path d="m77 96 13-9m-13 13 21-2m-18-11 9-12" stroke={cyan} strokeWidth="2.2" strokeLinecap="round"/>
+      {kind === "weldStation" ? <path d="m36 80 70 8" stroke="#9cb3c1" strokeWidth="2"/> : null}
+    </> : null}
+
+    {kind === "press" ? <>
+      <path d="m27 27 17-10 72 7-17 12Z" fill="#dce8ee" stroke="#7993a4"/>
+      <path d="M27 27 99 36v43l-72-9Z" fill={steel} stroke="#96adbb"/>
+      <path d="m99 36 17-12v43L99 79Z" fill={dark} stroke="#6f8b9e"/>
+      <path d="m39 37 43 5v8l-43-5Z" fill="#3c5a70"/>
+      <path d="m55 49 20 2v16l-20-2Z" fill="#b4c8d2" stroke="#58768a"/>
+      <path d="m62 50 6 1v18l-6-1Z" fill="#263f53"/>
+      <path d="m35 70 59 7-7 6-59-7Z" fill="#8ca5b4"/>
+    </> : null}
+
+    {kind === "furnace" ? <>
+      <path d="m25 28 18-11 82 8-18 12Z" fill="#e2edf1" stroke="#7a95a6"/>
+      <path d="M25 28 107 37v47l-82-9Z" fill={steel} stroke="#aec1ca"/>
+      <path d="m107 37 18-12v47l-18 12Z" fill={dark} stroke="#7995a6"/>
+      <path d="m38 40 50 6v27l-50-6Z" fill="#172d3f" stroke="#dce8ed" strokeWidth="2"/>
+      <path d="m45 47 36 4v17l-36-4Z" fill="#e28a45" opacity=".86"/>
+      <path d="M63 66c-9-8 3-10 1-18 13 10 12 15 4 19Z" fill="#ffd77e"/>
+      <path d="m96 45 7 1v25l-7-1Z" fill="#273f52"/>
+      <circle cx="100" cy="51" r="2" fill={cyan}/><circle cx="100" cy="60" r="2" fill="#efb765"/>
+    </> : null}
+
+    {kind === "coatingGun" ? <>
+      <path d="m31 37 48 4-9 12-39-5Z" fill={steel} stroke="#e0ebf0"/>
+      <path d="m76 42 27-10 7 9-28 13Z" fill={dark} stroke="#9bb2c0"/>
+      <path d="m40 49 18 3-4 18-15-3Z" fill="#4c6b80" stroke="#b6c9d3"/>
+      <path d="m55 68 16 3 7 15-21-4Z" fill={steel} stroke="#e1eaf0"/>
+      <path d="m107 36 11-6m-9 12 13 2m-19 4 9 7" stroke={cyan} strokeWidth="2" strokeLinecap="round"/>
+      <circle cx="122" cy="31" r="2" fill="#9bdaef"/><circle cx="126" cy="43" r="1.8" fill="#9bdaef"/>
+    </> : null}
+
+    {kind === "pressTool" ? <>
+      <path d="m29 76 82 9-22 12-82-10Z" fill="#193449" stroke="#829cab"/>
+      <path d="m39 37 63 8v12l-63-8Z" fill={steel} stroke="#d8e5eb"/>
+      <path d="m39 37 12-8 63 7-12 9Z" fill="#e0eaf0" stroke="#7e98a8"/>
+      <path d="m52 50 42 5v19l-42-5Z" fill={dark} stroke="#91aabb"/>
+      <path d="m67 47 14 2v13l-14-2Z" fill="#dbe6ec" stroke="#708a9a"/>
+      <path d="m71 61 7 1v13l-7-1Z" fill="#c9d9e1"/>
+      <path d="m47 76 62 8" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+
+    {kind === "cmm" ? <>
+      <path d="m20 84 108 11-28 11L-8 94Z" fill="#183247" stroke="#829dab"/>
+      <path d="M35 23h12v60H35zM101 26h12v60h-12z" fill={steel} stroke="#d1e1e8"/>
+      <path d="m35 23 12-7 66 7-12 7Z" fill="#e5eef2" stroke="#809aaa"/>
+      <path d="m47 16 66 7v6l-66-7Z" fill="#7894a7"/>
+      <path d="M41 43h66" stroke="#506d82" strokeWidth="2.5"/>
+      <path d="M74 29v39l-6 9h12l-6-9" fill="#b2c7d2" stroke="#58768b"/>
+      <circle cx="74" cy="80" r="3" fill={cyan}/>
+    </> : null}
+
+    {kind === "inspection" || kind === "caliper" || kind === "microscope" || kind === "profilometer" || kind === "spectrometer" || kind === "hardness" || kind === "micrometer" || kind === "heightGauge" || kind === "gaugeBlock" ? <>
+      {kind === "inspection" || kind === "caliper" ? <>
+        <path d="M27 31h92v10H27zM37 31v55h9V49h28v-8H46V31Z" fill={steel} stroke="#dce8ee" strokeWidth="2"/>
+        <path d="M119 31v41h-9V49H83v-8h27V31Z" fill={dark} stroke="#a0b8c6"/>
+        <path d="M46 76h65" stroke={cyan} strokeWidth="2"/>
+        <path d="m73 43v31m-6 0 6 6 6-6" fill="none" stroke="#dce9ef" strokeWidth="2"/>
       </> : null}
-      {kind === "lathe" ? <>
-        <path d="m22 34 17-9 74 7-17 10Z" fill="#d4e2eb" stroke="#6e8799"/>
-        <path d="M22 34 96 42v31l-74-8Z" fill={`url(#${gradient})`} stroke="#a6bbc8"/>
-        <path d="m96 42 17-10v30L96 73Z" fill={`url(#${dark})`} stroke="#8ba6b7"/>
-        <path d="m29 39 13-6 13 2-13 7Z" fill="#233d52"/>
-        <path d="m42 42 7-1 1 16-7 1Z" fill="#e1edf2" stroke="#6b899c"/>
-        <circle cx="58" cy="52" r="12" fill="#273f51" stroke="#dce9f0" strokeWidth="2"/>
-        <circle cx="58" cy="52" r="7" fill="#839cab" stroke="#c5d6df"/>
-        <circle cx="58" cy="52" r="2.8" fill="#1a3041"/>
-        <path d="m69 50 27 3v6l-27-3Z" fill="#c1d1da" stroke="#587487"/>
-        <path d="m77 46 7 1-1 12-7-1Z" fill="#293f51"/>
-        <path d="m87 63 8 1-2 7-8-1Z" fill="#152b3d"/>
+      {kind === "microscope" ? <>
+        <path d="m42 24 20 10-7 10-20-11Z" fill={steel} stroke="#e1ebf0"/>
+        <path d="m56 39 12 8-11 23-13-8Z" fill={dark} stroke="#aac0cb"/>
+        <path d="m64 65 22 4 2 8-23-4Z" fill="#b9cbd5" stroke="#627f91"/>
+        <path d="M49 70a30 30 0 0 0 55-11" fill="none" stroke={steel} strokeWidth="7"/>
+        <path d="m25 93 100 10" stroke="#829bab" strokeWidth="4"/>
       </> : null}
-      {kind === "grinder" ? <>
-        <path d="m23 69 80 9v8l-80-10Z" fill={`url(#${gradient})`} stroke="#9eb5c3"/>
-        <path d="m37 37 16-8 37 4-16 9Z" fill="#d8e5eb" stroke="#7894a6"/>
-        <path d="M37 37 74 42v30l-37-5Z" fill={`url(#${dark})`} stroke="#8ca7b6"/>
-        <path d="m74 42 16-9v29l-16 10Z" fill="#294356" stroke="#7691a3"/>
-        <circle cx="83" cy="49" r="10" fill="#cbdbe2" stroke="#58778d" strokeWidth="2"/>
-        <circle cx="83" cy="49" r="4" fill="#415e73"/>
-        <path d="m49 66 27 3-4 5-27-3Z" fill="#8ba4b3"/>
-        <path d="m45 57 28 3" stroke="#49d6dc" strokeWidth="1.8"/>
+      {kind === "profilometer" ? <>
+        <path d="m20 79 108 12-27 12L-7 91Z" fill="#1b3448" stroke="#819cad"/>
+        <path d="m44 27 26 3-2 36-26-3Z" fill={steel} stroke="#dce8ed"/>
+        <path d="m55 64 10 1 9 13-27-4Z" fill={dark}/>
+        <path d="M50 78v-13m14 14V66m-37 27 75 8" stroke={cyan} strokeWidth="2"/>
+        <path d="m79 43 34 4v10l-34-4Z" fill="#29465b" stroke="#92aaba"/>
       </> : null}
-      {kind === "edm" ? <>
-        <path d="m30 26 16-9 55 7-17 10Z" fill="#dce8ee" stroke="#7893a4"/>
-        <path d="M30 26 84 34v40l-54-8Z" fill={`url(#${gradient})`} stroke="#9bb3c1"/>
-        <path d="m84 34 17-10v39L84 74Z" fill={`url(#${dark})`} stroke="#7895a6"/>
-        <path d="m39 32 36 5v23l-36-5Z" fill="#193349" stroke="#b9d3df"/>
-        <path d="m44 37 26 4v15l-26-4Z" fill={`url(#${glass})`}/>
-        <path d="m54 63 19 2v7l-19-2Z" fill="#839bab"/>
-        <path d="m62 19 7 1v12l-7-1Z" fill="#405e71"/>
-        <path d="M65 32v21" stroke={`url(#${cyan})`} strokeWidth="2" strokeDasharray="2 3"/>
-        <path d="m59 51 12 2-4 5-12-2Z" fill="#c8d9e1"/>
+      {kind === "spectrometer" ? <>
+        <path d="m31 29 73 8v45l-73-8Z" fill={steel} stroke="#d9e6ec"/>
+        <path d="m104 37 17-11v44l-17 12Z" fill={dark} stroke="#8199a9"/>
+        <path d="m43 41 49 6v26l-49-6Z" fill="#162f43" stroke="#b9ccd6"/>
+        <path d="m49 47 37 4v15l-37-4Z" fill={glass}/>
+        <path d="m54 28 18-10 31 4-18 10Z" fill="#dfeaf0"/>
+        <circle cx="92" cy="76" r="3" fill={cyan}/>
       </> : null}
-      {kind === "laser" ? <>
-        <path d="m22 69 87 10v6l-87-10Z" fill={`url(#${dark})`} stroke="#819cab"/>
-        <path d="M34 29 91 36v7l-57-7Z" fill="#e1ebf0" stroke="#7d98a9"/>
-        <path d="m34 29 7-7 57 7-7 7Z" fill="#b7cbd6" stroke="#7894a6"/>
-        <path d="m91 36 7-7v36l-7 8Z" fill={`url(#${dark})`}/>
-        <path d="M41 36v29M90 43v26M41 65l49 5" stroke="#d9e7ed" strokeWidth="2"/>
-        <path d="m58 40 9 1v11l-9-1Z" fill="#496b80" stroke="#d6e6ec"/>
-        <path d="m62 52 2 10" stroke={`url(#${cyan})`} strokeWidth="2"/>
-        <path d="m57 63 5 3 5-2" stroke="#4bd5e0" strokeWidth="1.5"/>
+      {kind === "hardness" ? <>
+        <path d="m29 29 84 9v14l-84-9Z" fill={steel} stroke="#e0eaf0"/>
+        <path d="m64 45 15 2v31l-15-2Z" fill={dark} stroke="#b7cad4"/>
+        <path d="m59 77 25 2-12 14Z" fill="#d0dfe6" stroke="#718c9e"/>
+        <path d="m19 91 112 12-27 10L-8 101Z" fill="#1b354a" stroke="#829baa"/>
       </> : null}
-      {kind === "weld" ? <>
-        <path d="m24 68 79 9v7l-79-9Z" fill={`url(#${dark})`} stroke="#8199a7"/>
-        <path d="m44 53 30 4 9 12-30-4Z" fill="#9cb0bd" stroke="#e2edf1"/>
-        <path d="m65 21 9 4 8-5 5 5-8 8-8-3-8 10-6-5 7-9Z" fill={`url(#${gradient})`} stroke="#6b8799" strokeWidth="1.5"/>
-        <path d="m74 32-6 13 4 2 8-13" fill="#425d71" stroke="#c7d8e1"/>
-        <path d="m71 46-2 7" stroke={`url(#${cyan})`} strokeWidth="2"/>
-        <path d="m68 52-4-5m8 7 4-5m-10 8-4-1m14 0 4 1" stroke="#ffe29d" strokeWidth="1.6" strokeLinecap="round"/>
-        <path d="m49 58 32 5" stroke="#42b9c9" strokeWidth="1.5"/>
+      {kind === "micrometer" ? <>
+        <path d="M31 28a37 37 0 1 0 0 60h25V73H36a18 18 0 1 1 0-30h20V28Z" fill={steel} stroke="#e5eff3" strokeWidth="2"/>
+        <path d="m56 41 53 6v14l-53-6Z" fill={dark} stroke="#b8cbd5"/>
+        <path d="m106 38 13 2v27l-13-2Z" fill="#ccd9e0" stroke="#607c8e"/>
+        <path d="m54 48 55 6" stroke={cyan} strokeWidth="2"/>
       </> : null}
-      {kind === "press" ? <>
-        <path d="m31 26 16-8 54 7-16 9Z" fill="#dce8ee" stroke="#7993a4"/>
-        <path d="M31 26 85 34v39l-54-8Z" fill={`url(#${gradient})`} stroke="#96adbb"/>
-        <path d="m85 34 16-9v39L85 73Z" fill={`url(#${dark})`} stroke="#6f8b9e"/>
-        <path d="m42 32 32 5v6l-32-5Z" fill="#3c5a70"/>
-        <path d="m49 43 18 3v13l-18-3Z" fill="#b4c8d2" stroke="#58768a"/>
-        <path d="m55 43 6 1v16l-6-1Z" fill="#263f53"/>
-        <path d="m40 63 39 6-6 5-39-6Z" fill="#8ca5b4"/>
-        <path d="m89 44 7-4v15l-7 4Z" fill="#1b3448"/>
+      {kind === "heightGauge" ? <>
+        <path d="M35 17h13v77H35z" fill={steel} stroke="#e0eaf0"/>
+        <path d="m48 36 67 7v11l-67-7Z" fill={dark} stroke="#c1d2db"/>
+        <path d="m91 44 10 1v29l-10-1Z" fill="#cbdbe3"/>
+        <path d="m89 74 22 2-8 12-22-2Z" fill="#7895a8" stroke="#dce8ee"/>
       </> : null}
-      {kind === "cmm" ? <>
-        <path d="m25 77 82 9-28 9-82-10Z" fill="#21394c" opacity=".9"/>
-        <path d="M39 21h8v54h-8zM89 25h8v52h-8z" fill={`url(#${gradient})`} stroke="#d1e1e8"/>
-        <path d="m39 21 8-5 50 5-8 5Z" fill="#e5eef2" stroke="#809aaa"/>
-        <path d="m47 16 50 5v5l-50-5Z" fill="#7894a7"/>
-        <path d="M43 33h50" stroke="#506d82" strokeWidth="2"/>
-        <path d="M69 24v33l-4 8h8l-4-8" fill="#b2c7d2" stroke="#58768b"/>
-        <path d="m57 72 28 3-5 5-28-3Z" fill="#9db4c0"/>
+      {kind === "gaugeBlock" ? <>
+        <path d="m23 56 49-24 57 10-50 26Z" fill="#e7eff3" stroke="#829bab"/>
+        <path d="m23 56 56 12v24L23 80Z" fill={steel} stroke="#a5bac6"/>
+        <path d="m79 68 50-26v24L79 92Z" fill={dark} stroke="#7c98a9"/>
+        <path d="m37 56 33 8m-30 8 34 7m15-9 35-18m-35 28 35-18" stroke="#e9f2f6" strokeWidth="2"/>
       </> : null}
-      {kind === "finish" ? <>
-        <path d="m27 33 17-9 59 7-17 10Z" fill="#d9e6ec" stroke="#7c98aa"/>
-        <path d="M27 33 86 41v32l-59-8Z" fill={`url(#${gradient})`} stroke="#93aeba"/>
-        <path d="m86 41 17-10v30L86 73Z" fill={`url(#${dark})`} stroke="#7895a6"/>
-        <path d="m39 41 36 5v17l-36-5Z" fill={`url(#${glass})`} stroke="#7ccbd5"/>
-        <path d="m44 57 27 4v5l-27-4Z" fill="#355a70"/>
-        <path d="M49 35v-6m14 8v-6m14 8v-6" stroke="#e2f8fb" strokeWidth="2"/>
-        <circle cx="96" cy="69" r="3" fill={`url(#${cyan})`}/>
+    </> : null}
+
+    {kind === "robot" ? <>
+      <path d="m29 84 81 10-25 12-81-10Z" fill="#1c3549" stroke="#829bab"/>
+      <path d="m54 76 8-8 16 3 5 10-12 9-16-3Z" fill={steel} stroke="#dce8ee"/>
+      <path d="m66 70 13-32 10-4 8 7-10 10-9 26Z" fill={steel} stroke="#d1e1e8" strokeWidth="2"/>
+      <circle cx="88" cy="39" r="7" fill="#1c3548" stroke="#d0e0e8" strokeWidth="2"/>
+      <path d="m90 34 22-19 9 8-16 25-11 1Z" fill={steel} stroke="#d4e2e9" strokeWidth="2"/>
+      <circle cx="117" cy="20" r="5" fill="#526f82" stroke="#d9e6ec"/>
+      <path d="m118 20 12-9 5 5-9 12-6 1Z" fill="#92aab9" stroke="#d1e1e8"/>
+    </> : null}
+
+    {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" || kind === "reamer" || kind === "tap" || kind === "threadMill" || kind === "boring" || kind === "counterbore" || kind === "countersink" || kind === "endMill" || kind === "faceMill" || kind === "ballMill" || kind === "slotMill" || kind === "chamfer" || kind === "insert" || kind === "grooving" || kind === "parting" || kind === "knurl" || kind === "broach" || kind === "hob" || kind === "saw" || kind === "grindingWheel" || kind === "honing" || kind === "lapping" || kind === "weldTorch" || kind === "laserHead" || kind === "pressTool" || kind === "assembly" || kind === "torque" ? <>
+      {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" ? <>
+        <path d="m65 13 18 4 1 17-9 52-9 14-8-15 7-51Z" fill={steel} stroke="#d9e7ed" strokeWidth="1.7"/>
+        <path d="m68 33 16 5-9 36-9-7Z" fill="#29485e"/>
+        {kind === "drill" ? <path d="m66 43 17-7m-20 20 18-9m-21 23 18-10" stroke="#d5e3ea" strokeWidth="3" strokeLinecap="round"/> : null}
+        {kind === "spotDrill" ? <path d="m58 82 9 10 17-2-10 15-9-13Z" fill="#8ca7b5" stroke="#e0eaf0"/> : null}
+        {kind === "gunDrill" ? <path d="m74 17 4 6-3 65m-10-8 10 8 11-9" fill="none" stroke={cyan} strokeWidth="2"/> : null}
+        <path d="m60 14 14-8 12 9-3 6-20-4Z" fill="#dce7ed" stroke="#718c9d"/>
       </> : null}
-      {kind === "robot" ? <>
-        <path d="m28 77 73 8-25 8-73-8Z" fill="#20384a" stroke="#7893a3"/>
-        <path d="m52 72 6-5 11 2 4 7-8 6-12-2Z" fill={`url(#${gradient})`} stroke="#aec3ce"/>
-        <path d="m62 68 7-24 8-3 4 5-7 6-4 21Z" fill={`url(#${gradient})`} stroke="#d1e1e8" strokeWidth="1.5"/>
-        <circle cx="78" cy="43" r="6" fill="#1c3548" stroke="#d0e0e8" strokeWidth="2"/>
-        <path d="m79 39 19-15 5 5-13 19-9 1Z" fill={`url(#${gradient})`} stroke="#d4e2e9" strokeWidth="1.5"/>
-        <circle cx="100" cy="27" r="4" fill="#526f82" stroke="#d9e6ec"/>
-        <path d="m101 27 8-9 4 3-6 10-4 1Z" fill="#92aab9" stroke="#d1e1e8"/>
+      {kind === "reamer" || kind === "tap" || kind === "threadMill" || kind === "endMill" || kind === "ballMill" || kind === "slotMill" || kind === "chamfer" ? <>
+        <path d="m64 13 22 5-2 15-5 51-9 18-8-18 3-51Z" fill={steel} stroke="#e4edf2" strokeWidth="1.6"/>
+        <path d="m66 34 18 4-8 39-9-8Z" fill="#36566c"/>
+        {kind === "reamer" ? <path d="m66 40 17 10m-19 5 17 10m-14 4 14 8" stroke="#d9e6ec" strokeWidth="3" strokeLinecap="round"/> : null}
+        {kind === "tap" ? <path d="m63 42 22 6-18 8 20 6-19 8 18 6" fill="none" stroke="#e4edf2" strokeWidth="2.5"/> : null}
+        {kind === "threadMill" ? <path d="m67 39 17 8m-18 5 17 8m-17 5 16 8" stroke={cyan} strokeWidth="2"/> : null}
+        {kind === "endMill" ? <path d="m64 39 19 8-13 9 16 7-13 9 14 8" fill="none" stroke="#d9e6ed" strokeWidth="2.5"/> : null}
+        {kind === "ballMill" ? <><path d="M65 84a12 12 0 0 0 23 0" fill="#819cac" stroke="#e3edf2" strokeWidth="2"/><path d="m70 82 14 5" stroke={cyan} strokeWidth="2"/></> : null}
+        {kind === "slotMill" ? <path d="m60 77 30 4-8 13-15-2Z" fill="#aabfc9" stroke="#e3edf1"/> : null}
+        {kind === "chamfer" ? <path d="m59 78 31 5-15 21-15-20Z" fill="#d1dee5" stroke="#e6eef2"/> : null}
       </> : null}
-      <path d="m21 82 59 10 36-18" fill="none" stroke={`url(#${cyan})`} strokeWidth="1.1" opacity=".65"/>
-    </> : <>
-      {kind === "gauge" ? <>
-        <path d="M30 27a32 32 0 0 0 0 52h20V68H34a17 17 0 1 1 0-30h16V27Z" fill={`url(#${gradient})`} stroke="#dbe7ed" strokeWidth="2"/>
-        <path d="m50 38 42 5v10l-42-5Z" fill="#b7cbd6" stroke="#5f7a8d"/>
-        <path d="m88 39 8-4v10l-8 8Z" fill={`url(#${dark})`}/>
-        <path d="m49 43 39 5" stroke="#26465e" strokeWidth="2"/>
-        <path d="m58 24 5 6m-9 0 5 5" stroke={`url(#${cyan})`} strokeWidth="2"/>
-      </> : <>
-        <path d="m48 18 22 2 13 12-9 12-13-4-12 12-8-6 11-15Z" fill={`url(#${gradient})`} stroke="#dce8ee" strokeWidth="1.6"/>
-        <path d="m59 40 18 3 4 9-12-2-12 14-10-6Z" fill={`url(#${dark})`} stroke="#a9c0ce"/>
-        <path d="m54 58 12 2-8 17-12-2Z" fill="#a6bdc9" stroke="#dce9ef"/>
-        {kind === "drill" ? <path d="m50 59 6-3m-2 10 7-4m-2 10 7-4" stroke="#31556d" strokeWidth="2.5"/> : null}
-        {kind === "reamer" ? <path d="m52 58 3-2m-1 9 4-2m0 7 4-2" stroke="#25485f" strokeWidth="3.2"/> : null}
-        {kind === "tap" ? <path d="m52 59 8 2-7 3 8 2-7 3 8 2-7 3" fill="none" stroke="#2a4a60" strokeWidth="2"/> : null}
-        {kind === "mill" ? <path d="m52 58 8 3-7 4 8 3-7 4 8 3" fill="none" stroke="#27465d" strokeWidth="2.2"/> : null}
-        {kind === "boring" ? <path d="m49 54 21 4-3 5-21-4Z" fill="#d5e2e9" stroke="#49677d"/> : null}
-        {kind === "insert" ? <path d="m52 60 12 2-8 10-10-5Z" fill="#d7a66b" stroke="#f2d7ac" strokeWidth="1.4"/> : null}
-        {kind === "component" ? <circle cx="63" cy="35" r="13" fill="none" stroke="#c9dae2" strokeWidth="4"/> : null}
-        <path d="m47 77 16 3 4 7-25-4Z" fill="#2d4d62" stroke="#7b97a9"/>
-      </>}
-    </>}
-    <path d="m26 83 54 9" stroke="#c0d5df" strokeWidth=".9" opacity=".55"/>
-    <circle cx="105" cy="17" r="2.2" fill={`url(#${cyan})`} opacity=".85"/>
+      {kind === "boring" ? <>
+        <path d="m32 22 21-12 11 6-7 12-4 45-8 25-10-4 10-25 3-39Z" fill={steel} stroke="#e1ebf0" strokeWidth="2"/>
+        <path d="m56 23 36 5-5 14-32-5Z" fill={dark} stroke="#c4d4dc"/>
+        <path d="m82 27 20 3 8-9 5 5-12 16-24-4Z" fill="#c4d3db" stroke="#6e899b"/>
+        <path d="m86 38 23 3" stroke={cyan} strokeWidth="2"/>
+      </> : null}
+      {kind === "counterbore" || kind === "countersink" ? <>
+        <path d={kind === "counterbore" ? "m61 18 27 4-3 23-6 40-10 17-9-18 4-41Z" : "m53 22 47 9-24 49-9 21-9-22Z"} fill={steel} stroke="#e1ebf0" strokeWidth="2"/>
+        {kind === "counterbore" ? <path d="m57 45 35 5-4 17-35-5Z" fill="#45657b" stroke="#dbe7ed"/> : <path d="m59 58 29 6" stroke={cyan} strokeWidth="3"/>}
+      </> : null}
+      {kind === "faceMill" ? <>
+        <ellipse cx="70" cy="56" rx="40" ry="23" fill={steel} stroke="#e3edf2" strokeWidth="2"/>
+        <ellipse cx="70" cy="56" rx="16" ry="9" fill="#1a3043" stroke="#b6cbd5" strokeWidth="2"/>
+        <path d="m34 54 13-13 7 4-12 15Zm24-22 8-3 5 14-9 2Zm28 4 9 3-7 14-9-4Zm20 21 10 2-5 13-10-3Zm-56 12 7 5-11 12-7-5Zm34 8 9-5 8 13-9 5Z" fill="#c7d6de" stroke="#607c8e"/>
+        <path d="M70 32v14m-18 10h18m18 0H70" stroke={cyan} strokeWidth="2"/>
+      </> : null}
+      {kind === "insert" ? <>
+        <path d="m35 65 35-43 44 11-36 48Z" fill={steel} stroke="#e2edf2" strokeWidth="2"/>
+        <path d="m70 22 44 11-36 48-43-9Z" fill="#829bab" stroke="#e3edf2"/>
+        <circle cx="78" cy="53" r="6" fill="#263f52" stroke="#d4e2e9" strokeWidth="2"/>
+        <path d="m58 43 37 9m-48 12 38 9" stroke="#cfe0e7" strokeWidth="2"/>
+      </> : null}
+      {kind === "grooving" || kind === "parting" ? <>
+        <path d="m29 41 75 9-6 14-72-9Z" fill={steel} stroke="#e1ebf0" strokeWidth="1.5"/>
+        <path d="m27 55 72 9-23 15-71-9Z" fill={dark} stroke="#90a8b6"/>
+        <path d="m92 47 20 2-11 18-19-2Z" fill="#d8e5eb" stroke="#688497"/>
+        {kind === "parting" ? <path d="m99 66 13 2-8 20-13-3Z" fill="#e2edf1" stroke="#597589"/> : <path d="m91 44 20 3-4 10-20-3Z" fill={cyan}/>}
+      </> : null}
+      {kind === "knurl" ? <>
+        <path d="m30 39 34-17 48 8-34 19Z" fill="#d9e5eb" stroke="#718b9c"/>
+        <path d="m30 39 48 10v32L30 70Z" fill={dark} stroke="#829cac"/>
+        <path d="m78 49 34-19v32L78 81Z" fill={steel} stroke="#d7e4ea"/>
+        <path d="m38 48 33 8m-30 6 33 8m-28-24 21 24m-9-27 22 24m18-13 22-12m-22 22 22-12" stroke="#d6e4ea" strokeWidth="2"/>
+      </> : null}
+      {kind === "broach" ? <>
+        <path d="m65 11 22 5-4 20-7 57-10 10-8-12 10-59Z" fill={steel} stroke="#e3edf2" strokeWidth="2"/>
+        <path d="m61 37 24 5-2 7-24-5Zm-2 13 24 5-2 7-24-5Zm-2 13 24 5-2 7-24-5Zm-1 13 23 5-2 7-23-5Z" fill="#36566d" stroke="#9eb5c2"/>
+      </> : null}
+      {kind === "hob" ? <>
+        <path d="m24 47 68-26 27 8-69 27Z" fill="#dfe9ee" stroke="#758fa0"/>
+        <path d="m24 47 26 10v30L24 77Z" fill={dark} stroke="#829bab"/>
+        <path d="m50 57 69-28v30L50 87Z" fill={steel} stroke="#d7e4ea"/>
+        <path d="m33 48 12 4-5 9-12-4m27 8 12 4-5 9-12-4m27-18 12 4-5 9-12-4m27-18 12 4-5 9-12-4" fill="#263f52" stroke="#e1ebef" strokeWidth="1.5"/>
+        <path d="m28 77 87-35" stroke={cyan} strokeWidth="2"/>
+      </> : null}
+      {kind === "saw" || kind === "grindingWheel" ? <>
+        <ellipse cx="70" cy="56" rx={kind === "saw" ? 42 : 35} ry={kind === "saw" ? 28 : 35} fill={steel} stroke="#e1ebf0" strokeWidth="2"/>
+        <ellipse cx="70" cy="56" rx="9" ry="7" fill="#172d40" stroke="#c5d6df" strokeWidth="2"/>
+        {kind === "saw" ? <path d="m70 27 6 8 9-6 4 10 10-2 1 10 10 2-4 10 8 7-8 7 2 10-10 1-4 10-9-6-8 7-6-9-10 2-1-10-10-4 6-9-7-8 10-5-2-10 10-1Z" fill="#c9d9e1" stroke="#516f82" strokeWidth="1.2"/> : <path d="M70 21v24m0 22v24M35 56h25m20 0h25M46 32l17 17m14 14 17 17m0-48L77 49M63 63 46 80" stroke="#a8c0cc" strokeWidth="5"/>}
+      </> : null}
+      {kind === "honing" || kind === "lapping" ? <>
+        {kind === "honing" ? <><path d="m53 15 38 8-2 12-31-6-10 50-12 17-7-17 15-56Z" fill={steel} stroke="#e0eaf0" strokeWidth="2"/><path d="m48 52 32 6-4 20-32-6Z" fill="#708b9e" stroke="#d5e2e9"/><path d="m47 59 29 6m-31 5 27 6" stroke="#dbe8ed" strokeWidth="2"/></> :
+        <><path d="m22 63 49-26 57 10-50 27Z" fill="#e3edf1" stroke="#708b9d"/><path d="m22 63 56 11v22L22 84Z" fill={steel} stroke="#a5bbc7"/><path d="m78 74 50-27v22L78 96Z" fill={dark} stroke="#7996a8"/><path d="m38 65 40 9m-31 4 34 8" stroke="#526f83" strokeWidth="2"/></>}
+      </> : null}
+      {kind === "weldTorch" ? <path d="m30 22 22-12 22 12-14 17-18-4-12 23-14-7Z" fill={steel} stroke="#e3edf1" strokeWidth="2"/> : null}
+      {kind === "laserHead" ? <path d="m49 17 34 8-12 17-26-8Zm-4 33 23 7-8 20-21-7Zm8 42 10 3-5 10-9-3Z" fill={steel} stroke="#e3edf1" strokeWidth="2"/> : null}
+      {kind === "pressTool" ? <path d="m32 25 80 10v17l-80-10Zm15 17 50 6v24l-50-6Zm20 23 10 1v20l-10-1Z" fill={steel} stroke="#dbe7ed" strokeWidth="2"/> : null}
+      {kind === "assembly" || kind === "torque" ? <><path d="m39 26 22-15 19 21-16 15Z" fill={steel} stroke="#e2edf1"/><path d="m64 42 22 21-13 13-21-24Z" fill={dark} stroke="#c0d1da"/><path d="m79 60 29 26-10 10-29-27Z" fill="#9bb2bf" stroke="#e5edf2"/></> : null}
+    </> : null}
+
+    {kind === "anodizing" || kind === "plating" || kind === "quench" || kind === "ultrasonic" ? <>
+      <path d="m29 32 78 9v47l-78-9Z" fill={steel} stroke="#dce8ed"/>
+      <path d="m107 41 17-11v47l-17 11Z" fill={dark} stroke="#7895a6"/>
+      <path d="m39 45 57 7v28l-57-7Z" fill="#183449" stroke="#d4e3e9" strokeWidth="2"/>
+      {kind === "anodizing" ? <path d="m43 57 16-9v24l-16 9Zm29-8 15-9v24l-15 9Z" fill="#56c7d4" opacity=".8"/> : null}
+      {kind === "plating" ? <path d="M44 60h47m-47 7h47m-47 7h47" stroke="#e0b978" strokeWidth="3"/> : null}
+      {kind === "quench" ? <path d="M43 55c7-10 12 10 19 0s12 10 19 0 10 9 17 0" fill="none" stroke="#6ce1e5" strokeWidth="3"/> : null}
+      {kind === "ultrasonic" ? <path d="M44 55c7-8 12 8 19 0s12 8 19 0 10 8 16 0m-54 12c7-8 12 8 19 0s12 8 19 0 10 8 16 0" fill="none" stroke="#71dce5" strokeWidth="2"/> : null}
+    </> : null}
+
+    {kind === "paintBooth" || kind === "shotBlast" || kind === "additive" || kind === "foundry" || kind === "forging" || kind === "stamping" ? <>
+      {kind === "paintBooth" ? <><path d="m28 22 92 10v65l-92-10Z" fill={steel} stroke="#dce7ed"/><path d="m42 39 65 7v39l-65-7Z" fill="#173449" stroke="#a8c0cc" strokeWidth="2"/><path d="m49 46 50 5v25l-50-5Z" fill={glass}/><path d="m65 29 20 2v11l-20-2Z" fill="#b8cbd5"/></> : null}
+      {kind === "shotBlast" ? <><path d="m30 27 87 10v57l-87-10Z" fill={steel} stroke="#e0ebf0"/><path d="m44 43 59 7v28l-59-7Z" fill="#183247" stroke="#c3d4dd" strokeWidth="2"/><path d="m57 16 15 2-3 29-13-2Z" fill={dark} stroke="#dbe7ed"/><path d="m63 48-10 22m25-19-9 22m24-20-8 21" stroke="#f0c477" strokeWidth="2.5" strokeDasharray="2 3"/></> : null}
+      {kind === "additive" ? <><path d="m28 26 93 11v57L28 83Z" fill={steel} stroke="#dce8ee"/><path d="m42 39 67 8v31l-67-8Z" fill="#173348" stroke="#c1d2dc" strokeWidth="2"/><path d="M57 48v23m42-18v23M57 55h42" stroke="#5ed4df" strokeWidth="2"/><path d="m63 64 17-7 18 10-18 8Z" fill="#b9cbd4" stroke="#edf4f7"/></> : null}
+      {kind === "foundry" ? <><path d="m24 34 48-22 60 13-50 27Z" fill="#e1ebef" stroke="#809aab"/><path d="m24 34 58 18v43L24 76Z" fill={steel} stroke="#a9bec9"/><path d="m82 52 50-27v42L82 95Z" fill={dark} stroke="#859faf"/><path d="m50 38 25 8-10 21-23-8Z" fill="#f0a148" stroke="#ffda8d"/><path d="m64 66 10-18 9 23-8 18Z" fill="#ffc66d"/></> : null}
+      {kind === "forging" || kind === "stamping" ? <><path d="m27 27 89 10v12l-89-10Z" fill="#e0eaf0" stroke="#8099a8"/><path d="m39 39 18 2v35l-18-2Zm56 6 18 2v35l-18-2Z" fill={dark} stroke="#d4e1e7"/><path d="m26 76 91 10-23 13-91-11Z" fill={steel} stroke="#d8e5eb"/><path d="m62 67 24 3-6 11-24-3Z" fill="#b6c9d3" stroke="#eff5f8"/></> : null}
+    </> : null}
+
+    {kind === "forklift" ? <>
+      <path d="m26 71 73 9-24 15-73-10Z" fill="#1c3447" stroke="#7a96a7"/>
+      <path d="m34 30 29 3v35l-29-4Z" fill={steel} stroke="#d8e6ec"/>
+      <path d="m34 30 8-7 29 3-8 7Z" fill="#e5eef2"/><path d="m63 33 8-7v34l-8 8Z" fill={dark}/>
+      <path d="m42 38 15 2v18l-15-2Z" fill={glass} stroke="#7bd5de"/>
+      <path d="m72 67 14 2 8-18 8 1-7 22 12 2v5l-35-4Z" fill="#9fb5c1" stroke="#e0eaf0"/>
+      <path d="M93 17v59m8-59v59M91 56h35m-35 12h35" stroke="#dce7ed" strokeWidth="4" strokeLinecap="round"/>
+      <circle cx="42" cy="76" r="8" fill="#162b3c" stroke="#d2dfe6" strokeWidth="2"/><circle cx="79" cy="84" r="7" fill="#162b3c" stroke="#d2dfe6" strokeWidth="2"/>
+    </> : null}
+
+    {kind === "conveyor" ? <>
+      <path d="m21 65 105 12-27 18-105-13Z" fill="#1a3347" stroke="#91a9b7"/>
+      <path d="m21 55 105 10-27 18-105-11Z" fill={steel} stroke="#e2ecf0"/>
+      <path d="m21 55 105 10" stroke="#f2f7f9" strokeWidth="2"/>
+      <path d="m35 57-9 16m33-13-9 17m34-13-9 18m34-15-9 17" stroke="#47657a" strokeWidth="3"/>
+      <circle cx="23" cy="72" r="5" fill="#a7bdc8" stroke="#4d6b7f"/><circle cx="99" cy="88" r="5" fill="#a7bdc8" stroke="#4d6b7f"/>
+      <path d="m51 40 26-7 23 9-26 9Z" fill="#b7cbd6" stroke="#7894a5"/>
+    </> : null}
+
+    {kind === "freight" || kind === "package" ? <>
+      <path d="m26 35 43-21 55 13-46 24Z" fill="#e3edf1" stroke="#809aaa"/>
+      <path d="m26 35 52 16v43L26 78Z" fill={steel} stroke="#d5e2e8"/>
+      <path d="m78 51 46-24v43L78 94Z" fill={dark} stroke="#8ea8b7"/>
+      <path d="m78 51 1 43m-29-54 29 11 46-24" stroke="#e4edf2" strokeWidth="2"/>
+      <path d="m45 28 25 7 20-10" fill="none" stroke={cyan} strokeWidth="2"/>
+    </> : null}
+
+    {kind === "hydraulicPump" || kind === "compressor" || kind === "pump" || kind === "motor" ? <>
+      <path d="m28 42 69-20 33 10-72 24Z" fill="#e1ebf0" stroke="#7d98a9"/>
+      <path d="m28 42 30 12v39L28 81Z" fill={dark} stroke="#819bac"/>
+      <path d="m58 54 72-22v39L58 93Z" fill={steel} stroke="#bacbd4"/>
+      {kind === "compressor" ? <><ellipse cx="94" cy="55" rx="20" ry="13" fill="#274459" stroke="#d8e5eb" strokeWidth="2"/><path d="m75 55 38 0m-19-12v24" stroke="#99b0be" strokeWidth="2"/></> : <><circle cx="95" cy="61" r="18" fill="#244157" stroke="#d9e6ec" strokeWidth="2"/><circle cx="95" cy="61" r="9" fill="#a9bdc8" stroke="#e7eff3"/><circle cx="95" cy="61" r="3" fill={cyan}/></>}
+      <path d="m38 39 17-5m-17 15 17 7" stroke="#dfe9ef" strokeWidth="2"/>
+    </> : null}
+
+    {kind === "bearing" || kind === "gear" ? <>
+      {kind === "bearing" ? <><ellipse cx="70" cy="56" rx="42" ry="31" fill={dark} stroke="#dce8ee" strokeWidth="2"/><ellipse cx="70" cy="50" rx="42" ry="31" fill={steel} stroke="#f0f5f8" strokeWidth="2"/><ellipse cx="70" cy="50" rx="28" ry="20" fill="#617f93" stroke="#e1ebf0" strokeWidth="2"/><ellipse cx="70" cy="50" rx="14" ry="10" fill="#152b3d" stroke="#cfdee6" strokeWidth="2"/><circle cx="70" cy="50" r="3" fill={cyan}/></> :
+      <><path d="m70 12 10 10 14-2 4 14 13 6-6 13 6 13-13 6-4 14-14-2-10 10-10-10-14 2-4-14-13-6 6-13-6-13 13-6 4-14 14 2Z" fill={steel} stroke="#e2edf2" strokeWidth="2"/><circle cx="70" cy="54" r="20" fill="#284359" stroke="#d3e1e8" strokeWidth="3"/><circle cx="70" cy="54" r="7" fill="#132a3d" stroke={cyan} strokeWidth="2"/></>}
+    </> : null}
+
+    {kind === "shaft" || kind === "fastener" || kind === "valve" || kind === "stock" || kind === "component" ? <>
+      {kind === "shaft" ? <><path d="m20 48 18-10 93 11-18 11Z" fill="#e0eaf0" stroke="#728c9d"/><path d="m20 48 93 12v18L20 66Z" fill={steel} stroke="#b4c8d2"/><path d="m113 60 18-11v18l-18 11Z" fill={dark}/><path d="m43 44 8-7 10 1v41l-10-1V49Z" fill="#526f84" stroke="#dde8ed"/><path d="m76 45 7-5 9 1v40l-9-1V50Z" fill="#839baa"/></> : null}
+      {kind === "fastener" ? <><path d="m57 20 35 4-4 17-35-4Z" fill={steel} stroke="#e4edf2"/><path d="m53 37 38 5-3 44-36-5Z" fill={dark} stroke="#bcced7"/><path d="m54 49 34 5m-35 7 33 5m-32 7 32 5" stroke="#d6e3e9" strokeWidth="3"/><path d="m59 12 31 4 9 9-8 9-38-4-8-9Z" fill="#dbe7ed" stroke="#627f92" strokeWidth="2"/></> : null}
+      {kind === "valve" ? <><path d="m28 49 45-23 45 12-46 25Z" fill="#d9e6ec" stroke="#718b9e"/><path d="m28 49 44 14v27L28 76Z" fill={steel} stroke="#a8bdc8"/><path d="m72 63 46-25v27L72 90Z" fill={dark} stroke="#829dad"/><path d="M72 28V14m-20 1h40" stroke="#dce8ed" strokeWidth="4" strokeLinecap="round"/><path d="m72 15-14-8m14 8 14-8" stroke={cyan} strokeWidth="3"/><path d="m19 62 20 6m82-37 14 4" stroke="#c7d7df" strokeWidth="4"/></> : null}
+      {kind === "stock" ? <><path d="m19 43 84-25 29 8-85 27Z" fill="#dfeaf0" stroke="#809aaa"/><path d="m19 43 28 11v42L19 85Z" fill={dark} stroke="#8ba6b6"/><path d="m47 54 85-28v42L47 96Z" fill={steel} stroke="#c0d1da"/><path d="m30 39 82-25m-58 42 81-26m-81 42 81-26" stroke="#d9e6ec" strokeWidth="3"/></> : null}
+      {kind === "component" ? <><path d="m31 36 42-22 49 12-43 24Z" fill="#e2ecf1" stroke="#7b97a7"/><path d="m31 36 48 14v46L31 80Z" fill={steel} stroke="#9fb6c2"/><path d="m79 50 43-24v44L79 96Z" fill={dark} stroke="#7f9aaa"/><path d="m49 42 28 8v22l-28-8Z" fill="#1b3449" stroke="#d4e1e8" strokeWidth="2"/><path d="m54 47 17 5v12l-17-5Z" fill={glass}/></> : null}
+    </> : null}
+
+    {kind === "generic" ? <><path d="m34 39 39-24 41 10-41 25Z" fill={steel} stroke="#e1ebf0"/><path d="m34 39 39 12v37L34 76Z" fill={dark} stroke="#95adbb"/><path d="m73 51 41-26v38L73 88Z" fill={steel} stroke="#8ea8b7"/></> : null}
+    <circle cx="124" cy="14" r="2.4" fill={cyan} opacity=".9"/>
+    {machine ? <path d="m15 86 54 10 63-24" fill="none" stroke={cyan} strokeWidth="1.2" opacity=".5"/> : null}
   </svg>;
 }
 
