@@ -210,8 +210,8 @@ export function ProcessIcon({ processName, fallback, processId, category, subcat
   const assignment = (subcategoryId ? assignments["subcategory:" + subcategoryId] : undefined)
     || (stableId ? assignments["process:" + stableId] : undefined)
     || assignments["process:" + normaliseWords(processName)] || assignments[family];
-  // Process Directory uses the detailed industrial illustration system by default.
-  // An explicitly uploaded custom asset remains authoritative and is never overwritten.
+  // Process Directory intentionally uses the shared machine/tool illustration language.
+  // Icon Studio assignments remain stored and continue to drive other operation views.
   if (artwork) {
     return <ProcessDirectoryArtwork label={processName + (subcategory ? " · " + subcategory : "")} category={category} className="linked-node-icon linked-node-icon-3d pd-process-artwork" />;
   }
