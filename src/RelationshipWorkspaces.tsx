@@ -16,7 +16,7 @@ const CONTACT_KEY="aximach.contact360.v1";
 const blank=():ContactDraft=>({linkedType:"company",linkedId:"",name:"",role:"",group:"",phone:"",whatsapp:"",additionalPhones:[],email:"",address:"",followUpDate:"",history:"",processCategories:[],processTypes:[],processSubcategories:[],processDefinitionIds:[],processSubcategoryIds:[],machineCapabilities:[],materialCapabilities:[]});
 function readContacts():ContactRecord[]{try{const value=JSON.parse(localStorage.getItem(CONTACT_KEY)||"[]");return Array.isArray(value)?value as ContactRecord[]:[];}catch{return[];}}
 
-export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initialVendorId,initialCompanyId,initialSearch,onInitialVendorConsumed}:Contact360Props){
+export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,onScheduleContact,initialVendorId,initialCompanyId,initialSearch,onInitialVendorConsumed}:Contact360Props){
  const {data,update,syncStatus}=useManufacturingData();const companies=activeRows(data.companies),customers=activeRows(data.customers||[]),vendors=activeRows(data.vendors);
  const rows=data.contactProfiles||[];const [search,setSearch]=useState("");const [editingId,setEditingId]=useState("");const [showForm,setShowForm]=useState(false);const [draft,setDraft]=useState<ContactDraft>(blank());
  const [typeFilter,setTypeFilter]=useState("All");
@@ -130,7 +130,7 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
  }),[contactRows,search,typeFilter,roleFilters,vendorTypeFilters,categoryFilters,processFilters,subcategoryFilters,machineFilters,materialFilters,onlyWhatsApp]);
  const beginNew=()=>{setEditingId("");setDraft(blank());setShowForm(true);};
  const edit=(row:ContactRecord)=>{setEditingId(row.id);setDraft({linkedType:row.linkedType,linkedId:row.linkedId,name:row.name,role:row.role,group:row.group||"",phone:row.phone,whatsapp:row.whatsapp,additionalPhones:row.additionalPhones||[],email:row.email,address:row.address,followUpDate:row.followUpDate,history:row.history,processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:contactProcessDefinitionIds(row),processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[],sourceContactId:row.sourceContactId,whatsappSyncedAt:row.whatsappSyncedAt});setShowForm(true);};
- const editMaster=(row:typeof contactRows[number])=>{setEditingId(row.id);setDraft({linkedType:row.linkedType as ContactProfileRecord["linkedType"],linkedId:row.linkedId,name:row.name,role:row.role||"",group:row.group||"",phone:row.phone||"",whatsapp:row.whatsapp||"",additionalPhones:row.additionalPhones||[],email:row.email||"",address:row.address||"",followUpDate:"",history:"",processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:row.processDefinitionIds||[],processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[]});setShowForm(true);};
+ const editMaster=(row:typeof contactRows[number])=>{setEditingId(row.id);setDraft({linkedType:row.linkedType as ContactProfileRecord["linkedType"],linkedId:row.linkedId,name:row.name,role:row.role||"",group:row.group||"",phone:row.phone||"",whatsapp:row.whatsapp||"",additionalPhones:row.additionalPhones||[],email:row.email||"",address:row.address||"",followUpDate:"",history:"",processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:row.processDefinitionIds||[],processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[],sourceContactId:row.sourceContactId,whatsappSyncedAt:row.whatsappSyncedAt});setShowForm(true);};
  const save=()=>{
   const name=draft.name.trim();
   if(!name){onNotice("Enter the contact person's name.");return;}
@@ -200,7 +200,7 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
     <label>WhatsApp<input value={draft.whatsapp} onChange={e=>setDraft({...draft,whatsapp:e.target.value})} placeholder="WhatsApp number"/></label>
     <label>Additional phone numbers<input value={(draft.additionalPhones||[]).join(", ")} onChange={e=>setDraft({...draft,additionalPhones:e.target.value.split(/[,;|]/).map(value=>value.trim()).filter(Boolean)})} placeholder="Alternate mobile / office numbers, comma-separated"/></label>
     <label>Email<input type="email" value={draft.email} onChange={e=>setDraft({...draft,email:e.target.value})} placeholder="name@company.com"/></label>
-    <div className="module-form-wide contact-capability-assignment"><div className="panel-heading"><div><strong>Contact capability assignments</strong><p>Selections are stored on this contact and also combine with linked vendor capabilities.</p></div></div>
+    <div className="module-form-wide contact-capability-assignment"><div className="panel-heading"><div><strong>Contact capability assignments</strong><p>Use Process Directory links for structured capabilities. These do not change vendor master records.</p></div></div>
      <div className="ax-search-filter-columns">
       <SearchableMultiSelect id="contact-edit-process-category" label="Process category" options={categoryOptions.map(value=>({id:value,label:value}))} selected={draft.processCategories||[]} onChange={values=>setDraft(current=>{const retained=(current.processDefinitionIds||[]).filter(id=>{const definition=processDefinitions.find(item=>item.id===id);return Boolean(definition&&values.includes(definition.category));});const retainedDefinitions=processDefinitions.filter(definition=>retained.includes(definition.id));const retainedSubcategories=retainedDefinitions.flatMap(definition=>(definition.subcategories||[]).map((_,index)=>stableContactSubcategoryId(definition,index)));return {...current,processCategories:values,processDefinitionIds:retained,processTypes:retainedDefinitions.map(definition=>definition.processType),processSubcategoryIds:(current.processSubcategoryIds||[]).filter(id=>retainedSubcategories.includes(id))};})}/>
       <SearchableMultiSelect id="contact-edit-process-type" label="Process Directory process type" options={processDefinitions.filter(definition=>!(draft.processCategories||[]).length||(draft.processCategories||[]).includes(definition.category)).map(definition=>({id:definition.id,label:definition.processType+" · "+definition.category}))} selected={draft.processDefinitionIds||[]} onChange={ids=>setDraft(current=>{const selectedDefinitions=processDefinitions.filter(definition=>ids.includes(definition.id));const subcategoryIds=selectedDefinitions.flatMap(definition=>(definition.subcategories||[]).map((_,index)=>stableContactSubcategoryId(definition,index)));return {...current,processDefinitionIds:ids,processTypes:selectedDefinitions.map(definition=>definition.processType),processSubcategoryIds:(current.processSubcategoryIds||[]).filter(id=>subcategoryIds.includes(id))};})}/>
@@ -216,10 +216,57 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
     <div className="module-form-actions"><button className="button-primary" onClick={save}><Plus size={14}/> Save contact</button><button className="button-quiet" onClick={()=>setShowForm(false)}>Cancel</button></div>
    </div>
   </section>}
-  <section className="surface-panel"><div className="panel-heading"><div><h3>Connected contacts</h3><p>Company/vendor contacts are read from their master records; additional profiles are stored in Contact 360.</p></div></div>
-   {filtered.length?<div className="specialized-record-list">{filtered.map(row=><article className="specialized-record contact360-row" key={row.id}><span className="specialized-record-icon"><Users size={18}/></span><div className="specialized-record-copy"><strong>{row.name}</strong><span>{row.relationship} · {row.role||row.source}{row.group?" · "+row.group:""}</span><small><Phone size={12}/> {row.phone||"No phone"} · <Mail size={12}/> {row.email||"No email"}</small>{(row.additionalPhones||[]).length>0&&<small>Other numbers: {(row.additionalPhones||[]).join(" · ")}</small>}<small>{row.address||"Address not recorded"} · {row.source}</small>{row.linkedType==="vendor"&&<small>Vendor type: {row.vendorType||"Not set"} · Process: {row.processes||"Not set"} · Machines: {row.machines||"Not set"} · Materials: {row.materials||"Not set"}</small>}{row.followUpDate&&<small><CalendarClock size={12}/> Follow-up: {row.followUpDate}</small>}{row.history&&<p>{row.history}</p>}</div><div className="relationship-actions">{row.kind==="manual"?<><button className="button-quiet compact-button" onClick={()=>edit(rows.find(x=>x.id===row.id)!)}>Edit</button><button className="button-quiet compact-button" onClick={()=>remove(row.id)}><Trash2 size={13}/> Delete</button></>:<button className="button-quiet compact-button" onClick={()=>onSelectModule(row.source==="Company Directory"?"companies":"vendors")}>Open master <ArrowUpRight size={13}/></button>}</div></article>)}</div>:<div className="module-empty-state"><Users size={24}/><h3>No contacts match</h3><p>Add an individual contact or change your search.</p></div>}
+  <section className="surface-panel contact360-results-panel">
+   <div className="panel-heading"><div><h3>Contacts</h3><p>{filtered.length} matching people · master contacts, saved profiles and imported WhatsApp contacts.</p></div></div>
+   {filtered.length?<div className="contact360-list">{filtered.map(row=>{
+    const phone=String(row.whatsapp||row.phone||(row.additionalPhones||[])[0]||"");
+    const phoneDigits=phone.replace(/\D/g,"");
+    const hasPhone=phoneDigits.length>=8&&phoneDigits.length<=15;
+    const isMasterOverlay=row.id===row.linkedType+":"+row.linkedId;
+    const processText=[...(row.processTypes||[]),...(row.processSubcategories||[])].filter(Boolean);
+    const activityOpen=activityEditorId===row.id;
+    const openMaster=()=>{
+      if(row.linkedType==="company")onSelectModule("companies",{companyId:row.linkedId});
+      else if(row.linkedType==="customer")onSelectModule("customers");
+      else if(row.linkedType==="vendor")onSelectModule("vendors",{vendorId:row.linkedId});
+    };
+    return <article className="contact360-card" key={row.id}>
+      <div className="contact360-card-main">
+       <span className="contact360-avatar"><Users size={18}/></span>
+       <div className="contact360-card-copy">
+        <div className="contact360-card-heading"><strong>{row.name}</strong><span className={"contact360-link-status "+(row.linkedType==="unassigned"?"is-unassigned":"")}>{row.linkedType==="unassigned"?"Needs assignment":row.linkedType}</span></div>
+        <span className="contact360-account">{row.relationship}{row.role?" · "+row.role:""}{row.group?" · "+row.group:""}</span>
+        <div className="contact360-contact-facts">
+         {row.phone&&<span><Phone size={12}/> {row.phone}</span>}
+         {row.email&&<span><Mail size={12}/> {row.email}</span>}
+         {row.followUpDate&&<span><CalendarClock size={12}/> Follow-up {row.followUpDate}</span>}
+         {!row.phone&&!row.email&&<span className="contact360-muted">No phone or email recorded</span>}
+        </div>
+        {(row.additionalPhones||[]).length>0&&<small>Additional: {(row.additionalPhones||[]).join(" · ")}</small>}
+        {row.linkedType==="vendor"&&<div className="contact360-capabilities"><span>{row.vendorType||"Vendor"}</span>{processText.slice(0,5).map(value=><span key={value}>{value}</span>)}{row.machines&&<span>{row.machines}</span>}{row.materials&&<span>{row.materials}</span>}</div>}
+        {row.linkedType==="unassigned"&&<small className="contact360-muted">Imported / saved without a verified company, customer or vendor link.</small>}
+        {row.history&&<p className="contact360-history">{row.history}</p>}
+        <div className="contact360-actions">
+         {row.phone&&<a className="button-quiet compact-button" href={"tel:"+row.phone}><Phone size={13}/> Call</a>}
+         {hasPhone&&<a className="button-quiet compact-button" href={"https://wa.me/"+phoneDigits} target="_blank" rel="noreferrer"><MessageCircle size={13}/> WhatsApp</a>}
+         {row.email&&<a className="button-quiet compact-button" href={"mailto:"+row.email}><Mail size={13}/> Email</a>}
+         {hasPhone&&onScheduleContact&&<button className="button-primary compact-button" onClick={()=>scheduleContact(row)}><CalendarClock size={13}/> Follow up</button>}
+         <button className="button-quiet compact-button" onClick={()=>setActivityEditorId(activityOpen?"":row.id)} aria-expanded={activityOpen}><Plus size={13}/> Log activity</button>
+         <button className="button-quiet compact-button" onClick={()=>row.kind==="manual"?edit(rows.find(item=>item.id===row.id)!):editMaster(row)}>Edit</button>
+         {row.kind==="manual"&&!isMasterOverlay&&<button className="button-quiet compact-button" onClick={()=>remove(row.id)}><Trash2 size={13}/> Archive</button>}
+         {row.linkedType!=="unassigned"&&<button className="button-quiet compact-button" onClick={openMaster}>Open master <ArrowUpRight size={13}/></button>}
+        </div>
+        {activityOpen&&<div className="contact360-activity-editor">
+         <label>Activity type<select value={activityType} onChange={event=>setActivityType(event.target.value)}><option>Note</option><option>Call</option><option>WhatsApp</option><option>Email</option><option>Meeting</option><option>Follow-up</option></select></label>
+         <label>Outcome / notes<textarea rows={2} value={activityText} onChange={event=>setActivityText(event.target.value)} placeholder="Record what was discussed, agreed or needs follow-up…"/></label>
+         <div><button className="button-primary compact-button" onClick={()=>saveActivity(row)}>Save activity</button><button className="button-quiet compact-button" onClick={()=>{setActivityEditorId("");setActivityText("");}}>Cancel</button></div>
+        </div>}
+       </div>
+      </div>
+    </article>;
+   })}</div>:<div className="module-empty-state"><Users size={24}/><h3>No contacts match</h3><p>Try another search or clear the capability filters.</p></div>}
   </section>
-  <div className="module-safety-note"><ShieldCheck size={15}/><span>Deleting a Contact 360 profile does not delete the underlying company or vendor. Company and vendor master contacts remain visible here.</span></div>
+  <div className="module-safety-note"><ShieldCheck size={15}/><span>Contact 360 stores people and their relationship history. It does not create or approve vendor/customer records from address-book entries. Unassigned contacts must be reviewed and linked before they are treated as business accounts.</span></div>
  </section>;
 }
 
