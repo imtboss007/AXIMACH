@@ -1,54 +1,33 @@
-# AXIMACH — GitHub-native open-source specialist agents
+# AXIMACH — Hermes multi-agent engineering review
 
-AXIMACH now has a **local, no-secret specialist runtime** as its default agent path. It uses OpenCode CLI with Ollama local inference on a GitHub Actions runner. TinyFish is not used.
+AXIMACH's specialist review runner is now **Hermes Agent** from Nous Research (MIT), using parallel isolated subagents and a local Ollama endpoint. TinyFish and Copilot credentials are not required for this path.
 
-## Default execution path — no model API key or Copilot secret
+## Active review workflow
 
-- Workflow: `.github/workflows/aximach-open-source-agent-team.yml`
-- Agent definitions: `.opencode/agents/`
-- Coding agent: OpenCode CLI **v2.6.7** (open source)
-- Local model runtime: Ollama **v0.40.26**
-- Model: `qwen3.5:4b` (Apache 2.0)
-- Model endpoint: local runner only, `127.0.0.1:11434`; no third-party inference API key is required.
-- Trigger: a push changing the local workflow, the specialist definitions, or the AXIMACH activation protocol; the workflow also supports GitHub `workflow_dispatch`.
+- Workflow: `.github/workflows/aximach-hermes-agent-team.yml`
+- Protocol: `.hermes/AXIMACH_REVIEW_PROTOCOL.md`
+- Orchestrator: Hermes Agent **v1.1.1**, pinned from the upstream release tag.
+- Local model runtime: Ollama **v0.40.26**.
+- Model: `qwen3.5:4b`, served only at `127.0.0.1:11434`.
+- Context: **65,536 tokens**, the minimum required by Hermes for tool-using agents.
+- Delegation: one parent call launches **10 independent specialist reviewers** concurrently. Each child receives a fresh context and returns only a compact evidence summary.
 
-Three separately invoked specialists run in the isolated agent job:
+The ten review roles cover Factory graph geometry, connector routing, Purchase Order filters, Component Master filters, searchable multi-select semantics, Transport filter correctness, Transport mobile layout, Follow-up people accessibility, Android WebView compatibility, and manufacturing data/release integrity.
 
-1. **factory-arrow-fixer** — may edit only `src/FactoryFloorLayout.tsx` and `src/factory-floor-layout.css`.
-2. **filter-acceptance-reviewer** — read-only Purchase Order and Component Master review.
-3. **transport-device-reviewer** — read-only Transport Directory and Android/WebView review.
+## Permission boundary
 
-The agent job receives only read access and checks out the exact triggering SHA without persisting checkout credentials. It runs the functional suite, app build and Playwright browser smoke tests after the specialists. The local model is stopped before application acceptance tests to release runner memory.
+This Hermes run is a read-only review team. The checkout is made read-only before agents start. They cannot modify product code, tests, workflow files, dependencies, saved manufacturing data, Git history or releases. The team returns a structured review artifact with exact file/line evidence and PASS / FAIL / NOT VERIFIED classifications.
 
-### Controlled write-back
+The source repository is read-only during review; actual Windows, APK, Android 12 emulator and browser acceptance remain the responsibility of `.github/workflows/build.yml` on the exact current commit. The agent report cannot substitute for those runtime results.
 
-Only after the local agent job and acceptance tests succeed can the separate write-back job run. It:
-- rejects a branch that advanced while the agents were working;
-- accepts a patch only for the two allowlisted Factory source/style files;
-- checks patch size and whitespace, applies it, then commits to the existing feature branch;
-- dispatches the full `.github/workflows/build.yml` acceptance workflow, including Windows packaging, Android APK and Android 12 API 31 emulator checks.
+## Prior runner result and correction
 
-The model process never receives the write-enabled token. It cannot push, merge, deploy or change workflows, tests, dependencies, schemas or other product files. No automatic merge is configured. An empty Factory diff is valid and does not force a speculative change.
+The earlier three-role OpenCode attempt installed and started the local model but each role failed after reading large source files because the configured context was only 32K. It produced no valid specialist findings and made no source changes. The Hermes replacement sets the required 64K context and bounds the file ranges read by every child. It is not reported as completed until the actual Actions job and ten child summaries are present.
 
 ## Optional Copilot / GitHub Agentic Workflows path
 
-The separate `github/gh-aw` MIT compiler setup remains available:
-- Source: `.github/workflows/aximach-specialist-review.md`
-- Compiled lock: `.github/workflows/aximach-specialist-review.lock.yml`
-- Compiler workflow: `.github/workflows/aximach-agentic-compile.yml`
-- Compiler version: `gh-aw v1.4.8`
+The separate MIT `github/gh-aw` compiler and Copilot-backed workflow remain in the repository as an optional manual path. That path requires `COPILOT_GITHUB_TOKEN`, which has not been configured. It is not needed by Hermes.
 
-That Copilot-backed workflow needs the `COPILOT_GITHUB_TOKEN` Actions secret in this personal-owner repository. It is not required for the local OpenCode/Ollama workflow. An attempted Copilot activation was accurately stopped by GitHub because that secret was absent; no Copilot sub-agent was claimed as executed.
+## Release safety
 
-## Browser automation
-
-Do not add a second browser automation product. AXIMACH already uses Microsoft Playwright in `tests/aximach-browser-smoke.mjs` and in the full build workflow. Keep browser and screenshot acceptance there.
-
-## Safety and evidence rules
-
-- A workflow compile is not agent execution.
-- A queued/running workflow is not a completed agent result.
-- A reviewer report is not runtime acceptance.
-- Report actual agent job and exact-head tests separately.
-- Preserve all saved operations and routes; never delete links or weaken geometric tests to make a build green.
-- PR #34 must remain open and draft until the user explicitly authorises a merge. No release or deployment is authorised.
+PR #34 stays open, draft and unmerged. No release, deployment or merge is authorised. A completed source review is not a release certificate; the latest exact-head CI must still pass.

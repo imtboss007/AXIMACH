@@ -1,0 +1,185 @@
+name: AXIMACH Hermes Multi-Agent Review Team
+
+on:
+  push:
+    branches:
+      - feat/aximach-creative-technique-intelligence
+    paths:
+      - ".github/workflows/aximach-hermes-agent-team.yml"
+      - ".hermes/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aximach-hermes-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hermes-review:
+    name: Hermes 10-specialist delegated review
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact PR head without persisting credentials
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install uv and pinned Hermes Agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip uv
+          uv tool install --python 3.14 --from "git+https://github.com/NousResearch/hermes-agent.git@v1.1.1" hermes-agent
+          hermes --version
+
+      - name: Install pinned Ollama runtime
+        run: |
+          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.40.26 sh
+          ollama --version
+
+      - name: Start local inference endpoint with Hermes-required 64K context
+        env:
+          OLLAMA_CONTEXT_LENGTH: "65536"
+          OLLAMA_NUM_PARALLEL: "2"
+          OLLAMA_MAX_LOADED_MODELS: "1"
+          OLLAMA_FLASH_ATTENTION: "1"
+        run: |
+          set -euo pipefail
+          nohup ollama serve > "$RUNNER_TEMP/ollama-hermes.log" 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null
+          ollama pull qwen3.5:4b
+          response="$(ollama run qwen3.5:4b 'Return exactly AXIMACH_HERMES_READY')"
+          printf '%s\n' "$response"
+          grep -q "AXIMACH_HERMES_READY" <<< "$response"
+          ollama ps
+
+      - name: Configure Hermes with local model and ten-way delegation
+        shell: bash
+        env:
+          OLLAMA_CONTEXT_LENGTH: "65536"
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.hermes"
+          cat > "$HOME/.hermes/config.yaml" <<'YAML'
+          model:
+            default: qwen3.5:4b
+            provider: custom
+            base_url: http://127.0.0.1:11434/v1
+            api_key: ollama
+            context_length: 65536
+          agent:
+            max_turns: 22
+          delegation:
+            max_concurrent_children: 10
+            max_spawn_depth: 1
+            max_summary_chars: 2200
+          terminal:
+            backend: local
+            cwd: ${{ github.workspace }}
+          YAML
+          hermes status
+          hermes prompt-size
+
+      - name: Make repository source read-only and prepare audit output
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aximach-hermes-report"
+          chmod -R a-w "$GITHUB_WORKSPACE"
+          test -r "$GITHUB_WORKSPACE/src/FactoryFloorLayout.tsx"
+          test ! -w "$GITHUB_WORKSPACE/src/FactoryFloorLayout.tsx"
+
+      - name: Run ten independent Hermes specialist reviewers in one parallel batch
+        timeout-minutes: 75
+        shell: bash
+        env:
+          HERMES_HOME: ${{ runner.temp }}/hermes-home
+        run: |
+          set -euo pipefail
+          mkdir -p "$HERMES_HOME"
+          cat > "$RUNNER_TEMP/aximach-hermes-review-prompt.md" <<'PROMPT'
+          You are the AXIMACH review coordinator on the exact checked-out PR #34 commit.
+
+          IMPORTANT: Use the Hermes delegate_task tool exactly once with TEN independent tasks in one batch. Let Hermes run all ten children concurrently. Do not attempt to read the source repository yourself before delegating. The checkout is read-only. No task may change files, run write commands, commit, stage, push, create a branch, deploy or release.
+
+          All children must use short, bounded inspection only: use rg to locate a symbol, then sed -n on the relevant 20-120 line range. Never read an entire large source file. Do not exceed about 4,000 input tokens per child. Do not run npm install or full test suites; the separate exact-head CI workflow owns runtime acceptance.
+
+          Each child must return concise JSON with keys: role, verdict (PASS/FAIL/NOT_VERIFIED), findings (array, max 4), evidence (array of file:line-range references), and runtime_status (always NOT_VERIFIED unless direct run evidence is included in the task context).
+
+          Delegate these ten tasks:
+          1. Factory layout: inspect src/FactoryFloorLayout.tsx around graphPositions/compactAllCells and tests/aximach-browser-smoke.mjs around the all-cells mobile arrowhead assertion. Verify the Machining/Laser mobile slot swap, node identity preservation, all-cell count and no test weakening.
+          2. Factory edge routing: inspect src/manufacturingGraphLayout.mjs routeRelationshipHandles, routeRelationshipEdgeGeometry and assignManufacturingGraphPorts, plus the Factory edge implementation. Verify distinct per-edge ports and directional geometry without removing semantic links.
+          3. Purchase Orders: locate the Purchase Order filter facets and combined-filter functions in src/ManufacturingMasterWorkspace.tsx. Inspect only bounded matching regions plus the relevant tests. Verify exact/partial search, select-matches, select-all, clear and reset-to-all semantics.
+          4. Component Master: locate the Component Master filter field/selection logic in src/ManufacturingMasterWorkspace.tsx and the relevant browser/Node tests. Verify one active searchable field at a time, combined filters, empty results, theme and mobile behavior.
+          5. Searchable multi-select: inspect src/SearchableMultiSelect.tsx and its two test files. Verify the full match set is independent from the render cap, Select matches selects all matches, Select all selects all options, and Clear empties selection.
+          6. Transport filter correctness: inspect src/TransportDirectoryWorkspace.tsx around filtered-route useMemo and filter state. Verify From and To selections are memo dependencies and do not leave stale route results.
+          7. Transport mobile UI: inspect src/master-directory-design.css and src/TransportDirectoryWorkspace.tsx around route card rows, vehicle badge, rate/vendor facts and disclosure controls. Verify horizontal, readable and bounded layout.
+          8. Follow-up people mobile control: inspect src/FollowUpAssignments.tsx, src/aximach-ui.css around the launcher rules, and tests/aximach-browser-smoke.mjs around the accessible-name selector and touch-target assertion. Verify accessible name matcher case, 44px+ target, viewport containment and panel bounds.
+          9. Android compatibility: inspect .github/workflows/build.yml Android job and bounded CSS/HTML viewport references. Search for dvh/svh/lvh dependencies and assess Android 12 System WebView 91 fallback. Do not claim emulator passed from source inspection.
+          10. Manufacturing data preservation and release gate: inspect src/manufacturingData.ts, src/manufacturingDeletion.mjs, route-link schema/test references, package.json scripts and .github/workflows/build.yml job names. Confirm records/routes are not intentionally dropped and distinguish source evidence from latest CI evidence.
+
+          After all ten child results return, synthesize them as one JSON object with exact commit SHA from git rev-parse HEAD, counts by verdict, each child summary, and unresolved risks. Do not claim 100 agents or runtime tests that were not performed.
+          PROMPT
+          hermes chat --oneshot --query-file "$RUNNER_TEMP/aximach-hermes-review-prompt.md" \
+            --toolsets file,terminal,delegation \
+            --provider custom --model qwen3.5:4b \
+            --base-url http://127.0.0.1:11434/v1 --api-key ollama \
+            --max-turns 22 --yolo --ignore-rules --format stream-json \
+            > "$RUNNER_TEMP/aximach-hermes-report/hermes-review.jsonl"
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path(__import__("os").environ["RUNNER_TEMP"])/"aximach-hermes-report/hermes-review.jsonl"
+          rows=[]
+          for line in p.read_text(errors="replace").splitlines():
+              try:
+                  item=json.loads(line)
+              except Exception:
+                  continue
+              if item.get("type") == "result":
+                  rows.append(item)
+          if not rows:
+              raise SystemExit("Hermes produced no terminal result record.")
+          final=rows[-1]
+          (p.parent/"final-summary.json").write_text(json.dumps(final,indent=2))
+          if final.get("exit_code") != 0:
+              raise SystemExit(f"Hermes one-shot exited with {final.get('exit_code')}")
+          print(final.get("text",""))
+          PY
+
+      - name: Confirm source checkout was not modified
+        run: |
+          set -euo pipefail
+          git -C "$GITHUB_WORKSPACE" diff --exit-code
+          git -C "$GITHUB_WORKSPACE" diff --cached --exit-code
+
+      - name: Stop local model
+        if: always()
+        run: |
+          ollama stop qwen3.5:4b || true
+
+      - name: Upload Hermes parent and specialist results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-hermes-ten-agent-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/aximach-hermes-report/
+          if-no-files-found: warn
+          retention-days: 14

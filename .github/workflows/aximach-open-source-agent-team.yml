@@ -1,12 +1,6 @@
-name: AXIMACH Open-source Local Agent Team
+name: AXIMACH Legacy OpenCode Agent Runner (manual only)
 
 on:
-  push:
-    branches:
-      - feat/aximach-creative-technique-intelligence
-    paths:
-      - ".opencode/agents/**"
-      - "docs/engineering/AXIMACH_AGENT_REVIEW_PROTOCOL.md"
   workflow_dispatch:
 
 permissions:
