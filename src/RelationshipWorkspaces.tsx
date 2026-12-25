@@ -75,9 +75,9 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,onSch
  };
  const manual=activeRows(rows);
  const manualIds=new Set(manual.map(row=>row.id));
- type ContactListRow=ContactRecord & {kind:"master"|"manual";relationship:string;source:string;vendorType:string;processes:string;machines:string;materials:string};
+ type ContactListRow=Omit<ContactRecord,"createdAt"|"updatedAt"> & {createdAt?:string;updatedAt?:string;kind:"master"|"manual";relationship:string;source:string;vendorType:string;processes:string;machines:string;materials:string};
  const contactRows:ContactListRow[]=[
-  ...generated.filter(row=>!manualIds.has(row.id)).map(row=>({...row,kind:"master" as const,source:row.source||"Master Directory"} as ContactListRow)),
+  ...generated.filter(row=>!manualIds.has(row.id)).map(row=>({...row,kind:"master" as const,source:row.source||"Master Directory"})),
   ...manual.map(row=>{const vendor=row.linkedType==="vendor"?vendors.find(v=>v.id===row.linkedId):undefined;const relationship=row.linkedType==="company"?companies.find(c=>c.id===row.linkedId)?.name||"Company":row.linkedType==="customer"?customers.find(c=>c.id===row.linkedId)?.displayName||customers.find(c=>c.id===row.linkedId)?.legalName||"Customer":row.linkedType==="vendor"?vendor?.company||"Vendor":"Unassigned contact";return {...row,kind:"manual" as const,relationship,source:row.sourceContactId?"WhatsApp / Contact 360":"Contact 360",vendorType:vendor?.vendorType||(row.linkedType==="customer"?"Customer":""),processes:vendor?.processes||"",machines:vendor?.machines||"",materials:vendor?.materials||"",processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:row.processDefinitionIds,processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[]};})
  ];
  const roleOptions=[...new Set(contactRows.map(row=>row.role).filter(Boolean))].sort();
