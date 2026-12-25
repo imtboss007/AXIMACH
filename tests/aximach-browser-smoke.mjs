@@ -1835,6 +1835,9 @@ try {
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.locator('nav[aria-label="AXIMACH navigation"] button[title="Transport Directory"]').click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="AXIMACH navigation"] .rail-active')?.getAttribute("title") === "Transport Directory");
+  const transportFilterDisclosure=page.locator('[data-testid="transport-filter-disclosure"]');
+  await transportFilterDisclosure.locator("summary").click();
+  if(!await transportFilterDisclosure.evaluate(node=>node.open)) throw new Error("Transport Directory filter drawer should open on request.");
   const vehicleFilter = page.locator("#transport-filter-vendor");
   await vehicleFilter.waitFor({ state: "visible", timeout: 10000 });
   const multiAnchor = vehicleFilter.locator("xpath=..");
