@@ -104,7 +104,7 @@ jobs:
             cwd: ${{ github.workspace }}
           YAML
           hermes status
-          hermes tools
+          hermes --version
 
       - name: Make repository source read-only and prepare audit output
         shell: bash
