@@ -65,7 +65,17 @@ jobs:
           OLLAMA_FLASH_ATTENTION: "1"
         run: |
           set -euo pipefail
-          nohup ollama serve > "$RUNNER_TEMP/ollama-hermes.log" 2>&1 &
+          # The upstream installer starts a system service with the 4K default.
+          # Stop it so this process inherits the explicit 64K environment below.
+          sudo systemctl stop ollama.service || true
+          sudo systemctl disable ollama.service || true
+          pkill -x ollama || true
+          sleep 2
+          env OLLAMA_CONTEXT_LENGTH=65536 \
+            OLLAMA_NUM_PARALLEL=2 \
+            OLLAMA_MAX_LOADED_MODELS=1 \
+            OLLAMA_FLASH_ATTENTION=1 \
+            nohup ollama serve > "$RUNNER_TEMP/ollama-hermes.log" 2>&1 &
           for attempt in $(seq 1 90); do
             if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then
               break
@@ -77,7 +87,13 @@ jobs:
           response="$(ollama run qwen3.5:4b 'Return exactly AXIMACH_HERMES_READY')"
           printf '%s\n' "$response"
           grep -q "AXIMACH_HERMES_READY" <<< "$response"
-          ollama ps
+          ollama ps | tee "$RUNNER_TEMP/ollama-effective-context.txt"
+          effective_context="$(awk 'NR==2 {print $5}' "$RUNNER_TEMP/ollama-effective-context.txt")"
+          if ! [[ "$effective_context" =~ ^[0-9]+$ ]] || [ "$effective_context" -lt 65536 ]; then
+            echo "::error::Ollama effective context is '$effective_context'; Hermes requires 65536."
+            cat "$RUNNER_TEMP/ollama-hermes.log"
+            exit 1
+          fi
 
       - name: Configure Hermes with local model and ten-way delegation
         shell: bash
