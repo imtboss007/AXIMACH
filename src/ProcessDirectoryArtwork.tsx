@@ -1,6 +1,5 @@
 import { useId } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MechanicalIconGlyph, mechanicalGlyphForOperation, type ToolGlyph } from "./MechanicalOperationIcon";
 
 type ArtKind =
   | "vmc" | "lathe" | "grinder" | "edm" | "laserCutter" | "laserHead" | "weldStation" | "weldTorch"
@@ -12,12 +11,16 @@ type ArtKind =
   | "fastener" | "valve" | "stock" | "component" | "drill" | "spotDrill" | "gunDrill" | "reamer"
   | "tap" | "threadMill" | "boring" | "counterbore" | "countersink" | "endMill" | "faceMill"
   | "ballMill" | "slotMill" | "chamfer" | "insert" | "grooving" | "parting" | "knurl" | "broach"
-  | "hob" | "saw" | "grindingWheel" | "honing" | "lapping" | "assembly" | "torque" | "generic";
+  | "hob" | "saw" | "grindingWheel" | "honing" | "lapping" | "assembly" | "torque" | "drillTap" | "cncPunch" | "generic";
 
 function classify(label: string, category = ""): ArtKind {
   const name = label.toLowerCase().replace(/[_-]+/g, " ").trim();
   const value = (name + " " + category.toLowerCase().replace(/[_-]+/g, " ")).trim();
   const exact: Array<[RegExp, ArtKind]> = [
+    [/drilling and tapping|drill and tap|drill tap operation|drilling & tapping/, "drillTap"],
+    [/cnc punching|turret punching|punching operation|punch press|sheet metal punching|punching machine/, "cncPunch"],
+    [/dimensional verification|dimension verification|dimensional inspection|first article inspection|final inspection|inspection acceptance|metrology verification|measurement verification|inspection & metrology/, "cmm"],
+    [/mig welding|tig welding|arc welding|spot welding|welding operation|weld process|welding process/, "weldStation"],
     [/^twist drill/, "drill"], [/^spot|centre drill|center drill/, "spotDrill"], [/gun drill/, "gunDrill"],
     [/^reamer/, "reamer"], [/^tap$/, "tap"], [/thread mill/, "threadMill"], [/boring bar/, "boring"],
     [/counterbore/, "counterbore"], [/countersink/, "countersink"], [/^end mill/, "endMill"],
@@ -88,6 +91,35 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
     <ellipse cx="70" cy="93" rx="50" ry="7" fill="#061521" opacity=".42" filter={"url(#" + id + "-shadow)"}/>
     {machine ? <path d="m15 82 54-20 64 11-55 23Z" fill="#142b3d" stroke="#638296" strokeWidth="1.3"/> : null}
 
+    {kind === "drillTap" ? <>
+      <path d="m19 84 48 8 58-20-48-8Z" fill="#152f43" stroke="#64869a" strokeWidth="1.4"/>
+      <path d="m19 84 48 8v7l-48-8Z" fill="#213c51" stroke="#7894a6"/>
+      <path d="m67 92 58-20v7L67 99Z" fill="#10283b" stroke="#55788d"/>
+      <path d="m39 29 15-9 16 3-15 10Z" fill="#e4edf2" stroke="#829aaa"/>
+      <path d="m39 29 16 4v36l-16-4Z" fill={steel} stroke="#9bb3c0"/>
+      <path d="m55 33 15-10v36L55 69Z" fill={dark} stroke="#7b97a8"/>
+      <path d="m45 34 5 2-2 27-5-1Z" fill="#2b4b60"/>
+      <path d="m44 40 13-6m-14 15 13-6m-13 14 13-6" stroke="#dce8ef" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="m87 20 16 4-3 15-4 29-8 12-8-13 5-29Z" fill={steel} stroke="#e2ecf1" strokeWidth="1.6"/>
+      <path d="m85 39 16 4-8 24-8-7Z" fill="#35566d"/>
+      <path d="m82 46 19 5m-21 4 18 5m-20 3 16 5" stroke="#e7f0f4" strokeWidth="2.2" strokeLinecap="round"/>
+      <path d="m80 78 9 12 12-9" fill="none" stroke="#c7d7df" strokeWidth="2"/>
+      <circle cx="116" cy="25" r="4" fill={cyan}/><circle cx="27" cy="77" r="3" fill={cyan}/>
+    </> : null}
+    {kind === "cncPunch" ? <>
+      <path d="m12 82 94 11 24-14-95-11Z" fill="#173247" stroke="#6e8da0" strokeWidth="1.4"/>
+      <path d="m12 82 94 11v7L12 89Z" fill="#243f54" stroke="#7c98a9"/>
+      <path d="m106 93 24-14v7l-24 14Z" fill="#10283b" stroke="#55758b"/>
+      <path d="m27 31 18-10 84 9-18 11Z" fill="#e4edf2" stroke="#829aaa"/>
+      <path d="M27 31 111 41v12L27 43Z" fill={steel} stroke="#a7bdc9"/>
+      <path d="m111 41 18-11v12l-18 11Z" fill={dark} stroke="#7995a6"/>
+      <path d="m39 41 13 2v37l-13-2Zm66 8 13 2v37l-13-2Z" fill={dark} stroke="#b7cad4"/>
+      <path d="m55 47 48 6v8l-48-6Z" fill="#6f8b9d" stroke="#d9e6ed"/>
+      <path d="m73 55 13 2v18l-13-2Z" fill="#e1ebf0" stroke="#6c8799"/>
+      <path d="m76 75 7 1-3 9-7-1Z" fill={cyan}/>
+      <path d="m24 75 81 10" stroke="#d9e7ee" strokeWidth="2"/>
+      <circle cx="91" cy="81" r="4" fill="#0d2638" stroke={cyan} strokeWidth="1.5"/>
+    </> : null}
     {kind === "vmc" ? <>
       <path d="m30 27 18-11 63 8-19 12Z" fill="#dce8ee" stroke="#718c9e"/>
       <path d="M30 27 92 36v44l-62-9Z" fill={steel} stroke="#a7bdc9" strokeWidth="1.5"/>
@@ -591,16 +623,12 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
   </svg>;
 }
 
-export function ProcessDirectoryArtwork({ label, category = "", className = "", glyph }: { label: string; category?: string; className?: string; glyph?: ToolGlyph }) {
+export function ProcessDirectoryArtwork({ label, category = "", className = "" }: { label: string; category?: string; className?: string }) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const description = (label + (category ? " · " + category : "")).trim();
-  // Prefer the checked mechanical pictogram catalogue. Every known machine/tool
-  // gets its own silhouette; custom isometric artwork is only the last fallback.
-  const resolvedGlyph = glyph || mechanicalGlyphForOperation(description);
+  // Process Directory uses the approved metallic isometric artwork style, not flat line glyphs.
   return <span className={"pd-artwork " + className} role="img" aria-label={description}>
-    {resolvedGlyph
-      ? <MechanicalIconGlyph glyph={resolvedGlyph} label={description} className="pd-mechanical-art-glyph"/>
-      : <ArtworkSvg label={label} category={category} id={"pd" + reactId}/>}
+    <ArtworkSvg label={label} category={category} id={"pd" + reactId}/>
   </span>;
 }
 
