@@ -412,6 +412,7 @@ try {
   await newContactCard.waitFor({state:"visible",timeout:10000});
   await newContactCard.getByText("Needs assignment").waitFor({state:"visible"});
   await page.reload({waitUntil:"networkidle"});
+  await navigation.locator("button[title='Contact 360']").click();
   const reloadedContact360=page.locator('main.page-content[data-active-module="contact360"]');
   await reloadedContact360.locator("h1").filter({hasText:"Contact 360"}).waitFor({state:"visible",timeout:10000});
   await reloadedContact360.locator(".contact360-card").filter({hasText:"Contact 360 New Browser Person"}).waitFor({state:"visible",timeout:10000});
