@@ -152,8 +152,25 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
     };
     const existingId = data.contactProfiles.findIndex(row => row.id === profile.id);
     if (existingId >= 0) {
-      data.contactProfiles[existingId] = { ...data.contactProfiles[existingId], ...profile, createdAt: data.contactProfiles[existingId].createdAt || stamp };
-      counts.updated++;
+      const old = data.contactProfiles[existingId];
+      const candidate = {
+        ...old,
+        name: old.role === "WhatsApp contact" || !old.name ? profile.name : old.name,
+        role: old.role === "WhatsApp contact" || !old.role ? profile.role : old.role,
+        phone: profile.phone || old.phone,
+        whatsapp: profile.whatsapp || old.whatsapp,
+        email: old.email || profile.email,
+        address: old.address || profile.address,
+        sourceContactId: old.sourceContactId || profile.sourceContactId
+      };
+      const changed = candidate.name !== old.name || candidate.role !== old.role
+        || candidate.phone !== old.phone || candidate.whatsapp !== old.whatsapp
+        || candidate.email !== old.email || candidate.address !== old.address
+        || candidate.sourceContactId !== old.sourceContactId;
+      if (changed) {
+        data.contactProfiles[existingId] = { ...candidate, whatsappSyncedAt: stamp, updatedAt: stamp };
+        counts.updated++;
+      }
     } else {
       data.contactProfiles.unshift(profile);
       counts.added++;
