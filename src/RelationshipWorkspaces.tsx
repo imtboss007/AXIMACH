@@ -28,6 +28,9 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
  const [categoryFilters,setCategoryFilters]=useState<string[]>([]);
  const [subcategoryFilters,setSubcategoryFilters]=useState<string[]>([]);
  const [onlyWhatsApp,setOnlyWhatsApp]=useState(false);
+ const [activityEditorId,setActivityEditorId]=useState("");
+ const [activityType,setActivityType]=useState("Note");
+ const [activityText,setActivityText]=useState("");
  useEffect(()=>{
   const migrate=()=>{
    const session=readServerSession(window.localStorage.getItem("aximach.scheduler.url")||"");
@@ -99,7 +102,7 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
  const materialOptions=[...new Set([...vendors.flatMap(v=>v.materials.split(/[,;|]/).map(x=>x.trim()).filter(Boolean)),...contactRows.flatMap(row=>row.materialCapabilities||[])])].sort();
 
  const filtered=useMemo(()=>contactRows.filter(row=>{
-  const text=(row.name+" "+row.role+" "+(row.group||"")+" "+row.phone+" "+(row.additionalPhones||[]).join(" ")+" "+row.whatsapp+" "+row.email+" "+row.address+" "+row.relationship+" "+row.source+" "+row.vendorType+" "+row.processes+" "+row.machines+" "+row.materials).toLowerCase();
+  const text=[row.name,row.role,row.group,row.phone,(row.additionalPhones||[]).join(" "),row.whatsapp,row.email,row.address,row.relationship,row.source,row.vendorType,row.processes,row.machines,row.materials,(row.processCategories||[]).join(" "),(row.processTypes||[]).join(" "),(row.processSubcategories||[]).join(" "),(row.machineCapabilities||[]).join(" "),(row.materialCapabilities||[]).join(" ")].join(" ").toLowerCase();
   const vendorId=row.linkedType==="vendor"?(row.linkedId||String(row.id).replace(/^vendor:/,"")):"";
   const capabilityRows=processDefinitions.filter(definition=>(definition.vendorIds||[]).includes(vendorId));
   const contactDefinitionIds=contactProcessDefinitionIds(row);
@@ -123,13 +126,52 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,initi
    &&subcategoryMatch
    &&containsAny(machineFilters,row.machines+" "+(row.machineCapabilities||[]).join(" "))
    &&containsAny(materialFilters,row.materials+" "+(row.materialCapabilities||[]).join(" "))
-   &&(!onlyWhatsApp||Boolean(String(row.whatsapp||"").replace(/\D/g,"").length>=8));
+   &&(!onlyWhatsApp||(()=>{const digits=String(row.whatsapp||row.phone||"").replace(/\D/g,"");return digits.length>=8&&digits.length<=15;})());
  }),[contactRows,search,typeFilter,roleFilters,vendorTypeFilters,categoryFilters,processFilters,subcategoryFilters,machineFilters,materialFilters,onlyWhatsApp]);
  const beginNew=()=>{setEditingId("");setDraft(blank());setShowForm(true);};
- const edit=(row:ContactRecord)=>{setEditingId(row.id);setDraft({linkedType:row.linkedType,linkedId:row.linkedId,name:row.name,role:row.role,group:row.group||"",phone:row.phone,whatsapp:row.whatsapp,additionalPhones:row.additionalPhones||[],email:row.email,address:row.address,followUpDate:row.followUpDate,history:row.history,processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:contactProcessDefinitionIds(row),processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[]});setShowForm(true);};
- const save=()=>{if(!draft.name.trim()||!draft.linkedId){onNotice("Enter the contact name and link it to a company or vendor.");return;}const stamp=nowIso();const old=rows.find(x=>x.id===editingId);const row:ContactRecord={...draft,id:editingId||makeId("contact"),createdAt:old?.createdAt||stamp,updatedAt:stamp,deletedAt:undefined};update(current=>({...current,contactProfiles:[row,...current.contactProfiles.filter(x=>x.id!==row.id)]}));setShowForm(false);setEditingId("");setDraft(blank());onNotice("Contact profile saved to shared AXIMACH contact data with its company/vendor relationship and follow-up history.");};
+ const edit=(row:ContactRecord)=>{setEditingId(row.id);setDraft({linkedType:row.linkedType,linkedId:row.linkedId,name:row.name,role:row.role,group:row.group||"",phone:row.phone,whatsapp:row.whatsapp,additionalPhones:row.additionalPhones||[],email:row.email,address:row.address,followUpDate:row.followUpDate,history:row.history,processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:contactProcessDefinitionIds(row),processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[],sourceContactId:row.sourceContactId,whatsappSyncedAt:row.whatsappSyncedAt});setShowForm(true);};
+ const editMaster=(row:typeof contactRows[number])=>{setEditingId(row.id);setDraft({linkedType:row.linkedType as ContactProfileRecord["linkedType"],linkedId:row.linkedId,name:row.name,role:row.role||"",group:row.group||"",phone:row.phone||"",whatsapp:row.whatsapp||"",additionalPhones:row.additionalPhones||[],email:row.email||"",address:row.address||"",followUpDate:"",history:"",processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:row.processDefinitionIds||[],processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[]});setShowForm(true);};
+ const save=()=>{
+  const name=draft.name.trim();
+  if(!name){onNotice("Enter the contact person's name.");return;}
+  const linkedType=draft.linkedType;
+  const linkedRecords=linkedType==="company"?companies:linkedType==="customer"?customers:linkedType==="vendor"?vendors:[];
+  if(linkedType!=="unassigned"&&(!draft.linkedId||!linkedRecords.some(row=>row.id===draft.linkedId))){onNotice("Select an existing company, customer or vendor, or keep this as an unassigned contact.");return;}
+  const phones=[draft.phone,draft.whatsapp,...(draft.additionalPhones||[])].map(value=>String(value||"").replace(/\D/g,"")).filter(Boolean);
+  if(phones.some(value=>value.length<8||value.length>15)){onNotice("Enter phone numbers with 8–15 digits, including country code.");return;}
+  if(draft.email.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())){onNotice("Enter a valid email address.");return;}
+  const samePerson=(row:{linkedType:string;linkedId:string;name:string;phone?:string;whatsapp?:string;additionalPhones?:string[]})=>{
+   const sameOwner=row.linkedType===linkedType&&(linkedType==="unassigned"||row.linkedId===draft.linkedId);
+   if(!sameOwner)return false;
+   const otherPhones=[row.phone,row.whatsapp,...(row.additionalPhones||[])].map(value=>String(value||"").replace(/\D/g,"")).filter(Boolean);
+   const sharedPhone=phones.some(value=>otherPhones.includes(value));
+   const sameName=String(row.name||"").trim().toLowerCase()===name.toLowerCase();
+   return sharedPhone&&sameName||(!phones.length&&!otherPhones.length&&sameName);
+  };
+  const duplicate=contactRows.find(row=>row.id!==editingId&&samePerson(row));
+  if(duplicate){onNotice("This person already exists under the selected relationship. Open that profile to add details or history instead of creating a duplicate.");return;}
+  const stamp=nowIso();const old=rows.find(x=>x.id===editingId);
+  const row:ContactRecord={...draft,linkedId:linkedType==="unassigned"?"":draft.linkedId,name,createdAt:old?.createdAt||stamp,updatedAt:stamp,deletedAt:undefined,sourceContactId:draft.sourceContactId||old?.sourceContactId,whatsappSyncedAt:draft.whatsappSyncedAt||old?.whatsappSyncedAt};
+  update(current=>({...current,contactProfiles:[row,...current.contactProfiles.filter(x=>x.id!==row.id)]}));
+  setShowForm(false);setEditingId("");setDraft(blank());
+  onNotice("Contact profile saved to AXIMACH contact data.");
+ };
  const remove=(id:string)=>{if(!window.confirm("Delete this Contact 360 profile? The linked company or vendor master will not be deleted."))return;const stamp=nowIso();update(current=>({...current,contactProfiles:current.contactProfiles.map(row=>row.id===id?{...row,deletedAt:stamp,updatedAt:stamp}:row)}));onNotice("Contact profile archived. Linked company/vendor master and historical record were retained.");};
- const options=draft.linkedType==="company"?companies.map(c=>({id:c.id,label:c.name})):vendors.map(v=>({id:v.id,label:v.company+" · "+v.contact}));
+ const options=draft.linkedType==="company"?companies.map(c=>({id:c.id,label:c.name})):draft.linkedType==="customer"?customers.map(row=>({id:row.id,label:(row.displayName||row.legalName)+" · "+row.customerCode})):draft.linkedType==="vendor"?vendors.map(v=>({id:v.id,label:v.company+" · "+v.contact})):[]; 
+ const clearFilters=()=>{setSearch("");setTypeFilter("All");setRoleFilters([]);setVendorTypeFilters([]);setCategoryFilters([]);setProcessFilters([]);setSubcategoryFilters([]);setMachineFilters([]);setMaterialFilters([]);setOnlyWhatsApp(false);};
+ const activeFilterCount=roleFilters.length+vendorTypeFilters.length+categoryFilters.length+processFilters.length+subcategoryFilters.length+machineFilters.length+materialFilters.length+(onlyWhatsApp?1:0)+(typeFilter==="All"?0:1);
+ const saveActivity=(row:typeof contactRows[number])=>{
+  const note=activityText.trim();if(!note){onNotice("Enter an activity note before saving.");return;}
+  const stamp=nowIso();const entry="["+new Date(stamp).toLocaleString("en-IN")+"] "+activityType+": "+note;
+  update(current=>{
+   const old=current.contactProfiles.find(item=>item.id===row.id);
+   const base:ContactProfileRecord=old||{id:row.id,linkedType:row.linkedType as ContactProfileRecord["linkedType"],linkedId:row.linkedId,name:row.name,role:row.role||"",group:row.group||"",phone:row.phone||"",whatsapp:row.whatsapp||"",additionalPhones:row.additionalPhones||[],email:row.email||"",address:row.address||"",followUpDate:row.followUpDate||"",history:row.history||"",processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:row.processDefinitionIds||[],processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[],createdAt:stamp,updatedAt:stamp};
+   const next:ContactProfileRecord={...base,history:[base.history,entry].filter(Boolean).join("\n"),updatedAt:stamp,deletedAt:undefined};
+   return {...current,contactProfiles:[next,...current.contactProfiles.filter(item=>item.id!==row.id)]};
+  });
+  setActivityEditorId("");setActivityText("");onNotice("Activity saved to "+row.name+"'s Contact 360 history.");
+ };
+ const scheduleContact=(row:typeof contactRows[number])=>onScheduleContact?.({name:row.name,phone:row.whatsapp||row.phone||(row.additionalPhones||[])[0]||"",company:row.relationship,vendorId:row.linkedType==="vendor"?row.linkedId:"",process:row.processes||(row.processTypes||[]).join(", "),operationId:""});
  return <section className="workspace-page relationship-workspace">
   <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button><span className="demo-pill"><i/> CONTACT GRAPH</span></div>
   {notice&&<div className="notice-banner"><ShieldCheck size={15}/><span>{notice}</span></div>}
