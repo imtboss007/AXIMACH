@@ -7279,3 +7279,36 @@ details.surface-panel > summary.panel-heading .relationship-actions { flex-shrin
     z-index:2147482900!important;
   }
 }
+
+
+/* V11 mobile usability: retain Follow-up people access without covering master-data records. */
+@media(max-width:560px){
+  .ax-followup-assignment-dock{
+    right:12px!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 68px)!important;
+    align-items:flex-end!important;
+  }
+  .ax-followup-assignment-trigger{
+    position:relative!important;
+    display:grid!important;
+    place-items:center!important;
+    width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+    padding:0!important;gap:0!important;border-radius:50%!important;
+    font-size:0!important;line-height:0!important;
+  }
+  .ax-followup-assignment-trigger-label{display:none!important}
+  .ax-followup-assignment-trigger>b{
+    position:absolute!important;top:-4px!important;right:-4px!important;
+    min-width:18px!important;height:18px!important;padding:0 4px!important;
+    font-size:9px!important;line-height:18px!important;
+  }
+  .ax-followup-assignment-panel{
+    width:min(410px,calc(100vw - 24px))!important;
+    max-height:min(70vh,600px)!important;
+    max-height:min(70dvh,600px)!important;
+    padding:12px!important;border-radius:13px!important;
+  }
+  .purchase-order-page,.component-master-page,.transport-directory-page{
+    padding-bottom:76px!important;
+  }
+}
