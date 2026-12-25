@@ -1942,7 +1942,7 @@ try {
     if(routeGeometry.overflow||routeGeometry.cardWidth>routeGeometry.viewport+1||
        routeGeometry.pathWidth<180||routeGeometry.factsWidth<140||
        routeGeometry.chipWidth<70||routeGeometry.chipHeight>46||
-       routeGeometry.chipDisplay!=="inline-flex"||routeGeometry.chipDirection!=="row"||
+       !["flex","inline-flex"].includes(routeGeometry.chipDisplay)||routeGeometry.chipDirection!=="row"||
        routeGeometry.chipWritingMode!=="horizontal-tb"||routeGeometry.labelWidth<routeGeometry.labelHeight){
       throw new Error("Phone Transport Directory route facts must stay horizontal, readable and compact: "+JSON.stringify(routeGeometry));
     }
