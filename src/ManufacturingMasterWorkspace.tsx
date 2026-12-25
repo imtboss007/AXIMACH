@@ -708,7 +708,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
           <div className="component-master-filter-fields" role="group" aria-label="Filter component records by">
             {componentFilterFields.map(field=>{
               const count=componentFilterCounts[field.id];
-              return <button type="button" key={field.id} className={componentFilterField===field.id?"is-active":""}
+              return <button type="button" key={field.id} data-testid={"component-master-filter-field-"+field.id} className={componentFilterField===field.id?"is-active":""}
                 aria-pressed={componentFilterField===field.id}
                 onClick={()=>setComponentFilterField(field.id)}>
                 <span>{field.label}</span>{count>0&&<b>{count}</b>}
