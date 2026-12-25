@@ -41,8 +41,14 @@ jobs:
         run: |
           set -euo pipefail
           commit="4f19896848cf7d09d934ec99c12f1c2e6c7de6ec"
-          curl -fsSL "https://raw.githubusercontent.com/NousResearch/hermes-agent/${commit}/scripts/install.sh" \
-            -o "$RUNNER_TEMP/hermes-install.sh"
+          installer_url="https://raw.githubusercontent.com/NousResearch/hermes-agent/${commit}/scripts/install.sh"
+          if ! curl -fL --retry 8 --retry-all-errors --retry-delay 4 --retry-max-time 120 "$installer_url" \
+            -o "$RUNNER_TEMP/hermes-install.sh"; then
+            curl -fL --retry 5 --retry-all-errors --retry-delay 4 --retry-max-time 90 \
+              "https://github.com/NousResearch/hermes-agent/raw/${commit}/scripts/install.sh" \
+              -o "$RUNNER_TEMP/hermes-install.sh"
+          fi
+          test -s "$RUNNER_TEMP/hermes-install.sh"
           bash "$RUNNER_TEMP/hermes-install.sh" \
             --commit "$commit" \
             --non-interactive \
