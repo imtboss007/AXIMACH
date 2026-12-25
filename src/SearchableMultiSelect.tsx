@@ -16,7 +16,10 @@ export default function SearchableMultiSelect({ id, label, options, selected, on
   const menuPosition = useFloatingMenuPosition(anchorRef, open && !disabled, 310, 210);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setQuery("");
+      return;
+    }
     const appearance = document.querySelector<HTMLElement>(".app-shell")?.dataset.theme;
     setMenuTheme(appearance === "light" ? "light" : "dark");
   }, [open]);
