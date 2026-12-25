@@ -246,6 +246,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
   assert.ok(factory.includes("x:(index%2)*360,y:Math.floor(index/2)*188"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
+  assert.ok(factory.includes("y:Math.floor(index/3)*184"),"Desktop Factory cells must keep a compact vertical pitch so the initial camera preserves readable node dimensions.");
   assert.ok(factory.includes("minZoom={.12}"));
   assert.ok(dashboard.includes("routeRelationships={routeRelationships}"));
   assert.ok(factoryVisual.includes(".ax-factory-graph-node")&&factoryVisual.includes(".ax-factory-react-flow-canvas"));
