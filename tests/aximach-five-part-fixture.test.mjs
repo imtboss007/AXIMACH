@@ -2675,7 +2675,15 @@ test("scoped user sessions stop WhatsApp bridge polling and clear shared-device 
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.ok(app.includes('const isScopedUser = authMode==="users" && serverSession?.user.role!=="admin";'));
   assert.ok(app.includes('if(isScopedUser){clearUserLocalCache();return;}const local='));
-  assert.ok(app.includes('if(isScopedUser)return {added:0,updated:0};'));
+  assert.ok(app.includes('if(isScopedUser)return {added:0,updated:0,linkedToMaster:0,unassigned:0,withoutNumber:0};'));
+  assert.ok(app.includes("syncWhatsAppContactsToContact360"));
+  assert.ok(app.includes("Import to Contact 360"));
+  assert.ok(!app.includes("syncWhatsAppContactsToVendors"));
+  const contactSync = readFileSync(new URL("../src/contact360Sync.mjs", import.meta.url), "utf8");
+  assert.ok(contactSync.includes("syncWhatsAppContactsIntoData"));
+  assert.ok(contactSync.includes('makeId("contact")'));
+  assert.ok(!contactSync.includes('makeId("vendor")'));
+  assert.ok(contactSync.includes('linkedType: "unassigned"'));
   assert.ok(app.includes('setServerAuthMode("users");clearUserLocalCache();'));
   assert.ok(app.includes('window.dispatchEvent(new Event("aximach-module-records-updated"));'));
 });
