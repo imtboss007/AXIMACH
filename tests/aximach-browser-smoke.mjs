@@ -1582,6 +1582,10 @@ try {
       }
       await advancedView.click();
       await page.locator(".master-column-filters").waitFor({ state: "visible" });
+      const componentBulkDisclosure=page.locator(".component-master-bulk-disclosure");
+      await componentBulkDisclosure.locator("summary").waitFor({state:"visible"});
+      if(await componentBulkDisclosure.evaluate(node=>node.open)) throw new Error("Component Master bulk actions should remain collapsed until requested.");
+      await componentBulkDisclosure.locator("summary").click();
       await page.locator(".po-bulk-actions").waitFor({ state: "visible" });
       const columnFilters = page.locator(".component-master-filters-disclosure");
       await columnFilters.waitFor({ state: "visible" });
