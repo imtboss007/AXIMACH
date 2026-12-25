@@ -32,7 +32,8 @@ test("Advanced column filters are progressive and component actions are compact 
   assert.match(workspace, /data-testid=\{"component-master-filter-field-"\+field\.id\}/);
   assert.match(workspace, /componentFilterOptions\[componentFilterField\]/);
   assert.match(workspace, /id=\{"component-master-"\+componentFilterField\+"-filter"\}/);
-  const filterPanel = workspace.slice(workspace.indexOf("componentFiltersOpen&&<div className=\"contact360-filter-grid"), workspace.indexOf("</details>", workspace.indexOf("componentFiltersOpen&&<div className=\"contact360-filter-grid")));
+  const filterStart=workspace.indexOf("componentFiltersOpen&&<div className=\"component-master-filter-content");
+  const filterPanel=workspace.slice(filterStart,workspace.indexOf("</details>",filterStart));
   assert.equal((filterPanel.match(/<SearchableMultiSelect/g)||[]).length, 1, "Only one searchable picker may mount in the Component Master filter panel.");
   assert.match(workspace, /activeComponentFilterCount/);
   assert.match(workspace, /No filters applied/);
@@ -165,3 +166,13 @@ test("Searchable multi-select portal explicitly inherits the shell theme without
   assert.doesNotMatch(visual,/body:has\(\.app-shell/);
 });
 
+
+test("Select matches narrows an all-values filter to the current search results",()=>{
+  const picker=source("src/SearchableMultiSelect.tsx");
+  assert.match(picker,/const selectAllVisible = \(\) =>/);
+  assert.match(picker,/if \(emptyMeansAll && selected\.length === 0 && query\.trim\(\)\)/);
+  assert.match(picker,/onChange\(visibleIds\)/);
+  assert.match(picker,/query\.trim\(\)\?"Select matches":"Select all"/);
+  assert.match(picker,/data-theme=\{menuTheme\}/);
+  assert.doesNotMatch(picker,/autoFocus/);
+});
