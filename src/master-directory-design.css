@@ -491,52 +491,163 @@
 }
 
 
-/* Searchable multi-select menus are portalled to body; explicitly theme the portal
-   from the active AXIMACH shell so controls never inherit browser-white defaults. */
-body:has(.app-shell[data-theme="dark"]) .ax-search-multi-menu,
-body:has(.app-shell[data-theme="midnight"]) .ax-search-multi-menu,
-body:has(.app-shell[data-theme="ocean"]) .ax-search-multi-menu{
-  background:#142733!important;border:1px solid #36505f!important;color:#e8f1f6!important;
-  border-radius:12px!important;box-shadow:0 18px 46px rgba(0,0,0,.42)!important;
+/* Portal menus carry their own theme because they render under document.body.
+   This works in older Android WebViews without relying on :has(). */
+.ax-search-multi-menu{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  gap:8px!important;overflow:hidden!important;padding:10px!important;border-radius:12px!important;
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;
 }
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-menu{
+.ax-search-multi-menu[data-theme="dark"]{
+  background:#142733!important;border:1px solid #36505f!important;color:#e8f1f6!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.42)!important;
+}
+.ax-search-multi-menu[data-theme="light"]{
   background:#fff!important;border:1px solid #d4dfe9!important;color:#1e3348!important;
-  border-radius:12px!important;box-shadow:0 16px 38px rgba(25,48,75,.18)!important;
+  box-shadow:0 16px 38px rgba(25,48,75,.18)!important;
 }
 .ax-search-multi-menu>input{
-  box-sizing:border-box!important;width:100%!important;min-height:42px!important;padding:9px 12px!important;
-  border:1px solid #435b69!important;border-radius:9px!important;background:#0d1d28!important;
-  color:#edf5fa!important;caret-color:#69bde1!important;font:500 13px/1.35 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:42px!important;
+  padding:9px 12px!important;border-radius:9px!important;outline:none!important;
+  font:500 13px/1.35 Inter,ui-sans-serif,system-ui,sans-serif!important;
 }
-.ax-search-multi-menu>input::placeholder{color:#91a6b4!important;opacity:1!important}
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-menu>input{
-  border-color:#d0dce7!important;background:#f7f9fc!important;color:#20374b!important;caret-color:#237bb1!important;
+.ax-search-multi-menu[data-theme="dark"]>input{
+  border:1px solid #435b69!important;background:#0d1d28!important;
+  color:#edf5fa!important;caret-color:#69bde1!important;
 }
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-menu>input::placeholder{color:#718397!important}
+.ax-search-multi-menu[data-theme="dark"]>input::placeholder{color:#91a6b4!important;opacity:1!important}
+.ax-search-multi-menu[data-theme="light"]>input{
+  border:1px solid #d0dce7!important;background:#f7f9fc!important;
+  color:#20374b!important;caret-color:#237bb1!important;
+}
+.ax-search-multi-menu[data-theme="light"]>input::placeholder{color:#718397!important}
 .ax-search-multi-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important}
 .ax-search-multi-actions button{
   min-width:0!important;min-height:36px!important;padding:7px 8px!important;
-  border:1px solid #405968!important;border-radius:8px!important;background:#1c3442!important;
-  color:#d6e5ed!important;font:650 10.5px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  border-radius:8px!important;font:650 10.5px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
 }
-.ax-search-multi-options{display:flex!important;flex-direction:column!important;gap:3px!important;overflow:auto!important}
+.ax-search-multi-menu[data-theme="dark"] .ax-search-multi-actions button{
+  border:1px solid #405968!important;background:#1c3442!important;color:#d6e5ed!important;
+}
+.ax-search-multi-menu[data-theme="light"] .ax-search-multi-actions button{
+  border:1px solid #d6e1eb!important;background:#f3f7fa!important;color:#314b60!important;
+}
+.ax-search-multi-options{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:3px!important;
+  min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
+}
 .ax-search-multi-options>label{
   display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
   padding:9px 8px!important;border-radius:8px!important;background:transparent!important;
-  color:#e0ebf1!important;font:500 12px/1.35 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  font:500 12px/1.35 Inter,ui-sans-serif,system-ui,sans-serif!important;
 }
-.ax-search-multi-options>label:hover{background:#203b4a!important}
-.ax-search-multi-options>label span{color:inherit!important;overflow-wrap:anywhere}
+.ax-search-multi-menu[data-theme="dark"] .ax-search-multi-options>label{color:#e0ebf1!important}
+.ax-search-multi-menu[data-theme="dark"] .ax-search-multi-options>label:hover{background:#203b4a!important}
+.ax-search-multi-menu[data-theme="light"] .ax-search-multi-options>label{color:#23394e!important}
+.ax-search-multi-menu[data-theme="light"] .ax-search-multi-options>label:hover{background:#edf3f8!important}
+.ax-search-multi-options>label span{color:inherit!important;min-width:0!important;overflow-wrap:anywhere}
 .ax-search-multi-options input{width:16px!important;height:16px!important;flex:0 0 auto!important;accent-color:#55a9d4!important}
-.ax-search-multi-options>small,.ax-search-multi-hint{color:#9eb2bf!important;padding:8px!important}
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-actions button{
-  border-color:#d6e1eb!important;background:#f3f7fa!important;color:#314b60!important;
-}
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-options>label{color:#23394e!important}
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-options>label:hover{background:#edf3f8!important}
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-options>small,
-body:has(.app-shell[data-theme="light"]) .ax-search-multi-hint{color:#697f91!important}
+.ax-search-multi-menu .ax-search-multi-options>small,
+.ax-search-multi-menu .ax-search-multi-hint{padding:8px!important;font-size:11px!important;line-height:1.4!important}
+.ax-search-multi-menu[data-theme="dark"] .ax-search-multi-options>small,
+.ax-search-multi-menu[data-theme="dark"] .ax-search-multi-hint{color:#9eb2bf!important}
+.ax-search-multi-menu[data-theme="light"] .ax-search-multi-options>small,
+.ax-search-multi-menu[data-theme="light"] .ax-search-multi-hint{color:#697f91!important}
 
+/* Compact, one-field-at-a-time filters: keep the register visible and the field choices scannable. */
+.component-master-page .master-column-filters,
+.purchase-order-page .po-filter-disclosure .master-column-filters{
+  padding:13px!important;border-radius:13px!important;
+}
+.component-master-page .component-master-filter-header,
+.purchase-order-page .po-filter-panel-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;
+}
+.component-master-page .component-master-filter-header>div,
+.purchase-order-page .po-filter-panel-heading>div{min-width:0}
+.component-master-page .component-master-filter-header h3,
+.purchase-order-page .po-filter-panel-heading h3{margin:0;color:var(--dir-text,#e8f1f6);font-size:14px;line-height:1.3}
+.component-master-page .component-master-filter-header p,
+.purchase-order-page .po-filter-panel-heading p{margin:4px 0 0;color:var(--dir-muted,#a6b8c3);font-size:11px;line-height:1.4}
+.component-master-filter-fields,.po-filter-fields{
+  display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;
+  overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 7px;scrollbar-width:thin;
+}
+.component-master-filter-fields button,.po-filter-fields button{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;
+  min-height:34px;padding:7px 10px;border:1px solid var(--dir-border,#405565);
+  border-radius:9px;background:var(--dir-surface,#102431);color:var(--dir-muted,#a7bac7);
+  font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;white-space:nowrap;
+}
+.component-master-filter-fields button.is-active,.po-filter-fields button.is-active{
+  border-color:var(--dir-accent,#58a9d2);background:var(--dir-accent-soft,rgba(74,160,207,.16));
+  color:var(--dir-text,#eff7fb);
+}
+.component-master-filter-fields button b,.po-filter-fields button b{
+  display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;
+  border-radius:10px;background:var(--dir-accent,#368cc0);color:white;font:700 9px/1 Inter,ui-sans-serif,sans-serif;
+}
+.component-master-page .component-master-filter-content,
+.purchase-order-page .po-filter-active-picker{display:grid;gap:9px;min-width:0}
+.component-master-page .component-master-filter-content .ax-search-multi{min-width:0}
+.purchase-order-page .po-filter-result{
+  margin:9px 0 0;padding-top:9px;border-top:1px solid var(--dir-border);
+  color:var(--dir-muted);font-size:10px;line-height:1.35;
+}
+.purchase-order-page .po-filter-disclosure .master-column-filters{margin-top:6px}
+.purchase-order-page .po-filter-panel-heading{align-items:center}
+.purchase-order-page .po-filter-fields{padding-bottom:5px}
+.component-master-page .component-master-filters-disclosure>summary{
+  min-height:42px;padding:10px 12px;gap:10px;
+}
+.component-master-page .component-master-filter-status{margin-left:auto}
+.component-master-page .component-master-filter-count{flex:0 0 auto}
+.component-master-page .module-connection-panel,
+.purchase-order-page .module-connection-panel{display:none!important}
+
+/* Reassert a horizontal, content-width vehicle label on narrow Android WebViews. */
+.transport-directory-page .transport-route-compact-card{min-width:0;max-width:100%;padding:9px 11px!important}
+.transport-directory-page .transport-route-compact-main{
+  display:grid!important;grid-template-columns:46px minmax(0,1fr)!important;
+  align-items:start!important;gap:6px 9px!important;min-width:0!important;
+}
+.transport-directory-page .transport-route-compact-main>.transport-route-select{
+  grid-column:1!important;grid-row:1 / span 2!important;align-self:center!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+}
+.transport-directory-page .transport-route-compact-main>.transport-route-path{
+  grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;
+}
+.transport-directory-page .transport-route-compact-main>.transport-route-compact-facts{
+  grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;
+  gap:6px!important;width:100%!important;min-width:0!important;padding:0!important;
+}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip{
+  display:inline-flex!important;flex:0 1 auto!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+  width:auto!important;min-width:0!important;max-width:min(100%,240px)!important;
+  white-space:normal!important;writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+  overflow:visible!important;line-height:1.25!important;
+}
+.transport-directory-page .transport-route-compact-facts .transport-vehicle-chip>span:last-child{
+  display:inline-block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+  writing-mode:horizontal-tb!important;text-orientation:mixed!important;word-break:normal!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;
+}
+.transport-directory-page .transport-route-compact-rate{margin-left:auto!important;flex:0 0 auto!important;white-space:nowrap!important}
+.transport-directory-page .transport-route-compact-vendor{
+  flex:1 1 100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:620px){
+  .component-master-page .component-master-filter-header,
+  .purchase-order-page .po-filter-panel-heading{align-items:flex-start}
+  .component-master-filter-fields,.po-filter-fields{scrollbar-width:none}
+  .component-master-filter-fields::-webkit-scrollbar,.po-filter-fields::-webkit-scrollbar{display:none}
+  .purchase-order-page .po-filter-panel-heading{gap:8px}
+  .transport-directory-page .transport-route-compact-main{grid-template-columns:42px minmax(0,1fr)!important;gap:6px 8px!important}
+  .transport-directory-page .transport-route-compact-facts .transport-vehicle-chip{max-width:min(100%,220px)!important}
+}
 /* Component Master should remain one focused workspace: no Next Workflow panel. */
 .component-master-page .module-workbench-grid{display:block!important;width:100%;max-width:100%}
 .component-master-page .module-records-panel{width:100%;min-width:0}
