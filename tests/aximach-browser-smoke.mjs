@@ -131,11 +131,28 @@ function makeBrowserManufacturingFixture(){
       measuredValue:0,unit:"",result:"Not assessed",notes:"Synthetic browser fixture",
       inspectedAt:"",createdAt:stamp,updatedAt:stamp
     }));
+  const contactCustomer={
+    id:"contact360-browser-customer",ownerCompanyId:companyId,customerCode:"C360-BROWSER",
+    legalName:"Contact 360 Browser Customer Pvt Ltd",displayName:"Contact 360 Browser Customer",
+    primaryContact:"Browser Customer Contact",phone:"+91 9100000011",email:"contact360-customer@example.invalid",
+    billingAddress:"Browser fixture billing address",shippingAddress:"Browser fixture shipping address",
+    paymentTerms:"30 days",creditLimit:0,currency:"INR",status:"Active",notes:"Synthetic Contact 360 browser fixture only",
+    createdAt:stamp,updatedAt:stamp
+  };
+  const unassignedContact={
+    id:"contact360-browser-unassigned",linkedType:"unassigned",linkedId:"",
+    name:"Contact 360 Unassigned Browser Test",role:"WhatsApp contact",group:"Browser acceptance",
+    phone:"+91 9100000022",whatsapp:"+91 9100000022",additionalPhones:[],email:"contact360-unassigned@example.invalid",
+    address:"Synthetic browser fixture",followUpDate:"",history:"Imported test contact; verify before assigning.",
+    processCategories:[],processTypes:[],processSubcategories:[],processDefinitionIds:[],processSubcategoryIds:[],
+    machineCapabilities:[],materialCapabilities:[],sourceContactId:"contact360-browser-wa-id",
+    whatsappSyncedAt:stamp,createdAt:stamp,updatedAt:stamp
+  };
   return {
-    updatedAt:stamp,companies:[company],customers:[],prospects:[],factories:[factory],machines,
+    updatedAt:stamp,companies:[company],customers:[contactCustomer],prospects:[],factories:[factory],machines,
     purchaseOrders:[purchaseOrder],components:[component],vendors:[vendor],operations,quotations:[],
     materials,componentParts:[],materialCostEntries:[],bomLines,materialProcessLinks,
-    inventoryTransactions:[],contactProfiles:[],processDefinitions,plannedCosts:[],
+    inventoryTransactions:[],contactProfiles:[unassignedContact],processDefinitions,plannedCosts:[],
     transportRoutes,transportLegs,paymentTransactions:[],inspectionMeasurements,
     supplierInvoices:[],supplierPayments:[],supplierFinanceApprovals:[],
     supplierPaymentAllocations:[],routeRelationships,followUpAssignments:[]
@@ -368,6 +385,43 @@ try {
     throw new Error("Quick access workspaces must place a compact icon beside aligned title and detail text: "+JSON.stringify(shortcutComposition));
   }
   console.log("PASS quick access hierarchy: compact left icon, aligned title and description");
+  // Dedicated Contact 360 browser acceptance runs before the separate Factory graph gate.
+  await navigation.locator("button[title='Contact 360']").click();
+  const contact360Page=page.locator('main.page-content[data-active-module="contact360"]');
+  await contact360Page.locator("h1").filter({hasText:"Contact 360"}).waitFor({state:"visible",timeout:10000});
+  await contact360Page.locator(".contact360-card").filter({hasText:"Contact 360 Unassigned Browser Test"}).waitFor({state:"visible",timeout:10000});
+  await contact360Page.locator(".contact360-card").filter({hasText:"Browser Customer Contact"}).waitFor({state:"visible",timeout:10000});
+  const relationFilter=contact360Page.locator(".contact360-relationship-filter select");
+  await relationFilter.selectOption("unassigned");
+  const unassignedCards=contact360Page.locator(".contact360-card");
+  await unassignedCards.filter({hasText:"Contact 360 Unassigned Browser Test"}).waitFor({state:"visible"});
+  if(await unassignedCards.count()!==1)throw new Error("Contact 360 unassigned relationship filter should return only unassigned contacts.");
+  const seededContact=unassignedCards.filter({hasText:"Contact 360 Unassigned Browser Test"});
+  await seededContact.getByRole("button",{name:"Log activity"}).click();
+  await seededContact.getByLabel("Activity type").selectOption("WhatsApp");
+  await seededContact.getByLabel("Outcome / notes").fill("Browser acceptance activity note");
+  await seededContact.getByRole("button",{name:"Save activity"}).click();
+  await seededContact.getByText(/WhatsApp: Browser acceptance activity note/).waitFor({state:"visible",timeout:5000});
+  await contact360Page.getByRole("button",{name:"Add contact"}).click();
+  await contact360Page.getByLabel("Relationship type").selectOption("unassigned");
+  await contact360Page.getByLabel("Contact person *").fill("Contact 360 New Browser Person");
+  await contact360Page.getByLabel("Role / designation").fill("Browser acceptance");
+  await contact360Page.getByLabel("Phone", {exact:true}).fill("+91 9100000033");
+  await contact360Page.getByLabel("WhatsApp", {exact:true}).fill("+91 9100000033");
+  await contact360Page.getByRole("button",{name:"Save contact"}).click();
+  const newContactCard=contact360Page.locator(".contact360-card").filter({hasText:"Contact 360 New Browser Person"});
+  await newContactCard.waitFor({state:"visible",timeout:10000});
+  await newContactCard.getByText("Needs assignment").waitFor({state:"visible"});
+  await page.reload({waitUntil:"networkidle"});
+  const reloadedContact360=page.locator('main.page-content[data-active-module="contact360"]');
+  await reloadedContact360.locator("h1").filter({hasText:"Contact 360"}).waitFor({state:"visible",timeout:10000});
+  await reloadedContact360.locator(".contact360-card").filter({hasText:"Contact 360 New Browser Person"}).waitFor({state:"visible",timeout:10000});
+  const persistedHistory=await reloadedContact360.locator(".contact360-card").filter({hasText:"Contact 360 Unassigned Browser Test"}).innerText();
+  if(!persistedHistory.includes("Browser acceptance activity note"))throw new Error("Contact 360 activity history did not persist after reload.");
+  console.log("PASS Contact 360 browser flow: customer/unassigned views, create, activity log, and reload persistence");
+  await navigation.locator("button[title='Main Dashboard']").click();
+  await page.locator("[data-testid='dashboard-cockpit']").waitFor({state:"visible",timeout:10000});
+
 
 
 
