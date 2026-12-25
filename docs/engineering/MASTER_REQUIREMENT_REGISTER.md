@@ -291,3 +291,21 @@ No independent coding-agent processes, isolated agent worktrees, local inference
 - Browser acceptance now enforces a maximum 52px mobile trigger footprint across the mobile module sweep and retains the opened-panel viewport-bound check.
 - Source changes: `src/FollowUpAssignments.tsx`, `src/aximach-ui.css`, `tests/aximach-browser-smoke.mjs`.
 - Status: IMPLEMENTED — not yet verified on exact latest head; Actions run #7371 remains pending.
+
+## 12. GitHub-native open-source agent runtime — 25 Dec 2026
+
+**Decision:** replace the attempted TinyFish-dependent browser handoff with GitHub Agentic Workflows (`github/gh-aw`, MIT) for repository-native specialist agents, and retain the repository's existing Microsoft Playwright dependency for browser acceptance. No new Node runtime dependency was added.
+
+**Verified implementation:**
+- Source: `.github/workflows/aximach-specialist-review.md` defines one coordinating workflow with three isolated inline specialist roles: Factory Floor arrow geometry fixer (only its two named source files may be edited), read-only filter acceptance reviewer, and read-only transport/device reviewer.
+- Compiler: `.github/workflows/aximach-agentic-compile.yml` installs the gh-aw CLI extension pinned to **v1.4.8** and compiles the Markdown workflow.
+- Exact compiler evidence: GitHub Actions run **#3** (`51752719481`) completed successfully on source SHA `6c48f2b378608daf57e5377962bdbc0b933f98e0`; `gh aw compile` reported **1 succeeded, 0 warnings** and uploaded artifact `aximach-specialist-workflow-lock` (artifact ID `17834514974`, 32,134 bytes ZIP containing the 176,039-byte `.lock.yml`). The compiled lock has not yet been committed to the repository; it is being installed through the connected GitHub Contents API rather than through the default Actions token, which GitHub refused for workflow-file writes.
+- Browser acceptance remains Playwright, already present as a dev dependency and used by `tests/aximach-browser-smoke.mjs`; TinyFish is not needed.
+- No sub-agent execution is claimed until a run of the compiled specialist workflow is observed and its logs confirm child invocation.
+
+**Authentication boundary:** the open-source compiler and workflow are MIT-licensed and do not require TinyFish. AI inference is separate. This Copilot workflow is configured for BYOK/PAT mode; before agent execution, repository secret `COPILOT_GITHUB_TOKEN` must be configured with a fine-grained token that has Copilot Requests read access. No token was requested in chat or added to the repository. The compiler run does not test that credential or start the AI agents.
+
+**Active engineering gate:** latest full build run #7386 on head `50777d3` passed manufacturing regression, dependency audit, Windows installer, Android APK, and Android 12 API 31 emulator acceptance; the remaining browser failure is a single directional Factory Floor arrowhead that overlaps the target Grinding cell. The source specialist task is scoped to correct that actual geometry without deleting the saved relationship or weakening the test.
+
+**Remaining:** commit the compiled `.lock.yml`; add the run-trigger protocol document; configure `COPILOT_GITHUB_TOKEN`; then dispatch the specialist workflow and verify the three real agent invocation records, proposed draft PR (if a code change is justified), and exact-head CI. Keep all changes on the existing AXIMACH branch/PR. No merge, deployment or release is authorised.
+
