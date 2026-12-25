@@ -192,3 +192,9 @@ test("Mobile follow-up launcher keeps an accessible name with an icon-only footp
   assert.match(visual,/bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ 68px\)!important/);
   assert.match(visual,/\.purchase-order-page,.component-master-page,.transport-directory-page\{\s*padding-bottom:76px!important/);
 });
+
+
+test("Closing a searchable filter clears stale query state before its next opening",()=>{
+  const picker=source("src/SearchableMultiSelect.tsx");
+  assert.match(picker,/useEffect\(\(\) => \{\s*if \(!open\) \{\s*setQuery\("")/);
+});
