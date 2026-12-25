@@ -473,21 +473,22 @@ test("Mechanical icon inventory covers cutting tools, production machines, workh
   assert.ok(directory.includes("MECHANICAL_ICON_INVENTORY.map"));
 });
 
-test("Process Directory uses distinct mechanical glyphs and high-contrast responsive cards", () => {
+test("Process Directory keeps distinct isometric machine art and high-contrast responsive cards", () => {
   const directory = readFileSync(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
   const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
-  const mechanical = readFileSync(new URL("../src/MechanicalOperationIcon.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
-  assert.ok(mechanical.includes('[/dimensional verification|dimension verification|dimensional inspection|first article inspection|final inspection|inspection acceptance|metrology verification|measurement verification/, "cmm-machine"]'));
-  assert.ok(mechanical.includes('[/cnc punching|turret punching|punching operation|punch press|sheet metal punching|blanking|piercing/, "press-tool"]'));
-  assert.ok(artwork.includes("mechanicalGlyphForOperation(description)"));
-  assert.ok(artwork.includes("<MechanicalIconGlyph glyph={resolvedGlyph}"));
-  assert.ok(directory.includes('glyph={item.glyph} className="pd-inventory-art"'));
-  assert.ok(directory.includes('className="process-record-category"'));
-  assert.ok(directory.includes('className="process-record-meta"'));
+  assert.ok(artwork.includes('/drilling and tapping|drill and tap operation/'));
+  assert.ok(artwork.includes('"drillTap"'));
+  assert.ok(artwork.includes('"cncPunch"'));
+  assert.ok(artwork.includes('dimensional verification|dimension verification'));
+  assert.ok(artwork.includes('<ArtworkSvg label={label} category={category}'));
+  assert.ok(!artwork.includes('MechanicalIconGlyph glyph='));
+  assert.ok(directory.includes('"UNASSIGNED CATEGORY"'));
+  assert.ok(directory.includes('<span>{row.vendorIds.map'));
+  assert.ok(directory.includes('<span>{row.notes}</span>'));
   assert.ok(directory.includes('className="process-card-actions"'));
-  assert.ok(css.includes("color:#9ceefa!important"));
-  assert.ok(css.includes("color:#d5e3ee!important"));
+  assert.ok(css.includes('color:#b7f5ff!important;-webkit-text-fill-color:#b7f5ff!important'));
+  assert.ok(css.includes('color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important'));
   assert.ok(css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
   assert.ok(css.includes("position:static!important;inset:auto!important;z-index:1!important"));
 });
