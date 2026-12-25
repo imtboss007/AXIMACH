@@ -17,6 +17,8 @@
 | PR state | Open, draft, not merged |
 | Workflow observed at initial test-repair snapshot | Run 7119, ID `50006565727`, initially pending for head `fc77ea8`; later source-summary commits generated subsequent runs |
 | Deployment / release | Not performed or authorised |
+| Latest V11 screenshot-repair head | `f8082e0cdbf4ef752973d2aaf6585476bb93e199` (25 Dec 2026) |
+| Latest exact-head build workflow | Run #7371, ID `51742028226`, pending at last inspection |
 
 **Live snapshot refreshed 18 Dec 2026:** head `59c794a1aa22cec313475830b029244cc3ca9d09`; PR #34 remains open/draft/unmerged. Run #7204 is pending on this diagnostic head. The last completed web/browser acceptance (#7202, head `e0028a8c`) failed the Atlas active-lens foreground equality check; manufacturing regression, Android APK and Windows installer jobs passed, while Android 12 emulator acceptance remained active at the last observation. No merge or deployment is authorised.
 
@@ -279,3 +281,13 @@ No independent coding-agent processes, isolated agent worktrees, local inference
 | V11-NEXT-01 | Keep Component Master and Purchase Orders free of the unrelated Next Workflow panel | EXISTING IMPLEMENTATION RETAINED | React render conditions already exclude both modules; CSS also hides any stray connection panel. Recheck browser screenshot. |
 
 **Not yet verified:** all newly committed UI, visual and mobile acceptance changes until the latest-head GitHub Actions workflows complete. The earlier run #7351 is historical and cannot validate these newer commits. No merge, release or deployment is authorised.
+
+
+### V11-FOLLOW-01 — Mobile follow-up launcher footprint
+
+- The persistent Follow-up people action remains available, but the phone trigger is now an accessible 48px icon control with its descriptive label retained for assistive technology.
+- The launcher is offset above the device safe area; its opened panel uses near-full phone width and viewport-relative height.
+- Purchase Orders, Component Master and Transport Directory reserve a small bottom scroll buffer so the last record can be reached without sitting under the floating control.
+- Browser acceptance now enforces a maximum 52px mobile trigger footprint across the mobile module sweep and retains the opened-panel viewport-bound check.
+- Source changes: `src/FollowUpAssignments.tsx`, `src/aximach-ui.css`, `tests/aximach-browser-smoke.mjs`.
+- Status: IMPLEMENTED — not yet verified on exact latest head; Actions run #7371 remains pending.
