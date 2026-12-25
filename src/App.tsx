@@ -1181,16 +1181,20 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
       const digits=verifiedWhatsAppPhone(initialRecipient.phone);
       const matching=digits?waContacts.find(contact=>whatsappContactPhone(contact)===digits):undefined;
       setWaTarget(matching?.id||digits||initialRecipient.phone);
+    }else{
+      setWaTarget("");
     }
+    setWaOptIn(false);
     const subject=initialRecipient.process||"manufacturing follow-up";
     const operationRef=initialRecipient.operationId?" (AXIMACH operation "+initialRecipient.operationId.slice(0,8)+")":"";
     setWaMessage("Hello "+(initialRecipient.name||"")+", regarding "+subject+operationRef+" for "+initialRecipient.company+". Please share the current status and expected completion / delivery time. Thank you.");
   },[initialRecipient?.vendorId,initialRecipient?.operationId,initialRecipient?.phone,initialRecipient?.name,initialRecipient?.company,initialRecipient?.process,waContacts.length]);
   useEffect(()=>{
-    if(!initialRecipient?.phone)return;
+    if(!initialRecipient)return;
+    if(!initialRecipient.phone){setTo("");setMessage("");return;}
     const digits=String(initialRecipient.phone).replace(/\D/g,"");
     const match=contacts.find(contact=>contact.phone.replace(/\D/g,"")===digits&&contact.optedIn);
-    if(match)setTo(match.phone);
+    setTo(match?.phone||"");
     const subject=initialRecipient.process||"manufacturing follow-up";
     const operationRef=initialRecipient.operationId?" (AXIMACH operation "+initialRecipient.operationId.slice(0,8)+")":"";
     setMessage("Hello "+(initialRecipient.name||"")+", regarding "+subject+operationRef+" for "+initialRecipient.company+". Please share the current status and expected completion / delivery time. Thank you.");
