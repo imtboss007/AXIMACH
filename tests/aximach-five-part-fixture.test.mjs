@@ -477,7 +477,7 @@ test("Process Directory keeps distinct isometric machine art and high-contrast r
   const directory = readFileSync(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
   const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
-  assert.ok(artwork.includes('/drilling and tapping|drill and tap operation/'));
+  assert.ok(artwork.includes('[/drilling and tapping|drill and tap operation'));
   assert.ok(artwork.includes('"drillTap"'));
   assert.ok(artwork.includes('"cncPunch"'));
   assert.ok(artwork.includes('dimensional verification|dimension verification'));
