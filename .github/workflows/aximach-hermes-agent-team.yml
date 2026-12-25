@@ -88,7 +88,7 @@ jobs:
           printf '%s\n' "$response"
           grep -q "AXIMACH_HERMES_READY" <<< "$response"
           ollama ps | tee "$RUNNER_TEMP/ollama-effective-context.txt"
-          effective_context="$(awk 'NR==2 {print $5}' "$RUNNER_TEMP/ollama-effective-context.txt")"
+          effective_context="$(awk 'NR==2 {for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+$/ && $i >= 65536) {print $i; exit}}' "$RUNNER_TEMP/ollama-effective-context.txt")"
           if ! [[ "$effective_context" =~ ^[0-9]+$ ]] || [ "$effective_context" -lt 65536 ]; then
             echo "::error::Ollama effective context is '$effective_context'; Hermes requires 65536."
             cat "$RUNNER_TEMP/ollama-hermes.log"
