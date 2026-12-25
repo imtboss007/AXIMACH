@@ -36,13 +36,21 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Install uv and pinned Hermes Agent
+      - name: Install Hermes Agent using its official pinned installer
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --upgrade pip uv
-          uv tool install --python 3.14 --from "git+https://github.com/NousResearch/hermes-agent.git@v1.1.1" hermes-agent
-          hermes --version
+          commit="4f19896848cf7d09d934ec99c12f1c2e6c7de6ec"
+          curl -fsSL "https://raw.githubusercontent.com/NousResearch/hermes-agent/${commit}/scripts/install.sh" \
+            -o "$RUNNER_TEMP/hermes-install.sh"
+          bash "$RUNNER_TEMP/hermes-install.sh" \
+            --commit "$commit" \
+            --non-interactive \
+            --skip-browser \
+            --skip-computer-use \
+            --no-gateway-service
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/hermes" --version
 
       - name: Install pinned Ollama runtime
         run: |
@@ -96,7 +104,7 @@ jobs:
             cwd: ${{ github.workspace }}
           YAML
           hermes status
-          hermes prompt-size
+          hermes tools
 
       - name: Make repository source read-only and prepare audit output
         shell: bash
@@ -173,7 +181,7 @@ jobs:
       - name: Stop local model
         if: always()
         run: |
-          ollama stop qwen3.5:4b || true
+          if command -v ollama >/dev/null 2>&1; then ollama stop qwen3.5:4b || true; fi
 
       - name: Upload Hermes parent and specialist results
         if: always()
