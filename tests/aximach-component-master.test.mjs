@@ -174,9 +174,13 @@ test("Searchable multi-select portal explicitly inherits the shell theme without
 
 test("Select matches narrows an all-values filter to the current search results",()=>{
   const picker=source("src/SearchableMultiSelect.tsx");
+  assert.match(picker,/const matchingOptions = useMemo\(\(\) =>/);
+  assert.match(picker,/const filtered = useMemo\(\(\) => matchingOptions\.slice\(0, maxResults\)/);
   assert.match(picker,/const selectAllVisible = \(\) =>/);
+  assert.match(picker,/const visibleIds = \(query\.trim\(\) \? matchingOptions : options\)/);
   assert.match(picker,/if \(emptyMeansAll && selected\.length === 0 && query\.trim\(\)\)/);
   assert.match(picker,/onChange\(visibleIds\)/);
+  assert.match(picker,/matchingOptions\.length > filtered\.length/);
   assert.match(picker,/query\.trim\(\)\?"Select matches":"Select all"/);
   assert.match(picker,/data-theme=\{menuTheme\}/);
   assert.doesNotMatch(picker,/autoFocus/);
