@@ -193,7 +193,9 @@ function assignedIcon(assignment: IconAssignment, title: string, className: stri
   </span>;
 }
 
-export function ProcessIcon({ processName, fallback, processId, category, subcategory, artwork = false }: { processName: string; fallback: ReactNode; processId?: string; category?: string; subcategory?: string; artwork?: boolean }) {
+export function ProcessIcon(props: { processName: string; fallback: ReactNode; processId?: string; category?: string; subcategory?: string; artwork?: boolean }) {
+  const { processName, fallback, processId, category, subcategory } = props;
+  const artwork = props.artwork ?? false;
   const { data } = useManufacturingData();
   const assignments = useIconAssignments();
   const family = processFamilyForName(processName);
