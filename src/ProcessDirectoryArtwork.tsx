@@ -7,7 +7,7 @@ type ArtKind =
   | "forklift" | "conveyor" | "freight" | "package" | "microscope" | "profilometer" | "spectrometer" | "hmc" | "fiveAxis" | "swiss" | "surfaceGrinder" | "cylGrinder" | "gearGrinder"
   | "hardness" | "caliper" | "micrometer" | "heightGauge" | "gaugeBlock" | "anodizing" | "plating"
   | "paintBooth" | "quench" | "ultrasonic" | "shotBlast" | "additive" | "foundry" | "forging"
-  | "stamping" | "hydraulicPump" | "compressor" | "pump" | "motor" | "bearing" | "gear" | "shaft"
+  | "stamping" | "hydraulicPump" | "coolantPump" | "compressor" | "pump" | "motor" | "bearing" | "gear" | "shaft" | "fixtureJig"
   | "fastener" | "valve" | "stock" | "component" | "drill" | "spotDrill" | "gunDrill" | "reamer"
   | "tap" | "threadMill" | "boring" | "counterbore" | "countersink" | "endMill" | "faceMill"
   | "ballMill" | "slotMill" | "chamfer" | "insert" | "grooving" | "parting" | "knurl" | "broach"
@@ -35,6 +35,7 @@ function classify(label: string, category = ""): ArtKind {
     [/shot blast/, "shotBlast"], [/additive.*printer|3d print/, "additive"], [/foundry|casting/, "foundry"],
     [/forging press|forging/, "forging"], [/stamping press|stamping/, "stamping"],
     [/riveter|riveting/, "pressTool"], [/torque wrench|torque tightening/, "torque"],
+    [/fixture|jig|workholding|clamping fixture/, "fixtureJig"], [/coolant system|coolant pump|through spindle coolant|\btsc\b/, "coolantPump"],
     [/assembly tool|assembly/, "assembly"], [/^vmc|vertical machining/, "vmc"],
     [/five.axis|5.axis/, "fiveAxis"], [/horizontal machining|^hmc/, "hmc"], [/cnc machining centre|cnc machining center|cnc machine|machining centre|machining center/, "vmc"],
     [/swiss.type lathe|swiss lathe|sliding.headstock/, "swiss"], [/cnc lathe|turning centre|turning center|lathe machine/, "lathe"],
@@ -45,7 +46,7 @@ function classify(label: string, category = ""): ArtKind {
     [/forklift/, "forklift"], [/chip conveyor|swarf conveyor|conveyor/, "conveyor"],
     [/sea freight|shipping container|ocean freight|air freight|air cargo|rail freight|rail cargo|transport|dispatch/, "freight"],
     [/warehouse rack|storage rack|packaging box|packing carton|packaging/, "package"],
-    [/hydraulic power unit|hydraulic pump|coolant pump/, "hydraulicPump"], [/air compressor|compressor/, "compressor"],
+    [/hydraulic power unit|hydraulic pump/, "hydraulicPump"], [/air compressor|compressor/, "compressor"],
     [/industrial pump|pump/, "pump"], [/electric motor|motor/, "motor"], [/bearing/, "bearing"],
     [/precision gear|^gear$/, "gear"], [/precision shaft|^shaft$/, "shaft"], [/fastener|bolt|stud|nut|washer/, "fastener"],
     [/valve/, "valve"], [/raw material stock|material stock|bar stock/, "stock"], [/component block|machined component/, "component"]
@@ -64,7 +65,7 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
   const machineKinds: ArtKind[] = [
     "vmc","hmc","fiveAxis","lathe","swiss","grinder","surfaceGrinder","cylGrinder","gearGrinder","edm","laserCutter","weldStation","press","hydraulicPress","brake","plasma","waterjet","router","injectionMolding","furnace","cmm","robot",
     "forklift","conveyor","freight","package","anodizing","plating","paintBooth","quench","ultrasonic",
-    "shotBlast","additive","foundry","forging","stamping","hydraulicPump","compressor","pump","motor"
+    "shotBlast","additive","foundry","forging","stamping","hydraulicPump","coolantPump","compressor","pump","motor"
   ];
   const machine = machineKinds.includes(kind);
   return <svg xmlns="http://www.w3.org/2000/svg" className="pd-art-svg" viewBox="0 0 140 108" width="140" height="108" role="presentation" aria-hidden="true">
@@ -397,7 +398,7 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <path d="m118 20 12-9 5 5-9 12-6 1Z" fill="#92aab9" stroke="#d1e1e8"/>
     </> : null}
 
-    {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" || kind === "reamer" || kind === "tap" || kind === "threadMill" || kind === "boring" || kind === "counterbore" || kind === "countersink" || kind === "endMill" || kind === "faceMill" || kind === "ballMill" || kind === "slotMill" || kind === "chamfer" || kind === "insert" || kind === "grooving" || kind === "parting" || kind === "knurl" || kind === "broach" || kind === "hob" || kind === "saw" || kind === "grindingWheel" || kind === "honing" || kind === "lapping" || kind === "pressTool" || kind === "assembly" || kind === "torque" ? <>
+    {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" || kind === "reamer" || kind === "tap" || kind === "threadMill" || kind === "boring" || kind === "counterbore" || kind === "countersink" || kind === "endMill" || kind === "faceMill" || kind === "ballMill" || kind === "slotMill" || kind === "chamfer" || kind === "insert" || kind === "grooving" || kind === "parting" || kind === "knurl" || kind === "broach" || kind === "hob" || kind === "saw" || kind === "grindingWheel" || kind === "honing" || kind === "lapping" || kind === "pressTool" || kind === "fixtureJig" || kind === "assembly" || kind === "torque" ? <>
       {kind === "drill" || kind === "spotDrill" || kind === "gunDrill" ? <>
         <path d="m65 13 18 4 1 17-9 52-9 14-8-15 7-51Z" fill={steel} stroke="#d9e7ed" strokeWidth="1.7"/>
         <path d="m68 33 16 5-9 36-9-7Z" fill="#29485e"/>
@@ -472,6 +473,16 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
         <><path d="m22 63 49-26 57 10-50 27Z" fill="#e3edf1" stroke="#708b9d"/><path d="m22 63 56 11v22L22 84Z" fill={steel} stroke="#a5bbc7"/><path d="m78 74 50-27v22L78 96Z" fill={dark} stroke="#7996a8"/><path d="m38 65 40 9m-31 4 34 8" stroke="#526f83" strokeWidth="2"/></>}
       </> : null}
       {kind === "pressTool" ? <path d="m32 25 80 10v17l-80-10Zm15 17 50 6v24l-50-6Zm20 23 10 1v20l-10-1Z" fill={steel} stroke="#dbe7ed" strokeWidth="2"/> : null}
+      {kind === "fixtureJig" ? <>
+        <path d="m22 73 79 9 20-12-79-10Z" fill="#243f53" stroke="#91a9b8"/>
+        <path d="m22 73 79 9v10l-79-9Z" fill={dark} stroke="#819aaa"/>
+        <path d="m42 60 13-8 12 2-13 8Z" fill="#d9e6ec" stroke="#718b9d"/>
+        <path d="M42 60v17l12 2V62Z" fill={steel} stroke="#a6bbc8"/>
+        <path d="m75 65 11-7 15 2-11 8Z" fill="#d8e5eb" stroke="#6f8a9a"/>
+        <path d="m75 65v15l15 2V68Z" fill={steel} stroke="#a6bbc8"/>
+        <path d="m50 34 5-8 7 2-4 9m28 5 5-8 7 2-4 9" fill="none" stroke="#dbe7ed" strokeWidth="4" strokeLinecap="round"/>
+        <path d="m55 39 34 4" stroke={cyan} strokeWidth="2"/>
+      </> : null}
       {kind === "assembly" || kind === "torque" ? <><path d="m39 26 22-15 19 21-16 15Z" fill={steel} stroke="#e2edf1"/><path d="m64 42 22 21-13 13-21-24Z" fill={dark} stroke="#c0d1da"/><path d="m79 60 29 26-10 10-29-27Z" fill="#9bb2bf" stroke="#e5edf2"/></> : null}
     </> : null}
 
@@ -520,18 +531,21 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
       <path d="m45 28 25 7 20-10" fill="none" stroke={cyan} strokeWidth="2"/>
     </> : null}
 
-    {kind === "hydraulicPump" || kind === "compressor" || kind === "pump" || kind === "motor" ? <>
-      <path d="m28 42 69-20 33 10-72 24Z" fill="#e1ebf0" stroke="#7d98a9"/>
-      <path d="m28 42 30 12v39L28 81Z" fill={dark} stroke="#819bac"/>
-      <path d="m58 54 72-22v39L58 93Z" fill={steel} stroke="#bacbd4"/>
-      {kind === "compressor" ? <><ellipse cx="94" cy="55" rx="20" ry="13" fill="#274459" stroke="#d8e5eb" strokeWidth="2"/><path d="m75 55 38 0m-19-12v24" stroke="#99b0be" strokeWidth="2"/></> : <><circle cx="95" cy="61" r="18" fill="#244157" stroke="#d9e6ec" strokeWidth="2"/><circle cx="95" cy="61" r="9" fill="#a9bdc8" stroke="#e7eff3"/><circle cx="95" cy="61" r="3" fill={cyan}/></>}
-      <path d="m38 39 17-5m-17 15 17 7" stroke="#dfe9ef" strokeWidth="2"/>
-    </> : null}
-
-    {kind === "hydraulicPump" || kind === "compressor" || kind === "pump" || kind === "motor" ? <>
+    {kind === "hydraulicPump" || kind === "coolantPump" || kind === "compressor" || kind === "pump" || kind === "motor" ? <>
       <path d="m25 43 73-22 31 10-75 24Z" fill="#e1ebf0" stroke="#7d98a9"/>
       <path d="m25 43 29 12v38L25 81Z" fill={dark} stroke="#819bac"/>
       <path d="m54 55 75-24v40L54 95Z" fill={steel} stroke="#bacbd4"/>
+      {kind === "coolantPump" ? <>
+        <path d="m26 72 39 8 25-14-39-8Z" fill="#203a4d" stroke="#88a2b2"/>
+        <path d="m26 72 39 8v13l-39-8Z" fill={dark} stroke="#839dad"/>
+        <path d="m65 80 25-14v13L65 93Z" fill="#526f84" stroke="#b6c8d2"/>
+        <path d="m46 47 22-12 27 6-22 13Z" fill="#e1ebf0" stroke="#7d98a9"/>
+        <path d="m46 47 27 7v25l-27-7Z" fill={steel} stroke="#9eb6c2"/>
+        <path d="m73 54 22-13v25L73 79Z" fill={dark} stroke="#829eae"/>
+        <circle cx="82" cy="60" r="9" fill="#1b3549" stroke="#dce8ef" strokeWidth="2"/><circle cx="82" cy="60" r="4" fill={cyan}/>
+        <path d="m94 46 25-12m-22 21 26-12m-45 28-8 13" fill="none" stroke="#65d5e0" strokeWidth="3" strokeLinecap="round"/>
+        <path d="m108 28 8-4 7 3" fill="none" stroke="#dce8ef" strokeWidth="3"/>
+      </> : null}
       {kind === "compressor" ? <>
         <ellipse cx="92" cy="56" rx="21" ry="14" fill="#274459" stroke="#d8e5eb" strokeWidth="2"/>
         <path d="m74 56h36m-18-15v30" stroke="#9fb7c3" strokeWidth="2"/>
