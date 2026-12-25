@@ -75,8 +75,9 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,onSch
  };
  const manual=activeRows(rows);
  const manualIds=new Set(manual.map(row=>row.id));
- const contactRows=[
-  ...generated.filter(row=>!manualIds.has(row.id)).map(row=>({...row,kind:"master" as const})),
+ type ContactListRow=ContactRecord & {kind:"master"|"manual";relationship:string;source:string;vendorType:string;processes:string;machines:string;materials:string};
+ const contactRows:ContactListRow[]=[
+  ...generated.filter(row=>!manualIds.has(row.id)).map(row=>({...row,kind:"master" as const,source:row.source||"Master Directory"} as ContactListRow)),
   ...manual.map(row=>{const vendor=row.linkedType==="vendor"?vendors.find(v=>v.id===row.linkedId):undefined;const relationship=row.linkedType==="company"?companies.find(c=>c.id===row.linkedId)?.name||"Company":row.linkedType==="customer"?customers.find(c=>c.id===row.linkedId)?.displayName||customers.find(c=>c.id===row.linkedId)?.legalName||"Customer":row.linkedType==="vendor"?vendor?.company||"Vendor":"Unassigned contact";return {...row,kind:"manual" as const,relationship,source:row.sourceContactId?"WhatsApp / Contact 360":"Contact 360",vendorType:vendor?.vendorType||(row.linkedType==="customer"?"Customer":""),processes:vendor?.processes||"",machines:vendor?.machines||"",materials:vendor?.materials||"",processCategories:row.processCategories||[],processTypes:row.processTypes||[],processSubcategories:row.processSubcategories||[],processDefinitionIds:row.processDefinitionIds,processSubcategoryIds:row.processSubcategoryIds||[],machineCapabilities:row.machineCapabilities||[],materialCapabilities:row.materialCapabilities||[]};})
  ];
  const roleOptions=[...new Set(contactRows.map(row=>row.role).filter(Boolean))].sort();
@@ -151,7 +152,7 @@ export function Contact360Workspace({onBack,onNotice,notice,onSelectModule,onSch
   const duplicate=contactRows.find(row=>row.id!==editingId&&samePerson(row));
   if(duplicate){onNotice("This person already exists under the selected relationship. Open that profile to add details or history instead of creating a duplicate.");return;}
   const stamp=nowIso();const old=rows.find(x=>x.id===editingId);
-  const row:ContactRecord={...draft,linkedId:linkedType==="unassigned"?"":draft.linkedId,name,createdAt:old?.createdAt||stamp,updatedAt:stamp,deletedAt:undefined,sourceContactId:draft.sourceContactId||old?.sourceContactId,whatsappSyncedAt:draft.whatsappSyncedAt||old?.whatsappSyncedAt};
+  const row:ContactRecord={...draft,id:editingId||makeId("contact"),linkedId:linkedType==="unassigned"?"":draft.linkedId,name,createdAt:old?.createdAt||stamp,updatedAt:stamp,deletedAt:undefined,sourceContactId:draft.sourceContactId||old?.sourceContactId,whatsappSyncedAt:draft.whatsappSyncedAt||old?.whatsappSyncedAt};
   update(current=>({...current,contactProfiles:[row,...current.contactProfiles.filter(x=>x.id!==row.id)]}));
   setShowForm(false);setEditingId("");setDraft(blank());
   onNotice("Contact profile saved to AXIMACH contact data.");
