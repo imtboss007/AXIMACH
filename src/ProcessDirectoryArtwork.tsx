@@ -37,7 +37,7 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
   const cyan = id + "-cyan";
   const glass = id + "-glass";
 
-  return <svg className="pd-art-svg" viewBox="0 0 132 104" role="presentation" aria-hidden="true">
+  return <svg className="pd-art-svg" viewBox="0 0 132 104" width="132" height="104" role="presentation" aria-hidden="true">
     <defs>
       <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#f0f7fb"/><stop offset=".24" stopColor="#9fb8c9"/><stop offset=".57" stopColor="#526e83"/><stop offset="1" stopColor="#243d52"/>
@@ -198,7 +198,5 @@ export function ProcessDirectoryArtwork({ label, category = "", className = "" }
 
 export function processDirectoryArtworkSvgForName(label: string, category = "") {
   const slug = (label + category).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 34) || "process";
-  return renderToStaticMarkup(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 104" width="96" height="76">
-    <ArtworkSvg label={label} category={category} id={"pd-" + slug}/>
-  </svg>);
+  return renderToStaticMarkup(<ArtworkSvg label={label} category={category} id={"pd-" + slug}/>);
 }
