@@ -37,7 +37,7 @@ test("vendored source catalogues match the upstream verified snapshot counts and
       ["react", 66],
       ["icons", 105],
       ["masterSpec", 521],
-      ["sourceRegister", 223],
+      ["sourceRegister", 224],
       ["recoveredTechniques", 441],
       ["recoveredAdoption", 441]
     ]
@@ -115,31 +115,33 @@ test("source inventories keep original A-K, PowerSync successors and new supplem
     uiUxProMaxRecords: 984,
     originalAtoKSourceRecords: 157,
     powerSyncSuccessorRows: 2,
-    newSupplementalSourceRows: 64,
-    supplementalSourceRows: 66,
-    currentSourceRegisterRows: 223,
+    newSupplementalSourceRows: 65,
+    supplementalSourceRows: 67,
+    currentSourceRegisterRows: 224,
     recoveredTechniqueRecords: 441,
     recoveredAdoptionRecords: 441
   });
   assert.deepEqual(reconciliation.totals, {
     originalStructuredRecordCount: 2103,
-    includingSupplementalSourceRows: 2169
+    includingSupplementalSourceRows: 2170
   });
   assert.deepEqual(reconciliation.originalSourceStatuses, {
     REPO_FOUND_ONLY: 24, NOT_FOUND: 2, VERIFIED: 31, NOT_INVESTIGATED: 69,
     "DUPLICATE CAPABILITY": 29, NOT_VERIFIED_OFFICIAL: 2
   });
   assert.deepEqual(reconciliation.powerSyncSuccessorStatuses, {VERIFIED:2});
-  assert.deepEqual(reconciliation.newSupplementalSourceStatuses, {REPO_FOUND_ONLY:64});
+  assert.deepEqual(reconciliation.newSupplementalSourceStatuses, {REPO_FOUND_ONLY:64, VERIFIED:1});
   assert.deepEqual(reconciliation.currentSourceStatuses, {
-    REPO_FOUND_ONLY: 88, NOT_FOUND: 2, VERIFIED: 33, NOT_INVESTIGATED: 69,
+    REPO_FOUND_ONLY: 88, NOT_FOUND: 2, VERIFIED: 34, NOT_INVESTIGATED: 69,
     "DUPLICATE CAPABILITY": 29, NOT_VERIFIED_OFFICIAL: 2
   });
   assert.deepEqual(reconciliation.powerSyncSuccessorSources.map(row => row.entryId), ["158","159"]);
   assert.ok(reconciliation.powerSyncSuccessorSources.every(row => row.status === "VERIFIED"));
   assert.deepEqual(reconciliation.newSupplementalSources.map(row => row.entryId),
-    Array.from({length:64},(_,index)=>String(index+160)));
-  assert.ok(reconciliation.newSupplementalSources.every(row => row.status === "REPO_FOUND_ONLY"));
+    Array.from({length:65},(_,index)=>String(index+160)));
+  assert.ok(reconciliation.newSupplementalSources.slice(0,64).every(row => row.status === "REPO_FOUND_ONLY"));
+  assert.equal(reconciliation.newSupplementalSources.at(-1)?.entryId, "224");
+  assert.equal(reconciliation.newSupplementalSources.at(-1)?.status, "VERIFIED");
   assert.deepEqual(reconciliation.supplementalSources.map(row => row.entryId),
-    [...["158","159"],...Array.from({length:64},(_,index)=>String(index+160))]);
+    [...["158","159"],...Array.from({length:65},(_,index)=>String(index+160))]);
 });
