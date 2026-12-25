@@ -97,7 +97,7 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
     if (profileIndex >= 0) {
       const old = data.contactProfiles[profileIndex];
       const canResolveUnassigned = old.linkedType === "unassigned" && masterMatch;
-      const next = {
+      const candidate = {
         ...old,
         ...(canResolveUnassigned ? { linkedType: masterMatch.linkedType, linkedId: masterMatch.linkedId } : {}),
         name: old.role === "WhatsApp contact" || !old.name ? (masterMatch?.name || label) : old.name,
@@ -106,16 +106,17 @@ export function syncWhatsAppContactsIntoData(currentData, incoming, syncedAt, ma
         whatsapp: phone || old.whatsapp || "",
         email: old.email || masterMatch?.email || "",
         address: old.address || masterMatch?.address || "",
-        sourceContactId: old.sourceContactId || sourceContactId,
-        whatsappSyncedAt: stamp,
-        updatedAt: stamp,
-        deletedAt: undefined
+        sourceContactId: old.sourceContactId || sourceContactId
       };
-      const changed = next.linkedType !== old.linkedType || next.linkedId !== old.linkedId
-        || next.name !== old.name || next.phone !== old.phone || next.whatsapp !== old.whatsapp
-        || next.sourceContactId !== old.sourceContactId || next.whatsappSyncedAt !== old.whatsappSyncedAt;
-      data.contactProfiles[profileIndex] = next;
-      if (changed) counts.updated++;
+      const changed = candidate.linkedType !== old.linkedType || candidate.linkedId !== old.linkedId
+        || candidate.name !== old.name || candidate.role !== old.role
+        || candidate.phone !== old.phone || candidate.whatsapp !== old.whatsapp
+        || candidate.email !== old.email || candidate.address !== old.address
+        || candidate.sourceContactId !== old.sourceContactId;
+      if (changed) {
+        data.contactProfiles[profileIndex] = { ...candidate, whatsappSyncedAt: stamp, updatedAt: stamp };
+        counts.updated++;
+      }
       if (next.linkedType === "unassigned") counts.unassigned++;
       else counts.linkedToMaster++;
       continue;
