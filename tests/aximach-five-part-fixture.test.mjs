@@ -1737,6 +1737,14 @@ test("purchase-order deletion retains stand-alone material budgets but removes e
 });
 
 
+test("Factory mobile all-cell graph keeps linked Machining and Grinding adjacent without placing Laser under the arrowhead", () => {
+  const factory = readFileSync(new URL("../src/FactoryFloorLayout.tsx", import.meta.url), "utf8");
+  assert.ok(factory.includes('const machiningIndex=displayedZones.findIndex(zone=>zone.kind==="machining")'));
+  assert.ok(factory.includes('const laserIndex=displayedZones.findIndex(zone=>zone.kind==="laser")'));
+  assert.ok(factory.includes('zone.kind==="machining"?laserIndex:zone.kind==="laser"?machiningIndex:index'));
+  assert.ok(factory.includes("This changes presentation only"));
+});
+
 test("Process Map keeps route lines visible independently of arrowhead visibility and recalculates Gantt scale", () => {
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   assert.ok(scene.includes("routeEdges.forEach(edge=>{"));
