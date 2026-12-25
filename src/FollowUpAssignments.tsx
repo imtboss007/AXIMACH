@@ -127,10 +127,12 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
 
   return (
     <div className="ax-followup-assignment-dock">
-      <button type="button" className="ax-followup-assignment-trigger" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls="ax-followup-assignment-panel">
-        {open ? <Users size={16}/> : <Plus size={17}/>}
-        <span>Follow-up people</span>
-        {assignments.length > 0 && <b>{assignments.length}</b>}
+      <button type="button" className="ax-followup-assignment-trigger" onClick={() => setOpen(value => !value)}
+        aria-label={open?"Close follow-up people":"Open follow-up people"} title="Follow-up people"
+        aria-expanded={open} aria-controls="ax-followup-assignment-panel">
+        {open ? <Users size={17}/> : <Plus size={19}/>}
+        <span className="ax-followup-assignment-trigger-label">Follow-up people</span>
+        {assignments.length > 0 && <b aria-label={assignments.length+" linked people"}>{assignments.length}</b>}
       </button>
       {open && <section id="ax-followup-assignment-panel" className="ax-followup-assignment-panel" role="dialog" aria-label={"Follow-up people for " + moduleTitle}>
         <header>
