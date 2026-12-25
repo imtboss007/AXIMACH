@@ -2688,6 +2688,16 @@ test("scoped user sessions stop WhatsApp bridge polling and clear shared-device 
   assert.ok(app.includes('window.dispatchEvent(new Event("aximach-module-records-updated"));'));
 });
 
+test("Contact 360 Import Centre validates real master links and preserves unassigned people", () => {
+  const importer = readFileSync(new URL("../src/IntelligenceWorkspaces.tsx", import.meta.url), "utf8");
+  assert.ok(importer.includes('linkedType==="customer"?current.customers.some(x=>x.id===linkedId)'));
+  assert.ok(importer.includes('linkedType==="company"?current.companies.some(x=>x.id===linkedId)'));
+  assert.ok(importer.includes('linkedType==="vendor"?current.vendors.some(x=>x.id===linkedId)'));
+  assert.ok(importer.includes('linkedType==="unassigned"&&!linkedId'));
+  assert.ok(importer.includes('linkedType==="unassigned"?"":linkedId'));
+  assert.ok(importer.includes('as ContactProfileRecord["linkedType"]'));
+});
+
 test("new sub-process and branch steps use the shared route-inclusion inheritance helper", () => {
   const workspace = readFileSync(new URL("../src/LinkedProcessWorkspace.tsx", import.meta.url), "utf8");
   assert.ok(workspace.includes("base.costIncluded = inheritsRouteInclusion(parent, routeOperations)"));
