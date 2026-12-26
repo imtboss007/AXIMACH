@@ -507,7 +507,7 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   assert.ok(!artwork.includes("MechanicalIconGlyph glyph="));
   assert.ok(directory.includes('<ProcessDirectoryArtwork label={row.processType}'));
   assert.ok(!directory.includes('<ProcessIcon processId={row.id} processName={row.processType}'));
-  assert.ok(directory.includes('aria-label="Add or change process illustration"'));
+  assert.ok(directory.includes('aria-label="Add / change process logo"'));
   assert.ok(directory.includes('"UNASSIGNED CATEGORY"'));
   assert.ok(directory.includes('<span>{row.vendorIds.map'));
   assert.ok(directory.includes('<span>{row.notes}</span>'));
