@@ -134,5 +134,6 @@ test("Linked Costing and PO-line reconciliation use the shared safe planned-cost
   assert.match(costing, /import \{ matchesPlannedCostPoLine \} from "\.\/plannedCostLogic\.mjs"/);
   assert.match(costing, /matchesPlannedCostPoLine\(row,po,line,component\)/);
   assert.match(reconciliation, /matchesPlannedCostPoLine\(entry, po, line, component\)/);
-  assert.match(reconciliation, /legacy PO-level planned costs/i);
+  const allocation = await readFile(new URL("../src/plannedCostLogic.mjs", import.meta.url), "utf8");
+  assert.match(allocation, /Legacy PO-level planned costs without a line ID/i);
 });
