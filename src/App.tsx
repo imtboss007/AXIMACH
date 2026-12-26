@@ -3,7 +3,7 @@ import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/scre
 import { AnimatePresence, motion } from "motion/react";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
-  Box, Boxes, CalendarClock, Check, ChevronDown, CircleDollarSign, CircleHelp,
+  Box, Boxes, CalendarClock, Check, ChevronDown, ChevronLeft, CircleDollarSign, CircleHelp,
   ClipboardCheck, Clock3, Command, Cog, Cpu, Factory, FileDown, FileUp, Gauge, GitBranch, Network, Route,
   HardDrive, LayoutGrid, Handshake, Layers3, Menu, MessageCircle,
   Package, Pause, Play, Plug, Plus, RotateCcw, ScanLine, Search, Settings2,
@@ -685,6 +685,7 @@ function App() {
       </header>
 
       <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModuleTitle}`}>
+        {activeModuleId !== "dashboard" && activeModuleId !== "command-centre" && <div className="ax-workspace-backbar"><button type="button" onClick={() => { if (window.history.state?.aximachWorkspace && window.history.length > 1) window.history.back(); else selectModule("command-centre"); }} aria-label="Go back to previous module"><ChevronLeft size={17}/><span>Back</span></button><span>{activeModuleTitle}</span></div>}
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
