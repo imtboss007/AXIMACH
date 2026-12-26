@@ -479,6 +479,8 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
   const classifier = readFileSync(new URL("../src/processArtworkClassifier.mjs", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
   const iconSource = readFileSync(new URL("../src/MechanicalOperationIcon.tsx", import.meta.url), "utf8");
   const inventoryStart = iconSource.indexOf("export const MECHANICAL_ICON_INVENTORY");
   const inventoryEnd = iconSource.indexOf("\n];", inventoryStart);
@@ -508,14 +510,19 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   assert.ok(directory.includes('<ProcessDirectoryArtwork label={row.processType}'));
   assert.ok(!directory.includes('<ProcessIcon processId={row.id} processName={row.processType}'));
   assert.ok(directory.includes('aria-label="Add / change process logo"'));
-  assert.ok(directory.includes('"UNASSIGNED CATEGORY"'));
+  assert.ok(directory.includes('/ndt|inspection/i.test(row.processType)?"QUALITY / NDT":"GENERAL"'));
   assert.ok(directory.includes('<span>{row.vendorIds.map'));
+  assert.ok(directory.includes('!/^SYNTHETIC ASTER EXAMPLE PROCESS DEFINITION/i.test(row.notes.trim())'));
   assert.ok(directory.includes('<span>{row.notes}</span>'));
   assert.ok(directory.includes('className="process-card-actions"'));
   assert.ok(css.includes("max-width:64px!important"));
   assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
   assert.ok(css.includes('color:#b7f5ff!important;-webkit-text-fill-color:#b7f5ff!important'));
   assert.ok(css.includes('color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important'));
+  assert.ok(css.includes(".process-card-actions .compact-button:last-child{\\n    grid-column:auto!important"));
+  assert.ok(css.includes(".ax-workspace-backbar"));
+  assert.ok(app.includes("Go back to previous module"));
+  assert.ok(studio.includes("Back to module"));
 });
 
 test("Component Master exposes column-wise searchable filters for company, part number, name, revision, drawing and unit", () => {
