@@ -5,6 +5,7 @@ import SearchablePicker from "./SearchablePicker";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import { ComponentIcon, ProcessIcon } from "./IconStudio";
 import SupplierAccountsPayablePanel from "./SupplierAccountsPayablePanel";
+import { matchesPlannedCostPoLine } from "./plannedCostLogic.mjs";
 
 type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; operationId?: string; vendorId?: string };
 type Props = { initialContext?: LinkedNavigationContext; onBack: () => void; onNotice: (value: string) => void; notice: string; onSelectModule: (id: string, context?: LinkedNavigationContext) => void };
@@ -72,19 +73,9 @@ export default function LinkedCostingWorkspace({ initialContext, onBack, onNotic
     const legacyTransport=costedLinkedOperations.reduce((sum,op)=>sum+(isDuplicateLegacyTransport(op)?0:Math.max(0,Number(op.transportCost)||0)),0);
     const routeTransport=includedTransportLegs.reduce((sum,leg)=>sum+Math.max(0,Number(leg.fixedAmount)||0)*Math.max(0,Number(leg.tripCount)||0),0);
     const transportCost=legacyTransport+routeTransport;
-    const plannedRows=activeRows(data.plannedCosts).filter(row=>{
-      const componentMatches=row.componentId
-        ? row.componentId===line.componentId
-        : (row.componentNumber.trim().toLowerCase()===(component?.partNumber||"").trim().toLowerCase()
-          || row.componentName.trim().toLowerCase()===(component?.name||"").trim().toLowerCase());
-      const companyMatches=row.companyId
-        ? row.companyId===po.companyId
-        : (!row.companyName || row.companyName.trim().toLowerCase()===((companies.find(item=>item.id===po.companyId)?.name)||"").trim().toLowerCase());
-      const poMatches=row.poId
-        ? row.poId===po.id
-        : (!row.poNumber || row.poNumber.trim().toLowerCase()===po.number.trim().toLowerCase());
-      return componentMatches && companyMatches && poMatches;
-    });
+    const plannedRows=activeRows(data.plannedCosts).filter(row=>
+      matchesPlannedCostPoLine(row,po,line,component)
+    );
     const plannedProcess=costedLinkedOperations.reduce((sum,op)=>sum+op.quantity*Math.max(0,Number(op.ratePerPart)||0),0);
     const plannedProcessCost=plannedRows.length?plannedRows.reduce((sum,row)=>sum+row.plannedQty*row.plannedRate,0):plannedProcess;
     const bomLines=data.bomLines.filter(bom=>bom.componentId===line.componentId&&!bom.deletedAt);
@@ -294,14 +285,17 @@ export default function LinkedCostingWorkspace({ initialContext, onBack, onNotic
   const gstEstimate = revenue * gstRate / 100;
   const finalOperation = routeOperations[routeOperations.length - 1];
   const acceptedQty = selectedLine ? (finalOperation && finalOperation.completed > 0 ? finalOperation.accepted : Math.max(0, selectedLine.quantity - rejectedQty)) : 0;
-  const independentPlannedCosts = selectedComponent ? activeRows(data.plannedCosts).filter(row => {
-    const componentMatches = row.componentId
-      ? row.componentId === selectedComponent.id
-      : row.componentNumber.trim().toLowerCase() === selectedComponent.partNumber.trim().toLowerCase()
-        || row.componentName.trim().toLowerCase() === selectedComponent.name.trim().toLowerCase();
-    const poMatches = !row.poId || row.poId === selectedLine?.poId;
-    return componentMatches && poMatches;
-  }) : [];
+   const selectedLineRecord = selectedPO?.lines.find(line => line.id === selectedLine?.lineId && !line.deletedAt);
+   const independentPlannedCosts = selectedComponent ? activeRows(data.plannedCosts).filter(row => {
+     if(selectedPO&&selectedLineRecord) return matchesPlannedCostPoLine(row,selectedPO,selectedLineRecord,selectedComponent);
+     const componentMatches = row.componentId
+       ? row.componentId === selectedComponent.id
+       : row.componentNumber.trim().toLowerCase() === selectedComponent.partNumber.trim().toLowerCase()
+         || row.componentName.trim().toLowerCase() === selectedComponent.name.trim().toLowerCase();
+     const companyMatches = !row.companyId || row.companyId === selectedPO?.companyId;
+     const poMatches = !row.poId || row.poId === selectedPO?.id;
+     return componentMatches && companyMatches && poMatches && !row.poLineId;
+   }) : [];
   const independentPlannedTotal = independentPlannedCosts.reduce((sum,row) =>
     sum + row.plannedQty * row.plannedRate, 0
   );
