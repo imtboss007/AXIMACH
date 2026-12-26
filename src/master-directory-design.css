@@ -2420,3 +2420,297 @@ main.page-content[data-active-module="process-master"]{
   .ax-workspace-backbar button{min-height:30px!important;padding:3px 8px!important;font-size:10px!important}
   .ax-icon-studio-back{min-height:34px!important;padding:6px 9px!important;font-size:10px!important}
 }
+
+
+
+/* AXIMACH engineering UI refinement — Factory Process-Cell Map and Process Directory */
+/* Process Directory — solid surfaces, readable ink and restrained controls. */
+.process-directory-vfx::before{display:none!important}
+.process-directory-vfx .specialized-record{
+  background:#f4f7f6!important;
+  border:1px solid #cbd6d8!important;
+  border-left:4px solid var(--process-accent,#6c9299)!important;
+  border-radius:11px!important;
+  box-shadow:0 2px 8px rgba(15,39,48,.075)!important;
+  backdrop-filter:none!important;animation:none!important;transform:none!important;
+}
+.process-directory-vfx .specialized-record::before,
+.process-directory-vfx .specialized-record::after{display:none!important}
+.process-directory-vfx .specialized-record:hover{
+  background:#f8faf9!important;border-color:#aebfc3!important;
+  border-left-color:var(--process-accent,#6c9299)!important;
+  box-shadow:0 4px 12px rgba(15,39,48,.10)!important;transform:none!important;filter:none!important;
+}
+.process-directory-vfx .specialized-record-icon{
+  border:1px solid #c9d6d9!important;border-radius:9px!important;
+  background:#e8eff0!important;box-shadow:inset 0 1px 0 #fff!important;
+}
+.process-directory-vfx .specialized-record-copy>strong{
+  color:#1b3039!important;-webkit-text-fill-color:#1b3039!important;
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;
+  font-size:18px!important;font-weight:720!important;line-height:1.25!important;
+  letter-spacing:-.025em!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-category{
+  min-height:25px!important;padding:4px 9px!important;
+  border:1px solid #c5d9dc!important;border-radius:6px!important;
+  background:#e5eff0!important;color:#28525b!important;
+  -webkit-text-fill-color:#28525b!important;
+  font:700 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:.025em!important;text-transform:none!important;
+}
+.process-directory-vfx .specialized-record-copy .process-subcategory-logo-chip{
+  min-height:28px!important;padding:5px 9px!important;
+  border:1px solid #d2dddf!important;border-radius:6px!important;
+  background:#eaf0f0!important;color:#2f4b54!important;
+  -webkit-text-fill-color:#2f4b54!important;
+  font:600 12px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.process-directory-vfx .specialized-record-copy .process-subcategory-empty{
+  color:#63777d!important;-webkit-text-fill-color:#63777d!important;
+  font:500 12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta{
+  color:#415860!important;-webkit-text-fill-color:#415860!important;
+  font:500 12.5px/1.4 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta>b{
+  color:#60767c!important;-webkit-text-fill-color:#60767c!important;
+  font:750 10px/1.45 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:.07em!important;
+}
+.process-directory-vfx .specialized-record-copy>.process-record-meta>span{
+  color:#344d56!important;-webkit-text-fill-color:#344d56!important;
+  font:550 12.5px/1.4 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.process-directory-vfx .process-card-actions{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex-wrap:wrap!important;gap:7px!important;width:max-content!important;max-width:100%!important;
+}
+.process-directory-vfx .process-card-actions .compact-button,
+.process-directory-vfx .process-card-actions .compact-button:first-child,
+.process-directory-vfx .process-card-actions .compact-button:last-child{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:auto!important;min-width:44px!important;
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  padding:7px 11px!important;border:1px solid #c7d4d7!important;border-radius:7px!important;
+  background:#edf2f2!important;color:#29434c!important;-webkit-text-fill-color:#29434c!important;
+  font:650 12px/1 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  white-space:nowrap!important;
+}
+.process-directory-vfx .process-card-actions .process-action-icon{
+  flex-basis:42px!important;width:42px!important;min-width:42px!important;padding:7px!important;
+}
+.process-directory-vfx .process-card-actions .process-action-text{
+  min-width:58px!important;padding:7px 12px!important;
+}
+.process-directory-vfx .process-card-actions .compact-button svg{
+  width:18px!important;height:18px!important;flex:0 0 auto!important;
+  color:#3d7781!important;stroke:#3d7781!important;
+}
+.process-directory-vfx .process-card-actions button[aria-label="Delete process"]{
+  border-color:#e1c9c7!important;background:#f7eded!important;
+  color:#8e4140!important;-webkit-text-fill-color:#8e4140!important;
+}
+.process-directory-vfx .process-card-actions button[aria-label="Delete process"] svg{
+  color:#a14d4a!important;stroke:#a14d4a!important;
+}
+.process-directory-vfx .process-card-actions .compact-button:hover{
+  border-color:#799da3!important;background:#e4eeee!important;
+}
+.process-directory-vfx .process-card-actions button[aria-label="Delete process"]:hover{
+  border-color:#cc9995!important;background:#f4e3e1!important;
+}
+@media(max-width:760px){
+  .process-directory-vfx .specialized-record-copy>strong{font-size:17px!important}
+  .process-directory-vfx .specialized-record-copy>.process-record-meta,
+  .process-directory-vfx .specialized-record-copy>.process-record-meta>span{font-size:12px!important}
+  .process-directory-vfx .process-card-actions{gap:6px!important}
+  .process-directory-vfx .process-card-actions .compact-button{height:38px!important;min-height:38px!important;max-height:38px!important}
+}
+
+/* Factory Process-Cell Map — engineering clarity, status-led accents and readable cards. */
+.ax-factory-layout{
+  gap:13px!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+.ax-factory-map-heading{
+  align-items:flex-end!important;gap:18px!important;
+  padding:3px 0 11px!important;
+  border-bottom:1px solid rgba(170,194,202,.22)!important;
+}
+.ax-factory-map-heading>div{gap:7px!important}
+.ax-factory-overline{
+  color:#83bdc6!important;
+  font:750 10px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:.13em!important;
+}
+.ax-factory-map-heading h2{
+  margin:0!important;color:#f0f5f6!important;-webkit-text-fill-color:#f0f5f6!important;
+  font:700 25px/1.16 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:-.035em!important;
+}
+.ax-factory-map-heading strong{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;
+  color:#c6d3d7!important;-webkit-text-fill-color:#c6d3d7!important;
+  font:600 13px/1.4 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-map-heading strong i{
+  width:4px!important;height:4px!important;background:#7baab2!important;
+}
+.ax-factory-map-heading small{
+  color:#b7c6ca!important;-webkit-text-fill-color:#b7c6ca!important;
+  font:500 12px/1.45 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-toolbar{
+  align-items:center!important;gap:14px!important;
+  padding:9px 2px 11px!important;border-bottom:1px solid rgba(170,194,202,.2)!important;
+}
+.ax-factory-graph-toolbar>div{gap:5px!important}
+.ax-factory-graph-toolbar>div>span{
+  color:#83bdc6!important;
+  font:750 10px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:.12em!important;
+}
+.ax-factory-graph-toolbar>div>strong{
+  color:#e0e9eb!important;-webkit-text-fill-color:#e0e9eb!important;
+  font:600 13px/1.35 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-toolbar>div>strong i{
+  width:4px!important;height:4px!important;background:#7baab2!important;
+}
+.ax-factory-graph-toolbar>small{
+  color:#bac8cc!important;-webkit-text-fill-color:#bac8cc!important;
+  font:500 11.5px/1.4 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-scope,.ax-factory-graph-fit{
+  min-height:40px!important;padding:8px 13px!important;
+  border:1px solid #58717a!important;border-radius:7px!important;
+  background:#213640!important;color:#f0f5f6!important;
+  font:650 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-scope:hover,.ax-factory-graph-fit:hover{
+  border-color:#8aafb5!important;background:#2a4651!important;color:#fff!important;
+}
+.ax-factory-graph-shell{
+  border:1px solid #405761!important;border-radius:11px!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(92,135,146,.13),transparent 56%),
+    linear-gradient(180deg,#142630 0%,#101e27 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 16px rgba(0,0,0,.12)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__background{opacity:.18!important}
+.ax-factory-react-flow-canvas .react-flow__background pattern circle{fill:#82969d!important}
+.ax-factory-react-flow-canvas .react-flow__node-factoryCell{
+  width:260px!important;height:154px!important;padding:0!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.ax-factory-graph-node{
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-rows:18px 22px minmax(0,1fr) 18px 4px!important;
+  gap:5px!important;width:260px!important;height:154px!important;
+  padding:9px 12px 8px!important;overflow:visible!important;
+  border:1px solid #c8d4d6!important;
+  border-left:4px solid var(--factory-cell-tone,#77969a)!important;
+  border-radius:9px!important;background:#f3f6f5!important;color:#1d343d!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.23),inset 0 1px 0 #fff!important;
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease!important;
+}
+.ax-factory-graph-node:hover{
+  border-color:#aabec1!important;background:#fbfcfb!important;
+  box-shadow:0 9px 20px rgba(0,0,0,.25),inset 0 1px 0 #fff!important;
+}
+.ax-factory-graph-node.is-selected{
+  border-color:#6c969a!important;border-left-color:#4f858b!important;
+  background:#e8f0ef!important;
+  box-shadow:0 0 0 2px rgba(116,163,166,.24),0 7px 18px rgba(0,0,0,.22)!important;
+}
+.ax-factory-graph-node-head{gap:8px!important}
+.ax-factory-graph-cell-number{
+  width:20px!important;height:20px!important;flex:0 0 20px!important;
+  border:1px solid #c6d3d5!important;border-radius:5px!important;
+  background:#e5edef!important;color:#38545d!important;
+  font:750 10px/1 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-cell-kicker{
+  color:#4f6871!important;
+  font:750 9.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:.085em!important;
+}
+.ax-factory-graph-stage-count{
+  color:#4b646d!important;
+  font:650 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:.035em!important;
+}
+.ax-factory-graph-cell-title{
+  color:#1b333c!important;
+  font:720 17px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:-.025em!important;
+}
+.ax-factory-graph-node-machine{grid-template-columns:88px minmax(0,1fr)!important;gap:10px!important}
+.ax-factory-graph-node-machine>svg{width:88px!important;height:54px!important}
+.ax-factory-graph-node-machine>span{gap:4px!important}
+.ax-factory-graph-node-machine>span>strong{
+  color:#243e48!important;
+  font:650 12px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-node-machine>span>small{
+  color:#536a72!important;
+  font:600 10.5px/1.25 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-node-footer{gap:8px!important}
+.ax-factory-graph-node-state{
+  color:#405861!important;
+  font:650 10.5px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-node-state>i{
+  width:8px!important;height:8px!important;flex:0 0 8px!important;
+  box-shadow:none!important;
+}
+.ax-factory-graph-node-footer>b{
+  color:#314b54!important;
+  font:700 10.5px/1 Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+.ax-factory-graph-node-progress{
+  height:4px!important;background:#d6e0e1!important;
+}
+.ax-factory-graph-node-progress>i{background:var(--factory-cell-tone,#77969a)!important}
+.ax-factory-graph-node .react-flow__handle{
+  width:8px!important;height:8px!important;
+  border:1px solid #7b9ba2!important;background:#f3f6f5!important;
+}
+.ax-factory-graph-node:hover .react-flow__handle,
+.ax-factory-graph-node.is-selected .react-flow__handle{opacity:.95!important}
+.ax-factory-react-flow-canvas .react-flow__controls{
+  border:1px solid #526b74!important;border-radius:8px!important;background:#172d37!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__controls-button{
+  width:36px!important;height:36px!important;border-bottom:1px solid #3a535d!important;
+  background:#172d37!important;fill:#d4e0e3!important;color:#d4e0e3!important;
+}
+.ax-factory-react-flow-canvas .react-flow__controls-button:hover{
+  background:#294550!important;fill:#fff!important;color:#fff!important;
+}
+.ax-factory-react-flow-canvas .react-flow__minimap{
+  border:1px solid #526b74!important;border-radius:8px!important;background:#172d37!important;
+}
+.ax-factory-graph-fit{top:12px!important;right:12px!important;min-height:38px!important}
+@media(max-width:700px){
+  .ax-factory-map-heading h2{font-size:22px!important}
+  .ax-factory-map-heading strong{font-size:12px!important}
+  .ax-factory-map-heading small{font-size:11px!important}
+  .ax-factory-graph-toolbar>div>strong{font-size:12px!important}
+  .ax-factory-graph-toolbar>small{font-size:10.5px!important}
+  .ax-factory-graph-node{gap:5px!important}
+  .ax-factory-graph-cell-title{font-size:16px!important}
+  .ax-factory-graph-node-machine>span>strong{font-size:11.5px!important}
+  .ax-factory-graph-node-machine>span>small{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ax-factory-graph-node,.ax-factory-graph-node *{
+    transition:none!important;animation:none!important;
+  }
+}
+
