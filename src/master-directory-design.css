@@ -1135,6 +1135,7 @@
   transform:translateY(-1px);
   box-shadow:0 5px 13px rgba(24,61,92,.08);
 }
+.process-directory-vfx .mechanical-icon-card{grid-column:auto!important}
 .process-directory-vfx .specialized-record-list{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));
