@@ -582,18 +582,18 @@ export function ProcessDirectoryArtwork({
   label, category = "", className = "", imageUrl = "", artwork
 }: {
   label: string; category?: string; className?: string;
-  imageUrl?: string; artwork?: ProcessArtworkRecord | "";
+  imageUrl?: string; artwork?: ProcessArtworkRecord;
 }) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const description = (label + (category ? " · " + category : "")).trim();
   const [imageFailed,setImageFailed]=useState(false);
   useEffect(()=>setImageFailed(false),[imageUrl]);
-  const credit=artwork&&artwork!==""
+  const credit=artwork
     ? [artwork.artist,artwork.license,"Wikimedia Commons"].filter(Boolean).join(" · ")
     : "";
   return <span className={"pd-artwork " + className} role="img" aria-label={description} title={credit||description}>
     {imageUrl&&!imageFailed
-      ? artwork&&artwork!==""&&artwork.sourcePageUrl
+      ? artwork&&artwork.sourcePageUrl
         ? <a className="pd-artwork-image-link" href={artwork.sourcePageUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open artwork source and licence details: "+credit}>
             <img className="pd-artwork-image" src={imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setImageFailed(true)}/>
             <small className="pd-artwork-credit">{artwork.license}</small>
