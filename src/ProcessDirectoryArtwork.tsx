@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { classifyProcessArtworkKind } from "./processArtworkClassifier.mjs";
 
 type ArtKind =
   | "vmc" | "lathe" | "grinder" | "edm" | "laserCutter" | "laserHead" | "weldStation" | "weldTorch"
@@ -13,73 +14,8 @@ type ArtKind =
   | "ballMill" | "slotMill" | "chamfer" | "insert" | "grooving" | "parting" | "knurl" | "broach"
   | "hob" | "saw" | "grindingWheel" | "honing" | "lapping" | "assembly" | "torque" | "drillTap" | "cncPunch" | "generic";
 
-function classify(label: string, category = ""): ArtKind {
-  const name = label.toLowerCase().replace(/[_-]+/g, " ").trim();
-  const value = (name + " " + category.toLowerCase().replace(/[_-]+/g, " ")).trim();
-  const exact: Array<[RegExp, ArtKind]> = [
-    // Full process names must resolve before broad tool-family matches.
-    [/drilling and tapping|drill and tap|drill tap operation|drilling & tapping/, "drillTap"],
-    [/surface grinding|surface grinder|surface grind operation/, "surfaceGrinder"],
-    [/cylindrical grinding|cylindrical grinder|cyl grind|internal grinding|bore grinding/, "cylGrinder"],
-    [/gear grinding|gear grinder/, "gearGrinder"],
-    [/cross.?port drilling|deep.?hole drilling|drilling operation|\\bdrilling\\b|\\bdrill(?:ing)?\\b/, "drill"],
-    [/cnc tapping|thread tapping|tapping operation|\\btap(?:ping)?\\b/, "tap"],
-    [/boring operation|bore intersection|cross.?bore|line boring|\\bboring\\b/, "boring"],
-    [/face milling|facing operation|\\bface mill/, "faceMill"],
-    [/end milling|profile milling|pocket milling/, "endMill"],
-    [/cnc turning|shaft turning|finish turning|turning operation|turning process|\\bturning\\b/, "lathe"],
-    [/gear hobbing|hobbing|gear hob/, "hob"],
-    [/band saw|saw cutting|sawing/, "saw"],
-    [/fiber laser cutting|laser cutting|laser cut/, "laserCutter"],
-    [/carburis|carburiz|vacuum hardening|hardening|tempering|annealing|heat treatment/, "furnace"],
-    [/precision deburring|deburring|deburr/, "chamfer"],
-    [/gear inspection|precision inspection|final inspection|dimensional inspection|pressure.*inspection|metrology|quality inspection|measurement|\\bcmm\\b/, "cmm"],
-    [/shot blast(?:ing)?|shot peen(?:ing)?/, "shotBlast"],
-    [/laser mark(?:ing)?|laser engraving/, "laserHead"],
-    [/cnc punching|turret punching|punching operation|punch press|sheet metal punching|punching machine/, "cncPunch"],
-    [/dimensional verification|dimension verification|dimensional inspection|first article inspection|final inspection|inspection acceptance|metrology verification|measurement verification|inspection & metrology/, "cmm"],
-    [/mig welding|tig welding|arc welding|spot welding|welding operation|weld process|welding process/, "weldStation"],
-    [/^twist drill/, "drill"], [/^spot|centre drill|center drill/, "spotDrill"], [/gun drill/, "gunDrill"],
-    [/^reamer/, "reamer"], [/^tap$/, "tap"], [/thread mill/, "threadMill"], [/boring bar/, "boring"],
-    [/counterbore/, "counterbore"], [/countersink/, "countersink"], [/^end mill/, "endMill"],
-    [/^face mill/, "faceMill"], [/ball.?nose|ball mill/, "ballMill"], [/slot mill/, "slotMill"],
-    [/chamfer tool/, "chamfer"], [/turning insert|threading insert/, "insert"], [/grooving tool/, "grooving"],
-    [/parting tool/, "parting"], [/knurl/, "knurl"], [/broach/, "broach"], [/gear hob|^hob/, "hob"],
-    [/^saw|slitting blade/, "saw"], [/grinding wheel/, "grindingWheel"], [/honing tool/, "honing"],
-    [/lapping plate/, "lapping"], [/welding torch/, "weldTorch"], [/laser head/, "laserHead"],
-    [/laser marker/, "laserHead"], [/^press tool/, "pressTool"], [/^inspection|metrology/, "inspection"],
-    [/microscope/, "microscope"], [/profilometer/, "profilometer"], [/spectrometer/, "spectrometer"],
-    [/hardness tester/, "hardness"], [/micrometer/, "micrometer"], [/height gauge/, "heightGauge"],
-    [/gauge block/, "gaugeBlock"], [/caliper|dimensional gauge/, "caliper"],
-    [/heat.?treatment furnace|heat treatment/, "furnace"], [/coating.*gun|powder coating/, "coatingGun"],
-    [/anodising tank|anodizing tank|anodiz/, "anodizing"], [/electroplating tank|plating tank/, "plating"],
-    [/paint booth/, "paintBooth"], [/quench tank|quenching/, "quench"], [/ultrasonic clean/, "ultrasonic"],
-    [/shot blast/, "shotBlast"], [/additive.*printer|3d print/, "additive"], [/foundry|casting/, "foundry"],
-    [/forging press|forging/, "forging"], [/stamping press|stamping/, "stamping"],
-    [/riveter|riveting/, "pressTool"], [/torque wrench|torque tightening/, "torque"],
-    [/fixture|jig|workholding|clamping fixture/, "fixtureJig"], [/coolant system|coolant pump|through spindle coolant|\btsc\b/, "coolantPump"],
-    [/assembly tool|assembly/, "assembly"], [/^vmc|vertical machining/, "vmc"],
-    [/five.axis|5.axis/, "fiveAxis"], [/horizontal machining|^hmc/, "hmc"], [/cnc machining centre|cnc machining center|cnc machine|machining centre|machining center/, "vmc"],
-    [/swiss.type lathe|swiss lathe|sliding.headstock/, "swiss"], [/cnc lathe|turning centre|turning center|lathe machine/, "lathe"],
-    [/grinding machine|\\bgrinding\\b/, "grinder"],
-    [/edm machine|spark erosion|wire edm/, "edm"], [/laser cutting machine|laser cutter/, "laserCutter"],
-    [/welding station|welding cell|welding machine/, "weldStation"], [/hydraulic press/, "hydraulicPress"], [/press brake|sheet.metal brake/, "brake"], [/plasma cutter|plasma cutting/, "plasma"], [/waterjet/, "waterjet"], [/cnc router/, "router"], [/injection mould|injection mold|injection molding/, "injectionMolding"],
-    [/robot arm|robotic/, "robot"], [/cmm machine|coordinate measuring/, "cmm"],
-    [/forklift/, "forklift"], [/chip conveyor|swarf conveyor|conveyor/, "conveyor"],
-    [/sea freight|shipping container|ocean freight|air freight|air cargo|rail freight|rail cargo|transport|dispatch/, "freight"],
-    [/warehouse rack|storage rack|packaging box|packing carton|packaging/, "package"],
-    [/hydraulic power unit|hydraulic pump/, "hydraulicPump"], [/air compressor|compressor/, "compressor"],
-    [/industrial pump|pump/, "pump"], [/electric motor|motor/, "motor"], [/bearing/, "bearing"],
-    [/precision gear|^gear$/, "gear"], [/precision shaft|^shaft$/, "shaft"], [/fastener|bolt|stud|nut|washer/, "fastener"],
-    [/valve/, "valve"], [/raw material stock|material stock|bar stock/, "stock"], [/component block|machined component/, "component"]
-  ];
-  return exact.find(([pattern]) => pattern.test(name))?.[1]
-    || exact.find(([pattern]) => pattern.test(value))?.[1]
-    || "generic";
-}
-
 function ArtworkSvg({ label, category, id }: { label: string; category?: string; id: string }) {
-  const kind = classify(label, category);
+  const kind = classifyProcessArtworkKind(label, category) as ArtKind;
   const steel = "url(#" + id + "-steel)";
   const dark = "url(#" + id + "-dark)";
   const cyan = "url(#" + id + "-cyan)";
