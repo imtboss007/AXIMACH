@@ -123,7 +123,6 @@ export function reconcilePurchaseOrderCosts(data = {}) {
       warnings.push("Legacy aggregate paid amounts are included separately; original payment dates and individual entries may not exist.");
     }
 
-    const component = components.find((item) => item.id === line.componentId);
     const company = companies.find((item) => item.id === po.companyId);
     const factory = factories.find((item) => item.id === po.factoryId);
 
