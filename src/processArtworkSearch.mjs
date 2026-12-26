@@ -1,13 +1,13 @@
 const COMMONS_API = "https://commons.wikimedia.org/w/api.php";
 const STOP_WORDS = new Set(["cnc","machine","machines","process","operation","industrial","manufacturing","service","work","type","and","the"]);
 const IMAGE_ALIASES = [
-  [/\\bvmc\\b|vertical machining/, ["vertical", "milling"]],
-  [/\\bhmc\\b|horizontal machining/, ["horizontal", "milling"]],
-  [/turning|\\blathe\\b/, ["lathe", "turning"]],
-  [/milling|\\bmill\\b/, ["milling"]],
-  [/grinding|\\bgrinder\\b/, ["grinding"]],
+  [/\bvmc\b|vertical machining/, ["vertical", "milling"]],
+  [/\bhmc\b|horizontal machining/, ["horizontal", "milling"]],
+  [/turning|\blathe\b/, ["lathe", "turning"]],
+  [/milling|\bmill\b/, ["milling"]],
+  [/grinding|\bgrinder\b/, ["grinding"]],
   [/wire.?edm|electrical discharge/, ["wire", "edm"]],
-  [/\\bedm\\b/, ["edm", "electrical discharge"]],
+  [/\bedm\b/, ["edm", "electrical discharge"]],
   [/laser/, ["laser"]],
   [/weld|welding/, ["welding"]],
   [/bending|press brake/, ["press brake", "bending"]],
@@ -17,14 +17,14 @@ const IMAGE_ALIASES = [
 
 function plainText(value) {
   return String(value || "")
-    .replace(/<br\\s*\\/?\\s*>/gi, " ")
+    .replace(/<br\s*\/?\s*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\\d+);/g, (_, code) => String.fromCharCode(Number(code)))
-    .replace(/\\s+/g, " ")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -34,8 +34,8 @@ function metadataValue(metadata, key) {
 
 function canUseCommercially(license) {
   const value = String(license || "").toLowerCase();
-  if (!value || /non.?commercial|\\bnc\\b|no.?derivative|\\bnd\\b|fair.?use|unknown|all rights reserved/.test(value)) return false;
-  return /cc0|public domain|creative commons|\\bcc by\\b|\\battribution\\b/.test(value);
+  if (!value || /non.?commercial|\bnc\b|no.?derivative|\bnd\b|fair.?use|unknown|all rights reserved/.test(value)) return false;
+  return /cc0|public domain|creative commons|\bcc by\b|\battribution\b/.test(value);
 }
 
 function relevanceTerms(processType) {
@@ -111,15 +111,15 @@ export async function findProcessArtwork(processType, category = "", options = {
     for (const page of pages) {
       const info = page?.imageinfo?.[0];
       if (!info?.thumburl || !info?.descriptionurl) continue;
-      if (!/^https:\/\/upload\\.wikimedia\\.org\//i.test(info.thumburl)) continue;
-      if (!/^https:\/\/commons\\.wikimedia\\.org\/wiki\/File:/i.test(info.descriptionurl)) continue;
-      if (/\\.(?:svg|gif|tiff?|pdf)(?:$|\\?)/i.test(info.thumburl)) continue;
+      if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.thumburl)) continue;
+      if (!/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(info.descriptionurl)) continue;
+      if (/\.(?:svg|gif|tiff?|pdf)(?:$|\?)/i.test(info.thumburl)) continue;
 
       const metadata = info.extmetadata || {};
       const license = metadataValue(metadata, "LicenseShortName");
       if (!canUseCommercially(license)) continue;
       const artist = metadataValue(metadata, "Artist") || metadataValue(metadata, "Credit");
-      if (/attribution|\\bcc by\\b/i.test(license) && !artist) continue;
+      if (/attribution|\bcc by\b/i.test(license) && !artist) continue;
       const score = scoreImage(page, info, processType);
       if (score <= 0) continue;
 
@@ -134,7 +134,7 @@ export async function findProcessArtwork(processType, category = "", options = {
           imageUrl: info.thumburl,
           sourcePageUrl: info.descriptionurl,
           license,
-          licenseUrl: /^https?:\\/\\//i.test(licenseUrl) ? licenseUrl : "",
+          licenseUrl: /^https?:\/\//i.test(licenseUrl) ? licenseUrl : "",
           artist,
           attribution,
           fetchedAt: new Date().toISOString(),
