@@ -105,3 +105,33 @@ test("component-wide benchmark without a PO stays available for that component",
   assert.equal(matchesPlannedCostPoLine(generic, po, po.lines[0]), true);
   assert.equal(matchesPlannedCostPoLine(generic, po, po.lines[1]), true);
 });
+
+
+test("Planned Cost workbench supports exact PO-line links, edit, archive and exports", async () => {
+  const workspace = await readFile(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
+  const types = await readFile(new URL("../src/manufacturingData.ts", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
+
+  assert.match(types, /export type PlannedCostEntry = \{[\s\S]*?poLineId\?: string/);
+  assert.match(workspace, /id="planned-po-line"/);
+  assert.match(workspace, /poLineId:poId\?poLineId:undefined/);
+  assert.match(workspace, /const edit=\(row:PlannedCostEntry\)/);
+  assert.match(workspace, /const remove=\(id:string\)/);
+  assert.match(workspace, /const exportCsv=/);
+  assert.match(workspace, /const exportExcel=async/);
+  assert.match(workspace, /const exportPdf=/);
+  assert.match(workspace, /&&companyMatch&&poMatch&&componentMatch/);
+  assert.match(workspace, /validatePlannedCostRows\(draftRows\)/);
+  assert.match(css, /\.planned-cost-directory \.planned-cost-register-grid/);
+  assert.match(css, /\.planned-cost-directory \.planned-cost-record-card/);
+  assert.match(css, /\.planned-cost-directory \.planned-cost-savebar/);
+});
+
+test("Linked Costing and PO-line reconciliation use the shared safe planned-cost matcher", async () => {
+  const costing = await readFile(new URL("../src/LinkedCostingWorkspace.tsx", import.meta.url), "utf8");
+  const reconciliation = await readFile(new URL("../src/costReconciliation.mjs", import.meta.url), "utf8");
+  assert.match(costing, /import \{ matchesPlannedCostPoLine \} from "\.\/plannedCostLogic\.mjs"/);
+  assert.match(costing, /matchesPlannedCostPoLine\(row,po,line,component\)/);
+  assert.match(reconciliation, /matchesPlannedCostPoLine\(entry, po, line, component\)/);
+  assert.match(reconciliation, /legacy PO-level planned costs/i);
+});
