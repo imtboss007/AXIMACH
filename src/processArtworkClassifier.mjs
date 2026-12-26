@@ -13,7 +13,7 @@ export function classifyProcessArtworkKind(label, category = "") {
     [/boring operation|bore intersection|cross.?bore|line boring|\bboring\b/, "boring"],
     [/face milling|facing operation|\bface mill/, "faceMill"],
     [/end milling|profile milling|pocket milling/, "endMill"],
-    [/plan(?:o|er) milling|cnc milling|vertical milling|horizontal milling|\\bmilling(?: machine)?\\b/, "vmc"],
+    [/plan(?:o|er) milling|cnc milling|vertical milling|horizontal milling|\bmilling(?: machine)?\b/, "vmc"],
     [/cnc turning|shaft turning|finish turning|turning operation|turning process|\bturning\b/, "lathe"],
     [/gear hobbing|hobbing|gear hob/, "hob"],
     [/band saw|saw cutting|sawing/, "saw"],
