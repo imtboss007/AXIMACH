@@ -481,7 +481,7 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   const css = readFileSync(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
   const iconSource = readFileSync(new URL("../src/MechanicalOperationIcon.tsx", import.meta.url), "utf8");
   const inventoryStart = iconSource.indexOf("export const MECHANICAL_ICON_INVENTORY");
-  const inventoryEnd = iconSource.indexOf("\\n];", inventoryStart);
+  const inventoryEnd = iconSource.indexOf("\n];", inventoryStart);
   assert.ok(inventoryStart >= 0 && inventoryEnd > inventoryStart, "mechanical icon inventory must be present");
   const inventoryLabels = [...iconSource.slice(inventoryStart, inventoryEnd).matchAll(/label:"([^"]+)"/g)].map(match => match[1]);
   assert.equal(inventoryLabels.length, 97, "all 97 visual catalogue entries must be accounted for");
