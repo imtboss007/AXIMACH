@@ -6,9 +6,11 @@ import { getServerAuthMode, readServerSession } from "./serverAuth";
 import SearchablePicker from "./SearchablePicker";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import PartMaterialCostingPanel from "./PartMaterialCostingPanel";
-import { MechanicalIconGlyph, MECHANICAL_ICON_INVENTORY, mechanicalOperationSvgForName } from "./MechanicalOperationIcon";
+import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
 import { ComponentIcon, ProcessIcon } from "./IconStudio";
+import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
+import { findProcessArtwork } from "./processArtworkSearch.mjs";
 
 type SpecializedNavigationContext={companyId?:string;poId?:string;componentId?:string;searchText?:string};
 type Props={moduleId:"process-master"|"planned-cost";onBack:()=>void;onNotice:(value:string)=>void;notice:string;onOpenIconStudio?:(processDefinitionId?:string)=>void;initialContext?:SpecializedNavigationContext};
@@ -17,16 +19,23 @@ const PROCESS_KEY="aximach.processDirectory.v1";
 function readRows<T>(key:string):T[]{try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value as T[]:[];}catch{return[];}}
 const money=(value:number)=>"₹"+(Number(value)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 
-function processLogoSource(process: Pick<ProcessEntry, "id" | "processType">): string {
+function processLogoCustomAsset(processId: string): string {
  try {
   const assignments=JSON.parse(window.localStorage.getItem("aximach.icon-assignments.v1")||"{}") as Record<string,{customAsset?:string}>;
-  const saved=assignments["process:"+process.id]?.customAsset;
-  if(saved&&saved.startsWith("data:image/"))return saved;
- } catch { /* Use the deterministic process glyph if local preferences cannot be read. */ }
- return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(mechanicalOperationSvgForName(process.processType));
+  const saved=assignments["process:"+processId]?.customAsset;
+  return saved&&saved.startsWith("data:image/")?saved:"";
+ } catch { return ""; }
 }
-async function processLogoPngBase64(process: Pick<ProcessEntry, "id" | "processType">): Promise<string> {
- const image=new Image(),source=processLogoSource(process);
+function processLogoSource(process: Pick<ProcessEntry, "id" | "processType" | "artwork">, includeWebArtwork = true): string {
+ const custom=processLogoCustomAsset(process.id);
+ if(custom)return custom;
+ if(includeWebArtwork&&process.artwork?.imageUrl)return process.artwork.imageUrl;
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(processDirectoryArtworkSvgForName(process.processType, "manufacturing process"));
+}
+async function processLogoPngBase64(process: Pick<ProcessEntry, "id" | "processType" | "artwork">): Promise<string> {
+ // ExcelJS embeds a locally-rendered logo. Keep this path data-URL-only so a
+ // cross-origin Commons thumbnail can never taint the export canvas.
+ const image=new Image(),source=processLogoSource(process,false);
  await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error("Could not render process logo: "+process.processType));image.src=source;});
  const canvas=document.createElement("canvas");canvas.width=96;canvas.height=96;
  const context=canvas.getContext("2d");if(!context)throw new Error("Canvas export is unavailable for process logos.");
@@ -81,6 +90,10 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  const [selectedVendorFilters,setSelectedVendorFilters]=useState<string[]>([]);
  const [notes,setNotes]=useState("");
  const [processColor,setProcessColor]=useState("");
+ const [showEditor,setShowEditor]=useState(false);
+ const [showFilters,setShowFilters]=useState(false);
+ const [showIconInventory,setShowIconInventory]=useState(false);
+ const [artworkSearchIds,setArtworkSearchIds]=useState<string[]>([]);
  useEffect(()=>setSearch(initialContext?.searchText||""),[initialContext?.searchText]);
  const filtered=useMemo(()=>rows.filter(row=>(row.processType+" "+row.category+" "+row.subcategories.join(" ")+" "+row.notes+" "+row.vendorIds.map(id=>vendors.find(v=>v.id===id)?.company||"").join(" ")).toLowerCase().includes(search.toLowerCase().trim())
   &&(!selectedCategoryFilters.length||selectedCategoryFilters.includes(row.category))
@@ -110,16 +123,36 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
    subcategoryIds:nextSubcategoryIds,
    vendorIds,
    displayColor:processColor||processPaletteColor(category,processType),
+   artwork:old&&old.processType.trim().toLowerCase()===processType.trim().toLowerCase()&&old.category.trim().toLowerCase()===category.trim().toLowerCase()?old.artwork:undefined,
    notes:notes.trim(),
    createdAt:old?.createdAt||stamp,
    updatedAt:stamp
   };
+  const shouldSearchArtwork=!row.artwork;
   update(current=>({...current,processDefinitions:[row,...current.processDefinitions.filter(item=>item.id!==row.id)]}));
   reset();
+  setShowEditor(false);
   onNotice(editingId?"Process definition updated.":"Process definition saved to shared AXIMACH Process Directory.");
+  if(shouldSearchArtwork){
+   setArtworkSearchIds(current=>current.includes(row.id)?current:[...current,row.id]);
+   void findProcessArtwork(row.processType,row.category).then(artwork=>{
+    if(artwork){
+     update(current=>({...current,processDefinitions:current.processDefinitions.map(item=>
+      item.id===row.id?{...item,artwork,updatedAt:nowIso()}:item
+     )}));
+     onNotice("Process saved. A licensed "+artwork.license+" image was added from Wikimedia Commons.");
+    }else{
+     onNotice("Process saved. No suitable licensed image was found; the built-in AXIMACH process illustration remains in use.");
+    }
+   }).catch(()=>{
+    onNotice("Process saved. Online image search was unavailable; the built-in AXIMACH process illustration remains in use.");
+   }).finally(()=>{
+    setArtworkSearchIds(current=>current.filter(id=>id!==row.id));
+   });
+  }
  };
  const edit=(row:ProcessEntry)=>{
-  setEditingId(row.id);setProcessType(row.processType);setCategory(row.category);
+  setEditingId(row.id);setShowEditor(true);setProcessType(row.processType);setCategory(row.category);
   setSubcategories(row.subcategories.join(", "));setVendorIds(row.vendorIds);setNotes(row.notes);setProcessColor(resolveProcessColor(row));
  };
  const remove=(id:string)=>{
@@ -182,12 +215,12 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   win.document.write("<!doctype html><html><head><title>AXIMACH Process Directory</title><style>body{font:12px Arial;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:8px;text-align:left;vertical-align:middle}th{background:#eef2f6}img{display:block;object-fit:contain}</style></head><body><h1>AXIMACH · Process Directory</h1><table><thead><tr><th>Logo</th><th>Process type</th><th>Category</th><th>Subcategories</th><th>Vendors</th></tr></thead><tbody>"+html+"</tbody></table></body></html>");
   win.document.close();win.focus();win.print();
  };
- return <section className="workspace-page specialized-directory">
+ return <section className="workspace-page specialized-directory process-directory-vfx">
   <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> AXIMACH</button><span className="demo-pill"><i/> INDEPENDENT PROCESS MASTER</span></div>
   <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> MANUFACTURING / MASTER DATA</div><h1>Process Directory<span>.</span></h1><p>Define process categories, process types and up to 100 subcategories; link multiple vendors to each process.</p></div><span className="module-number">{rows.length} PROCESS RECORDS</span></div>
-  <div className="module-action-bar"><label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search process, category, subcategory or vendor…"/></label><button type="button" className="button-quiet compact-button" onClick={()=>{setSearch("");setSelectedCategoryFilters([]);setSelectedTypeFilters([]);setSelectedVendorFilters([]);}}>Clear filters</button></div>
-  <section className="surface-panel process-directory-filter-panel"><div className="panel-heading"><div><h3>Process Directory filters</h3><p>Filter by category, process type and linked vendor; each field supports partial search and multi-selection.</p></div></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="process-directory-category-filter" label="Category" options={[...new Set(rows.map(row=>row.category))].sort().map(value=>({id:value,label:value}))} selected={selectedCategoryFilters} onChange={setSelectedCategoryFilters} emptyMeansAll/><SearchableMultiSelect id="process-directory-type-filter" label="Process type" options={[...new Set(rows.map(row=>row.processType))].sort().map(value=>({id:value,label:value}))} selected={selectedTypeFilters} onChange={setSelectedTypeFilters} emptyMeansAll/><SearchableMultiSelect id="process-directory-vendor-filter" label="Linked vendor" options={vendors.map(v=>({id:v.id,label:v.company+" · "+v.contact}))} selected={selectedVendorFilters} onChange={setSelectedVendorFilters} emptyMeansAll/></div></section>
-  <section className="surface-panel">
+  <div className="module-action-bar pd-directory-toolbar"><label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search process, category, subcategory or vendor…"/></label><div className="pd-toolbar-actions"><button type="button" className="button-quiet compact-button" aria-expanded={showFilters} onClick={()=>setShowFilters(value=>!value)}>Filters{selectedCategoryFilters.length+selectedTypeFilters.length+selectedVendorFilters.length?` · ${selectedCategoryFilters.length+selectedTypeFilters.length+selectedVendorFilters.length}`:""}</button><button type="button" className="button-quiet compact-button" onClick={()=>{setSearch("");setSelectedCategoryFilters([]);setSelectedTypeFilters([]);setSelectedVendorFilters([]);}}>Reset</button><button type="button" className="button-primary compact-button" aria-expanded={showEditor} onClick={()=>{if(showEditor){reset();setShowEditor(false);}else setShowEditor(true);}}><Plus size={14}/>{showEditor?"Close form":"Add process"}</button></div></div>
+  {showFilters&&<section className="surface-panel process-directory-filter-panel"><div className="panel-heading"><div><h3>Filter process records</h3><p>Narrow the library by category, process type or linked vendor.</p></div></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="process-directory-category-filter" label="Category" options={[...new Set(rows.map(row=>row.category))].sort().map(value=>({id:value,label:value}))} selected={selectedCategoryFilters} onChange={setSelectedCategoryFilters} emptyMeansAll/><SearchableMultiSelect id="process-directory-type-filter" label="Process type" options={[...new Set(rows.map(row=>row.processType))].sort().map(value=>({id:value,label:value}))} selected={selectedTypeFilters} onChange={setSelectedTypeFilters} emptyMeansAll/><SearchableMultiSelect id="process-directory-vendor-filter" label="Linked vendor" options={vendors.map(v=>({id:v.id,label:v.company+" · "+v.contact}))} selected={selectedVendorFilters} onChange={setSelectedVendorFilters} emptyMeansAll/></div></section>}
+  {showEditor&&<section className="surface-panel">
    <div className="panel-heading"><div><h3>{editingId?"Edit process definition":"Add process definition"}</h3><p>One process type may contain up to 100 subcategories and multiple vendor assignments.</p></div></div>
    <div className="module-record-form specialized-form">
     <SearchablePicker id="process-category" label="Process category *" value={category} placeholder="Search or add a category…" options={[...new Set(rows.map(row=>row.category))].sort().map(value=>({id:value,label:value}))} onChange={value=>{setCategory(value);const related=rows.filter(row=>row.category===value);if(!related.some(row=>row.processType===processType))setProcessType("");setSubcategories("");}} allowCustom/>
@@ -196,16 +229,16 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
     <div className="module-form-wide process-vendor-selection"><SearchableMultiSelect id="process-vendor-links" label="Linked vendors" options={vendors.map(v=>({id:v.id,label:v.company+" · "+v.contact}))} selected={vendorIds} onChange={setVendorIds} placeholder="Search vendor company or contact…"/><small>One process can link to multiple vendors; one vendor can link to multiple processes.</small></div>
     <label className="process-color-field module-form-wide">Process type colour<input type="color" value={processColor||processPaletteColor(category,processType)} onChange={event=>setProcessColor(event.target.value)}/><small>This colour is saved on the Process Directory definition and reused by every operation and route arrow for this process type.</small></label>
     <label className="module-form-wide">Notes<input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Process scope or requirements"/></label>
-    <div className="module-form-actions"><button className="button-primary" onClick={save}><Check size={14}/>{editingId?"Save changes":"Add process"}</button>{editingId&&<button className="button-quiet" onClick={reset}>Cancel edit</button>}</div>
+    <div className="module-form-actions"><button className="button-primary" onClick={save}><Check size={14}/>{editingId?"Save changes":"Add process"}</button><button className="button-quiet" onClick={()=>{reset();setShowEditor(false);}}>Cancel</button></div>
    </div>
-  </section>
+  </section>}
   <section className="surface-panel">
-   <div className="panel-heading"><div><h3>Process definitions</h3><p>{filtered.length} of {rows.length} saved records</p></div><div className="module-form-actions"><button className="button-quiet compact-button" onClick={()=>void exportExcel(filtered)}>Filtered Excel</button><button className="button-quiet compact-button" onClick={()=>exportPdf(filtered)}>Filtered PDF</button><button className="button-quiet compact-button" onClick={()=>exportCsv(filtered)}>Filtered CSV</button><button className="button-danger compact-button" disabled={!selectedProcessIds.length} onClick={()=>{if(!window.confirm("Permanently delete selected process definitions? Operation history will remain unchanged."))return;update(current=>({...current,processDefinitions:current.processDefinitions.filter(row=>!selectedProcessIds.includes(row.id))}));setSelectedProcessIds([]);onNotice("Selected process definitions deleted.");}}>Delete selected</button></div></div>
-   {filtered.length?<><div className="module-action-bar po-bulk-actions"><label><input type="checkbox" checked={filtered.length>0&&filtered.every(row=>selectedProcessIds.includes(row.id))} onChange={event=>setSelectedProcessIds(event.target.checked?[...new Set([...selectedProcessIds,...filtered.map(row=>row.id)])]:selectedProcessIds.filter(id=>!filtered.some(row=>row.id===id)))}/> Select all visible</label><span className="module-number">{selectedProcessIds.length} selected</span><button className="button-quiet compact-button" disabled={!selectedProcessIds.length} onClick={()=>void exportExcel(rows.filter(row=>selectedProcessIds.includes(row.id)))}>Selected Excel</button><button className="button-quiet compact-button" disabled={!selectedProcessIds.length} onClick={()=>exportPdf(rows.filter(row=>selectedProcessIds.includes(row.id)))}>Selected PDF</button><button className="button-quiet compact-button" onClick={()=>void exportExcel(rows)}>All Excel</button><button className="button-quiet compact-button" onClick={()=>exportPdf(rows)}>All PDF</button><button className="button-quiet compact-button" onClick={()=>exportCsv(rows)}>All CSV</button><button className="button-quiet compact-button" onClick={()=>setSelectedProcessIds([])}>Clear</button></div><div className="specialized-record-list">{filtered.map(row=><article className="specialized-record" key={row.id} style={{"--process-accent":resolveProcessColor(row)} as CSSProperties}><label className="po-row-select"><input type="checkbox" aria-label={`Select ${row.processType} process definition`} checked={selectedProcessIds.includes(row.id)} onChange={()=>setSelectedProcessIds(current=>current.includes(row.id)?current.filter(id=>id!==row.id):[...current,row.id])}/></label><span className="specialized-record-icon"><ProcessIcon processId={row.id} processName={row.processType} category={row.category} fallback={<Layers3 size={18}/>} /></span><div className="specialized-record-copy"><strong>{row.processType}</strong><span>{row.category}</span><p className="process-subcategory-logo-list">{row.subcategories.length?row.subcategories.map((subcategory,index)=><span className="process-subcategory-logo-chip" key={row.subcategoryIds?.[index]||subcategory}><ProcessIcon processId={row.id} processName={row.processType} category={row.category} subcategory={subcategory} fallback={<Layers3 size={12}/>} />{subcategory}</span>):"No subcategories added"}</p><small>{row.vendorIds.map(id=>vendors.find(v=>v.id===id)?.company).filter(Boolean).join(", ")||"No vendor linked"}</small>{row.notes&&<small>{row.notes}</small>}</div><button className="button-quiet compact-button" onClick={()=>onOpenIconStudio?.(row.id)} title="Assign process logo"><Layers3 size={13}/> Add / change process logo</button><button className="button-quiet compact-button" onClick={()=>{edit(row);window.scrollTo({top:0,behavior:"smooth"});}}><Edit3 size={13}/> Edit</button><button className="button-quiet compact-button" onClick={()=>exportPdf([row])}>PDF</button><button className="button-quiet compact-button" onClick={()=>void exportExcel([row])}>Excel</button><button className="button-quiet compact-button" onClick={()=>remove(row.id)}><Trash2 size={13}/> Delete</button></article>)}</div></>:<div className="module-empty-state"><Layers3 size={24}/><h3>{search?"No matching process":"No process definitions yet"}</h3><p>Add the actual process types used in your manufacturing flow.</p></div>}
+   <div className="panel-heading"><div><h3>Process library</h3><p>{filtered.length} of {rows.length} saved records</p></div><div className="module-form-actions process-library-actions"><button className="button-quiet compact-button" onClick={()=>void exportExcel(filtered)}>Filtered Excel</button><button className="button-quiet compact-button" onClick={()=>exportPdf(filtered)}>Filtered PDF</button><button className="button-quiet compact-button" onClick={()=>exportCsv(filtered)}>Filtered CSV</button><button className="button-danger compact-button" disabled={!selectedProcessIds.length} onClick={()=>{if(!window.confirm("Permanently delete selected process definitions? Operation history will remain unchanged."))return;update(current=>({...current,processDefinitions:current.processDefinitions.filter(row=>!selectedProcessIds.includes(row.id))}));setSelectedProcessIds([]);onNotice("Selected process definitions deleted.");}}>Delete selected</button></div></div>
+   {filtered.length?<><div className="module-action-bar po-bulk-actions"><label><input type="checkbox" checked={filtered.length>0&&filtered.every(row=>selectedProcessIds.includes(row.id))} onChange={event=>setSelectedProcessIds(event.target.checked?[...new Set([...selectedProcessIds,...filtered.map(row=>row.id)])]:selectedProcessIds.filter(id=>!filtered.some(row=>row.id===id)))}/> Select all visible</label><span className="module-number">{selectedProcessIds.length} selected</span><button className="button-quiet compact-button" disabled={!selectedProcessIds.length} onClick={()=>void exportExcel(rows.filter(row=>selectedProcessIds.includes(row.id)))}>Selected Excel</button><button className="button-quiet compact-button" disabled={!selectedProcessIds.length} onClick={()=>exportPdf(rows.filter(row=>selectedProcessIds.includes(row.id)))}>Selected PDF</button><button className="button-quiet compact-button" onClick={()=>void exportExcel(rows)}>All Excel</button><button className="button-quiet compact-button" onClick={()=>exportPdf(rows)}>All PDF</button><button className="button-quiet compact-button" onClick={()=>exportCsv(rows)}>All CSV</button><button className="button-quiet compact-button" onClick={()=>setSelectedProcessIds([])}>Clear</button></div><div className="specialized-record-list">{filtered.map(row=><article className="specialized-record" key={row.id} style={{"--process-accent":resolveProcessColor(row)} as CSSProperties}><label className="po-row-select"><input type="checkbox" aria-label={`Select ${row.processType} process definition`} checked={selectedProcessIds.includes(row.id)} onChange={()=>setSelectedProcessIds(current=>current.includes(row.id)?current.filter(id=>id!==row.id):[...current,row.id])}/></label><span className="specialized-record-icon"><ProcessDirectoryArtwork label={row.processType} category={row.category} imageUrl={processLogoCustomAsset(row.id)||row.artwork?.imageUrl} artwork={processLogoCustomAsset(row.id)?undefined:row.artwork} className="pd-process-artwork"/></span><div className="specialized-record-copy"><strong>{row.processType}</strong><span className="process-record-category">{row.category?.trim()||(/ndt|inspection/i.test(row.processType)?"QUALITY / NDT":"GENERAL")}</span>{artworkSearchIds.includes(row.id)&&<span className="process-artwork-search-status">Searching for a licensed process image…</span>}<p className="process-subcategory-logo-list">{row.subcategories.filter(subcategory=>subcategory.trim()).length?row.subcategories.map((subcategory,index)=>({subcategory,index})).filter(item=>item.subcategory.trim()).map(({subcategory,index})=><span className="process-subcategory-logo-chip" key={row.subcategoryIds?.[index]||subcategory}>{subcategory}</span>):<span className="process-subcategory-empty">No subcategories added</span>}</p><div className="process-record-meta"><b>VENDOR</b><span>{row.vendorIds.map(id=>vendors.find(v=>v.id===id)?.company).filter(Boolean).join(", ")||"No vendor linked"}</span></div>{row.notes&&!/^SYNTHETIC ASTER EXAMPLE PROCESS DEFINITION/i.test(row.notes.trim())&&<div className="process-record-meta"><b>NOTES</b><span>{row.notes}</span></div>}</div><div className="process-card-actions"><button className="button-quiet compact-button process-action-icon" onClick={()=>onOpenIconStudio?.(row.id)} title="Assign process logo" aria-label="Add / change process logo"><Layers3 size={16}/></button><button className="button-quiet compact-button process-action-icon" onClick={()=>{edit(row);window.scrollTo({top:0,behavior:"smooth"});}} title="Edit process" aria-label="Edit process"><Edit3 size={16}/></button><button className="button-quiet compact-button process-action-text" onClick={()=>exportPdf([row])} title="Export PDF">PDF</button><button className="button-quiet compact-button process-action-text" onClick={()=>void exportExcel([row])} title="Export Excel">XLS</button><button className="button-quiet compact-button process-action-icon" onClick={()=>remove(row.id)} title="Delete process" aria-label="Delete process"><Trash2 size={16}/></button></div></article>)}</div></>:<div className="module-empty-state"><Layers3 size={24}/><h3>{search?"No matching process":"No process definitions yet"}</h3><p>Add the actual process types used in your manufacturing flow.</p></div>}
   </section>
   <section className="surface-panel mechanical-icon-inventory">
-   <div className="panel-heading"><div><h3>Mechanical Icon Inventory</h3><p>{MECHANICAL_ICON_INVENTORY.length} machining, fabrication, inspection and component symbols. The same icon rules are used on component-name records and process operations.</p></div></div>
-   <div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card" key={item.glyph}><MechanicalIconGlyph glyph={item.glyph} label={item.label}/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div>
+   <div className="panel-heading"><div><h3>Mechanical Icon Inventory</h3><p>{MECHANICAL_ICON_INVENTORY.length} machine, tooling, inspection and component illustrations in the shared AXIMACH visual system.</p></div><button type="button" className="button-quiet compact-button pd-inventory-toggle" aria-expanded={showIconInventory} onClick={()=>setShowIconInventory(value=>!value)}>{showIconInventory?"Hide illustrations":"Browse illustrations"}</button></div>
+   {showIconInventory&&<div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card pd-art-inventory-card" key={item.glyph}><ProcessDirectoryArtwork label={item.label} category={item.application} className="pd-inventory-art"/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div>}
   </section>
 
   <div className="module-safety-note"><ShieldCheck size={15}/><span>Process Directory is an independent master. It supplies process selectors and vendor capabilities without duplicating operational process executions.</span></div>

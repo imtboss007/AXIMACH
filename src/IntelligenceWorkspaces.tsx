@@ -456,7 +456,7 @@ export function ImportCentreWorkspace({onBack,onNotice,notice,onSelectModule}:Pr
    const valid=type==="companies"?!!header(row,"name","company name")
     :type==="components"?!!header(row,"partNumber","component number","component no")&&!!header(row,"name","component name")
     :type==="vendors"?!!header(row,"company","vendor company")&&!!header(row,"contact","contact person")
-    :type==="contact360"?!!header(row,"name","contact name")&&!!header(row,"linkedId","linked id")&&(linkedType==="company"||linkedType==="vendor")
+    :type==="contact360"?!!header(row,"name","contact name")&&(linkedType==="unassigned"?!header(row,"linkedId","linked id"):!!header(row,"linkedId","linked id")&&(linkedType==="company"||linkedType==="customer"||linkedType==="vendor"))
     :type==="process-master"?!!header(row,"processType","process type")&&!!header(row,"category","process category")
     :!!header(row,"componentName","component name")&&!!header(row,"processType","process type")&&Number.isFinite(Number(header(row,"plannedQty","planned quantity")))&&Number(header(row,"plannedQty","planned quantity"))>=0&&Number.isFinite(Number(header(row,"plannedRate","planned rate","rate")))&&Number(header(row,"plannedRate","planned rate","rate"))>=0;
    if(!valid)errors.push("Row "+row.__row+": required field missing.");
@@ -478,11 +478,14 @@ export function ImportCentreWorkspace({onBack,onNotice,notice,onSelectModule}:Pr
     if(type==="contact360"){
      const additions:ContactProfileRecord[]=[];
      for(const row of preview){
-      const id=header(row,"id"),linkedType=header(row,"linkedType","linked type").toLowerCase() as "company"|"vendor",linkedId=header(row,"linkedId","linked id"),name=header(row,"name","contact name"),phone=header(row,"phone");
-      const parentExists=linkedType==="company"?current.companies.some(x=>x.id===linkedId):current.vendors.some(x=>x.id===linkedId);
+      const id=header(row,"id"),linkedType=header(row,"linkedType","linked type").toLowerCase() as ContactProfileRecord["linkedType"],linkedId=header(row,"linkedId","linked id"),name=header(row,"name","contact name"),phone=header(row,"phone");
+      const parentExists=linkedType==="company"?current.companies.some(x=>x.id===linkedId)
+       :linkedType==="customer"?current.customers.some(x=>x.id===linkedId)
+       :linkedType==="vendor"?current.vendors.some(x=>x.id===linkedId)
+       :linkedType==="unassigned"&&!linkedId;
       const duplicate=[...current.contactProfiles,...additions].some(x=>(id&&x.id===id)||(x.linkedType===linkedType&&x.linkedId===linkedId&&norm(x.name)===norm(name)&&norm(x.phone)===norm(phone)));
       if(!parentExists||!name||duplicate){skipped++;continue;}
-      additions.push({id:id||makeId("contact"),linkedType,linkedId,name,role:header(row,"role"),group:header(row,"group"),phone,whatsapp:header(row,"whatsapp"),additionalPhones:parseStringArray(header(row,"additionalPhones","additional phones")),email:header(row,"email"),address:header(row,"address"),followUpDate:header(row,"followUpDate","follow up date"),history:header(row,"history"),createdAt:header(row,"createdAt")||stamp,updatedAt:header(row,"updatedAt")||stamp});
+      additions.push({id:id||makeId("contact"),linkedType,linkedId:linkedType==="unassigned"?"":linkedId,name,role:header(row,"role"),group:header(row,"group"),phone,whatsapp:header(row,"whatsapp"),additionalPhones:parseStringArray(header(row,"additionalPhones","additional phones")),email:header(row,"email"),address:header(row,"address"),followUpDate:header(row,"followUpDate","follow up date"),history:header(row,"history"),sourceContactId:header(row,"sourceContactId","source contact id")||undefined,whatsappSyncedAt:header(row,"whatsappSyncedAt","whatsapp synced at")||undefined,createdAt:header(row,"createdAt")||stamp,updatedAt:header(row,"updatedAt")||stamp});
       inserted++;
      }
      return {...current,contactProfiles:[...current.contactProfiles,...additions]};

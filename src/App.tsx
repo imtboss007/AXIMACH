@@ -3,7 +3,7 @@ import { ScreenOrientation as CapacitorScreenOrientation } from "@capacitor/scre
 import { AnimatePresence, motion } from "motion/react";
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, Bot,
-  Box, Boxes, CalendarClock, Check, ChevronDown, CircleDollarSign, CircleHelp,
+  Box, Boxes, CalendarClock, Check, ChevronDown, ChevronLeft, CircleDollarSign, CircleHelp,
   ClipboardCheck, Clock3, Command, Cog, Cpu, Factory, FileDown, FileUp, Gauge, GitBranch, Network, Route,
   HardDrive, LayoutGrid, Handshake, Layers3, Menu, MessageCircle,
   Package, Pause, Play, Plug, Plus, RotateCcw, ScanLine, Search, Settings2,
@@ -13,6 +13,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { ProcessIcon } from "./IconStudio";
 import { Contact360Workspace, VendorNetworkWorkspace } from "./RelationshipWorkspaces";
+import { syncWhatsAppContactsIntoData, getWhatsAppContactPhone, normalizeWhatsAppPhone } from "./contact360Sync.mjs";
 import ThemeStudio from "./ThemeStudio";
 import { buildThemeTokens, readThemePreference, resolveThemePreference, writeThemePreference, THEME_PRESETS, type ThemePreference } from "./aximachThemeStudio";
 import { clearServerSession, getServerAuthHeaders, getServerAuthMode, hasServerCredentials, readServerSession, saveServerSession, setServerAuthMode, type ServerSession } from "./serverAuth";
@@ -235,7 +236,7 @@ function DataExchangeWorkspace({onBack,onNotice,notice,onSelectModule}: {onBack:
   );
 }
 
-type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; operationId?: string; vendorId?: string; materialId?: string; routeId?: string; subtab?: string; searchText?: string };
+type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; operationId?: string; vendorId?: string; materialId?: string; routeId?: string; subtab?: string; searchText?: string; returnTo?: string };
 const ASTER_EXAMPLE_CONTEXT: LinkedNavigationContext = { companyId: ASTER_EXAMPLE_IDS.company, poId: ASTER_EXAMPLE_IDS.purchaseOrder, poLineId: ASTER_EXAMPLE_IDS.poLine, componentId: ASTER_EXAMPLE_IDS.component };
 
 function App() {
@@ -245,7 +246,10 @@ function App() {
   const commandPaletteMotion = resolveAxMotionPreset("popover", effectiveMotion, experiencePreferences.motionScale);
   useEffect(() => {
     const applyControlPreference = () => {
-      document.documentElement.dataset.axControlSize = readModuleExperiencePreferences().controls;
+      const preferences = readModuleExperiencePreferences();
+      document.documentElement.dataset.axDensity = preferences.density;
+      document.documentElement.dataset.axWorkspaceWidth = preferences.width;
+      document.documentElement.dataset.axControlSize = preferences.controls;
     };
     const onStorage = (event: StorageEvent) => {
       if (event.key === MODULE_EXPERIENCE_STORAGE_KEY || event.key === null) applyControlPreference();
@@ -260,6 +264,7 @@ function App() {
   }, []);
   useState(() => { removeLegacyDemoData(); seedAsterExampleForFirstInstall(); return true; });
   const [activeModuleId, setActiveModuleId] = useState("dashboard");
+  const [routeFlowReturnTarget,setRouteFlowReturnTarget] = useState<{moduleId:string;context:LinkedNavigationContext}|null>(null);
   // Run after each workspace commit: React reuses the fixed-height main scroll
   // container, and browser scroll anchoring can restore the previous module offset.
   useLayoutEffect(() => {
@@ -286,6 +291,35 @@ function App() {
     };
   }, [activeModuleId]);
   const [moduleContext, setModuleContext] = useState<LinkedNavigationContext>({});
+
+  // Keep workspace navigation in browser history. Android's system Back key
+  // and browser Back now restore the previous AXIMACH module instead of
+  // leaving the WebView on an empty/loading surface.
+  useEffect(() => {
+    const current = window.history.state as { aximachWorkspace?: boolean } | null;
+    if (!current?.aximachWorkspace) {
+      window.history.replaceState(
+        { aximachWorkspace: true, moduleId: activeModuleId, context: moduleContext },
+        "",
+        window.location.href
+      );
+    }
+    const restoreWorkspace = (event: PopStateEvent) => {
+      const state = event.state as { aximachWorkspace?: boolean; moduleId?: string; context?: LinkedNavigationContext } | null;
+      setActiveModuleId(typeof state?.moduleId === "string" ? state.moduleId : "dashboard");
+      setModuleContext(state?.aximachWorkspace ? state.context ?? {} : {});
+      setModuleExplorerOpen(false);
+      setMobileNavOpen(false);
+      setCommandOpen(false);
+      setQuery("");
+      setNotice("");
+      setLandscapeCanvasOpen(false);
+      setOrientationLockUnavailable(false);
+      setRouteFlowReturnTarget(null);
+    };
+    window.addEventListener("popstate", restoreWorkspace);
+    return () => window.removeEventListener("popstate", restoreWorkspace);
+  }, []);
   const [moduleExplorerOpen, setModuleExplorerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   useEffect(()=>{if(mobileNavOpen)closeAllFloatingMenus();},[mobileNavOpen]);
@@ -360,6 +394,10 @@ function App() {
     setFollowUpSeed({name:vendor.contact,phone:vendor.whatsappNumber||vendor.phone,company:vendor.company,vendorId:vendor.id,process:processName||vendor.processes||"",operationId});
     selectModule("communications");
   };
+  const openContactFollowUp = (contact:{name:string;phone:string;company:string;vendorId:string;process:string;operationId:string}) => {
+    setFollowUpSeed(contact);
+    selectModule("communications");
+  };
   useEffect(()=>{
     const media=window.matchMedia("(prefers-color-scheme: dark)");
     const update=(event:MediaQueryListEvent)=>setSystemDark(event.matches);
@@ -416,7 +454,7 @@ function App() {
     ...globalManufacturingData.inspectionMeasurements.filter(row=>!row.deletedAt&&[row.characteristic,row.result,row.unit,row.notes,row.measuredValue,row.inspectedAt,globalManufacturingData.purchaseOrders.find(po=>po.id===row.poId)?.number,globalManufacturingData.components.find(component=>component.id===row.componentId)?.partNumber].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.characteristic,subtitle:"Quality Inspection · "+row.result+" · "+row.measuredValue+" "+row.unit,moduleId:"quality",context:{poId:row.poId,poLineId:row.poLineId,componentId:row.componentId,operationId:row.operationId},icon:ClipboardCheck})),
     ...globalManufacturingData.materialProcessLinks.filter(row=>!row.deletedAt&&[row.flowType,row.placement,row.notes,globalManufacturingData.materials.find(material=>material.id===row.materialId)?.code,globalManufacturingData.materials.find(material=>material.id===row.materialId)?.name,globalManufacturingData.operations.find(operation=>operation.id===row.operationId)?.name,globalManufacturingData.purchaseOrders.find(po=>po.id===row.poId)?.number].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:(globalManufacturingData.materials.find(material=>material.id===row.materialId)?.code||"Material")+" · "+row.flowType,subtitle:"Material → Process · "+(globalManufacturingData.operations.find(operation=>operation.id===row.operationId)?.name||"Operation"),moduleId:"inventory",context:{poId:row.poId,poLineId:row.poLineId,componentId:row.componentId,operationId:row.operationId,subtab:"process-links",searchText:row.id},icon:Boxes})),
     ...globalManufacturingData.inventoryTransactions.filter(row=>!row.deletedAt&&[row.reference,row.notes,row.transactionType,row.direction,row.quantity,row.occurredAt,globalManufacturingData.purchaseOrders.find(po=>po.id===row.poId)?.number,globalManufacturingData.components.find(component=>component.id===row.itemId)?.partNumber,globalManufacturingData.materials.find(material=>material.id===row.itemId)?.code].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.reference||row.transactionType,subtitle:"Stock Ledger · "+row.quantity+" "+(row.itemType==="material"?"material":"component")+" units · "+row.occurredAt,moduleId:"inventory",context:{companyId:row.companyId,poId:row.poId,poLineId:row.poLineId,componentId:row.itemType==="component"?row.itemId:undefined,materialId:row.itemType==="material"?row.itemId:undefined,subtab:"stock",searchText:row.id},icon:Boxes})),
-    ...globalManufacturingData.contactProfiles.filter(row=>!row.deletedAt&&[row.name,row.role,row.group,row.phone,row.whatsapp,row.email,row.address,row.history,globalManufacturingData.companies.find(company=>company.id===row.linkedId)?.name,globalManufacturingData.vendors.find(vendor=>vendor.id===row.linkedId)?.company].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.name,subtitle:"Contact 360 · "+(row.linkedType==="company"?(globalManufacturingData.companies.find(company=>company.id===row.linkedId)?.name||"Company"):(globalManufacturingData.vendors.find(vendor=>vendor.id===row.linkedId)?.company||"Vendor")),moduleId:"contact360",context:{searchText:row.name},icon:Users})),
+    ...globalManufacturingData.contactProfiles.filter(row=>!row.deletedAt&&[row.name,row.role,row.group,row.phone,row.whatsapp,row.email,row.address,row.history,globalManufacturingData.companies.find(company=>company.id===row.linkedId)?.name,globalManufacturingData.customers.find(customer=>customer.id===row.linkedId)?.displayName,globalManufacturingData.customers.find(customer=>customer.id===row.linkedId)?.legalName,globalManufacturingData.vendors.find(vendor=>vendor.id===row.linkedId)?.company].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.name,subtitle:"Contact 360 · "+(row.linkedType==="company"?(globalManufacturingData.companies.find(company=>company.id===row.linkedId)?.name||"Company"):row.linkedType==="customer"?(globalManufacturingData.customers.find(customer=>customer.id===row.linkedId)?.displayName||globalManufacturingData.customers.find(customer=>customer.id===row.linkedId)?.legalName||"Customer"):row.linkedType==="vendor"?(globalManufacturingData.vendors.find(vendor=>vendor.id===row.linkedId)?.company||"Vendor"):"Unassigned"),moduleId:"contact360",context:{searchText:row.name},icon:Users})),
     ...globalManufacturingData.componentParts.filter(row=>!row.deletedAt&&[row.partNumber,row.name,row.revision,row.drawingReference,row.notes,globalManufacturingData.components.find(component=>component.id===row.componentId)?.partNumber,globalManufacturingData.components.find(component=>component.id===row.componentId)?.name].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.partNumber+" · "+row.name,subtitle:"Component Directory · sub-part of "+(globalManufacturingData.components.find(component=>component.id===row.componentId)?.partNumber||"Component"),moduleId:"components",context:{companyId:row.companyId||globalManufacturingData.components.find(component=>component.id===row.componentId)?.companyId,componentId:row.componentId},icon:Box})),
     ...globalManufacturingData.materialCostEntries.filter(row=>!row.deletedAt&&[row.partNumber,row.partName,row.materialName,row.materialGrade,row.materialRate,row.materialCost,row.cuttingType,row.cuttingBasis,row.poReference,row.notes,globalManufacturingData.materials.find(material=>material.id===row.materialId)?.code,globalManufacturingData.purchaseOrders.find(po=>po.id===row.poId)?.number].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.materialName+" · "+row.materialGrade,subtitle:"Material cost allocation · "+row.partNumber,moduleId:"inventory",context:{companyId:row.companyId,poId:row.poId,poLineId:row.poLineId,componentId:row.componentId,materialId:row.materialId,subtab:"materials",searchText:globalManufacturingData.materials.find(material=>material.id===row.materialId)?.code||row.materialName},icon:Boxes})),
     ...globalManufacturingData.routeRelationships.filter(row=>!row.deletedAt&&[row.relationshipType,row.label,row.condition,row.notes,globalManufacturingData.operations.find(operation=>operation.id===row.fromOperationId)?.name,globalManufacturingData.operations.find(operation=>operation.id===row.toOperationId)?.name,globalManufacturingData.purchaseOrders.find(po=>po.id===row.poId)?.number,globalManufacturingData.components.find(component=>component.id===row.componentId)?.partNumber].join(" ").toLowerCase().includes(normalizedGlobalQuery)).map(row=>({id:row.id,title:row.label||row.relationshipType,subtitle:"Route Flow relationship · "+(globalManufacturingData.operations.find(operation=>operation.id===row.fromOperationId)?.name||"Operation")+" → "+(globalManufacturingData.operations.find(operation=>operation.id===row.toOperationId)?.name||"Operation"),moduleId:"route-flow",context:{companyId:globalManufacturingData.purchaseOrders.find(po=>po.id===row.poId)?.companyId,poId:row.poId,poLineId:row.poLineId,componentId:row.componentId},icon:GitBranch}))
@@ -452,6 +490,25 @@ function App() {
   }, []);
 
   const selectModule = (id: string, context?: LinkedNavigationContext) => {
+    try {
+      const nextContext = context ?? {};
+      const current = window.history.state as { aximachWorkspace?: boolean; moduleId?: string; context?: LinkedNavigationContext } | null;
+      if (!current?.aximachWorkspace || current.moduleId !== id || JSON.stringify(current.context ?? {}) !== JSON.stringify(nextContext)) {
+        window.history.pushState(
+          { aximachWorkspace: true, moduleId: id, context: nextContext },
+          "",
+          window.location.href
+        );
+      }
+    } catch {
+      // Module selection must continue even when a host WebView disallows history writes.
+    }
+    // Route Flow is a drill-down workspace. Return to the module and saved
+    // context that opened it, rather than sending every exit to the separate
+    // 3D Command Centre. This keeps the Dashboard Atlas return path intact.
+    if (id === "route-flow" && activeModuleId !== "route-flow") {
+      setRouteFlowReturnTarget({ moduleId: activeModuleId, context: moduleContext });
+    }
     // The workspace shell uses a fixed, independently scrolling main region on phones.
     // Reset it on every module switch so the next page always opens at its title/top.
     const pageContent = document.querySelector<HTMLElement>("main.page-content");
@@ -466,6 +523,25 @@ function App() {
     setCommandOpen(false);
     setQuery("");
     setNotice("");
+  };
+
+  const returnFromRouteFlow = () => {
+    const target = routeFlowReturnTarget || { moduleId: "command-centre", context: {} as LinkedNavigationContext };
+    // Route Flow is a drill-down from the Dashboard. Return to its Overview
+    // instead of remounting the previously selected Shop Floor/other local view.
+    // Preserve every other dashboard preference and all manufacturing records.
+    if (target.moduleId === "dashboard") {
+      const preferenceKey = "aximach.dashboard.experience.v2";
+      try {
+        const stored = window.localStorage.getItem(preferenceKey);
+        const parsed = stored ? JSON.parse(stored) : {};
+        const preferences = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        window.localStorage.setItem(preferenceKey, JSON.stringify({ ...preferences, view: "command" }));
+      } catch {
+        try { window.localStorage.setItem(preferenceKey, JSON.stringify({ view: "command" })); } catch { /* storage may be unavailable */ }
+      }
+    }
+    selectModule(target.moduleId,target.context);
   };
 
   // Native document capture runs before React's delegated handlers. Android WebView
@@ -584,7 +660,7 @@ function App() {
     <div className="app-shell" data-theme={resolvedTheme.appearance} style={resolvedTheme.cssVariables as CSSProperties} data-landscape-canvas-open={landscapeCanvasOpen ? "true" : "false"} data-phone-viewport={isTouchViewport ? "true" : "false"}>
       <header className="command-deck">
         <button className="brand-lockup" onClick={() => selectModule("dashboard")} title="AXIMACH — Manufacturing OS">
-          <span className="brand-symbol" aria-hidden="true"><span>A</span><i /></span>
+          <span className="brand-symbol" aria-hidden="true"><img src="./aximach-mark.svg" alt="" width="39" height="39" /></span>
           <span className="brand-copy"><strong>AXIMACH</strong>{" "}<small>Manufacturing OS</small></span>
         </button>
 
@@ -609,11 +685,12 @@ function App() {
       </header>
 
       <main className="page-content" data-active-module={activeModuleId} aria-label={`AXIMACH workspace: ${activeModuleTitle}`}>
+        {activeModuleId !== "dashboard" && activeModuleId !== "command-centre" && <div className="ax-workspace-backbar"><button type="button" onClick={() => { if (window.history.state?.aximachWorkspace && window.history.length > 1) window.history.back(); else selectModule("command-centre"); }} aria-label="Go back to previous module"><ChevronLeft size={17}/><span>Back</span></button><span>{activeModuleTitle}</span></div>}
         {needsLandscapeOrientation && landscapeCanvasOpen && orientationLockUnavailable && <div className="ax-orientation-fallback" role="status">
           <span>Automatic rotation is unavailable. Enable auto-rotate and turn your device sideways; portrait remains available.</span>
           <button type="button" className="button-quiet compact-button" onClick={() => void retryDeviceOrientation()}>Retry</button>
         </div>}
-        <Suspense fallback={<div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
+        <Suspense fallback={activeModuleId === "dashboard" ? <div className="axdash-loading-skeleton" role="status" aria-label="Loading manufacturing dashboard"><span className="axdash-skeleton-line axdash-skeleton-title"/><span className="axdash-skeleton-line axdash-skeleton-tabs"/><div className="axdash-skeleton-metrics"><i/><i/><i/><i/></div><div className="axdash-skeleton-panels"><i/><i/></div><span className="axdash-skeleton-live">Preparing your manufacturing overview…</span></div> : <div className="workspace-loading-state" role="status"><span className="workspace-loading-spinner" /> Loading AXIMACH workspace…</div>}>
         {activeModuleId === "settings" ? (
           <SettingsWorkspace
             themeLabel={THEME_PRESETS.find(item => item.id === activeThemePreference.preset)?.label ?? activeThemePreference.preset}
@@ -621,7 +698,7 @@ function App() {
             onOpenThemeStudio={openThemeStudio}
           />
         ) : activeModuleId === "dashboard" ? (
-          <DashboardWorkspace onSelectModule={selectModule} onOpenCommandCentre={() => selectModule("command-centre")} onOpenModules={openModuleExplorer} moduleCount={modules.length} />
+          <DashboardWorkspace onSelectModule={selectModule} onOpenModules={openModuleExplorer} moduleCount={modules.length} designStyleId={activeThemePreference.designStyle ?? "industrial-engineering"} />
         ) : activeModuleId === "command-centre" ? (
           <CommandCentre
             activeModule={activeModule}
@@ -637,7 +714,7 @@ function App() {
         ) : activeModuleId === "manufacturing-universe" ? (
           <ManufacturingUniverseWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "route-flow" ? (
-          <RouteFlowWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
+          <RouteFlowWorkspace initialContext={moduleContext} onBack={returnFromRouteFlow} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "process-map" ? (
           <LinkedProcessWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} onOpenIconStudio={(processDefinitionId)=>{setIconStudioTarget(processDefinitionId?{targetType:"process",targetRecordId:processDefinitionId}:null);setIconStudioOpen(true);}} onScheduleVendor={(vendorId,operationId,processName)=>{const vendor=globalVendorContacts.find(item=>item.id===vendorId);if(vendor)openVendorFollowUp(vendor,operationId,processName);else selectModule("vendors");}} />
         ) : activeModuleId === "customers" ? (
@@ -665,7 +742,7 @@ function App() {
         ) : activeModuleId === "quality" ? (
           <QualityInspectionWorkspace initialContext={moduleContext} onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "contact360" ? (
-          <Contact360Workspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} initialVendorId={moduleContext.vendorId||contactVendorSeed} initialSearch={moduleContext.searchText} onInitialVendorConsumed={()=>setContactVendorSeed("")} />
+          <Contact360Workspace onBack={() => selectModule(moduleContext.returnTo === "companies" ? "companies" : "command-centre", moduleContext.returnTo === "companies" ? { companyId: moduleContext.companyId } : undefined)} onNotice={setNotice} notice={notice} onSelectModule={selectModule} initialVendorId={moduleContext.vendorId||contactVendorSeed} initialCompanyId={moduleContext.companyId} initialSearch={moduleContext.searchText} onInitialVendorConsumed={()=>setContactVendorSeed("")} onScheduleContact={openContactFollowUp} />
         ) : activeModuleId === "vendor-capability" ? (
           <VendorNetworkWorkspace onBack={() => selectModule("command-centre")} onNotice={setNotice} notice={notice} onSelectModule={selectModule} />
         ) : activeModuleId === "vendors" ? (
@@ -821,7 +898,9 @@ function CommandCentre(props: {
         </div>
         <div className="hero-graphic axim-hero-graphic" aria-label="Interactive AXIMACH 3D operations sphere">
           <div className="graphic-grid" />
-          <AXIMACHOrb surface="command-centre" onSelectModule={onSelectModule} />
+          <Suspense fallback={<div className="axim-orb-load-fallback" role="status" style={{minHeight:260,display:"grid",placeItems:"center",color:"var(--muted,#718096)"}}>Preparing interactive operations view…</div>}>
+            <AXIMACHOrb surface="command-centre" onSelectModule={onSelectModule} />
+          </Suspense>
         </div>
       </section>
 
@@ -900,8 +979,9 @@ const emptyVendorDraft = (): VendorDraft => ({
 });
 function VendorWorkspace({ onBack, onNotice, notice, initialSearch = "", initialVendorId = "", onSelectModule, onScheduleVendor, onAddContactForVendor }: { onBack:()=>void; onNotice:(value:string)=>void; notice:string; initialSearch?:string; initialVendorId?:string; onSelectModule:(id:string,context?:LinkedNavigationContext)=>void; onScheduleVendor:(vendor:{id:string;company:string;contact:string;phone:string;whatsappNumber:string;processes:string})=>void; onAddContactForVendor:(vendorId:string)=>void }) {
   const { data, update, syncStatus } = useManufacturingData();
-  const contacts = activeRows(data.vendors);
-  const linkedPeople = activeRows(data.contactProfiles || []).filter(person => person.linkedType === "vendor");
+  const contacts = useMemo(() => activeRows(data.vendors), [data.vendors]);
+  const linkedPeople = useMemo(() => activeRows(data.contactProfiles || []).filter(person => person.linkedType === "vendor"), [data.contactProfiles]);
+  const processDefinitions = useMemo(() => activeRows(data.processDefinitions), [data.processDefinitions]);
   const [search,setSearch]=useState(initialSearch);
   const [selectedId,setSelectedId]=useState(initialVendorId);
   const [editing,setEditing]=useState(false);
@@ -909,22 +989,39 @@ function VendorWorkspace({ onBack, onNotice, notice, initialSearch = "", initial
   const [vendorTypeFilters,setVendorTypeFilters]=useState<string[]>([]);
   const [capabilityCategoryFilters,setCapabilityCategoryFilters]=useState<string[]>([]);
   const [capabilityProcessFilters,setCapabilityProcessFilters]=useState<string[]>([]);
-  const selected=contacts.find(v=>v.id===selectedId)||contacts[0];
-  const processDefinitions=activeRows(data.processDefinitions);
-  const vendorTypeOptions=[...new Set(contacts.map(v=>v.vendorType||"").filter(Boolean))].sort();
-  const processCategoryOptions=[...new Set(processDefinitions.map(definition=>definition.category).filter(Boolean))].sort();
-  const processTypeOptions=[...new Set(processDefinitions.map(definition=>definition.processType).filter(Boolean))].sort();
-  const filtered=contacts.filter(v=>{
-    const linkedText=linkedPeople.filter(person=>person.linkedId===v.id).map(person=>[person.name,person.role,person.group,person.phone,person.whatsapp,person.email,person.address,person.history].join(" ")).join(" ");
-    const definitions=processDefinitions.filter(definition=>(definition.vendorIds||[]).includes(v.id));
-    const searchable=(v.company+" "+v.contact+" "+v.role+" "+v.phone+" "+v.whatsappNumber+" "+v.email+" "+v.address+" "+v.processes+" "+v.machines+" "+v.materials+" "+v.notes+" "+v.status+" "+linkedText).toLowerCase();
-    const categoryText=definitions.map(definition=>definition.category).join(" ").toLowerCase();
-    const processText=definitions.map(definition=>definition.processType).join(" ").toLowerCase()+" "+v.processes.toLowerCase();
-    return searchable.includes(search.toLowerCase().trim())
-      &&(!vendorTypeFilters.length||vendorTypeFilters.includes(v.vendorType||""))
-      &&(!capabilityCategoryFilters.length||capabilityCategoryFilters.some(value=>categoryText.includes(value.toLowerCase())))
-      &&(!capabilityProcessFilters.length||capabilityProcessFilters.some(value=>processText.includes(value.toLowerCase())));
-  });
+  const [vendorPage,setVendorPage]=useState(0);
+  const vendorPeopleById=useMemo(()=>{
+    const map=new Map<string,typeof linkedPeople>();
+    for(const person of linkedPeople){const group=map.get(person.linkedId)||[];group.push(person);map.set(person.linkedId,group);}
+    return map;
+  },[linkedPeople]);
+  const vendorProcessesById=useMemo(()=>{
+    const map=new Map<string,typeof processDefinitions>();
+    for(const definition of processDefinitions)for(const id of definition.vendorIds||[]){const group=map.get(id)||[];group.push(definition);map.set(id,group);}
+    return map;
+  },[processDefinitions]);
+  const vendorTypeOptions=useMemo(()=>[...new Set(contacts.map(v=>v.vendorType||"").filter(Boolean))].sort(),[contacts]);
+  const processCategoryOptions=useMemo(()=>[...new Set(processDefinitions.map(definition=>definition.category).filter(Boolean))].sort(),[processDefinitions]);
+  const processTypeOptions=useMemo(()=>[...new Set(processDefinitions.map(definition=>definition.processType).filter(Boolean))].sort(),[processDefinitions]);
+  const filtered=useMemo(()=>{
+    const needle=search.trim().toLocaleLowerCase();
+    return contacts.filter(v=>{
+      const linkedText=(vendorPeopleById.get(v.id)||[]).map(person=>[person.name,person.role,person.group,person.phone,person.whatsapp,person.email,person.address,person.history].join(" ")).join(" ");
+      const definitions=vendorProcessesById.get(v.id)||[];
+      const searchable=(v.company+" "+v.contact+" "+v.role+" "+v.phone+" "+v.whatsappNumber+" "+v.email+" "+v.address+" "+v.processes+" "+v.machines+" "+v.materials+" "+v.notes+" "+v.status+" "+linkedText).toLocaleLowerCase();
+      const categoryText=definitions.map(definition=>definition.category).join(" ").toLocaleLowerCase();
+      const processText=definitions.map(definition=>definition.processType).join(" ").toLocaleLowerCase()+" "+(v.processes||"").toLocaleLowerCase();
+      return searchable.includes(needle)
+        &&(!vendorTypeFilters.length||vendorTypeFilters.includes(v.vendorType||""))
+        &&(!capabilityCategoryFilters.length||capabilityCategoryFilters.some(value=>categoryText.includes(value.toLocaleLowerCase())))
+        &&(!capabilityProcessFilters.length||capabilityProcessFilters.some(value=>processText.includes(value.toLocaleLowerCase())));
+    });
+  },[contacts,vendorPeopleById,vendorProcessesById,search,vendorTypeFilters,capabilityCategoryFilters,capabilityProcessFilters]);
+  useEffect(()=>setVendorPage(0),[search,vendorTypeFilters,capabilityCategoryFilters,capabilityProcessFilters]);
+  const VENDOR_PAGE_SIZE=8;
+  const vendorPageCount=Math.max(1,Math.ceil(filtered.length/VENDOR_PAGE_SIZE));
+  const visibleVendors=filtered.slice(vendorPage*VENDOR_PAGE_SIZE,(vendorPage+1)*VENDOR_PAGE_SIZE);
+  const selected=filtered.find(v=>v.id===selectedId)||filtered[0];
   const beginNew=()=>{setSelectedId("");setDraft(emptyVendorDraft());setEditing(true);};
   const beginEdit=(v:VendorRecord)=>{setSelectedId(v.id);setDraft({company:v.company,contact:v.contact,role:v.role,phone:v.phone,whatsappNumber:v.whatsappNumber,email:v.email,address:v.address,processes:[...new Set([...(v.processes||"").split(/[,;|]/).map(value=>value.trim()).filter(Boolean),...data.processDefinitions.filter(definition=>(definition.vendorIds||[]).includes(v.id)).map(definition=>definition.processType)])].join(", "),processDefinitionIds:data.processDefinitions.filter(definition=>(definition.vendorIds||[]).includes(v.id)).map(definition=>definition.id),machines:v.machines,materials:v.materials,notes:v.notes,status:v.status,vendorType:v.vendorType||"",transportRoutes:v.transportRoutes||[],additionalPhones:v.additionalPhones||[],sourceContactId:v.sourceContactId,whatsappSyncedAt:v.whatsappSyncedAt});setEditing(true);};
   const saveContact=()=>{
@@ -955,25 +1052,25 @@ function VendorWorkspace({ onBack, onNotice, notice, initialSearch = "", initial
     setDraft(current=>({...current,processes:[...selected].join(", ")}));
   };
 
-  return <section className="workspace-page vendor-master-page">
+  return <section className="workspace-page vendor-master-page vendor-directory-clean">
     {notice&&<div className="notice-banner"><ShieldCheck size={16}/><span>{notice}</span><button onClick={()=>onNotice("")} aria-label="Dismiss notice"><X size={15}/></button></div>}
     <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button><span className={"demo-pill "+(syncStatus==="synced"?"scheduler-connected":"")}><i/>{syncStatus==="synced"?"SHARED SERVER DATA":syncStatus==="syncing"?"SYNCING":syncStatus==="error"?"SYNC ERROR · LOCAL COPY KEPT":"NO DEMO VENDORS · MASTER RECORDS"}</span></div>
-    <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> SUPPLY NETWORK / CONTACT MASTER</div><h1>Vendor Directory<span>.</span></h1><p>Vendor companies, process capabilities and all linked contact persons, including their groups, phone numbers and follow-up details.</p></div><div className="workspace-title-actions"><button className="button-quiet" onClick={()=>onSelectModule("communications")}><ScanLine size={15}/> WhatsApp sync & follow-up</button><button className="button-primary" onClick={beginNew}><Plus size={15}/> Add vendor</button></div></div>
-    <div className="module-action-bar"><label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search company, contact person, group, phone, email or process…"/></label><span className="module-number">{contacts.length} CONTACTS · {contacts.filter(v => String(v.phone || v.whatsappNumber || "").replace(/\D/g, "").length >= 8).length} WITH NUMBERS</span></div>
-    <div className="module-safety-note contact-sync-guidance"><ShieldCheck size={15}/><span>WhatsApp numbers are imported from Communications & WhatsApp. For PC ↔ mobile records to stay identical, both devices must use the same Shared AXIMACH data server URL and API key there. Without that shared server, records remain local to each device.</span><button className="button-quiet compact-button" onClick={()=>onSelectModule("communications")}><ScanLine size={13}/> Open sync settings</button></div>
-    <section className="surface-panel vendor-directory-filter-panel">
-      <div className="panel-heading"><div><h3>Vendor capability filters</h3><p>Search and select vendor category, Process Directory category and process type independently.</p></div><button className="button-quiet compact-button" onClick={()=>{setVendorTypeFilters([]);setCapabilityCategoryFilters([]);setCapabilityProcessFilters([]);setSearch("");}}>Clear all filters</button></div>
+    <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> SUPPLY NETWORK / CONTACT MASTER</div><h1>Vendor Directory<span>.</span></h1><p>Find a supplier, review its contact and capabilities, or add a new vendor.</p></div><div className="workspace-title-actions"><button className="button-primary" onClick={beginNew}><Plus size={15}/> Add vendor</button></div></div>
+    <div className="module-action-bar"><label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search company, contact, phone, email or process…"/></label><span className="module-number">{filtered.length} OF {contacts.length} VENDORS · {contacts.filter(v => String(v.phone || v.whatsappNumber || "").replace(/\D/g, "").length >= 8).length} WITH NUMBERS</span></div>
+    <details className="directory-filter-disclosure vendor-filter-disclosure" data-testid="vendor-filter-disclosure"><summary><span>Filters</span><small>{vendorTypeFilters.length+capabilityCategoryFilters.length+capabilityProcessFilters.length} active · {filtered.length} vendors</small></summary><section className="surface-panel vendor-directory-filter-panel">
+      <div className="panel-heading"><div><h3>Filter vendors</h3><p>Combine vendor category, process category and process type.</p></div><button type="button" className="button-quiet compact-button" onClick={()=>{setVendorTypeFilters([]);setCapabilityCategoryFilters([]);setCapabilityProcessFilters([]);setSearch("");}}>Reset filters</button></div>
       <div className="ax-search-filter-columns">
         <SearchableMultiSelect id="vendor-filter-type" label="Vendor category" options={vendorTypeOptions.map(x=>({id:x,label:x}))} selected={vendorTypeFilters} onChange={setVendorTypeFilters} emptyMeansAll/>
         <SearchableMultiSelect id="vendor-filter-category" label="Process category" options={processCategoryOptions.map(x=>({id:x,label:x}))} selected={capabilityCategoryFilters} onChange={setCapabilityCategoryFilters} emptyMeansAll/>
         <SearchableMultiSelect id="vendor-filter-process" label="Process type" options={processTypeOptions.map(x=>({id:x,label:x}))} selected={capabilityProcessFilters} onChange={setCapabilityProcessFilters} emptyMeansAll/>
       </div>
-    </section>
+    </section></details>
     <div className="vendor-workspace-grid">
-      <section className="surface-panel vendor-list-panel"><div className="panel-heading"><div><h3>Vendor directory</h3><p>Shared master records · imported WhatsApp contacts remain unverified until reviewed</p></div></div>
-        <div className="vendor-record-list">{filtered.map(v=><button key={v.id} className={"vendor-record "+(selected?.id===v.id?"vendor-record-active":"")} onClick={()=>{setSelectedId(v.id);setEditing(false);}}><span className="vendor-avatar">{v.company.slice(0,1).toUpperCase()}</span><span className="vendor-record-copy"><strong>{v.company}</strong><small>{v.contact} · {v.whatsappNumber ? "WhatsApp +" + v.whatsappNumber : v.phone ? "Phone +" + v.phone : "Number missing"}</small><small>{v.processes||"Capabilities not recorded"} · {v.status}</small><span className="vendor-process-logo-row">{processDefinitions.filter(definition=>(definition.vendorIds||[]).includes(v.id)).slice(0,5).map(definition=><span className="vendor-process-logo-chip" key={definition.id}><ProcessIcon processId={definition.id} processName={definition.processType} category={definition.category} fallback={<Wrench size={12}/>} /><small>{definition.processType}</small></span>)}</span>{linkedPeople.filter(person=>person.linkedId===v.id).length>0&&<small>Other contacts: {linkedPeople.filter(person=>person.linkedId===v.id).map(person=>person.name+(person.group?" · "+person.group:"")).join(", ")}</small>}</span><ArrowRight size={14}/></button>)}{!filtered.length&&<div className="module-empty-state"><Users size={25}/><h3>{search?"No matching vendor":"No vendors added"}</h3><p>{search?"Try another search.":"No placeholder vendors are preloaded. Add actual suppliers here or scan the WhatsApp bridge QR to import available contacts."}</p>{!search&&<button className="button-primary" onClick={beginNew}><Plus size={14}/> Add first vendor</button>}</div>}</div>
+      <section className="surface-panel vendor-list-panel"><div className="panel-heading"><div><h3>Vendors ({filtered.length})</h3><p>Choose a vendor to see its saved contact and process details.</p></div></div>
+        <div className="vendor-record-list">{visibleVendors.map(v=>{const vendorProcesses=vendorProcessesById.get(v.id)||[];const vendorPeople=vendorPeopleById.get(v.id)||[];return <button key={v.id} className={"vendor-record "+(selected?.id===v.id?"vendor-record-active":"")} onClick={()=>{setSelectedId(v.id);setEditing(false);if(window.matchMedia("(max-width: 760px)").matches)window.requestAnimationFrame(()=>document.getElementById("vendor-detail-panel")?.scrollIntoView({behavior:"smooth",block:"start"}));}}><span className="vendor-avatar">{v.company.slice(0,1).toUpperCase()}</span><span className="vendor-record-copy"><strong>{v.company}</strong><small>{v.contact} · {v.whatsappNumber||v.phone||"No phone number"}</small><small>{v.vendorType||"Vendor"} · {vendorProcesses.length||((v.processes||"").split(/[,;|]/).filter(Boolean).length)} process capabilities · {v.status}</small>{vendorPeople.length>0&&<small>{vendorPeople.length} additional contact(s)</small>}</span><ArrowRight size={14}/></button>;})}{!filtered.length&&<div className="module-empty-state"><Users size={25}/><h3>{search?"No matching vendor":"No vendors added"}</h3><p>{search?"Try another search.":"No placeholder vendors are preloaded. Add real suppliers here or import contacts through Communications & Follow-up."}</p>{!search&&<button className="button-primary" onClick={beginNew}><Plus size={14}/> Add first vendor</button>}</div>}</div>
+        {vendorPageCount>1&&<nav className="vendor-directory-pagination" aria-label="Vendor pages"><span>Showing {vendorPage*VENDOR_PAGE_SIZE+1}–{Math.min((vendorPage+1)*VENDOR_PAGE_SIZE,filtered.length)} of {filtered.length}</span><div><button type="button" disabled={vendorPage===0} onClick={()=>setVendorPage(page=>Math.max(0,page-1))}>Previous</button><span>Page {vendorPage+1} / {vendorPageCount}</span><button type="button" disabled={vendorPage>=vendorPageCount-1} onClick={()=>setVendorPage(page=>Math.min(vendorPageCount-1,page+1))}>Next</button></div></nav>}
       </section>
-      <section className="surface-panel vendor-detail-panel">
+      <section id="vendor-detail-panel" className="surface-panel vendor-detail-panel">
         {editing?<><div className="panel-heading"><div><h3>{selectedId?"Edit vendor master":"New vendor master"}</h3><p>Company and contact person are required; phone numbers are checked for duplicates.</p></div><button className="icon-control" onClick={()=>setEditing(false)} aria-label="Close editor"><X size={14}/></button></div>
           <div className="vendor-form">
             <label>Vendor company *<input list="aximach-vendor-company-suggestions" value={draft.company} onChange={e=>setDraft({...draft,company:e.target.value})} placeholder="Type company name; reuse an existing company where applicable"/><datalist id="aximach-vendor-company-suggestions">{[...new Set([...contacts.map(v=>v.company),...activeRows(data.companies).map(company=>company.name)].filter(Boolean))].map(name=><option key={name} value={name}/>)}</datalist></label>
@@ -997,8 +1094,8 @@ function VendorWorkspace({ onBack, onNotice, notice, initialSearch = "", initial
             <div className="vendor-form-actions"><button className="button-primary" onClick={saveContact}><Check size={14}/> Save vendor master</button><button className="button-quiet" onClick={()=>setEditing(false)}>Cancel</button></div>
           </div>
         </>:selected?<><div className="vendor-detail-title"><span className="vendor-avatar vendor-avatar-large">{selected.company.slice(0,1).toUpperCase()}</span><div><h3>{selected.company}</h3><p>{selected.contact} · {selected.role||"Role not set"}</p><span className="record-state">{selected.status}</span></div><button className="button-quiet" onClick={()=>beginEdit(selected)}>Edit</button></div>
-          <div className="vendor-contact-grid"><div><small>PHONE</small><strong>{selected.phone||"Not added"}</strong></div><div><small>WHATSAPP</small><strong>{selected.whatsappNumber||selected.phone||"Not linked"}</strong></div><div><small>EMAIL</small><strong>{selected.email||"Not added"}</strong></div><div><small>ADDRESS</small><strong>{selected.address||"Not added"}</strong></div><div><small>VENDOR TYPE</small><strong>{selected.vendorType||"Not specified"}</strong></div>{selected.vendorType==="Transport"&&<div className="editor-wide"><small>TRANSPORT ROUTES</small><button className="button-quiet compact-button" onClick={()=>onSelectModule("transport-master")}><Truck size={13}/> Open Transport Directory route master</button></div>}<div className="editor-wide"><small>PROCESS CAPABILITIES</small><div className="vendor-process-logo-row">{processDefinitions.filter(definition=>(definition.vendorIds||[]).includes(selected.id)).map(definition=><span className="vendor-process-logo-chip" key={definition.id}><ProcessIcon processId={definition.id} processName={definition.processType} category={definition.category} fallback={<Wrench size={12}/>} /><small>{definition.processType}</small></span>)}</div><strong>{selected.processes||"Not recorded"}</strong></div><div><small>MACHINES / CAPACITY</small><strong>{selected.machines||"Not recorded"}</strong></div><div><small>MATERIAL CAPABILITIES</small><strong>{selected.materials||"Not recorded"}</strong></div><div><small>WHATSAPP SYNC</small><strong>{selected.whatsappSyncedAt?new Date(selected.whatsappSyncedAt).toLocaleString():"Not synced"}</strong></div><div className="editor-wide"><small>NOTES</small><strong>{selected.notes||"No notes entered"}</strong></div></div>
-          <section className="vendor-linked-people"><div className="panel-heading"><div><h4>Other contact persons</h4><p>{linkedPeople.filter(person=>person.linkedId===selected.id).length} linked people</p></div><div className="relationship-actions"><button className="button-primary compact-button" onClick={()=>onAddContactForVendor(selected.id)}><Plus size={12}/> Add person</button><button className="button-quiet compact-button" onClick={()=>onSelectModule("contact360")}>Manage in Contact 360</button></div></div>{linkedPeople.filter(person=>person.linkedId===selected.id).map(person=><div className="vendor-linked-person" key={person.id}><strong>{person.name}</strong><span>{person.role||"Role not entered"} · {person.group||"No group"}</span><small>{person.phone||person.whatsapp||"No number"} · {person.email||"No email"}</small></div>)}{!linkedPeople.some(person=>person.linkedId===selected.id)&&<p className="field-hint">Add more people in Contact 360 and link them to this vendor company. Numbers remain attached to the individual contact.</p>}</section>
+          <div className="vendor-contact-grid"><div><small>PHONE</small><strong>{selected.phone||"Not added"}</strong></div><div><small>WHATSAPP</small><strong>{selected.whatsappNumber||selected.phone||"Not linked"}</strong></div><div><small>EMAIL</small><strong>{selected.email||"Not added"}</strong></div><div><small>ADDRESS</small><strong>{selected.address||"Not added"}</strong></div><div><small>VENDOR TYPE</small><strong>{selected.vendorType||"Not specified"}</strong></div>{selected.vendorType==="Transport"&&<div className="editor-wide"><small>TRANSPORT ROUTES</small><button className="button-quiet compact-button" onClick={()=>onSelectModule("transport-master")}><Truck size={13}/> Open Transport Directory route master</button></div>}<div className="editor-wide"><small>PROCESS CAPABILITIES</small><div className="vendor-process-logo-row">{(vendorProcessesById.get(selected.id)||[]).map(definition=><span className="vendor-process-logo-chip" key={definition.id}><ProcessIcon processId={definition.id} processName={definition.processType} category={definition.category} fallback={<Wrench size={12}/>} /><small>{definition.processType}</small></span>)}</div><strong>{selected.processes||"Not recorded"}</strong></div><div><small>MACHINES / CAPACITY</small><strong>{selected.machines||"Not recorded"}</strong></div><div><small>MATERIAL CAPABILITIES</small><strong>{selected.materials||"Not recorded"}</strong></div><div><small>WHATSAPP SYNC</small><strong>{selected.whatsappSyncedAt?new Date(selected.whatsappSyncedAt).toLocaleString():"Not synced"}</strong></div><div className="editor-wide"><small>NOTES</small><strong>{selected.notes||"No notes entered"}</strong></div></div>
+          <section className="vendor-linked-people"><div className="panel-heading"><div><h4>Other contact persons</h4><p>{(vendorPeopleById.get(selected.id)||[]).length} linked people</p></div><div className="relationship-actions"><button className="button-primary compact-button" onClick={()=>onAddContactForVendor(selected.id)}><Plus size={12}/> Add person</button><button className="button-quiet compact-button" onClick={()=>onSelectModule("contact360")}>Manage in Contact 360</button></div></div>{(vendorPeopleById.get(selected.id)||[]).map(person=><div className="vendor-linked-person" key={person.id}><strong>{person.name}</strong><span>{person.role||"Role not entered"} · {person.group||"No group"}</span><small>{person.phone||person.whatsapp||"No number"} · {person.email||"No email"}</small></div>)}{!(vendorPeopleById.get(selected.id)||[]).length&&<p className="field-hint">Add more people in Contact 360 and link them to this vendor company. Numbers remain attached to the individual contact.</p>}</section>
           <div className="vendor-actions"><button className="button-primary" onClick={()=>{const phone=(selected.whatsappNumber||selected.phone).replace(/\D/g,"");if(!phone){onNotice("Add a phone / WhatsApp number first.");return;}window.open("https://wa.me/"+phone,"_blank","noopener,noreferrer");}}><MessageCircle size={15}/> Open WhatsApp</button><button className="button-quiet" onClick={()=>onSelectModule("costing")}><CircleDollarSign size={15}/> Quotes & costing</button><button className="button-quiet" onClick={()=>onSelectModule("process-map")}><Workflow size={15}/> Assign to operation</button><button className="button-quiet" onClick={()=>onScheduleVendor(selected)}><CalendarClock size={15}/> Schedule follow-up</button><button className="button-quiet" onClick={()=>archive(selected)}><X size={14}/> Archive vendor</button></div>
           <div className="module-safety-note"><ShieldCheck size={14}/><span>Operation assignments and quotations reference the vendor ID. QR-imported contacts stay unverified until you review them.</span></div>
         </>:<div className="module-empty-state"><Users size={25}/><h3>Select or add a vendor</h3><p>QR-synced contacts appear here after the WhatsApp bridge connects and returns contacts.</p><button className="button-primary" onClick={beginNew}><Plus size={14}/> Add vendor</button></div>}
@@ -1074,6 +1171,7 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
   const [waTarget,setWaTarget]=useState("");
   const [waMessage,setWaMessage]=useState("");
   const [waOptIn,setWaOptIn]=useState(false);
+  useEffect(()=>{setWaOptIn(false);},[waTarget]);
   const [waSchedules,setWaSchedules]=useState<Array<{id:string;to:string;message:string;nextRunAt:string|null;repeat:"once"|"daily"|"weekly";enabled:boolean;lastError?:string;vendorId?:string;operationId?:string;process?:string;company?:string}>>([]);
   const [waDue,setWaDue]=useState(()=>{const d=new Date(Date.now()+3600000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);});
   const [waRepeat,setWaRepeat]=useState<"once"|"daily"|"weekly">("once");
@@ -1084,20 +1182,24 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
       const digits=verifiedWhatsAppPhone(initialRecipient.phone);
       const matching=digits?waContacts.find(contact=>whatsappContactPhone(contact)===digits):undefined;
       setWaTarget(matching?.id||digits||initialRecipient.phone);
+    }else{
+      setWaTarget("");
     }
+    setWaOptIn(false);
     const subject=initialRecipient.process||"manufacturing follow-up";
     const operationRef=initialRecipient.operationId?" (AXIMACH operation "+initialRecipient.operationId.slice(0,8)+")":"";
     setWaMessage("Hello "+(initialRecipient.name||"")+", regarding "+subject+operationRef+" for "+initialRecipient.company+". Please share the current status and expected completion / delivery time. Thank you.");
-  },[initialRecipient?.vendorId,initialRecipient?.operationId,waContacts.length]);
+  },[initialRecipient?.vendorId,initialRecipient?.operationId,initialRecipient?.phone,initialRecipient?.name,initialRecipient?.company,initialRecipient?.process,waContacts.length]);
   useEffect(()=>{
-    if(!initialRecipient?.phone)return;
+    if(!initialRecipient)return;
+    if(!initialRecipient.phone){setTo("");setMessage("");return;}
     const digits=String(initialRecipient.phone).replace(/\D/g,"");
     const match=contacts.find(contact=>contact.phone.replace(/\D/g,"")===digits&&contact.optedIn);
-    if(match)setTo(match.phone);
+    setTo(match?.phone||"");
     const subject=initialRecipient.process||"manufacturing follow-up";
     const operationRef=initialRecipient.operationId?" (AXIMACH operation "+initialRecipient.operationId.slice(0,8)+")":"";
     setMessage("Hello "+(initialRecipient.name||"")+", regarding "+subject+operationRef+" for "+initialRecipient.company+". Please share the current status and expected completion / delivery time. Thank you.");
-  },[initialRecipient?.vendorId,initialRecipient?.operationId,contacts.length]);
+  },[initialRecipient?.vendorId,initialRecipient?.operationId,initialRecipient?.phone,initialRecipient?.name,initialRecipient?.company,initialRecipient?.process,contacts.length]);
 
   const waBase=waUrl.trim().replace(/\/+$/,"");
   const isScopedUser = authMode==="users" && serverSession?.user.role!=="admin";
@@ -1113,69 +1215,25 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
   };
   const waApiKey=apiKey;
   const waRequest=async(path:string,init:RequestInit={})=>{const response=await fetch(waBase+path,{...init,headers:{"content-type":"application/json","x-aximach-key":waApiKey,...(init.headers||{})}});const data=await response.json().catch(()=>({error:"WhatsApp bridge returned an unreadable response."}));if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data;};
-  const verifiedWhatsAppPhone=(value:unknown)=>{
-    const raw=String(value||"").trim();
-    if(!raw||/@(lid|g\.us|broadcast)(?:$|[.:])/i.test(raw))return "";
-    const digits=raw.split("@")[0].split(":")[0].replace(/\D/g,"");
-    return digits.length>=8&&digits.length<=15?digits:"";
-  };
-  const whatsappContactPhone=(contact:WhatsAppContact)=>{
-    const candidates=[contact.phone,contact.phoneNumber,contact.phone_number,contact.number,contact.pn,contact.senderPn,contact.participantPn,contact.remoteJidAlt,contact.participantAlt,contact.remoteJid,contact.jid,contact.id];
-    for(const candidate of candidates){const number=verifiedWhatsAppPhone(candidate);if(number)return number;}
-    return "";
-  };
-  const syncWhatsAppContactsToVendors=(incoming:WhatsAppContact[])=>{if(isScopedUser)return {added:0,updated:0};
-    if(!incoming.length)return {added:0,updated:0};
+  const verifiedWhatsAppPhone=normalizeWhatsAppPhone;
+  const whatsappContactPhone=getWhatsAppContactPhone;
+  const syncWhatsAppContactsToContact360=(incoming:WhatsAppContact[])=>{
+    if(isScopedUser)return {added:0,updated:0,linkedToMaster:0,unassigned:0,withoutNumber:0};
+    if(!incoming.length)return {added:0,updated:0,linkedToMaster:0,unassigned:0,withoutNumber:0};
     const current=readManufacturingData();
-    const next=[...current.vendors];
     const syncedAt=nowIso();
-    let added=0;
-    let updated=0;
-    for(const contact of incoming){
-      const phone=whatsappContactPhone(contact);
-      const label=String(contact.name||contact.notify||"WhatsApp contact").trim();
-      const identityKeys=[contact.id,contact.lid].filter(Boolean);
-      const index=next.findIndex(v=>identityKeys.includes(v.sourceContactId)||(phone&&([v.phone,v.whatsappNumber].some(value=>verifiedWhatsAppPhone(value)===phone))));
-      if(index>=0){
-        const old=next[index];
-        const sameIdentity=identityKeys.includes(old.sourceContactId);
-        const sourceWasLid=String(old.sourceContactId||"").endsWith("@lid");
-        const oldLidDigits=String(old.sourceContactId||"").split("@")[0].replace(/\D/g,"");
-        const oldPhoneLooksLikeLid=sourceWasLid&&oldLidDigits&&oldLidDigits===String(old.phone||"").replace(/\D/g,"");
-        const oldWhatsAppLooksLikeLid=sourceWasLid&&oldLidDigits&&oldLidDigits===String(old.whatsappNumber||"").replace(/\D/g,"");
-        const oldPhone=oldPhoneLooksLikeLid?"":verifiedWhatsAppPhone(old.phone);
-        const oldWhatsApp=oldWhatsAppLooksLikeLid?"":verifiedWhatsAppPhone(old.whatsappNumber);
-        const patch:VendorRecord={
-          ...old,
-          sourceContactId:old.sourceContactId||contact.id,
-          phone:phone&&sameIdentity?phone:(oldPhone||phone),
-          whatsappNumber:phone&&sameIdentity?phone:(oldWhatsApp||phone),
-          contact:old.contact||label
-        };
-        const changed=patch.sourceContactId!==old.sourceContactId||patch.phone!==old.phone||patch.whatsappNumber!==old.whatsappNumber||patch.contact!==old.contact;
-        if(changed){patch.whatsappSyncedAt=syncedAt;patch.updatedAt=syncedAt;next[index]=patch;updated++;}
-      }else{
-        next.push({
-          id:makeId("vendor"),company:label,contact:label,role:"WhatsApp contact",
-          phone,whatsappNumber:phone,email:"",address:"",processes:"",machines:"",materials:"",
-          notes:"Imported from WhatsApp linked devices. Verify the real vendor identity, process capabilities and consent before approval.",
-          status:"Unverified contact — review",sourceContactId:contact.id,whatsappSyncedAt:syncedAt,
-          createdAt:syncedAt,updatedAt:syncedAt
-        });
-        added++;
-      }
-    }
-    if(added||updated)updateManufacturingData(currentData=>({...currentData,vendors:next}));
-    return {added,updated};
+    const result=syncWhatsAppContactsIntoData(current,incoming,syncedAt,makeId);
+    if(result.added||result.updated)updateManufacturingData(currentData=>syncWhatsAppContactsIntoData(currentData,incoming,syncedAt,makeId).data);
+    return result;
   };
-  const refreshWhatsApp=async()=>{if(isScopedUser){clearUserLocalCache();setWaError("WhatsApp bridge access is restricted to AXIMACH administrators.");return;}setBusy(true);setWaError("");try{if(!waApiKey.trim())throw new Error("AXIMACH shared API key is missing.");if(!isAllowedAxMachServiceUrl(waBase))throw new Error("Use HTTPS, localhost, or a private Wi-Fi address (10.x, 172.16–31.x, or 192.168.x). Public HTTP is blocked.");const h=await fetch(waBase+"/health");if(!h.ok)throw new Error("WhatsApp bridge health check failed.");const [st,co,gr,sc]=await Promise.all([waRequest("/api/whatsapp/status"),waRequest("/api/whatsapp/contacts"),waRequest("/api/whatsapp/groups"),waRequest("/api/whatsapp/schedules")]);setWaConnected(Boolean(st.connected));setWaQr(st.qrDataUrl||"");setWaUser(st.user||"");const contactRows:WhatsAppContact[]=co.contacts||[];setWaContacts(contactRows);setWaGroups(gr.groups||[]);setWaSchedules(sc.schedules||[]);const synced=syncWhatsAppContactsToVendors(contactRows);window.localStorage.setItem("aximach.whatsapp.url",waBase);window.localStorage.setItem("aximach.scheduler.key",apiKey);setApiError("");onNotice(st.connected?"WhatsApp linked-device bridge connected; "+synced.added+" new contacts added to the AXIMACH vendor master and "+synced.updated+" existing records refreshed. They stay unverified until reviewed; cross-device persistence depends on the scheduler data server being connected.":"Bridge reachable. Scan the QR code below from WhatsApp > Linked devices.");}catch(e){setWaConnected(false);setWaError(e instanceof Error?e.message:"Could not connect to WhatsApp bridge.");}finally{setBusy(false);}};
+  const refreshWhatsApp=async()=>{if(isScopedUser){clearUserLocalCache();setWaError("WhatsApp bridge access is restricted to AXIMACH administrators.");return;}setBusy(true);setWaError("");try{if(!waApiKey.trim())throw new Error("AXIMACH shared API key is missing.");if(!isAllowedAxMachServiceUrl(waBase))throw new Error("Use HTTPS, localhost, or a private Wi-Fi address (10.x, 172.16–31.x, or 192.168.x). Public HTTP is blocked.");const h=await fetch(waBase+"/health");if(!h.ok)throw new Error("WhatsApp bridge health check failed.");const [st,co,gr,sc]=await Promise.all([waRequest("/api/whatsapp/status"),waRequest("/api/whatsapp/contacts"),waRequest("/api/whatsapp/groups"),waRequest("/api/whatsapp/schedules")]);setWaConnected(Boolean(st.connected));setWaQr(st.qrDataUrl||"");setWaUser(st.user||"");const contactRows:WhatsAppContact[]=co.contacts||[];setWaContacts(contactRows);setWaGroups(gr.groups||[]);setWaSchedules(sc.schedules||[]);const synced=syncWhatsAppContactsToContact360(contactRows);window.localStorage.setItem("aximach.whatsapp.url",waBase);window.localStorage.setItem("aximach.scheduler.key",apiKey);setApiError("");onNotice(st.connected?"WhatsApp connected. Contact 360: "+synced.added+" added, "+synced.updated+" updated, "+synced.linkedToMaster+" matched to existing accounts, "+synced.unassigned+" unassigned. No vendor records were created. Cross-device persistence depends on the scheduler data server being connected.":"Bridge reachable. Scan the QR code below from WhatsApp > Linked devices.");}catch(e){setWaConnected(false);setWaError(e instanceof Error?e.message:"Could not connect to WhatsApp bridge.");}finally{setBusy(false);}};
   const addWhatsAppSchedule=async()=>{setBusy(true);setWaError("");try{if(!waOptIn)throw new Error("Confirm you have permission to message this recipient.");const d=await waRequest("/api/whatsapp/schedules",{method:"POST",body:JSON.stringify({to:waTarget,message:waMessage,nextRunAt:new Date(waDue).toISOString(),repeat:waRepeat,optedIn:true,vendorId:initialRecipient?.vendorId||"",operationId:initialRecipient?.operationId||"",process:initialRecipient?.process||"",company:initialRecipient?.company||""})});setWaSchedules(prev=>[d.schedule,...prev]);setWaMessage("");onNotice("WhatsApp automation saved to the bridge server.");}catch(e){setWaError(e instanceof Error?e.message:"Could not save WhatsApp automation.");}finally{setBusy(false);}};
   const toggleWhatsAppSchedule=async(task:{id:string;enabled:boolean})=>{setBusy(true);setWaError("");try{const d=await waRequest("/api/whatsapp/schedules/"+task.id,{method:"PATCH",body:JSON.stringify({enabled:!task.enabled})});setWaSchedules(prev=>prev.map(x=>x.id===task.id?d.schedule:x));}catch(e){setWaError(e instanceof Error?e.message:"Could not update WhatsApp schedule.");}finally{setBusy(false);}};
   const visibleWaContacts=waContacts.filter(c=>(c.name+" "+c.notify+" "+whatsappContactPhone(c)).toLowerCase().includes(waSearch.toLowerCase().trim()));
   const visibleWaGroups=waGroups.filter(group=>(group.name+" "+group.id+" "+group.participants).toLowerCase().includes(waSearch.toLowerCase().trim()));
-  const importWhatsAppContactsToVendors=()=>{if(isScopedUser){setWaError("WhatsApp contact import is administrator-only.");return;}if(!waContacts.length){setWaError("No WhatsApp contacts are synced yet. Link WhatsApp and refresh contacts first.");return;}const result=syncWhatsAppContactsToVendors(waContacts);const withoutNumber=waContacts.filter(c=>!whatsappContactPhone(c)).length;onNotice("Contact 360 sync complete: "+result.added+" new contacts added, "+result.updated+" existing records refreshed. "+withoutNumber+" contacts did not have a phone number shared by WhatsApp and were not assigned a fabricated number.");};
+  const importWhatsAppContactsToContact360=()=>{if(isScopedUser){setWaError("WhatsApp contact import is administrator-only.");return;}if(!waContacts.length){setWaError("No WhatsApp contacts are synced yet. Link WhatsApp and refresh contacts first.");return;}const result=syncWhatsAppContactsToContact360(waContacts);onNotice("Contact 360 sync: "+result.added+" added, "+result.updated+" updated, "+result.linkedToMaster+" matched to existing company/customer/vendor records, "+result.unassigned+" kept unassigned, "+result.withoutNumber+" without a shared phone number. No vendor records were created.");};
   useEffect(()=>{if(isScopedUser){clearUserLocalCache();return;}if((window.location.protocol==="file:"||window.location.protocol==="aximach:")){if(apiUrl)window.localStorage.setItem("aximach.scheduler.url",apiUrl);if(apiKey)window.localStorage.setItem("aximach.scheduler.key",apiKey);if(waUrl)window.localStorage.setItem("aximach.whatsapp.url",waUrl);const timer=window.setTimeout(()=>{void refreshWhatsApp();},1800);return()=>window.clearTimeout(timer);}if(window.localStorage.getItem("aximach.scheduler.key"))void refreshWhatsApp();},[]);
-  useEffect(()=>{if(isScopedUser){clearUserLocalCache();return;}const local=(window.location.protocol==="file:"||window.location.protocol==="aximach:");const pollBase=local?"http://127.0.0.1:8789":waBase;const pollKey=apiKey;if(!pollKey.trim())return;let cancelled=false;const poll=async()=>{try{const headers={"x-aximach-key":pollKey};const statusResponse=await fetch(pollBase+"/api/whatsapp/status",{headers});if(!statusResponse.ok)return;const status=await statusResponse.json();if(cancelled)return;setWaConnected(Boolean(status.connected));setWaQr(status.qrDataUrl||"");setWaUser(status.user||"");if(!status.connected)return;const [co,gr,sc]=await Promise.all([fetch(pollBase+"/api/whatsapp/contacts",{headers}),fetch(pollBase+"/api/whatsapp/groups",{headers}),fetch(pollBase+"/api/whatsapp/schedules",{headers})]);if(cancelled)return;if(co.ok){const rows:WhatsAppContact[]=(await co.json()).contacts||[];setWaContacts(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);syncWhatsAppContactsToVendors(rows);}if(gr.ok){const rows=(await gr.json()).groups||[];setWaGroups(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}if(sc.ok){const rows=(await sc.json()).schedules||[];setWaSchedules(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}}catch{/* bridge may be unavailable while starting */}};void poll();const timer=window.setInterval(()=>void poll(),3000);return()=>{cancelled=true;window.clearInterval(timer);};},[waBase,apiKey,isScopedUser]);
+  useEffect(()=>{if(isScopedUser){clearUserLocalCache();return;}const local=(window.location.protocol==="file:"||window.location.protocol==="aximach:");const pollBase=local?"http://127.0.0.1:8789":waBase;const pollKey=apiKey;if(!pollKey.trim())return;let cancelled=false;const poll=async()=>{try{const headers={"x-aximach-key":pollKey};const statusResponse=await fetch(pollBase+"/api/whatsapp/status",{headers});if(!statusResponse.ok)return;const status=await statusResponse.json();if(cancelled)return;setWaConnected(Boolean(status.connected));setWaQr(status.qrDataUrl||"");setWaUser(status.user||"");if(!status.connected)return;const [co,gr,sc]=await Promise.all([fetch(pollBase+"/api/whatsapp/contacts",{headers}),fetch(pollBase+"/api/whatsapp/groups",{headers}),fetch(pollBase+"/api/whatsapp/schedules",{headers})]);if(cancelled)return;if(co.ok){const rows:WhatsAppContact[]=(await co.json()).contacts||[];setWaContacts(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);syncWhatsAppContactsToContact360(rows);}if(gr.ok){const rows=(await gr.json()).groups||[];setWaGroups(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}if(sc.ok){const rows=(await sc.json()).schedules||[];setWaSchedules(previous=>JSON.stringify(previous)===JSON.stringify(rows)?previous:rows);}}catch{/* bridge may be unavailable while starting */}};void poll();const timer=window.setInterval(()=>void poll(),3000);return()=>{cancelled=true;window.clearInterval(timer);};},[waBase,apiKey,isScopedUser]);
 
   const base=apiUrl.trim().replace(/\/+$/,"");
   const visibleContacts=contacts.filter(c=>(c.name+" "+c.company+" "+c.phone).toLowerCase().includes(contactSearch.toLowerCase().trim()));
@@ -1359,7 +1417,7 @@ function FollowUpWorkspace({ onBack, onNotice, notice, initialRecipient }: { onB
       {waQr&&!waConnected&&<div className="wa-pairing-box"><img src={waQr} alt="WhatsApp linked-device QR code"/><div><strong>Scan with your phone</strong><p>WhatsApp → Settings → Linked devices → Link a device. Keep this page private; QR codes grant account access.</p></div></div>}
       {waConnected&&<div className="module-safety-note"><ShieldCheck size={15}/><span>WhatsApp linked. {waUser?"Session: "+waUser+". ":""}The phone and AXIMACH UI can be closed while the bridge server remains online. WhatsApp only shares phone numbers when the linked-device sync provides a phone-number JID or sender phone field; contacts with an internal LID and no number stay visibly unnumbered. This uses an unofficial WhatsApp Web library.</span></div>}
       <div className="wa-sync-grid">
-        <div><div className="scheduler-subheading"><strong>Contact 360 · WhatsApp contacts</strong><span>{visibleWaContacts.length} / {waContacts.length} · {waContacts.filter(c=>whatsappContactPhone(c)).length} with numbers</span><button className="button-quiet compact-button" disabled={!waConnected||!waContacts.length} onClick={importWhatsAppContactsToVendors}><Users size={13}/> Import to Contact 360</button></div><label className="vendor-search scheduler-contact-search"><Search size={16}/><input value={waSearch} onChange={e=>setWaSearch(e.target.value)} placeholder="Search synced contacts and groups…"/></label><div className="wa-scroll-list">{visibleWaContacts.map(c=><button key={c.id} className={"scheduler-contact "+(waTarget===c.id?"scheduler-contact-active":"")} onClick={()=>setWaTarget(c.id)}><span className="scheduler-avatar"><Users size={15}/></span><span><strong>{c.name}</strong><small>{whatsappContactPhone(c) ? "+"+whatsappContactPhone(c) : "Phone number not shared by WhatsApp"}</small></span></button>)}{!visibleWaContacts.length&&<div className="vendor-empty">{waContacts.length?"No WhatsApp contacts match this search.":"No synced contacts yet. Pair the device and refresh after WhatsApp syncs contact history."}</div>}</div></div>
+        <div><div className="scheduler-subheading"><strong>Contact 360 · WhatsApp contacts</strong><span>{visibleWaContacts.length} / {waContacts.length} · {waContacts.filter(c=>whatsappContactPhone(c)).length} with numbers</span><button className="button-quiet compact-button" disabled={!waConnected||!waContacts.length} onClick={importWhatsAppContactsToContact360}><Users size={13}/> Import to Contact 360</button></div><label className="vendor-search scheduler-contact-search"><Search size={16}/><input value={waSearch} onChange={e=>setWaSearch(e.target.value)} placeholder="Search synced contacts and groups…"/></label><div className="wa-scroll-list">{visibleWaContacts.map(c=><button key={c.id} className={"scheduler-contact "+(waTarget===c.id?"scheduler-contact-active":"")} onClick={()=>setWaTarget(c.id)}><span className="scheduler-avatar"><Users size={15}/></span><span><strong>{c.name}</strong><small>{whatsappContactPhone(c) ? "+"+whatsappContactPhone(c) : "Phone number not shared by WhatsApp"}</small></span></button>)}{!visibleWaContacts.length&&<div className="vendor-empty">{waContacts.length?"No WhatsApp contacts match this search.":"No synced contacts yet. Pair the device and refresh after WhatsApp syncs contact history."}</div>}</div></div>
         <div><div className="scheduler-subheading"><strong>WhatsApp groups</strong><span>{visibleWaGroups.length} of {waGroups.length} groups</span></div><div className="wa-scroll-list">{visibleWaGroups.map(g=><button key={g.id} className={"scheduler-contact "+(waTarget===g.id?"scheduler-contact-active":"")} onClick={()=>setWaTarget(g.id)}><span className="scheduler-avatar"><Users size={15}/></span><span><strong>{g.name}</strong><small>{g.participants} participants</small></span></button>)}{!visibleWaGroups.length&&<div className="vendor-empty">{waGroups.length?"No WhatsApp groups match this search.":"No groups loaded. Refresh after pairing."}</div>}</div></div>
       </div>
       <div className="scheduler-grid">

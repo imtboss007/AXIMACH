@@ -42,3 +42,19 @@ Do not install a library just because it appears in the reference list. Check fr
 | Hallmark | Node.js 18+ for its zero-dependency static linter; browser render audit additionally requires Puppeteer Core + Chrome. | Hallmark is a coding-agent skill rather than a React component/runtime. AXIMACH already has Playwright for browser acceptance. | Reuse review criteria selectively; keep Playwright as the sole browser automation stack. |
 
 No new dependencies were installed. Current AXIMACH dependencies—Motion, ECharts, React Flow, Zod, Playwright and custom WebGL—remain the preferred foundations for this implementation.
+
+## 11 Dec 2026 — Source catalogue and anti-slop compatibility
+
+| Source/capability | Compatibility | Decision |
+|---|---|---|
+| UI/UX Pro Max catalogue | Plain CSV/JSON data; zero runtime dependency | Vendored 11 datasets (984 records) and searchable with a Node CLI. |
+| Original AXIMACH master spec | Existing Markdown source | Indexed 521 list entries with source-line provenance. |
+| Impeccable detector | Node CLI; pinned v4.13.8 | Runs in frontend CI and emits GitHub annotations. |
+| Unslop / gstack / Hallmark | Skills/review workflows | Reuse review criteria and gates; do not embed full agent harnesses. |
+| SmoothUI / Cult UI / Origin UI / Magic UI | Tailwind-based React component collections | Source references; adapt only selected components to existing CSS/tokens. |
+| React Bits / Animate UI | Motion components; MIT + Commons Clause | Licence restrictions recorded; no blanket dependency added. |
+| ThreeUI Community | MIT React package; peer Three.js >=0.149 | Not installed because AXIMACH currently has custom WebGL and no Three dependency; add only for a demonstrated model-viewer gap. |
+| CopilotKit / A2UI / AG-UI | Agent UI or agent-user protocol | Future integration candidates; existing authentication, validation and approval boundaries must remain authoritative. |
+| AutoAnimate | Additional animation utility | Rejected as duplicate of existing Motion runtime. |
+
+No Tailwind, GSAP, Three.js, R3F, Drei, CopilotKit or Vercel AI SDK dependency was added in this pass.

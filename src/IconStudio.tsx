@@ -4,6 +4,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Heart, Layers3, Search, 
 import { MechanicalComponentIcon, MechanicalOperationIcon, MechanicalIconGlyph, MECHANICAL_ICON_INVENTORY, mechanicalGlyphForOperation, type ToolGlyph } from "./MechanicalOperationIcon";
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import SearchablePicker from "./SearchablePicker";
+import { ProcessDirectoryArtwork } from "./ProcessDirectoryArtwork";
 
 type IconMeta = { name: string; category?: string; tags?: string[]; version?: string; unicode?: string; variant: "outline" | "filled"; glyph?: ToolGlyph; label?: string };
 type IconAssignment = { iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number; history?: Array<{ iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number }> };
@@ -192,7 +193,9 @@ function assignedIcon(assignment: IconAssignment, title: string, className: stri
   </span>;
 }
 
-export function ProcessIcon({ processName, fallback, processId, category, subcategory }: { processName: string; fallback: ReactNode; processId?: string; category?: string; subcategory?: string }) {
+export function ProcessIcon(props: { processName: string; fallback: ReactNode; processId?: string; category?: string; subcategory?: string; artwork?: boolean }) {
+  const { processName, fallback, processId, category, subcategory } = props;
+  const artwork = props.artwork ?? false;
   const { data } = useManufacturingData();
   const assignments = useIconAssignments();
   const family = processFamilyForName(processName);
@@ -209,6 +212,11 @@ export function ProcessIcon({ processName, fallback, processId, category, subcat
   const assignment = (subcategoryId ? assignments["subcategory:" + subcategoryId] : undefined)
     || (stableId ? assignments["process:" + stableId] : undefined)
     || assignments["process:" + normaliseWords(processName)] || assignments[family];
+  // Process Directory intentionally uses the shared machine/tool illustration language.
+  // Icon Studio assignments remain stored and continue to drive other operation views.
+  if (artwork) {
+    return <ProcessDirectoryArtwork label={processName + (subcategory ? " · " + subcategory : "")} category={category} className="linked-node-icon linked-node-icon-3d pd-process-artwork" />;
+  }
   if (!assignment || !isMechanicalStudioIcon(assignment.iconName)) {
     const knownMechanicalGlyph = mechanicalGlyphForOperation([processName, category, subcategory].filter(Boolean).join(" "));
     return <span className="linked-node-icon linked-node-icon-3d">{knownMechanicalGlyph ? <MechanicalIconGlyph glyph={knownMechanicalGlyph} label={[processName, category, subcategory].filter(Boolean).join(" · ")}/> : (fallback || <Workflow size={16} />)}</span>;
@@ -503,7 +511,7 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
           <motion.section className="ax-icon-studio" role="dialog" aria-modal="true" aria-labelledby="ax-icon-studio-title" initial={{ opacity: 0, y: 28, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 18, scale: 0.98 }} transition={{ type: "spring", stiffness: 100, damping: 20 }}>
             <header className="ax-icon-studio-header">
               <div className="ax-icon-studio-brand"><span><Layers3 size={20}/></span><div><div className="eyebrow">AXIMACH / VISUAL SYSTEM</div><h2 id="ax-icon-studio-title">3D Icon Studio</h2><p>Browse distinct manufacturing, machine, tooling, metrology, material and logistics symbols; assign them by permanent master ID. Colour and finish change the appearance, not the symbol identity.</p></div></div>
-              <button className="ax-icon-studio-close" onClick={onClose} aria-label="Close icon studio"><X size={18}/></button>
+              <button type="button" className="ax-icon-studio-close ax-icon-studio-back" onClick={onClose} aria-label="Back to previous module"><ChevronLeft size={19}/><span>Back to module</span></button>
             </header>
             <div className="ax-icon-studio-stats">
               <div><strong>{ICONS.length.toLocaleString("en-IN")}</strong><span>Unique engineering SVG symbols · not colour variants</span></div>

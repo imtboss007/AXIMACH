@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getEligibleDispatchTransactions, validateDeliveryConfirmation, validateTransportCompletion } from "../src/transportReconciliation.mjs";
 import { reconcilePurchaseOrderCosts } from "../src/costReconciliation.mjs";
+import { classifyProcessArtworkKind } from "../src/processArtworkClassifier.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/aximach-five-part-process-catalog.json", import.meta.url), "utf8"));
 
@@ -348,7 +349,10 @@ test("shared searchable pickers support exact, partial and numeric searches plus
   assert.ok(picker.includes("startsWith(needle)"));
   assert.ok(picker.includes("exact or partial match"));
   assert.ok(multi.includes("option.label.toLocaleLowerCase().includes(needle)"));
-  assert.ok(multi.includes('onChange(options.map(option => option.id))'));
+  assert.ok(multi.includes("const selectAllVisible = () =>"));
+  assert.ok(multi.includes("const visibleIds = (query.trim() ? matchingOptions : options).map(option => option.id)"));
+  assert.ok(multi.includes("onChange(visibleIds)"));
+  assert.ok(multi.includes('query.trim()?"Select matches":"Select all"'));
   assert.ok(multi.includes("onChange([])"));
   assert.ok(multi.includes("Select all"));
   assert.ok(multi.includes("Clear"));
@@ -470,6 +474,58 @@ test("Mechanical icon inventory covers cutting tools, production machines, workh
   assert.ok(directory.includes("MECHANICAL_ICON_INVENTORY.map"));
 });
 
+test("Process Directory maps every catalogue and fixture process to distinct isometric artwork", () => {
+  const directory = readFileSync(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
+  const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
+  const classifier = readFileSync(new URL("../src/processArtworkClassifier.mjs", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
+  const iconSource = readFileSync(new URL("../src/MechanicalOperationIcon.tsx", import.meta.url), "utf8");
+  const inventoryStart = iconSource.indexOf("export const MECHANICAL_ICON_INVENTORY");
+  const inventoryEnd = iconSource.indexOf("\n];", inventoryStart);
+  assert.ok(inventoryStart >= 0 && inventoryEnd > inventoryStart, "mechanical icon inventory must be present");
+  const inventoryLabels = [...iconSource.slice(inventoryStart, inventoryEnd).matchAll(/label:"([^"]+)"/g)].map(match => match[1]);
+  assert.equal(inventoryLabels.length, 97, "all 97 visual catalogue entries must be accounted for");
+  const inventoryKinds = inventoryLabels.map(label => classifyProcessArtworkKind(label));
+  assert.ok(new Set(inventoryKinds).size >= 80, "the 97 catalogue items must retain distinct visual identities");
+  for (const label of inventoryLabels) {
+    assert.notEqual(classifyProcessArtworkKind(label), "generic", label + " must not fall back to the repeated cube");
+  }
+  for (const part of fixture.parts) {
+    for (const process of part.processes) {
+      assert.notEqual(classifyProcessArtworkKind(process.processType, process.category), "generic",
+        part.partNumber + " · " + process.processType + " must have a specific artwork identity");
+    }
+  }
+  assert.equal(classifyProcessArtworkKind("Cross-port drilling and bore intersection", "VMC Machining"), "drill");
+  assert.equal(classifyProcessArtworkKind("Deep-hole drilling", "VMC Machining"), "gunDrill");
+  assert.equal(classifyProcessArtworkKind("CNC tapping", "VMC Machining"), "tap");
+  assert.equal(classifyProcessArtworkKind("Surface grinding", "Grinding"), "surfaceGrinder");
+  assert.equal(classifyProcessArtworkKind("Drilling and tapping", "VMC Machining"), "drillTap");
+  assert.ok(classifier.includes("export function classifyProcessArtworkKind"));
+  assert.ok(artwork.includes("classifyProcessArtworkKind(label, category)"));
+  assert.ok(artwork.includes('<ArtworkSvg label={label} category={category}'));
+  assert.ok(!artwork.includes("MechanicalIconGlyph glyph="));
+  assert.ok(directory.includes('<ProcessDirectoryArtwork label={row.processType}'));
+  assert.ok(!directory.includes('<ProcessIcon processId={row.id} processName={row.processType}'));
+  assert.ok(directory.includes('aria-label="Add / change process logo"'));
+  assert.ok(directory.includes('/ndt|inspection/i.test(row.processType)?"QUALITY / NDT":"GENERAL"'));
+  assert.ok(directory.includes('<span>{row.vendorIds.map'));
+  assert.ok(directory.includes('!/^SYNTHETIC ASTER EXAMPLE PROCESS DEFINITION/i.test(row.notes.trim())'));
+  assert.ok(directory.includes('<span>{row.notes}</span>'));
+  assert.ok(directory.includes('className="process-card-actions"'));
+  assert.ok(css.includes("max-width:64px!important"));
+  assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
+  assert.ok(css.includes('color:#b7f5ff!important;-webkit-text-fill-color:#b7f5ff!important'));
+  assert.ok(css.includes('color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important'));
+  assert.ok(css.includes(".process-card-actions .compact-button:last-child"));
+  assert.ok(css.includes("grid-column:auto!important"));
+  assert.ok(css.includes(".ax-workspace-backbar"));
+  assert.ok(app.includes("Go back to previous module"));
+  assert.ok(studio.includes("Back to module"));
+});
+
 test("Component Master exposes column-wise searchable filters for company, part number, name, revision, drawing and unit", () => {
   const workspace = readFileSync(new URL("../src/ManufacturingMasterWorkspace.tsx", import.meta.url), "utf8");
   for (const key of ["componentCompanyFilters", "componentNumberFilters", "componentNameFilters", "componentRevisionFilters", "componentDrawingFilters", "componentUnitFilters"]) {
@@ -478,9 +534,13 @@ test("Component Master exposes column-wise searchable filters for company, part 
   assert.ok(workspace.includes("componentNumberFilters.includes(c.partNumber)"));
   assert.ok(workspace.includes("componentNameFilters.includes(c.name)"));
   assert.ok(workspace.includes("componentDrawingFilters.includes(c.drawingReference||\"—\")"));
-  assert.ok(workspace.includes('id="component-master-number-filter"'));
-  assert.ok(workspace.includes('id="component-master-name-filter"'));
-  assert.ok(workspace.includes('id="component-master-drawing-filter"'));
+  assert.ok(workspace.includes('id={"component-master-"+componentFilterField+"-filter"}'));
+  assert.ok(workspace.includes("componentFilterOptions[componentFilterField]"));
+  assert.ok(workspace.includes("componentFilterFields.map(field=>"));
+  assert.ok(workspace.includes('data-testid={"component-master-filter-field-"+field.id}'));
+  for (const field of ["company","number","name","revision","drawing","unit"]) {
+    assert.ok(workspace.includes('id:"'+field+'",label:'),"missing Component Master filter facet: "+field);
+  }
 });
 
 test("Purchase Orders exposes column-wise searchable filters and guarded delete-all controls", () => {
@@ -492,6 +552,8 @@ test("Purchase Orders exposes column-wise searchable filters and guarded delete-
   assert.ok(workspace.includes("poIssueDateFilters.includes(p.issueDate||\"—\")"));
   assert.ok(workspace.includes("poDeliveryFilters.includes(p.targetDelivery||\"—\")"));
   assert.ok(workspace.includes("p.lines.some(line=>poComponentFilters.includes(line.componentId))"));
+  assert.ok(workspace.includes('id={"purchase-order-"+poFilterFieldIds[poFilterField]+"-filter"}'));
+  assert.ok(workspace.includes('customer:"customer"'));
   assert.ok(workspace.includes("Delete all Purchase Orders"));
   assert.ok(workspace.includes("Delete all components"));
 });
@@ -1096,9 +1158,10 @@ test("Icon Studio strips saved outline/filled prefixes before rendering Tabler c
   assert.ok(studio.includes("ti ti-" + "${baseName}"));
 });
 
-test("CI skips Electron binary download for frontend, functional and Android jobs only", () => {
+test("CI skips Electron binary download for every Node-only job but not Windows packaging", () => {
   const workflow = readFileSync(new URL("../.github/workflows/build.yml", import.meta.url), "utf8");
-  assert.equal((workflow.match(/ELECTRON_SKIP_BINARY_DOWNLOAD: "1"/g) || []).length, 3);
+  assert.equal((workflow.match(/ELECTRON_SKIP_BINARY_DOWNLOAD: "1"/g) || []).length, 4);
+  assert.ok(workflow.includes("dependency-audit:"), "The dedicated dependency audit must remain a separate job.");
   const windows = workflow.slice(workflow.indexOf("windows-installer:"), workflow.indexOf("android-apk:"));
   assert.ok(!windows.includes("ELECTRON_SKIP_BINARY_DOWNLOAD"));
   const functional = workflow.slice(workflow.indexOf("functional-tests:"), workflow.indexOf("frontend:"));
@@ -1250,7 +1313,7 @@ test("Process Universe sphere nodes reveal a real linked detail panel and can co
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../src/aximach-ui.css", import.meta.url), "utf8");
   assert.ok(scene.includes('aria-controls="process-orbit-selected-details"'));
-  assert.ok(scene.includes("aria-expanded={expandedOperationId===op.id}"));
+  assert.ok(scene.includes("aria-expanded={zone ? zone.operations.some(operation=>operation.id===selectedOperationId) : expandedOperationId===op.id}"));
   assert.ok(universe.includes('id="process-orbit-selected-details"'));
   assert.ok(universe.includes("{expandedOrbitOperation && <section"));
   assert.ok(universe.includes('onClick={() => setExpandedOperationId("")}'));
@@ -1727,12 +1790,21 @@ test("purchase-order deletion retains stand-alone material budgets but removes e
 });
 
 
+test("Factory mobile all-cell graph keeps linked Machining and Grinding adjacent without placing Laser under the arrowhead", () => {
+  const factory = readFileSync(new URL("../src/FactoryFloorLayout.tsx", import.meta.url), "utf8");
+  assert.ok(factory.includes('const machiningIndex=displayedZones.findIndex(zone=>zone.kind==="machining")'));
+  assert.ok(factory.includes('const laserIndex=displayedZones.findIndex(zone=>zone.kind==="laser")'));
+  assert.ok(factory.includes('zone.kind==="machining"?laserIndex:'));
+  assert.ok(factory.includes('zone.kind==="laser"?Math.max(machiningIndex,laserIndex)+1:index'));
+  assert.ok(factory.includes("This changes presentation only"));
+});
+
 test("Process Map keeps route lines visible independently of arrowhead visibility and recalculates Gantt scale", () => {
   const scene = readFileSync(new URL("../src/ProcessScene3D.tsx", import.meta.url), "utf8");
   assert.ok(scene.includes("routeEdges.forEach(edge=>{"));
   assert.ok(scene.includes("if(showArrows){"));
   assert.ok(scene.includes("ganttSegment(i,geometryRows,ganttScale).center"));
-  assert.ok(scene.includes("[geometryRows,mode,ganttScale]"));
+  assert.ok(scene.includes("[geometryRows,mode,ganttScale,factoryZones]"));
   assert.ok(scene.includes("ganttDomain(geometryRows,ganttScale)"));
 });
 
@@ -2656,9 +2728,27 @@ test("scoped user sessions stop WhatsApp bridge polling and clear shared-device 
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.ok(app.includes('const isScopedUser = authMode==="users" && serverSession?.user.role!=="admin";'));
   assert.ok(app.includes('if(isScopedUser){clearUserLocalCache();return;}const local='));
-  assert.ok(app.includes('if(isScopedUser)return {added:0,updated:0};'));
+  assert.ok(app.includes('if(isScopedUser)return {added:0,updated:0,linkedToMaster:0,unassigned:0,withoutNumber:0};'));
+  assert.ok(app.includes("syncWhatsAppContactsToContact360"));
+  assert.ok(app.includes("Import to Contact 360"));
+  assert.ok(!app.includes("syncWhatsAppContactsToVendors"));
+  const contactSync = readFileSync(new URL("../src/contact360Sync.mjs", import.meta.url), "utf8");
+  assert.ok(contactSync.includes("syncWhatsAppContactsIntoData"));
+  assert.ok(contactSync.includes('makeId("contact")'));
+  assert.ok(!contactSync.includes('makeId("vendor")'));
+  assert.ok(contactSync.includes('linkedType: "unassigned"'));
   assert.ok(app.includes('setServerAuthMode("users");clearUserLocalCache();'));
   assert.ok(app.includes('window.dispatchEvent(new Event("aximach-module-records-updated"));'));
+});
+
+test("Contact 360 Import Centre validates real master links and preserves unassigned people", () => {
+  const importer = readFileSync(new URL("../src/IntelligenceWorkspaces.tsx", import.meta.url), "utf8");
+  assert.ok(importer.includes('linkedType==="customer"?current.customers.some(x=>x.id===linkedId)'));
+  assert.ok(importer.includes('linkedType==="company"?current.companies.some(x=>x.id===linkedId)'));
+  assert.ok(importer.includes('linkedType==="vendor"?current.vendors.some(x=>x.id===linkedId)'));
+  assert.ok(importer.includes('linkedType==="unassigned"&&!linkedId'));
+  assert.ok(importer.includes('linkedType==="unassigned"?"":linkedId'));
+  assert.ok(importer.includes('as ContactProfileRecord["linkedType"]'));
 });
 
 test("new sub-process and branch steps use the shared route-inclusion inheritance helper", () => {

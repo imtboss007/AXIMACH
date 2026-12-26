@@ -10,6 +10,8 @@ import { mechanicalComponentSvgForName } from "./MechanicalOperationIcon";
 import { removeComponentDependents, removePurchaseOrderDependents } from "./manufacturingDeletion.mjs";
 import MachineMaintenanceWorkspace from "./MachineMaintenanceWorkspace";
 import { applyResourceUsageEvent } from "./manufacturingResourceCompatibility.mjs";
+import { EXPERIENCE_CHANGE_EVENT, readExperiencePreferences, type AxExperiencePreferences } from "./experience/experiencePreferences";
+import "./company-directory.css";
 
 function componentLogoSource(component: Pick<ComponentRecord, "id" | "name" | "partNumber">): string {
   try {
@@ -37,7 +39,7 @@ async function componentLogoPngBase64(component: Pick<ComponentRecord, "id" | "n
   return canvas.toDataURL("image/png").split(",")[1];
 }
 
-type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; subtab?:string };
+type LinkedNavigationContext = { companyId?: string; poId?: string; poLineId?: string; componentId?: string; subtab?:string; returnTo?:string };
 type Props = {
   navigationContext?: LinkedNavigationContext;
   moduleId: "companies" | "purchasing" | "components";
@@ -86,7 +88,7 @@ const blankLine = (): Omit<PurchaseOrderLine, "id"> => ({ componentId: "", quant
 
 export default function ManufacturingMasterWorkspace({ moduleId, navigationContext, onBack, onNotice, notice, onSelectModule, onOpenIconStudio }: Props) {
   const { data, update, syncStatus } = useManufacturingData();
-  const companies = activeRows(data.companies);
+  const companies = useMemo(() => activeRows(data.companies), [data.companies]);
   const customers = activeRows(data.customers || []);
   const factories = activeRows(data.factories);
   const machines = activeRows(data.machines || []);
@@ -97,11 +99,19 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const maintenanceWorkOrders = activeRows(data.maintenanceWorkOrders || []);
   const machineDowntime = activeRows(data.machineDowntime || []);
   const processDefinitions = activeRows(data.processDefinitions || []);
-  const components = activeRows(data.components);
+  const components = useMemo(() => activeRows(data.components), [data.components]);
   const componentParts = activeRows(data.componentParts || []);
   const orders = activeRows(data.purchaseOrders);
   const [tab, setTab] = useState<"companies" | "factories" | "machines" | "tooling" | "fixtures">("companies");
   const [search, setSearch] = useState("");
+  const [companyPage, setCompanyPage] = useState(0);
+  const [componentPage,setComponentPage]=useState(0);
+  const [experiencePreferences, setExperiencePreferences] = useState<AxExperiencePreferences>(readExperiencePreferences);
+  useEffect(() => {
+    const refresh = () => setExperiencePreferences(readExperiencePreferences());
+    window.addEventListener(EXPERIENCE_CHANGE_EVENT, refresh);
+    return () => window.removeEventListener(EXPERIENCE_CHANGE_EVENT, refresh);
+  }, []);
   const [companyDraft, setCompanyDraft] = useState(blankCompany);
   const [factoryDraft, setFactoryDraft] = useState(blankFactory);
   const [machineDraft, setMachineDraft] = useState(blankMachine);
@@ -114,6 +124,27 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const [showResourceEventForm,setShowResourceEventForm]=useState(false);
   const [componentDraft, setComponentDraft] = useState(blankComponent);
   const [componentPriceInput,setComponentPriceInput]=useState("");
+  const [componentViewMode,setComponentViewMode]=useState<"simple"|"advanced">("simple");
+  const [componentFiltersOpen,setComponentFiltersOpen]=useState(false);
+  const [componentFilterField,setComponentFilterField]=useState<"company"|"number"|"name"|"revision"|"drawing"|"unit">("company");
+  const [showComponentOptionalFields,setShowComponentOptionalFields]=useState(false);
+
+  // Returning to Component Master always starts in the quick-entry workspace.
+  // Advanced is an explicit in-page choice, never a sticky preference.
+  useEffect(() => {
+    if (moduleId === "components") {
+      setComponentViewMode("simple");
+      setComponentPage(0);
+      setComponentFiltersOpen(false);
+      setComponentFilterField("company");
+      setShowComponentOptionalFields(false);
+      setComponentNameFilters([]);
+      setComponentRevisionFilters([]);
+      setComponentDrawingFilters([]);
+      setComponentUnitFilters([]);
+      setSelectedComponentIds([]);
+    }
+  }, [moduleId]);
   const [poDraft, setPoDraft] = useState(blankPO);
   const [poLines, setPoLines] = useState<Array<PurchaseOrderLine>>([]);
   const [companyEditingId, setCompanyEditingId] = useState("");
@@ -137,16 +168,20 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const [poComponentFilters, setPoComponentFilters] = useState<string[]>([]);
   const [poCustomerFilters, setPoCustomerFilters] = useState<string[]>([]);
   const [poStatusFilters, setPoStatusFilters] = useState<string[]>([]);
+  const [poFilterField, setPoFilterField] = useState<"number"|"company"|"issueDate"|"delivery"|"component"|"customer"|"status">("number");
   const [openedPoId, setOpenedPoId] = useState("");
   useEffect(() => {
     if (moduleId === "companies") {
       const target=navigationContext?.companyId?companies.find(row=>row.id===navigationContext.companyId):undefined;
       setTab(navigationContext?.subtab==="machines"?"machines":navigationContext?.subtab==="factories"?"factories":navigationContext?.subtab==="tooling"?"tooling":navigationContext?.subtab==="fixtures"?"fixtures":"companies");
       setSelectedCompanyId(target?.id||"");
+      setCompanyPage(0);
       setSearch(navigationContext?.subtab==="machines"?"":target?.name||"");
     }
     if (moduleId === "purchasing") {
+      setPoFilterField("number");
       setPoCompanyFilters(navigationContext?.companyId ? [navigationContext.companyId] : []);
+      setPoComponentFilters(navigationContext?.componentId ? [navigationContext.componentId] : []);
       setSearch("");
       setOpenedPoId(navigationContext?.poId || "");
     }
@@ -206,6 +241,10 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
       .map(person => [person.name, person.role, person.group, person.phone, person.whatsapp, person.email, person.address, person.history].join(" ")).join(" ");
     return (c.name + " " + c.gstin + " " + c.contactPerson + " " + c.phone + " " + c.email + " " + c.address + " " + people).toLowerCase().includes(search.toLowerCase().trim());
   }), [companies, search, data.contactProfiles]);
+  const COMPANY_DIRECTORY_PAGE_SIZE = 6;
+  const companyPageCount = Math.max(1, Math.ceil(filteredCompanies.length / COMPANY_DIRECTORY_PAGE_SIZE));
+  const visibleCompanies = filteredCompanies.slice(companyPage * COMPANY_DIRECTORY_PAGE_SIZE, (companyPage + 1) * COMPANY_DIRECTORY_PAGE_SIZE);
+  useEffect(() => setCompanyPage(current => Math.min(current, Math.max(0, companyPageCount - 1))), [companyPageCount]);
   const filteredFactories = useMemo(() => factories.filter(f => (f.name + " " + f.address + " " + companyName(f.companyId)).toLowerCase().includes(search.toLowerCase().trim())), [factories, search, data.companies]);
   const filteredMachines = useMemo(() => machines.filter(machine => (!selectedCompanyId||machine.companyId===selectedCompanyId) && [
     machine.assetCode,machine.name,machine.machineType,machine.manufacturer,machine.model,machine.serialNumber,machine.controller,
@@ -221,14 +260,104 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     asset.assetCode,asset.name,asset.fixtureType,asset.manufacturer,asset.model,asset.workholdingType,asset.storageLocation,
     companyName(asset.companyId),factoryName(asset.factoryId),...(asset.machineTypeCapabilities||[])
   ].join(" ").toLowerCase().includes(search.toLowerCase().trim())),[fixtureAssets,selectedCompanyId,search,data.companies,data.factories]);
-  const filteredComponents = useMemo(() => components.filter(c => (c.partNumber + " " + c.name + " " + c.drawingReference + " " + c.revision).toLowerCase().includes(search.toLowerCase().trim())
+  const filteredComponents = useMemo(() => components.filter(c => (c.partNumber + " " + c.name + " " + c.drawingReference + " " + c.revision + " " + companyName(c.companyId||"")).toLowerCase().includes(search.toLowerCase().trim())
     &&(!componentCompanyFilters.length||componentCompanyFilters.includes(c.companyId||""))
     &&(!componentNumberFilters.length||componentNumberFilters.includes(c.partNumber))
     &&(!componentNameFilters.length||componentNameFilters.includes(c.name))
     &&(!componentRevisionFilters.length||componentRevisionFilters.includes(c.revision||"—"))
     &&(!componentDrawingFilters.length||componentDrawingFilters.includes(c.drawingReference||"—"))
-    &&(!componentUnitFilters.length||componentUnitFilters.includes(c.salePriceUnit||"piece"))), [components, search, componentCompanyFilters, componentNumberFilters, componentNameFilters, componentRevisionFilters, componentDrawingFilters, componentUnitFilters]);
-  const filteredOrders = useMemo(() => orders.filter(p => (p.number + " " + companyName(p.companyId) + " " + customerName(p.customerId) + " " + p.lines.map(l => componentName(l.componentId)).join(" ")).toLowerCase().includes(search.toLowerCase().trim())
+    &&(!componentUnitFilters.length||componentUnitFilters.includes(c.salePriceUnit||"piece"))), [components, companies, search, componentCompanyFilters, componentNumberFilters, componentNameFilters, componentRevisionFilters, componentDrawingFilters, componentUnitFilters]);
+  const COMPONENT_MASTER_PAGE_SIZE = 6;
+  const componentPageCount = Math.max(1,Math.ceil(filteredComponents.length/COMPONENT_MASTER_PAGE_SIZE));
+  const visibleComponents = filteredComponents.slice(componentPage*COMPONENT_MASTER_PAGE_SIZE,(componentPage+1)*COMPONENT_MASTER_PAGE_SIZE);
+  useEffect(()=>setComponentPage(current=>Math.min(current,Math.max(0,componentPageCount-1))),[componentPageCount]);
+  useEffect(()=>{setComponentPage(0);},[search,componentCompanyFilters,componentNumberFilters,componentNameFilters,componentRevisionFilters,componentDrawingFilters,componentUnitFilters]);
+  const activeComponentFilterCount = [componentCompanyFilters, componentNumberFilters, componentNameFilters, componentRevisionFilters, componentDrawingFilters, componentUnitFilters].filter(filters => filters.length > 0).length;
+  const componentFilterOptions = useMemo(() => ({
+    company: companies.map(row=>({id:row.id,label:row.name})),
+    number: [...new Set(components.map(row=>row.partNumber).filter(Boolean))].sort().map(value=>({id:value,label:value})),
+    name: [...new Set(components.map(row=>row.name).filter(Boolean))].sort().map(value=>({id:value,label:value})),
+    revision: [...new Set(components.map(row=>row.revision||"—"))].sort().map(value=>({id:value,label:value})),
+    drawing: [...new Set(components.map(row=>row.drawingReference||"—"))].sort().map(value=>({id:value,label:value})),
+    unit: ["piece","set"].map(value=>({id:value,label:value==="piece"?"Per piece":"Per set"}))
+  }),[companies,components]);
+  const componentFilterFieldLabels = {
+    company:"Company",number:"Component number",name:"Component name",
+    revision:"Revision",drawing:"Drawing reference",unit:"Unit"
+  };
+  const selectedComponentFilterValues = componentFilterField==="company"?componentCompanyFilters:
+    componentFilterField==="number"?componentNumberFilters:
+    componentFilterField==="name"?componentNameFilters:
+    componentFilterField==="revision"?componentRevisionFilters:
+    componentFilterField==="drawing"?componentDrawingFilters:componentUnitFilters;
+  const setActiveComponentFilterValues = (next:string[]) => {
+    if(componentFilterField==="company")setComponentCompanyFilters(next);
+    else if(componentFilterField==="number")setComponentNumberFilters(next);
+    else if(componentFilterField==="name")setComponentNameFilters(next);
+    else if(componentFilterField==="revision")setComponentRevisionFilters(next);
+    else if(componentFilterField==="drawing")setComponentDrawingFilters(next);
+    else setComponentUnitFilters(next);
+  };
+  const componentFilterCounts = {
+    company:componentCompanyFilters.length,number:componentNumberFilters.length,name:componentNameFilters.length,
+    revision:componentRevisionFilters.length,drawing:componentDrawingFilters.length,unit:componentUnitFilters.length
+  };
+  const componentFilterFields:Array<{id:typeof componentFilterField;label:string}>=[
+    {id:"company",label:"Company"},{id:"number",label:"Part number"},{id:"name",label:"Name"},
+    {id:"revision",label:"Revision"},{id:"drawing",label:"Drawing"},{id:"unit",label:"Unit"}
+  ];
+  const poFilterFieldLabels = {
+    number:"PO number",company:"Company",issueDate:"Issue date",delivery:"Target delivery",
+    component:"Component",customer:"Customer / buyer",status:"PO status"
+  } as const;
+  const poFilterOptions = useMemo(() => ({
+    number:[...new Set(orders.map(row=>row.number).filter(Boolean))].sort().map(value=>({id:value,label:value})),
+    company:companies.map(row=>({id:row.id,label:row.name})),
+    issueDate:[...new Set(orders.map(row=>row.issueDate||"—"))].sort().map(value=>({id:value,label:value})),
+    delivery:[...new Set(orders.map(row=>row.targetDelivery||"—"))].sort().map(value=>({id:value,label:value})),
+    component:components.map(row=>({id:row.id,label:row.partNumber+" · "+row.name})),
+    customer:customers.map(row=>({id:row.id,label:row.displayName||row.legalName})),
+    status:[...new Set(orders.map(row=>row.status).filter(Boolean))].sort().map(value=>({id:value,label:value}))
+  }),[orders,companies,components,customers]);
+  const poFilterFieldIds = {
+    number:"number",company:"company",issueDate:"issue-date",delivery:"delivery",
+    component:"component",customer:"customer",status:"status"
+  } as const;
+  const poFilterCounts = {
+    number:poNumberFilters.length,company:poCompanyFilters.length,issueDate:poIssueDateFilters.length,
+    delivery:poDeliveryFilters.length,component:poComponentFilters.length,customer:poCustomerFilters.length,
+    status:poStatusFilters.length
+  };
+  const poFilterSelectionCount = Object.values(poFilterCounts).reduce((sum,value)=>sum+value,0);
+  const selectedPoFilterValues = poFilterField==="number"?poNumberFilters:
+    poFilterField==="company"?poCompanyFilters:
+    poFilterField==="issueDate"?poIssueDateFilters:
+    poFilterField==="delivery"?poDeliveryFilters:
+    poFilterField==="component"?poComponentFilters:
+    poFilterField==="customer"?poCustomerFilters:poStatusFilters;
+  const setActivePoFilterValues = (next:string[]) => {
+    if(poFilterField==="number")setPoNumberFilters(next);
+    else if(poFilterField==="company")setPoCompanyFilters(next);
+    else if(poFilterField==="issueDate")setPoIssueDateFilters(next);
+    else if(poFilterField==="delivery")setPoDeliveryFilters(next);
+    else if(poFilterField==="component")setPoComponentFilters(next);
+    else if(poFilterField==="customer")setPoCustomerFilters(next);
+    else setPoStatusFilters(next);
+  };
+  const clearPoFilters = () => {
+    setSearch("");setPoCompanyFilters([]);setPoNumberFilters([]);setPoIssueDateFilters([]);
+    setPoDeliveryFilters([]);setPoComponentFilters([]);setPoCustomerFilters([]);setPoStatusFilters([]);
+    setPoFilterField("number");
+  };
+  const poFilterFields:Array<{id:typeof poFilterField;label:string}>=[
+    {id:"number",label:"PO no."},{id:"company",label:"Company"},{id:"issueDate",label:"Issue date"},
+    {id:"delivery",label:"Delivery"},{id:"component",label:"Component"},{id:"customer",label:"Buyer"},
+    {id:"status",label:"Status"}
+  ];
+  const filteredOrders = useMemo(() => orders.filter(p => [
+      p.number,companyName(p.companyId),customerName(p.customerId),p.status,p.issueDate,p.targetDelivery,
+      ...p.lines.map(line=>componentName(line.componentId))
+    ].join(" ").toLowerCase().includes(search.toLowerCase().trim())
     &&(!poCompanyFilters.length||poCompanyFilters.includes(p.companyId||""))
     &&(!poNumberFilters.length||poNumberFilters.includes(p.number))
     &&(!poIssueDateFilters.length||poIssueDateFilters.includes(p.issueDate||"—"))
@@ -244,9 +373,24 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
   const selectedPOFirstLine=selectedPOActiveLines.length===1?selectedPOActiveLines[0]:undefined;
   const selectedPOContext:LinkedNavigationContext={companyId:selectedPOForNavigation?.companyId,poId:selectedPOForNavigation?.id,poLineId:selectedPOFirstLine?.id,componentId:selectedPOFirstLine?.componentId};
 
+  const changeComponentViewMode = (mode:"simple"|"advanced") => {
+    setComponentViewMode(mode);
+    setComponentPage(0);
+    setComponentFiltersOpen(false);
+    if(mode==="simple"){
+      setComponentCompanyFilters(navigationContext?.companyId?[navigationContext.companyId]:[]);
+      setComponentNumberFilters(navigationContext?.componentId?[components.find(row=>row.id===navigationContext.componentId)?.partNumber||""]:[]);
+      setComponentNameFilters([]);
+      setComponentRevisionFilters([]);
+      setComponentDrawingFilters([]);
+      setComponentUnitFilters([]);
+      setSelectedComponentIds([]);
+      setShowComponentOptionalFields(false);
+    }
+  };
   const resetForms = () => {
     setShowForm(false); setCompanyEditingId(""); setFactoryEditingId(""); setMachineEditingId(""); setComponentEditingId(""); setPoEditingId("");
-    setCompanyDraft(blankCompany()); setFactoryDraft(blankFactory()); setMachineDraft(blankMachine()); setToolingDraft(blankTooling()); setToolingEditingId(""); setFixtureDraft(blankFixture()); setFixtureEditingId(""); setResourceEventDraft(blankResourceEvent()); setShowResourceEventForm(false); setComponentDraft(blankComponent()); setComponentPriceInput(""); setPoDraft(blankPO()); setPoLines([]);
+    setCompanyDraft(blankCompany()); setFactoryDraft(blankFactory()); setMachineDraft(blankMachine()); setToolingDraft(blankTooling()); setToolingEditingId(""); setFixtureDraft(blankFixture()); setFixtureEditingId(""); setResourceEventDraft(blankResourceEvent()); setShowResourceEventForm(false); setComponentDraft(blankComponent()); setComponentPriceInput(""); setShowComponentOptionalFields(false); setPoDraft(blankPO()); setPoLines([]);
   };
   const beginAdd = () => {
     resetForms();
@@ -259,6 +403,7 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
       if (tab === "fixtures") setFixtureDraft({...blankFixture(),companyId,factoryId});
     }
     if (moduleId === "purchasing") setPoLines([{ ...blankLine(), id: makeId("line") }]);
+    if (moduleId === "components" && companies.length === 1) setComponentDraft({...blankComponent(),companyId:companies[0].id});
     setShowForm(true);
   };
   const saveCompany = () => {
@@ -530,50 +675,91 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
     ? tab === "machines" ? "Register owned machines by company and factory, record technical limits and map supported Process Directory operations." : tab === "tooling" ? "Register cutting tools, holders and tooling assets; track tool life, regrinds, inspections, machine/process compatibility and auditable use." : tab === "fixtures" ? "Register jigs, fixtures and workholding; track machine/component compatibility, usage cycles, setup information and inspections." : "Maintain company name, GST, contact person, email and address; records link by stable IDs."
     : moduleId === "purchasing"
       ? "Create each PO once and add multiple component lines; every line stores component ID, quantity and target delivery."
-      : "Create each part number once with drawing revision/reference and a master price per piece or set; reuse the linked record in every order and route.";
+      : componentViewMode==="simple" ? "Search a part, add a new one, or open its process plan." : "Maintain part identity, drawings, revision and pricing once, then reuse the component in purchase orders and production routes.";
 
-  return <section className="workspace-page module-functional-page master-data-page">
+  return <section className={"workspace-page module-functional-page master-data-page "+(moduleId==="companies"?"company-directory-page ":"")+(moduleId==="purchasing"?"purchase-order-page ":"")+(moduleId==="components"?"component-master-page":"")} data-component-view={moduleId==="components"?componentViewMode:undefined} data-ax-motion={experiencePreferences.motion} data-ax-vfx={experiencePreferences.vfx}>
     {notice && <div className="notice-banner"><Check size={16}/><span>{notice}</span><button onClick={() => onNotice("")} aria-label="Dismiss notice"><X size={15}/></button></div>}
     <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button><span className={"demo-pill " + (syncStatus === "synced" ? "scheduler-connected" : "")}><i/> {syncStatus === "synced" ? "SHARED SERVER DATA" : syncStatus === "syncing" ? "SYNCING DATA" : syncStatus === "error" ? "SYNC ERROR · LOCAL COPY KEPT" : "LOCAL DATA · SERVER NOT CONNECTED"}</span></div>
-    <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> MASTER RECORDS / LINKED DATA</div><h1>{header}<span>.</span></h1><p>{description}</p></div>
+    <div className="workspace-title-row"><div>{moduleId!=="components" && <div className="eyebrow"><span className="eyebrow-mark"/> MASTER RECORDS / LINKED DATA</div>}<h1>{header}<span>.</span></h1><p>{description}</p></div>
+      
       <div className="workspace-title-actions">
-        {moduleId === "components" && <button className="button-quiet" disabled={!selectedComponentForNavigation} onClick={() => onSelectModule("costing",selectedComponentContext)}><CircleDollarSign size={15}/> Component costing</button>}
+        {moduleId === "components" && <div className="component-master-view-toggle" role="group" aria-label="Component Master view"><button type="button" aria-pressed={componentViewMode==="simple"} className={componentViewMode==="simple"?"is-active":""} onClick={()=>changeComponentViewMode("simple")}>Simple</button><button type="button" aria-pressed={componentViewMode==="advanced"} className={componentViewMode==="advanced"?"is-active":""} onClick={()=>changeComponentViewMode("advanced")}>Advanced</button></div>}
+        {moduleId === "components" && componentViewMode==="advanced" && <button className="button-quiet" disabled={!selectedComponentForNavigation} onClick={() => onSelectModule("costing",selectedComponentContext)}><CircleDollarSign size={15}/> Component costing</button>}
         {moduleId === "purchasing" && <button className="button-quiet" disabled={!selectedPOForNavigation} onClick={() => onSelectModule("process-map",selectedPOContext)}><ArrowRight size={15}/> Open Process Map</button>}
-        <button className="button-primary" onClick={beginAdd}><Plus size={15}/> {moduleId === "companies" ? (tab === "factories" ? "Add Factory" : tab === "machines" ? "Add Machine" : tab === "tooling" ? "Add Tooling" : tab === "fixtures" ? "Add Fixture" : "Add Company") : moduleId === "purchasing" ? "Create Purchase Order" : "Add Component"}</button>
+        <button className={"button-primary "+(moduleId==="companies"?"company-directory-add-button":"")} onClick={beginAdd}><Plus size={15}/> {moduleId === "companies" ? (tab === "factories" ? "Add Factory" : tab === "machines" ? "Add Machine" : tab === "tooling" ? "Add Tooling" : tab === "fixtures" ? "Add Fixture" : "Add Company") : moduleId === "purchasing" ? "Create Purchase Order" : "Add Component"}</button>
       </div>
     </div>
-    {moduleId === "companies" && <div className="costing-tabs">
+    {moduleId === "companies" && <div className={"costing-tabs "+(moduleId==="companies"?"company-directory-tabs":"")}>
       <button className={tab === "companies" ? "costing-tab-active" : ""} onClick={() => { setTab("companies"); resetForms(); }}><Building2 size={15}/> Companies ({companies.length})</button>
       <button className={tab === "factories" ? "costing-tab-active" : ""} onClick={() => { setTab("factories"); resetForms(); }}><Factory size={15}/> Factories ({factories.length})</button>
       <button className={tab === "machines" ? "costing-tab-active" : ""} onClick={() => { setTab("machines"); resetForms(); setSearch(""); }}><Cog size={15}/> Machines ({machines.length})</button>
       <button className={tab === "tooling" ? "costing-tab-active" : ""} onClick={() => { setTab("tooling"); resetForms(); setSearch(""); }}><Wrench size={15}/> Tooling ({toolingAssets.length})</button>
       <button className={tab === "fixtures" ? "costing-tab-active" : ""} onClick={() => { setTab("fixtures"); resetForms(); setSearch(""); }}><Gauge size={15}/> Fixtures ({fixtureAssets.length})</button>
     </div>}
-    <div className="module-action-bar"><label className="module-record-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder={"Search " + header.toLowerCase() + "…"}/></label><span className="module-number">{moduleId === "companies" ? tab === "companies" ? companies.length + " COMPANIES" : tab === "factories" ? factories.length + " FACTORIES" : tab === "machines" ? machines.length + " MACHINES" : tab === "tooling" ? toolingAssets.length + " TOOLING ASSETS" : fixtureAssets.length + " FIXTURES" : moduleId === "purchasing" ? orders.length + " ORDERS" : components.length + " COMPONENTS"}</span></div>
-    {moduleId === "components" && <section className="surface-panel master-column-filters"><div className="panel-heading"><div><h3>Component Master filters</h3><p>Column-wise search and multi-select for the actual company, part number, component name, revision, drawing and unit values.</p></div><button className="button-quiet compact-button" onClick={()=>{setSearch("");setComponentCompanyFilters([]);setComponentNumberFilters([]);setComponentNameFilters([]);setComponentRevisionFilters([]);setComponentDrawingFilters([]);setComponentUnitFilters([]);}}>Clear all filters</button></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="component-master-company-filter" label="Company" options={companies.map(row=>({id:row.id,label:row.name}))} selected={componentCompanyFilters} onChange={setComponentCompanyFilters} emptyMeansAll/><SearchableMultiSelect id="component-master-number-filter" label="Component number" options={[...new Set(components.map(row=>row.partNumber).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={componentNumberFilters} onChange={setComponentNumberFilters} emptyMeansAll/><SearchableMultiSelect id="component-master-name-filter" label="Component name" options={[...new Set(components.map(row=>row.name).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={componentNameFilters} onChange={setComponentNameFilters} emptyMeansAll/><SearchableMultiSelect id="component-master-revision-filter" label="Revision" options={[...new Set(components.map(row=>row.revision||"—"))].sort().map(value=>({id:value,label:value}))} selected={componentRevisionFilters} onChange={setComponentRevisionFilters} emptyMeansAll/><SearchableMultiSelect id="component-master-drawing-filter" label="Drawing reference" options={[...new Set(components.map(row=>row.drawingReference||"—"))].sort().map(value=>({id:value,label:value}))} selected={componentDrawingFilters} onChange={setComponentDrawingFilters} emptyMeansAll/><SearchableMultiSelect id="component-master-unit-filter" label="Unit" options={["piece","set"].map(value=>({id:value,label:value==="piece"?"Per piece":"Per set"}))} selected={componentUnitFilters} onChange={setComponentUnitFilters} emptyMeansAll/></div></section>}
-    {moduleId === "purchasing" && <section className="surface-panel master-column-filters"><div className="panel-heading"><div><h3>Purchase Orders filters</h3><p>Column-wise search and multi-select for PO number, company, issue date, target delivery, component and status.</p></div><button className="button-quiet compact-button" onClick={()=>{setSearch("");setPoCompanyFilters([]);setPoNumberFilters([]);setPoIssueDateFilters([]);setPoDeliveryFilters([]);setPoComponentFilters([]);setPoCustomerFilters([]);setPoStatusFilters([]);}}>Clear all filters</button></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="purchase-order-number-filter" label="PO number" options={[...new Set(orders.map(row=>row.number).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={poNumberFilters} onChange={setPoNumberFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-company-filter" label="Company" options={companies.map(row=>({id:row.id,label:row.name}))} selected={poCompanyFilters} onChange={setPoCompanyFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-issue-date-filter" label="Issue date" options={[...new Set(orders.map(row=>row.issueDate||"—"))].sort().map(value=>({id:value,label:value}))} selected={poIssueDateFilters} onChange={setPoIssueDateFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-delivery-filter" label="Target delivery" options={[...new Set(orders.map(row=>row.targetDelivery||"—"))].sort().map(value=>({id:value,label:value}))} selected={poDeliveryFilters} onChange={setPoDeliveryFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-component-filter" label="Component" options={components.map(row=>({id:row.id,label:row.partNumber+" · "+row.name}))} selected={poComponentFilters} onChange={setPoComponentFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-customer-filter" label="Customer / buyer" options={customers.map(row=>({id:row.id,label:row.displayName||row.legalName}))} selected={poCustomerFilters} onChange={setPoCustomerFilters} emptyMeansAll/><SearchableMultiSelect id="purchase-order-status-filter" label="PO status" options={[...new Set(orders.map(row=>row.status).filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={poStatusFilters} onChange={setPoStatusFilters} emptyMeansAll/></div></section>}
-    {moduleId === "components" && <div className="module-action-bar po-bulk-actions">
-      <label><input type="checkbox" checked={filteredComponents.length>0&&filteredComponents.every(row=>selectedComponentIds.includes(row.id))} onChange={event=>setSelectedComponentIds(event.target.checked?[...new Set([...selectedComponentIds,...filteredComponents.map(row=>row.id)])]:selectedComponentIds.filter(id=>!filteredComponents.some(row=>row.id===id)))} /> Select all visible</label>
-      <span className="module-number">{selectedComponentIds.filter(id=>components.some(row=>row.id===id)).length} SELECTED</span>
-      <button className="button-primary compact-button" disabled={!selectedComponentIds.length} onClick={()=>exportComponentsPdf(components.filter(row=>selectedComponentIds.includes(row.id)))}>Selected PDF</button>
-      <button className="button-quiet compact-button" disabled={!selectedComponentIds.length} onClick={()=>void exportComponentsExcel(components.filter(row=>selectedComponentIds.includes(row.id)))}>Selected Excel</button>
-      <button className="button-quiet compact-button" onClick={()=>exportComponentsPdf(components)}>All PDF</button>
-      <button className="button-quiet compact-button" onClick={()=>void exportComponentsExcel(components)}>All Excel</button>
-      <button className="button-danger compact-button" disabled={!selectedComponentIds.length} onClick={()=>deleteComponents(selectedComponentIds)}><Trash2 size={13}/> Delete selected</button>
-      <button className="button-danger compact-button" disabled={!components.length} onClick={()=>deleteComponents(components.map(row=>row.id))}>Delete all components</button>
-      <button className="button-quiet compact-button" disabled={!selectedComponentIds.length} onClick={()=>setSelectedComponentIds([])}>Clear selection</button>
-    </div>}
-    {moduleId === "purchasing" && <div className="module-action-bar po-bulk-actions">
-      <label><input type="checkbox" checked={filteredOrders.length>0 && filteredOrders.every(order=>selectedPoIds.includes(order.id))} onChange={event=>setSelectedPoIds(event.target.checked?[...new Set([...selectedPoIds,...filteredOrders.map(order=>order.id)])]:selectedPoIds.filter(id=>!filteredOrders.some(order=>order.id===id)))} /> Select all visible</label>
-      <span className="module-number">{selectedPoIds.filter(id=>orders.some(order=>order.id===id)).length} SELECTED</span>
-      <button className="button-primary compact-button" disabled={!selectedPoIds.length} onClick={()=>exportPurchaseOrdersPdf(orders.filter(order=>selectedPoIds.includes(order.id)))}><FileDown size={14}/> Selected PDF</button>
-      <button className="button-quiet compact-button" disabled={!selectedPoIds.length} onClick={()=>void exportPurchaseOrdersExcel(orders.filter(order=>selectedPoIds.includes(order.id)))}>Selected Excel</button>
-      <button className="button-quiet compact-button" onClick={()=>exportPurchaseOrdersPdf(orders)}>All PDF</button>
-      <button className="button-quiet compact-button" onClick={()=>void exportPurchaseOrdersExcel(orders)}>All Excel</button>
-      <button className="button-danger compact-button" disabled={!selectedPoIds.length} onClick={()=>deletePurchaseOrders(selectedPoIds)}><Trash2 size={13}/> Delete selected</button>
-      <button className="button-danger compact-button" disabled={!orders.length} onClick={()=>deletePurchaseOrders(orders.map(row=>row.id))}>Delete all Purchase Orders</button>
-      <button className="button-quiet compact-button" disabled={!selectedPoIds.length} onClick={()=>setSelectedPoIds([])}>Clear selection</button>
-    </div>}
+    <div className={"module-action-bar "+(moduleId==="companies"?"company-directory-search-bar":"")}><label className="module-record-search"><Search size={16}/><input value={search} onChange={e => {setSearch(e.target.value);setCompanyPage(0);setComponentPage(0);}} placeholder={moduleId==="components"?"Search part number, name or company…":"Search " + header.toLowerCase() + "…"}/></label><span className="module-number">{moduleId === "companies" ? tab === "companies" ? companies.length + " COMPANIES" : tab === "factories" ? factories.length + " FACTORIES" : tab === "machines" ? machines.length + " MACHINES" : tab === "tooling" ? toolingAssets.length + " TOOLING ASSETS" : fixtureAssets.length + " FIXTURES" : moduleId === "purchasing" ? orders.length + " ORDERS" : filteredComponents.length + " OF " + components.length + " COMPONENTS"}</span></div>
+    {moduleId === "components" && componentViewMode==="advanced" && <section className="surface-panel master-column-filters">
+      <div className="component-master-filter-header">
+        <div><h3>Filter components</h3><p>Refine the register by company, part number, name, revision, drawing or unit.</p></div>
+        <button className="button-quiet compact-button" disabled={!search && activeComponentFilterCount===0} onClick={()=>{setSearch("");setComponentCompanyFilters([]);setComponentNumberFilters([]);setComponentNameFilters([]);setComponentRevisionFilters([]);setComponentDrawingFilters([]);setComponentUnitFilters([]);setComponentFilterField("company");}}>Clear filters</button>
+      </div>
+      <details className="component-master-filters-disclosure" onToggle={event=>setComponentFiltersOpen(event.currentTarget.open)}>
+        <summary><strong>Column filters</strong><span className="component-master-filter-status">{activeComponentFilterCount===0?"No filters applied":activeComponentFilterCount+" active"}</span><span className="component-master-filter-count">6 fields</span></summary>
+        {componentFiltersOpen&&<div className="component-master-filter-content">
+          <div className="component-master-filter-fields" role="group" aria-label="Filter component records by">
+            {componentFilterFields.map(field=>{
+              const count=componentFilterCounts[field.id];
+              return <button type="button" key={field.id} data-testid={"component-master-filter-field-"+field.id} className={componentFilterField===field.id?"is-active":""}
+                aria-pressed={componentFilterField===field.id}
+                onClick={()=>setComponentFilterField(field.id)}>
+                <span>{field.label}</span>{count>0&&<b>{count}</b>}
+              </button>;
+            })}
+          </div>
+          <SearchableMultiSelect
+            id={"component-master-"+componentFilterField+"-filter"}
+            label={componentFilterFieldLabels[componentFilterField]}
+            options={componentFilterOptions[componentFilterField]}
+            selected={selectedComponentFilterValues}
+            onChange={setActiveComponentFilterValues}
+            emptyMeansAll
+            maxResults={100}
+          />
+        </div>}
+      </details>
+    </section>}
+    {moduleId === "purchasing" && <details className="directory-filter-disclosure po-filter-disclosure" data-testid="purchase-order-filter-disclosure">
+      <summary><span>Filter purchase orders</span><small>{poFilterSelectionCount}{poFilterSelectionCount===1?" selection":" selections"} · {filteredOrders.length} matching orders</small></summary>
+      <section className="surface-panel master-column-filters">
+        <div className="po-filter-panel-heading">
+          <div><h3>Filter purchase orders</h3><p>Choose a field, then search and select matching values.</p></div>
+          <button className="button-quiet compact-button" type="button" onClick={clearPoFilters}>Reset filters</button>
+        </div>
+        <div className="po-filter-fields" role="group" aria-label="Purchase order filter field">
+          {poFilterFields.map(field=>{
+            const count=poFilterCounts[field.id];
+            return <button type="button" key={field.id} className={poFilterField===field.id?"is-active":""}
+              aria-pressed={poFilterField===field.id} data-testid={"purchase-order-filter-field-"+field.id}
+              onClick={()=>setPoFilterField(field.id)}>
+              <span>{field.label}</span>{count>0&&<b>{count}</b>}
+            </button>;
+          })}
+        </div>
+        <div className="po-filter-active-picker">
+          <SearchableMultiSelect
+            id={"purchase-order-"+poFilterFieldIds[poFilterField]+"-filter"}
+            label={poFilterFieldLabels[poFilterField]}
+            options={poFilterOptions[poFilterField]}
+            selected={selectedPoFilterValues}
+            onChange={setActivePoFilterValues}
+            emptyMeansAll
+            maxResults={100}
+          />
+        </div>
+        <p className="po-filter-result">Showing {filteredOrders.length} of {orders.length} saved purchase orders</p>
+      </section>
+    </details>}
+    
+
 
     {showForm && <section className="surface-panel module-record-form-panel">
       <div className="panel-heading"><div><h3>{moduleId === "companies" ? toolingEditingId ? "Edit tooling asset" : fixtureEditingId ? "Edit fixture" : machineEditingId ? "Edit machine" : companyEditingId ? "Edit company" : factoryEditingId ? "Edit factory" : tab === "tooling" ? "New tooling asset" : tab === "fixtures" ? "New fixture" : tab === "machines" ? "New machine" : tab === "companies" ? "New company" : "New factory" : moduleId === "purchasing" ? poEditingId ? "Edit purchase order" : "New purchase order" : componentEditingId ? "Edit component" : "New component"}</h3><p>Required fields are checked before the record is saved.</p></div><button className="icon-control" onClick={resetForms} aria-label="Close form"><X size={15}/></button></div>
@@ -679,21 +865,19 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
         <small className="field-hint module-form-wide">Fixture cycles are updated by logged production-use events. Failed inspection or reaching the cycle limit removes the fixture from new operation assignments.</small>
         <div className="module-form-actions"><button className="button-primary" onClick={saveFixtureAsset}><Check size={14}/> Save fixture</button><button className="button-quiet" onClick={resetForms}>Cancel</button></div>
       </div>}
-      {moduleId === "components" && <div className="module-record-form">
-        <div className="module-form-wide component-form-identity"><ComponentIcon componentId={componentEditingId || undefined} componentName={componentDraft.name+" "+componentDraft.partNumber}/><span><strong>Component mechanical logo</strong><small>Generated from part name and number; assign or customise it in the global Logo Studio after saving the master record.</small></span></div>
+      {moduleId === "components" && <div className="module-record-form component-master-form">
+        {componentViewMode==="advanced" && <div className="module-form-wide component-form-identity"><ComponentIcon componentId={componentEditingId || undefined} componentName={componentDraft.name+" "+componentDraft.partNumber}/><span><strong>Component mechanical logo</strong><small>Generated from part name and number; assign or customise it in the global Logo Studio after saving the master record.</small></span></div>}
         <SearchablePicker id="component-company" label="Company *" value={componentDraft.companyId || ""} placeholder="Type company name…" options={companies.map(c=>({id:c.id,label:c.name}))} onChange={companyId=>setComponentDraft({...componentDraft,companyId})}/>
         <label>Component / part number *<input value={componentDraft.partNumber} onChange={e => setComponentDraft({ ...componentDraft, partNumber: e.target.value })} placeholder="Customer or internal part number"/></label>
         <label>Component name *<input value={componentDraft.name} onChange={e => setComponentDraft({ ...componentDraft, name: e.target.value })} placeholder="Actual component name"/></label>
-        <label>Drawing revision<input value={componentDraft.revision} onChange={e => setComponentDraft({ ...componentDraft, revision: e.target.value })} placeholder="e.g. Rev A"/></label>
-        
-        <label>Drawing number / file reference<input value={componentDraft.drawingReference} onChange={e => setComponentDraft({ ...componentDraft, drawingReference: e.target.value })} placeholder="Drawing reference"/></label>
-        <label>Component price (₹)<input type="text" inputMode="decimal" value={componentPriceInput} onChange={e=>setComponentPriceInput(e.target.value)} placeholder="Enter price; leave blank if not quoted"/></label>
-        <label>Price unit<select value={componentDraft.salePriceUnit || "piece"} onChange={e=>setComponentDraft({...componentDraft,salePriceUnit:e.target.value as "piece"|"set"})}><option value="piece">Per piece</option><option value="set">Per set</option></select></label>
-        
-        
-        
-        
-        <label className="module-form-wide">Notes<input value={componentDraft.notes} onChange={e => setComponentDraft({ ...componentDraft, notes: e.target.value })} placeholder="Optional engineering / purchase notes"/></label>
+        <button type="button" className="component-master-optional-toggle module-form-wide" hidden={componentViewMode==="advanced"} aria-expanded={showComponentOptionalFields} onClick={()=>setShowComponentOptionalFields(value=>!value)}>{showComponentOptionalFields?"Hide optional details":"Add optional details"} <span>{showComponentOptionalFields?"−":"+"}</span></button>
+        <div className={"component-master-optional-fields module-form-wide"+(componentViewMode==="advanced"||showComponentOptionalFields?" is-open":"")}>
+          <label>Drawing revision<input value={componentDraft.revision} onChange={e => setComponentDraft({ ...componentDraft, revision: e.target.value })} placeholder="e.g. Rev A"/></label>
+          <label>Drawing number / file reference<input value={componentDraft.drawingReference} onChange={e => setComponentDraft({ ...componentDraft, drawingReference: e.target.value })} placeholder="Drawing reference"/></label>
+          <label>Component price (₹)<input type="text" inputMode="decimal" value={componentPriceInput} onChange={e=>setComponentPriceInput(e.target.value)} placeholder="Leave blank until quoted"/></label>
+          <label>Price unit<select value={componentDraft.salePriceUnit || "piece"} onChange={e=>setComponentDraft({...componentDraft,salePriceUnit:e.target.value as "piece"|"set"})}><option value="piece">Per piece</option><option value="set">Per set</option></select></label>
+          <label className="module-form-wide">Notes<input value={componentDraft.notes} onChange={e => setComponentDraft({ ...componentDraft, notes: e.target.value })} placeholder="Optional engineering / purchase notes"/></label>
+        </div>
         <div className="module-form-actions"><button className="button-primary" onClick={saveComponent}><Check size={14}/> Save component</button><button className="button-quiet" onClick={resetForms}>Cancel</button></div>
       </div>}
       {moduleId === "purchasing" && <div className="module-record-form">
@@ -740,9 +924,44 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
         <div className="module-form-actions"><button className="button-primary" onClick={saveResourceUsage}><ClipboardCheck size={14}/> Save audited event</button><button className="button-quiet" onClick={()=>setShowResourceEventForm(false)}>Cancel</button></div>
       </div>
     </section>}
-    <div className="module-workbench-grid"><section className="surface-panel module-records-panel">
-      <div className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> ACTIVE MASTER DATA</div><h3>{header}</h3><p>Only records you or your imports have saved appear here.</p></div></div>
-      {moduleId === "companies" && (tab === "companies" || tab === "factories") && (tab === "companies" ? filteredCompanies.length ? <div className="module-record-list">{filteredCompanies.map(row => <article className="module-record-card" key={row.id}><div className="module-record-mark"><Building2 size={18}/></div><div className="module-record-copy"><strong>{row.name}</strong><span>{row.gstin || "GSTIN not entered"} · {row.contactPerson || "Contact person not entered"} · {row.phone || "Phone not entered"}</span><p>{row.email || "No email entered"} · {row.address || "No address entered"} {row.notes ? "· " + row.notes : ""}</p>{companyContacts.some(person=>person.linkedId===row.id)&&<small>Other contacts: {companyContacts.filter(person=>person.linkedId===row.id).map(person=>person.name+(person.group?" · "+person.group:"")).join(", ")}</small>}</div><div className="module-record-card-actions"><button onClick={() => editCompany(row)}>Edit</button><button onClick={() => onSelectModule("purchasing",{companyId:row.id})}>Purchase Orders</button><button onClick={() => archive("companies", row.id)}>Archive</button></div></article>)}</div> : <div className="module-empty-state"><Building2 size={28}/><h3>No companies added</h3><p>No placeholder company is preloaded. Add your actual company once and reuse it across all purchase orders and routes.</p><button className="button-primary" onClick={beginAdd}><Plus size={14}/> Add your company</button></div> : filteredFactories.length ? <div className="module-record-list">{filteredFactories.map(row => <article className="module-record-card" key={row.id}><div className="module-record-mark"><Factory size={18}/></div><div className="module-record-copy"><strong>{row.name}</strong><span>{companyName(row.companyId||"")}</span><p>{row.address || "No address entered"} · {row.contactPhone || "No contact phone"}</p></div><div className="module-record-card-actions"><button onClick={() => editFactory(row)}>Edit</button><button onClick={() => archive("factories", row.id)}>Archive</button></div></article>)}</div> : <div className="module-empty-state"><Factory size={28}/><h3>No factories added</h3><p>Add a factory and link it to its parent company.</p><button className="button-primary" disabled={!companies.length} onClick={beginAdd}><Plus size={14}/> Add factory</button></div>)}
+    <div className={"module-workbench-grid "+(moduleId==="companies"?"company-directory-workbench":"")}><section className="surface-panel module-records-panel">
+      <div className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> {moduleId==="purchasing"?"PURCHASE ORDER REGISTER":"ACTIVE MASTER DATA"}</div><h3>{header}</h3><p>Only records you or your imports have saved appear here.</p></div></div>
+      {moduleId === "companies" && (tab === "companies" || tab === "factories") && (tab === "companies" ? filteredCompanies.length ? <> <div className="module-record-list company-directory-grid">{visibleCompanies.map(row => {
+          const linkedContacts=companyContacts.filter(person=>person.linkedId===row.id);
+          const linkedContactCount=linkedContacts.length+(row.contactPerson?.trim()?1:0);
+          const linkedOrderCount=orders.filter(order=>order.companyId===row.id).length;
+          return <article className="module-record-card company-directory-card" key={row.id} data-record-id={row.id}>
+            <div className="module-record-mark"><Building2 size={20}/></div>
+            <div className="module-record-copy company-directory-copy">
+              <div className="company-directory-card-title"><strong>{row.name}</strong><span className="company-directory-record-type">Company master</span></div>
+              <div className="company-directory-facts">
+                <div><small>GSTIN</small><span>{row.gstin||"Not entered"}</span></div>
+                <div><small>Primary contact</small><span>{row.contactPerson||"Not entered"}</span></div>
+                <div><small>Phone</small><span>{row.phone||"Not entered"}</span></div>
+              </div>
+              <div className="company-directory-contact-lines">
+                <span>{row.email||"Email not entered"}</span>
+                <span>{row.address||"Address not entered"}</span>
+              </div>
+              {row.notes&&<p className="company-directory-card-note">{row.notes}</p>}
+              {linkedContacts.length>0&&<div className="company-directory-extra-contacts"><strong>Additional contacts · {linkedContacts.length}</strong><span> {linkedContacts.map(person=>person.name+(person.role?" · "+person.role:"")+(person.group?" · "+person.group:"")).join("  /  ")}</span></div>}
+            </div>
+            <div className="module-record-card-actions company-directory-card-actions">
+              <button type="button" className="company-directory-action-edit" onClick={()=>editCompany(row)}>Edit</button>
+              <button type="button" className="company-directory-action-orders" onClick={()=>onSelectModule("purchasing",{companyId:row.id})}>Orders <span>{linkedOrderCount}</span></button>
+              <button type="button" className="company-directory-action-contacts" onClick={()=>onSelectModule("contact360",{companyId:row.id,returnTo:"companies"})}>Contact 360 <span>{linkedContactCount}</span></button>
+              <button type="button" className="company-directory-action-archive" onClick={()=>archive("companies",row.id)}>Archive</button>
+            </div>
+          </article>;
+        })}</div>
+        {companyPageCount>1&&<nav className="company-directory-pagination" aria-label="Company directory pagination">
+          <span>Showing {companyPage*COMPANY_DIRECTORY_PAGE_SIZE+1}–{Math.min((companyPage+1)*COMPANY_DIRECTORY_PAGE_SIZE,filteredCompanies.length)} of {filteredCompanies.length} companies</span>
+          <div className="company-directory-pagination-controls">
+            <button type="button" disabled={companyPage===0} onClick={()=>setCompanyPage(page=>Math.max(0,page-1))}>Previous</button>
+            <span className="company-directory-page-count">Page {companyPage+1} / {companyPageCount}</span>
+            <button type="button" disabled={companyPage>=companyPageCount-1} onClick={()=>setCompanyPage(page=>Math.min(companyPageCount-1,page+1))}>Next</button>
+          </div>
+        </nav>}</> : <div className="module-empty-state"><Building2 size={28}/><h3>No companies added</h3><p>No placeholder company is preloaded. Add your actual company once and reuse it across all purchase orders and routes.</p><button className="button-primary" onClick={beginAdd}><Plus size={14}/> Add your company</button></div> : filteredFactories.length ? <div className="module-record-list">{filteredFactories.map(row => <article className="module-record-card" key={row.id}><div className="module-record-mark"><Factory size={18}/></div><div className="module-record-copy"><strong>{row.name}</strong><span>{companyName(row.companyId||"")}</span><p>{row.address || "No address entered"} · {row.contactPhone || "No contact phone"}</p></div><div className="module-record-card-actions"><button onClick={() => editFactory(row)}>Edit</button><button onClick={() => archive("factories", row.id)}>Archive</button></div></article>)}</div> : <div className="module-empty-state"><Factory size={28}/><h3>No factories added</h3><p>Add a factory and link it to its parent company.</p><button className="button-primary" disabled={!companies.length} onClick={beginAdd}><Plus size={14}/> Add factory</button></div>)}
       {moduleId === "companies" && tab === "machines" && (filteredMachines.length ? <div className="module-record-list">{filteredMachines.map(row=><article className="module-record-card" key={row.id}><div className="module-record-mark"><Cog size={18}/></div><div className="module-record-copy"><strong>{row.assetCode} · {row.name}</strong><span>{companyName(row.companyId)} · {factoryName(row.factoryId)} · {row.machineType}</span><p>{[row.manufacturer,row.model,row.controller,row.axisCount?row.axisCount+" axes":"",row.workEnvelopeXmm||row.workEnvelopeYmm||row.workEnvelopeZmm?"Travel "+[row.workEnvelopeXmm||"—",row.workEnvelopeYmm||"—",row.workEnvelopeZmm||"—"].join(" × ")+" mm":"",row.spindleMaxRpm?row.spindleMaxRpm.toLocaleString("en-IN")+" RPM":""].filter(Boolean).join(" · ")||"Technical specifications not entered"}</p><small>Processes: {(row.processDefinitionIds||[]).map(id=>{const definition=processDefinitions.find(item=>item.id===id);return definition?definition.category+" · "+definition.processType:id;}).join(", ")||"No process capabilities mapped"} · Materials: {row.materialCapabilities.join(", ")||"Not specified"}</small></div><div className="module-record-card-actions"><span className="record-state">{row.status}</span><button onClick={()=>editMachine(row)}>Edit</button><button onClick={()=>archive("machines",row.id)}>Archive</button></div></article>)}</div> : <div className="module-empty-state"><Cog size={28}/><h3>No machine assets registered</h3><p>Add actual company-owned production machines, record their technical envelope and map them to saved Process Directory definitions. No sample machines are preloaded.</p><button className="button-primary" disabled={!companies.length||!factories.length} onClick={beginAdd}><Plus size={14}/> Add machine</button></div>)}
       {moduleId === "companies" && tab === "tooling" && (filteredToolingAssets.length ? <div className="module-record-list">{filteredToolingAssets.map(row=>{
         const minutesRemaining=row.toolLifeLimitMinutes>0?Math.max(0,row.toolLifeLimitMinutes-row.toolLifeUsedMinutes):undefined;
@@ -777,19 +996,86 @@ export default function ManufacturingMasterWorkspace({ moduleId, navigationConte
         </article>;
       })}</div> : <div className="module-empty-state"><Gauge size={28}/><h3>No fixtures registered</h3><p>Register dedicated fixtures, jigs, jaws and workholding assemblies. Map compatible machines, operations and components; no sample fixtures are preloaded.</p><button className="button-primary" disabled={!companies.length||!factories.length} onClick={beginAdd}><Plus size={14}/> Add fixture</button></div>)}
       {moduleId === "companies" && tab === "machines" && <MachineMaintenanceWorkspace machines={machines} plans={maintenancePlans} workOrders={maintenanceWorkOrders} downtime={machineDowntime} operations={activeRows(data.operations||[])} update={update} onNotice={onNotice}/>}
-      {moduleId === "components" && (filteredComponents.length ? <div className="module-record-list">{filteredComponents.map(row => <article className="module-record-card" key={row.id}><label className="po-row-select" aria-label={"Select "+row.partNumber}><input type="checkbox" checked={selectedComponentIds.includes(row.id)} onChange={()=>setSelectedComponentIds(current=>current.includes(row.id)?current.filter(id=>id!==row.id):[...current,row.id])}/></label><div className="module-record-mark">{<ComponentIcon componentId={row.id} componentName={row.name+" "+row.partNumber}/>}<Package size={16}/></div><div className="module-record-copy"><strong>{row.partNumber} · {row.name}</strong><span>Rev {row.revision || "—"} · {companyName(row.companyId||"")}</span><p>{row.drawingReference || "No drawing reference"} · {"₹" + row.salePrice.toLocaleString("en-IN")} / {row.salePriceUnit || "piece"} · {data.purchaseOrders.filter(p => p.lines.some(l => l.componentId === row.id)).length} linked PO(s)</p></div><div className="module-record-card-actions"><button onClick={()=>exportComponentsPdf([row])}>PDF</button><button onClick={()=>void exportComponentsExcel([row],"AXIMACH-"+row.partNumber+".xlsx")}>Excel</button><button onClick={()=>onOpenIconStudio?.(row.id)} title="Assign or customise this component logo">Logo Studio</button><button onClick={() => editComponent(row)}>Edit</button><button className="button-danger" onClick={() => deleteComponents([row.id])}>Delete</button><button onClick={()=>onSelectModule("inventory",componentNavigationContext(row.id))}>Inventory</button><button onClick={()=>onSelectModule("process-map",componentNavigationContext(row.id))}>Process Plan</button><button onClick={()=>onSelectModule("costing",componentNavigationContext(row.id))}>Costing</button></div></article>)}</div> : <div className="module-empty-state"><Package size={28}/><h3>No components added</h3><p>Save each part number once. Quotations, operations and PO lines will refer back to this component record.</p><button className="button-primary" onClick={beginAdd}><Plus size={14}/> Add component</button></div>)}
-      {moduleId === "components" && <section className="surface-panel mechanical-icon-inventory"><div className="panel-heading"><div><h3>Mechanical logo inventory</h3><p>{MECHANICAL_ICON_INVENTORY.length} engineering symbols for component identities, machining tools, machines, workholding and inspection. Each component can receive its own saved Logo Studio assignment.</p></div><button className="button-quiet compact-button" onClick={()=>onOpenIconStudio?.(components[0]?.id||"")} disabled={!components.length}>Open Logo Studio</button></div><div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card" key={item.glyph}><MechanicalIconGlyph glyph={item.glyph} label={item.label}/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div></section>}
-      {moduleId === "purchasing" && (filteredOrders.length ? <div className="module-record-list">{filteredOrders.map(row => <article className="module-record-card" key={row.id}><div className="module-record-mark"><FileText size={18}/></div><div className="module-record-copy"><strong>{row.number}</strong><span>{companyName(row.companyId||"")} · Buyer: {customerName(row.customerId)}</span><p>{row.lines.length} component line(s) · Due {row.targetDelivery || "not set"}</p><div className="related-row-stack">{row.lines.map(line => <small key={line.id} className="po-component-line-label"><ComponentIcon componentId={line.componentId || undefined} componentName={componentName(line.componentId||"")}/>{componentName(line.componentId||"")}{line.partId?" · "+((componentParts.find(part=>part.id===line.partId)?.partNumber||"")+" "+(componentParts.find(part=>part.id===line.partId)?.name||"")):" · Component-level"} · {quantityLabel(line.quantity, line.componentId||"")} · {line.targetDelivery || row.targetDelivery || "No line date"}</small>)}</div></div><div className="module-record-card-actions"><label className="po-row-select" aria-label={"Select PO "+row.number}><input type="checkbox" checked={selectedPoIds.includes(row.id)} onChange={()=>togglePoSelection(row.id)}/></label><span className="record-state">{row.status}</span><button aria-expanded={openedPoId===row.id} onClick={() => setOpenedPoId(openedPoId===row.id?"":row.id)}>{openedPoId===row.id?"Close":"Open"}</button><button className="button-quiet compact-button" onClick={() => exportPurchaseOrdersPdf([row])}><FileDown size={13}/> PDF</button><button className="button-quiet compact-button" onClick={() => void exportPurchaseOrdersExcel([row])}>Excel</button><button onClick={() => editPO(row)}>Edit</button><button className="button-danger compact-button" onClick={() => deletePurchaseOrders([row.id])}>Delete</button></div></article>)}</div> : <div className="module-empty-state"><FileText size={28}/><h3>No purchase orders added</h3><p>Create a PO and add one or many component lines; the Process Map will take its quantity and dates from the selected line.</p><button className="button-primary" disabled={!companies.length || !components.length} onClick={beginAdd}><Plus size={14}/> Create purchase order</button></div>)}
+      {moduleId === "components" && (filteredComponents.length ? <div className={"module-record-list component-master-list"+(componentViewMode==="simple"?" is-simple":"")}>{visibleComponents.map(row => {
+        const linkedPOCount=data.purchaseOrders.filter(po=>po.lines.some(line=>line.componentId===row.id)).length;
+        return <article className="module-record-card component-master-card" key={row.id}>
+          {componentViewMode==="advanced" && <label className="po-row-select" aria-label={"Select "+row.partNumber}><input type="checkbox" checked={selectedComponentIds.includes(row.id)} onChange={()=>setSelectedComponentIds(current=>current.includes(row.id)?current.filter(id=>id!==row.id):[...current,row.id])}/></label>}
+          <div className="module-record-mark"><ComponentIcon componentId={row.id} componentName={row.name+" "+row.partNumber}/></div>
+          <div className="module-record-copy component-master-copy">
+            <strong>{row.partNumber}</strong>
+            <span>{row.name}</span>
+            <small>{companyName(row.companyId||"")}{row.revision?" · Rev "+row.revision:""}</small>
+            {componentViewMode==="advanced" ? <p>{row.drawingReference||"Drawing not added"} · {row.salePrice>0?"₹"+row.salePrice.toLocaleString("en-IN")+" / "+(row.salePriceUnit||"piece"):"Price not set"} · {linkedPOCount} linked PO(s)</p> : (row.drawingReference||row.salePrice>0||linkedPOCount>0) && <p>{[row.drawingReference?"Drawing "+row.drawingReference:"",row.salePrice>0?"₹"+row.salePrice.toLocaleString("en-IN")+" / "+(row.salePriceUnit||"piece"):"",linkedPOCount>0?linkedPOCount+" linked PO(s)":""].filter(Boolean).join(" · ")}</p>}
+          </div>
+          {componentViewMode==="simple" ? <div className="component-master-simple-actions">
+            <button className="component-master-edit" onClick={()=>editComponent(row)}>Edit</button>
+            <button onClick={()=>onSelectModule("process-map",componentNavigationContext(row.id))}>Process Plan</button>
+            <details className="component-master-more"><summary>More</summary><div>
+              <button onClick={()=>exportComponentsPdf([row])}>Save PDF</button>
+              <button onClick={()=>void exportComponentsExcel([row],"AXIMACH-"+row.partNumber+".xlsx")}>Export Excel</button>
+              <button onClick={()=>onOpenIconStudio?.(row.id)}>Logo Studio</button>
+              <button onClick={()=>onSelectModule("purchasing",componentNavigationContext(row.id))}>Purchase Orders</button>
+              <button onClick={()=>onSelectModule("inventory",componentNavigationContext(row.id))}>Inventory</button>
+              <button onClick={()=>onSelectModule("costing",componentNavigationContext(row.id))}>Costing</button>
+              <button className="button-danger" onClick={()=>deleteComponents([row.id])}>Delete component</button>
+            </div></details>
+          </div> : <div className="component-master-simple-actions component-master-advanced-actions">
+            <button className="component-master-edit" onClick={()=>editComponent(row)}>Edit</button>
+            <button onClick={()=>onSelectModule("process-map",componentNavigationContext(row.id))}>Process Plan</button>
+            <details className="component-master-more"><summary aria-label={"More actions for "+row.partNumber}>More</summary><div>
+              <button onClick={()=>exportComponentsPdf([row])}>Save PDF</button>
+              <button onClick={()=>void exportComponentsExcel([row],"AXIMACH-"+row.partNumber+".xlsx")}>Export Excel</button>
+              <button onClick={()=>onOpenIconStudio?.(row.id)}>Logo Studio</button>
+              <button onClick={()=>onSelectModule("purchasing",componentNavigationContext(row.id))}>Purchase Orders</button>
+              <button onClick={()=>onSelectModule("inventory",componentNavigationContext(row.id))}>Inventory</button>
+              <button onClick={()=>onSelectModule("costing",componentNavigationContext(row.id))}>Costing</button>
+              <button className="button-danger" onClick={()=>deleteComponents([row.id])}>Delete component</button>
+            </div></details>
+          </div>}
+        </article>;
+      })}</div> : <div className="module-empty-state"><Package size={28}/><h3>No components added</h3><p>Add a component using just its company, part number and name. Drawing, revision, price and engineering notes can be filled in later.</p><button className="button-primary" onClick={beginAdd} disabled={!companies.length}><Plus size={14}/> Add component</button>{!companies.length&&<small>Add a Company Directory record first; every component belongs to a company.</small>}</div>)}
+      {moduleId === "components" && filteredComponents.length>COMPONENT_MASTER_PAGE_SIZE && <nav className="component-master-pagination" aria-label="Component pages">
+        <span className="component-master-pagination-summary">Showing {componentPage*COMPONENT_MASTER_PAGE_SIZE+1}–{Math.min((componentPage+1)*COMPONENT_MASTER_PAGE_SIZE,filteredComponents.length)} of {filteredComponents.length} components</span>
+        <div className="component-master-pagination-controls">
+          <button type="button" aria-label="Previous component page" disabled={componentPage===0} onClick={()=>setComponentPage(page=>Math.max(0,page-1))}>Previous</button>
+          <span className="component-master-page-count">Page {componentPage+1} of {componentPageCount}</span>
+          <button type="button" aria-label="Next component page" disabled={componentPage>=componentPageCount-1} onClick={()=>setComponentPage(page=>Math.min(componentPageCount-1,page+1))}>Next</button>
+        </div>
+      </nav>}
+          {moduleId === "components" && componentViewMode==="advanced" && <details className="component-master-bulk-disclosure"><summary><strong>Bulk actions</strong><span>{selectedComponentIds.length} selected · {filteredComponents.length} matching</span></summary><div className="module-action-bar po-bulk-actions component-master-bulk-actions">
+      <label><input type="checkbox" checked={filteredComponents.length>0&&filteredComponents.every(row=>selectedComponentIds.includes(row.id))} onChange={event=>setSelectedComponentIds(event.target.checked?[...new Set([...selectedComponentIds,...filteredComponents.map(row=>row.id)])]:selectedComponentIds.filter(id=>!filteredComponents.some(row=>row.id===id)))} /> Select all matching</label>
+      <span className="module-number">{selectedComponentIds.filter(id=>components.some(row=>row.id===id)).length} SELECTED</span>
+      <button className="button-primary compact-button" disabled={!selectedComponentIds.length} onClick={()=>exportComponentsPdf(components.filter(row=>selectedComponentIds.includes(row.id)))}>Selected PDF</button>
+      <button className="button-quiet compact-button" disabled={!selectedComponentIds.length} onClick={()=>void exportComponentsExcel(components.filter(row=>selectedComponentIds.includes(row.id)))}>Selected Excel</button>
+      <button className="button-quiet compact-button" onClick={()=>exportComponentsPdf(components)}>All PDF</button>
+      <button className="button-quiet compact-button" onClick={()=>void exportComponentsExcel(components)}>All Excel</button>
+      <button className="button-danger compact-button" disabled={!selectedComponentIds.length} onClick={()=>deleteComponents(selectedComponentIds)}><Trash2 size={13}/> Delete selected</button>
+      <button className="button-danger compact-button" disabled={!components.length} onClick={()=>deleteComponents(components.map(row=>row.id))}>Delete all components</button>
+      <button className="button-quiet compact-button" disabled={!selectedComponentIds.length} onClick={()=>setSelectedComponentIds([])}>Clear selection</button>
+    </div></details>}
+      {moduleId === "components" && componentViewMode==="advanced" && <details className="component-master-library-disclosure"><summary>Mechanical icon library <span>{MECHANICAL_ICON_INVENTORY.length} symbols</span></summary><section className="surface-panel mechanical-icon-inventory"><div className="panel-heading"><div><h3>Mechanical logo inventory</h3><p>Optional identity symbols for components, machines, tooling, workholding and inspection.</p></div><button className="button-quiet compact-button" onClick={()=>onOpenIconStudio?.(components[0]?.id||"")} disabled={!components.length}>Open Logo Studio</button></div><div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card" key={item.glyph}><MechanicalIconGlyph glyph={item.glyph} label={item.label}/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div></section></details>}
+      {moduleId === "purchasing" && (filteredOrders.length ? <div className="module-record-list">{filteredOrders.map(row => <article className="module-record-card purchase-order-card" key={row.id}><div className="module-record-mark purchase-order-card-mark"><FileText size={18}/></div><div className="module-record-copy purchase-order-card-copy"><div className="purchase-order-card-heading"><strong>{row.number}</strong><span className="purchase-order-status">{row.status}</span></div><span>{companyName(row.companyId||"")} · Buyer: {customerName(row.customerId)}</span><p>{row.lines.length} component line(s) · Due {row.targetDelivery || "not set"}</p><small className="purchase-order-line-note">Component quantities and delivery dates are available in the order details.</small></div><div className="module-record-card-actions purchase-order-card-actions"><label className="po-row-select" aria-label={"Select PO "+row.number}><input type="checkbox" checked={selectedPoIds.includes(row.id)} onChange={()=>togglePoSelection(row.id)}/></label><button className="button-primary purchase-order-open" aria-expanded={openedPoId===row.id} onClick={() => setOpenedPoId(openedPoId===row.id?"":row.id)}>{openedPoId===row.id?"Close details":"View order"}</button><button className="button-quiet purchase-order-edit" onClick={() => editPO(row)}>Edit</button><details className="purchase-order-more"><summary aria-label={"More actions for "+row.number}>More actions</summary><div><button type="button" onClick={() => exportPurchaseOrdersPdf([row])}><FileDown size={13}/> Save PDF</button><button type="button" onClick={() => void exportPurchaseOrdersExcel([row])}>Export Excel</button><button type="button" className="purchase-order-delete" onClick={() => deletePurchaseOrders([row.id])}>Delete order</button></div></details></div></article>)}</div> : <div className="module-empty-state"><FileText size={28}/><h3>No purchase orders added</h3><p>Create a PO and add one or many component lines; the Process Map will take its quantity and dates from the selected line.</p><button className="button-primary" disabled={!companies.length || !components.length} onClick={beginAdd}><Plus size={14}/> Create purchase order</button></div>)}
+    {moduleId === "purchasing" && <details className="po-bulk-action-disclosure" data-testid="purchase-order-bulk-actions"><summary><strong>Bulk actions</strong><span>{selectedPoIds.filter(id=>orders.some(order=>order.id===id)).length} selected · {orders.length} total</span></summary><div className="po-bulk-action-grid">
+      <label><input type="checkbox" checked={filteredOrders.length>0 && filteredOrders.every(order=>selectedPoIds.includes(order.id))} onChange={event=>setSelectedPoIds(event.target.checked?[...new Set([...selectedPoIds,...filteredOrders.map(order=>order.id)])]:selectedPoIds.filter(id=>!filteredOrders.some(order=>order.id===id)))} /> Select all visible</label>
+      <span className="module-number">{selectedPoIds.filter(id=>orders.some(order=>order.id===id)).length} SELECTED</span>
+      <button className="button-primary compact-button" disabled={!selectedPoIds.length} onClick={()=>exportPurchaseOrdersPdf(orders.filter(order=>selectedPoIds.includes(order.id)))}><FileDown size={14}/> Selected PDF</button>
+      <button className="button-quiet compact-button" disabled={!selectedPoIds.length} onClick={()=>void exportPurchaseOrdersExcel(orders.filter(order=>selectedPoIds.includes(order.id)))}>Selected Excel</button>
+      <button className="button-quiet compact-button" onClick={()=>exportPurchaseOrdersPdf(orders)}>All PDF</button>
+      <button className="button-quiet compact-button" onClick={()=>void exportPurchaseOrdersExcel(orders)}>All Excel</button>
+      <button className="button-danger compact-button" disabled={!selectedPoIds.length} onClick={()=>deletePurchaseOrders(selectedPoIds)}><Trash2 size={13}/> Delete selected</button>
+      <button className="button-danger compact-button" disabled={!orders.length} onClick={()=>deletePurchaseOrders(orders.map(row=>row.id))}>Delete all Purchase Orders</button>
+      <button className="button-quiet compact-button" disabled={!selectedPoIds.length} onClick={()=>setSelectedPoIds([])}>Clear selection</button>
+    </div></details>}
       {moduleId === "purchasing" && openedOrder && <section id="po-open-detail" className="surface-panel po-open-detail">
         <div className="panel-heading"><div><div className="eyebrow">PURCHASE ORDER DETAIL</div><h3>{openedOrder.number}</h3><p>{companyName(openedOrder.companyId)} · {openedOrder.issueDate || "PO date not set"} · {openedOrder.status}</p></div><button className="button-quiet compact-button" onClick={()=>setOpenedPoId("")}>Close</button></div>
         <div className="costing-table-wrap"><table className="costing-table"><thead><tr><th>Component number</th><th>Component name / part</th><th>Allocation</th><th>Quantity (piece / set)</th><th>Master price / unit</th><th>Line delivery</th></tr></thead><tbody>{openedOrder.lines.map(line=>{const component=components.find(item=>item.id===line.componentId);return <tr key={line.id}><td>{component?.partNumber||"Missing"}</td><td><span className="po-component-line-label"><ComponentIcon componentId={component?.id} componentName={(component?.name||"Missing component")+" "+(component?.partNumber||"")}/>{component?.name||"Missing component"}</span>{line.partId&&<small>{componentParts.find(part=>part.id===line.partId)?.partNumber} · {componentParts.find(part=>part.id===line.partId)?.name}</small>}</td><td>{line.partId?"Part-level":"Component-level"}</td><td>{quantityLabel(line.quantity, line.componentId||"")}</td><td>₹{(component?.salePrice||0).toLocaleString("en-IN")} / {component?.salePriceUnit||"piece"}</td><td>{line.targetDelivery||openedOrder.targetDelivery||"—"}</td></tr>;})}</tbody></table></div>
         <div className="module-form-actions"><button className="button-primary" onClick={()=>exportPurchaseOrdersPdf([openedOrder])}><FileDown size={14}/> Save this PO as PDF</button><button className="button-quiet" onClick={()=>editPO(openedOrder)}>Edit PO</button><button className="button-quiet" onClick={()=>onSelectModule("process-map",selectedPOContext)}>Open Process Map</button></div>
       </section>}
     </section>
-      <aside className="surface-panel module-connection-panel"><div className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> NEXT WORKFLOW</div><h3>Linked modules</h3><p>Use saved records to prevent duplicate typing.</p></div></div>
-        {moduleId === "companies" ? <><button className="related-row" onClick={() => onSelectModule("purchasing",{companyId:selectedCompanyId||(filteredCompanies.length===1?filteredCompanies[0].id:undefined)})}><Package size={16}/><span><strong>Purchase orders</strong><small>{orders.length} saved orders</small></span><ArrowRight size={14}/></button></> : moduleId === "components" ? <><button className="related-row" onClick={() => onSelectModule("purchasing",selectedComponentContext)}><FileText size={16}/><span><strong>PO components</strong><small>{orders.reduce((n,p) => n + p.lines.length, 0)} saved lines</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={() => onSelectModule("process-map")}><Factory size={16}/><span><strong>Process Map</strong><small>Operations linked by component + PO line</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={() => onSelectModule("costing")}><CircleDollarSign size={16}/><span><strong>Costing & quotations</strong><small>Supplier rates per component and process</small></span><ArrowRight size={14}/></button></> : <><button className="related-row" onClick={() => onSelectModule("process-map")}><Factory size={16}/><span><strong>Process Map</strong><small>Load a PO component line</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={() => onSelectModule("costing")}><CircleDollarSign size={16}/><span><strong>Costing & quotations</strong><small>Compare rates for the PO component</small></span><ArrowRight size={14}/></button></>}
+      {moduleId !== "companies" && moduleId !== "purchasing" && moduleId !== "components" && <aside className="surface-panel module-connection-panel"><div className="panel-heading"><div><div className="eyebrow"><span className="eyebrow-mark"/> NEXT WORKFLOW</div><h3>Linked modules</h3><p>Use saved records to prevent duplicate typing.</p></div></div>
+        {moduleId === "components" ? <><button className="related-row" onClick={() => onSelectModule("purchasing",selectedComponentContext)}><FileText size={16}/><span><strong>PO components</strong><small>{orders.reduce((n,p) => n + p.lines.length, 0)} saved lines</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={() => onSelectModule("process-map")}><Factory size={16}/><span><strong>Process Map</strong><small>Operations linked by component + PO line</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={() => onSelectModule("costing")}><CircleDollarSign size={16}/><span><strong>Costing & quotations</strong><small>Supplier rates per component and process</small></span><ArrowRight size={14}/></button></> : <><button className="related-row" onClick={() => onSelectModule("process-map")}><Factory size={16}/><span><strong>Process Map</strong><small>Load a PO component line</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={() => onSelectModule("costing")}><CircleDollarSign size={16}/><span><strong>Costing & quotations</strong><small>Compare rates for the PO component</small></span><ArrowRight size={14}/></button></>}
         <div className="module-safety-note"><CalendarClock size={14}/><span>Master data sync is {syncStatus === "synced" ? "connected to the configured server" : "local until the existing AXIMACH server URL/API key are configured in Communication & Follow-up"}. Store the server on persistent hosting for cross-device access.</span></div>
-      </aside>
+      </aside>}
     </div>
   </section>;
 }

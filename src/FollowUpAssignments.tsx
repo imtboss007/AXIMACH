@@ -18,6 +18,7 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
   const [contactId, setContactId] = useState("");
 
   const companies = activeRows(data.companies);
+  const customers = activeRows(data.customers || []);
   const components = activeRows(data.components);
   const purchaseOrders = activeRows(data.purchaseOrders);
   const vendors = activeRows(data.vendors);
@@ -32,10 +33,11 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
 
   const allRecordOptions = useMemo<RecordOption[]>(() => [
     ...companies.map(row => ({ id: row.id, label: row.name, detail: "Company" })),
+    ...customers.map(row => ({ id: row.id, label: row.displayName || row.legalName, detail: "Customer" })),
     ...components.map(row => ({ id: row.id, label: (row.partNumber ? row.partNumber + " · " : "") + row.name, detail: "Component" })),
     ...purchaseOrders.map(row => ({ id: row.id, label: row.number, detail: "Purchase order" })),
     ...vendors.map(row => ({ id: row.id, label: row.company, detail: "Vendor" })),
-    ...profiles.map(row => ({ id: row.id, label: row.name, detail: row.linkedType === "company" ? "Company contact" : "Vendor contact" })),
+    ...profiles.map(row => ({ id: row.id, label: row.name, detail: row.linkedType === "company" ? "Company contact" : row.linkedType === "customer" ? "Customer contact" : row.linkedType === "vendor" ? "Vendor contact" : "Unassigned contact" })),
     ...definitions.map(row => ({ id: row.id, label: row.processType + (row.category ? " · " + row.category : ""), detail: "Process definition" })),
     ...plannedCosts.map(row => ({ id: row.id, label: (row.componentNumber ? row.componentNumber + " · " : "") + row.componentName + " / " + row.processType, detail: "Planned cost" })),
     ...materials.map(row => ({ id: row.id, label: row.code + " · " + row.name, detail: "Material" })),
@@ -43,7 +45,7 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
     ...operations.map(row => ({ id: row.id, label: row.name + " · " + (purchaseOrders.find(po => po.id === row.poId)?.number || "PO") + " · " + (components.find(c => c.id === row.componentId)?.partNumber || "Component"), detail: "Process operation" })),
     ...quotations.map(row => ({ id: row.id, label: row.quoteReference || "Quotation " + row.id.slice(0, 8), detail: "Process quotation" })),
     ...transportRoutes.map(row => ({ id: row.id, label: row.fromLocation + " → " + row.toLocation + " · " + row.vehicleType + " · " + row.tripDirection, detail: "Transport route" }))
-  ], [companies, components, purchaseOrders, vendors, profiles, definitions, plannedCosts, materials, bomLines, operations, quotations, transportRoutes]);
+  ], [companies, customers, components, purchaseOrders, vendors, profiles, definitions, plannedCosts, materials, bomLines, operations, quotations, transportRoutes]);
 
   const recordOptions = useMemo<RecordOption[]>(() => {
     switch (moduleId) {
@@ -52,7 +54,8 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
       case "purchasing": return allRecordOptions.filter(row => row.detail === "Purchase order");
       case "vendors":
       case "vendor-capability": return allRecordOptions.filter(row => row.detail === "Vendor");
-      case "contact360": return allRecordOptions.filter(row => row.detail === "Company contact" || row.detail === "Vendor contact");
+      case "customers": return allRecordOptions.filter(row => row.detail === "Customer");
+      case "contact360": return allRecordOptions.filter(row => row.detail === "Company contact" || row.detail === "Customer contact" || row.detail === "Vendor contact" || row.detail === "Unassigned contact");
       case "process-master": return allRecordOptions.filter(row => row.detail === "Process definition");
       case "transport-master": return allRecordOptions.filter(row => row.detail === "Transport route");
       case "planned-cost": return allRecordOptions.filter(row => row.detail === "Planned cost");
@@ -62,26 +65,33 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
       case "dispatch": return allRecordOptions.filter(row => row.detail === "Process operation" && operations.some(op => op.id === row.id && (op.transportVendorId || op.category === "Logistics")));
       case "quality":
       case "costing": return allRecordOptions.filter(row => row.detail === "Process operation" || (moduleId === "costing" && row.detail === "Process quotation"));
-      case "communications": return allRecordOptions.filter(row => row.detail === "Company" || row.detail === "Vendor" || row.detail === "Company contact" || row.detail === "Vendor contact");
+      case "communications": return allRecordOptions.filter(row => row.detail === "Company" || row.detail === "Customer" || row.detail === "Vendor" || row.detail === "Company contact" || row.detail === "Customer contact" || row.detail === "Vendor contact" || row.detail === "Unassigned contact");
       default: return allRecordOptions;
     }
   }, [moduleId, allRecordOptions, operations]);
 
-  const contactOptions = useMemo<ContactOption[]>(() => [
-    ...companies.filter(row => Boolean(row.contactPerson?.trim() || row.phone || row.email)).map(row => ({
-      id: "company:" + row.id, name: row.contactPerson?.trim() || row.name,
-      detail: row.name + " · Company", phone: row.phone || "", email: row.email || ""
-    })),
-    ...vendors.map(row => ({
-      id: "vendor:" + row.id, name: row.contact?.trim() || row.company,
-      detail: row.company + " · Vendor", phone: row.whatsappNumber || row.phone || "", email: row.email || ""
-    })),
-    ...profiles.map(row => ({
-      id: "profile:" + row.id, name: row.name,
-      detail: (row.group ? row.group + " · " : "") + (row.linkedType === "company" ? "Company contact" : "Vendor contact"),
-      phone: row.whatsapp || row.phone || (row.additionalPhones || [])[0] || "", email: row.email || ""
-    }))
-  ], [companies, vendors, profiles]);
+  const contactOptions = useMemo<ContactOption[]>(() => {
+    const profileByMaster = new Set(profiles.map(row => row.id === row.linkedType + ":" + row.linkedId ? row.id : ""));
+    return [
+      ...companies.filter(row => Boolean(row.contactPerson?.trim() || row.phone || row.email) && !profileByMaster.has("company:" + row.id)).map(row => ({
+        id: "company:" + row.id, name: row.contactPerson?.trim() || row.name,
+        detail: row.name + " · Company", phone: row.phone || "", email: row.email || ""
+      })),
+      ...customers.filter(row => Boolean(row.primaryContact?.trim() || row.phone || row.email) && !profileByMaster.has("customer:" + row.id)).map(row => ({
+        id: "customer:" + row.id, name: row.primaryContact?.trim() || row.displayName || row.legalName,
+        detail: (row.displayName || row.legalName) + " · Customer", phone: row.phone || "", email: row.email || ""
+      })),
+      ...vendors.filter(row => !profileByMaster.has("vendor:" + row.id)).map(row => ({
+        id: "vendor:" + row.id, name: row.contact?.trim() || row.company,
+        detail: row.company + " · Vendor", phone: row.whatsappNumber || row.phone || "", email: row.email || ""
+      })),
+      ...profiles.map(row => ({
+        id: "profile:" + row.id, name: row.name,
+        detail: (row.group ? row.group + " · " : "") + (row.linkedType === "company" ? "Company contact" : row.linkedType === "customer" ? "Customer contact" : row.linkedType === "vendor" ? "Vendor contact" : "Unassigned contact"),
+        phone: row.whatsapp || row.phone || (row.additionalPhones || [])[0] || "", email: row.email || ""
+      }))
+    ];
+  }, [companies, customers, vendors, profiles]);
 
   useEffect(() => {
     setRecordId("");
@@ -127,10 +137,12 @@ export default function FollowUpAssignmentsLauncher({ moduleId, moduleTitle, onN
 
   return (
     <div className="ax-followup-assignment-dock">
-      <button type="button" className="ax-followup-assignment-trigger" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls="ax-followup-assignment-panel">
-        {open ? <Users size={16}/> : <Plus size={17}/>}
-        <span>Follow-up people</span>
-        {assignments.length > 0 && <b>{assignments.length}</b>}
+      <button type="button" className="ax-followup-assignment-trigger" onClick={() => setOpen(value => !value)}
+        aria-label={open?"Close follow-up people":"Open follow-up people"} title="Follow-up people"
+        aria-expanded={open} aria-controls="ax-followup-assignment-panel">
+        {open ? <Users size={17}/> : <Plus size={19}/>}
+        <span className="ax-followup-assignment-trigger-label">Follow-up people</span>
+        {assignments.length > 0 && <b aria-label={assignments.length+" linked people"}>{assignments.length}</b>}
       </button>
       {open && <section id="ax-followup-assignment-panel" className="ax-followup-assignment-panel" role="dialog" aria-label={"Follow-up people for " + moduleTitle}>
         <header>

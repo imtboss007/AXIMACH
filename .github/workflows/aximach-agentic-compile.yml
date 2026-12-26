@@ -1,0 +1,49 @@
+name: Compile AXIMACH Agentic Workflows
+
+on:
+  push:
+    branches:
+      - feat/aximach-creative-technique-intelligence
+    paths:
+      - ".github/workflows/aximach-specialist-review.md"
+      - ".github/workflows/aximach-agentic-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aximach-agentic-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Compile pinned GitHub Agentic Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the exact source ref
+        uses: actions/checkout@v4
+
+      - name: Verify GitHub CLI
+        run: gh --version
+
+      - name: Install pinned open-source gh-aw compiler
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-aw --pin v1.4.8
+
+      - name: Compile Markdown workflow into locked Actions YAML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh aw compile
+          test -s .github/workflows/aximach-specialist-review.lock.yml
+
+      - name: Upload compiled specialist workflow lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-specialist-workflow-lock
+          path: .github/workflows/aximach-specialist-review.lock.yml
+          if-no-files-found: error
+          retention-days: 3

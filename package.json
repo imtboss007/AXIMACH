@@ -15,13 +15,17 @@
     "preview": "vite preview --host 0.0.0.0",
     "cap:sync": "cap sync android && python scripts/patch-android-download-bridge.py",
     "cap:android": "cap open android",
-    "package:windows": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "package:windows": "python scripts/generate-brand-icons.py --platform windows && npm run build && electron-builder --win nsis --x64 --publish never",
     "test:server": "node --test server/integrations/catalog-api.test.mjs server/integrations/catalog.test.mjs server/integrations/public-apis.test.mjs server/integrations/lead-discovery.test.mjs server/tenant-scope.test.mjs server/manufacturing-data.test.mjs server/index.test.mjs tests/aximach-five-part-fixture.test.mjs tests/aximach-transport-route-demo.test.mjs tests/aximach-material-process-links.test.mjs tests/aximach-landscape-orientation.test.mjs tests/aximach-cost-reconciliation.test.mjs tests/aximach-manufacturing-deletion.test.mjs tests/aximach-navigation-catalogue.test.mjs",
     "start:scheduler": "node server/index.mjs",
     "start:whatsapp-web": "node server/whatsapp-web.mjs",
-    "test:functional": "node --test tests/aximach-material-demo-integrity.test.mjs tests/aximach-single-component-route-graph.test.mjs tests/aximach-aster-example-live-import.test.mjs tests/aximach-aster-example-module-coverage.test.mjs tests/aximach-full-demo-factory.test.mjs tests/aximach-machine-capabilities.test.mjs tests/aximach-machine-maintenance.test.mjs tests/aximach-inventory-ledger.test.mjs tests/aximach-resource-compatibility.test.mjs tests/aximach-route-flow-graph-layout.test.mjs tests/aximach-adaptive-graph-geometry.test.mjs tests/aximach-3d-label-layout.test.mjs tests/aximach-floating-menu-layout.test.mjs server/integrations/catalog-api.test.mjs server/integrations/catalog.test.mjs server/integrations/public-apis.test.mjs server/integrations/lead-discovery.test.mjs server/tenant-scope.test.mjs server/manufacturing-data.test.mjs tests/aximach-ecosystem-graph-progressive.test.mjs tests/aximach-route-inclusion.test.mjs tests/aximach-five-part-fixture.test.mjs tests/aximach-transport-route-demo.test.mjs tests/aximach-material-process-links.test.mjs tests/aximach-landscape-orientation.test.mjs tests/aximach-cost-reconciliation.test.mjs tests/aximach-manufacturing-deletion.test.mjs tests/aximach-navigation-catalogue.test.mjs tests/aximach-react-flow-workspaces.test.mjs tests/aximach-route-example-coverage.test.mjs tests/aximach-relationship-connector-registry.test.mjs tests/aximach-theme-studio.test.mjs tests/aximach-public-api-directory.test.mjs tests/aximach-visual-experience-engine.test.mjs tests/aximach-universal-module-experience.test.mjs",
+    "test:functional": "node --test tests/aximach-material-demo-integrity.test.mjs tests/aximach-single-component-route-graph.test.mjs tests/aximach-aster-example-live-import.test.mjs tests/aximach-aster-example-module-coverage.test.mjs tests/aximach-full-demo-factory.test.mjs tests/aximach-machine-capabilities.test.mjs tests/aximach-machine-maintenance.test.mjs tests/aximach-inventory-ledger.test.mjs tests/aximach-resource-compatibility.test.mjs tests/aximach-route-flow-graph-layout.test.mjs tests/aximach-adaptive-graph-geometry.test.mjs tests/aximach-3d-label-layout.test.mjs tests/aximach-floating-menu-layout.test.mjs server/integrations/catalog-api.test.mjs server/integrations/catalog.test.mjs server/integrations/public-apis.test.mjs server/integrations/lead-discovery.test.mjs server/tenant-scope.test.mjs server/manufacturing-data.test.mjs tests/aximach-ecosystem-graph-progressive.test.mjs tests/aximach-route-inclusion.test.mjs tests/aximach-five-part-fixture.test.mjs tests/aximach-transport-route-demo.test.mjs tests/aximach-material-process-links.test.mjs tests/aximach-landscape-orientation.test.mjs tests/aximach-cost-reconciliation.test.mjs tests/aximach-manufacturing-deletion.test.mjs tests/aximach-navigation-catalogue.test.mjs tests/aximach-react-flow-workspaces.test.mjs tests/aximach-route-example-coverage.test.mjs tests/aximach-relationship-connector-registry.test.mjs tests/aximach-contact360-sync.test.mjs tests/aximach-theme-studio.test.mjs tests/aximach-public-api-directory.test.mjs tests/aximach-visual-experience-engine.test.mjs tests/aximach-universal-module-experience.test.mjs tests/aximach-design-intelligence.test.mjs tests/aximach-company-directory.test.mjs tests/aximach-component-master.test.mjs tests/aximach-extract-zip-security.test.mjs tests/aximach-process-artwork.test.mjs",
     "test:browser": "npm run build && node tests/aximach-browser-smoke.mjs",
-    "test:visual-experience": "node --test tests/aximach-visual-experience-engine.test.mjs"
+    "test:visual-experience": "node --test tests/aximach-visual-experience-engine.test.mjs",
+    "design:intelligence:summary": "node scripts/aximach-design-intelligence.mjs summary",
+    "design:intelligence:manufacturing": "node scripts/aximach-design-intelligence.mjs manufacturing --limit 30",
+    "test:design-intelligence": "node --test tests/aximach-design-intelligence.test.mjs",
+    "design:slop-audit": "npx --yes impeccable@4.13.8 detect --github src/"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -46,7 +50,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
-    "electron": "^37.2.6",
+    "electron": "^45.8.2",
     "electron-builder": "^26.0.12",
     "typescript": "^5.7.3",
     "vite": "^6.1.0",
@@ -65,6 +69,7 @@
       "package.json"
     ],
     "win": {
+      "icon": "assets/icons/aximach.ico",
       "target": [
         {
           "target": "nsis",
@@ -75,10 +80,27 @@
       ]
     },
     "nsis": {
+      "installerIcon": "assets/icons/aximach.ico",
+      "uninstallerIcon": "assets/icons/aximach.ico",
+      "installerHeaderIcon": "assets/icons/aximach.ico",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    }
+  },
+  "overrides": {
+    "extract-zip": "file:vendor/secure-extract-zip",
+    "image-size": "2.4.0",
+    "unzipper": "0.12.5",
+    "uuid": "11.1.1",
+    "minimatch": "11.0.18",
+    "semver": "7.8.6",
+    "tar": "8.1.12",
+    "@electron/universal": "3.0.6",
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
     }
   }
 }

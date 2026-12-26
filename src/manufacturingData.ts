@@ -164,12 +164,14 @@ export type VendorRecord = {
   createdAt: string; updatedAt: string; deletedAt?: string;
 };
 export type ContactProfileRecord = {
-  id: string; linkedType: "company" | "vendor"; linkedId: string; name: string; role: string; group?: string;
+  id: string; linkedType: "company" | "customer" | "vendor" | "unassigned"; linkedId: string; name: string; role: string; group?: string;
   phone: string; whatsapp: string; additionalPhones?: string[]; email: string; address: string; followUpDate: string; history: string;
   processCategories?: string[]; processTypes?: string[]; processSubcategories?: string[];
   /** Stable Process Directory references selected for this contact; separate from contact-entered text tags. */
   processDefinitionIds?: string[]; processSubcategoryIds?: string[];
   machineCapabilities?: string[]; materialCapabilities?: string[];
+  /** Source metadata for idempotent imports from linked-device contact sync. */
+  sourceContactId?: string; whatsappSyncedAt?: string;
   createdAt: string; updatedAt: string; deletedAt?: string;
 };
 export type FollowUpAssignmentRecord = {
@@ -177,10 +179,25 @@ export type FollowUpAssignmentRecord = {
   contactId: string; contactName: string; contactPhone: string; contactEmail: string;
   createdAt: string; updatedAt: string; deletedAt?: string;
 };
+export type ProcessArtworkRecord = {
+  provider: "Wikimedia Commons";
+  title: string;
+  imageUrl: string;
+  sourcePageUrl: string;
+  license: string;
+  licenseUrl: string;
+  artist: string;
+  attribution: string;
+  fetchedAt: string;
+  width: number;
+  height: number;
+};
 export type ProcessDefinitionRecord = {
   id: string; processType: string; category: string; subcategories: string[]; subcategoryIds?: string[]; vendorIds: string[];
   /** User-selected identity colour applied consistently to every operation from this process type. */
   displayColor?: string;
+  /** Licence-attributed process image discovered from Wikimedia Commons; user logos remain higher priority. */
+  artwork?: ProcessArtworkRecord;
   notes: string; createdAt: string; updatedAt: string; deletedAt?: string;
 };
 export type PlannedCostEntry = {
