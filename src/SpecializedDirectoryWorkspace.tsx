@@ -492,7 +492,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
   const savedTotal=rowValidation.total;
   const savedComponent=component.partNumber+" · "+component.name;
   reset();
-  onNotice((existing?"Planned process cost updated. ":"":"")+created.length+" planned process cost row(s) saved for "+savedComponent+" · "+money(savedTotal)+".");
+  onNotice((existing?"Planned process cost updated. ":"")+created.length+" planned process cost row(s) saved for "+savedComponent+" · "+money(savedTotal)+".");
  };
 
  const edit=(row:PlannedCostEntry)=>{
