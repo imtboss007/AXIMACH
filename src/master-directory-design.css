@@ -2346,3 +2346,41 @@ main.page-content[data-active-module="process-master"]{
     font-size:8.5px!important;
   }
 }
+
+
+/* Persistent workspace back navigation: visible on every module, including long pages. */
+.ax-workspace-backbar{
+  position:sticky!important;top:0!important;z-index:25!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+  width:100%!important;min-height:38px!important;
+  margin:0 0 10px!important;padding:3px 0 7px!important;
+  background:linear-gradient(180deg,var(--canvas,#101b24) 82%,transparent)!important;
+}
+.ax-workspace-backbar button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;min-height:31px!important;padding:4px 9px!important;
+  border:1px solid rgba(111,163,192,.42)!important;border-radius:7px!important;
+  background:rgba(17,43,61,.96)!important;
+  color:#e9f5fc!important;-webkit-text-fill-color:#e9f5fc!important;
+  font-size:11px!important;font-weight:700!important;
+}
+.ax-workspace-backbar button svg{color:#83d8ee!important;stroke:#83d8ee!important}
+.ax-workspace-backbar>span{
+  color:#a8bacb!important;-webkit-text-fill-color:#a8bacb!important;
+  font-size:10px!important;font-weight:600!important;
+}
+.ax-icon-studio-back{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;width:auto!important;min-width:0!important;padding:8px 11px!important;
+  border:1px solid rgba(100,168,203,.52)!important;border-radius:8px!important;
+  background:rgba(15,43,62,.94)!important;
+  color:#eaf6ff!important;-webkit-text-fill-color:#eaf6ff!important;
+  font-size:11px!important;font-weight:700!important;white-space:nowrap!important;
+}
+.ax-icon-studio-back svg{color:#83d8ee!important;stroke:#83d8ee!important;flex:0 0 auto!important}
+.ax-icon-studio-back:hover{border-color:#77d5ec!important;background:#173c55!important}
+@media(max-width:650px){
+  .ax-workspace-backbar{min-height:34px!important;margin-bottom:7px!important;padding-bottom:5px!important}
+  .ax-workspace-backbar button{min-height:30px!important;padding:3px 8px!important;font-size:10px!important}
+  .ax-icon-studio-back{min-height:34px!important;padding:6px 9px!important;font-size:10px!important}
+}
