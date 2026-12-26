@@ -464,6 +464,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
    onNotice(allErrors[0]);
    return;
   }
+  if(!component)return;
 
   const stamp=nowIso();
   const existing=editingId?rows.find(row=>row.id===editingId):undefined;
