@@ -70,7 +70,7 @@ export function validatePlannedCostRows(rows = []) {
  * Match one planned-cost benchmark to a PO line without assigning a legacy
  * PO-level record to multiple component lines.
  *
- * Explicit poLineId always wins. Legacy PO-bound records without a line ID
+ * Explicit poLineId always wins. Legacy PO-level planned costs without a line ID
  * are assigned only when exactly one active line for that component exists.
  * PO-independent component benchmarks remain eligible for the component.
  */
