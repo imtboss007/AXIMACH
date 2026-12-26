@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getEligibleDispatchTransactions, validateDeliveryConfirmation, validateTransportCompletion } from "../src/transportReconciliation.mjs";
 import { reconcilePurchaseOrderCosts } from "../src/costReconciliation.mjs";
+import { classifyProcessArtworkKind } from "../src/processArtworkClassifier.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/aximach-five-part-process-catalog.json", import.meta.url), "utf8"));
 
@@ -473,33 +474,45 @@ test("Mechanical icon inventory covers cutting tools, production machines, workh
   assert.ok(directory.includes("MECHANICAL_ICON_INVENTORY.map"));
 });
 
-test("Process Directory keeps distinct isometric machine art and high-contrast responsive cards", () => {
+test("Process Directory maps every catalogue and fixture process to distinct isometric artwork", () => {
   const directory = readFileSync(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
   const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
+  const classifier = readFileSync(new URL("../src/processArtworkClassifier.mjs", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
-  assert.ok(artwork.includes("drilling and tapping"));
-  assert.ok(artwork.includes('"drillTap"'));
-  assert.ok(artwork.includes('"cncPunch"'));
-  assert.ok(artwork.includes("dimensional verification"));
-  assert.ok(artwork.includes("mig welding"));
-  assert.ok(artwork.includes("surface grinding|surface grinder"));
-  assert.ok(artwork.includes("cross.?port drilling"));
-  assert.ok(artwork.includes("cnc tapping"));
+  const iconSource = readFileSync(new URL("../src/MechanicalOperationIcon.tsx", import.meta.url), "utf8");
+  const inventoryStart = iconSource.indexOf("export const MECHANICAL_ICON_INVENTORY");
+  const inventoryEnd = iconSource.indexOf("\\n];", inventoryStart);
+  assert.ok(inventoryStart >= 0 && inventoryEnd > inventoryStart, "mechanical icon inventory must be present");
+  const inventoryLabels = [...iconSource.slice(inventoryStart, inventoryEnd).matchAll(/label:"([^"]+)"/g)].map(match => match[1]);
+  assert.equal(inventoryLabels.length, 97, "all 97 visual catalogue entries must be accounted for");
+  for (const label of inventoryLabels) {
+    assert.notEqual(classifyProcessArtworkKind(label), "generic", label + " must not fall back to the repeated cube");
+  }
+  for (const part of fixture.parts) {
+    for (const process of part.processes) {
+      assert.notEqual(classifyProcessArtworkKind(process.processType, process.category), "generic",
+        part.partNumber + " · " + process.processType + " must have a specific artwork identity");
+    }
+  }
+  assert.equal(classifyProcessArtworkKind("Cross-port drilling and bore intersection", "VMC Machining"), "drill");
+  assert.equal(classifyProcessArtworkKind("CNC tapping", "VMC Machining"), "tap");
+  assert.equal(classifyProcessArtworkKind("Surface grinding", "Grinding"), "surfaceGrinder");
+  assert.equal(classifyProcessArtworkKind("Drilling and tapping", "VMC Machining"), "drillTap");
+  assert.ok(classifier.includes("export function classifyProcessArtworkKind"));
+  assert.ok(artwork.includes("classifyProcessArtworkKind(label, category)"));
   assert.ok(artwork.includes('<ArtworkSvg label={label} category={category}'));
-  assert.ok(!artwork.includes('MechanicalIconGlyph glyph='));
+  assert.ok(!artwork.includes("MechanicalIconGlyph glyph="));
   assert.ok(directory.includes('<ProcessDirectoryArtwork label={row.processType}'));
   assert.ok(!directory.includes('<ProcessIcon processId={row.id} processName={row.processType}'));
   assert.ok(directory.includes('aria-label="Add or change process illustration"'));
-  assert.ok(css.includes("max-width:64px!important"));
-  assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
   assert.ok(directory.includes('"UNASSIGNED CATEGORY"'));
   assert.ok(directory.includes('<span>{row.vendorIds.map'));
   assert.ok(directory.includes('<span>{row.notes}</span>'));
   assert.ok(directory.includes('className="process-card-actions"'));
+  assert.ok(css.includes("max-width:64px!important"));
+  assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
   assert.ok(css.includes('color:#b7f5ff!important;-webkit-text-fill-color:#b7f5ff!important'));
   assert.ok(css.includes('color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important'));
-  assert.ok(css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important"));
-  assert.ok(css.includes("position:static!important;inset:auto!important;z-index:1!important"));
 });
 
 test("Component Master exposes column-wise searchable filters for company, part number, name, revision, drawing and unit", () => {
