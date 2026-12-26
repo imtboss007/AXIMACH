@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
+import type { ProcessArtworkRecord } from "./manufacturingData";
 import { renderToStaticMarkup } from "react-dom/server";
 import { classifyProcessArtworkKind } from "./processArtworkClassifier.mjs";
 
@@ -577,12 +578,28 @@ function ArtworkSvg({ label, category, id }: { label: string; category?: string;
   </svg>;
 }
 
-export function ProcessDirectoryArtwork({ label, category = "", className = "" }: { label: string; category?: string; className?: string }) {
+export function ProcessDirectoryArtwork({
+  label, category = "", className = "", imageUrl = "", artwork
+}: {
+  label: string; category?: string; className?: string;
+  imageUrl?: string; artwork?: ProcessArtworkRecord | "";
+}) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const description = (label + (category ? " · " + category : "")).trim();
-  // Process Directory uses the approved metallic isometric artwork style, not flat line glyphs.
-  return <span className={"pd-artwork " + className} role="img" aria-label={description}>
-    <ArtworkSvg label={label} category={category} id={"pd" + reactId}/>
+  const [imageFailed,setImageFailed]=useState(false);
+  useEffect(()=>setImageFailed(false),[imageUrl]);
+  const credit=artwork&&artwork!==""
+    ? [artwork.artist,artwork.license,"Wikimedia Commons"].filter(Boolean).join(" · ")
+    : "";
+  return <span className={"pd-artwork " + className} role="img" aria-label={description} title={credit||description}>
+    {imageUrl&&!imageFailed
+      ? artwork&&artwork!==""&&artwork.sourcePageUrl
+        ? <a className="pd-artwork-image-link" href={artwork.sourcePageUrl} target="_blank" rel="noopener noreferrer" aria-label={"Open artwork source and licence details: "+credit}>
+            <img className="pd-artwork-image" src={imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setImageFailed(true)}/>
+            <small className="pd-artwork-credit">{artwork.license}</small>
+          </a>
+        : <img className="pd-artwork-image" src={imageUrl} alt="" loading="lazy" onError={()=>setImageFailed(true)}/>
+      : <ArtworkSvg label={label} category={category} id={"pd" + reactId}/>}
   </span>;
 }
 
