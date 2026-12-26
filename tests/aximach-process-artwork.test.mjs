@@ -92,3 +92,19 @@ test("Process Directory keeps visible library actions and uses a compact respons
   assert.match(workspace, /findProcessArtwork\(row\.processType,row\.category\)/);
   assert.match(workspace, /Add \/ change process logo/);
 });
+
+
+test("Factory Process-Cell Map keeps high-contrast headings and readable process-card typography under theme overrides", async () => {
+  const css = await readFile(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
+  const start = css.lastIndexOf("Factory Process-Cell Map — keep heading contrast stable");
+  assert.ok(start >= 0, "dedicated map contrast override must be present");
+  const styles = css.slice(start);
+
+  assert.match(styles, /\.app-shell\[data-theme\][\s\S]*?\.ax-factory-map-heading h2[\s\S]*?color:#f5faff!important/);
+  assert.match(styles, /\.ax-factory-overline[\s\S]*?color:#a0e7f0!important/);
+  assert.match(styles, /\.ax-factory-map-heading strong[\s\S]*?color:#dceaf2!important/);
+  assert.match(styles, /\.ax-factory-graph-toolbar>div>strong[\s\S]*?color:#eef6fb!important/);
+  assert.match(styles, /\.ax-factory-graph-cell-title[\s\S]*?font-size:18px!important/);
+  assert.match(styles, /\.ax-factory-graph-node-machine>span>strong[\s\S]*?font-size:13px!important/);
+  assert.match(styles, /\.ax-factory-graph-node-machine>span>small[\s\S]*?font-size:11px!important/);
+});
