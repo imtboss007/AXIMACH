@@ -482,8 +482,16 @@ test("Process Directory keeps distinct isometric machine art and high-contrast r
   assert.ok(artwork.includes('"cncPunch"'));
   assert.ok(artwork.includes("dimensional verification"));
   assert.ok(artwork.includes("mig welding"));
+  assert.ok(artwork.includes("surface grinding|surface grinder"));
+  assert.ok(artwork.includes("cross.?port drilling"));
+  assert.ok(artwork.includes("cnc tapping"));
   assert.ok(artwork.includes('<ArtworkSvg label={label} category={category}'));
   assert.ok(!artwork.includes('MechanicalIconGlyph glyph='));
+  assert.ok(directory.includes('<ProcessDirectoryArtwork label={row.processType}'));
+  assert.ok(!directory.includes('<ProcessIcon processId={row.id} processName={row.processType}'));
+  assert.ok(directory.includes('aria-label="Add or change process illustration"'));
+  assert.ok(css.includes("max-width:64px!important"));
+  assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
   assert.ok(directory.includes('"UNASSIGNED CATEGORY"'));
   assert.ok(directory.includes('<span>{row.vendorIds.map'));
   assert.ok(directory.includes('<span>{row.notes}</span>'));
