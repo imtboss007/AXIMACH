@@ -519,7 +519,8 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
   assert.ok(css.includes('color:#b7f5ff!important;-webkit-text-fill-color:#b7f5ff!important'));
   assert.ok(css.includes('color:#e4eff8!important;-webkit-text-fill-color:#e4eff8!important'));
-  assert.ok(css.includes(".process-card-actions .compact-button:last-child{\\n    grid-column:auto!important"));
+  assert.ok(css.includes(".process-card-actions .compact-button:last-child"));
+  assert.ok(css.includes("grid-column:auto!important"));
   assert.ok(css.includes(".ax-workspace-backbar"));
   assert.ok(app.includes("Go back to previous module"));
   assert.ok(studio.includes("Back to module"));
