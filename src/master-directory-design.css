@@ -2842,3 +2842,67 @@ main.page-content[data-active-module="process-master"]{
   }
 }
 
+
+
+/* Factory Process-Cell Map — keep heading contrast stable under workspace theme overrides. */
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-map-heading h2{
+  color:#f5faff!important;-webkit-text-fill-color:#f5faff!important;
+  opacity:1!important;background:none!important;background-clip:border-box!important;
+  text-shadow:none!important;filter:none!important;
+  font:750 clamp(25px,2.1vw,30px)/1.15 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+  letter-spacing:-.025em!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-overline{
+  color:#a0e7f0!important;-webkit-text-fill-color:#a0e7f0!important;
+  opacity:1!important;font:800 11px/1.3 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+  letter-spacing:.12em!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-map-heading strong{
+  color:#dceaf2!important;-webkit-text-fill-color:#dceaf2!important;
+  opacity:1!important;font:650 13.5px/1.45 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-map-heading small{
+  color:#cadbe5!important;-webkit-text-fill-color:#cadbe5!important;
+  opacity:1!important;font:550 12.5px/1.45 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-toolbar>div>span{
+  color:#a0e7f0!important;-webkit-text-fill-color:#a0e7f0!important;
+  opacity:1!important;font:800 11px/1.3 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-toolbar>div>strong{
+  color:#eef6fb!important;-webkit-text-fill-color:#eef6fb!important;
+  opacity:1!important;font:650 13px/1.45 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-toolbar>small{
+  color:#cbdce5!important;-webkit-text-fill-color:#cbdce5!important;
+  opacity:1!important;font:550 12px/1.45 "Segoe UI",Inter,ui-sans-serif,sans-serif!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-cell-title{
+  color:#172f3a!important;-webkit-text-fill-color:#172f3a!important;
+  opacity:1!important;font-size:18px!important;font-weight:760!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-node-machine>span>strong{
+  color:#29434d!important;-webkit-text-fill-color:#29434d!important;
+  opacity:1!important;font-size:13px!important;font-weight:700!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-node-machine>span>small{
+  color:#526b75!important;-webkit-text-fill-color:#526b75!important;
+  opacity:1!important;font-size:11px!important;font-weight:600!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-cell-kicker,
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-stage-count{
+  color:#49636d!important;-webkit-text-fill-color:#49636d!important;
+  opacity:1!important;font-size:10.5px!important;font-weight:750!important;
+}
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-node-state,
+.app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-node-footer>b{
+  color:#304b55!important;-webkit-text-fill-color:#304b55!important;
+  opacity:1!important;font-size:11px!important;font-weight:700!important;
+}
+@media(max-width:700px){
+  .app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-map-heading h2{font-size:24px!important}
+  .app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-map-heading strong{font-size:12px!important}
+  .app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-cell-title{font-size:17px!important}
+  .app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-node-machine>span>strong{font-size:12px!important}
+  .app-shell[data-theme] .workspace-page .ax-factory-layout .ax-factory-graph-node-machine>span>small{font-size:10.5px!important}
+}
