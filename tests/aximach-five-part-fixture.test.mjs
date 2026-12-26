@@ -485,6 +485,8 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   assert.ok(inventoryStart >= 0 && inventoryEnd > inventoryStart, "mechanical icon inventory must be present");
   const inventoryLabels = [...iconSource.slice(inventoryStart, inventoryEnd).matchAll(/label:"([^"]+)"/g)].map(match => match[1]);
   assert.equal(inventoryLabels.length, 97, "all 97 visual catalogue entries must be accounted for");
+  const inventoryKinds = inventoryLabels.map(label => classifyProcessArtworkKind(label));
+  assert.ok(new Set(inventoryKinds).size >= 80, "the 97 catalogue items must retain distinct visual identities");
   for (const label of inventoryLabels) {
     assert.notEqual(classifyProcessArtworkKind(label), "generic", label + " must not fall back to the repeated cube");
   }
@@ -495,6 +497,7 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
     }
   }
   assert.equal(classifyProcessArtworkKind("Cross-port drilling and bore intersection", "VMC Machining"), "drill");
+  assert.equal(classifyProcessArtworkKind("Deep-hole drilling", "VMC Machining"), "gunDrill");
   assert.equal(classifyProcessArtworkKind("CNC tapping", "VMC Machining"), "tap");
   assert.equal(classifyProcessArtworkKind("Surface grinding", "Grinding"), "surfaceGrinder");
   assert.equal(classifyProcessArtworkKind("Drilling and tapping", "VMC Machining"), "drillTap");
