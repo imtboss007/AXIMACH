@@ -242,7 +242,14 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
    {showIconInventory&&<div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card pd-art-inventory-card" key={item.glyph}><ProcessDirectoryArtwork label={item.label} category={item.application} className="pd-inventory-art"/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div>}
   </section>
 
-  <div className="module-safety-note"><ShieldCheck size={15}/><span>Process Directory is an independent master. It supplies process selectors and vendor cfunction PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNotice"|"onBack"|"initialContext">){
+  <div className="module-safety-note"><ShieldCheck size={15}/><span>Process Directory is an independent master. It supplies process selectors and vendor capabilities without duplicating operational process executions.</span></div>
+ </section>;
+}
+
+
+
+
+function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNotice"|"onBack"|"initialContext">){
  const {data,update}=useManufacturingData();
  const rows=activeRows(data.plannedCosts);
  const definitions=activeRows(data.processDefinitions);
@@ -759,10 +766,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
 
   <div className="module-safety-note"><ShieldCheck size={15}/><span>Planned process benchmarks are separate from actual operation rates, material procurement, cutting and transport. PO-linked records are assigned to an exact component / part line. Legacy PO-level rows without a line ID are allocated only when one matching component line exists; ambiguous records remain unallocated rather than being double-counted.</span></div>
  </section>;
-}llback; Costing &amp; Payment prefers exact component and PO IDs.</span></div>
- </section>;
 }
-
 
 export default function SpecializedDirectoryWorkspace(props:Props){
  return props.moduleId==="process-master"?<ProcessDirectory {...props}/>:<PlannedCostDirectory {...props}/>;
