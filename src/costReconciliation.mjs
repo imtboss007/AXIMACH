@@ -1,3 +1,5 @@
+import { matchesPlannedCostPoLine } from "./plannedCostLogic.mjs";
+
 /**
  * Deterministic PO-line cost reconciliation.
  *
@@ -42,8 +44,9 @@ export function reconcilePurchaseOrderCosts(data = {}) {
     );
     const processMapEntries = lineMaterialEntries.filter((entry) => entry.scope === "process-map");
     const plannedMaterialEntries = lineMaterialEntries.filter((entry) => entry.scope === "planned-cost");
+    const component = components.find((item) => item.id === line.componentId);
     const linePlannedCosts = plannedCosts.filter((entry) =>
-      entry.poId === po.id && entry.poLineId === line.id && entry.componentId === line.componentId
+      matchesPlannedCostPoLine(entry, po, line, component)
     );
     const lineTransportLegs = transportLegs.filter((leg) =>
       leg.poId === po.id && leg.poLineId === line.id && leg.componentId === line.componentId
@@ -65,9 +68,16 @@ export function reconcilePurchaseOrderCosts(data = {}) {
     const unallocatedMaterialEntryCount = materialEntries.filter((entry) =>
       entry.poId === po.id && entry.componentId === line.componentId && !entry.poLineId
     ).length;
-    const unallocatedPlannedCostCount = plannedCosts.filter((entry) =>
-      entry.poId === po.id && entry.componentId === line.componentId && !entry.poLineId
-    ).length;
+    const unallocatedPlannedCostCount = plannedCosts.filter((entry) => {
+      if (entry.poId !== po.id || entry.poLineId) return false;
+      const sameComponent = entry.componentId
+        ? entry.componentId === line.componentId
+        : Boolean(component) && (
+            String(entry.componentNumber || "").trim().toLowerCase() === String(component.partNumber || "").trim().toLowerCase() ||
+            String(entry.componentName || "").trim().toLowerCase() === String(component.name || "").trim().toLowerCase()
+          );
+      return sameComponent && !matchesPlannedCostPoLine(entry, po, line, component);
+    }).length;
     if (unallocatedMaterialEntryCount || unallocatedPlannedCostCount) {
       warnings.push("One or more material/planned-cost records for this PO and component have no PO-line reference; they are not assigned to this line.");
     }
