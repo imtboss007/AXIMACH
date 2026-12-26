@@ -17,7 +17,17 @@ function classify(label: string, category = ""): ArtKind {
   const name = label.toLowerCase().replace(/[_-]+/g, " ").trim();
   const value = (name + " " + category.toLowerCase().replace(/[_-]+/g, " ")).trim();
   const exact: Array<[RegExp, ArtKind]> = [
+    // Full process names must resolve before broad tool-family matches.
     [/drilling and tapping|drill and tap|drill tap operation|drilling & tapping/, "drillTap"],
+    [/surface grinding|surface grinder|surface grind operation/, "surfaceGrinder"],
+    [/cylindrical grinding|cylindrical grinder|cyl grind/, "cylGrinder"],
+    [/gear grinding|gear grinder/, "gearGrinder"],
+    [/cross.?port drilling|deep.?hole drilling|drilling operation|\\bdrilling\\b|\\bdrill(?:ing)?\\b/, "drill"],
+    [/cnc tapping|thread tapping|tapping operation|\\btap(?:ping)?\\b/, "tap"],
+    [/boring operation|bore intersection|cross.?bore|line boring|\\bboring\\b/, "boring"],
+    [/face milling|facing operation/, "faceMill"],
+    [/end milling|profile milling|pocket milling/, "endMill"],
+    [/cnc turning|turning operation|turning process/, "lathe"],
     [/cnc punching|turret punching|punching operation|punch press|sheet metal punching|punching machine/, "cncPunch"],
     [/dimensional verification|dimension verification|dimensional inspection|first article inspection|final inspection|inspection acceptance|metrology verification|measurement verification|inspection & metrology/, "cmm"],
     [/mig welding|tig welding|arc welding|spot welding|welding operation|weld process|welding process/, "weldStation"],
@@ -43,7 +53,7 @@ function classify(label: string, category = ""): ArtKind {
     [/assembly tool|assembly/, "assembly"], [/^vmc|vertical machining/, "vmc"],
     [/five.axis|5.axis/, "fiveAxis"], [/horizontal machining|^hmc/, "hmc"], [/cnc machining centre|cnc machining center|cnc machine|machining centre|machining center/, "vmc"],
     [/swiss.type lathe|swiss lathe|sliding.headstock/, "swiss"], [/cnc lathe|turning centre|turning center|lathe machine/, "lathe"],
-    [/gear grinder/, "gearGrinder"], [/cylindrical grinder/, "cylGrinder"], [/surface grinder/, "surfaceGrinder"], [/grinding machine|^grinding/, "grinder"],
+    [/grinding machine|\\bgrinding\\b/, "grinder"],
     [/edm machine|spark erosion|wire edm/, "edm"], [/laser cutting machine|laser cutter/, "laserCutter"],
     [/welding station|welding cell|welding machine/, "weldStation"], [/hydraulic press/, "hydraulicPress"], [/press brake|sheet.metal brake/, "brake"], [/plasma cutter|plasma cutting/, "plasma"], [/waterjet/, "waterjet"], [/cnc router/, "router"], [/injection mould|injection mold|injection molding/, "injectionMolding"],
     [/robot arm|robotic/, "robot"], [/cmm machine|coordinate measuring/, "cmm"],
