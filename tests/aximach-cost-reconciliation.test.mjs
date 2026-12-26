@@ -40,3 +40,47 @@ test("PO-line cost reconciliation retains valid whole-trip planned and completed
   assert.equal(line.transportRouteCompletedTripCost, 100);
   assert.equal(line.warnings.length, 0);
 });
+
+
+test("PO-line planned process benchmarks reconcile to the exact linked line", () => {
+  const data = costData(0, 0);
+  data.plannedCosts = [{
+    id: "planned-1", poId: "po-1", poLineId: "line-1", componentId: "component-1",
+    companyId: "co-1", plannedQty: 10, plannedRate: 25
+  }];
+  const [line] = reconcilePurchaseOrderCosts(data);
+  assert.equal(line.componentPlannedProcessBenchmarkCost, 250);
+  assert.equal(line.componentPlannedProcessBenchmarkEntryCount, 1);
+  assert.equal(line.unallocatedPlannedCostCount, 0);
+});
+
+test("legacy PO-level planned costs safely allocate when one matching PO line exists", () => {
+  const data = costData(0, 0);
+  data.plannedCosts = [{
+    id: "legacy-planned-1", poId: "po-1", componentId: "component-1",
+    companyId: "co-1", plannedQty: 10, plannedRate: 25
+  }];
+  const [line] = reconcilePurchaseOrderCosts(data);
+  assert.equal(line.componentPlannedProcessBenchmarkCost, 250);
+  assert.equal(line.componentPlannedProcessBenchmarkEntryCount, 1);
+  assert.equal(line.unallocatedPlannedCostCount, 0);
+});
+
+test("legacy PO-level planned costs remain unallocated when multiple matching PO lines exist", () => {
+  const data = costData(0, 0);
+  data.purchaseOrders[0].lines.push({
+    id: "line-2", componentId: "component-1", quantity: 5, targetDelivery: "", notes: ""
+  });
+  data.plannedCosts = [{
+    id: "legacy-planned-ambiguous", poId: "po-1", componentId: "component-1",
+    companyId: "co-1", plannedQty: 10, plannedRate: 25
+  }];
+  const lines = reconcilePurchaseOrderCosts(data);
+  assert.equal(lines.length, 2);
+  for (const line of lines) {
+    assert.equal(line.componentPlannedProcessBenchmarkCost, 0);
+    assert.equal(line.componentPlannedProcessBenchmarkEntryCount, 0);
+    assert.equal(line.unallocatedPlannedCostCount, 1);
+    assert.ok(line.warnings.some(warning => warning.includes("no PO-line reference")));
+  }
+});
