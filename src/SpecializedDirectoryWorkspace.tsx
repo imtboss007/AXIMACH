@@ -11,6 +11,7 @@ import { ComponentIcon, ProcessIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
+import { calculatePlannedCostAmount, validatePlannedCostRows } from "./plannedCostLogic.mjs";
 
 type SpecializedNavigationContext={companyId?:string;poId?:string;componentId?:string;searchText?:string};
 type Props={moduleId:"process-master"|"planned-cost";onBack:()=>void;onNotice:(value:string)=>void;notice:string;onOpenIconStudio?:(processDefinitionId?:string)=>void;initialContext?:SpecializedNavigationContext};
@@ -241,18 +242,42 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
    {showIconInventory&&<div className="mechanical-icon-grid">{MECHANICAL_ICON_INVENTORY.map(item=><article className="mechanical-icon-card pd-art-inventory-card" key={item.glyph}><ProcessDirectoryArtwork label={item.label} category={item.application} className="pd-inventory-art"/><div><strong>{item.label}</strong><small>{item.application}</small></div></article>)}</div>}
   </section>
 
-  <div className="module-safety-note"><ShieldCheck size={15}/><span>Process Directory is an independent master. It supplies process selectors and vendor capabilities without duplicating operational process executions.</span></div>
- </section>;
-}
-
-
-function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNotice"|"onBack"|"initialContext">){
+  <div className="module-safety-note"><ShieldCheck size={15}/><span>Process Directory is an independent master. It supplies process selectors and vendor cfunction PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNotice"|"onBack"|"initialContext">){
  const {data,update}=useManufacturingData();
  const rows=activeRows(data.plannedCosts);
  const definitions=activeRows(data.processDefinitions);
  const companies=activeRows(data.companies);
  const purchaseOrders=activeRows(data.purchaseOrders);
  const components=activeRows(data.components);
+ const componentParts=activeRows(data.componentParts||[]);
+ const [search,setSearch]=useState("");
+ const [showFilters,setShowFilters]=useState(false);
+ const [editingId,setEditingId]=useState("");
+ const [formError,setFormError]=useState("");
+ const [companyFilters,setCompanyFilters]=useState<string[]>([]);
+ const [poFilters,setPoFilters]=useState<string[]>([]);
+ const [componentFilters,setComponentFilters]=useState<string[]>([]);
+ const [categoryFilters,setCategoryFilters]=useState<string[]>([]);
+ const [processFilters,setProcessFilters]=useState<string[]>([]);
+ const [subcategoryFilters,setSubcategoryFilters]=useState<string[]>([]);
+ const [companyId,setCompanyId]=useState("");
+ const [companyName,setCompanyName]=useState("");
+ const [poId,setPoId]=useState("");
+ const [poNumber,setPoNumber]=useState("");
+ const [poLineId,setPoLineId]=useState("");
+ const [componentId,setComponentId]=useState("");
+ const [componentName,setComponentName]=useState("");
+ const [componentNumber,setComponentNumber]=useState("");
+ const [processType,setProcessType]=useState("");
+ const [processCategory,setProcessCategory]=useState("");
+ const [processSubcategory,setProcessSubcategory]=useState("");
+ const [processSubcategoryId,setProcessSubcategoryId]=useState("");
+ const [plannedQty,setPlannedQty]=useState("1");
+ const [unit,setUnit]=useState<"piece"|"set">("piece");
+ const [plannedRate,setPlannedRate]=useState("");
+ const [notes,setNotes]=useState("");
+ const [extraProcesses,setExtraProcesses]=useState<Array<{id:string;processDefinitionId:string;processType:string;processCategory:string;processSubcategory:string;processSubcategoryId:string;plannedQty:string;unit:"piece"|"set";plannedRate:string}>>([]);
+
  useEffect(()=>{
   const migrate=()=>{
    const session=readServerSession(window.localStorage.getItem("aximach.scheduler.url")||"");
@@ -273,120 +298,468 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
   window.addEventListener("aximach-server-session-updated",migrate);
   return()=>window.removeEventListener("aximach-server-session-updated",migrate);
  },[update]);
- const [search,setSearch]=useState("");
- const [companyFilters,setCompanyFilters]=useState<string[]>([]);
- const [poFilters,setPoFilters]=useState<string[]>([]);
- const [componentFilters,setComponentFilters]=useState<string[]>([]);
- const [categoryFilters,setCategoryFilters]=useState<string[]>([]);
- const [processFilters,setProcessFilters]=useState<string[]>([]);
- const [subcategoryFilters,setSubcategoryFilters]=useState<string[]>([]);
- const [companyId,setCompanyId]=useState("");
- const [companyName,setCompanyName]=useState("");
- const [poId,setPoId]=useState("");
- const [poNumber,setPoNumber]=useState("");
- const [componentId,setComponentId]=useState("");
- const [componentName,setComponentName]=useState("");
- const [componentNumber,setComponentNumber]=useState("");
- const [processType,setProcessType]=useState("");
- const [processCategory,setProcessCategory]=useState("");
- const [processSubcategory,setProcessSubcategory]=useState("");
- const [processSubcategoryId,setProcessSubcategoryId]=useState("");
- const [plannedQty,setPlannedQty]=useState("1");
- const [unit,setUnit]=useState<"piece"|"set">("piece");
- const [plannedRate,setPlannedRate]=useState("");
- const [notes,setNotes]=useState("");
- const [extraProcesses,setExtraProcesses]=useState<Array<{id:string;processDefinitionId:string;processType:string;processCategory:string;processSubcategory:string;processSubcategoryId:string;plannedQty:string;unit:"piece"|"set";plannedRate:string}>>([]);
+
  useEffect(()=>{
   setSearch("");
   setCompanyFilters(initialContext?.companyId?[initialContext.companyId]:[]);
   setPoFilters(initialContext?.poId?[initialContext.poId]:[]);
   setComponentFilters(initialContext?.componentId?[initialContext.componentId]:[]);
  },[initialContext?.companyId,initialContext?.poId,initialContext?.componentId]);
+
+ const selectedPO=purchaseOrders.find(item=>item.id===poId);
+ const selectedComponent=components.find(item=>item.id===componentId);
+ const eligiblePOs=purchaseOrders.filter(po=>!companyId||po.companyId===companyId);
+ const eligiblePOLines=selectedPO&&componentId
+  ? selectedPO.lines.filter(line=>!line.deletedAt&&line.componentId===componentId)
+  : [];
+ const selectedPOLine=eligiblePOLines.find(line=>line.id===poLineId);
+ const eligibleComponents=selectedPO
+  ? components.filter(component=>selectedPO.lines.some(line=>!line.deletedAt&&line.componentId===component.id))
+  : components;
+ const processCategories=[...new Set(definitions.map(item=>item.category))].sort();
+ const eligibleProcessTypes=definitions.filter(item=>!processCategory||item.category===processCategory);
+ const selectedPrimaryDefinition=definitions.find(item=>item.processType===processType&&item.category===processCategory);
+ const poLineDescription=(line:{allocationLevel?:"component"|"part";partId?:string;quantity:number},componentIdValue:string)=>{
+  if(line.allocationLevel==="part"&&line.partId){
+   const part=componentParts.find(item=>item.id===line.partId);
+   if(part)return (part.partNumber?part.partNumber+" · ":"")+part.name;
+   return "Part-specific allocation";
+  }
+  return "Component-level allocation";
+ };
+ const amount=(qty:string|number,rate:string|number)=>calculatePlannedCostAmount(qty,rate);
  const filtered=useMemo(()=>rows.filter(row=>{
   const companyMatch=!companyFilters.length||companyFilters.includes(row.companyId||companies.find(item=>item.name.trim().toLowerCase()===(row.companyName||"").trim().toLowerCase())?.id||"");
   const poMatch=!poFilters.length||poFilters.includes(row.poId||purchaseOrders.find(item=>item.number.trim().toLowerCase()===(row.poNumber||"").trim().toLowerCase())?.id||"");
   const componentMatch=!componentFilters.length||componentFilters.includes(row.componentId||components.find(item=>item.partNumber.trim().toLowerCase()===row.componentNumber.trim().toLowerCase()||item.name.trim().toLowerCase()===row.componentName.trim().toLowerCase())?.id||"");
   return ((row.companyName||"")+" "+(row.poNumber||"")+" "+row.componentName+" "+row.componentNumber+" "+row.processType+" "+row.processCategory+" "+(row.processSubcategory||"")+" "+(row.notes||"")).toLowerCase().includes(search.toLowerCase().trim())
-   &&companyMatch&&poMatch&&(!categoryFilters.length||categoryFilters.includes(row.processCategory))&&(!processFilters.length||processFilters.includes(row.processType))&&(!subcategoryFilters.length||subcategoryFilters.includes(row.processSubcategory||""))&&componentMatch;
+   &&companyMatch&&poMatch&&componentMatch
+   &&(!categoryFilters.length||categoryFilters.includes(row.processCategory))
+   &&(!processFilters.length||processFilters.includes(row.processType))
+   &&(!subcategoryFilters.length||subcategoryFilters.includes(row.processSubcategory||""));
  }),[rows,search,companyFilters,poFilters,componentFilters,categoryFilters,processFilters,subcategoryFilters,companies,purchaseOrders,components]);
- const amount=(qty:string,rate:string)=>(Number(qty)||0)*(Number(rate)||0);
- const eligiblePOs=purchaseOrders.filter(po=>!companyId||po.companyId===companyId);
- const selectedPO=purchaseOrders.find(po=>po.id===poId);
- const eligibleComponents=selectedPO?components.filter(component=>selectedPO.lines.some(line=>line.componentId===component.id)):components;
- const processCategories=[...new Set(definitions.map(item=>item.category))].sort();
- const eligibleProcessTypes=definitions.filter(item=>!processCategory||item.category===processCategory);
- const selectedPrimaryDefinition=definitions.find(item=>item.processType===processType&&item.category===processCategory);
- const reset=()=>{setCompanyId("");setCompanyName("");setPoId("");setPoNumber("");setComponentId("");setComponentName("");setComponentNumber("");setProcessType("");setProcessCategory("");setProcessSubcategory("");setProcessSubcategoryId("");setPlannedQty("1");setUnit("piece");setPlannedRate("");setNotes("");setExtraProcesses([]);};
- const setPrimaryProcess=(value:string)=>{const def=definitions.find(item=>item.processType===value&&item.category===processCategory)||definitions.find(item=>item.processType===value);setProcessType(value);setProcessCategory(def?.category||processCategory);setProcessSubcategory("");setProcessSubcategoryId("");};
- const save=()=>{
-  const primaryDefinition=definitions.find(item=>item.processType===processType&&item.category===processCategory);
-  const all=[{processDefinitionId:primaryDefinition?.id||"",processType,processCategory,processSubcategory,processSubcategoryId,plannedQty,unit,plannedRate},...extraProcesses];
-  if(!componentName.trim()||!componentNumber.trim()||all.some(row=>!row.processType.trim()||!Number.isFinite(Number(row.plannedQty))||Number(row.plannedQty)<=0||!Number.isFinite(Number(row.plannedRate))||Number(row.plannedRate)<0)){
-   onNotice("Enter component name, component number and valid process, quantity and planned rate for every row.");return;
+
+ const primaryDraft={processDefinitionId:selectedPrimaryDefinition?.id||"",processType,processCategory,processSubcategory,processSubcategoryId,plannedQty,unit,plannedRate};
+ const draftRows=[primaryDraft,...extraProcesses];
+ const draftValidation=validatePlannedCostRows(draftRows);
+ const registerTotal=filtered.reduce((sum,row)=>sum+(amount(row.plannedQty,row.plannedRate)??0),0);
+ const registerComponents=new Set(filtered.map(row=>row.componentId||row.componentNumber||row.componentName).filter(Boolean)).size;
+ const poBoundCount=filtered.filter(row=>row.poId).length;
+ const ambiguousLegacyCount=filtered.filter(row=>row.poId&&!row.poLineId).length;
+ const filterCount=companyFilters.length+poFilters.length+componentFilters.length+categoryFilters.length+processFilters.length+subcategoryFilters.length;
+
+ const reset=()=>{
+  setEditingId("");setFormError("");
+  setCompanyId("");setCompanyName("");setPoId("");setPoNumber("");setPoLineId("");
+  setComponentId("");setComponentName("");setComponentNumber("");
+  setProcessType("");setProcessCategory("");setProcessSubcategory("");setProcessSubcategoryId("");
+  setPlannedQty("1");setUnit("piece");setPlannedRate("");setNotes("");setExtraProcesses([]);
+ };
+ const setPrimaryProcess=(value:string)=>{
+  const def=definitions.find(item=>item.processType===value&&item.category===processCategory)
+   ||definitions.find(item=>item.processType===value);
+  setProcessType(value);setProcessCategory(def?.category||processCategory);
+  setProcessSubcategory("");setProcessSubcategoryId("");
+ };
+ const handleCompanyChange=(value:string)=>{
+  const item=companies.find(row=>row.id===value);
+  setCompanyId(value);setCompanyName(item?.name||"");
+  setPoId("");setPoNumber("");setPoLineId("");
+  setComponentId("");setComponentName("");setComponentNumber("");
+  setFormError("");
+ };
+ const handlePOChange=(value:string)=>{
+  const item=purchaseOrders.find(row=>row.id===value);
+  const company=companies.find(row=>row.id===item?.companyId);
+  setPoId(value);setPoNumber(item?.number||"");
+  if(item&&company){setCompanyId(company.id);setCompanyName(company.name);}
+  setPoLineId("");setComponentId("");setComponentName("");setComponentNumber("");
+  setPlannedQty("1");setUnit("piece");setFormError("");
+ };
+ const handleComponentChange=(value:string)=>{
+  const item=components.find(row=>row.id===value);
+  setComponentId(value);setComponentName(item?.name||"");setComponentNumber(item?.partNumber||"");
+  if(item?.companyId){
+   const company=companies.find(row=>row.id===item.companyId);
+   if(company){setCompanyId(company.id);setCompanyName(company.name);}
+  }else if(selectedPO){
+   const company=companies.find(row=>row.id===selectedPO.companyId);
+   if(company){setCompanyId(company.id);setCompanyName(company.name);}
   }
+  const lines=selectedPO?.lines.filter(line=>!line.deletedAt&&line.componentId===value)||[];
+  const uniqueLine=lines.length===1?lines[0]:undefined;
+  setPoLineId(uniqueLine?.id||"");
+  setPlannedQty(uniqueLine?String(uniqueLine.quantity):"1");
+  setUnit(item?.salePriceUnit==="set"?"set":"piece");
+  setExtraProcesses(current=>current.map(row=>({...row,plannedQty:uniqueLine?String(uniqueLine.quantity):"1",unit:item?.salePriceUnit==="set"?"set":"piece"})));
+  setFormError("");
+ };
+ const handlePOLineChange=(value:string)=>{
+  const line=eligiblePOLines.find(item=>item.id===value);
+  setPoLineId(value);
+  if(line){
+   setPlannedQty(String(line.quantity));
+   setUnit(selectedComponent?.salePriceUnit==="set"?"set":"piece");
+   setExtraProcesses(current=>current.map(row=>({...row,plannedQty:String(line.quantity),unit:selectedComponent?.salePriceUnit==="set"?"set":"piece"})));
+  }
+  setFormError("");
+ };
+ const addProcessRow=()=>{
+  setExtraProcesses(current=>[...current,{
+   id:makeId("planned-row"),processDefinitionId:"",processType:"",processCategory:"",
+   processSubcategory:"",processSubcategoryId:"",
+   plannedQty:selectedPOLine?String(selectedPOLine.quantity):"1",
+   unit:selectedComponent?.salePriceUnit==="set"?"set":"piece",plannedRate:""
+  }]);
+ };
+ const updateExtra=(id:string,patch:Partial<(typeof extraProcesses)[number]>)=>
+  setExtraProcesses(current=>current.map(row=>row.id===id?{...row,...patch}:row));
+
+ const save=()=>{
+  setFormError("");
+  const component=components.find(item=>item.id===componentId);
+  const company=companies.find(item=>item.id===companyId);
+  const po=selectedPO;
+  const poLine=selectedPOLine;
+  const contextErrors:string[]=[];
+  if(!component)contextErrors.push("Select an active component from Component Master.");
+  if(companyId&&!company)contextErrors.push("The selected company is no longer active. Select a current company.");
+  if(poId&&!po)contextErrors.push("The selected purchase order is no longer active. Select a current PO.");
+  if(po&&companyId&&po.companyId!==companyId)contextErrors.push("The selected PO does not belong to the selected company.");
+  if(component?.companyId&&companyId&&component.companyId!==companyId)contextErrors.push("The selected component belongs to a different company.");
+  if(po&&component&&!po.lines.some(line=>!line.deletedAt&&line.componentId===component.id))contextErrors.push("The selected component is not on this purchase order.");
+  if(po&&!poLine)contextErrors.push("Select the exact PO component / part line before saving a PO-linked planned cost.");
+  if(poLine&&poLine.componentId!==componentId)contextErrors.push("The selected PO line does not belong to the selected component.");
+  if(!poId&&poLineId)contextErrors.push("Clear the PO line or select its purchase order.");
+  const rowValidation=validatePlannedCostRows(draftRows);
+  const definitionErrors:string[]=[];
+  draftRows.forEach((row,index)=>{
+   const label=index===0?"Primary process":"Process row "+(index+1);
+   const definition=definitions.find(item=>item.id===row.processDefinitionId);
+   if(!definition||definition.processType!==row.processType||definition.category!==row.processCategory){
+    definitionErrors.push(label+": the selected process definition is unavailable or no longer matches. Re-select it from Process Directory.");
+    return;
+   }
+   if(row.processSubcategoryId){
+    const subIndex=definition.subcategories.findIndex((_,sub)=>(
+     (definition.subcategoryIds?.[sub]||definition.id+"-subprocess-"+String(sub+1).padStart(3,"0"))===row.processSubcategoryId
+    ));
+    if(subIndex<0||definition.subcategories[subIndex]!==row.processSubcategory){
+     definitionErrors.push(label+": the selected subcategory no longer belongs to this process definition. Re-select it.");
+    }
+   }else if(row.processSubcategory){
+    definitionErrors.push(label+": re-select the subcategory from the linked Process Directory.");
+   }
+  });
+  const allErrors=[...contextErrors,...rowValidation.errors,...definitionErrors];
+  if(allErrors.length){
+   setFormError(allErrors.join(" "));
+   onNotice(allErrors[0]);
+   return;
+  }
+
   const stamp=nowIso();
-  const created:PlannedCostEntry[]=all.map(row=>{
-   const definition=definitions.find(item=>item.id===row.processDefinitionId)
-    || definitions.find(item=>item.processType.trim().toLowerCase()===row.processType.trim().toLowerCase()&&item.category.trim().toLowerCase()===row.processCategory.trim().toLowerCase());
-   const subcategoryIndex=definition?.subcategories.indexOf(row.processSubcategory) ?? -1;
-   const stableSubcategoryId=row.processSubcategoryId || (definition&&subcategoryIndex>=0
-    ? definition.subcategoryIds?.[subcategoryIndex] || definition.id+"-subprocess-"+String(subcategoryIndex+1).padStart(3,"0")
-    : undefined);
+  const existing=editingId?rows.find(row=>row.id===editingId):undefined;
+  const created:PlannedCostEntry[]=draftRows.map((row,index)=>{
+   const definition=definitions.find(item=>item.id===row.processDefinitionId)!;
+   const subcategoryIndex=definition.subcategories.findIndex((_,sub)=>(
+    (definition.subcategoryIds?.[sub]||definition.id+"-subprocess-"+String(sub+1).padStart(3,"0"))===row.processSubcategoryId
+   ));
+   const stableSubcategoryId=row.processSubcategoryId||(subcategoryIndex>=0
+    ?definition.subcategoryIds?.[subcategoryIndex]||definition.id+"-subprocess-"+String(subcategoryIndex+1).padStart(3,"0")
+    :undefined);
+   const old=index===0?existing:undefined;
    return {
-    id:makeId("planned-cost"),companyId,poId,componentId,companyName:companyName.trim(),poNumber:poNumber.trim(),componentName:componentName.trim(),componentNumber:componentNumber.trim(),
-    processDefinitionId:definition?.id,processSubcategoryId:stableSubcategoryId,
+    id:old?.id||makeId("planned-cost"),
+    companyId:companyId||undefined,poId:poId||undefined,poLineId:poId?poLineId:undefined,
+    componentId:component.id,processDefinitionId:definition.id,processSubcategoryId:stableSubcategoryId,
+    companyName:company?.name||companyName.trim(),poNumber:po?.number||poNumber.trim(),
+    componentName:component.name,componentNumber:component.partNumber,
     processType:row.processType.trim(),processCategory:row.processCategory.trim(),processSubcategory:row.processSubcategory.trim(),
-    plannedQty:Number(row.plannedQty),unit:row.unit,plannedRate:Number(row.plannedRate),notes:notes.trim(),createdAt:stamp,updatedAt:stamp
+    plannedQty:Number(row.plannedQty),unit:row.unit,plannedRate:Number(row.plannedRate),
+    notes:notes.trim(),createdAt:old?.createdAt||stamp,updatedAt:stamp
    };
   });
-  update(current=>({...current,plannedCosts:[...created,...current.plannedCosts]}));
+  const replacedIds=new Set(created.map(row=>row.id));
+  update(current=>({...current,plannedCosts:[...created,...current.plannedCosts.filter(row=>!replacedIds.has(row.id))]}));
+  const savedTotal=rowValidation.total;
+  const savedComponent=component.partNumber+" · "+component.name;
   reset();
-  onNotice(created.length+" independent planned process cost row(s) saved for "+componentNumber+".");
+  onNotice((existing?"Planned process cost updated. ":"":"")+created.length+" planned process cost row(s) saved for "+savedComponent+" · "+money(savedTotal)+".");
  };
- const remove=(id:string)=>{if(!window.confirm("Delete this planned-cost record?"))return;const stamp=nowIso();update(current=>({...current,plannedCosts:current.plannedCosts.map(row=>row.id===id?{...row,deletedAt:stamp,updatedAt:stamp}:row)}));onNotice("Planned-cost record archived.");};
- return <section className="workspace-page specialized-directory">
-  <div className="workspace-topline"><button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button><span className="demo-pill"><i/> LINKED COST DIRECTORY</span><span className="module-number">{rows.length} PLANNED COST RECORDS</span></div>
-  <div className="workspace-title-row"><div><div className="eyebrow"><span className="eyebrow-mark"/> FINANCE / PLANNING REFERENCE</div><h1>Component Planned Cost<span>.</span></h1><p>Linked component and process planning. Company, PO, component and Process Directory references are stored by stable record ID and read by Costing &amp; Payment.</p></div></div>
-  <div className="module-action-bar"><label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search company, PO, component, number, category or process…"/></label><button type="button" className="button-quiet compact-button" onClick={()=>{setSearch("");setCompanyFilters([]);setPoFilters([]);setComponentFilters([]);setCategoryFilters([]);setProcessFilters([]);setSubcategoryFilters([]);}}>Clear filters</button></div>
-  <section className="surface-panel planned-cost-filter-panel"><div className="panel-heading"><div><h3>Planned cost filters</h3><p>Search and multi-select linked master records and planned process categories.</p></div><button className="button-quiet compact-button" onClick={()=>{setCompanyFilters([]);setPoFilters([]);setComponentFilters([]);setCategoryFilters([]);setProcessFilters([]);}}>Clear selections</button></div><div className="contact360-filter-grid ax-search-filter-columns"><SearchableMultiSelect id="planned-cost-company-filter" label="Company" options={companies.map(item=>({id:item.id,label:item.name}))} selected={companyFilters} onChange={setCompanyFilters} emptyMeansAll/><SearchableMultiSelect id="planned-cost-po-filter" label="Purchase order" options={purchaseOrders.map(item=>({id:item.id,label:item.number+" · "+(companies.find(company=>company.id===item.companyId)?.name||"Company")}))} selected={poFilters} onChange={setPoFilters} emptyMeansAll/><SearchableMultiSelect id="planned-cost-component-filter" label="Component" options={components.map(item=>({id:item.id,label:item.partNumber+" · "+item.name}))} selected={componentFilters} onChange={setComponentFilters} emptyMeansAll/><SearchableMultiSelect id="planned-cost-category-filter" label="Process category" options={processCategories.map(value=>({id:value,label:value}))} selected={categoryFilters} onChange={setCategoryFilters} emptyMeansAll/><SearchableMultiSelect id="planned-cost-process-filter" label="Process type" options={[...new Set(definitions.map(item=>item.processType))].sort().map(value=>({id:value,label:value}))} selected={processFilters} onChange={setProcessFilters} emptyMeansAll/><SearchableMultiSelect id="planned-cost-subcategory-filter" label="Process subcategory" options={[...new Set(rows.map(row=>row.processSubcategory||"").filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={subcategoryFilters} onChange={setSubcategoryFilters} emptyMeansAll/></div></section>
-  <section className="surface-panel"><div className="panel-heading"><div><h3>Add planned cost group</h3><p>Choose the actual master records. Planned-cost lines retain stable company, PO, component and process-definition IDs.</p></div></div>
-   <div className="module-record-form specialized-form">
-    <SearchablePicker id="planned-company" label="Company" value={companyId} placeholder="Search company name…" options={companies.map(item=>({id:item.id,label:item.name+" · "+(item.gstin||"GSTIN not set")}))} onChange={value=>{const item=companies.find(row=>row.id===value);setCompanyId(value);setCompanyName(item?.name||"");setPoId("");setPoNumber("");setComponentId("");setComponentName("");setComponentNumber("");}}/>
-    <SearchablePicker id="planned-po" label="Purchase order" value={poId} placeholder="Search PO number…" options={eligiblePOs.map(item=>({id:item.id,label:item.number+" · "+(companies.find(row=>row.id===item.companyId)?.name||"Company")}))} onChange={value=>{const item=purchaseOrders.find(row=>row.id===value);const company=companies.find(row=>row.id===item?.companyId);setPoId(value);setPoNumber(item?.number||"");if(item&&company){setCompanyId(company.id);setCompanyName(company.name);}setComponentId("");setComponentName("");setComponentNumber("");}}/>
-    <div className="module-form-wide planned-component-select"><div className="panel-heading"><div><strong>Component</strong><p>Selected from Component Master by stable record ID.</p></div>{componentName&&<ComponentIcon componentId={componentId || undefined} componentName={componentName+" "+componentNumber}/> }</div><SearchablePicker id="planned-component" label="Component *" value={componentId} placeholder="Search part number or component name…" options={eligibleComponents.map(item=>({id:item.id,label:item.partNumber+" · "+item.name}))} onChange={value=>{const item=components.find(row=>row.id===value);setComponentId(value);setComponentName(item?.name||"");setComponentNumber(item?.partNumber||"");if(item){const company=companies.find(row=>row.id===item.companyId);if(company){setCompanyId(company.id);setCompanyName(company.name);}}}}/></div>
-    <SearchablePicker id="planned-process-category" label="Process category *" value={processCategory} placeholder="Search Process Directory category…" options={processCategories.map(value=>({id:value,label:value}))} onChange={value=>{setProcessCategory(value);setProcessType("");setProcessSubcategory("");setProcessSubcategoryId("");}}/>
-    <SearchablePicker id="planned-process-type" label="Process type *" value={processType} placeholder="Search process type…" options={eligibleProcessTypes.map(item=>({id:item.processType,label:item.processType}))} onChange={setPrimaryProcess}/>
-    {definitions.find(item=>item.processType===processType&&item.category===processCategory)&&<div className="module-form-wide process-selection-identity"><ProcessIcon processId={definitions.find(item=>item.processType===processType&&item.category===processCategory)?.id} processName={processType} category={processCategory} fallback={<Layers3 size={16}/>} /><span><strong>{processType}</strong><small>{processCategory} · Logo shared with Process Directory and Process Plan</small></span></div>}
-    <SearchablePicker id="planned-process-subcategory" label="Process subcategory" value={processSubcategoryId} placeholder="Select a linked Process Directory subcategory…" options={selectedPrimaryDefinition ? selectedPrimaryDefinition.subcategories.map((value,index)=>({id:selectedPrimaryDefinition.subcategoryIds?.[index] || selectedPrimaryDefinition.id+"-subprocess-"+String(index+1).padStart(3,"0"),label:value})) : []} onChange={value=>{const definition=selectedPrimaryDefinition;const index=definition ? definition.subcategories.findIndex((_,i)=>(definition.subcategoryIds?.[i] || definition.id+"-subprocess-"+String(i+1).padStart(3,"0"))===value) : -1;setProcessSubcategoryId(value);setProcessSubcategory(definition?.subcategories[index]||"");}}/>
-    <label>Planned quantity *<input type="number" min="0.001" step="any" value={plannedQty} onChange={e=>setPlannedQty(e.target.value)}/></label>
-    <label>Unit<select value={unit} onChange={e=>setUnit(e.target.value as "piece"|"set")}><option value="piece">Per piece</option><option value="set">Per set</option></select></label>
-    <label>Planned rate (₹) *<input type="number" min="0" step="0.01" value={plannedRate} onChange={e=>setPlannedRate(e.target.value)} placeholder="Rate per piece / set"/></label>
-    <label>Planned amount (₹)<input readOnly value={money(amount(plannedQty,plannedRate))}/></label>
-    <div className="module-form-wide planned-cost-multiple-lines">
-     <div className="panel-heading"><div><h3>Additional process rows</h3><p>Each + adds another category, subcategory, quantity, unit and planned amount for the same component.</p></div><button className="button-quiet compact-button" onClick={()=>setExtraProcesses(current=>[...current,{id:makeId("planned-row"),processDefinitionId:"",processType:"",processCategory:"",processSubcategory:"",processSubcategoryId:"",plannedQty:"1",unit:"piece",plannedRate:""}])}><Plus size={14}/> Add process row</button></div>
-     {extraProcesses.map((row,index)=>{
-      const def=definitions.find(item=>item.id===row.processDefinitionId);
-      return <div className="module-record-form planned-cost-process-row" key={row.id}>
-       <label>Process type *<select value={row.processDefinitionId} onChange={e=>{const next=definitions.find(item=>item.id===e.target.value);setExtraProcesses(current=>current.map(item=>item.id===row.id?{...item,processDefinitionId:next?.id||"",processType:next?.processType||"",processCategory:next?.category||"",processSubcategory:"",processSubcategoryId:""}:item));}}><option value="">Select process…</option>{definitions.filter(item=>!row.processCategory||item.category===row.processCategory).map(item=><option key={item.id} value={item.id}>{item.processType} · {item.category}</option>)}</select>{def&&<span className="process-inline-identity"><ProcessIcon processId={def.id} processName={def.processType} category={def.category} fallback={<Layers3 size={14}/>} />{def.category}</span>}</label>
-       <SearchablePicker id={"planned-extra-category-"+row.id} label="Process category *" value={row.processCategory} placeholder="Search category…" options={processCategories.map(value=>({id:value,label:value}))} onChange={value=>setExtraProcesses(current=>current.map(item=>item.id===row.id?{...item,processCategory:value,processDefinitionId:"",processType:"",processSubcategory:"",processSubcategoryId:""}:item))}/>
-       <SearchablePicker id={"planned-extra-subcategory-"+row.id} label="Process subcategory" value={row.processSubcategoryId} placeholder="Select a linked Process Directory subcategory…" options={(def?.subcategories||[]).map((value,subIndex)=>({id:def?.subcategoryIds?.[subIndex] || def?.id+"-subprocess-"+String(subIndex+1).padStart(3,"0"),label:value}))} onChange={value=>{const subIndex=def?.subcategories.findIndex((_,i)=>(def.subcategoryIds?.[i] || def.id+"-subprocess-"+String(i+1).padStart(3,"0"))===value) ?? -1;setExtraProcesses(current=>current.map(item=>item.id===row.id?{...item,processSubcategoryId:value,processSubcategory:def?.subcategories[subIndex]||""}:item));}}/>
-       <label>Quantity *<input type="number" min="0.001" step="any" value={row.plannedQty} onChange={e=>setExtraProcesses(current=>current.map(item=>item.id===row.id?{...item,plannedQty:e.target.value}:item))}/></label>
-       <label>Unit<select value={row.unit} onChange={e=>setExtraProcesses(current=>current.map(item=>item.id===row.id?{...item,unit:e.target.value as "piece"|"set"}:item))}><option value="piece">Per piece</option><option value="set">Per set</option></select></label>
-       <label>Planned rate (₹) *<input type="number" min="0" step="0.01" value={row.plannedRate} onChange={e=>setExtraProcesses(current=>current.map(item=>item.id===row.id?{...item,plannedRate:e.target.value}:item))}/></label>
-       <label>Planned amount (₹)<input readOnly value={money(amount(row.plannedQty,row.plannedRate))}/></label>
-       <button className="button-quiet compact-button" onClick={()=>setExtraProcesses(current=>current.filter(item=>item.id!==row.id))}><Trash2 size={13}/> Remove row {index+2}</button>
-      </div>;
-     })}
+
+ const edit=(row:PlannedCostEntry)=>{
+  const component=components.find(item=>item.id===row.componentId)
+   ||components.find(item=>item.partNumber.trim().toLowerCase()===row.componentNumber.trim().toLowerCase()
+    ||item.name.trim().toLowerCase()===row.componentName.trim().toLowerCase());
+  const po=purchaseOrders.find(item=>item.id===row.poId)
+   ||purchaseOrders.find(item=>item.number.trim().toLowerCase()===(row.poNumber||"").trim().toLowerCase());
+  const company=companies.find(item=>item.id===row.companyId)
+   ||companies.find(item=>item.name.trim().toLowerCase()===(row.companyName||"").trim().toLowerCase());
+  const definition=definitions.find(item=>item.id===row.processDefinitionId)
+   ||definitions.find(item=>item.processType.trim().toLowerCase()===row.processType.trim().toLowerCase()&&item.category.trim().toLowerCase()===row.processCategory.trim().toLowerCase());
+  const lineMatches=po&&component?po.lines.filter(line=>!line.deletedAt&&line.componentId===component.id):[];
+  const legacyUniqueLine=!row.poLineId&&lineMatches.length===1?lineMatches[0]:undefined;
+  setEditingId(row.id);setFormError("");
+  setCompanyId(row.companyId||company?.id||component?.companyId||po?.companyId||"");
+  setCompanyName(company?.name||row.companyName||"");
+  setPoId(po?.id||"");setPoNumber(po?.number||row.poNumber||"");
+  setPoLineId(row.poLineId||legacyUniqueLine?.id||"");
+  setComponentId(component?.id||"");setComponentName(component?.name||row.componentName);setComponentNumber(component?.partNumber||row.componentNumber);
+  setProcessType(definition?.processType||row.processType);
+  setProcessCategory(definition?.category||row.processCategory);
+  const subIndex=definition?.subcategories.findIndex(value=>value===row.processSubcategory)??-1;
+  setProcessSubcategory(row.processSubcategory||"");
+  setProcessSubcategoryId(row.processSubcategoryId||(definition&&subIndex>=0?(definition.subcategoryIds?.[subIndex]||definition.id+"-subprocess-"+String(subIndex+1).padStart(3,"0")):""));
+  setPlannedQty(String(row.plannedQty));setUnit(row.unit);setPlannedRate(String(row.plannedRate));setNotes(row.notes||"");
+  setExtraProcesses([]);
+  setShowFilters(false);
+  window.scrollTo({top:0,behavior:"smooth"});
+ };
+ const remove=(id:string)=>{
+  if(!window.confirm("Archive this planned-cost record? Its saved history will be retained."))return;
+  const stamp=nowIso();
+  update(current=>({...current,plannedCosts:current.plannedCosts.map(row=>row.id===id?{...row,deletedAt:stamp,updatedAt:stamp}:row)}));
+  if(editingId===id)reset();
+  onNotice("Planned-cost record archived. Historical costing references remain available.");
+ };
+
+ const exportCsv=()=>{
+  const quote=(value:unknown)=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const lines=[
+   ["Company","PO","PO line","Component","Component number","Process","Category","Subcategory","Quantity","Unit","Planned rate (INR)","Planned amount (INR)","Notes"].map(quote).join(","),
+   ...filtered.map(row=>[
+    row.companyName,row.poNumber,row.poLineId||"",row.componentName,row.componentNumber,row.processType,row.processCategory,
+    row.processSubcategory||"",row.plannedQty,row.unit,row.plannedRate,amount(row.plannedQty,row.plannedRate)??"",row.notes
+   ].map(quote).join(","))
+  ];
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const anchor=document.createElement("a");anchor.href=url;anchor.download="AXIMACH-Planned-Cost.csv";anchor.click();URL.revokeObjectURL(url);
+  onNotice("CSV exported: "+filtered.length+" planned-cost records.");
+ };
+ const exportExcel=async()=>{
+  try{
+   const workbook=new ExcelJS.Workbook();workbook.creator="AXIMACH";workbook.created=new Date();
+   const sheet=workbook.addWorksheet("Planned Cost");
+   sheet.columns=[
+    {header:"Company",key:"company",width:26},{header:"PO",key:"po",width:18},{header:"PO Line ID",key:"poLine",width:22},
+    {header:"Component",key:"component",width:28},{header:"Component Number",key:"componentNumber",width:20},
+    {header:"Process",key:"process",width:24},{header:"Category",key:"category",width:20},{header:"Subcategory",key:"subcategory",width:22},
+    {header:"Quantity",key:"quantity",width:14},{header:"Unit",key:"unit",width:12},{header:"Planned Rate (INR)",key:"rate",width:18},
+    {header:"Planned Amount (INR)",key:"amount",width:20},{header:"Notes",key:"notes",width:40}
+   ];
+   sheet.addRows(filtered.map(row=>({
+    company:row.companyName||"",po:row.poNumber||"",poLine:row.poLineId||"",component:row.componentName,componentNumber:row.componentNumber,
+    process:row.processType,category:row.processCategory,subcategory:row.processSubcategory||"",quantity:row.plannedQty,unit:row.unit,
+    rate:row.plannedRate,amount:amount(row.plannedQty,row.plannedRate)??0,notes:row.notes||""
+   })));
+   sheet.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+   sheet.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF17324D"}};
+   sheet.getColumn(11).numFmt='"₹"#,##0.00';sheet.getColumn(12).numFmt='"₹"#,##0.00';
+   sheet.views=[{state:"frozen",ySplit:1}];sheet.autoFilter={from:"A1",to:"M1"};
+   const bytes=await workbook.xlsx.writeBuffer();
+   const blob=new Blob([new Uint8Array(bytes).buffer as ArrayBuffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+   const url=URL.createObjectURL(blob);const anchor=document.createElement("a");
+   anchor.href=url;anchor.download="AXIMACH-Planned-Cost.xlsx";anchor.click();URL.revokeObjectURL(url);
+   onNotice("Excel exported: "+filtered.length+" planned-cost records.");
+  }catch(error){onNotice(error instanceof Error?"Excel export failed: "+error.message:"Excel export failed.");}
+ };
+ const exportPdf=()=>{
+  const win=window.open("","_blank");
+  if(!win){onNotice("Allow pop-ups to print / save the planned-cost register as PDF.");return;}
+  const esc=(value:unknown)=>String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]!));
+  const tableRows=filtered.map(row=>"<tr><td>"+esc(row.companyName||"—")+"</td><td>"+esc(row.poNumber||"—")+"</td><td>"+esc(row.componentNumber)+" · "+esc(row.componentName)+"</td><td>"+esc(row.processType)+"</td><td>"+esc(row.processCategory)+"</td><td>"+esc(row.processSubcategory||"—")+"</td><td>"+esc(row.plannedQty)+" "+esc(row.unit)+"</td><td>"+esc(money(row.plannedRate))+"</td><td>"+esc(money(amount(row.plannedQty,row.plannedRate)??0))+"</td></tr>").join("");
+  win.document.write("<!doctype html><html><head><title>AXIMACH Planned Cost</title><style>body{font:12px 'Segoe UI',Arial,sans-serif;color:#182c3a;padding:24px}h1{font-size:22px;margin:0 0 6px}p{color:#536975;margin:0 0 18px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd6da;padding:8px;text-align:left;vertical-align:top}th{background:#eaf0f1}td:nth-last-child(-n+2){text-align:right;white-space:nowrap}@media print{body{padding:0}}</style></head><body><h1>AXIMACH · Planned Cost Register</h1><p>"+filtered.length+" records · Total "+esc(money(registerTotal))+"</p><table><thead><tr><th>Company</th><th>PO</th><th>Component</th><th>Process</th><th>Category</th><th>Subcategory</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead><tbody>"+tableRows+"</tbody></table></body></html>");
+  win.document.close();win.focus();win.print();
+ };
+ const resetFilters=()=>{
+  setSearch("");setCompanyFilters([]);setPoFilters([]);setComponentFilters([]);
+  setCategoryFilters([]);setProcessFilters([]);setSubcategoryFilters([]);
+ };
+
+ return <section className="workspace-page specialized-directory planned-cost-directory">
+  <div className="workspace-topline">
+   <button className="back-link" onClick={onBack}><ArrowRight size={15}/> Command centre</button>
+   <span className="demo-pill"><i/> LINKED COST DIRECTORY</span>
+   <span className="module-number">{rows.length} PLANNED COST RECORDS</span>
+  </div>
+  <div className="workspace-title-row">
+   <div>
+    <div className="eyebrow"><span className="eyebrow-mark"/> FINANCE / PLANNING REFERENCE</div>
+    <h1>Component Planned Cost<span>.</span></h1>
+    <p>Plan process rates against real company, purchase order, component and Process Directory records. Planned benchmarks remain separate from actual operation costs and material procurement.</p>
+   </div>
+  </div>
+
+  <div className="module-action-bar planned-cost-toolbar">
+   <label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search company, PO, component, process or subcategory…"/></label>
+   <div className="planned-cost-toolbar-actions">
+    <button type="button" className="button-quiet compact-button" aria-expanded={showFilters} onClick={()=>setShowFilters(value=>!value)}>Filters{filterCount?" · "+filterCount:""}</button>
+    <button type="button" className="button-quiet compact-button" onClick={exportCsv}>CSV</button>
+    <button type="button" className="button-quiet compact-button" onClick={()=>void exportExcel()}>Excel</button>
+    <button type="button" className="button-quiet compact-button" onClick={exportPdf}>PDF</button>
+    <button type="button" className="button-quiet compact-button" onClick={resetFilters}>Clear</button>
+   </div>
+  </div>
+
+  {showFilters&&<section className="surface-panel planned-cost-filter-panel">
+   <div className="panel-heading">
+    <div><h3>Planned cost filters</h3><p>Combine company, PO, component, process category, process type and subcategory.</p></div>
+    <button type="button" className="button-quiet compact-button" onClick={resetFilters}>Clear selections</button>
+   </div>
+   <div className="contact360-filter-grid ax-search-filter-columns">
+    <SearchableMultiSelect id="planned-cost-company-filter" label="Company" options={companies.map(item=>({id:item.id,label:item.name}))} selected={companyFilters} onChange={setCompanyFilters} emptyMeansAll/>
+    <SearchableMultiSelect id="planned-cost-po-filter" label="Purchase order" options={purchaseOrders.map(item=>({id:item.id,label:item.number+" · "+(companies.find(company=>company.id===item.companyId)?.name||"Company")}))} selected={poFilters} onChange={setPoFilters} emptyMeansAll/>
+    <SearchableMultiSelect id="planned-cost-component-filter" label="Component" options={components.map(item=>({id:item.id,label:item.partNumber+" · "+item.name}))} selected={componentFilters} onChange={setComponentFilters} emptyMeansAll/>
+    <SearchableMultiSelect id="planned-cost-category-filter" label="Process category" options={processCategories.map(value=>({id:value,label:value}))} selected={categoryFilters} onChange={setCategoryFilters} emptyMeansAll/>
+    <SearchableMultiSelect id="planned-cost-process-filter" label="Process type" options={[...new Set(definitions.map(item=>item.processType))].sort().map(value=>({id:value,label:value}))} selected={processFilters} onChange={setProcessFilters} emptyMeansAll/>
+    <SearchableMultiSelect id="planned-cost-subcategory-filter" label="Process subcategory" options={[...new Set(rows.map(row=>row.processSubcategory||"").filter(Boolean))].sort().map(value=>({id:value,label:value}))} selected={subcategoryFilters} onChange={setSubcategoryFilters} emptyMeansAll/>
+   </div>
+  </section>}
+
+  <section className="planned-cost-kpis" aria-label="Planned cost register summary">
+   <div><span>VISIBLE RECORDS</span><strong>{filtered.length}</strong><small>of {rows.length} saved</small></div>
+   <div><span>VISIBLE PLANNED TOTAL</span><strong>{money(registerTotal)}</strong><small>Quantity × planned rate</small></div>
+   <div><span>COMPONENTS</span><strong>{registerComponents}</strong><small>Distinct component references</small></div>
+   <div><span>PO-LINKED ROWS</span><strong>{poBoundCount}</strong><small>{ambiguousLegacyCount} legacy rows without a PO-line ID</small></div>
+  </section>
+
+  <section className="surface-panel planned-cost-editor-panel">
+   <div className="panel-heading">
+    <div>
+     <div className="eyebrow"><span className="eyebrow-mark"/> PLANNING WORKBENCH</div>
+     <h3>{editingId?"Edit planned process cost":"Create component planned cost"}</h3>
+     <p>Choose master records first. When a PO is selected, assign the exact PO component / part line before saving.</p>
     </div>
-    <label className="module-form-wide">Notes<input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Assumptions or rate basis"/></label>
-    <div className="module-form-actions"><button className="button-primary" onClick={save}><Plus size={14}/> Save {extraProcesses.length+1} process cost row(s)</button></div>
+    {editingId&&<button type="button" className="button-quiet compact-button" onClick={reset}>Cancel edit</button>}
+   </div>
+   {formError&&<div className="planned-cost-form-error" role="alert"><strong>Check the planned cost details</strong><span>{formError}</span></div>}
+   <div className="planned-cost-context-grid">
+    <SearchablePicker id="planned-company" label="Company" value={companyId} placeholder="Search company name…" options={companies.map(item=>({id:item.id,label:item.name+" · "+(item.gstin||"GSTIN not set")}))} onChange={handleCompanyChange}/>
+    <SearchablePicker id="planned-po" label="Purchase order (optional)" value={poId} placeholder="Search PO number…" options={eligiblePOs.map(item=>({id:item.id,label:item.number+" · "+(companies.find(row=>row.id===item.companyId)?.name||"Company")}))} onChange={handlePOChange}/>
+    <div className="planned-cost-component-field">
+     <div className="planned-cost-field-heading"><span>Component *</span>{selectedComponent&&<ComponentIcon componentId={selectedComponent.id} componentName={selectedComponent.name+" "+selectedComponent.partNumber}/>}</div>
+     <SearchablePicker id="planned-component" label="Component" value={componentId} placeholder="Search part number or component name…" options={eligibleComponents.map(item=>({id:item.id,label:item.partNumber+" · "+item.name}))} onChange={handleComponentChange}/>
+    </div>
+    {poId&&<div className="planned-cost-po-line-field">
+     <SearchablePicker id="planned-po-line" label="Exact PO component / part line *" value={poLineId} placeholder="Select the exact PO line…" options={eligiblePOLines.map(line=>({id:line.id,label:poNumber+" · "+poLineDescription(line,componentId)+" · Qty "+line.quantity+" "+(selectedComponent?.salePriceUnit==="set"?"sets":"pieces")}))} onChange={handlePOLineChange}/>
+     {selectedPOLine&&<small>Ordered quantity {selectedPOLine.quantity.toLocaleString("en-IN")} {selectedComponent?.salePriceUnit==="set"?"sets":"pieces"} · {poLineDescription(selectedPOLine,componentId)}</small>}
+     {!selectedPOLine&&componentId&&eligiblePOLines.length>1&&<small>Multiple PO lines exist for this component. Select the correct line to prevent costing allocation errors.</small>}
+    </div>}
+   </div>
+   <div className="planned-cost-process-section">
+    <div className="planned-cost-section-heading">
+     <div><h4>Primary process cost</h4><p>Process identity comes directly from the Process Directory.</p></div>
+    </div>
+    <div className="planned-cost-row-grid">
+     <SearchablePicker id="planned-process-category" label="Process category *" value={processCategory} placeholder="Search Process Directory category…" options={processCategories.map(value=>({id:value,label:value}))} onChange={value=>{setProcessCategory(value);setProcessType("");setProcessSubcategory("");setProcessSubcategoryId("");setFormError("");}}/>
+     <SearchablePicker id="planned-process-type" label="Process type *" value={processType} placeholder="Search process type…" options={eligibleProcessTypes.map(item=>({id:item.processType,label:item.processType}))} onChange={setPrimaryProcess}/>
+     <SearchablePicker id="planned-process-subcategory" label="Process subcategory" value={processSubcategoryId} placeholder="Select a linked subcategory…" options={selectedPrimaryDefinition?selectedPrimaryDefinition.subcategories.map((value,index)=>({id:selectedPrimaryDefinition.subcategoryIds?.[index]||selectedPrimaryDefinition.id+"-subprocess-"+String(index+1).padStart(3,"0"),label:value})):[]} onChange={value=>{
+      const definition=selectedPrimaryDefinition;
+      const index=definition?definition.subcategories.findIndex((_,i)=>(definition.subcategoryIds?.[i]||definition.id+"-subprocess-"+String(i+1).padStart(3,"0"))===value):-1;
+      setProcessSubcategoryId(value);setProcessSubcategory(definition?.subcategories[index]||"");
+     }}/>
+     <label>Planned quantity *<input type="number" min="0.001" step="any" value={plannedQty} onChange={e=>setPlannedQty(e.target.value)} placeholder="e.g. PO quantity"/></label>
+     <label>Unit<select value={unit} onChange={e=>setUnit(e.target.value as "piece"|"set")}><option value="piece">Piece</option><option value="set">Set</option></select></label>
+     <label>Planned rate (₹ / unit) *<input type="number" min="0" step="0.01" value={plannedRate} onChange={e=>setPlannedRate(e.target.value)} placeholder="Enter 0 if no charge"/></label>
+    </div>
+    {selectedPrimaryDefinition&&<div className="planned-cost-process-identity">
+     <ProcessIcon processId={selectedPrimaryDefinition.id} processName={selectedPrimaryDefinition.processType} category={selectedPrimaryDefinition.category} subcategory={processSubcategory} fallback={<Layers3 size={17}/>}/>
+     <div><strong>{selectedPrimaryDefinition.processType}</strong><small>{selectedPrimaryDefinition.category}{processSubcategory?" · "+processSubcategory:""} · Process Directory identity</small></div>
+     <div className="planned-cost-line-amount"><span>PLANNED AMOUNT</span><strong>{amount(plannedQty,plannedRate)===null?"—":money(amount(plannedQty,plannedRate)!)}</strong></div>
+    </div>}
+   </div>
+
+   <div className="planned-cost-multiple-lines">
+    <div className="planned-cost-section-heading">
+     <div><h4>Additional process rows</h4><p>Each row has its own process, subcategory, quantity, unit and planned rate.</p></div>
+     <button type="button" className="button-quiet compact-button" onClick={addProcessRow}><Plus size={14}/> Add process row</button>
+    </div>
+    {extraProcesses.length===0?<div className="planned-cost-empty-rows">No additional process rows. Add one for every other manufacturing operation in the component route.</div>:extraProcesses.map((row,index)=>{
+     const def=definitions.find(item=>item.id===row.processDefinitionId);
+     const rowAmount=amount(row.plannedQty,row.plannedRate);
+     return <div className="planned-cost-process-row-card" key={row.id}>
+      <div className="planned-cost-process-row-head"><span>PROCESS {String(index+2).padStart(2,"0")}</span><button type="button" className="planned-cost-remove-row" onClick={()=>setExtraProcesses(current=>current.filter(item=>item.id!==row.id))}><Trash2 size={14}/> Remove</button></div>
+      <div className="planned-cost-row-grid">
+       <SearchablePicker id={"planned-extra-category-"+row.id} label="Process category *" value={row.processCategory} placeholder="Search category…" options={processCategories.map(value=>({id:value,label:value}))} onChange={value=>updateExtra(row.id,{processCategory:value,processDefinitionId:"",processType:"",processSubcategory:"",processSubcategoryId:""})}/>
+       <SearchablePicker id={"planned-extra-process-"+row.id} label="Process type *" value={row.processDefinitionId} placeholder="Select process…" options={definitions.filter(item=>!row.processCategory||item.category===row.processCategory).map(item=>({id:item.id,label:item.processType+" · "+item.category}))} onChange={value=>{
+        const next=definitions.find(item=>item.id===value);
+        updateExtra(row.id,{processDefinitionId:next?.id||"",processType:next?.processType||"",processCategory:next?.category||row.processCategory,processSubcategory:"",processSubcategoryId:""});
+       }}/>
+       <SearchablePicker id={"planned-extra-subcategory-"+row.id} label="Process subcategory" value={row.processSubcategoryId} placeholder="Select linked subcategory…" options={(def?.subcategories||[]).map((value,subIndex)=>({id:def?.subcategoryIds?.[subIndex]||def?.id+"-subprocess-"+String(subIndex+1).padStart(3,"0"),label:value}))} onChange={value=>{
+        const subIndex=def?.subcategories.findIndex((_,i)=>(def.subcategoryIds?.[i]||def.id+"-subprocess-"+String(i+1).padStart(3,"0"))===value)??-1;
+        updateExtra(row.id,{processSubcategoryId:value,processSubcategory:def?.subcategories[subIndex]||""});
+       }}/>
+       <label>Quantity *<input type="number" min="0.001" step="any" value={row.plannedQty} onChange={e=>updateExtra(row.id,{plannedQty:e.target.value})}/></label>
+       <label>Unit<select value={row.unit} onChange={e=>updateExtra(row.id,{unit:e.target.value as "piece"|"set"})}><option value="piece">Piece</option><option value="set">Set</option></select></label>
+       <label>Planned rate (₹ / unit) *<input type="number" min="0" step="0.01" value={row.plannedRate} onChange={e=>updateExtra(row.id,{plannedRate:e.target.value})} placeholder="Enter 0 if no charge"/></label>
+      </div>
+      <div className="planned-cost-process-identity">
+       {def&&<ProcessIcon processId={def.id} processName={def.processType} category={def.category} subcategory={row.processSubcategory} fallback={<Layers3 size={16}/>}/>}
+       <div><strong>{def?.processType||"Process not selected"}</strong><small>{def?def.category+(row.processSubcategory?" · "+row.processSubcategory:""):"Choose a process from the Process Directory"}</small></div>
+       <div className="planned-cost-line-amount"><span>PLANNED AMOUNT</span><strong>{rowAmount===null?"—":money(rowAmount)}</strong></div>
+      </div>
+     </div>;
+    })}
+   </div>
+
+   <div className="planned-cost-notes-row"><label>Notes / rate basis<input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Vendor quote, estimate basis, assumptions or validity…"/></label></div>
+   <div className="planned-cost-savebar">
+    <div><span>PLANNED GROUP TOTAL</span><strong>{draftValidation.valid?money(draftValidation.total):"Complete required fields"}</strong><small>{draftRows.length} process row(s) · rate × planned quantity · material / transport costs remain separate</small></div>
+    <div>
+     <button type="button" className="button-primary" onClick={save}>{editingId?<Check size={14}/> : <Plus size={14}/>} {editingId?"Update planned cost":"Save "+draftRows.length+" process row(s)"}</button>
+     {editingId&&<button type="button" className="button-quiet compact-button" onClick={reset}>Cancel</button>}
+    </div>
    </div>
   </section>
-  {componentId && <PartMaterialCostingPanel key={componentId+"-"+poId} scope="planned-cost" companyId={companyId} poId={poId} componentId={componentId} componentName={componentName} componentNumber={componentNumber} onNotice={onNotice} />}
-  <section className="surface-panel"><div className="panel-heading"><div><h3>Planned cost register</h3><p>{filtered.length} of {rows.length} saved records</p></div></div>
-   {filtered.length?<div className="costing-table-wrap"><table className="costing-table"><thead><tr><th>Company reference</th><th>PO reference</th><th>Component</th><th>Component number</th><th>Process</th><th>Category</th><th>Subcategory</th><th>Quantity</th><th>Planned rate</th><th>Planned amount</th><th>Action</th></tr></thead><tbody>{filtered.map(row=><tr key={row.id}><td>{row.companyName||"—"}</td><td>{row.poNumber||"—"}</td><td><div className="planned-cost-component-name"><ComponentIcon componentId={row.componentId} componentName={row.componentName+" "+row.componentNumber}/> <strong>{row.componentName}</strong></div><small>{row.notes||"Independent planned cost"}</small></td><td>{row.componentNumber}</td><td><span className="process-inline-identity"><ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={14}/>} />{row.processType}</span></td><td>{row.processCategory||"—"}</td><td>{row.processSubcategory||"—"}</td><td>{row.plannedQty.toLocaleString("en-IN")} {row.unit}</td><td>{money(row.plannedRate)}</td><td><strong>{money(row.plannedQty*row.plannedRate)}</strong></td><td><button className="button-quiet compact-button" onClick={()=>remove(row.id)}><Trash2 size={13}/> Delete</button></td></tr>)}</tbody></table></div>:<div className="module-empty-state"><CircleDollarSign size={24}/><h3>{search?"No matching planned costs":"No planned costs saved"}</h3><p>Create an independent planned rate for each component and process combination.</p></div>}
+
+  {componentId&&<PartMaterialCostingPanel key={componentId+"-"+poId} scope="planned-cost" companyId={companyId} poId={poId} componentId={componentId} componentName={componentName} componentNumber={componentNumber} onNotice={onNotice}/>}
+
+  <section className="surface-panel planned-cost-register-panel">
+   <div className="panel-heading">
+    <div><div className="eyebrow"><span className="eyebrow-mark"/> SAVED COST REFERENCES</div><h3>Planned cost register</h3><p>{filtered.length} of {rows.length} saved process cost rows · {money(registerTotal)} visible planned amount</p></div>
+    <span className="module-number">{filtered.length} ROWS</span>
+   </div>
+   {filtered.length?<div className="planned-cost-register-grid">
+    {filtered.map(row=>{
+     const rowPO=purchaseOrders.find(item=>item.id===row.poId);
+     const rowLine=rowPO?.lines.find(line=>line.id===row.poLineId);
+     const rowPart=rowLine?.partId?componentParts.find(part=>part.id===rowLine.partId):undefined;
+     const rowAmount=amount(row.plannedQty,row.plannedRate)??0;
+     const allocationLabel=row.poLineId?(rowPart?"PART LINE · "+rowPart.partNumber:"PO COMPONENT LINE"):row.poId?"PO LINE NOT LINKED":"COMPONENT BENCHMARK";
+     return <article className="planned-cost-record-card" key={row.id}>
+      <div className="planned-cost-record-top">
+       <div className="planned-cost-record-component">
+        <ComponentIcon componentId={row.componentId} componentName={row.componentName+" "+row.componentNumber}/>
+        <div><span>COMPONENT</span><strong>{row.componentNumber} · {row.componentName}</strong><small>{row.companyName||"Company not linked"}</small></div>
+       </div>
+       <div className="planned-cost-record-total"><span>PLANNED AMOUNT</span><strong>{money(rowAmount)}</strong></div>
+      </div>
+      <div className="planned-cost-record-process">
+       <ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={15}/>}/>
+       <div><strong>{row.processType}</strong><small>{row.processCategory||"Category not set"}{row.processSubcategory?" · "+row.processSubcategory:""}</small></div>
+      </div>
+      <div className="planned-cost-record-metrics">
+       <div><span>QUANTITY</span><strong>{Number(row.plannedQty||0).toLocaleString("en-IN")} {row.unit==="set"?"sets":"pieces"}</strong></div>
+       <div><span>RATE / UNIT</span><strong>{money(row.plannedRate)}</strong></div>
+       <div><span>PO REFERENCE</span><strong>{row.poNumber||"No PO"}</strong></div>
+      </div>
+      <div className="planned-cost-record-footer">
+       <span className={"planned-cost-allocation-tag"+(!row.poLineId&&row.poId?" is-warning":"")}>{allocationLabel}</span>
+       <span className="planned-cost-record-note">{row.notes||"No rate-basis notes"}</span>
+       <div className="planned-cost-record-actions">
+        <button type="button" className="button-quiet compact-button" onClick={()=>edit(row)}><Edit3 size={13}/> Edit</button>
+        <button type="button" className="button-quiet compact-button planned-cost-archive" onClick={()=>remove(row.id)}><Trash2 size={13}/> Archive</button>
+       </div>
+      </div>
+     </article>;
+    })}
+   </div>:<div className="module-empty-state"><CircleDollarSign size={24}/><h3>{search||filterCount?"No matching planned costs":"No planned costs saved"}</h3><p>Select a real Component Master record and a Process Directory operation to create a planned-cost reference.</p></div>}
   </section>
-  <div className="module-safety-note"><ShieldCheck size={15}/><span>New planned-cost entries store stable master IDs. Legacy entries without IDs remain readable through a name-based compatibility fallback; Costing &amp; Payment prefers exact component and PO IDs.</span></div>
+
+  <div className="module-safety-note"><ShieldCheck size={15}/><span>Planned process benchmarks are separate from actual operation rates, material procurement, cutting and transport. PO-linked records are assigned to an exact component / part line. Legacy PO-level rows without a line ID are allocated only when one matching component line exists; ambiguous records remain unallocated rather than being double-counted.</span></div>
+ </section>;
+}llback; Costing &amp; Payment prefers exact component and PO IDs.</span></div>
  </section>;
 }
 
