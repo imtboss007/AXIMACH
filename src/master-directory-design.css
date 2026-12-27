@@ -4447,3 +4447,12 @@ div>.vendor-type-tag,
 @media(max-width:760px){.process-directory-vfx .specialized-record{grid-template-columns:17px 90px minmax(0,1fr)!important}.process-directory-vfx .specialized-record-icon{width:90px!important;min-width:90px!important;max-width:90px!important;height:86px!important;min-height:86px!important;max-height:86px!important}.process-icon-picker-toolbar{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.process-directory-vfx .specialized-record{grid-template-columns:16px 84px minmax(0,1fr)!important;column-gap:7px!important}.process-directory-vfx .specialized-record-icon{width:84px!important;min-width:84px!important;max-width:84px!important;height:80px!important;min-height:80px!important;max-height:80px!important}.process-icon-editor-heading{align-items:flex-start}.process-icon-preview{flex-basis:72px;width:72px;height:72px}.process-icon-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:330px}}
 @media(prefers-reduced-motion:reduce){.process-icon-choice,.process-icon-choice *{transition:none!important;animation:none!important}}
+
+
+/* Keep atlas tiles at their native 8:5 artwork ratio inside square card frames. */
+.process-directory-vfx .specialized-record-icon>.pd-artwork,
+.process-directory-vfx .specialized-record-icon>.pd-process-artwork{display:grid!important;place-items:center!important}
+.process-directory-vfx .specialized-record-icon .ax-user-process-icon{width:100%!important;height:auto!important;max-height:100%!important;aspect-ratio:8/5!important}
+.process-icon-choice>.ax-user-process-icon{width:76px!important;height:48px!important;aspect-ratio:8/5!important}
+.process-icon-picker-selected>.ax-user-process-icon{width:52px!important;height:33px!important;aspect-ratio:8/5!important}
+.process-icon-preview>.ax-user-process-icon{width:72px!important;height:45px!important;aspect-ratio:8/5!important}
