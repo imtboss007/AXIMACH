@@ -506,7 +506,8 @@ test("Process Directory maps every catalogue and fixture process to distinct iso
   assert.ok(classifier.includes("export function classifyProcessArtworkKind"));
   assert.ok(artwork.includes("classifyProcessArtworkKind(label, category)"));
   assert.ok(artwork.includes('<ArtworkSvg label={label} category={category}'));
-  assert.ok(!artwork.includes("MechanicalIconGlyph glyph="));
+  assert.ok(artwork.includes("<ProcessAtlasIcon entry={catalogueEntry}"));
+  assert.ok(artwork.includes("if(assignedGlyph)"), "explicit legacy mechanical assignments remain supported");
   assert.ok(directory.includes('<ProcessDirectoryArtwork label={row.processType}'));
   assert.ok(!directory.includes('<ProcessIcon processId={row.id} processName={row.processType}'));
   assert.ok(directory.includes('aria-label="Add / change process logo"'));
@@ -961,10 +962,10 @@ test("Logo Studio limits selectable and persisted symbols to mechanical and tran
   const studio = readFileSync(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
   const mechanical = readFileSync(new URL("../src/MechanicalOperationIcon.tsx", import.meta.url), "utf8");
   assert.ok(studio.includes("MECHANICAL_ICON_NAME_PATTERN"));
-  assert.ok(studio.includes("const ICONS: IconMeta[] = engineeredMechanicalIcons;"));
+  assert.ok(studio.includes("const ICONS: IconMeta[] = [...userProcessIcons,...engineeredMechanicalIcons];"));
   assert.ok(!studio.includes("tablerIconCatalogue"));
   assert.ok(studio.includes("useState(() => iconKey(ICONS[0]))"));
-  assert.ok(studio.includes("Unique engineering SVG symbols · not colour variants"));
+  assert.ok(studio.includes("User-supplied process & operation illustrations"));
   assert.ok(studio.includes("!isMechanicalStudioIcon(assignment.iconName)"));
   assert.ok(mechanical.includes('mechanicalGlyphForOperation(operation) || "component-block"'));
 });
@@ -1195,7 +1196,7 @@ test("Logo Studio lists and renders the authored mechanical tool and transport g
   assert.ok(studio.includes("const ICONS: IconMeta[] = engineeredMechanicalIcons;"));
   assert.ok(studio.includes("useState(() => iconKey(ICONS[0]))"));
   assert.ok(studio.includes("Unique engineering SVG symbols · not colour variants"));
-  assert.ok(studio.includes("Search mechanical process, machine, tool or transport logo"));
+  assert.ok(studio.includes("Search exact process, operation, machine, tool or alias"));
   assert.ok(!studio.includes("tablerIconCatalogue"));
 });
 
