@@ -4374,3 +4374,30 @@ main.page-content[data-active-module="process-master"]{
   max-height:100%;
   object-fit:contain;
 }
+
+/* WCAG AA contrast corrections on pale directory and navigation surfaces. */
+.app-shell:not([data-theme="dark"]):not([data-theme="midnight"]):not([data-theme="ocean"]) .command-rail>button:not(.rail-active):not(.rail-all)>span{
+  color:#4b6275!important;-webkit-text-fill-color:#4b6275!important;
+}
+.app-shell[data-theme="dark"] .command-rail>button:not(.rail-active):not(.rail-all)>span,
+.app-shell[data-theme="midnight"] .command-rail>button:not(.rail-active):not(.rail-all)>span,
+.app-shell[data-theme="ocean"] .command-rail>button:not(.rail-active):not(.rail-all)>span{
+  color:#d2deea!important;-webkit-text-fill-color:#d2deea!important;
+}
+.vendor-record-tags>.vendor-type-tag,
+div>.vendor-type-tag,
+.vendor-type-tag{
+  color:#1d568f!important;-webkit-text-fill-color:#1d568f!important;
+}
+.contact360-card-heading .contact360-link-status,
+.contact360-link-status{
+  color:#4b6275!important;-webkit-text-fill-color:#4b6275!important;
+}
+.app-shell:not([data-theme="dark"]):not([data-theme="midnight"]):not([data-theme="ocean"]) .process-directory-vfx .panel-heading p{
+  color:#4b6275!important;-webkit-text-fill-color:#4b6275!important;
+}
+.app-shell[data-theme="dark"] .process-directory-vfx .panel-heading p,
+.app-shell[data-theme="midnight"] .process-directory-vfx .panel-heading p,
+.app-shell[data-theme="ocean"] .process-directory-vfx .panel-heading p{
+  color:#c5d5e4!important;-webkit-text-fill-color:#c5d5e4!important;
+}
