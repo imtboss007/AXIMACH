@@ -15,15 +15,9 @@ const PROCESS_CATEGORY_ICON_RULES: ReadonlyArray<RegExp> = [
   /gear|hobb|spline|tooth cutting/,
   /broach|broaching/,
   /wire edm|sink(er|ing) edm|edm|spark erosion|electrical discharge/,
-  /laser/,
-  /plasma/,
-  /water ?jet/,
-  /saw|sawing|band saw|bandsaw|cut-off saw/,
-  /bend|press brake|folding/,
-  /shear|shearing/,
-  /roll form|roll-form/,
-  /forming|pressing|stamping|forging|deep draw/,
-  /weld|braz|solder|joining/,
+  /laser/, /plasma/, /water ?jet/, /saw|sawing|band saw|bandsaw|cut-off saw/,
+  /bend|press brake|folding/, /shear|shearing/, /roll form|roll-form/,
+  /forming|pressing|stamping|forging|deep draw/, /weld|braz|solder|joining/,
   /heat treat|hardening|tempering|anneal|quench/,
   /coat|plating|anodiz|paint|powder coat|surface treatment/,
   /finishing|polish|buff|surface finish|superfinish/,
@@ -38,46 +32,31 @@ const PROCESS_CATEGORY_ICON_RULES: ReadonlyArray<RegExp> = [
 ];
 
 export function resolveProcessCategoryIconIndex(label: string, category = ""): number | undefined {
-  const value = \`${label || ""} ${category || ""}\`
-    .toLowerCase()
-    .replace(/[_/.-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!value) return undefined;
-  const found = PROCESS_CATEGORY_ICON_RULES.findIndex((pattern) => pattern.test(value));
+  const value = String(label || "") + " " + String(category || "");
+  const normalized = value.toLowerCase().replace(/[_/.-]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!normalized) return undefined;
+  const found = PROCESS_CATEGORY_ICON_RULES.findIndex((pattern) => pattern.test(normalized));
   return found < 0 ? undefined : found;
 }
 
 export function ProcessCategoryAtlasIcon({
-  index,
-  label,
-  className = "",
-}: {
-  index: number;
-  label: string;
-  className?: string;
-}) {
+  index, label, className = "",
+}: { index: number; label: string; className?: string }) {
   const column = index % 6;
   const row = Math.floor(index / 6);
   return (
     <span
-      className={\`ax-hd-process-category-icon ${className}\`.trim()}
+      className={"ax-hd-process-category-icon " + className.trim()}
       role="img"
       aria-label={label}
       title={label}
       style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        minWidth: 72,
-        minHeight: 72,
-        borderRadius: "inherit",
-        backgroundColor: "#f3f7f8",
+        display: "block", width: "100%", height: "100%", minWidth: 72, minHeight: 72,
+        borderRadius: "inherit", backgroundColor: "#f3f7f8",
         backgroundImage: 'url("/aximach-icons/process-category-icons.webp")',
         backgroundRepeat: "no-repeat",
-        backgroundPosition: \`${column * 20}% ${row * 20}%\`,
-        backgroundSize: "600% 600%",
-        imageRendering: "auto",
+        backgroundPosition: (column * 20) + "% " + (row * 20) + "%",
+        backgroundSize: "600% 600%", imageRendering: "auto",
       }}
     />
   );
