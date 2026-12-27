@@ -672,7 +672,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
      <label>Planned rate (₹ / unit) *<input type="number" min="0" step="0.01" value={plannedRate} onChange={e=>setPlannedRate(e.target.value)} placeholder="Enter 0 if no charge"/></label>
     </div>
     {selectedPrimaryDefinition&&<div className="planned-cost-process-identity">
-     <ProcessIcon processId={selectedPrimaryDefinition.id} processName={selectedPrimaryDefinition.processType} category={selectedPrimaryDefinition.category} subcategory={processSubcategory} fallback={<Layers3 size={17}/>}/>
+     <ProcessDirectoryArtwork label={selectedPrimaryDefinition.processType+(processSubcategory?" · "+processSubcategory:"")} category={selectedPrimaryDefinition.category} imageUrl={processLogoCustomAsset(selectedPrimaryDefinition.id)||selectedPrimaryDefinition.artwork?.imageUrl} artwork={processLogoCustomAsset(selectedPrimaryDefinition.id)?undefined:selectedPrimaryDefinition.artwork} className="pd-process-artwork planned-cost-process-artwork"/>
      <div><strong>{selectedPrimaryDefinition.processType}</strong><small>{selectedPrimaryDefinition.category}{processSubcategory?" · "+processSubcategory:""} · Process Directory identity</small></div>
      <div className="planned-cost-line-amount"><span>PLANNED AMOUNT</span><strong>{amount(plannedQty,plannedRate)===null?"—":money(amount(plannedQty,plannedRate)!)}</strong></div>
     </div>}
@@ -703,7 +703,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
        <label>Planned rate (₹ / unit) *<input type="number" min="0" step="0.01" value={row.plannedRate} onChange={e=>updateExtra(row.id,{plannedRate:e.target.value})} placeholder="Enter 0 if no charge"/></label>
       </div>
       <div className="planned-cost-process-identity">
-       {def&&<ProcessIcon processId={def.id} processName={def.processType} category={def.category} subcategory={row.processSubcategory} fallback={<Layers3 size={16}/>}/>}
+       {def&&<ProcessDirectoryArtwork label={def.processType+(row.processSubcategory?" · "+row.processSubcategory:"")} category={def.category} imageUrl={processLogoCustomAsset(def.id)||def.artwork?.imageUrl} artwork={processLogoCustomAsset(def.id)?undefined:def.artwork} className="pd-process-artwork planned-cost-process-artwork"/>}
        <div><strong>{def?.processType||"Process not selected"}</strong><small>{def?def.category+(row.processSubcategory?" · "+row.processSubcategory:""):"Choose a process from the Process Directory"}</small></div>
        <div className="planned-cost-line-amount"><span>PLANNED AMOUNT</span><strong>{rowAmount===null?"—":money(rowAmount)}</strong></div>
       </div>
@@ -731,6 +731,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
    {filtered.length?<div className="planned-cost-register-grid">
     {filtered.map(row=>{
      const rowPO=purchaseOrders.find(item=>item.id===row.poId);
+     const processDefinition=definitions.find(item=>item.id===row.processDefinitionId);
      const rowLine=rowPO?.lines.find(line=>line.id===row.poLineId);
      const rowPart=rowLine?.partId?componentParts.find(part=>part.id===rowLine.partId):undefined;
      const rowAmount=amount(row.plannedQty,row.plannedRate)??0;
@@ -744,7 +745,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
        <div className="planned-cost-record-total"><span>PLANNED AMOUNT</span><strong>{money(rowAmount)}</strong></div>
       </div>
       <div className="planned-cost-record-process">
-       <ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={15}/>}/>
+       {processDefinition?<ProcessDirectoryArtwork label={processDefinition.processType+(row.processSubcategory?" · "+row.processSubcategory:"")} category={processDefinition.category} imageUrl={processLogoCustomAsset(processDefinition.id)||processDefinition.artwork?.imageUrl} artwork={processLogoCustomAsset(processDefinition.id)?undefined:processDefinition.artwork} className="pd-process-artwork planned-cost-process-artwork"/>:<ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={15}/>}/ >}
        <div><strong>{row.processType}</strong><small>{row.processCategory||"Category not set"}{row.processSubcategory?" · "+row.processSubcategory:""}</small></div>
       </div>
       <div className="planned-cost-record-metrics">
