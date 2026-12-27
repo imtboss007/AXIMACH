@@ -198,6 +198,10 @@ export type ProcessDefinitionRecord = {
   displayColor?: string;
   /** Licence-attributed process image discovered from Wikimedia Commons; user logos remain higher priority. */
   artwork?: ProcessArtworkRecord;
+  /** Stable identity from the bundled manufacturing icon library. */
+  iconLibraryId?: string;
+  /** Sanitised user-supplied image data URL for this process identity. */
+  customIconDataUrl?: string;
   notes: string; createdAt: string; updatedAt: string; deletedAt?: string;
 };
 export type PlannedCostEntry = {
