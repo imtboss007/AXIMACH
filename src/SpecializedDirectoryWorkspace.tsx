@@ -10,7 +10,8 @@ import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
 import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
-import { findProcessIconLibraryItemById, suggestProcessIconLibraryItem } from "./processIconLibrary.data";
+import { PROCESS_ICON_LIBRARY, findProcessIconLibraryItemById, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
+import { listImportedProcessIcons } from "./processIconZipStore";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
 import { calculatePlannedCostAmount, validatePlannedCostRows } from "./plannedCostLogic.mjs";
@@ -97,11 +98,18 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  const [customProcessIcon,setCustomProcessIcon]=useState("");
  const [processIconDirty,setProcessIconDirty]=useState(false);
  const [showProcessIconPicker,setShowProcessIconPicker]=useState(false);
+ const [importedProcessIcons,setImportedProcessIcons]=useState<ProcessIconLibraryItem[]>([]);
  const [showEditor,setShowEditor]=useState(false);
  const [showFilters,setShowFilters]=useState(false);
  const [showIconInventory,setShowIconInventory]=useState(false);
  const [artworkSearchIds,setArtworkSearchIds]=useState<string[]>([]);
  useEffect(()=>setSearch(initialContext?.searchText||""),[initialContext?.searchText]);
+ useEffect(()=>{
+  let active=true;
+  void listImportedProcessIcons().then(items=>{if(active)setImportedProcessIcons(items.map(mapImportedProcessIcon));}).catch(()=>{if(active)setImportedProcessIcons([]);});
+  return()=>{active=false;};
+ },[]);
+ const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...PROCESS_ICON_LIBRARY],[importedProcessIcons]);
  const filtered=useMemo(()=>rows.filter(row=>(row.processType+" "+row.category+" "+row.subcategories.join(" ")+" "+row.notes+" "+row.vendorIds.map(id=>vendors.find(v=>v.id===id)?.company||"").join(" ")).toLowerCase().includes(search.toLowerCase().trim())
   &&(!selectedCategoryFilters.length||selectedCategoryFilters.includes(row.category))
   &&(!selectedTypeFilters.length||selectedTypeFilters.includes(row.processType))
@@ -195,7 +203,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   };
   if(isSvg)reader.readAsText(file);else reader.readAsDataURL(file);
  };
- const suggestedProcessIcon=suggestProcessIconLibraryItem(processType,category);
+ const suggestedProcessIcon=suggestProcessIconLibraryItem(processType,category,allProcessIconOptions);
  const remove=(id:string)=>{
   if(!window.confirm("Delete this process directory record? Existing production operation history will not be changed."))return;
   const stamp=nowIso();
