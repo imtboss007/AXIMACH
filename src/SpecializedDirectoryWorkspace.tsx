@@ -745,7 +745,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
        <div className="planned-cost-record-total"><span>PLANNED AMOUNT</span><strong>{money(rowAmount)}</strong></div>
       </div>
       <div className="planned-cost-record-process">
-       {processDefinition?<ProcessDirectoryArtwork label={processDefinition.processType+(row.processSubcategory?" · "+row.processSubcategory:"")} category={processDefinition.category} imageUrl={processLogoCustomAsset(processDefinition.id)||processDefinition.artwork?.imageUrl} artwork={processLogoCustomAsset(processDefinition.id)?undefined:processDefinition.artwork} className="pd-process-artwork planned-cost-process-artwork"/>:<ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={15}/>}/ >}
+       {processDefinition?<ProcessDirectoryArtwork label={processDefinition.processType+(row.processSubcategory?" · "+row.processSubcategory:"")} category={processDefinition.category} imageUrl={processLogoCustomAsset(processDefinition.id)||processDefinition.artwork?.imageUrl} artwork={processLogoCustomAsset(processDefinition.id)?undefined:processDefinition.artwork} className="pd-process-artwork planned-cost-process-artwork"/>:<ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={15}/>}/>}
        <div><strong>{row.processType}</strong><small>{row.processCategory||"Category not set"}{row.processSubcategory?" · "+row.processSubcategory:""}</small></div>
       </div>
       <div className="planned-cost-record-metrics">
