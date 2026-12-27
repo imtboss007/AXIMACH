@@ -966,7 +966,8 @@ test("Logo Studio limits selectable and persisted symbols to mechanical and tran
   assert.ok(!studio.includes("tablerIconCatalogue"));
   assert.ok(studio.includes("useState(() => iconKey(ICONS[0]))"));
   assert.ok(studio.includes("User-supplied process & operation illustrations"));
-  assert.ok(studio.includes("!isMechanicalStudioIcon(assignment.iconName)"));
+  assert.ok(studio.includes("userProcessIconForStudioName(assignment.iconName)"));
+  assert.ok(studio.includes("ProcessAtlasIcon entry={userProcessIconForStudioName(assignment.iconName)!}"));
   assert.ok(mechanical.includes('mechanicalGlyphForOperation(operation) || "component-block"'));
 });
 
@@ -1193,7 +1194,7 @@ test("Logo Studio lists and renders the authored mechanical tool and transport g
   assert.ok(mechanical.includes('{glyph:"transport-truck",label:"Transport / dispatch"'));
   assert.ok(mechanical.includes('[/\\bvmc\\b|vertical machining centre|vertical machining center/, "vmc-machine"]'));
   assert.ok(mechanical.includes('[/\\bhmc\\b|horizontal machining centre|horizontal machining center/, "cnc-machine"]'));
-  assert.ok(studio.includes("const ICONS: IconMeta[] = engineeredMechanicalIcons;"));
+  assert.ok(studio.includes("const ICONS: IconMeta[] = [...userProcessIcons,...engineeredMechanicalIcons];"));
   assert.ok(studio.includes("useState(() => iconKey(ICONS[0]))"));
   assert.ok(studio.includes("Unique engineering SVG symbols · not colour variants"));
   assert.ok(studio.includes("Search exact process, operation, machine, tool or alias"));
