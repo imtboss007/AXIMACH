@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { statSync } from "node:fs";
 import test from "node:test";
 
 const rowFiles = [1, 2, 3, 4].map(index =>
@@ -10,6 +11,8 @@ const resolver = readFileSync(new URL("../src/userProcessIconCatalog.ts", import
 const studio = readFileSync(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
 const renderer = readFileSync(new URL("../src/ProcessAtlasIcon.tsx", import.meta.url), "utf8");
 const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
+const spritePath = new URL("../src/assets/manufacturing-process-icons.webp", import.meta.url);
+const sprite = readFileSync(spritePath);
 
 function recordsFromSource(source) {
   return [...source.matchAll(/\["([^"]+)","([^"]+)","([^"]+)",(\d+),(\d+),(\d+),(\[[^\]]*\]),(true|false)\]/g)]
@@ -75,5 +78,9 @@ test("atlas manifest and renderer agree on the 32-column by 29-row 48x30 tile gr
   assert.ok(catalogue.includes("rows: 29"));
   assert.ok(catalogue.includes("tileWidth: 48"));
   assert.ok(catalogue.includes("tileHeight: 30"));
-  assert.ok(catalogue.includes('path: "embedded:manufacturing-process-icons.webp"'));
+  assert.ok(catalogue.includes('path: "src/assets/manufacturing-process-icons.webp"'));
+  assert.ok(resolver.includes('import manufacturingProcessSpriteUrl from "./assets/manufacturing-process-icons.webp"'));
+  assert.ok(sprite.subarray(0,4).toString("ascii") === "RIFF", "bundled atlas must be a real RIFF file");
+  assert.ok(sprite.subarray(8,12).toString("ascii") === "WEBP", "bundled atlas must be WebP, not a placeholder");
+  assert.ok(statSync(spritePath).size > 50000, "bundled atlas must contain the complete reviewed sprite");
 });
