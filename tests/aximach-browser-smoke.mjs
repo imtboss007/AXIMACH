@@ -952,7 +952,7 @@ try {
     const edgeCount=Number(graph?.getAttribute("data-edge-count")||0);
     return graph?.querySelectorAll("[data-testid='factory-graph-node']").length===total&&
       graph.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length===edgeCount&&
-      graph.querySelectorAll("[data-testid='manufacturing-edge-direction-arrow']").length===edgeCount;
+      graph.querySelectorAll("[data-testid='manufacturing-edge-arrowhead-shape']").length===edgeCount;
   },totalFactoryCells,{timeout:8000});
   const allCellsArrowState=await factoryGraph.evaluate(element=>{
     const pane=element.getBoundingClientRect();
