@@ -666,7 +666,7 @@ export function ProcessDirectoryArtwork({
   const assignedGlyph=processAssignment?.iconName?.startsWith("mechanical:")
     ? MECHANICAL_ICON_INVENTORY.find(item=>item.glyph===processAssignment.iconName?.slice("mechanical:".length))?.glyph
     : undefined;
-  const catalogueEntry=assignedAtlas||findManufacturingProcessIcon(description,category);
+  const catalogueEntry=assignedAtlas||findManufacturingProcessIcon(subcategoryLabel||processLabel,category);
   if(processAssignment?.customAsset) {
     return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
       <img className="pd-artwork-image ax-icon-custom-asset" src={processAssignment.customAsset} alt="" />
