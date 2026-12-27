@@ -1,4 +1,4 @@
-import { USER_PROCESS_ICON_CATALOG, type UserProcessIcon } from "./userProcessIconCatalog.data";
+import { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SOURCES, type UserProcessIcon } from "./userProcessIconCatalog.data";
 
 export type { UserProcessIcon } from "./userProcessIconCatalog.data";
 export { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SOURCES };
