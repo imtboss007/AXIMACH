@@ -368,3 +368,10 @@ No independent coding-agent processes, isolated agent worktrees, local inference
 | AXI-ICON-013 Exact-head packaging | #7600 failed; #7602 queued after export correction. | BLOCKED / AWAITING CI — require browser, regression, Android APK/emulator and Windows results on exact head. |
 
 No independent coding agents were launched for this icon batch. No merge, release or deployment was performed. Do not mark the atlas, full 30-sheet reconciliation, offline availability, or icon-creation workflow complete until the listed evidence exists.
+
+
+### 21.3 Follow-up resolver correction — 27 Dec 2026
+
+- Commit `c63d19541460b211ab175d74aa0de71d4c110781` corrected escaped regular-expression literals in the shared resolver: diacritic stripping, whitespace collapsing, and multi-part label splitting now use actual Unicode/whitespace/newline regexes rather than matching literal backslash sequences. This is an implementation correction; exact-name/alias behaviour still requires executable tests.
+- Product workflow #7603 (run ID `52077959409`) was running on the preceding register commit `4780243dd2adb720f769fa4d89547cd86eeb4a50` when this note was prepared. It does not include the later resolver correction. The current head therefore needs a fresh exact-head run before acceptance.
+- The atlas binary is still not present in the feature branch tree. The user-provided optimised atlas is available as a conversation upload, but it has not yet been committed as a repository asset. Do not call the icon artwork available offline in the app until that packaging gap is closed.
