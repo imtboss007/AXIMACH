@@ -1,9 +1,10 @@
 import { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SOURCES, type UserProcessIcon } from "./userProcessIconCatalog.data";
+import manufacturingProcessSpriteUrl from "./assets/manufacturing-process-icons.webp";
 
 export type { UserProcessIcon } from "./userProcessIconCatalog.data";
 export { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SOURCES };
 
-export const USER_PROCESS_ICON_SPRITE_URL = "/process-icon-library/manufacturing-process-icons.webp";
+export const USER_PROCESS_ICON_SPRITE_URL = manufacturingProcessSpriteUrl;
 
 export function normaliseProcessIconText(value: string): string {
   return String(value || "")
