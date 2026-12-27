@@ -9,6 +9,8 @@ import PartMaterialCostingPanel from "./PartMaterialCostingPanel";
 import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
 import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
+import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
+import { findProcessIconLibraryItemById, suggestProcessIconLibraryItem } from "./processIconLibrary.data";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
 import { calculatePlannedCostAmount, validatePlannedCostRows } from "./plannedCostLogic.mjs";
@@ -91,6 +93,10 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  const [selectedVendorFilters,setSelectedVendorFilters]=useState<string[]>([]);
  const [notes,setNotes]=useState("");
  const [processColor,setProcessColor]=useState("");
+ const [processIconId,setProcessIconId]=useState("");
+ const [customProcessIcon,setCustomProcessIcon]=useState("");
+ const [processIconDirty,setProcessIconDirty]=useState(false);
+ const [showProcessIconPicker,setShowProcessIconPicker]=useState(false);
  const [showEditor,setShowEditor]=useState(false);
  const [showFilters,setShowFilters]=useState(false);
  const [showIconInventory,setShowIconInventory]=useState(false);
@@ -100,7 +106,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   &&(!selectedCategoryFilters.length||selectedCategoryFilters.includes(row.category))
   &&(!selectedTypeFilters.length||selectedTypeFilters.includes(row.processType))
   &&(!selectedVendorFilters.length||row.vendorIds.some(id=>selectedVendorFilters.includes(id)))),[rows,search,vendors,selectedCategoryFilters,selectedTypeFilters,selectedVendorFilters]);
- const reset=()=>{setEditingId("");setProcessType("");setCategory("");setSubcategories("");setVendorIds([]);setNotes("");setSubcategoryDraft("");setProcessColor("");};
+ const reset=()=>{setEditingId("");setProcessType("");setCategory("");setSubcategories("");setVendorIds([]);setNotes("");setSubcategoryDraft("");setProcessColor("");setProcessIconId("");setCustomProcessIcon("");setProcessIconDirty(false);setShowProcessIconPicker(false);};
  const save=()=>{
   if(!processType.trim()||!category.trim()){onNotice("Enter the process type and category.");return;}
   const duplicate=rows.find(row=>row.id!==editingId&&row.category.trim().toLowerCase()===category.trim().toLowerCase()&&row.processType.trim().toLowerCase()===processType.trim().toLowerCase());
@@ -125,11 +131,13 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
    vendorIds,
    displayColor:processColor||processPaletteColor(category,processType),
    artwork:old&&old.processType.trim().toLowerCase()===processType.trim().toLowerCase()&&old.category.trim().toLowerCase()===category.trim().toLowerCase()?old.artwork:undefined,
+   iconLibraryId:processIconDirty?(processIconId||undefined):old?.iconLibraryId,
+   customIconDataUrl:processIconDirty?(customProcessIcon||undefined):old?.customIconDataUrl,
    notes:notes.trim(),
    createdAt:old?.createdAt||stamp,
    updatedAt:stamp
   };
-  const shouldSearchArtwork=!row.artwork;
+  const shouldSearchArtwork=!row.artwork&&!row.iconLibraryId&&!row.customIconDataUrl;
   update(current=>({...current,processDefinitions:[row,...current.processDefinitions.filter(item=>item.id!==row.id)]}));
   reset();
   setShowEditor(false);
@@ -155,7 +163,39 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  const edit=(row:ProcessEntry)=>{
   setEditingId(row.id);setShowEditor(true);setProcessType(row.processType);setCategory(row.category);
   setSubcategories(row.subcategories.join(", "));setVendorIds(row.vendorIds);setNotes(row.notes);setProcessColor(resolveProcessColor(row));
+  setProcessIconId(row.iconLibraryId||"");setCustomProcessIcon(row.customIconDataUrl||"");setProcessIconDirty(false);setShowProcessIconPicker(false);
  };
+ const handleProcessIconUpload=(file?:File)=>{
+  if(!file)return;
+  const name=file.name.toLowerCase();
+  const isSvg=file.type==="image/svg+xml"||name.endsWith(".svg");
+  const isRaster=["image/png","image/jpeg","image/webp"].includes(file.type)||/\\.(png|jpe?g|webp)$/.test(name);
+  if(!isSvg&&!isRaster){onNotice("Choose a PNG, JPG, WebP or SVG process icon.");return;}
+  const maxBytes=isSvg?128*1024:256*1024;
+  if(file.size>maxBytes){onNotice(isSvg?"SVG icon must be 128 KB or smaller.":"Image icon must be 256 KB or smaller so it can sync reliably across AXIMACH devices.");return;}
+  const reader=new FileReader();
+  reader.onerror=()=>onNotice("Could not read the selected process icon.");
+  reader.onload=()=>{
+   try{
+    let result=String(reader.result||"");
+    if(isSvg){
+     const parsed=new DOMParser().parseFromString(result,"image/svg+xml");
+     if(parsed.querySelector("parsererror")||parsed.documentElement.tagName.toLowerCase()!=="svg")throw new Error("The selected file is not a valid SVG.");
+     parsed.querySelectorAll("script,style,link,foreignObject,iframe,object,embed").forEach(node=>node.remove());
+     parsed.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(attribute=>{
+      const key=attribute.name.toLowerCase(),value=attribute.value.trim().toLowerCase();
+      const externalHref=(key==="href"||key.endsWith(":href"))&&value&&!value.startsWith("#")&&!value.startsWith("data:image/");
+      if(key.startsWith("on")||key==="src"||externalHref||(key==="style"&&value.includes("url(")))node.removeAttribute(attribute.name);
+     }));
+     result="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(parsed.documentElement));
+    }
+    setCustomProcessIcon(result);setProcessIconId("");setProcessIconDirty(true);
+    onNotice("Custom process icon loaded. Save the process to attach it to the shared Process Directory record.");
+   }catch(error){onNotice(error instanceof Error?error.message:"Could not process the selected icon.");}
+  };
+  if(isSvg)reader.readAsText(file);else reader.readAsDataURL(file);
+ };
+ const suggestedProcessIcon=suggestProcessIconLibraryItem(processType,category);
  const remove=(id:string)=>{
   if(!window.confirm("Delete this process directory record? Existing production operation history will not be changed."))return;
   const stamp=nowIso();
@@ -229,6 +269,21 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
     <div className="module-form-wide process-subcategory-editor"><SearchableMultiSelect id="process-subcategories" label="Existing subcategories" options={[...new Set(rows.filter(row=>(!category||row.category===category)&&(!processType||row.processType===processType)).flatMap(row=>row.subcategories))].sort().map(value=>({id:value,label:value}))} selected={subcategories.split(",").map(value=>value.trim()).filter(Boolean)} onChange={values=>setSubcategories(values.join(", "))} placeholder="Search subcategory…"/><label>Add subcategory <input value={subcategoryDraft} onChange={event=>setSubcategoryDraft(event.target.value)} placeholder="Type new subcategory…"/></label><button type="button" className="button-quiet compact-button" onClick={()=>{const value=subcategoryDraft.trim();const current=subcategories.split(",").map(x=>x.trim()).filter(Boolean);if(value&&!current.includes(value)&&current.length<100)setSubcategories([...current,value].join(", "));setSubcategoryDraft("");}}>＋ Add subcategory</button><small>Up to 100 separate subcategory entries per process type.</small></div>
     <div className="module-form-wide process-vendor-selection"><SearchableMultiSelect id="process-vendor-links" label="Linked vendors" options={vendors.map(v=>({id:v.id,label:v.company+" · "+v.contact}))} selected={vendorIds} onChange={setVendorIds} placeholder="Search vendor company or contact…"/><small>One process can link to multiple vendors; one vendor can link to multiple processes.</small></div>
     <label className="process-color-field module-form-wide">Process type colour<input type="color" value={processColor||processPaletteColor(category,processType)} onChange={event=>setProcessColor(event.target.value)}/><small>This colour is saved on the Process Directory definition and reused by every operation and route arrow for this process type.</small></label>
+    <section className="process-icon-editor module-form-wide" aria-label="Process icon">
+     <div className="process-icon-editor-heading"><div><strong>Process icon</strong><small>Choose a manufacturing illustration or upload your own. The saved icon follows this process across AXIMACH modules and connected devices.</small></div>
+      <div className="process-icon-preview">
+       {customProcessIcon?<img src={customProcessIcon} alt="Custom process icon preview"/>:processIconId&&findProcessIconLibraryItemById(processIconId)?<ProcessLibraryIcon item={findProcessIconLibraryItemById(processIconId)!}/>:suggestedProcessIcon?<ProcessLibraryIcon item={suggestedProcessIcon}/>:<ProcessDirectoryArtwork label={processType||"Process"} category={category||"Manufacturing"} className="pd-process-artwork"/>}
+      </div>
+     </div>
+     {suggestedProcessIcon&&!processIconId&&!customProcessIcon&&<div className="process-icon-suggestion"><span>Suggested icon: <b>{suggestedProcessIcon.name}</b></span><button type="button" className="button-quiet compact-button" onClick={()=>{setProcessIconId(suggestedProcessIcon.id);setCustomProcessIcon("");setProcessIconDirty(true);}}>Use suggestion</button></div>}
+     <div className="process-icon-editor-actions">
+      <button type="button" className="button-quiet compact-button" aria-expanded={showProcessIconPicker} onClick={()=>setShowProcessIconPicker(value=>!value)}><Layers3 size={15}/>{showProcessIconPicker?"Hide icon library":"Browse manufacturing icons"}</button>
+      <label className="button-quiet compact-button process-icon-upload">Upload PNG / JPG / WebP / SVG<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" onChange={event=>{handleProcessIconUpload(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
+      {(processIconId||customProcessIcon)&&<button type="button" className="button-quiet compact-button" onClick={()=>{setProcessIconId("");setCustomProcessIcon("");setProcessIconDirty(true);}}>Use automatic icon</button>}
+     </div>
+     {showProcessIconPicker&&<ProcessIconLibraryPicker selectedIconId={processIconId} onSelect={id=>{setProcessIconId(id);setCustomProcessIcon("");setProcessIconDirty(true);}} onClose={()=>setShowProcessIconPicker(false)}/>}
+     <small className="process-icon-editor-footnote">PNG/JPG/WebP limit: 256 KB. SVG limit: 128 KB; active content and external references are stripped before saving.</small>
+    </section>
     <label className="module-form-wide">Notes<input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Process scope or requirements"/></label>
     <div className="module-form-actions"><button className="button-primary" onClick={save}><Check size={14}/>{editingId?"Save changes":"Add process"}</button><button className="button-quiet" onClick={()=>{reset();setShowEditor(false);}}>Cancel</button></div>
    </div>
