@@ -52,7 +52,7 @@ export function ProcessCategoryAtlasIcon({
       title={label}
       style={{
         display: "block", width: "100%", height: "100%", minWidth: 0, minHeight: 0, boxSizing: "border-box", overflow: "hidden",
-        borderRadius: "inherit", backgroundColor: "#f3f7f8", aspectRatio: "1 / 1",
+        borderRadius: "inherit", backgroundColor: "#f3f7f8", aspectRatio: "1 / 1", transform: "scale(1.35)", transformOrigin: "center",
         backgroundImage: 'url("/aximach-icons/process-category-icons.webp")',
         backgroundRepeat: "no-repeat",
         backgroundPosition: (column * 20) + "% " + (row * 20) + "%",
