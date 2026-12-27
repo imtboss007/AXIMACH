@@ -69,7 +69,7 @@ export const USER_PROCESS_ICON_CATALOG: UserProcessIcon[] = rows.map(
 export const USER_PROCESS_ICON_SOURCES = [{
   sheet: "all",
   title: "Complete AXIMACH User-Supplied Process Icon Atlas",
-  path: "embedded:manufacturing-process-icons.webp",
+  path: "src/assets/manufacturing-process-icons.webp",
   entryCount: rows.length,
   columns: 32,
   rows: 29,
