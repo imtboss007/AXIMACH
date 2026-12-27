@@ -102,8 +102,8 @@ function parseCsv(source:string):string[][]{
   if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
   else if(ch==='"')quoted=true;
   else if(ch===","){row.push(cell);cell="";}
-  else if(ch==="\\n"){row.push(cell);if(row.some(value=>value.trim()))rows.push(row);row=[];cell="";}
-  else if(ch!=="\\r")cell+=ch;
+  else if(ch==="\n"){row.push(cell);if(row.some(value=>value.trim()))rows.push(row);row=[];cell="";}
+  else if(ch!=="\r")cell+=ch;
  }
  if(cell||row.length){row.push(cell);rows.push(row);}
  return rows;
@@ -115,7 +115,7 @@ function parseManifestFamilies(source:string):Map<string,string>{
 function parseCatalog(csv:string,families:Map<string,string>,root:string,entries:Map<string,ZipEntry>):ImportedProcessIcon[]{
  const rows=parseCsv(csv);
  if(rows.length<2)fail("The ZIP icon index is empty.");
- const headers=rows[0].map(x=>x.trim());
+ const headers=rows[0].map(x=>x.replace(/^\uFEFF/,"").trim());
  const at=(name:string)=>headers.indexOf(name);
  for(const name of ["id","family","name","webpPath","sourceFile"])if(at(name)<0)fail("The ZIP icon index is missing the "+name+" column.");
  const result:ImportedProcessIcon[]=[];
