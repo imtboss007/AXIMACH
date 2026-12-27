@@ -7,7 +7,7 @@ import SearchablePicker from "./SearchablePicker";
 import SearchableMultiSelect from "./SearchableMultiSelect";
 import PartMaterialCostingPanel from "./PartMaterialCostingPanel";
 import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
-import { ComponentIcon, ProcessIcon } from "./IconStudio";
+import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
@@ -284,6 +284,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
  const [plannedRate,setPlannedRate]=useState("");
  const [notes,setNotes]=useState("");
  const [extraProcesses,setExtraProcesses]=useState<Array<{id:string;processDefinitionId:string;processType:string;processCategory:string;processSubcategory:string;processSubcategoryId:string;plannedQty:string;unit:"piece"|"set";plannedRate:string}>>([]);
+ const [showExtraProcesses,setShowExtraProcesses]=useState(false);
 
  useEffect(()=>{
   const migrate=()=>{
@@ -360,7 +361,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
   setCompanyId("");setCompanyName("");setPoId("");setPoNumber("");setPoLineId("");
   setComponentId("");setComponentName("");setComponentNumber("");
   setProcessType("");setProcessCategory("");setProcessSubcategory("");setProcessSubcategoryId("");
-  setPlannedQty("1");setUnit("piece");setPlannedRate("");setNotes("");setExtraProcesses([]);
+  setPlannedQty("1");setUnit("piece");setPlannedRate("");setNotes("");setExtraProcesses([]);setShowExtraProcesses(false);
  };
  const setPrimaryProcess=(value:string)=>{
   const def=definitions.find(item=>item.processType===value&&item.category===processCategory)
@@ -412,6 +413,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
   setFormError("");
  };
  const addProcessRow=()=>{
+  setShowExtraProcesses(true);
   setExtraProcesses(current=>[...current,{
    id:makeId("planned-row"),processDefinitionId:"",processType:"",processCategory:"",
    processSubcategory:"",processSubcategoryId:"",
@@ -520,7 +522,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
   setProcessSubcategory(row.processSubcategory||"");
   setProcessSubcategoryId(row.processSubcategoryId||(definition&&subIndex>=0?(definition.subcategoryIds?.[subIndex]||definition.id+"-subprocess-"+String(subIndex+1).padStart(3,"0")):""));
   setPlannedQty(String(row.plannedQty));setUnit(row.unit);setPlannedRate(String(row.plannedRate));setNotes(row.notes||"");
-  setExtraProcesses([]);
+  setExtraProcesses([]);setShowExtraProcesses(false);
   setShowFilters(false);
   window.scrollTo({top:0,behavior:"smooth"});
  };
@@ -594,8 +596,8 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
   <div className="workspace-title-row">
    <div>
     <div className="eyebrow"><span className="eyebrow-mark"/> FINANCE / PLANNING REFERENCE</div>
-    <h1>Component Planned Cost<span>.</span></h1>
-    <p>Plan process rates against real company, purchase order, component and Process Directory records. Planned benchmarks remain separate from actual operation costs and material procurement.</p>
+    <h1>Planned Cost<span>.</span></h1>
+    <p>Set process rates for a component or exact purchase-order line. Planned values stay separate from actual costs.</p>
    </div>
   </div>
 
@@ -603,10 +605,10 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
    <label className="module-record-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search company, PO, component, process or subcategory…"/></label>
    <div className="planned-cost-toolbar-actions">
     <button type="button" className="button-quiet compact-button" aria-expanded={showFilters} onClick={()=>setShowFilters(value=>!value)}>Filters{filterCount?" · "+filterCount:""}</button>
-    <button type="button" className="button-quiet compact-button" onClick={exportCsv}>CSV</button>
-    <button type="button" className="button-quiet compact-button" onClick={()=>void exportExcel()}>Excel</button>
-    <button type="button" className="button-quiet compact-button" onClick={exportPdf}>PDF</button>
-    <button type="button" className="button-quiet compact-button" onClick={resetFilters}>Clear</button>
+    <button type="button" className="button-quiet compact-button" onClick={exportCsv}><FileText size={13}/> CSV</button>
+    <button type="button" className="button-quiet compact-button" onClick={()=>void exportExcel()}><FileDown size={13}/> Excel</button>
+    <button type="button" className="button-quiet compact-button" onClick={exportPdf}><FileText size={13}/> PDF</button>
+    <button type="button" className="button-quiet compact-button" onClick={resetFilters}><X size={13}/> Clear</button>
    </div>
   </div>
 
@@ -627,9 +629,8 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
 
   <section className="planned-cost-kpis" aria-label="Planned cost register summary">
    <div><span>VISIBLE RECORDS</span><strong>{filtered.length}</strong><small>of {rows.length} saved</small></div>
-   <div><span>VISIBLE PLANNED TOTAL</span><strong>{money(registerTotal)}</strong><small>Quantity × planned rate</small></div>
-   <div><span>COMPONENTS</span><strong>{registerComponents}</strong><small>Distinct component references</small></div>
-   <div><span>PO-LINKED ROWS</span><strong>{poBoundCount}</strong><small>{ambiguousLegacyCount} legacy rows without a PO-line ID</small></div>
+   <div><span>PLANNED TOTAL</span><strong>{money(registerTotal)}</strong><small>Quantity × rate</small></div>
+   <div><span>REGISTER COVERAGE</span><strong>{registerComponents} components</strong><small>{poBoundCount} PO-linked · {ambiguousLegacyCount} legacy PO rows without a line ID</small></div>
   </section>
 
   <section className="surface-panel planned-cost-editor-panel">
@@ -680,11 +681,11 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
 
    <div className="planned-cost-multiple-lines">
     <div className="planned-cost-section-heading">
-     <div><h4>Additional process rows</h4><p>Each row has its own process, subcategory, quantity, unit and planned rate.</p></div>
-     <button type="button" className="button-quiet compact-button" onClick={addProcessRow}><Plus size={14}/> Add process row</button>
+     <div><h4>Additional process rows</h4><p>{extraProcesses.length?extraProcesses.length+" extra row(s) added":"Only add another process when the component route needs it."}</p></div>
+     <button type="button" className="button-quiet compact-button" aria-expanded={showExtraProcesses} onClick={()=>extraProcesses.length?setShowExtraProcesses(value=>!value):addProcessRow()}><Plus size={14}/> {extraProcesses.length?(showExtraProcesses?"Hide rows":"Show "+extraProcesses.length+" rows"):"Add process row"}</button>
     </div>
-    {extraProcesses.length===0?<div className="planned-cost-empty-rows">No additional process rows. Add one for every other manufacturing operation in the component route.</div>:extraProcesses.map((row,index)=>{
-     const def=definitions.find(item=>item.id===row.processDefinitionId);
+    {showExtraProcesses&&extraProcesses.map((row,index)=>{
+     const def=definitions.find(item=>item.id===row.processDefinitionId)||definitions.find(item=>item.processType.trim().toLowerCase()===row.processType.trim().toLowerCase()&&item.category.trim().toLowerCase()===row.processCategory.trim().toLowerCase());
      const rowAmount=amount(row.plannedQty,row.plannedRate);
      return <div className="planned-cost-process-row-card" key={row.id}>
       <div className="planned-cost-process-row-head"><span>PROCESS {String(index+2).padStart(2,"0")}</span><button type="button" className="planned-cost-remove-row" onClick={()=>setExtraProcesses(current=>current.filter(item=>item.id!==row.id))}><Trash2 size={14}/> Remove</button></div>
@@ -703,8 +704,8 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
        <label>Planned rate (₹ / unit) *<input type="number" min="0" step="0.01" value={row.plannedRate} onChange={e=>updateExtra(row.id,{plannedRate:e.target.value})} placeholder="Enter 0 if no charge"/></label>
       </div>
       <div className="planned-cost-process-identity">
-       {def&&<ProcessDirectoryArtwork label={def.processType+(row.processSubcategory?" · "+row.processSubcategory:"")} category={def.category} imageUrl={processLogoCustomAsset(def.id)||def.artwork?.imageUrl} artwork={processLogoCustomAsset(def.id)?undefined:def.artwork} className="pd-process-artwork planned-cost-process-artwork"/>}
-       <div><strong>{def?.processType||"Process not selected"}</strong><small>{def?def.category+(row.processSubcategory?" · "+row.processSubcategory:""):"Choose a process from the Process Directory"}</small></div>
+       <ProcessDirectoryArtwork label={(def?.processType||row.processType||"Manufacturing process")+(row.processSubcategory?" · "+row.processSubcategory:"")} category={def?.category||row.processCategory} imageUrl={def?(processLogoCustomAsset(def.id)||def.artwork?.imageUrl||""):""} artwork={def&&!processLogoCustomAsset(def.id)?def.artwork:undefined} className="pd-process-artwork planned-cost-process-artwork"/>
+       <div><strong>{def?.processType||row.processType||"Process not selected"}</strong><small>{def?def.category+(row.processSubcategory?" · "+row.processSubcategory:""):row.processCategory||"Choose a process from the Process Directory"}</small></div>
        <div className="planned-cost-line-amount"><span>PLANNED AMOUNT</span><strong>{rowAmount===null?"—":money(rowAmount)}</strong></div>
       </div>
      </div>;
@@ -721,7 +722,10 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
    </div>
   </section>
 
-  {componentId&&<PartMaterialCostingPanel key={componentId+"-"+poId} scope="planned-cost" companyId={companyId} poId={poId} componentId={componentId} componentName={componentName} componentNumber={componentNumber} onNotice={onNotice}/>}
+  {componentId&&<details className="planned-cost-material-details">
+   <summary><span>Material and cutting costs</span><small>Optional · kept separate from process rates</small></summary>
+   <PartMaterialCostingPanel key={componentId+"-"+poId} scope="planned-cost" companyId={companyId} poId={poId} componentId={componentId} componentName={componentName} componentNumber={componentNumber} onNotice={onNotice}/>
+  </details>}
 
   <section className="surface-panel planned-cost-register-panel">
    <div className="panel-heading">
@@ -731,7 +735,8 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
    {filtered.length?<div className="planned-cost-register-grid">
     {filtered.map(row=>{
      const rowPO=purchaseOrders.find(item=>item.id===row.poId);
-     const processDefinition=definitions.find(item=>item.id===row.processDefinitionId);
+     const processDefinition=definitions.find(item=>item.id===row.processDefinitionId)||definitions.find(item=>item.processType.trim().toLowerCase()===row.processType.trim().toLowerCase()&&item.category.trim().toLowerCase()===row.processCategory.trim().toLowerCase());
+     const processLogo=processDefinition?processLogoCustomAsset(processDefinition.id):"";
      const rowLine=rowPO?.lines.find(line=>line.id===row.poLineId);
      const rowPart=rowLine?.partId?componentParts.find(part=>part.id===rowLine.partId):undefined;
      const rowAmount=amount(row.plannedQty,row.plannedRate)??0;
@@ -745,7 +750,7 @@ function PlannedCostDirectory({onNotice,onBack,initialContext}:Pick<Props,"onNot
        <div className="planned-cost-record-total"><span>PLANNED AMOUNT</span><strong>{money(rowAmount)}</strong></div>
       </div>
       <div className="planned-cost-record-process">
-       {processDefinition?<ProcessDirectoryArtwork label={processDefinition.processType+(row.processSubcategory?" · "+row.processSubcategory:"")} category={processDefinition.category} imageUrl={processLogoCustomAsset(processDefinition.id)||processDefinition.artwork?.imageUrl} artwork={processLogoCustomAsset(processDefinition.id)?undefined:processDefinition.artwork} className="pd-process-artwork planned-cost-process-artwork"/>:<ProcessIcon processId={row.processDefinitionId} processName={row.processType} category={row.processCategory} subcategory={row.processSubcategory} fallback={<Layers3 size={15}/>}/>}
+       <ProcessDirectoryArtwork label={(processDefinition?.processType||row.processType)+(row.processSubcategory?" · "+row.processSubcategory:"")} category={processDefinition?.category||row.processCategory} imageUrl={processLogo||(processDefinition?.artwork?.imageUrl||"")} artwork={processDefinition&&!processLogo?processDefinition.artwork:undefined} className="pd-process-artwork planned-cost-process-artwork"/>
        <div><strong>{row.processType}</strong><small>{row.processCategory||"Category not set"}{row.processSubcategory?" · "+row.processSubcategory:""}</small></div>
       </div>
       <div className="planned-cost-record-metrics">
