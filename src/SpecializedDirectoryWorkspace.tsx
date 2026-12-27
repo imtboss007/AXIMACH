@@ -169,7 +169,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   if(!file)return;
   const name=file.name.toLowerCase();
   const isSvg=file.type==="image/svg+xml"||name.endsWith(".svg");
-  const isRaster=["image/png","image/jpeg","image/webp"].includes(file.type)||/\\.(png|jpe?g|webp)$/.test(name);
+  const isRaster=["image/png","image/jpeg","image/webp"].includes(file.type)||/\.(png|jpe?g|webp)$/.test(name);
   if(!isSvg&&!isRaster){onNotice("Choose a PNG, JPG, WebP or SVG process icon.");return;}
   const maxBytes=isSvg?128*1024:256*1024;
   if(file.size>maxBytes){onNotice(isSvg?"SVG icon must be 128 KB or smaller.":"Image icon must be 256 KB or smaller so it can sync reliably across AXIMACH devices.");return;}
@@ -182,7 +182,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
      const parsed=new DOMParser().parseFromString(result,"image/svg+xml");
      if(parsed.querySelector("parsererror")||parsed.documentElement.tagName.toLowerCase()!=="svg")throw new Error("The selected file is not a valid SVG.");
      parsed.querySelectorAll("script,style,link,foreignObject,iframe,object,embed").forEach(node=>node.remove());
-     parsed.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(attribute=>{
+     [parsed.documentElement,...parsed.documentElement.querySelectorAll("*")].forEach(node=>[...node.attributes].forEach(attribute=>{
       const key=attribute.name.toLowerCase(),value=attribute.value.trim().toLowerCase();
       const externalHref=(key==="href"||key.endsWith(":href"))&&value&&!value.startsWith("#")&&!value.startsWith("data:image/");
       if(key.startsWith("on")||key==="src"||externalHref||(key==="style"&&value.includes("url(")))node.removeAttribute(attribute.name);
