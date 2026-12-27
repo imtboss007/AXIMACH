@@ -3641,3 +3641,332 @@ main.page-content[data-active-module="process-master"]{
 @media(prefers-reduced-motion:reduce){
   .planned-cost-directory .planned-cost-process-artwork{transition:none!important}
 }
+
+
+/* Planned Cost — compact, Process Directory-aligned presentation. */
+.planned-cost-directory .planned-cost-kpis{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;
+}
+.planned-cost-directory .planned-cost-kpis>div{
+  min-height:78px!important;
+  padding:11px 13px!important;
+  border:1px solid var(--pc-line)!important;
+  border-radius:9px!important;
+  background:var(--pc-panel)!important;
+  box-shadow:none!important;
+  animation:none!important;
+  transition:border-color .16s ease!important;
+}
+.planned-cost-directory .planned-cost-kpis>div:before,
+.planned-cost-directory .planned-cost-kpis>div:after{
+  display:none!important;
+}
+.planned-cost-directory .planned-cost-kpis>div:hover{
+  transform:none!important;
+  border-color:var(--pc-accent)!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-kpis>div>span{
+  font-size:9px!important;
+  letter-spacing:.07em!important;
+}
+.planned-cost-directory .planned-cost-kpis>div>strong{
+  display:block!important;
+  margin-top:4px!important;
+  font-size:clamp(17px,1.7vw,22px)!important;
+  line-height:1.15!important;
+}
+.planned-cost-directory .planned-cost-kpis>div>small{
+  display:block!important;
+  margin-top:3px!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+}
+.planned-cost-directory .planned-cost-editor-panel,
+.planned-cost-directory .planned-cost-register-panel,
+.planned-cost-directory .planned-cost-filter-panel{
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-editor-panel{
+  padding:17px!important;
+}
+.planned-cost-directory .planned-cost-editor-panel:before{
+  display:none!important;
+}
+.planned-cost-directory .planned-cost-editor-panel>.panel-heading h3,
+.planned-cost-directory .planned-cost-register-panel>.panel-heading h3{
+  font-size:18px!important;
+  font-weight:750!important;
+  letter-spacing:-.02em!important;
+}
+.planned-cost-directory .planned-cost-context-grid,
+.planned-cost-directory .planned-cost-row-grid{
+  gap:10px!important;
+}
+.planned-cost-directory .planned-cost-context-grid input,
+.planned-cost-directory .planned-cost-context-grid select,
+.planned-cost-directory .planned-cost-row-grid input,
+.planned-cost-directory .planned-cost-row-grid select,
+.planned-cost-directory .planned-cost-notes-row input{
+  min-height:40px!important;
+  border-radius:7px!important;
+  font-size:12px!important;
+  font-weight:550!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-process-section{
+  margin-top:14px!important;
+}
+.planned-cost-directory .planned-cost-section-heading{
+  margin-bottom:8px!important;
+}
+.planned-cost-directory .planned-cost-section-heading h4{
+  font-size:14px!important;
+  font-weight:750!important;
+}
+.planned-cost-directory .planned-cost-section-heading p{
+  font-size:11px!important;
+  line-height:1.35!important;
+}
+.planned-cost-directory .planned-cost-process-identity{
+  min-height:54px!important;
+  padding:7px 10px!important;
+  border-radius:8px!important;
+  background:var(--pc-panel)!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-process-identity:hover{
+  transform:none!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .pd-artwork.planned-cost-process-artwork{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 54px!important;
+  width:54px!important;
+  height:48px!important;
+  min-width:54px!important;
+  overflow:hidden!important;
+  border-radius:8px!important;
+  background:var(--ax-theme-surface,var(--canvas,#f3f6f8))!important;
+}
+.planned-cost-directory .pd-artwork.planned-cost-process-artwork .pd-art-svg,
+.planned-cost-directory .pd-artwork.planned-cost-process-artwork .pd-artwork-image{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+.planned-cost-directory .planned-cost-multiple-lines{
+  margin-top:12px!important;
+  padding:11px 12px!important;
+  border:1px solid var(--pc-line)!important;
+  border-radius:9px!important;
+  background:var(--pc-panel)!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-multiple-lines .planned-cost-section-heading{
+  align-items:center!important;
+  margin:0!important;
+}
+.planned-cost-directory .planned-cost-process-row-card{
+  padding:11px!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+  transition:border-color .16s ease!important;
+}
+.planned-cost-directory .planned-cost-process-row-card:before{
+  width:2px!important;
+  background:var(--pc-accent)!important;
+}
+.planned-cost-directory .planned-cost-process-row-card:hover{
+  transform:none!important;
+  border-color:var(--pc-line)!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-savebar{
+  margin-top:12px!important;
+  padding:11px 12px!important;
+  border:1px solid var(--pc-line)!important;
+  border-radius:8px!important;
+  background:var(--ax-theme-surface,var(--canvas,#f4f7f8))!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-savebar:before{
+  display:none!important;
+}
+.planned-cost-directory .planned-cost-savebar>div:first-child>strong{
+  color:var(--pc-ink)!important;
+  font-size:20px!important;
+}
+.planned-cost-directory .planned-cost-savebar .button-primary{
+  min-height:40px!important;
+  border-radius:7px!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-savebar .button-primary:hover{
+  transform:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+.planned-cost-directory .planned-cost-register-grid{
+  gap:10px!important;
+}
+.planned-cost-directory .planned-cost-record-card{
+  gap:9px!important;
+  padding:12px!important;
+  border-radius:9px!important;
+  box-shadow:0 1px 3px rgba(21,43,62,.045)!important;
+  animation:none!important;
+  transition:border-color .16s ease!important;
+}
+.planned-cost-directory .planned-cost-record-card:before,
+.planned-cost-directory .planned-cost-record-card:after{
+  display:none!important;
+}
+.planned-cost-directory .planned-cost-record-card:hover{
+  transform:none!important;
+  border-color:var(--pc-line)!important;
+  box-shadow:0 1px 3px rgba(21,43,62,.045)!important;
+}
+.planned-cost-directory .planned-cost-record-component>.component-icon,
+.planned-cost-directory .planned-cost-record-component>[class*="component-icon"]{
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  flex-basis:44px!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-record-card:hover .planned-cost-record-component>.component-icon,
+.planned-cost-directory .planned-cost-record-card:hover .planned-cost-record-component>[class*="component-icon"]{
+  transform:none!important;
+}
+.planned-cost-directory .planned-cost-record-process{
+  gap:10px!important;
+  padding:8px 9px!important;
+  border-radius:8px!important;
+  background:var(--ax-theme-surface,var(--canvas,#f5f7f8))!important;
+}
+.planned-cost-directory .planned-cost-record-process .pd-artwork.planned-cost-process-artwork{
+  flex-basis:54px!important;
+}
+.planned-cost-directory .planned-cost-record-total>strong{
+  font-size:19px!important;
+}
+.planned-cost-directory .planned-cost-record-metrics{
+  gap:8px!important;
+}
+.planned-cost-directory .planned-cost-record-metrics>div{
+  padding:7px 8px!important;
+  border:1px solid var(--pc-line)!important;
+  border-radius:7px!important;
+  background:var(--pc-panel)!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-record-metrics>div:nth-child(1),
+.planned-cost-directory .planned-cost-record-metrics>div:nth-child(2),
+.planned-cost-directory .planned-cost-record-metrics>div:nth-child(3){
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-record-footer{
+  margin:0!important;
+  padding:8px 0 0!important;
+  border-top:1px solid var(--pc-line)!important;
+  background:transparent!important;
+}
+.planned-cost-directory .planned-cost-allocation-tag{
+  border-radius:5px!important;
+  font-size:9px!important;
+}
+.planned-cost-directory .planned-cost-record-actions .compact-button{
+  min-height:32px!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-record-actions .compact-button:hover{
+  transform:none!important;
+  box-shadow:none!important;
+}
+.planned-cost-directory .planned-cost-material-details{
+  margin:0 0 14px!important;
+  padding:0 13px!important;
+  border:1px solid var(--pc-line)!important;
+  border-radius:9px!important;
+  background:var(--pc-panel)!important;
+}
+.planned-cost-directory .planned-cost-material-details>summary{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  min-height:46px!important;
+  cursor:pointer!important;
+  list-style:none!important;
+  color:var(--pc-ink)!important;
+  font-size:12px!important;
+  font-weight:750!important;
+}
+.planned-cost-directory .planned-cost-material-details>summary::-webkit-details-marker{
+  display:none!important;
+}
+.planned-cost-directory .planned-cost-material-details>summary:after{
+  content:"+"!important;
+  margin-left:auto!important;
+  color:var(--pc-accent)!important;
+  font-size:18px!important;
+  font-weight:500!important;
+}
+.planned-cost-directory .planned-cost-material-details[open]>summary:after{
+  content:"−"!important;
+}
+.planned-cost-directory .planned-cost-material-details>summary>small{
+  color:var(--pc-muted)!important;
+  font-size:10px!important;
+  font-weight:500!important;
+}
+.planned-cost-directory .planned-cost-material-details[open]{
+  padding-bottom:12px!important;
+}
+.planned-cost-directory .planned-cost-material-details .surface-panel{
+  box-shadow:none!important;
+}
+@media(max-width:700px){
+  .planned-cost-directory .planned-cost-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .planned-cost-directory .planned-cost-kpis>div:last-child{
+    grid-column:1/-1!important;
+  }
+  .planned-cost-directory .planned-cost-editor-panel{
+    padding:13px!important;
+  }
+  .planned-cost-directory .planned-cost-record-card{
+    gap:8px!important;
+  }
+}
+@media(max-width:430px){
+  .planned-cost-directory .planned-cost-record-metrics{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+  .planned-cost-directory .planned-cost-record-metrics>div{
+    padding:6px!important;
+  }
+  .planned-cost-directory .planned-cost-record-metrics>div>strong{
+    font-size:10px!important;
+  }
+  .planned-cost-directory .planned-cost-material-details>summary{
+    flex-wrap:wrap!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .planned-cost-directory .planned-cost-record-card,
+  .planned-cost-directory .planned-cost-kpis>div,
+  .planned-cost-directory .planned-cost-editor-panel *{
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
