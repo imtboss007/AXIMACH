@@ -67,8 +67,6 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
   const arrowTipY=props.targetY-Math.sin(arrowAngle)*arrowTipOffset;
   const arrowBaseX=arrowTipX-Math.cos(arrowAngle)*arrowLength;
   const arrowBaseY=arrowTipY-Math.sin(arrowAngle)*arrowLength;
-  const arrowCenterX=arrowTipX-Math.cos(arrowAngle)*arrowLength/2;
-  const arrowCenterY=arrowTipY-Math.sin(arrowAngle)*arrowLength/2;
   const arrowPerpendicularX=-Math.sin(arrowAngle)*arrowHalfWidth;
   const arrowPerpendicularY=Math.cos(arrowAngle)*arrowHalfWidth;
   const arrowheadPath=`M ${arrowTipX} ${arrowTipY} L ${arrowBaseX+arrowPerpendicularX} ${arrowBaseY+arrowPerpendicularY} L ${arrowBaseX-arrowPerpendicularX} ${arrowBaseY-arrowPerpendicularY} Z`;
