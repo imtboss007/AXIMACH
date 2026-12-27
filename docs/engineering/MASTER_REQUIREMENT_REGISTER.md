@@ -331,3 +331,40 @@ No independent coding-agent processes, isolated agent worktrees, local inference
 - The Factory browser geometry assertion remains strict and now reports overlapping node IDs and arrow coordinates. No arrowhead or route relationship was removed and no test threshold was reduced.
 
 **Current branch gate:** PR #34 remains **OPEN / DRAFT / NOT MERGED**. The local agent workflow has a separate no-secret execution path, but merge, deployment and release remain explicitly unauthorised. Final acceptance must come from a completed exact-head build, Playwright browser smoke, Windows installer, Android APK, and Android 12 API 31 emulator result.
+
+## 21. V10 manufacturing icon intelligence profile — 27 Dec 2026
+
+**Governing input:** `.github/prompts/AXIMACH_ICON_INTELLIGENCE_IMPLEMENTATION_V10.md`, adapted from the user's Universal GitHub Project Intelligence & Implementation Engine V10 for the requested process-icon workflow.
+
+**Repository:** `imtboss007/AXIMACH`  
+**Branch:** `feat/aximach-creative-technique-intelligence`  
+**PR:** #34 — OPEN / DRAFT / UNMERGED.  
+**Profile commit:** `90d01fc8969a642f722e917823bcb588713c17df`.  
+**Follow-up code fix:** `60faf393dd0169fe4d61fdeb2fdd09eb3fae98c4` exports the already-defined `USER_PROCESS_ICON_SOURCES` manifest from `src/userProcessIconCatalog.ts`, resolving the observed TypeScript TS2305 import error at `src/IconStudio.tsx`.
+
+### 21.1 Current exact-head Actions evidence
+
+- Prior exact-head product workflow #7600 (run ID `52067651181`, SHA `49d4fd20353268ae9993f0767bd48cc1b05623bc`) failed in frontend build, Android web-assets build, Windows packaging, and manufacturing regression. Dependency security audit passed; Android 12 emulator job was skipped.
+- Retrieved job logs identify the build error: `USER_PROCESS_ICON_SOURCES` was not exported from `./userProcessIconCatalog`. The export correction is committed in `60faf39`.
+- Manufacturing regression also reports five stale source assertions in older Logo Studio / Process Directory tests. They expect the previous mechanical-only catalogue and prior static markup, while the current Icon Studio source includes the user's process-icon catalogue. These tests must be reconciled to the intended shared icon-library contract, not silenced or weakened.
+- New exact-head product workflow #7602 (run ID `52077884395`) was queued for SHA `60faf393dd0169fe4d61fdeb2fdd09eb3fae98c4` at the time of this register update. It is NOT YET VERIFIED. A separate dependency-remediation candidate run is not product acceptance evidence.
+
+### 21.2 Icon capability ledger
+
+| Requirement | Current evidence | Status / next action |
+|---|---|---|
+| AXI-ICON-001 Source artwork provenance | User uploaded `Icons.zip`, contact sheet and optimised WebP atlas in this conversation. | PARTIALLY IMPLEMENTED — preserve source archive and commit runtime asset. |
+| AXI-ICON-002 Runtime asset integrity | Renderer points to `/process-icon-library/manufacturing-process-icons.webp`; recursive branch tree did not contain this public asset. | EXISTING BUT DEFECTIVE — add the verified binary and validate its dimensions/crop grid before shipping. |
+| AXI-ICON-003 Stable registry | Four row modules and catalogue data module exist. | PARTIALLY IMPLEMENTED — reconcile every tile against all 30 source sheets; verify IDs and duplicate rows. |
+| AXI-ICON-004 Exact/alias search | Shared normalisation and deterministic exact/alias/substring lookup exist. | PARTIALLY IMPLEMENTED — add ambiguity handling and ranked suggestions with tests. |
+| AXI-ICON-005 Global renderer | Icon Studio and Process Directory import the common resolver/atlas renderer. | PARTIALLY IMPLEMENTED — audit all module pickers and ensure exact ID reuse everywhere. |
+| AXI-ICON-006 Safe fallback | No complete evidence of ambiguity UI or a clearly labelled missing-icon state. | NOT INVESTIGATED — implement neutral placeholder; never show a wrong process icon as exact. |
+| AXI-ICON-007 Image/ZIP intake | User source ZIP is available in conversation; no reproducible in-app intake path was verified. | SELECTED FOR IMPLEMENTATION — importer, source manifest and crop review. |
+| AXI-ICON-008 Duplicate/review queue | Not demonstrated in current source inspection. | NOT INVESTIGATED. |
+| AXI-ICON-009 Offline persistence | Atlas is intended as a local public asset; binary is currently missing from branch. | BLOCKED on packaging; durable user-added icon registry remains unverified. |
+| AXI-ICON-010 Guided creation | No complete new-icon authoring workflow verified. | SELECTED FOR IMPLEMENTATION. |
+| AXI-ICON-011 Approval/version/export | Not demonstrated in current source inspection. | NOT INVESTIGATED. |
+| AXI-ICON-012 Responsive/accessibility | Existing Icon Studio uses React/Motion and Lucide; complete icon-specific acceptance not evidenced. | PARTIALLY IMPLEMENTED — test light/dark, touch, keyboard and 16–48px. |
+| AXI-ICON-013 Exact-head packaging | #7600 failed; #7602 queued after export correction. | BLOCKED / AWAITING CI — require browser, regression, Android APK/emulator and Windows results on exact head. |
+
+No independent coding agents were launched for this icon batch. No merge, release or deployment was performed. Do not mark the atlas, full 30-sheet reconciliation, offline availability, or icon-creation workflow complete until the listed evidence exists.
