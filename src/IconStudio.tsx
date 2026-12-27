@@ -6,7 +6,7 @@ import { activeRows, useManufacturingData } from "./manufacturingData";
 import SearchablePicker from "./SearchablePicker";
 import { ProcessDirectoryArtwork } from "./ProcessDirectoryArtwork";
 import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
-import { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SPRITE_URL, findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
+import { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SOURCES, USER_PROCESS_ICON_SPRITE_URL, findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
 
 type IconMeta = { name: string; category?: string; tags?: string[]; version?: string; unicode?: string; variant: "outline" | "filled"; glyph?: ToolGlyph; label?: string; assetId?: string };
 type IconAssignment = { iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number; history?: Array<{ iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number }> };
@@ -50,9 +50,6 @@ const palettes = [
   { name: "Arctic", color: "#79c9e9" }
 ];
 const finishes = ["Anodised", "Brushed metal", "Carbon", "Ceramic", "Liquid glass"];
-const DEPTHS = [1, 2, 3, 4];
-const TILTS = [-18, -9, 0, 9, 18];
-const STYLE_VARIANTS_PER_ICON = palettes.length * finishes.length * DEPTHS.length * TILTS.length;
 const STORAGE_ASSIGNMENTS = "aximach.icon-assignments.v1";
 const STORAGE_FAVOURITES = "aximach.icon-favourites.v1";
 const STORAGE_PRESETS = "aximach.icon-presets.v1";
@@ -227,7 +224,7 @@ export function ProcessIcon(props: { processName: string; fallback: ReactNode; p
   if (artwork) {
     return <ProcessDirectoryArtwork label={processName + (subcategory ? " · " + subcategory : "")} category={category} className="linked-node-icon linked-node-icon-3d pd-process-artwork" />;
   }
-  const exactProcessIcon = findManufacturingProcessIcon([processName, category, subcategory].filter(Boolean).join(" · "), category);
+  const exactProcessIcon = findManufacturingProcessIcon(subcategory || processName, category);
   if (exactProcessIcon) return <span className="linked-node-icon linked-node-icon-3d"><ProcessAtlasIcon entry={exactProcessIcon} title={[processName,subcategory].filter(Boolean).join(" · ")}/></span>;
   const knownMechanicalGlyph = mechanicalGlyphForOperation([processName, category, subcategory].filter(Boolean).join(" "));
   return <span className="linked-node-icon linked-node-icon-3d">{knownMechanicalGlyph ? <MechanicalIconGlyph glyph={knownMechanicalGlyph} label={[processName, category, subcategory].filter(Boolean).join(" · ")}/> : (fallback || <Workflow size={16} />)}</span>;
@@ -392,7 +389,7 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
     const bundle = { assignments: next, favourites, presets: nextPresets, updatedAt: new Date().toISOString() };
     writePreferenceBundle(bundle);
     void persistShared(bundle).then(setSyncStatus);
-    setNotice("Saved " + selectedMeta.name + " (" + selectedMeta.variant + ") for " + (selectedTargetLabel || (specificKey ? specificProcess.trim() : family)) + ". All views resolve this assignment through the same stable record ID.");
+    setNotice("Saved " + (selectedMeta.label || selectedMeta.name) + " (" + selectedMeta.variant + ") for " + (selectedTargetLabel || (specificKey ? specificProcess.trim() : family)) + ". All views resolve this assignment through the same stable record ID.");
   };
   const restoreVersion = (version: NonNullable<IconAssignment["history"]>[number]) => {
     const current = assignments[assignmentKey];
@@ -468,7 +465,8 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
       const crop=document.createElement("canvas");crop.width=256;crop.height=160;
       const cropContext=crop.getContext("2d");
       if(!cropContext)throw new Error("Canvas is not available for process icon export.");
-      cropContext.drawImage(sprite,entry.column*64,entry.row*40,64,40,0,0,256,160);
+      const tileWidth=USER_PROCESS_ICON_SOURCES[0].tileWidth, tileHeight=USER_PROCESS_ICON_SOURCES[0].tileHeight;
+      cropContext.drawImage(sprite,entry.column*tileWidth,entry.row*tileHeight,tileWidth,tileHeight,0,0,256,160);
       return crop.toDataURL("image/png");
     };
     if (format === "svg") {
@@ -513,7 +511,8 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
         image.onerror=()=>reject(new Error("AXIMACH process icon sprite could not be loaded."));
         image.src=USER_PROCESS_ICON_SPRITE_URL;
       });
-      context.drawImage(image,atlasEntry.column*64,atlasEntry.row*40,64,40,24,63,208,130);
+      const tileWidth=USER_PROCESS_ICON_SOURCES[0].tileWidth, tileHeight=USER_PROCESS_ICON_SOURCES[0].tileHeight;
+      context.drawImage(image,atlasEntry.column*tileWidth,atlasEntry.row*tileHeight,tileWidth,tileHeight,24,63,208,130);
     } else {
       const glyphNode = tile?.querySelector<HTMLElement>("i");
       const pseudo = glyphNode ? window.getComputedStyle(glyphNode, "::before") : null;
