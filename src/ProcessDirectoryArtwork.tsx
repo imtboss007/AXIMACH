@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { classifyProcessArtworkKind } from "./processArtworkClassifier.mjs";
 import { findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
 import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
+import { ProcessLibraryIcon } from "./ProcessIconLibrary";
+import { findProcessIconLibraryItemById, suggestProcessIconLibraryItem } from "./processIconLibrary.data";
 import { ProcessCategoryAtlasIcon, resolveProcessCategoryIconIndex } from "./ProcessCategoryAtlasIcon";
 import { MECHANICAL_ICON_INVENTORY, MechanicalIconGlyph } from "./MechanicalOperationIcon";
 
@@ -648,6 +650,17 @@ export function ProcessDirectoryArtwork({
     artworkNormalise(row.processType)===artworkNormalise(processLabel)&&
     (!category||artworkNormalise(row.category)===artworkNormalise(category))
   );
+  const recordLibraryIcon=definition?.iconLibraryId?findProcessIconLibraryItemById(definition.iconLibraryId):undefined;
+  if(definition?.customIconDataUrl) {
+    return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
+      <img className="pd-artwork-image ax-icon-custom-asset" src={definition.customIconDataUrl} alt=""/>
+    </span>;
+  }
+  if(recordLibraryIcon) {
+    return <span className={"pd-artwork "+className+" pd-library-artwork"} role="img" aria-label={description} title={description}>
+      <ProcessLibraryIcon item={recordLibraryIcon} title={description}/>
+    </span>;
+  }
   const subcategoryIndex=subcategoryLabel
     ? definition?.subcategories.findIndex(item=>artworkNormalise(item)===artworkNormalise(subcategoryLabel))??-1
     : -1;
@@ -682,6 +695,13 @@ export function ProcessDirectoryArtwork({
   if(assignedAtlas) {
     return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
       <ProcessAtlasIcon entry={assignedAtlas} className="pd-user-process-icon" title={description}/>
+    </span>;
+  }
+  // Exact matches from the existing AXIMACH process icon catalogue precede generic category art.
+  const suggestedLibraryIcon=suggestProcessIconLibraryItem(subcategoryLabel||processLabel,category);
+  if(suggestedLibraryIcon) {
+    return <span className={"pd-artwork "+className+" pd-library-artwork"} role="img" aria-label={description} title={description}>
+      <ProcessLibraryIcon item={suggestedLibraryIcon} title={description}/>
     </span>;
   }
   // Use the supplied HD manufacturing artwork for automatic category selection.
