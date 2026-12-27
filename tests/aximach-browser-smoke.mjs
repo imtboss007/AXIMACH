@@ -959,7 +959,7 @@ try {
     const nodeEntries=[...element.querySelectorAll("[data-testid='factory-graph-node']")].map(node=>({
       id:node.getAttribute("data-zone-id"),rect:node.getBoundingClientRect()
     }));
-    const arrows=[...element.querySelectorAll("[data-testid='manufacturing-edge-direction-arrow']")];
+    const arrows=[...element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead-shape']")];
     const connectorPaths=[...element.querySelectorAll("[data-testid='manufacturing-edge-visible-connector']")];
     const connectorDetails=connectorPaths.map(path=>{
       const rect=path.getBoundingClientRect(),style=getComputedStyle(path);
@@ -977,24 +977,25 @@ try {
     });
     const details=arrows.map(arrow=>{
       const rect=arrow.getBoundingClientRect(),style=getComputedStyle(arrow);
+      const edge=arrow.closest("[data-testid='manufacturing-edge-arrowhead']");
+      const target=nodeEntries.find(node=>node.id===edge?.getAttribute("data-target"));
+      const d=arrow.getAttribute("d")||"";
+      const shapePathValid=/^M\\s*-?\\d/i.test(d)&&(d.match(/\\bL\\b/g)||[]).length>=2&&/Z\\s*$/i.test(d);
       const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
-      const target=nodeEntries.find(node=>node.id===arrow.getAttribute("data-target-zone-id"));
       const targetFullyVisible=!!target&&target.rect.left>=pane.left&&target.rect.right<=pane.right&&
         target.rect.top>=pane.top&&target.rect.bottom<=pane.bottom;
-      const overlapsNode=nodeEntries.some(node=>x>=node.rect.left&&x<=node.rect.right&&
-        y>=node.rect.top&&y<=node.rect.bottom);
-      const overlappingNodes=nodeEntries.filter(node=>x>=node.rect.left&&x<=node.rect.right&&
-        y>=node.rect.top&&y<=node.rect.bottom).map(node=>node.id);
+      const overlappingNodes=nodeEntries.filter(node=>rect.right>node.rect.left+1&&rect.left<node.rect.right-1&&
+        rect.bottom>node.rect.top+1&&rect.top<node.rect.bottom-1).map(node=>node.id);
       return {
-        edgeId:arrow.getAttribute("data-edge-id"),targetZoneId:arrow.getAttribute("data-target-zone-id"),
+        edgeId:arrow.getAttribute("data-edge-id"),targetZoneId:edge?.getAttribute("data-target"),
         targetPosition:arrow.getAttribute("data-target-position"),
         center:{x:Number(x.toFixed(2)),y:Number(y.toFixed(2))},
         targetBounds:target?{left:Number(target.rect.left.toFixed(2)),top:Number(target.rect.top.toFixed(2)),
           right:Number(target.rect.right.toFixed(2)),bottom:Number(target.rect.bottom.toFixed(2))}:null,
         overlappingNodes,width:rect.width,height:rect.height,opacity:Number(style.opacity),visibility:style.visibility,
-        display:style.display,background:style.backgroundColor,clipPath:style.clipPath,
-        insidePane:x>=pane.left&&x<=pane.right&&y>=pane.top&&y<=pane.bottom,
-        targetFullyVisible,overlapsNode
+        display:style.display,background:style.fill,shapePathValid,
+        insidePane:rect.left>=pane.left&&rect.right<=pane.right&&rect.top>=pane.top&&rect.bottom<=pane.bottom,
+        targetFullyVisible,overlapsNode:overlappingNodes.length>0
       };
     });
     const visibleTargets=details.filter(item=>item.targetFullyVisible);
@@ -1002,7 +1003,7 @@ try {
       totalNodes:nodeEntries.length,expectedNodes:Number(element.getAttribute("data-total-node-count")||0),
       expectedEdges:Number(element.getAttribute("data-edge-count")||0),
       svgArrowheads:element.querySelectorAll("[data-testid='manufacturing-edge-arrowhead']").length,
-      overlayArrowheads:arrows.length,visibleTargetArrowheads:visibleTargets.length,
+      directionalArrowheads:arrows.length,visibleTargetArrowheads:visibleTargets.length,
       connectorPathCount:connectorDetails.length,
       invalidConnectorPaths:connectorDetails.filter(item=>item.length<30||item.stroke==="none"||
         item.stroke==="rgba(0, 0, 0, 0)"||item.opacity<.95||item.strokeOpacity<.95||
@@ -1012,7 +1013,7 @@ try {
         item.strokeWidth<2.5||(item.bothEndpointsVisible&&!item.visibleInPane)).slice(0,12),
       hiddenOrClipped:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
         item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
-        !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).length,
+        !item.shapePathValid||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).length,
       hiddenArrowheadSamples:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
         item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
         !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).slice(0,12),
@@ -1023,7 +1024,7 @@ try {
   if(allCellsArrowState.totalNodes!==allCellsArrowState.expectedNodes||
     allCellsArrowState.expectedEdges<1||
     allCellsArrowState.svgArrowheads!==allCellsArrowState.expectedEdges||
-    allCellsArrowState.overlayArrowheads!==allCellsArrowState.expectedEdges||
+    allCellsArrowState.directionalArrowheads!==allCellsArrowState.expectedEdges||
     allCellsArrowState.visibleTargetArrowheads<1||
     allCellsArrowState.connectorPathCount!==allCellsArrowState.expectedEdges||
     allCellsArrowState.invalidConnectorPaths>0||allCellsArrowState.hiddenOrClipped>0)
