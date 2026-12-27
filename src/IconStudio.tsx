@@ -5,8 +5,10 @@ import { MechanicalComponentIcon, MechanicalOperationIcon, MechanicalIconGlyph, 
 import { activeRows, useManufacturingData } from "./manufacturingData";
 import SearchablePicker from "./SearchablePicker";
 import { ProcessDirectoryArtwork } from "./ProcessDirectoryArtwork";
+import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
+import { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SPRITE_URL, findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
 
-type IconMeta = { name: string; category?: string; tags?: string[]; version?: string; unicode?: string; variant: "outline" | "filled"; glyph?: ToolGlyph; label?: string };
+type IconMeta = { name: string; category?: string; tags?: string[]; version?: string; unicode?: string; variant: "outline" | "filled"; glyph?: ToolGlyph; label?: string; assetId?: string };
 type IconAssignment = { iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number; history?: Array<{ iconName: string; iconVariant?: "outline" | "filled"; palette: string; finish: string; depth: number; tilt: number; updatedAt: string; customAsset?: string; revision?: number }> };
 type Assignments = Record<string, IconAssignment>;
 
@@ -18,7 +20,14 @@ const mechanicalGlyphForStudioName = (name: string): ToolGlyph | undefined => {
 };
 const isMechanicalStudioIcon = (name: string) => Boolean(mechanicalGlyphForStudioName(name)) || MECHANICAL_ICON_NAME_PATTERN.test(iconBaseName(name));
 const engineeredMechanicalIcons: IconMeta[] = MECHANICAL_ICON_INVENTORY.map(item=>({name:"mechanical:"+item.glyph,category:"Mechanical tool",tags:[item.label,item.application,"industrial manufacturing"],variant:"outline",glyph:item.glyph,label:item.label}));
-const ICONS: IconMeta[] = engineeredMechanicalIcons;
+const userProcessIcons: IconMeta[] = USER_PROCESS_ICON_CATALOG.filter(item=>!item.referenceOnly).map(item=>({
+  name:"aximach-process:"+item.id,assetId:item.id,category:item.category,tags:item.tags,
+  variant:"outline",label:item.name
+}));
+const ICONS: IconMeta[] = [...userProcessIcons,...engineeredMechanicalIcons];
+const userProcessIconForStudioName = (name: string) => name.startsWith("aximach-process:")
+  ? findUserProcessIconById(name.slice("aximach-process:".length))
+  : undefined;
 const iconKey = (item: Pick<IconMeta, "name" | "variant">) => `${item.variant}:${item.name}`;
 
 const families = [
@@ -167,7 +176,7 @@ export function processFamilyForName(value: string) {
 }
 
 function iconSearchText(item: IconMeta) {
-  return [item.name, item.category || "", ...(Array.isArray(item.tags) ? item.tags : [])].join(" ").toLowerCase();
+  return [item.label || "", item.name, item.category || "", ...(Array.isArray(item.tags) ? item.tags : [])].join(" ").toLowerCase();
 }
 
 function iconClass(name: string, variant: "outline" | "filled" = "outline") { const baseName = iconBaseName(name); const resolvedVariant = name.startsWith("filled:") ? "filled" : name.startsWith("outline:") ? "outline" : variant; return `ti ti-${baseName}${resolvedVariant === "filled" ? " ti-filled" : ""}`; }
@@ -189,7 +198,7 @@ function useIconAssignments() {
 function assignedIcon(assignment: IconAssignment, title: string, className: string) {
   const palette = palettes.find((item) => item.name === assignment.palette) || palettes[0];
   return <span className={className + " ax-icon-finish-" + normaliseWords(assignment.finish).replaceAll(" ", "-")} style={{ "--ax-icon-accent": palette.color, "--ax-icon-depth": assignment.depth, "--ax-icon-tilt": assignment.tilt + "deg" } as CSSProperties} title={title}>
-    {assignment.customAsset ? <img className="ax-icon-custom-asset" src={assignment.customAsset} alt="" /> : mechanicalGlyphForStudioName(assignment.iconName) ? <MechanicalIconGlyph glyph={mechanicalGlyphForStudioName(assignment.iconName)!} label={title}/> : <i className={iconClass(assignment.iconName, assignment.iconVariant)} aria-hidden="true" />}
+    {assignment.customAsset ? <img className="ax-icon-custom-asset" src={assignment.customAsset} alt="" /> : userProcessIconForStudioName(assignment.iconName) ? <ProcessAtlasIcon entry={userProcessIconForStudioName(assignment.iconName)!} title={title}/> : mechanicalGlyphForStudioName(assignment.iconName) ? <MechanicalIconGlyph glyph={mechanicalGlyphForStudioName(assignment.iconName)!} label={title}/> : <i className={iconClass(assignment.iconName, assignment.iconVariant)} aria-hidden="true" />}
   </span>;
 }
 
@@ -212,23 +221,27 @@ export function ProcessIcon(props: { processName: string; fallback: ReactNode; p
   const assignment = (subcategoryId ? assignments["subcategory:" + subcategoryId] : undefined)
     || (stableId ? assignments["process:" + stableId] : undefined)
     || assignments["process:" + normaliseWords(processName)] || assignments[family];
-  // Process Directory intentionally uses the shared machine/tool illustration language.
-  // Icon Studio assignments remain stored and continue to drive other operation views.
+  if (assignment && (assignment.customAsset || userProcessIconForStudioName(assignment.iconName) || isMechanicalStudioIcon(assignment.iconName))) {
+    return assignedIcon(assignment, "Saved process identity: " + processName, "linked-node-icon linked-node-icon-3d ax-process-icon");
+  }
   if (artwork) {
     return <ProcessDirectoryArtwork label={processName + (subcategory ? " · " + subcategory : "")} category={category} className="linked-node-icon linked-node-icon-3d pd-process-artwork" />;
   }
-  if (!assignment || !isMechanicalStudioIcon(assignment.iconName)) {
-    const knownMechanicalGlyph = mechanicalGlyphForOperation([processName, category, subcategory].filter(Boolean).join(" "));
-    return <span className="linked-node-icon linked-node-icon-3d">{knownMechanicalGlyph ? <MechanicalIconGlyph glyph={knownMechanicalGlyph} label={[processName, category, subcategory].filter(Boolean).join(" · ")}/> : (fallback || <Workflow size={16} />)}</span>;
-  }
-  return assignedIcon(assignment, "Saved process identity: " + processName, "linked-node-icon linked-node-icon-3d ax-process-icon");
+  const exactProcessIcon = findManufacturingProcessIcon([processName, category, subcategory].filter(Boolean).join(" · "), category);
+  if (exactProcessIcon) return <span className="linked-node-icon linked-node-icon-3d"><ProcessAtlasIcon entry={exactProcessIcon} title={[processName,subcategory].filter(Boolean).join(" · ")}/></span>;
+  const knownMechanicalGlyph = mechanicalGlyphForOperation([processName, category, subcategory].filter(Boolean).join(" "));
+  return <span className="linked-node-icon linked-node-icon-3d">{knownMechanicalGlyph ? <MechanicalIconGlyph glyph={knownMechanicalGlyph} label={[processName, category, subcategory].filter(Boolean).join(" · ")}/> : (fallback || <Workflow size={16} />)}</span>;
 }
 
 export function ComponentIcon({ componentId, componentName, className = "" }: { componentId?: string; componentName: string; className?: string }) {
   const assignments = useIconAssignments();
   const assignment = componentId ? assignments["component:" + componentId] : undefined;
-  if (!assignment || !isMechanicalStudioIcon(assignment.iconName)) return <MechanicalComponentIcon componentName={componentName} className={className} />;
-  return assignedIcon(assignment, "Saved component identity: " + componentName, "ax-component-icon linked-node-icon-3d " + className);
+  if (assignment && (assignment.customAsset || userProcessIconForStudioName(assignment.iconName) || isMechanicalStudioIcon(assignment.iconName))) {
+    return assignedIcon(assignment, "Saved component identity: " + componentName, "ax-component-icon linked-node-icon-3d " + className);
+  }
+  const processLikeIcon = findManufacturingProcessIcon(componentName, "Industrial Components");
+  if (processLikeIcon) return <span className={"ax-component-icon linked-node-icon-3d "+className}><ProcessAtlasIcon entry={processLikeIcon} title={componentName}/></span>;
+  return <MechanicalComponentIcon componentName={componentName} className={className} />;
 }
 
 export default function IconStudio({ open, onClose, initialTarget }: { open: boolean; onClose: () => void; initialTarget?: { targetType: "process" | "component" | "subcategory"; targetRecordId: string } | null }) {
@@ -444,16 +457,33 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
   const exportLogo = async (format: "svg" | "png") => {
     const stem = (selectedTargetLabel || specificProcess || family || "AXIMACH-logo").replace(/[^a-z0-9_-]+/gi, "-");
     const tile = document.querySelector<HTMLElement>(".ax-icon-preview-tile");
+    const atlasEntry=selected?.assetId?findUserProcessIconById(selected.assetId):undefined;
+    const atlasPngDataUrl=async(entry:NonNullable<typeof atlasEntry>)=>{
+      const sprite=new Image();
+      await new Promise<void>((resolve,reject)=>{
+        sprite.onload=()=>resolve();
+        sprite.onerror=()=>reject(new Error("AXIMACH process icon sprite could not be loaded."));
+        sprite.src=USER_PROCESS_ICON_SPRITE_URL;
+      });
+      const crop=document.createElement("canvas");crop.width=256;crop.height=160;
+      const cropContext=crop.getContext("2d");
+      if(!cropContext)throw new Error("Canvas is not available for process icon export.");
+      cropContext.drawImage(sprite,entry.column*64,entry.row*40,64,40,0,0,256,160);
+      return crop.toDataURL("image/png");
+    };
     if (format === "svg") {
       let graphic = "";
       if (customAsset) {
         const safeData = customAsset.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
         graphic = '<image href="' + safeData + '" x="16" y="16" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>';
+      } else if(atlasEntry) {
+        const safeData=(await atlasPngDataUrl(atlasEntry)).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+        graphic='<image href="'+safeData+'" x="16" y="34" width="96" height="60" preserveAspectRatio="xMidYMid meet"/>';
       } else {
         const glyphNode = tile?.querySelector<HTMLElement>("i");
         const pseudo = glyphNode ? window.getComputedStyle(glyphNode, "::before") : null;
         let glyph = pseudo?.content || "";
-        glyph = glyph.replace(/^["']|["']$/g, "").replace(/\\([0-9a-f]{1,6})\s?/gi, (_match, code) => String.fromCodePoint(parseInt(code, 16)));
+        glyph = glyph.replace(/^["']|["']$/g, "").replace(/\\([0-9a-f]{1,6})\\s?/gi, (_match, code) => String.fromCodePoint(parseInt(code, 16)));
         const font = (pseudo?.fontFamily || "tabler-icons").replace(/["&<>]/g, "");
         const escaped = glyph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         if (glyph) graphic = '<text x="64" y="86" text-anchor="middle" font-family="' + font + '" font-size="76" fill="' + activePalette.color + '">' + escaped + '</text>';
@@ -476,11 +506,19 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
         image.src = customAsset;
       });
       context.drawImage(image, 24, 24, 208, 208);
+    } else if(atlasEntry) {
+      const image=new Image();
+      await new Promise<void>((resolve,reject)=>{
+        image.onload=()=>resolve();
+        image.onerror=()=>reject(new Error("AXIMACH process icon sprite could not be loaded."));
+        image.src=USER_PROCESS_ICON_SPRITE_URL;
+      });
+      context.drawImage(image,atlasEntry.column*64,atlasEntry.row*40,64,40,24,63,208,130);
     } else {
       const glyphNode = tile?.querySelector<HTMLElement>("i");
       const pseudo = glyphNode ? window.getComputedStyle(glyphNode, "::before") : null;
       let glyph = pseudo?.content || "";
-      glyph = glyph.replace(/^["']|["']$/g, "").replace(/\\([0-9a-f]{1,6})\s?/gi, (_match, code) => String.fromCodePoint(parseInt(code, 16)));
+      glyph = glyph.replace(/^["']|["']$/g, "").replace(/\\([0-9a-f]{1,6})\\s?/gi, (_match, code) => String.fromCodePoint(parseInt(code, 16)));
       if (!glyph) { setNotice("The selected icon could not be resolved for PNG export."); return; }
       context.fillStyle = activePalette.color;
       context.textAlign = "center"; context.textBaseline = "middle";
@@ -510,18 +548,18 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
         <motion.div className="ax-icon-studio-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
           <motion.section className="ax-icon-studio" role="dialog" aria-modal="true" aria-labelledby="ax-icon-studio-title" initial={{ opacity: 0, y: 28, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 18, scale: 0.98 }} transition={{ type: "spring", stiffness: 100, damping: 20 }}>
             <header className="ax-icon-studio-header">
-              <div className="ax-icon-studio-brand"><span><Layers3 size={20}/></span><div><div className="eyebrow">AXIMACH / VISUAL SYSTEM</div><h2 id="ax-icon-studio-title">3D Icon Studio</h2><p>Browse distinct manufacturing, machine, tooling, metrology, material and logistics symbols; assign them by permanent master ID. Colour and finish change the appearance, not the symbol identity.</p></div></div>
+              <div className="ax-icon-studio-brand"><span><Layers3 size={20}/></span><div><div className="eyebrow">AXIMACH / VISUAL SYSTEM</div><h2 id="ax-icon-studio-title">3D Icon Studio</h2><p>Search 897 illustrations from your supplied AXIMACH process sheets by exact process name, alias or category. Save one icon to a process, subcategory, component or process family; every matching AXIMACH view uses the same saved identity.</p></div></div>
               <button type="button" className="ax-icon-studio-close ax-icon-studio-back" onClick={onClose} aria-label="Back to previous module"><ChevronLeft size={19}/><span>Back to module</span></button>
             </header>
             <div className="ax-icon-studio-stats">
-              <div><strong>{ICONS.length.toLocaleString("en-IN")}</strong><span>Unique engineering SVG symbols · not colour variants</span></div>
-              <div><strong>{(ICONS.length * STYLE_VARIANTS_PER_ICON).toLocaleString("en-IN")}+</strong><span>Colour / finish combinations · same symbols, not new logos</span></div>
+              <div><strong>{userProcessIcons.length.toLocaleString("en-IN")}</strong><span>User-supplied process & operation illustrations</span></div>
+              <div><strong>{engineeredMechanicalIcons.length.toLocaleString("en-IN")}</strong><span>Additional engineering tool glyphs</span></div>
               <div><strong>{Object.keys(assignments).length}</strong><span>Logo assignments</span></div>
               <div><strong>{presets.length.toLocaleString("en-IN")}</strong><span>Saved style presets</span></div>
             </div>
             <div className="ax-icon-studio-body">
               <section className="ax-icon-browser">
-                <div className="ax-icon-search"><Search size={17}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search mechanical process, machine, tool or transport logo…" autoFocus/><span>{filtered.length.toLocaleString("en-IN")}</span></div>
+                <div className="ax-icon-search"><Search size={17}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search exact process, operation, machine, tool or alias…" autoFocus/><span>{filtered.length.toLocaleString("en-IN")}</span></div>
                 <div className="ax-icon-tabs" role="tablist" aria-label="Icon catalogue views">
                   <button className={tab === "all" ? "active" : ""} onClick={() => setTab("all")}><Layers3 size={14}/> All icons</button>
                   <button className={tab === "favourites" ? "active" : ""} onClick={() => setTab("favourites")}><Heart size={14}/> Saved favourites <b>{favourites.length}</b></button>
@@ -531,7 +569,7 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
                   {visible.map((item) => (
                     <div className={`ax-icon-option ${selectedIcon === iconKey(item) ? "selected" : ""}`} key={iconKey(item)}>
                       <button className="ax-icon-option-main" onClick={() => setSelectedIcon(iconKey(item))} aria-label={`Select ${item.name} ${item.variant}`} title={item.name}>
-                        <span className="ax-icon-option-glyph">{item.glyph ? <MechanicalIconGlyph glyph={item.glyph} label={item.label}/> : <i className={iconClass(item.name, item.variant)} aria-hidden="true"/>}</span>
+                        <span className="ax-icon-option-glyph">{item.assetId ? <ProcessAtlasIcon entry={findUserProcessIconById(item.assetId)!} title={item.label}/> : item.glyph ? <MechanicalIconGlyph glyph={item.glyph} label={item.label}/> : <i className={iconClass(item.name, item.variant)} aria-hidden="true"/>}</span>
                         <span>{item.label || item.name.replaceAll("-", " ")}</span>
                       </button>
                       <button className={`ax-icon-favourite ${favourites.includes(iconKey(item)) ? "is-favourite" : ""}`} onClick={() => toggleFavourite(iconKey(item))} aria-label={favourites.includes(iconKey(item)) ? "Remove favourite" : "Save favourite"}><Heart size={12} fill={favourites.includes(iconKey(item)) ? "currentColor" : "none"}/></button>
@@ -544,7 +582,7 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
               <aside className="ax-icon-customiser">
                 <div className="ax-icon-preview-label"><span>LIVE PREVIEW</span><small>DRAG / STYLE / SAVE</small></div>
                 <motion.div className={`ax-icon-preview-tile ${variantClass}`} style={variantStyle} animate={{ rotateX: tilt * -0.45, rotateY: tilt, y: [0, -3, 0] }} transition={{ rotateX: { duration: 0.35 }, rotateY: { duration: 0.35 }, y: { duration: 4, repeat: Infinity, ease: "easeInOut" } }}>
-                  <span className="ax-icon-preview-gloss"/>{customAsset ? <img className="ax-icon-custom-asset" src={customAsset} alt="Imported logo preview"/> : selected?.glyph ? <MechanicalIconGlyph glyph={selected.glyph} label={selected.label}/> : <i className={iconClass(selected?.name || "settings", selected?.variant)} aria-hidden="true"/>}
+                  <span className="ax-icon-preview-gloss"/>{customAsset ? <img className="ax-icon-custom-asset" src={customAsset} alt="Imported logo preview"/> : selected?.assetId ? <ProcessAtlasIcon entry={findUserProcessIconById(selected.assetId)!} title={selected.label}/> : selected?.glyph ? <MechanicalIconGlyph glyph={selected.glyph} label={selected.label}/> : <i className={iconClass(selected?.name || "settings", selected?.variant)} aria-hidden="true"/>}
                 </motion.div>
                 <div className="ax-icon-selected-name"><strong>{selected?.label || selected?.name.replaceAll("-", " ") || selectedIcon}</strong><span>{selected?.category || "Tabler outline glyph"}</span></div>
                                 <label className="ax-icon-field">Logo target<select value={targetType} onChange={event => { setTargetType(event.target.value as typeof targetType); setTargetRecordId(""); setTargetSubcategoryId(""); setSpecificProcess(""); }}><option value="process">Process Directory record</option><option value="subcategory">Process sub-category record</option><option value="component">Component Master record</option><option value="family">Process family default</option><option value="exact">Exact process / operation name</option></select><ChevronDown size={13}/></label>
@@ -562,13 +600,14 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
                 <div className="ax-icon-export-actions"><button type="button" onClick={() => void exportLogo("svg")}>Export SVG</button><button type="button" onClick={() => void exportLogo("png")}>Export PNG</button></div>
                 <div className="ax-icon-field-label"><span>Saved style presets</span><small>{presets.length} saved</small></div>
                 <div className="ax-icon-presets-list">
-                  {presets.slice(0, 6).map((preset, index) => (
-                    <button key={preset.iconName + (preset.iconVariant || "outline") + preset.palette + preset.finish + index} onClick={() => { setSelectedIcon(`${preset.iconVariant || "outline"}:${preset.iconName}`); setPaletteName(preset.palette); setFinish(preset.finish); setDepth(preset.depth); setTilt(preset.tilt); }}>
-                      <i className={iconClass(preset.iconName, preset.iconVariant)} aria-hidden="true"/>
-                      <span><strong>{preset.iconName.replaceAll("-", " ")}</strong><small>{preset.iconVariant || "outline"} · {preset.finish} · {preset.palette}</small></span>
+                  {presets.slice(0, 6).map((preset, index) => {
+                    const presetEntry=userProcessIconForStudioName(preset.iconName);
+                    return <button key={preset.iconName + (preset.iconVariant || "outline") + preset.palette + preset.finish + index} onClick={() => { setSelectedIcon(`${preset.iconVariant || "outline"}:${preset.iconName}`); setPaletteName(preset.palette); setFinish(preset.finish); setDepth(preset.depth); setTilt(preset.tilt); }}>
+                      <span className="ax-icon-preset-glyph">{presetEntry ? <ProcessAtlasIcon entry={presetEntry}/> : mechanicalGlyphForStudioName(preset.iconName) ? <MechanicalIconGlyph glyph={mechanicalGlyphForStudioName(preset.iconName)!} label={preset.iconName}/> : <i className={iconClass(preset.iconName, preset.iconVariant)} aria-hidden="true"/>}</span>
+                      <span><strong>{presetEntry?.name || preset.iconName.replaceAll("-", " ")}</strong><small>{preset.iconVariant || "outline"} · {preset.finish} · {preset.palette}</small></span>
                       <ChevronRight size={12}/>
-                    </button>
-                  ))}
+                    </button>;
+                  })}
                   {!presets.length && <span className="ax-icon-presets-empty">Save a process icon to create your first reusable style.</span>}
                 </div>
                 <div className="ax-icon-version-history"><div className="ax-icon-field-label"><span>Version history</span><small>{assignments[assignmentKey]?.revision ? "v" + assignments[assignmentKey].revision : "Not assigned"}</small></div>{(assignments[assignmentKey]?.history || []).slice().reverse().slice(0, 5).map((version, index) => <button type="button" key={version.updatedAt + ":" + index} onClick={() => restoreVersion(version)}>v{version.revision || "—"} · {version.iconName.replaceAll("-", " ")} <small>{new Date(version.updatedAt).toLocaleString("en-IN")}</small></button>)}</div>
@@ -577,7 +616,7 @@ export default function IconStudio({ open, onClose, initialTarget }: { open: boo
                 {notice && <div className="ax-icon-notice"><Check size={13}/>{notice}</div>}
               </aside>
             </div>
-            <footer className="ax-icon-studio-bottom"><span><i/> {syncStatus === "synced" ? "Saved and synced across connected AXIMACH devices" : syncStatus === "syncing" ? "Saving visual preferences to the shared AXIMACH server…" : syncStatus === "error" ? "Saved on this device · shared sync failed" : "Saved on this device · shared server not configured"}</span><span>Icon glyphs: Tabler Icons · MIT license</span></footer>
+            <footer className="ax-icon-studio-bottom"><span><i/> {syncStatus === "synced" ? "Saved and synced across connected AXIMACH devices" : syncStatus === "syncing" ? "Saving visual preferences to the shared AXIMACH server…" : syncStatus === "error" ? "Saved on this device · shared sync failed" : "Saved on this device · shared server not configured"}</span><span>User-supplied AXIMACH process artwork · original process labels and aliases indexed</span></footer>
           </motion.section>
         </motion.div>
       )}
