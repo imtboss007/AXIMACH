@@ -11,6 +11,12 @@ const resolver = readFileSync(new URL("../src/userProcessIconCatalog.ts", import
 const studio = readFileSync(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
 const renderer = readFileSync(new URL("../src/ProcessAtlasIcon.tsx", import.meta.url), "utf8");
 const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
+const categoryArtwork = readFileSync(new URL("../src/ProcessCategoryAtlasIcon.tsx", import.meta.url), "utf8");
+const categoryAtlasParts = Array.from({ length: 9 }, (_, index) => {
+  const part = String(index).padStart(2, "0");
+  return readFileSync(new URL("../src/processIconSpriteParts/hd-category-atlas-" + part + ".b64", import.meta.url), "utf8").trim();
+});
+const categoryAtlas = Buffer.from(categoryAtlasParts.join(""), "base64");
 const spriteSourceParts = Array.from({ length: 10 }, (_, index) => {
   const part = String(index).padStart(2, "0");
   return readFileSync(new URL("../src/processIconSpriteParts/part-" + part + ".b64", import.meta.url), "utf8").trim();
@@ -74,6 +80,20 @@ test("Icon Studio and Process Directory share the stable user-process icon resol
   assert.ok(renderer.includes("USER_PROCESS_ICON_SPRITE_URL"));
   assert.ok(renderer.includes("backgroundPosition"));
   assert.ok(renderer.includes('role="img"'));
+});
+
+test("HD category artwork is the automatic Process Directory thumbnail, after explicit Icon Studio assignments", () => {
+  assert.ok(artwork.includes('import { ProcessCategoryAtlasIcon, resolveProcessCategoryIconIndex } from "./ProcessCategoryAtlasIcon"'));
+  assert.ok(artwork.includes("const hdCategoryIndex=resolveProcessCategoryIconIndex(subcategoryLabel||processLabel,category)"));
+  assert.ok(artwork.indexOf("if(assignedAtlas)") < artwork.indexOf("const hdCategoryIndex="));
+  assert.ok(artwork.indexOf("const hdCategoryIndex=") < artwork.indexOf("if(catalogueEntry)"));
+  assert.ok(artwork.includes("<ProcessCategoryAtlasIcon index={hdCategoryIndex}"));
+  assert.ok(categoryArtwork.includes('backgroundImage: \'url("/aximach-icons/process-category-icons.webp")\''));
+  assert.ok(categoryArtwork.includes('backgroundSize: "600% 600%"'));
+  assert.ok(categoryArtwork.includes("/fabricat|forming|pressing|stamping|forging|deep draw|sheet metal/"));
+  assert.equal(categoryAtlas.subarray(0, 4).toString("ascii"), "RIFF", "category artwork must reconstruct to a real image");
+  assert.equal(categoryAtlas.subarray(8, 12).toString("ascii"), "WEBP", "category artwork must be a valid WebP asset");
+  assert.ok(categoryAtlas.length > 30000, "the category atlas must contain the full 36-tile artwork");
 });
 
 test("atlas manifest and renderer agree on the 32-column by 29-row 48x30 tile grid", () => {
