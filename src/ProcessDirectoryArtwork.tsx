@@ -640,7 +640,7 @@ export function ProcessDirectoryArtwork({
 
   // Resolve a Studio assignment by subcategory, stable Process Directory ID, exact name,
   // then process family. All views therefore display the same saved identity.
-  const parts=label.split(/[·|•\\n]+/).map(part=>part.trim()).filter(Boolean);
+  const parts=label.split(/[·|•\n]+/).map(part=>part.trim()).filter(Boolean);
   const processLabel=parts[0]||label;
   const subcategoryLabel=parts.length>1?parts.slice(1).join(" · "):"";
   const definition=activeRows(data.processDefinitions).find(row=>
