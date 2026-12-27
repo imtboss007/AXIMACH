@@ -13,7 +13,7 @@ const preferredNames=[
 export function suggestProcessIconLibraryItem(label:string,category=""):ProcessIconLibraryItem|undefined{
  const key=String(label||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
  for(const choice of preferredNames){
-  if(choice.terms.some(term=>term.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")===key)){
+  if(choice.terms.some(term=>term.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")===key)){
    const named=PROCESS_ICON_LIBRARY.find(item=>item.name.toLowerCase()===choice.name.toLowerCase());
    if(named)return named;
   }
