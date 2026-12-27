@@ -2,11 +2,9 @@ import {useEffect,useMemo,useState} from "react";
 import {Check,ChevronLeft,ChevronRight,FileArchive,Search,UploadCloud,X} from "lucide-react";
 import {ProcessAtlasIcon} from "./ProcessAtlasIcon";
 import {PROCESS_ICON_LIBRARY,PROCESS_ICON_LIBRARY_FAMILIES,type ProcessIconLibraryItem} from "./processIconLibrary.data";
-import {importProcessIconLibraryZip,listImportedProcessIcons,type ImportedProcessIcon,getImportedProcessIconAsset} from "./processIconZipStore";
+import {importProcessIconLibraryZip,listImportedProcessIcons,getImportedProcessIconAsset} from "./processIconZipStore";
+import {mapImportedProcessIcon} from "./processIconLibrary.data";
 
-function mapImportedIcon(item:ImportedProcessIcon):ProcessIconLibraryItem{
- return {id:item.id,name:item.name,family:item.familyTitle,aliases:item.aliases,zipAssetId:item.id,sourceFile:item.sourceFile};
-}
 export function ProcessZipLibraryIcon({assetId,title,className=""}:{assetId:string;title?:string;className?:string}){
  const [source,setSource]=useState("");
  useEffect(()=>{
@@ -30,7 +28,7 @@ export function ProcessIconLibraryPicker({selectedIconId,onSelect,onClose}:{sele
  const [query,setQuery]=useState("");const [family,setFamily]=useState("all");const [page,setPage]=useState(0);
  const [items,setItems]=useState<ProcessIconLibraryItem[]>(PROCESS_ICON_LIBRARY);
  const [importStatus,setImportStatus]=useState("");const [importError,setImportError]=useState("");const [progress,setProgress]=useState<{processed:number;total:number}|null>(null);const [busy,setBusy]=useState(false);
- const refresh=()=>listImportedProcessIcons().then(imported=>setItems([...imported.map(mapImportedIcon),...PROCESS_ICON_LIBRARY])).catch(()=>setItems(PROCESS_ICON_LIBRARY));
+ const refresh=()=>listImportedProcessIcons().then(imported=>setItems([...imported.map(mapImportedProcessIcon),...PROCESS_ICON_LIBRARY])).catch(()=>setItems(PROCESS_ICON_LIBRARY));
  useEffect(()=>{void refresh();},[]);
  const families=useMemo(()=>Array.from(new Set([...PROCESS_ICON_LIBRARY_FAMILIES,...items.map(item=>item.family)])).sort((a,b)=>a.localeCompare(b)),[items]);
  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return items.filter(item=>(family==="all"||item.family===family)&&(!q||[item.name,item.family,...item.aliases].join(" ").toLowerCase().includes(q)));},[query,family,items]);
