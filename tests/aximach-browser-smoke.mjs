@@ -491,8 +491,16 @@ try {
       // The dashboard tokens intentionally reference root Theme Studio tokens
       // with var(...), which parse() cannot resolve from getPropertyValue().
       const dashboardPanelNode=element.querySelector(".axdash-panel");
-      const dashboardPanelColor=dashboardPanelNode?getComputedStyle(dashboardPanelNode).backgroundColor:"";
+      const dashboardPanelStyle=dashboardPanelNode?getComputedStyle(dashboardPanelNode):null;
+      const dashboardPanelColor=dashboardPanelStyle?.backgroundColor||"";
+      const dashboardPanelBorderColor=dashboardPanelStyle?.borderTopColor||"";
+      const dashboardPanelBorderStyle=dashboardPanelStyle?.borderTopStyle||"";
+      const dashboardPanelBorderWidth=Number.parseFloat(dashboardPanelStyle?.borderTopWidth||"0");
       const dashboardPanelHasPaint=!!dashboardPanelColor&&dashboardPanelColor!=="transparent"&&dashboardPanelColor!=="rgba(0, 0, 0, 0)";
+      const dashboardPanelHasBorder=!!dashboardPanelBorderColor&&dashboardPanelBorderColor!=="transparent"&&dashboardPanelBorderColor!=="rgba(0, 0, 0, 0)"&&dashboardPanelBorderStyle!=="none"&&dashboardPanelBorderWidth>0;
+      // Bento Grid intentionally removes panel fills and uses the dashboard
+      // canvas plus thin panel outlines for a lighter editorial composition.
+      const dashboardPanelHasSurface=dashboardPanelHasPaint||(element.getAttribute("data-visual-style")==="bento-grid"&&dashboardPanelHasBorder);
       const renderedDashboardSurface=parse(dashboardStyle.backgroundColor);
       // Glass presets may resolve color-mix() into CSS Color 4 values that the
       // lightweight RGB parser cannot read. Keep the raw resolved CSS value as
@@ -560,14 +568,17 @@ try {
         shellRadiusSmToken,
         panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius,
         dashboardPanelColor,
+        dashboardPanelBorderColor,
         dashboardPanelHasPaint,
+        dashboardPanelHasBorder,
+        dashboardPanelHasSurface,
         renderedDashboardSurface,
         renderedDashboardPanel,
         renderedDashboardForeground,
         rootContrast,
         contrast,
         themeTokenParity:element.getAttribute("data-visual-style")==="industrial-engineering"||
-          (!!renderedDashboardSurface&&!!dashboardPanelHasPaint&&!!renderedDashboardForeground&&
+          (!!renderedDashboardSurface&&!!dashboardPanelHasSurface&&!!renderedDashboardForeground&&
            !!themeBackground&&!!themeText&&
            JSON.stringify(renderedDashboardSurface)===JSON.stringify(themeBackground)&&
            JSON.stringify(renderedDashboardForeground)===JSON.stringify(themeText))
