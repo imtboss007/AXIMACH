@@ -1564,7 +1564,7 @@ try {
     "transport-master": "Transport Directory",
     contact360: "Contact 360",
     "process-master": "Process Directory",
-    "planned-cost": "Component Planned Cost",
+    "planned-cost": "Planned Cost",
     "vendor-capability": "Vendor Network",
     inventory: "Material Directory",
     production: "Production Plan",
@@ -1599,6 +1599,22 @@ try {
     if (!expectedHeading || !actualHeading.toLowerCase().includes(expectedHeading.toLowerCase())) {
       throw new Error("Wrong or missing main heading for " + id + ": expected " + expectedHeading + ", received " + actualHeading);
     }
+    if (id === "process-master") {
+      const hdThumbnail = page.locator(".process-directory-vfx .specialized-record-icon .pd-hd-process-category-icon").first();
+      await hdThumbnail.waitFor({ state: "visible", timeout: 10000 });
+      const hdThumbnailMetrics = await hdThumbnail.evaluate(element => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return { backgroundImage: style.backgroundImage, backgroundSize: style.backgroundSize, width: rect.width, height: rect.height };
+      });
+      if (!hdThumbnailMetrics.backgroundImage.includes("process-category-icons.webp") || hdThumbnailMetrics.width < 40 || hdThumbnailMetrics.height < 40) {
+        throw new Error("Process Directory cards must render the supplied HD category art at thumbnail size: " + JSON.stringify(hdThumbnailMetrics));
+      }
+      mkdirSync(resolve("artifacts/dashboard-visual-regression"), { recursive: true });
+      await hdThumbnail.screenshot({ path: resolve("artifacts/dashboard-visual-regression/process-directory-hd-category-icon.png") });
+      console.log("PASS Process Directory cards render supplied HD category artwork:", JSON.stringify(hdThumbnailMetrics));
+    }
+
     if (id === "companies") {
       const headingContrast = await headingNode.evaluate(element => {
         const parse = value => {
