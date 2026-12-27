@@ -17,7 +17,7 @@ const PROCESS_CATEGORY_ICON_RULES: ReadonlyArray<RegExp> = [
   /wire edm|sink(er|ing) edm|edm|spark erosion|electrical discharge/,
   /laser/, /plasma/, /water ?jet/, /saw|sawing|band saw|bandsaw|cut-off saw/,
   /bend|press brake|folding/, /shear|shearing/, /roll form|roll-form/,
-  /forming|pressing|stamping|forging|deep draw/, /weld|braz|solder|joining/,
+  /fabricat|forming|pressing|stamping|forging|deep draw|sheet metal/, /weld|braz|solder|joining/,
   /heat treat|hardening|tempering|anneal|quench/,
   /coat|plating|anodiz|paint|powder coat|surface treatment/,
   /finishing|polish|buff|surface finish|superfinish/,
@@ -51,8 +51,8 @@ export function ProcessCategoryAtlasIcon({
       aria-label={label}
       title={label}
       style={{
-        display: "block", width: "100%", height: "100%", minWidth: 72, minHeight: 72,
-        borderRadius: "inherit", backgroundColor: "#f3f7f8",
+        display: "block", width: "100%", height: "100%", minWidth: 0, minHeight: 0, boxSizing: "border-box", overflow: "hidden",
+        borderRadius: "inherit", backgroundColor: "#f3f7f8", aspectRatio: "1 / 1",
         backgroundImage: 'url("/aximach-icons/process-category-icons.webp")',
         backgroundRepeat: "no-repeat",
         backgroundPosition: (column * 20) + "% " + (row * 20) + "%",
