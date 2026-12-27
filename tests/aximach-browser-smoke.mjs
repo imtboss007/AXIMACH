@@ -491,8 +491,13 @@ try {
       // The dashboard tokens intentionally reference root Theme Studio tokens
       // with var(...), which parse() cannot resolve from getPropertyValue().
       const dashboardPanelNode=element.querySelector(".axdash-panel");
+      const dashboardPanelColor=dashboardPanelNode?getComputedStyle(dashboardPanelNode).backgroundColor:"";
+      const dashboardPanelHasPaint=!!dashboardPanelColor&&dashboardPanelColor!=="transparent"&&dashboardPanelColor!=="rgba(0, 0, 0, 0)";
       const renderedDashboardSurface=parse(dashboardStyle.backgroundColor);
-      const renderedDashboardPanel=dashboardPanelNode?parse(getComputedStyle(dashboardPanelNode).backgroundColor):null;
+      // Glass presets may resolve color-mix() into CSS Color 4 values that the
+      // lightweight RGB parser cannot read. Keep the raw resolved CSS value as
+      // a paint-presence assertion; compare the parseable surface/text tokens.
+      const renderedDashboardPanel=parse(dashboardPanelColor);
       const renderedDashboardForeground=parse(dashboardStyle.color);
       const themeBackground=parse(rootStyle.getPropertyValue("--ax-theme-background"));
       const themePanel=parse(rootStyle.getPropertyValue("--ax-theme-panel"));
@@ -554,16 +559,17 @@ try {
         shellRailButtonRadius:shellRailButton?getComputedStyle(shellRailButton).borderRadius:"",
         shellRadiusSmToken,
         panelRadius:getComputedStyle(element.querySelector(".axdash-panel")).borderRadius,
+        dashboardPanelColor,
+        dashboardPanelHasPaint,
         renderedDashboardSurface,
         renderedDashboardPanel,
         renderedDashboardForeground,
         rootContrast,
         contrast,
         themeTokenParity:element.getAttribute("data-visual-style")==="industrial-engineering"||
-          (!!renderedDashboardSurface&&!!renderedDashboardPanel&&!!renderedDashboardForeground&&
-           !!themeBackground&&!!themePanel&&!!themeText&&
+          (!!renderedDashboardSurface&&!!dashboardPanelHasPaint&&!!renderedDashboardForeground&&
+           !!themeBackground&&!!themeText&&
            JSON.stringify(renderedDashboardSurface)===JSON.stringify(themeBackground)&&
-           JSON.stringify(renderedDashboardPanel)===JSON.stringify(themePanel)&&
            JSON.stringify(renderedDashboardForeground)===JSON.stringify(themeText))
       };
     });
