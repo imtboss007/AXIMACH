@@ -1,7 +1,11 @@
 import { useEffect, useId, useState } from "react";
 import type { ProcessArtworkRecord } from "./manufacturingData";
+import { activeRows, useManufacturingData } from "./manufacturingData";
 import { renderToStaticMarkup } from "react-dom/server";
 import { classifyProcessArtworkKind } from "./processArtworkClassifier.mjs";
+import { findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
+import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
+import { MECHANICAL_ICON_INVENTORY, MechanicalIconGlyph } from "./MechanicalOperationIcon";
 
 type ArtKind =
   | "vmc" | "lathe" | "grinder" | "edm" | "laserCutter" | "laserHead" | "weldStation" | "weldTorch"
@@ -14,6 +18,40 @@ type ArtKind =
   | "tap" | "threadMill" | "boring" | "counterbore" | "countersink" | "endMill" | "faceMill"
   | "ballMill" | "slotMill" | "chamfer" | "insert" | "grooving" | "parting" | "knurl" | "broach"
   | "hob" | "saw" | "grindingWheel" | "honing" | "lapping" | "assembly" | "torque" | "drillTap" | "cncPunch" | "generic";
+
+function artworkNormalise(value: string): string {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function processFamilyForArtwork(value: string): string {
+  const name = artworkNormalise(value);
+  if (/turn|lathe/.test(name)) return "CNC Turning";
+  if (/vmc|milling|mill|machining center/.test(name)) return "VMC / Milling";
+  if (/drill|boring|ream|tap|thread/.test(name)) return "Drilling / Boring";
+  if (/edm|spark erosion/.test(name)) return "Wire EDM";
+  if (/grind|honing|lapping/.test(name)) return "Grinding / Honing / Lapping";
+  if (/gear|hobb|spline/.test(name)) return "Gear Manufacturing";
+  if (/saw|laser|plasma|waterjet|shear|cut/.test(name)) return "Sawing / Cutting";
+  if (/form|bend|press|sheet metal|stamp/.test(name)) return "Forming / Sheet Metal";
+  if (/weld|braz|solder/.test(name)) return "Welding / Joining";
+  if (/heat treat|hardening|tempering|anneal/.test(name)) return "Heat Treatment";
+  if (/coat|plating|anod|paint|polish|blast|clean/.test(name)) return "Surface Finish / Coating";
+  if (/inspect|quality|metrology|cmm|measure|test|hardness/.test(name)) return "Inspection / Metrology / Testing";
+  if (/assembl|fasten|riveting|torque/.test(name)) return "Assembly / Fastening";
+  if (/foundry|forging|casting/.test(name)) return "Foundry / Forging / Casting";
+  if (/additive|3d print/.test(name)) return "Additive Manufacturing";
+  if (/transport|dispatch|shipping|logistic|delivery/.test(name)) return "Transport / Dispatch";
+  if (/pack|packing/.test(name)) return "Packaging";
+  if (/material|stock|handling|warehouse|forklift|conveyor/.test(name)) return "Material Handling / Warehousing";
+  if (/robot|automation|machine|cnc/.test(name)) return "Machine Tools / Automation";
+  if (/bearing|shaft|fastener|valve|pump|motor|component/.test(name)) return "Industrial Components";
+  if (/coolant|hydraulic|compressor|utility/.test(name)) return "Plant Utilities";
+  return "General";
+}
+function readIconAssignmentStore(): Record<string, { iconName?: string; customAsset?: string }> {
+  if (typeof window === "undefined") return {};
+  try { return JSON.parse(window.localStorage.getItem("aximach.icon-assignments.v1") || "{}"); }
+  catch { return {}; }
+}
 
 function ArtworkSvg({ label, category, id }: { label: string; category?: string; id: string }) {
   const kind = classifyProcessArtworkKind(label, category) as ArtKind;
@@ -586,11 +624,64 @@ export function ProcessDirectoryArtwork({
 }) {
   const reactId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const description = (label + (category ? " · " + category : "")).trim();
+  const { data } = useManufacturingData();
   const [imageFailed,setImageFailed]=useState(false);
+  const [assignments,setAssignments]=useState(readIconAssignmentStore);
   useEffect(()=>setImageFailed(false),[imageUrl]);
+  useEffect(()=>{
+    const refresh=()=>setAssignments(readIconAssignmentStore());
+    window.addEventListener("storage",refresh);
+    window.addEventListener("aximach-icon-assignments-updated",refresh);
+    return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("aximach-icon-assignments-updated",refresh);};
+  },[]);
   const credit=artwork
     ? [artwork.artist,artwork.license,"Wikimedia Commons"].filter(Boolean).join(" · ")
     : "";
+
+  // Resolve a Studio assignment by subcategory, stable Process Directory ID, exact name,
+  // then process family. All views therefore display the same saved identity.
+  const parts=label.split(/[·|•\\n]+/).map(part=>part.trim()).filter(Boolean);
+  const processLabel=parts[0]||label;
+  const subcategoryLabel=parts.length>1?parts.slice(1).join(" · "):"";
+  const definition=activeRows(data.processDefinitions).find(row=>
+    artworkNormalise(row.processType)===artworkNormalise(processLabel)&&
+    (!category||artworkNormalise(row.category)===artworkNormalise(category))
+  );
+  const subcategoryIndex=subcategoryLabel
+    ? definition?.subcategories.findIndex(item=>artworkNormalise(item)===artworkNormalise(subcategoryLabel))??-1
+    : -1;
+  const subcategoryId=subcategoryIndex>=0
+    ? definition?.subcategoryIds?.[subcategoryIndex]||definition?.id+"-subprocess-"+String(subcategoryIndex+1).padStart(3,"0")
+    : undefined;
+  const exactAssignment=assignments["process:"+artworkNormalise(description)];
+  const processAssignment=(subcategoryId?assignments["subcategory:"+subcategoryId]:undefined)
+    ||(definition?assignments["process:"+definition.id]:undefined)
+    ||exactAssignment
+    ||assignments["process:"+artworkNormalise(processLabel)]
+    ||assignments[processFamilyForArtwork(processLabel)];
+  const assignedId=processAssignment?.iconName?.startsWith("aximach-process:")
+    ? processAssignment.iconName.slice("aximach-process:".length)
+    : undefined;
+  const assignedAtlas=assignedId?findUserProcessIconById(assignedId):undefined;
+  const assignedGlyph=processAssignment?.iconName?.startsWith("mechanical:")
+    ? MECHANICAL_ICON_INVENTORY.find(item=>item.glyph===processAssignment.iconName?.slice("mechanical:".length))?.glyph
+    : undefined;
+  const catalogueEntry=assignedAtlas||findManufacturingProcessIcon(description,category);
+  if(processAssignment?.customAsset) {
+    return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
+      <img className="pd-artwork-image ax-icon-custom-asset" src={processAssignment.customAsset} alt="" />
+    </span>;
+  }
+  if(assignedGlyph) {
+    return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
+      <MechanicalIconGlyph glyph={assignedGlyph} label={description}/>
+    </span>;
+  }
+  if(catalogueEntry) {
+    return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
+      <ProcessAtlasIcon entry={catalogueEntry} className="pd-user-process-icon" title={description}/>
+    </span>;
+  }
   return <span className={"pd-artwork " + className} role="img" aria-label={description} title={credit||description}>
     {imageUrl&&!imageFailed
       ? artwork&&artwork.sourcePageUrl
