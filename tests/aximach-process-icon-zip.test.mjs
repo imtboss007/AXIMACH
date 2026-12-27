@@ -11,7 +11,7 @@ test("AXIMACH ZIP icon importer extracts the 774 supplied WebP assets into offli
   assert.match(store, /metadata\/manifest\.json/);
   assert.match(store, /result\.length!==774/);
   assert.match(store, /new DecompressionStream\("deflate-raw"/);
-  assert.match(store, /new Blob\(\[bytes\],\{type:"image\/webp"\}\)/);
+  assert.match(store, /new Blob\(\[imageBytes\],\{type:"image\/webp"\}\)/);
   assert.match(store, /indexedDB\.open\(DB_NAME,DB_VERSION\)/);
   assert.match(store, /Math\.max\(0,file\.size-65557\)/);
   assert.match(store, /entry\.flags&1/);
