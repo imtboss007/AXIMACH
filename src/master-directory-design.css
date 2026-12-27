@@ -3587,3 +3587,57 @@ main.page-content[data-active-module="process-master"]{
 
 
 /* CI rebuild trigger: validate Planned Cost visual release on this branch. */
+
+
+/* Planned Cost uses the same custom mechanical artwork language as Process Directory. */
+.planned-cost-directory .planned-cost-process-artwork{
+  display:inline-grid!important;place-items:center!important;
+  flex:0 0 58px!important;width:58px!important;height:52px!important;min-width:58px!important;
+  padding:2px!important;overflow:hidden!important;
+  border:1px solid color-mix(in srgb,var(--ax-theme-accent,var(--blue,#438db5)) 36%,var(--ax-theme-border,var(--line,#d8e1e7)))!important;
+  border-radius:12px 6px 12px 6px!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ax-theme-surface,var(--panel,#fff)) 74%,#b7d6e5),color-mix(in srgb,var(--ax-theme-panel,var(--panel,#fff)) 88%,var(--ax-theme-accent,var(--blue,#438db5))))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 14px rgba(0,0,0,.11)!important;
+  color:var(--ax-theme-accent,var(--blue,#438db5))!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+.planned-cost-directory .planned-cost-process-artwork .pd-art-svg,
+.planned-cost-directory .planned-cost-process-artwork>.pd-artwork-image,
+.planned-cost-directory .planned-cost-process-artwork .pd-artwork-image-link{
+  display:grid!important;place-items:center!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
+}
+.planned-cost-directory .planned-cost-process-artwork .pd-art-svg{
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))!important;
+}
+.planned-cost-directory .planned-cost-process-artwork .pd-artwork-image{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;border-radius:8px!important;
+}
+.planned-cost-directory .planned-cost-process-artwork .pd-artwork-credit{display:none!important}
+.planned-cost-directory .planned-cost-process-identity>.planned-cost-process-artwork{
+  flex-basis:64px!important;width:64px!important;height:54px!important;min-width:64px!important;
+}
+.planned-cost-directory .planned-cost-process-row-card .planned-cost-process-identity>.planned-cost-process-artwork{
+  flex-basis:58px!important;width:58px!important;height:50px!important;min-width:58px!important;
+}
+.planned-cost-directory .planned-cost-record-process>.planned-cost-process-artwork{
+  flex-basis:48px!important;width:48px!important;height:42px!important;min-width:48px!important;
+  border-radius:10px 5px 10px 5px!important;
+}
+.planned-cost-directory .planned-cost-process-identity:hover>.planned-cost-process-artwork,
+.planned-cost-directory .planned-cost-record-card:hover .planned-cost-record-process>.planned-cost-process-artwork{
+  transform:translateY(-2px) scale(1.035)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 9px 18px rgba(0,0,0,.16)!important;
+}
+@media(max-width:680px){
+  .planned-cost-directory .planned-cost-process-identity>.planned-cost-process-artwork{
+    flex-basis:54px!important;width:54px!important;height:48px!important;min-width:54px!important;
+  }
+  .planned-cost-directory .planned-cost-record-process>.planned-cost-process-artwork{
+    flex-basis:44px!important;width:44px!important;height:40px!important;min-width:44px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .planned-cost-directory .planned-cost-process-artwork{transition:none!important}
+}
