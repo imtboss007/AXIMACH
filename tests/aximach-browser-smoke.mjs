@@ -195,7 +195,13 @@ try {
   if (process.env.CI && !axeAvailable) {
     throw new Error("CI accessibility gate is missing axe-core; install the audit engine before browser acceptance.");
   }
-  if (axeAvailable) await page.addScriptTag({ path: axePath });
+  if (axeAvailable) {
+    const axeSource = readFileSync(axePath, "utf8");
+    // This smoke test reloads the document during route and appearance checks.
+    // Inject axe into every document and the already-open page, not just the first load.
+    await page.addInitScript(axeSource);
+    await page.addScriptTag({ path: axePath });
+  }
   const accessibilityAuditIssues = [];
   try {
     await page.locator("nav.command-rail").waitFor({state:"visible",timeout:10000});
