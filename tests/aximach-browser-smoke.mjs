@@ -498,10 +498,11 @@ try {
       const dashboardPanelBorderWidth=Number.parseFloat(dashboardPanelStyle?.borderTopWidth||"0");
       const dashboardPanelHasPaint=!!dashboardPanelColor&&dashboardPanelColor!=="transparent"&&dashboardPanelColor!=="rgba(0, 0, 0, 0)";
       const dashboardPanelHasBorder=!!dashboardPanelBorderColor&&dashboardPanelBorderColor!=="transparent"&&dashboardPanelBorderColor!=="rgba(0, 0, 0, 0)"&&dashboardPanelBorderStyle!=="none"&&dashboardPanelBorderWidth>0;
-      // Bento Grid intentionally uses transparent, open-canvas panels; its
-      // layout is validated by root background/text parity and the same live
-      // typography, radius and contrast checks as every other visual preset.
-      const dashboardPanelHasSurface=dashboardPanelHasPaint||(element.getAttribute("data-visual-style")==="bento-grid"&&!!dashboardPanelNode);
+      // Editorial, Bento Grid and Luxury Metallic presets may use a
+      // transparent panel fill with a visible border instead. Either rendered
+      // treatment is a valid panel surface; root tokens and text contrast are
+      // still checked exactly below.
+      const dashboardPanelHasSurface=dashboardPanelHasPaint||dashboardPanelHasBorder;
       const renderedDashboardSurface=parse(dashboardStyle.backgroundColor);
       // Glass presets may resolve color-mix() into CSS Color 4 values that the
       // lightweight RGB parser cannot read. Keep the raw resolved CSS value as
