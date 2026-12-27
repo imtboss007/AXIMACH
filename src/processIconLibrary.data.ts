@@ -11,7 +11,7 @@ const preferredNames=[
  {terms:["laser marking head","laser marking","laser engraving","laser engraving head"],name:"Laser Engraving / Marking"}
 ];
 export function suggestProcessIconLibraryItem(label:string,category=""):ProcessIconLibraryItem|undefined{
- const key=String(label||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+ const key=String(label||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
  for(const choice of preferredNames){
   if(choice.terms.some(term=>term.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")===key)){
    const named=PROCESS_ICON_LIBRARY.find(item=>item.name.toLowerCase()===choice.name.toLowerCase());
