@@ -1,50 +1,50 @@
-const PROCESS_CATEGORY_ICON_INDEX: ReadonlyArray<{ id: string; pattern: RegExp }> = [
-  { id: "material-preparation", pattern: /material prep|raw stock|stock preparation|blank sizing|bar stock|sheet stock/ },
-  { id: "cad-cam-capp", pattern: /cad|cam|capp|computer aided design|computer aided manufacturing/ },
-  { id: "cnc-programming", pattern: /cnc programming|nc programming|toolpath|post process|g code|machine program/ },
-  { id: "workholding-fixturing", pattern: /workhold|fixture|jig|vise|vice|clamp|chuck|locating/ },
-  { id: "milling", pattern: /milling|mill|vmc|hmc|face milling|slot milling|end milling/ },
-  { id: "turning", pattern: /turning|lathe|shaft turning|cnc turn|boring bar turning/ },
-  { id: "super-drilling", pattern: /deep hole|gun drill|super drill|bta drill|trepan/ },
-  { id: "drilling", pattern: /drill|drilling|spot drill|counter drill/ },
-  { id: "boring", pattern: /boring|line bore|precision bore/ },
-  { id: "reaming", pattern: /ream|reaming/ },
-  { id: "tapping", pattern: /tapping|tap|thread cutting/ },
-  { id: "thread-rolling", pattern: /thread roll|thread rolling|thread form/ },
-  { id: "grinding", pattern: /grind|honing|lapping|superfinish/ },
-  { id: "gear-machining", pattern: /gear|hobb|spline|tooth cutting/ },
-  { id: "broaching", pattern: /broach|broaching/ },
-  { id: "edm", pattern: /wire edm|sink(er|ing) edm|edm|spark erosion|electrical discharge/ },
-  { id: "laser-cutting", pattern: /laser/ },
-  { id: "plasma-cutting", pattern: /plasma/ },
-  { id: "waterjet-cutting", pattern: /water ?jet/ },
-  { id: "sawing", pattern: /saw|sawing|band saw|bandsaw|cut-off saw/ },
-  { id: "bending-press-brake", pattern: /bend|press brake|folding/ },
-  { id: "shearing", pattern: /shear|shearing/ },
-  { id: "roll-forming", pattern: /roll form|roll-form/ },
-  { id: "forming-pressing", pattern: /forming|pressing|stamping|forging|deep draw/ },
-  { id: "welding", pattern: /weld|braz|solder|joining/ },
-  { id: "heat-treatment", pattern: /heat treat|hardening|tempering|anneal|quench/ },
-  { id: "surface-coating", pattern: /coat|plating|anodiz|paint|powder coat|surface treatment/ },
-  { id: "finishing", pattern: /finishing|polish|buff|surface finish|superfinish/ },
-  { id: "deburring-edge-finish", pattern: /deburr|edge break|edge finish|chamfer|burr removal/ },
-  { id: "marking-identification", pattern: /marking|marking|laser mark|engrave|identification|serializ|label/ },
-  { id: "inspection-metrology", pattern: /inspect|metrology|measurement|cmm|gauging|dimensional check/ },
-  { id: "quality-control", pattern: /quality|qc|quality control|statistical process/ },
-  { id: "cleaning", pattern: /clean|washing|ultrasonic clean|degreas/ },
-  { id: "assembly", pattern: /assembl|fitment|installation|fastening|torque/ },
-  { id: "packing", pattern: /pack|packaging|crating/ },
-  { id: "dispatch-delivery", pattern: /dispatch|delivery|shipping|logistics|transport/ },
+const PROCESS_CATEGORY_ICON_RULES: ReadonlyArray<RegExp> = [
+  /material prep|raw stock|stock preparation|blank sizing|bar stock|sheet stock/,
+  /cad|cam|capp|computer aided design|computer aided manufacturing/,
+  /cnc programming|nc programming|toolpath|post process|g code|machine program/,
+  /workhold|fixture|jig|vise|vice|clamp|chuck|locating/,
+  /milling|mill\b|vmc|hmc|face milling|slot milling|end milling/,
+  /turning|lathe|shaft turning|cnc turn|boring bar turning/,
+  /deep hole|gun drill|super drill|bta drill|trepan/,
+  /drill|drilling|spot drill|counter drill/,
+  /boring|line bore|precision bore/,
+  /ream|reaming/,
+  /tapping|tap\b|thread cutting/,
+  /thread roll|thread rolling|thread form/,
+  /grind|honing|lapping|superfinish/,
+  /gear|hobb|spline|tooth cutting/,
+  /broach|broaching/,
+  /wire edm|sink(er|ing) edm|edm|spark erosion|electrical discharge/,
+  /laser/,
+  /plasma/,
+  /water ?jet/,
+  /saw|sawing|band saw|bandsaw|cut-off saw/,
+  /bend|press brake|folding/,
+  /shear|shearing/,
+  /roll form|roll-form/,
+  /forming|pressing|stamping|forging|deep draw/,
+  /weld|braz|solder|joining/,
+  /heat treat|hardening|tempering|anneal|quench/,
+  /coat|plating|anodiz|paint|powder coat|surface treatment/,
+  /finishing|polish|buff|surface finish|superfinish/,
+  /deburr|edge break|edge finish|chamfer|burr removal/,
+  /marking|laser mark|engrave|identification|serializ|label/,
+  /inspect|metrology|measurement|cmm|gauging|dimensional check/,
+  /quality|qc\b|quality control|statistical process/,
+  /clean|washing|ultrasonic clean|degreas/,
+  /assembl|fitment|installation|fastening|torque/,
+  /pack|packaging|crating/,
+  /dispatch|delivery|shipping|logistics|transport/,
 ];
 
 export function resolveProcessCategoryIconIndex(label: string, category = ""): number | undefined {
-  const value = `${label || ""} ${category || ""}`
+  const value = \`${label || ""} ${category || ""}\`
     .toLowerCase()
     .replace(/[_/.-]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (!value) return undefined;
-  const found = PROCESS_CATEGORY_ICON_INDEX.findIndex((entry) => entry.pattern.test(value));
+  const found = PROCESS_CATEGORY_ICON_RULES.findIndex((pattern) => pattern.test(value));
   return found < 0 ? undefined : found;
 }
 
@@ -59,18 +59,25 @@ export function ProcessCategoryAtlasIcon({
 }) {
   const column = index % 6;
   const row = Math.floor(index / 6);
-  const backgroundPosition = `${column * 20}% ${row * 20}%`;
-
   return (
     <span
-      className={`ax-hd-process-category-icon ${className}`.trim()}
+      className={\`ax-hd-process-category-icon ${className}\`.trim()}
       role="img"
       aria-label={label}
       title={label}
       style={{
+        display: "block",
+        width: "100%",
+        height: "100%",
+        minWidth: 72,
+        minHeight: 72,
+        borderRadius: "inherit",
+        backgroundColor: "#f3f7f8",
         backgroundImage: 'url("/aximach-icons/process-category-icons.webp")',
-        backgroundPosition,
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: \`${column * 20}% ${row * 20}%\`,
         backgroundSize: "600% 600%",
+        imageRendering: "auto",
       }}
     />
   );
