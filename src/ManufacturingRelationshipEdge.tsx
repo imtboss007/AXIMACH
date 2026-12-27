@@ -137,20 +137,7 @@ export function ManufacturingRelationshipEdge(props:EdgeProps<ManufacturingRelat
             vectorEffect="non-scaling-stroke"/>
         </svg>
       </div>
-      <div data-testid="manufacturing-edge-direction-arrow" className="manufacturing-edge-direction-arrow nodrag nopan"
-        data-edge-id={props.id} data-target-zone-id={props.target} data-target-position={props.targetPosition}
-        data-arrow-angle={String(arrowAngle)} aria-hidden="true"
-        style={{
-          position:"absolute",left:arrowCenterX,top:arrowCenterY,
-          width:arrowLength,height:arrowLength,
-          transform:`translate(-50%,-50%) rotate(${arrowAngle*180/Math.PI}deg)`,
-          transformOrigin:"50% 50%",
-          background:pulseColour,
-          clipPath:"polygon(0 0,100% 50%,0 100%)",
-          WebkitClipPath:"polygon(0 0,100% 50%,0 100%)",
-          filter:"drop-shadow(0 0 1px rgba(235,250,255,.88)) drop-shadow(0 1px 2px rgba(0,0,0,.9))",
-          opacity:1,pointerEvents:"none",zIndex:4
-        }}/>
+      {/* The SVG arrowhead above is kept in the same graph transform as its route; do not duplicate it in EdgeLabelRenderer. */}
       {renderSemanticMarker&&<div data-testid="manufacturing-edge-marker" className="manufacturing-edge-marker-html nodrag nopan"
         data-relationship={relationshipType} data-symbol={connector.symbol}
         style={{
