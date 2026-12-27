@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { UserProcessIcon } from "./userProcessIconCatalog.data";
 import { USER_PROCESS_ICON_SPRITE_URL } from "./userProcessIconCatalog";
 
-/** Crops one exact 64×40 user-supplied process illustration from the bundled 32×29 sprite. */
+/** Crops one exact 48×30 user-supplied process illustration from the bundled 32×29 sprite. */
 export function ProcessAtlasIcon({ entry, className = "", title }: { entry: UserProcessIcon; className?: string; title?: string }) {
   const x = entry.columns > 1 ? (entry.column / (entry.columns - 1)) * 100 : 0;
   const y = entry.rows > 1 ? (entry.row / (entry.rows - 1)) * 100 : 0;
