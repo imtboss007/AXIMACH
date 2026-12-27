@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { classifyProcessArtworkKind } from "./processArtworkClassifier.mjs";
 import { findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
 import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
+import { ProcessCategoryAtlasIcon, resolveProcessCategoryIconIndex } from "./ProcessCategoryAtlasIcon";
 import { MECHANICAL_ICON_INVENTORY, MechanicalIconGlyph } from "./MechanicalOperationIcon";
 
 type ArtKind =
@@ -675,6 +676,20 @@ export function ProcessDirectoryArtwork({
   if(assignedGlyph) {
     return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
       <MechanicalIconGlyph glyph={assignedGlyph} label={description}/>
+    </span>;
+  }
+  // A deliberate Icon Studio assignment always wins over automatic matching.
+  if(assignedAtlas) {
+    return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
+      <ProcessAtlasIcon entry={assignedAtlas} className="pd-user-process-icon" title={description}/>
+    </span>;
+  }
+  // Use the supplied HD manufacturing artwork for automatic category selection.
+  // This runs before the legacy symbol catalogue so the old small glyph cannot mask it.
+  const hdCategoryIndex=resolveProcessCategoryIconIndex(subcategoryLabel||processLabel,category);
+  if(hdCategoryIndex!==undefined) {
+    return <span className={"pd-artwork "+className+" pd-hd-artwork"} role="img" aria-label={description} title={description}>
+      <ProcessCategoryAtlasIcon index={hdCategoryIndex} label={description} className="pd-hd-process-category-icon"/>
     </span>;
   }
   if(catalogueEntry) {
