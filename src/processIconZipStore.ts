@@ -162,7 +162,8 @@ export async function importProcessIconLibraryZip(file:File,onProgress?:(process
    const archivePath=root+"/public"+item.webpPath;
    const bytes=await readZipEntry(file,entries.get(archivePath)!);
    if(bytes.byteLength<16||textDecoder.decode(bytes.slice(0,4))!=="RIFF"||textDecoder.decode(bytes.slice(8,12))!=="WEBP")fail("An icon file is not a valid WebP image: "+item.name);
-   assets.push({id:item.id,blob:new Blob([bytes],{type:"image/webp"})});
+   const imageBytes=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
+   assets.push({id:item.id,blob:new Blob([imageBytes],{type:"image/webp"})});
   }
   await saveBatch(selected,assets);
   onProgress?.(Math.min(start+selected.length,catalog.length),catalog.length);
