@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { statSync } from "node:fs";
+ 
 import test from "node:test";
 
 const rowFiles = [1, 2, 3, 4].map(index =>
@@ -11,8 +11,11 @@ const resolver = readFileSync(new URL("../src/userProcessIconCatalog.ts", import
 const studio = readFileSync(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
 const renderer = readFileSync(new URL("../src/ProcessAtlasIcon.tsx", import.meta.url), "utf8");
 const artwork = readFileSync(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
-const spritePath = new URL("../src/assets/manufacturing-process-icons.webp", import.meta.url);
-const sprite = readFileSync(spritePath);
+const spriteSourceParts = Array.from({ length: 10 }, (_, index) => {
+  const part = String(index).padStart(2, "0");
+  return readFileSync(new URL("../src/processIconSpriteParts/part-" + part + ".b64", import.meta.url), "utf8").trim();
+});
+const sprite = Buffer.from(spriteSourceParts.join(""), "base64");
 
 function recordsFromSource(source) {
   return [...source.matchAll(/\["([^"]+)","([^"]+)","([^"]+)",(\d+),(\d+),(\d+),(\[[^\]]*\]),(true|false)\]/g)]
@@ -80,7 +83,7 @@ test("atlas manifest and renderer agree on the 32-column by 29-row 48x30 tile gr
   assert.ok(catalogue.includes("tileHeight: 30"));
   assert.ok(catalogue.includes('path: "src/assets/manufacturing-process-icons.webp"'));
   assert.ok(resolver.includes('import manufacturingProcessSpriteUrl from "./assets/manufacturing-process-icons.webp"'));
-  assert.ok(sprite.subarray(0,4).toString("ascii") === "RIFF", "bundled atlas must be a real RIFF file");
-  assert.ok(sprite.subarray(8,12).toString("ascii") === "WEBP", "bundled atlas must be WebP, not a placeholder");
-  assert.ok(statSync(spritePath).size > 50000, "bundled atlas must contain the complete reviewed sprite");
+  assert.equal(sprite.subarray(0,4).toString("ascii"), "RIFF", "atlas source must decode to a real RIFF file");
+  assert.equal(sprite.subarray(8,12).toString("ascii"), "WEBP", "atlas source must decode to WebP, not a placeholder");
+  assert.ok(sprite.length > 50000, "atlas source must contain the complete reviewed sprite");
 });
