@@ -980,7 +980,7 @@ try {
       const edge=arrow.closest("[data-testid='manufacturing-edge-arrowhead']");
       const target=nodeEntries.find(node=>node.id===edge?.getAttribute("data-target"));
       const d=arrow.getAttribute("d")||"";
-      const shapePathValid=/^M\\s*-?\\d/i.test(d)&&(d.match(/\\bL\\b/g)||[]).length>=2&&/Z\\s*$/i.test(d);
+      const shapePathValid=/^M\s*-?\d/i.test(d)&&(d.match(/\bL\b/g)||[]).length>=2&&/Z\s*$/i.test(d);
       const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
       const targetFullyVisible=!!target&&target.rect.left>=pane.left&&target.rect.right<=pane.right&&
         target.rect.top>=pane.top&&target.rect.bottom<=pane.bottom;
@@ -1016,7 +1016,7 @@ try {
         !item.shapePathValid||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).length,
       hiddenArrowheadSamples:details.filter(item=>item.width<6||item.height<6||item.opacity<.95||
         item.visibility!=="visible"||item.display==="none"||item.background==="rgba(0, 0, 0, 0)"||
-        !item.clipPath.includes("polygon")||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).slice(0,12),
+        !item.shapePathValid||(item.targetFullyVisible&&(!item.insidePane||item.overlapsNode))).slice(0,12),
       sample:visibleTargets.slice(0,8),connectorSample:connectorDetails.slice(0,8),
       offscreen:details.filter(item=>!item.targetFullyVisible).slice(0,3)
     };
