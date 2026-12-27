@@ -164,8 +164,9 @@ test("the logo catalogue uses distinct SVG drawings rather than palette variants
   assert.ok(inventory.length >= 90, "The manufacturing icon catalogue must contain the expanded set of unique symbols.");
   assert.equal(new Set(inventory).size, inventory.length, "One symbol glyph must not be duplicated as another logo.");
   assert.deepEqual([...new Set(rendered)].sort(), [...new Set(inventory)].sort(), "Every catalogue symbol must have its own SVG drawing.");
-  assert.ok(iconStudio.includes("Unique engineering SVG symbols · not colour variants"));
-  assert.ok(iconStudio.includes("not new logos"));
+  assert.ok(iconStudio.includes("User-supplied process & operation illustrations"));
+  assert.ok(iconStudio.includes("userProcessIcons"));
+  assert.ok(iconStudio.includes("USER_PROCESS_ICON_CATALOG.filter(item=>!item.referenceOnly)"));
 });
 
 
