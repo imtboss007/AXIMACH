@@ -261,9 +261,10 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(relationshipEdge.includes("const arrowTipOffset=3*screenScale;"),"Directional arrows must stay inside narrow mobile gaps without covering receiving cards.");
   assert.ok(factory.includes("suppressDenseMarkers:true")&&factory.includes("selected:connection.selected"),
     "Dense Factory edges must reserve semantic badges for the selected saved relationship.");
-  assert.ok(relationshipEdge.includes('data-testid="manufacturing-edge-direction-arrow"')&&
+  assert.ok(relationshipEdge.includes('data-testid="manufacturing-edge-arrowhead-shape"')&&
+    relationshipEdge.includes('data-testid="manufacturing-edge-arrowhead"')&&
     relationshipEdge.includes("props.data?.suppressDenseMarkers"),
-    "Factory directional arrowheads must be rendered in the higher edge-label overlay and dense markers must be selectable.");
+    "Factory directional arrowheads must remain attached to each SVG edge and dense markers must be selectable.");
   assert.ok(!factory.includes("factory-mobile-cell-grid")&&!factory.includes("ax-factory-mobile-route-link"));
   assert.ok(universe.includes("id:\"factory\",label:\"Factory Floor\""));
   assert.ok(universe.includes("setAutoRotateEnabled") && universe.includes("setFlowMotionEnabled"));
