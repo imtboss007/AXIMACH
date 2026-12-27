@@ -4492,3 +4492,25 @@ div>.vendor-type-tag,
 .process-icon-import-status{border:1px solid #b4d9c7;background:#eef8f1;color:#246346}
 .process-icon-import-error{border:1px solid #e5c3c0;background:#fff3f2;color:#8b3935}
 @media(prefers-reduced-motion:reduce){.ax-process-library-icon-loading{animation:none!important}}
+
+
+/* Process Directory — show the supplied 512px WebP illustrations at a useful size on mobile. */
+.process-directory-vfx .specialized-record{grid-template-columns:18px 112px minmax(0,1fr)!important}
+.process-directory-vfx .specialized-record-icon{
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:108px!important;min-height:108px!important;max-height:108px!important;
+}
+.process-directory-vfx .specialized-record-icon>.pd-artwork,
+.process-directory-vfx .specialized-record-icon>.pd-process-artwork{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+.process-icon-preview{flex-basis:96px!important;width:96px!important;height:96px!important}
+.process-icon-choice>.ax-process-library-icon-img{width:88px!important;height:88px!important}
+@media(max-width:760px){
+  .process-directory-vfx .specialized-record{grid-template-columns:17px 104px minmax(0,1fr)!important}
+  .process-directory-vfx .specialized-record-icon{width:104px!important;min-width:104px!important;max-width:104px!important;height:100px!important;min-height:100px!important;max-height:100px!important}
+  .process-icon-preview{flex-basis:92px!important;width:92px!important;height:92px!important}
+}
+@media(max-width:420px){
+  .process-directory-vfx .specialized-record{grid-template-columns:16px 96px minmax(0,1fr)!important}
+  .process-directory-vfx .specialized-record-icon{width:96px!important;min-width:96px!important;max-width:96px!important;height:92px!important;min-height:92px!important;max-height:92px!important}
+  .process-icon-choice>.ax-process-library-icon-img{width:84px!important;height:84px!important}
+}

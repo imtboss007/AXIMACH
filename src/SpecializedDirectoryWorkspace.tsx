@@ -10,7 +10,7 @@ import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
 import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
-import { PROCESS_ICON_LIBRARY, findProcessIconLibraryItemById, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
+import { PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
 import { listImportedProcessIcons } from "./processIconZipStore";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
@@ -203,6 +203,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   };
   if(isSvg)reader.readAsText(file);else reader.readAsDataURL(file);
  };
+ const selectedProcessIcon=allProcessIconOptions.find(item=>item.id===processIconId);
  const suggestedProcessIcon=suggestProcessIconLibraryItem(processType,category,allProcessIconOptions);
  const remove=(id:string)=>{
   if(!window.confirm("Delete this process directory record? Existing production operation history will not be changed."))return;
@@ -280,7 +281,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
     <section className="process-icon-editor module-form-wide" aria-label="Process icon">
      <div className="process-icon-editor-heading"><div><strong>Process icon</strong><small>Choose a manufacturing illustration or upload your own. The saved icon follows this process across AXIMACH modules and connected devices.</small></div>
       <div className="process-icon-preview">
-       {customProcessIcon?<img src={customProcessIcon} alt="Custom process icon preview"/>:processIconId&&findProcessIconLibraryItemById(processIconId)?<ProcessLibraryIcon item={findProcessIconLibraryItemById(processIconId)!}/>:suggestedProcessIcon?<ProcessLibraryIcon item={suggestedProcessIcon}/>:<ProcessDirectoryArtwork label={processType||"Process"} category={category||"Manufacturing"} className="pd-process-artwork"/>}
+       {customProcessIcon?<img src={customProcessIcon} alt="Custom process icon preview"/>:selectedProcessIcon?<ProcessLibraryIcon item={selectedProcessIcon}/>:suggestedProcessIcon?<ProcessLibraryIcon item={suggestedProcessIcon}/>:<ProcessDirectoryArtwork label={processType||"Process"} category={category||"Manufacturing"} className="pd-process-artwork"/>}
       </div>
      </div>
      {suggestedProcessIcon&&!processIconId&&!customProcessIcon&&<div className="process-icon-suggestion"><span>Suggested icon: <b>{suggestedProcessIcon.name}</b></span><button type="button" className="button-quiet compact-button" onClick={()=>{setProcessIconId(suggestedProcessIcon.id);setCustomProcessIcon("");setProcessIconDirty(true);}}>Use suggestion</button></div>}

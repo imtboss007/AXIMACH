@@ -38,3 +38,18 @@ test("ZIP-imported process icons retain stable IDs and render in shared Process 
   assert.match(iconStudio, /ProcessZipLibraryIcon assetId=\{definition\.iconLibraryId\}/);
   assert.match(store, /id:"zip:"\+id/);
 });
+
+
+test("Process Directory preview displays the exact selected icon from the imported ZIP catalogue", async () => {
+  const workspace = await readFile(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
+
+  assert.match(workspace, /const allProcessIconOptions=useMemo\(\(\)=>\[\.\.\.importedProcessIcons,\.\.\.PROCESS_ICON_LIBRARY\]/);
+  assert.match(workspace, /const selectedProcessIcon=allProcessIconOptions\.find\(item=>item\.id===processIconId\)/);
+  assert.match(workspace, /selectedProcessIcon\?<ProcessLibraryIcon item=\{selectedProcessIcon\}\/>/);
+  assert.doesNotMatch(workspace, /processIconId&&findProcessIconLibraryItemById\(processIconId\)/);
+
+  assert.match(css, /grid-template-columns:18px 112px minmax\(0,1fr\)!important/);
+  assert.match(css, /width:104px!important;min-width:104px!important;max-width:104px!important/);
+  assert.match(css, /width:96px!important;min-width:96px!important;max-width:96px!important/);
+});
