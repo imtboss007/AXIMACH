@@ -6,7 +6,7 @@ import { activeRows, useManufacturingData } from "./manufacturingData";
 import SearchablePicker from "./SearchablePicker";
 import { ProcessDirectoryArtwork } from "./ProcessDirectoryArtwork";
 import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
-import { ProcessLibraryIcon } from "./ProcessIconLibrary";
+import { ProcessLibraryIcon, ProcessZipLibraryIcon } from "./ProcessIconLibrary";
 import { findProcessIconLibraryItemById } from "./processIconLibrary.data";
 import { USER_PROCESS_ICON_CATALOG, USER_PROCESS_ICON_SOURCES, USER_PROCESS_ICON_SPRITE_URL, findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
 
@@ -215,6 +215,7 @@ export function ProcessIcon(props: { processName: string; fallback: ReactNode; p
   const stableId = processId || definition?.id;
   const recordLibraryIcon=definition?.iconLibraryId?findProcessIconLibraryItemById(definition.iconLibraryId):undefined;
   if(definition?.customIconDataUrl)return <span className="linked-node-icon linked-node-icon-3d ax-process-icon"><img className="ax-icon-custom-asset" src={definition.customIconDataUrl} alt=""/></span>;
+  if(definition?.iconLibraryId?.startsWith("zip:"))return <span className="linked-node-icon linked-node-icon-3d ax-process-icon"><ProcessZipLibraryIcon assetId={definition.iconLibraryId} title={processName}/></span>;
   if(recordLibraryIcon)return <span className="linked-node-icon linked-node-icon-3d ax-process-icon"><ProcessLibraryIcon item={recordLibraryIcon} title={processName}/></span>;
   const subcategoryIndex = subcategory ? (definition?.subcategories.findIndex(item => normaliseWords(item) === normaliseWords(subcategory)) ?? -1) : -1;
   const subcategoryId = subcategoryIndex >= 0
