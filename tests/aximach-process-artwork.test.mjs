@@ -108,3 +108,36 @@ test("Factory Process-Cell Map keeps high-contrast headings and readable process
   assert.match(styles, /\.ax-factory-graph-node-machine>span>strong[\s\S]*?font-size:13px!important/);
   assert.match(styles, /\.ax-factory-graph-node-machine>span>small[\s\S]*?font-size:11px!important/);
 });
+
+
+test("Process Directory Add/Edit persists a selectable library icon or a custom uploaded image", async () => {
+  const workspace = await readFile(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
+  const model = await readFile(new URL("../src/manufacturingData.ts", import.meta.url), "utf8");
+  const renderer = await readFile(new URL("../src/ProcessDirectoryArtwork.tsx", import.meta.url), "utf8");
+  const iconStudio = await readFile(new URL("../src/IconStudio.tsx", import.meta.url), "utf8");
+  const library = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
+  const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
+
+  assert.match(workspace, /<ProcessIconLibraryPicker/);
+  assert.match(workspace, /Browse manufacturing icons/);
+  assert.match(workspace, /type="file"/);
+  assert.match(workspace, /image\\/webp/);
+  assert.match(workspace, /handleProcessIconUpload/);
+  assert.match(workspace, /iconLibraryId:processIconDirty/);
+  assert.match(workspace, /customIconDataUrl:processIconDirty/);
+  assert.match(workspace, /parsed\\.documentElement/);
+  assert.match(model, /iconLibraryId\\?: string/);
+  assert.match(model, /customIconDataUrl\\?: string/);
+  assert.match(renderer, /definition\\?\.customIconDataUrl/);
+  assert.match(renderer, /definition\\?\.iconLibraryId/);
+  assert.match(iconStudio, /findProcessIconLibraryItemById/);
+  assert.match(library, /Electroplating/);
+  assert.match(library, /Painting \\(Liquid Coating\\)/);
+  assert.match(library, /Quenching/);
+  assert.match(library, /Laser Engraving \/ Marking/);
+  assert.match(picker, /PROCESS_ICON_LIBRARY/);
+  assert.match(picker, /Filter icon family|All icon families/);
+  assert.match(css, /width:84px!important;min-width:84px!important;max-width:84px!important;height:80px!important/);
+  assert.match(css, /process-icon-choice/);
+});
