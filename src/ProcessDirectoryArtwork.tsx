@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { classifyProcessArtworkKind } from "./processArtworkClassifier.mjs";
 import { findManufacturingProcessIcon, findUserProcessIconById } from "./userProcessIconCatalog";
 import { ProcessAtlasIcon } from "./ProcessAtlasIcon";
-import { ProcessLibraryIcon } from "./ProcessIconLibrary";
+import { ProcessLibraryIcon, ProcessZipLibraryIcon } from "./ProcessIconLibrary";
 import { findProcessIconLibraryItemById, suggestProcessIconLibraryItem } from "./processIconLibrary.data";
 import { ProcessCategoryAtlasIcon, resolveProcessCategoryIconIndex } from "./ProcessCategoryAtlasIcon";
 import { MECHANICAL_ICON_INVENTORY, MechanicalIconGlyph } from "./MechanicalOperationIcon";
@@ -654,6 +654,11 @@ export function ProcessDirectoryArtwork({
   if(definition?.customIconDataUrl) {
     return <span className={"pd-artwork "+className} role="img" aria-label={description} title={description}>
       <img className="pd-artwork-image ax-icon-custom-asset" src={definition.customIconDataUrl} alt=""/>
+    </span>;
+  }
+  if(definition?.iconLibraryId?.startsWith("zip:")){
+    return <span className={"pd-artwork "+className+" pd-library-artwork"} role="img" aria-label={description} title={description}>
+      <ProcessZipLibraryIcon assetId={definition.iconLibraryId} title={description}/>
     </span>;
   }
   if(recordLibraryIcon) {
