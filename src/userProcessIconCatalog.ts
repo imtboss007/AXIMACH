@@ -8,13 +8,13 @@ export const USER_PROCESS_ICON_SPRITE_URL = "/process-icon-library/manufacturing
 export function normaliseProcessIconText(value: string): string {
   return String(value || "")
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/centre/g, "center")
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 }
 
 const iconById = new Map(USER_PROCESS_ICON_CATALOG.map((item) => [item.id, item]));
@@ -45,7 +45,7 @@ function chooseBest(matches: UserProcessIcon[], category = ""): UserProcessIcon 
 /** Deterministic exact/alias lookup shared by Icon Studio and all AXIMACH process renderers. */
 export function findManufacturingProcessIcon(label: string, category = ""): UserProcessIcon | undefined {
   const parts = String(label || "")
-    .split(/[·|•\\n]+/)
+    .split(/[·|•\n]+/)
     .map((part) => part.trim())
     .filter(Boolean);
   const queries = [...new Set([String(label || "").trim(), ...parts])].filter(Boolean);
