@@ -4246,3 +4246,91 @@ main.page-content[data-active-module="process-master"]{
     animation:none!important;transition:none!important;
   }
 }
+
+
+/* Vendor Network — replace the wide production-assignment ledger with compact mobile records. */
+@media (max-width: 760px) {
+  .relationship-workspace { min-width: 0; width: 100%; }
+  .relationship-workspace .vendor-network-filter-panel,
+  .relationship-workspace > .surface-panel { min-width: 0; max-width: 100%; }
+  .relationship-workspace .vendor-network-filter-panel .panel-heading {
+    align-items: flex-start; flex-wrap: wrap; gap: 8px;
+  }
+  .relationship-workspace .vendor-network-filter-panel .contact360-filter-grid,
+  .relationship-workspace .vendor-network-filter-panel .ax-search-filter-columns {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px;
+  }
+  .relationship-workspace .vendor-network-filter-panel label,
+  .relationship-workspace .vendor-network-filter-panel .searchable-multi-select {
+    min-width: 0; width: 100%; max-width: 100%;
+  }
+  .relationship-workspace .vendor-network-table,
+  .relationship-workspace .vendor-network-table tbody {
+    display: block; width: 100%; min-width: 0;
+  }
+  .relationship-workspace .vendor-network-table thead { display: none; }
+  .relationship-workspace .vendor-network-table tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0; width: 100%; min-width: 0; height: auto; min-height: 0;
+    margin: 0 0 10px; padding: 0; overflow: hidden;
+    border: 1px solid var(--ax-theme-border, var(--line));
+    border-radius: 12px; background: var(--ax-theme-panel, var(--panel));
+  }
+  .relationship-workspace .vendor-network-table td {
+    display: block; width: auto !important; min-width: 0 !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    box-sizing: border-box; padding: 10px 11px !important;
+    border: 0 !important; border-bottom: 1px solid var(--ax-theme-border, var(--line)) !important;
+    overflow-wrap: anywhere; white-space: normal !important;
+    color: var(--ax-theme-text, var(--ink)); font-size: 12px; line-height: 1.45;
+    background: transparent !important;
+  }
+  .relationship-workspace .vendor-network-table td:nth-child(1) {
+    grid-column: 1 / -1; padding: 13px !important;
+    background: color-mix(in srgb, var(--ax-theme-accent, #3298c8) 9%, transparent) !important;
+  }
+  .relationship-workspace .vendor-network-table td:nth-child(1) strong {
+    display: block; margin-bottom: 5px; font-size: 14px; line-height: 1.3;
+  }
+  .relationship-workspace .vendor-network-table td:nth-child(1) small,
+  .relationship-workspace .vendor-network-table td:nth-child(7) small {
+    display: block; margin-top: 4px; white-space: normal; overflow-wrap: anywhere;
+  }
+  .relationship-workspace .vendor-network-table td:nth-child(2)::before,
+  .relationship-workspace .vendor-network-table td:nth-child(3)::before,
+  .relationship-workspace .vendor-network-table td:nth-child(4)::before,
+  .relationship-workspace .vendor-network-table td:nth-child(5)::before,
+  .relationship-workspace .vendor-network-table td:nth-child(6)::before,
+  .relationship-workspace .vendor-network-table td:nth-child(7)::before,
+  .relationship-workspace .vendor-network-table td:nth-child(8)::before {
+    display: block; margin-bottom: 4px; color: var(--ax-theme-muted, var(--muted));
+    font-size: 9px; font-weight: 750; letter-spacing: .045em; text-transform: uppercase;
+  }
+  .relationship-workspace .vendor-network-table td:nth-child(2)::before { content: "Vendor category"; }
+  .relationship-workspace .vendor-network-table td:nth-child(3)::before { content: "Process category"; }
+  .relationship-workspace .vendor-network-table td:nth-child(4)::before { content: "Process type"; }
+  .relationship-workspace .vendor-network-table td:nth-child(5)::before { content: "Subcategory"; }
+  .relationship-workspace .vendor-network-table td:nth-child(6)::before { content: "Execution"; }
+  .relationship-workspace .vendor-network-table td:nth-child(7)::before { content: "Assigned operations / POs"; }
+  .relationship-workspace .vendor-network-table td:nth-child(8)::before { content: "Open linked records"; }
+  .relationship-workspace .vendor-network-table td:nth-child(7),
+  .relationship-workspace .vendor-network-table td:nth-child(8) { grid-column: 1 / -1; }
+  .relationship-workspace .vendor-network-process-identities { display: flex; flex-wrap: wrap; gap: 6px; }
+  .relationship-workspace .vendor-network-process-identity {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+    max-width: 100%; padding: 4px 7px; border-radius: 7px;
+    background: var(--ax-theme-surface, var(--panel));
+  }
+  .relationship-workspace .vendor-network-process-identity span { overflow-wrap: anywhere; }
+  .relationship-workspace .vendor-network-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .relationship-workspace .vendor-network-actions button {
+    min-height: 36px; max-width: 100%; white-space: normal;
+  }
+  .relationship-workspace .costing-table-wrap { width: 100%; max-width: 100%; overflow: visible; }
+}
+@media (max-width: 420px) {
+  .relationship-workspace .vendor-network-table tr { grid-template-columns: minmax(0, 1fr); }
+  .relationship-workspace .vendor-network-table td:nth-child(7),
+  .relationship-workspace .vendor-network-table td:nth-child(8) { grid-column: auto; }
+  .relationship-workspace .vendor-network-table td { padding: 9px 10px !important; }
+}
