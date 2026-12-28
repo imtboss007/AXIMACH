@@ -33,7 +33,9 @@ test("ZIP-imported process icons retain stable IDs and render in shared Process 
   assert.match(workspace, /listImportedProcessIcons/);
   assert.match(workspace, /suggestProcessIconLibraryItem\(processType,category,allProcessIconOptions\)/);
   assert.match(workspace, /iconLibraryId:processIconDirty/);
-  assert.match(workspace, /Choose or upload a process icon/);
+  assert.match(workspace, /title="Assign process logo"/);
+  assert.match(workspace, /aria-label="Add \/ change process logo"/);
+  assert.match(workspace, /process-action-icon-label/);
   assert.match(workspace, /setImportedProcessIcons\(items\.map\(mapImportedProcessIcon\)\)/);
   assert.match(artwork, /definition\?\.iconLibraryId\?\.startsWith\("zip:"\)/);
   assert.match(artwork, /ProcessZipLibraryIcon assetId=\{definition\.iconLibraryId\}/);
