@@ -117,10 +117,12 @@ function parseCatalog(csv:string,families:Map<string,string>,root:string,entries
  if(rows.length<2)fail("The ZIP icon index is empty.");
  const headers=rows[0].map(x=>x.replace(/^\uFEFF/,"").trim());
  const at=(name:string)=>headers.indexOf(name);
- for(const name of ["id","family","name","webpPath","sourceFile"])if(at(name)<0)fail("The ZIP icon index is missing the "+name+" column.");
+ for(const name of ["id","family","name","sourceFile"])if(at(name)<0)fail("The ZIP icon index is missing the "+name+" column.");
+ const pathColumn=at("webpPath")>=0?at("webpPath"):at("path");
+ if(pathColumn<0)fail("The ZIP icon index is missing its path column.");
  const result:ImportedProcessIcon[]=[];
  for(const row of rows.slice(1)){
-  const id=row[at("id")]?.trim(),family=row[at("family")]?.trim(),name=row[at("name")]?.trim(),webpPath=row[at("webpPath")]?.trim(),sourceFile=row[at("sourceFile")]?.trim()||"";
+  const id=row[at("id")]?.trim(),family=row[at("family")]?.trim(),name=row[at("name")]?.trim(),webpPath=row[pathColumn]?.trim(),sourceFile=row[at("sourceFile")]?.trim()||"";
   if(!id||!family||!name||!webpPath)continue;
   if(!/^[a-z0-9][a-z0-9-]{1,80}$/i.test(id))continue;
   if(!webpPath.startsWith("/aximach-icons/")||webpPath.includes(".."))continue;
