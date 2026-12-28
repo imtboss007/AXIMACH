@@ -4514,3 +4514,106 @@ div>.vendor-type-tag,
   .process-directory-vfx .specialized-record-icon{width:96px!important;min-width:96px!important;max-width:96px!important;height:92px!important;min-height:92px!important;max-height:92px!important}
   .process-icon-choice>.ax-process-library-icon-img{width:84px!important;height:84px!important}
 }
+
+
+/* Process Directory mobile repair — respect the active AXIMACH theme instead of
+   inheriting legacy hard-coded dark text on dark cards. */
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record{
+  background:linear-gradient(135deg,var(--ax-theme-panel),var(--ax-theme-surface))!important;
+  border:1px solid var(--ax-theme-border)!important;
+  border-left:3px solid var(--process-accent,var(--ax-theme-accent))!important;
+  color:var(--ax-theme-text)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record:hover{
+  background:linear-gradient(135deg,var(--ax-theme-selected),var(--ax-theme-surface))!important;
+  border-color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>strong{
+  color:var(--ax-theme-text)!important;-webkit-text-fill-color:var(--ax-theme-text)!important;
+  font-size:17px!important;font-weight:760!important;line-height:1.25!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>.process-record-category{
+  border-color:var(--ax-theme-border)!important;background:var(--ax-theme-selected)!important;
+  color:var(--ax-theme-active)!important;-webkit-text-fill-color:var(--ax-theme-active)!important;
+  font-size:11px!important;font-weight:750!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy .process-subcategory-logo-list{
+  gap:6px!important;margin:2px 0!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy .process-subcategory-logo-chip{
+  border:1px solid var(--ax-theme-border)!important;border-radius:7px!important;
+  background:color-mix(in srgb,var(--ax-theme-selected) 58%,var(--ax-theme-panel))!important;
+  color:var(--ax-theme-text)!important;-webkit-text-fill-color:var(--ax-theme-text)!important;
+  font-size:11px!important;font-weight:620!important;line-height:1.3!important;
+  padding:5px 8px!important;max-width:100%!important;overflow-wrap:anywhere!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>.process-record-meta,
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>.process-record-meta>span{
+  color:var(--ax-theme-text)!important;-webkit-text-fill-color:var(--ax-theme-text)!important;
+  font-size:12px!important;line-height:1.4!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>.process-record-meta>b{
+  color:var(--ax-theme-muted)!important;-webkit-text-fill-color:var(--ax-theme-muted)!important;
+  font-size:10px!important;font-weight:800!important;letter-spacing:.08em!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>p,
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>span,
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-copy>small{
+  color:var(--ax-theme-muted)!important;-webkit-text-fill-color:var(--ax-theme-muted)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-icon{
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:108px!important;min-height:108px!important;max-height:108px!important;
+  border:1px solid var(--ax-theme-border)!important;border-radius:10px!important;
+  background:var(--ax-theme-panel)!important;box-shadow:0 3px 12px rgba(0,0,0,.16)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-icon .pd-artwork-image,
+.app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-icon .ax-process-library-icon-img{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+  max-height:100%!important;object-fit:contain!important;image-rendering:auto!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions{
+  border-top:1px solid var(--ax-theme-border)!important;padding-top:9px!important;gap:7px!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions .compact-button{
+  min-width:44px!important;min-height:42px!important;height:42px!important;
+  border:1px solid var(--ax-theme-border)!important;border-radius:9px!important;
+  background:var(--ax-theme-panel)!important;color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;box-shadow:0 2px 7px rgba(0,0,0,.12)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions .compact-button svg{
+  color:var(--ax-theme-accent)!important;stroke:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions .process-action-icon-label{
+  flex-basis:65px!important;width:65px!important;min-width:65px!important;
+  gap:6px!important;padding:7px 9px!important;font-weight:750!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions .process-action-icon-label span{
+  font-size:11px!important;color:var(--ax-theme-text)!important;-webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions button[aria-label="Delete process"]{
+  background:color-mix(in srgb,#9c4545 18%,var(--ax-theme-panel))!important;
+  border-color:color-mix(in srgb,#c36a6a 55%,var(--ax-theme-border))!important;
+}
+.app-shell[data-theme] .page-content .process-directory-vfx .process-card-actions button[aria-label="Delete process"] svg{
+  color:#e58e8e!important;stroke:#e58e8e!important;
+}
+@media(max-width:760px){
+  .app-shell[data-theme] .page-content .process-directory-vfx .specialized-record{
+    grid-template-columns:18px 108px minmax(0,1fr)!important;column-gap:10px!important;row-gap:10px!important;padding:12px!important;
+  }
+  .app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-icon{
+    width:108px!important;min-width:108px!important;max-width:108px!important;
+    height:104px!important;min-height:104px!important;max-height:104px!important;
+  }
+}
+@media(max-width:420px){
+  .app-shell[data-theme] .page-content .process-directory-vfx .specialized-record{
+    grid-template-columns:16px 100px minmax(0,1fr)!important;column-gap:8px!important;padding:10px!important;
+  }
+  .app-shell[data-theme] .page-content .process-directory-vfx .specialized-record-icon{
+    width:100px!important;min-width:100px!important;max-width:100px!important;
+    height:96px!important;min-height:96px!important;max-height:96px!important;
+  }
+}
