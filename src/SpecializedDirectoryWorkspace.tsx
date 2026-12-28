@@ -11,7 +11,7 @@ import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
 import { PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
-import { listImportedProcessIcons } from "./processIconZipStore";
+import { getImportedProcessIconAsset, listImportedProcessIcons } from "./processIconZipStore";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
 import { calculatePlannedCostAmount, validatePlannedCostRows } from "./plannedCostLogic.mjs";
@@ -22,6 +22,14 @@ type ProcessEntry=ProcessDefinitionRecord;
 const PROCESS_KEY="aximach.processDirectory.v1";
 function readRows<T>(key:string):T[]{try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value as T[]:[];}catch{return[];}}
 const money=(value:number)=>"₹"+(Number(value)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+function readProcessIconBlobAsDataUrl(blob:Blob):Promise<string>{
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("The selected manufacturing icon could not be encoded."));
+  reader.onerror=()=>reject(reader.error||new Error("The selected manufacturing icon could not be read."));
+  reader.readAsDataURL(blob);
+ });
+}
 
 function processLogoCustomAsset(processId: string): string {
  try {
@@ -98,6 +106,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  const [customProcessIcon,setCustomProcessIcon]=useState("");
  const [processIconDirty,setProcessIconDirty]=useState(false);
  const [showProcessIconPicker,setShowProcessIconPicker]=useState(false);
+ const [processIconLoading,setProcessIconLoading]=useState(false);
  const [importedProcessIcons,setImportedProcessIcons]=useState<ProcessIconLibraryItem[]>([]);
  const [showEditor,setShowEditor]=useState(false);
  const [showFilters,setShowFilters]=useState(false);
@@ -114,8 +123,9 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   &&(!selectedCategoryFilters.length||selectedCategoryFilters.includes(row.category))
   &&(!selectedTypeFilters.length||selectedTypeFilters.includes(row.processType))
   &&(!selectedVendorFilters.length||row.vendorIds.some(id=>selectedVendorFilters.includes(id)))),[rows,search,vendors,selectedCategoryFilters,selectedTypeFilters,selectedVendorFilters]);
- const reset=()=>{setEditingId("");setProcessType("");setCategory("");setSubcategories("");setVendorIds([]);setNotes("");setSubcategoryDraft("");setProcessColor("");setProcessIconId("");setCustomProcessIcon("");setProcessIconDirty(false);setShowProcessIconPicker(false);};
+ const reset=()=>{setEditingId("");setProcessType("");setCategory("");setSubcategories("");setVendorIds([]);setNotes("");setSubcategoryDraft("");setProcessColor("");setProcessIconId("");setCustomProcessIcon("");setProcessIconDirty(false);setProcessIconLoading(false);setShowProcessIconPicker(false);};
  const save=()=>{
+  if(processIconLoading){onNotice("The selected icon is still being prepared. Save the process after the icon preview is ready.");return;}
   if(!processType.trim()||!category.trim()){onNotice("Enter the process type and category.");return;}
   const duplicate=rows.find(row=>row.id!==editingId&&row.category.trim().toLowerCase()===category.trim().toLowerCase()&&row.processType.trim().toLowerCase()===processType.trim().toLowerCase());
   if(duplicate){onNotice("This process type already exists in the selected category. Edit the existing definition or choose a different process type.");return;}
@@ -205,6 +215,24 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  };
  const selectedProcessIcon=allProcessIconOptions.find(item=>item.id===processIconId);
  const suggestedProcessIcon=suggestProcessIconLibraryItem(processType,category,allProcessIconOptions);
+ const chooseProcessIcon=(id:string)=>{
+  setProcessIconId(id);setProcessIconDirty(true);setCustomProcessIcon("");
+  if(!id.startsWith("zip:"))return;
+  setProcessIconLoading(true);
+  void getImportedProcessIconAsset(id).then(async blob=>{
+   if(!blob)throw new Error("The selected ZIP icon is not available on this device. Import the AXIMACH icon ZIP again and select the icon.");
+   // The supplied 512px WebP tiles are compact (under 36 KB), so embedding only
+   // the chosen icon keeps shared process records small and device-independent.
+   const dataUrl=await readProcessIconBlobAsDataUrl(blob);
+   if(dataUrl.length>220000)throw new Error("This icon is too large to attach to a shared process record.");
+   setCustomProcessIcon(dataUrl);
+   void listImportedProcessIcons().then(items=>setImportedProcessIcons(items.map(mapImportedProcessIcon))).catch(()=>{});
+   onNotice("Icon prepared for the shared process record.");
+  }).catch(error=>{
+   setProcessIconId("");setProcessIconDirty(false);setCustomProcessIcon("");
+   onNotice(error instanceof Error?error.message:"Could not prepare the selected ZIP icon for sharing.");
+  }).finally(()=>setProcessIconLoading(false));
+ };
  const remove=(id:string)=>{
   if(!window.confirm("Delete this process directory record? Existing production operation history will not be changed."))return;
   const stamp=nowIso();
@@ -284,17 +312,18 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
        {customProcessIcon?<img src={customProcessIcon} alt="Custom process icon preview"/>:selectedProcessIcon?<ProcessLibraryIcon item={selectedProcessIcon}/>:suggestedProcessIcon?<ProcessLibraryIcon item={suggestedProcessIcon}/>:<ProcessDirectoryArtwork label={processType||"Process"} category={category||"Manufacturing"} className="pd-process-artwork"/>}
       </div>
      </div>
-     {suggestedProcessIcon&&!processIconId&&!customProcessIcon&&<div className="process-icon-suggestion"><span>Suggested icon: <b>{suggestedProcessIcon.name}</b></span><button type="button" className="button-quiet compact-button" onClick={()=>{setProcessIconId(suggestedProcessIcon.id);setCustomProcessIcon("");setProcessIconDirty(true);}}>Use suggestion</button></div>}
+     {processIconLoading&&<div className="process-icon-import-status" role="status">Preparing this icon for the shared AXIMACH process record…</div>}
+     {suggestedProcessIcon&&!processIconId&&!customProcessIcon&&<div className="process-icon-suggestion"><span>Suggested icon: <b>{suggestedProcessIcon.name}</b></span><button type="button" className="button-quiet compact-button" onClick={()=>chooseProcessIcon(suggestedProcessIcon.id)}>Use suggestion</button></div>}
      <div className="process-icon-editor-actions">
       <button type="button" className="button-quiet compact-button" aria-expanded={showProcessIconPicker} onClick={()=>setShowProcessIconPicker(value=>!value)}><Layers3 size={15}/>{showProcessIconPicker?"Hide icon library":"Browse manufacturing icons"}</button>
       <label className="button-quiet compact-button process-icon-upload">Upload PNG / JPG / WebP / SVG<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" onChange={event=>{handleProcessIconUpload(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
       {(processIconId||customProcessIcon)&&<button type="button" className="button-quiet compact-button" onClick={()=>{setProcessIconId("");setCustomProcessIcon("");setProcessIconDirty(true);}}>Use automatic icon</button>}
      </div>
-     {showProcessIconPicker&&<ProcessIconLibraryPicker selectedIconId={processIconId} onSelect={id=>{setProcessIconId(id);setCustomProcessIcon("");setProcessIconDirty(true);void listImportedProcessIcons().then(items=>setImportedProcessIcons(items.map(mapImportedProcessIcon))).catch(()=>{});}} onClose={()=>setShowProcessIconPicker(false)}/>}
+     {showProcessIconPicker&&<ProcessIconLibraryPicker selectedIconId={processIconId} onSelect={id=>chooseProcessIcon(id)} onClose={()=>setShowProcessIconPicker(false)}/>}
      <small className="process-icon-editor-footnote">PNG/JPG/WebP limit: 256 KB. SVG limit: 128 KB; active content and external references are stripped before saving.</small>
     </section>
     <label className="module-form-wide">Notes<input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Process scope or requirements"/></label>
-    <div className="module-form-actions"><button className="button-primary" onClick={save}><Check size={14}/>{editingId?"Save changes":"Add process"}</button><button className="button-quiet" onClick={()=>{reset();setShowEditor(false);}}>Cancel</button></div>
+    <div className="module-form-actions"><button className="button-primary" disabled={processIconLoading} onClick={save}><Check size={14}/>{processIconLoading?"Preparing icon…":editingId?"Save changes":"Add process"}</button><button className="button-quiet" onClick={()=>{reset();setShowEditor(false);}}>Cancel</button></div>
    </div>
   </section>}
   <section className="surface-panel">
