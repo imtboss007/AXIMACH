@@ -10,6 +10,7 @@ test("AXIMACH ZIP icon importer extracts the 774 supplied WebP assets into offli
   assert.match(store, /metadata\/asset-index\.csv/);
   assert.match(store, /metadata\/manifest\.json/);
   assert.match(store, /result\.length!==774/);
+  assert.match(store, /at\("webpPath"\)>=0\?at\("webpPath"\):at\("path"\)/);
   assert.match(store, /new DecompressionStream\("deflate-raw"/);
   assert.match(store, /new Blob\(\[imageBytes\],\{type:"image\/webp"\}\)/);
   assert.match(store, /indexedDB\.open\(DB_NAME,DB_VERSION\)/);
@@ -32,6 +33,8 @@ test("ZIP-imported process icons retain stable IDs and render in shared Process 
   assert.match(workspace, /listImportedProcessIcons/);
   assert.match(workspace, /suggestProcessIconLibraryItem\(processType,category,allProcessIconOptions\)/);
   assert.match(workspace, /iconLibraryId:processIconDirty/);
+  assert.match(workspace, /Choose or upload a process icon/);
+  assert.match(workspace, /setImportedProcessIcons\(items\.map\(mapImportedProcessIcon\)\)/);
   assert.match(artwork, /definition\?\.iconLibraryId\?\.startsWith\("zip:"\)/);
   assert.match(artwork, /ProcessZipLibraryIcon assetId=\{definition\.iconLibraryId\}/);
   assert.match(iconStudio, /definition\?\.iconLibraryId\?\.startsWith\("zip:"\)/);
