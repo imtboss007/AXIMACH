@@ -4617,3 +4617,145 @@ div>.vendor-type-tag,
     height:96px!important;min-height:96px!important;max-height:96px!important;
   }
 }
+
+
+/* Material Directory — compact stock-shape chooser inspired by a native radio list. */
+.inventory-workspace .material-shape-select-field{
+  display:grid;align-content:start;gap:7px;min-width:0;
+}
+.inventory-workspace .material-shape-select-label{
+  display:block;color:var(--ax-theme-muted,#64778a);font-size:12px;font-weight:700;
+}
+.inventory-workspace .material-shape-select-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:48px;padding:9px 12px;
+  border:1px solid var(--ax-theme-border,#b9cbd7);border-radius:9px;
+  background:var(--ax-theme-surface,#fff);color:var(--ax-theme-text,#243748);
+  text-align:left;cursor:pointer;box-sizing:border-box;
+}
+.inventory-workspace .material-shape-select-trigger>span{
+  display:grid;gap:2px;min-width:0;
+}
+.inventory-workspace .material-shape-select-trigger strong{
+  color:var(--ax-theme-text,#243748);font-size:13px;font-weight:750;line-height:1.25;
+}
+.inventory-workspace .material-shape-select-trigger small{
+  color:var(--ax-theme-muted,#64778a);font-size:10px;line-height:1.3;
+}
+.inventory-workspace .material-shape-select-trigger>svg{
+  flex:0 0 auto;color:var(--ax-theme-accent,#2789a8);
+}
+.inventory-workspace .material-shape-select-trigger:hover,
+.inventory-workspace .material-shape-select-trigger:focus-visible{
+  border-color:var(--ax-theme-accent,#2789a8);
+  outline:2px solid color-mix(in srgb,var(--ax-theme-accent,#2789a8) 22%,transparent);
+  outline-offset:1px;
+}
+.material-shape-picker-backdrop{
+  position:fixed;inset:0;z-index:10020;display:grid;place-items:center;
+  padding:20px;background:rgba(3,10,19,.70);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+}
+.material-shape-picker-dialog{
+  display:flex;flex-direction:column;gap:0;
+  width:min(100%,520px);max-height:min(82dvh,720px);min-height:0;
+  overflow:hidden;border:1px solid var(--ax-theme-border,#34495c);
+  border-radius:18px;background:var(--ax-theme-panel,#202832);
+  color:var(--ax-theme-text,#f3f7fb);
+  box-shadow:0 24px 90px rgba(0,0,0,.46);
+}
+.material-shape-picker-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  padding:18px 20px 14px;border-bottom:1px solid var(--ax-theme-border,#34495c);
+  background:var(--ax-theme-panel,#202832);
+}
+.material-shape-picker-header>div{display:grid;gap:4px;min-width:0}
+.material-shape-picker-eyebrow{
+  color:var(--ax-theme-accent,#6dc7df);font-size:9px;font-weight:800;letter-spacing:.12em;
+}
+.material-shape-picker-header h2{
+  margin:0;color:var(--ax-theme-text,#f3f7fb);font-size:19px;font-weight:760;line-height:1.25;
+}
+.material-shape-picker-header p{
+  margin:0;color:var(--ax-theme-muted,#afbdc9);font-size:11px;line-height:1.4;
+}
+.material-shape-picker-close{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+  border:1px solid var(--ax-theme-border,#34495c);border-radius:9px;
+  background:var(--ax-theme-surface,#283541);color:var(--ax-theme-text,#f3f7fb);
+}
+.material-shape-picker-options{
+  display:flex;flex-direction:column;gap:0;min-height:0;overflow-y:auto;
+  padding:4px 16px;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--ax-theme-muted,#71889a) transparent;
+}
+.material-shape-picker-option{
+  position:relative;display:flex;align-items:center;gap:13px;
+  flex:0 0 auto;min-height:58px;padding:7px 10px;
+  border-bottom:1px solid color-mix(in srgb,var(--ax-theme-border,#34495c) 72%,transparent);
+  color:var(--ax-theme-text,#f3f7fb);cursor:pointer;
+}
+.material-shape-picker-option:last-child{border-bottom:0}
+.material-shape-picker-option input{
+  position:absolute!important;width:1px!important;height:1px!important;
+  margin:0!important;opacity:0!important;pointer-events:none!important;
+}
+.material-shape-picker-radio{
+  display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;
+  border:1.6px solid var(--ax-theme-muted,#8999a8);border-radius:50%;
+  background:transparent;
+}
+.material-shape-picker-radio>span{
+  width:10px;height:10px;border-radius:50%;background:transparent;transform:scale(.4);
+}
+.material-shape-picker-option-name{
+  flex:1;min-width:0;color:var(--ax-theme-text,#f3f7fb);
+  font-size:14px;font-weight:590;line-height:1.35;
+}
+.material-shape-picker-option.is-selected{
+  background:color-mix(in srgb,var(--ax-theme-accent,#2789a8) 13%,transparent);
+}
+.material-shape-picker-option.is-selected .material-shape-picker-radio{
+  border-color:var(--ax-theme-accent,#55aeca);
+}
+.material-shape-picker-option.is-selected .material-shape-picker-radio>span{
+  background:var(--ax-theme-accent,#55aeca);transform:scale(1);
+}
+.material-shape-picker-option.is-selected .material-shape-picker-option-name{
+  color:var(--ax-theme-text,#fff);font-weight:760;
+}
+.material-shape-picker-option:focus-within{
+  outline:2px solid var(--ax-theme-accent,#2789a8);outline-offset:-2px;
+}
+.material-shape-picker-current{
+  flex:0 0 auto;color:var(--ax-theme-accent,#75cde2);
+  font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+}
+.material-shape-picker-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px;border-top:1px solid var(--ax-theme-border,#34495c);
+  background:var(--ax-theme-surface,#273541);
+  color:var(--ax-theme-muted,#b1bec8);font-size:11px;
+}
+.material-shape-picker-footer strong{color:var(--ax-theme-text,#fff)}
+.material-shape-picker-footer button{
+  min-width:82px;min-height:38px;padding:7px 14px;
+  border:0;border-radius:8px;background:var(--ax-theme-accent,#2789a8);
+  color:#fff;font-size:12px;font-weight:800;
+}
+@media(max-width:640px){
+  .material-shape-picker-backdrop{align-items:end;padding:0}
+  .material-shape-picker-dialog{
+    width:100%;max-width:none;max-height:88dvh;border-radius:18px 18px 0 0;
+    border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .material-shape-picker-header{padding:17px 17px 13px}
+  .material-shape-picker-options{padding:4px 12px}
+  .material-shape-picker-option{min-height:60px;padding:7px 10px}
+  .material-shape-picker-option-name{font-size:15px}
+  .material-shape-picker-footer{padding:11px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .material-shape-picker-backdrop,.material-shape-picker-dialog,
+  .material-shape-picker-option,.material-shape-picker-radio>span{scroll-behavior:auto!important;transition:none!important}
+}
