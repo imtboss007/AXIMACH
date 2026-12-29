@@ -23,7 +23,6 @@ const SHAPE_KEYS:Record<string,KeyItem[]>={
  "Billet":[{mark:"B",label:"Width"},{mark:"H",label:"Height"},{mark:"L",label:"Length"}],
  "Bloom":[{mark:"B",label:"Width"},{mark:"H",label:"Height"},{mark:"L",label:"Length"}],
  "Slab":[{mark:"B",label:"Width"},{mark:"T",label:"Thickness"},{mark:"L",label:"Length"}],
- "Wire rod":[{mark:"D",label:"Diameter"},{mark:"L",label:"Length"}],
  "Casting":[{mark:"B",label:"Overall width"},{mark:"H",label:"Overall height"},{mark:"T",label:"Section thickness"},{mark:"L",label:"Length / depth"}],
  "Forging":[{mark:"B",label:"Overall width"},{mark:"H",label:"Overall height"},{mark:"T",label:"Section thickness"},{mark:"L",label:"Length / depth"}],
  "Perforated sheet":[{mark:"W",label:"Width"},{mark:"L",label:"Length"},{mark:"T",label:"Thickness"}],
