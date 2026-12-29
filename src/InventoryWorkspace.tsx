@@ -42,6 +42,19 @@ const MATERIAL_DIMENSIONS_BY_SHAPE: Record<string, Array<{key:string;label:strin
   "Slab":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
   "Cut blank":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]
 };
+const MATERIAL_DIMENSION_MARKS:Record<string,Record<string,string>>={
+ "Round bar":{diameter:"D",length:"L"},"Square bar":{width:"A",length:"L"},"Hexagonal bar":{acrossFlats:"AF",length:"L"},
+ "Flat bar":{width:"B",thickness:"T",length:"L"},"Sheet":{width:"W",length:"L",thickness:"T"},"Plate":{width:"W",length:"L",thickness:"T"},
+ "Coil":{width:"W",thickness:"T",outerDiameter:"OD",innerDiameter:"ID"},"Pipe":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},"Round tube":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},
+ "Square tube":{outerWidth:"A",wallThickness:"T",length:"L"},"Rectangular tube":{outerWidth:"B",outerHeight:"H",wallThickness:"T",length:"L"},
+ "Angle":{legA:"A",legB:"B",thickness:"T",length:"L"},"Channel":{height:"A",width:"B",webThickness:"T",flangeThickness:"S",length:"L"},
+ "I-beam / H-beam":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"},"T-section":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"},
+ "Wire":{diameter:"D",length:"L"},"Wire rod":{diameter:"D",length:"L"},
+ "Billet":{width:"B",height:"H",length:"L"},"Bloom":{width:"B",height:"H",length:"L"},"Slab":{width:"B",thickness:"T",length:"L"},
+ "Casting":{width:"B",height:"H",thickness:"T",length:"L"},"Forging":{width:"B",height:"H",thickness:"T",length:"L"},
+ "Perforated sheet":{width:"W",length:"L",thickness:"T"},"Chequered plate":{width:"W",length:"L",thickness:"T"},
+ "Expanded metal / mesh":{width:"W",length:"L",thickness:"T"},"Custom profile":{width:"A",length:"L"},"Cut blank":{width:"B",height:"H",thickness:"T",length:"L"}
+};
 const fixedStockDirections: Partial<Record<StockTransactionKind, "in" | "out">> = { "Opening balance": "in", "Receipt": "in", "Issue to production": "out", "Return": "in", "Scrap": "out", "Finished goods receipt": "in", "Dispatch": "out" };
 const money = (v: number) => "₹" + (Number(v) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const dateToday = () => new Date().toISOString().slice(0, 10);
@@ -659,9 +672,9 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
               <ChevronDown size={18} aria-hidden="true"/>
             </button>
           </div>
-          <label>Dimension unit<select value={materialDraft.dimensionUnit||"mm"} onChange={e=>setMaterialDraft({...materialDraft,dimensionUnit:e.target.value as "mm"|"inch"})}><option value="mm">Millimetres (mm)</option><option value="inch">Inches (in)</option></select></label>
           <MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>
-          {directoryDimensionFields.map(dimension=><label key={dimension.key}>{dimension.label.replace(/\(mm\)/,"("+(materialDraft.dimensionUnit||"mm")+")")}<input type="number" min="0" step="any" value={materialDraft.dimensions?.[dimension.key]??""} onChange={e=>setMaterialDraft({...materialDraft,dimensions:{...(materialDraft.dimensions||{}),[dimension.key]:Math.max(0,Number(e.target.value)||0)}})} placeholder="Optional"/></label>)}
+          <label>Dimension unit<select value={materialDraft.dimensionUnit||"mm"} onChange={e=>setMaterialDraft({...materialDraft,dimensionUnit:e.target.value as "mm"|"inch"})}><option value="mm">Millimetres (mm)</option><option value="inch">Inches (in)</option></select></label>
+          {directoryDimensionFields.map(dimension=><label key={dimension.key}>{(MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"]?.[dimension.key]?MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"][dimension.key]+" — ":"")+dimension.label.replace(/\(mm\)/,"("+(materialDraft.dimensionUnit||"mm")+")")}<input type="number" min="0" step="any" value={materialDraft.dimensions?.[dimension.key]??""} onChange={e=>setMaterialDraft({...materialDraft,dimensions:{...(materialDraft.dimensions||{}),[dimension.key]:Math.max(0,Number(e.target.value)||0)}})} placeholder="Optional"/></label>)}
           <label>Stock unit *<select value={materialDraft.unit==="kg"?"kg":"piece"} onChange={e=>setMaterialDraft({...materialDraft,unit:e.target.value,priceUnit:e.target.value==="piece"?"piece":"kg"})}><option value="kg">Kilogram (kg)</option><option value="piece">Piece / each</option></select></label>
           <label>Density (kg/m³)<input type="number" min="0" step="any" value={materialDraft.densityKgM3||""} onChange={e=>setMaterialDraft({...materialDraft,densityKgM3:Math.max(0,Number(e.target.value)||0),densityUnit:"kg/m3"})} placeholder="Auto-filled from known grade or family"/><small>Stored in kg/m³. Exact grade density takes priority; family density is a typical reference and can be edited. Confirm against the mill certificate.</small></label>
           
