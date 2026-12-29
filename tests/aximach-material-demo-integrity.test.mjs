@@ -43,8 +43,9 @@ test("material master uses permanent family groups, kg/piece units and kg/m3 den
   assert.ok(catalogue.includes("kg/m³"));
 });
 
-test("Material Directory uses a compact radio-list stock shape dialog instead of oversized stock-shape artwork", () => {
+test("Material Directory uses compact radio-list stock selection and live dimension-labelled SVG diagrams", () => {
   const styles = read("../src/master-directory-design.css");
+  const diagram = read("../src/MaterialShapeDiagram.tsx");
   assert.ok(inventory.includes("materialShapePickerOpen"));
   assert.ok(inventory.includes('aria-haspopup="dialog"'));
   assert.ok(inventory.includes('role="dialog" aria-modal="true"'));
@@ -61,6 +62,14 @@ test("Material Directory uses a compact radio-list stock shape dialog instead of
   assert.ok(styles.includes("max-height:min(82dvh,720px)"));
   assert.ok(styles.includes("@media(max-width:640px)"));
   assert.ok(styles.includes(".material-shape-picker-radio"));
+  assert.ok(inventory.includes('import MaterialShapeDiagram from "./MaterialShapeDiagram"'));
+  assert.ok(inventory.includes('<MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>'));
+  assert.ok(diagram.includes('aria-label={shape+" cross-section with dimension arrows"}'));
+  assert.ok(diagram.includes('"I-beam / H-beam":[{mark:"A",label:"Overall height"},{mark:"B",label:"Flange width"},{mark:"T",label:"Web thickness"},{mark:"S",label:"Flange thickness"},{mark:"L",label:"Length"}]'));
+  assert.ok(diagram.includes('"Round bar":[{mark:"D",label:"Diameter"},{mark:"L",label:"Stock length"}]'));
+  assert.ok(diagram.includes('"Pipe":[{mark:"OD",label:"Outside diameter"},{mark:"ID",label:"Inside diameter"},{mark:"L",label:"Length"}]'));
+  assert.ok(styles.includes(".material-shape-diagram-canvas svg"));
+  assert.ok(styles.includes(".material-shape-dimension-key"));
 });
 
 test("new/edit amount fields stay blank and remain editable with the mobile decimal keyboard", () => {
