@@ -64,10 +64,14 @@ test("Material Directory uses compact radio-list stock selection and live dimens
   assert.ok(styles.includes(".material-shape-picker-radio"));
   assert.ok(inventory.includes('import MaterialShapeDiagram from "./MaterialShapeDiagram"'));
   assert.ok(inventory.includes('<MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>'));
+  assert.ok(inventory.includes('MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"][dimension.key]+" — "'));
+  assert.ok(inventory.includes('"I-beam / H-beam":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"}'));
   assert.ok(diagram.includes('aria-label={shape+" cross-section with dimension arrows"}'));
   assert.ok(diagram.includes('"I-beam / H-beam":[{mark:"A",label:"Overall height"},{mark:"B",label:"Flange width"},{mark:"T",label:"Web thickness"},{mark:"S",label:"Flange thickness"},{mark:"L",label:"Length"}]'));
   assert.ok(diagram.includes('"Round bar":[{mark:"D",label:"Diameter"},{mark:"L",label:"Stock length"}]'));
   assert.ok(diagram.includes('"Pipe":[{mark:"OD",label:"Outside diameter"},{mark:"ID",label:"Inside diameter"},{mark:"L",label:"Length"}]'));
+  assert.ok(diagram.includes('dim(180,124,223,124,"T",199,112)'));
+  assert.ok(diagram.includes('shape==="Angle"?198:shape==="Channel"?208:267'));
   assert.ok(styles.includes(".material-shape-diagram-canvas svg"));
   assert.ok(styles.includes(".material-shape-dimension-key"));
 });
