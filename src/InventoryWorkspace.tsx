@@ -6,6 +6,7 @@ import { getFinalProductionOperation, getRequiredRouteOperations } from "./produ
 import { buildBomMaterialIssuePlan, buildMaterialConsumptionPlan, getInventoryStockBalance, validateMaterialConsumptionQuantities } from "./inventoryLedger.mjs";
 import SearchablePicker from "./SearchablePicker";
 import PartMaterialCostingPanel from "./PartMaterialCostingPanel";
+import MaterialShapeDiagram from "./MaterialShapeDiagram";
 
 type InventoryNavigationContext = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string; materialId?:string; subtab?:string; searchText?:string };
 type Props = { onBack: () => void; onNotice: (value: string) => void; notice: string; onSelectModule: (id: string, context?: InventoryNavigationContext) => void; initialContext?: InventoryNavigationContext };
@@ -659,6 +660,7 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
             </button>
           </div>
           <label>Dimension unit<select value={materialDraft.dimensionUnit||"mm"} onChange={e=>setMaterialDraft({...materialDraft,dimensionUnit:e.target.value as "mm"|"inch"})}><option value="mm">Millimetres (mm)</option><option value="inch">Inches (in)</option></select></label>
+          <MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>
           {directoryDimensionFields.map(dimension=><label key={dimension.key}>{dimension.label.replace(/\(mm\)/,"("+(materialDraft.dimensionUnit||"mm")+")")}<input type="number" min="0" step="any" value={materialDraft.dimensions?.[dimension.key]??""} onChange={e=>setMaterialDraft({...materialDraft,dimensions:{...(materialDraft.dimensions||{}),[dimension.key]:Math.max(0,Number(e.target.value)||0)}})} placeholder="Optional"/></label>)}
           <label>Stock unit *<select value={materialDraft.unit==="kg"?"kg":"piece"} onChange={e=>setMaterialDraft({...materialDraft,unit:e.target.value,priceUnit:e.target.value==="piece"?"piece":"kg"})}><option value="kg">Kilogram (kg)</option><option value="piece">Piece / each</option></select></label>
           <label>Density (kg/m³)<input type="number" min="0" step="any" value={materialDraft.densityKgM3||""} onChange={e=>setMaterialDraft({...materialDraft,densityKgM3:Math.max(0,Number(e.target.value)||0),densityUnit:"kg/m3"})} placeholder="Auto-filled from known grade or family"/><small>Stored in kg/m³. Exact grade density takes priority; family density is a typical reference and can be edited. Confirm against the mill certificate.</small></label>
