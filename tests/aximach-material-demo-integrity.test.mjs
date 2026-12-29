@@ -43,6 +43,26 @@ test("material master uses permanent family groups, kg/piece units and kg/m3 den
   assert.ok(catalogue.includes("kg/m³"));
 });
 
+test("Material Directory uses a compact radio-list stock shape dialog instead of oversized stock-shape artwork", () => {
+  const styles = read("../src/master-directory-design.css");
+  assert.ok(inventory.includes("materialShapePickerOpen"));
+  assert.ok(inventory.includes('aria-haspopup="dialog"'));
+  assert.ok(inventory.includes('role="dialog" aria-modal="true"'));
+  assert.ok(inventory.includes('role="radiogroup" aria-label="Stock shape options"'));
+  assert.ok(inventory.includes('type="radio" name="aximach-material-stock-shape"'));
+  assert.ok(inventory.includes("onChange={()=>chooseMaterialShape(shape)}"));
+  assert.ok(inventory.includes('setMaterialDraft(current=>({...current,shapeType:shape}))'));
+  assert.ok(inventory.includes('if(event.key==="Escape")setMaterialShapePickerOpen(false)'));
+  assert.ok(!inventory.includes('<label>Stock shape<select'));
+  for (const shape of ["Sheet","Plate","Coil","Pipe","Round tube","Square tube","Rectangular tube","Angle","Channel","I-beam / H-beam","T-section","Billet","Bloom","Slab"]) {
+    assert.ok(inventory.includes('"'+shape+'"'), "shape option must remain available: "+shape);
+  }
+  assert.ok(styles.includes(".material-shape-picker-options"));
+  assert.ok(styles.includes("max-height:min(82dvh,720px)"));
+  assert.ok(styles.includes("@media(max-width:640px)"));
+  assert.ok(styles.includes(".material-shape-picker-radio"));
+});
+
 test("new/edit amount fields stay blank and remain editable with the mobile decimal keyboard", () => {
   assert.ok(quickCreate.includes('const [rate,setRate]=useState("")'));
   assert.ok(quickCreate.includes('type="text" inputMode="decimal" value={rate}'));
