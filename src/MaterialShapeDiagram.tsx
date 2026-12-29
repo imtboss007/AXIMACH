@@ -40,7 +40,7 @@ const ShapeDrawing=({shape}:{shape:string})=>{
   const isHollow=["Pipe","Round tube","Coil"].includes(shape);
   const isCoil=shape==="Coil";
   return <g>
-   {isCoil?<>{ring(258,124,78,35)}<path d="M340 56 H470 V192 H340" fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".35"/>{dim(258,37,258,211,"OD",300,43)}{dim(258,89,258,159,"ID",300,119)}{dim(365,217,505,217,"W",430,209)}</>:isHollow?ring(258,124,83,42):<circle cx="258" cy="124" r="82" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>}
+   {isCoil?<>{ring(258,124,78,35)}<path d="M340 56 H470 V192 H340" fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".35"/>{dim(258,37,258,211,"OD",300,43)}{dim(258,89,258,159,"ID",300,119)}{dim(180,124,223,124,"T",199,112)}{dim(365,217,505,217,"W",430,209)}</>:isHollow?ring(258,124,83,42):<circle cx="258" cy="124" r="82" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>}
    {!isCoil&&dim(350,42,350,206,isHollow?"OD":"D",374,128)}
    {isHollow&&!isCoil&&dim(218,124,300,124,"ID",258,113)}
    {dim(405,72,500,72,"L",455,60)}
@@ -61,7 +61,7 @@ const ShapeDrawing=({shape}:{shape:string})=>{
   return <g><path d={path} fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
    {dim(445,38,445,210,"A",463,128)}
    {dim(178,232,398,232,"B",288,223)}
-   {dim(shape==="Angle"?244:shape==="Channel"?208:267,125,shape==="Angle"?244:shape==="Channel"?248:309,125,"T",shape==="Angle"?252:shape==="Channel"?228:288,115)}
+   {dim(shape==="Angle"?198:shape==="Channel"?208:267,shape==="Angle"?198:shape==="Channel"?248:309,shape==="Angle"?244:shape==="Channel"?248:309,shape==="Angle"?80:125,"T",shape==="Angle"?221:shape==="Channel"?228:288,shape==="Angle"?70:115)}
    {dim(425,38,425,76,"S",437,62)}
    {dim(465,82,530,82,"L",496,70)}
   </g>;
