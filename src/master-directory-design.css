@@ -4809,3 +4809,18 @@ div>.vendor-type-tag,
   .material-shape-diagram-canvas svg{max-height:205px}
   .material-shape-dimension text{font-size:15px}
 }
+
+/* The revised I/H-beam end view and separate longitudinal view need a little more
+   vertical room on narrow screens; preserve the complete vector, never crop arrows. */
+.material-shape-diagram-canvas svg{max-height:270px!important;max-width:100%!important}
+.material-shape-length-view .material-shape-view-title{
+  fill:var(--ax-theme-muted,#adbdc9);font-size:10px;font-weight:800;letter-spacing:.08em;text-anchor:middle
+}
+.material-shape-length-view .material-shape-length-dimension{
+  stroke:var(--ax-theme-muted,#afc0cc);stroke-width:1.35;fill:none
+}
+.material-shape-length-view .material-shape-length-label{
+  fill:var(--ax-theme-accent,#58c4e1);font-size:13px;font-weight:850;text-anchor:middle;
+  paint-order:stroke;stroke:var(--ax-theme-panel,#18232d);stroke-width:3px;stroke-linejoin:round
+}
+@media(max-width:520px){.material-shape-diagram-canvas svg{max-height:248px!important}}
