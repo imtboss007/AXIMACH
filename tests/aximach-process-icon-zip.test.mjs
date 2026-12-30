@@ -2,25 +2,25 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-test("AXIMACH ZIP icon importer extracts the 774 supplied WebP assets into offline IndexedDB storage", async () => {
+test("AXIMACH packages the 774-icon WebP library as a built-in asset and seeds offline storage automatically", async () => {
   const store = await readFile(new URL("../src/processIconZipStore.ts", import.meta.url), "utf8");
   const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
   const manifest = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
 
-  assert.match(store, /metadata\/asset-index\.csv/);
-  assert.match(store, /metadata\/manifest\.json/);
-  assert.match(store, /result\.length!==774/);
-  assert.match(store, /at\("webpPath"\)>=0\?at\("webpPath"\):at\("path"\)/);
-  assert.match(store, /new DecompressionStream\("deflate-raw"/);
-  assert.match(store, /new Blob\(\[imageBytes\],\{type:"image\/webp"\}\)/);
-  assert.match(store, /indexedDB\.open\(DB_NAME,DB_VERSION\)/);
-  assert.match(store, /Math\.max\(0,file\.size-65557\)/);
-  assert.match(store, /entry\.flags&1/);
-  assert.match(store, /webpPath\.includes\("\.\."\)/);
-  assert.match(picker, /Import supplied AXIMACH icon ZIP/);
-  assert.match(picker, /listImportedProcessIcons/);
-  assert.match(picker, /getImportedProcessIconAsset/);
-  assert.match(picker, /774 individual WebP illustrations/);
+  assert.match(store, /ensureBundledProcessIconLibrary/);
+  assert.match(store, /aximach-icons\\/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1\\.zip/);
+  assert.match(store, /The built-in 774-icon library is not present in this application package/);
+  assert.match(store, /importProcessIconLibraryZip\\(file,onProgress\\)/);
+  assert.match(store, /result\\.length!==774/);
+  assert.match(store, /at\\("webpPath"\\)>=0\\?at\\("webpPath"\\):at\\("path"\\)/);
+  assert.match(store, /new DecompressionStream\\("deflate-raw"/);
+  assert.match(store, /indexedDB\\.open\\(DB_NAME,DB_VERSION\\)/);
+  assert.match(store, /webpPath\\.includes\\("\.\."\\)/);
+  assert.match(picker, /ensureBundledProcessIconLibrary/);
+  assert.match(picker, /All 774 bundled WebP illustrations are ready offline/);
+  assert.doesNotMatch(picker, /Import supplied AXIMACH icon ZIP/);
+  assert.doesNotMatch(picker, /type="file" accept="\\.zip/);
+  assert.match(picker, /Bundled 512×512 WebP/);
   assert.match(manifest, /mapImportedProcessIcon/);
 });
 
