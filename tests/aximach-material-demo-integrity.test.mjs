@@ -66,6 +66,7 @@ test("Material Directory uses compact radio-list stock selection and live dimens
   assert.ok(inventory.includes('<MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>'));
   assert.ok(inventory.includes('MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"][dimension.key]+" — "'));
   assert.ok(inventory.includes('"I-beam / H-beam":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"}'));
+  assert.ok(inventory.includes('"I-beam / H-beam":[{key:"height",label:"Overall height (mm)"},{key:"flangeWidth",label:"Flange width (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}]'));
   assert.ok(diagram.includes('aria-label={shape+" cross-section with dimension arrows"}'));
   assert.ok(diagram.includes('"I-beam / H-beam":[{mark:"A",label:"Overall height"},{mark:"B",label:"Flange width"},{mark:"T",label:"Web thickness"},{mark:"S",label:"Flange thickness"},{mark:"L",label:"Length"}]'));
   assert.ok(diagram.includes('"Round bar":[{mark:"D",label:"Diameter"},{mark:"L",label:"Stock length"}]'));
