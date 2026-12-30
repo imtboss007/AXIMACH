@@ -128,3 +128,77 @@ No production dependency was added. No new repository or branch was created. No 
 ## 6. Completion rule
 
 This file is an honest starting register. Sections marked NOT INVESTIGATED, BLOCKED, PARTIALLY IMPLEMENTED or FAILED must remain open until evidence closes them. Do not convert a research item, source catalogue, test name, pending workflow or documentation row into a claim of implemented and working software.
+
+
+---
+
+## 0. Current live continuation refresh — 30 December 2026
+
+This section supersedes stale workflow/head observations in the initial 23 December snapshot for the current AXIMACH1 continuation. Earlier historical records remain unchanged.
+
+| Field | Verified current value |
+|---|---|
+| Repository | `imtboss007/AXIMACH` |
+| Working branch | `feat/aximach-creative-technique-intelligence` |
+| Current head before this documentation refresh | `e032cafb442f19aea1981e9beef8a1a25e1ced4a` |
+| Open pull request | [#34 — AXIMACH: dashboard visual system and UX principles implementation](https://github.com/imtboss007/AXIMACH/pull/34) |
+| PR state | OPEN / DRAFT / NOT MERGED; base `feat/universal-module-experience-engine` |
+| Latest build workflow | [Run #7812 / ID 52712475462](https://github.com/imtboss007/AXIMACH/actions/runs/52712475462), push event on current head |
+| Deployment / merge | Not performed or authorised |
+
+### Latest exact-head Actions results
+
+| Job | Result | Evidence |
+|---|---|---|
+| Dependency security audit | TESTED AND PASSED | Exact-head job completed successfully. |
+| Manufacturing and module regression suite | FAILED | The icon-library preparer cannot find the expected source archive; test execution is blocked before the intended full suite. |
+| Web application build | FAILED | `prebuild` calls `prepare:process-icon-library`, which stops because the archive is absent. |
+| Windows installer | FAILED | Packaging calls the same preparer and stops before installer output. |
+| Android APK | FAILED | Web asset build stops at the same preparer, so Android platform/sync/APK steps are skipped. |
+| Android 12 emulator acceptance | SKIPPED | Upstream APK job did not produce a package to install. |
+| Optional GitHub Pages preview | SKIPPED | Not an acceptance result. |
+
+**Confirmed common root cause:** the latest feature-branch tree contains only `assets/.gitkeep`; it does not contain `assets/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`. The preparer logs explicitly report the missing 774-image WebP archive. The Windows, Android and web failures are downstream of that same prerequisite; they are not evidence of four unrelated code defects.
+
+### Archive evidence — locally inspected Library file
+
+The user's Library copy was materialized and checked independently on 30 December 2026:
+
+- Exact size: **13,178,245 bytes**.
+- SHA-256: `222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4`, matching the constants in `scripts/prepare-process-icon-library.mjs`.
+- 774 WebP files; 774 asset-index rows; 28 manifest families whose `iconCount` values sum to 774.
+- All 774 paths exist in the archive, all 774 have valid RIFF/WEBP signatures, and all 774 decode as 512×512 WebP images.
+- No archive corruption or image-level validation defect was found.
+
+**Repository upload remains BLOCKED:** the connected GitHub text-file interface cannot transfer a local binary ZIP, and the container has no outbound DNS/network route for a direct Git push. The previous user screenshot reports that TinyFish browser upload was blocked by its separate negative wallet balance. No paid top-up was made or is authorised. The archive has been verified, but it has **not** been committed to GitHub.
+
+### V11 status overlay after current inspection
+
+| V11 area | Current status | Evidence / next action |
+|---|---|---|
+| 03 — Zero-omission and requirement indexing | PARTIALLY IMPLEMENTED | The 72-section V11 index exists. The additive [supplemental image register](SUPPLEMENTAL_IMAGE_REFERENCE_REQUIREMENT_REGISTER.md) now records all 124 Image 1–9 leaf entries. Broader subsection/source leaf indexing remains open. |
+| 05 — Repository inspection | PARTIALLY IMPLEMENTED | Repository, branch, current head, PR #34, relevant workflow, package manifest, icon preparer, acceptance tests and exact-head Actions logs inspected. Full application-wide audit remains open. |
+| 06 — Hang prevention | EXISTING AND WORKING | Targeted GitHub API, symbol and log inspection used; no repository-wide source dump. |
+| 07 — Change protection | EXISTING AND WORKING | Existing feature branch only; no merge, deployment, release, force-push or destructive change. |
+| 23 — Source/licence verification | PARTIALLY IMPLEMENTED | Current dependencies and source register inspected; the entire candidate catalogue has not been freshly revalidated. |
+| 54 — Security | PARTIALLY IMPLEMENTED | Exact-head dependency audit passed. This is not a complete security certification. |
+| 55 — Automated testing | FAILED / BLOCKED | Latest manufacturing regression job fails at the missing archive precondition; downstream tests are not run. |
+| 56 — GitHub Actions | FAILED | Exact-head build-and-packages run #7812 has the failed/skipped jobs shown above. |
+| 58–59 — Documentation and traceability | PARTIALLY IMPLEMENTED | Existing V8/V11 documentation retained; all 124 supplemental image-reference items are indexed. Per-item implementation/evidence assessment is still outstanding. |
+| 64 — Execution sequence | PARTIALLY IMPLEMENTED | Repository inspection and root-cause diagnosis complete; binary upload and exact-head regression remain. |
+| 65 — Final acceptance | FAILED | Web, Windows, Android and manufacturing acceptance are not green; no release-ready claim is permitted. |
+| 66–72 — Final reporting | PARTIALLY IMPLEMENTED | Current branch, PR, latest run, root cause and archive checksum recorded; delivery remains blocked pending binary upload and downstream validation. |
+
+### Same-work task ledger
+
+| ID | Task | Status | Next action |
+|---|---|---|---|
+| AXI-ICON-01 | Verify supplied 774-icon archive | TESTED AND PASSED | Preserve exact size/hash; do not substitute another ZIP. |
+| AXI-ICON-02 | Add ZIP at `assets/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip` | BLOCKED | Upload the already verified 13,178,245-byte file to the existing branch. |
+| AXI-ICON-03 | Run `prepare:process-icon-library` and confirm 774 generated assets/catalogue entries | PENDING | Requires AXI-ICON-02. |
+| AXI-CI-04 | Rerun all relevant GitHub Actions and inspect exact logs | PENDING | Requires AXI-ICON-02; fix only new failures after the common blocker is removed. |
+| AXI-PKG-05 | Verify Windows installer and Android APK artifacts and checksums | PENDING | Requires successful web build and package jobs. |
+| AXI-OFFLINE-06 | Verify all 774 icons in Process Directory and Icon Studio with network disabled | PENDING | Requires packaged assets and app/browser verification. |
+| AXI-V11-07 | Assess the 124 supplemental reference entries item by item | IN PROGRESS | Use the new register; do not blanket-implement optional patterns or tools. |
+
+**No APK or EXE is ready as of this refresh.** No branch merge, production deployment, public release, paid API, paid browser-wallet top-up or dependency expansion is authorised.
