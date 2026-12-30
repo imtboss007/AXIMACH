@@ -28,8 +28,8 @@ export const MATERIAL_SHAPE_DIAGRAM_KEYS: Record<string, MaterialDimensionKey[]>
   "Chequered plate": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Base thickness" }],
   "Expanded metal / mesh": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Strand thickness" }],
   "Custom profile": [{ mark: "B", label: "Envelope width" }, { mark: "H", label: "Envelope height" }, { mark: "T", label: "Reference section thickness" }, { mark: "L", label: "Stock length" }],
-  "Cut blank": [{ mark: "B", label: "Width" }, { mark: "H", label: "Height" }, { mark: "T", label: "Thickness" }, { mark: "L", label: "Length" }],
-  "Other": [{ mark: "B", label: "Width" }, { mark: "H", label: "Height" }, { mark: "T", label: "Thickness" }, { mark: "L", label: "Length" }]
+  "Cut blank": [{ mark: "B", label: "Blank width" }, { mark: "L", label: "Blank length" }, { mark: "T", label: "Blank thickness" }],
+  "Other": [{ mark: "B", label: "Envelope width" }, { mark: "H", label: "Envelope height" }, { mark: "T", label: "Section depth / thickness" }, { mark: "L", label: "Stock length" }]
 };
 
 type Props = { shape: string; unit?: "mm" | "inch" };
@@ -86,8 +86,8 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
   // Round solid sections: diameter is read through the centre; length is a separate elevation.
   if (["Round bar","Wire","Wire rod"].includes(shape)) return <g>
     <circle cx="160" cy="150" r="66" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>
-    <Dim x1={88} y1={150} x2={232} y2={150} label="D" tx={160} ty={138}/>
-    <Witness x1={88} y1={150} x2={88} y2={225}/><Witness x1={232} y1={150} x2={232} y2={225}/>
+    <Dim x1={94} y1={150} x2={226} y2={150} label="D" tx={160} ty={138}/>
+    <Witness x1={94} y1={150} x2={94} y2={225}/><Witness x1={226} y1={150} x2={226} y2={225}/>
     <LengthElevation />
     <text x="160" y="245" className="material-shape-diagram-note">END VIEW</text>
   </g>;
@@ -125,17 +125,24 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
       <text x="160" y="61" className="material-shape-view-title">PLAN VIEW</text>
       <Rect x={72} y={83} w={178} h={126}/>
       {shape === "Perforated sheet" && Array.from({length:4},(_,i)=>Array.from({length:6},(_,j)=><circle key={i+"-"+j} cx={88+j*29} cy={99+i*28} r="4.5" fill="var(--ax-theme-panel,#18232d)" stroke="currentColor" strokeWidth="1"/>))}
-      {shape === "Chequered plate" && Array.from({length:5},(_,i)=><path key={i} d={`M ${86+i*33} 84 l11 11 h-11 Z`} fill="currentColor" opacity=".25"/>)}
-      {shape === "Expanded metal / mesh" && <path d="M78 95 l166 105 M78 125 l132 84 M112 84 l138 88 M78 195 l166 -105 M112 209 l138 -88" className="material-shape-detail-lines"/>}
+      {shape === "Chequered plate" && Array.from({length:5},(_,i)=><g key={i} fill="currentColor" opacity=".28"><path d={`M ${82+i*34} 95 l12 -8 12 8 -12 8 Z`}/><path d={`M ${82+i*34} 135 l12 -8 12 8 -12 8 Z`}/><path d={`M ${82+i*34} 175 l12 -8 12 8 -12 8 Z`}/></g>)}
+      {shape === "Expanded metal / mesh" && <path d="M78 112 L104 88 L130 112 L156 88 L182 112 L208 88 L244 120 M78 160 L104 136 L130 160 L156 136 L182 160 L208 136 L244 168 M78 208 L104 184 L130 208 L156 184 L182 208 L208 184 L244 216 M78 112 L78 160 L104 184 L104 136 L130 112 L130 160 L156 184 L156 136 L182 112 L182 160 L208 184 L208 136 L244 120 L244 168" className="material-shape-detail-lines"/>}
       <Dim x1={72} y1={64} x2={250} y2={64} label="W" tx={161} ty={54}/>
       <Witness x1={72} y1={64} x2={72} y2={83}/><Witness x1={250} y1={64} x2={250} y2={83}/>
       <Dim x1={273} y1={83} x2={273} y2={209} label="L" tx={288} ty={150}/>
       <Witness x1={250} y1={83} x2={278} y2={83}/><Witness x1={250} y1={209} x2={278} y2={209}/>
       <g className="material-shape-thickness-detail">
         <text x="440" y="73" className="material-shape-view-title">EDGE VIEW</text>
-        <Rect x={370} y={135} w={150} h={isPlate?26:12}/>
-        <Dim x1={535} y1={135} x2={535} y2={135+(isPlate?26:12)} label="T" tx={548} ty={150}/>
-        <Witness x1={520} y1={135} x2={540} y2={135}/><Witness x1={520} y1={135+(isPlate?26:12)} x2={540} y2={135+(isPlate?26:12)}/>
+        {shape === "Chequered plate" ? <>
+          <Rect x={370} y={143} w={150} h={18}/>
+          {Array.from({length:5},(_,i)=><path key={i} d={`M ${378+i*28} 143 l7 -8 7 8 Z`} fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="1"/> )}
+          <Dim x1={535} y1={143} x2={535} y2={161} label="T" tx={548} ty={155}/>
+          <Witness x1={520} y1={143} x2={540} y2={143}/><Witness x1={520} y1={161} x2={540} y2={161}/>
+        </> : <>
+          <Rect x={370} y={135} w={150} h={isPlate?26:12}/>
+          <Dim x1={535} y1={135} x2={535} y2={135+(isPlate?26:12)} label="T" tx={548} ty={150}/>
+          <Witness x1={520} y1={135} x2={540} y2={135}/><Witness x1={520} y1={135+(isPlate?26:12)} x2={540} y2={135+(isPlate?26:12)}/>
+        </>}
       </g>
       <text x="160" y="245" className="material-shape-diagram-note">PLAN: WIDTH × LENGTH</text>
     </g>;
@@ -327,7 +334,8 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
   if (shape === "Custom profile") return <g>
     <text x="160" y="61" className="material-shape-view-title">CUSTOM SECTION · ENVELOPE ONLY</text>
     <rect x="72" y="83" width="178" height="126" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="7 5"/>
-    <path d="M88 98 H218 V124 H187 V181 H142 V196 H88 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
+    <text x="161" y="142" className="material-shape-diagram-note">PROFILE GEOMETRY</text>
+    <text x="161" y="158" className="material-shape-diagram-note">NOT DEFINED</text>
     <Dim x1={72} y1={64} x2={250} y2={64} label="B" tx={161} ty={54}/>
     <Witness x1={72} y1={64} x2={72} y2={83}/><Witness x1={250} y1={64} x2={250} y2={83}/>
     <Dim x1={273} y1={83} x2={273} y2={209} label="H" tx={288} ty={150}/>
