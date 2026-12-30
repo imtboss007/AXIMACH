@@ -111,8 +111,8 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   assert.ok(diagram.includes('shape === "I-beam / H-beam"'));
   assert.ok(diagram.includes('shape === "T-section"'));
   assert.ok(diagram.includes('M80 64 H300 V98 H211 V216 H300 V250 H80 V216 H169 V98 H80 Z'));
-  assert.ok(diagram.includes('<line x1="169" y1="157" x2="211" y2="157"'));
-  assert.ok(diagram.includes('<line x1="54" y1="64" x2="54" y2="98"'));
+  assert.ok(diagram.includes('<Dim x1={169} y1={157} x2={211} y2={157} label="T"'));
+  assert.ok(diagram.includes('<Dim x1={54} y1={64} x2={54} y2={98} label="S"'));
   assert.ok(diagram.includes('className="material-shape-length-view"'));
   // Billet/bloom, slab, cast/forged envelope, mesh and custom-profile cases all have dedicated views.
   assert.ok(diagram.includes('shape === "Billet" || shape === "Bloom"'));
