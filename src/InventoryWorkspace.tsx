@@ -26,7 +26,7 @@ const MATERIAL_DIMENSIONS_BY_SHAPE: Record<string, Array<{key:string;label:strin
   "Flat bar":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
   "Sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
   "Plate":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
-  "Coil":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"outerDiameter",label:"Coil OD (mm)"},{key:"innerDiameter",label:"Coil ID (mm)"}],
+  "Coil":[{key:"outerDiameter",label:"Outside diameter (OD, mm)"},{key:"innerDiameter",label:"Inside diameter (ID, mm)"},{key:"width",label:"Coil width (mm)"},{key:"thickness",label:"Strip thickness (mm)"}],
   "Pipe":[{key:"outerDiameter",label:"Outer diameter / OD (mm)"},{key:"innerDiameter",label:"Inner diameter / ID (mm)"},{key:"length",label:"Length (mm)"}],
   "Round tube":[{key:"outerDiameter",label:"Outer diameter / OD (mm)"},{key:"innerDiameter",label:"Inner diameter / ID (mm)"},{key:"length",label:"Length (mm)"}],
   "Square tube":[{key:"outerWidth",label:"Outer side (mm)"},{key:"wallThickness",label:"Wall thickness (mm)"},{key:"length",label:"Length (mm)"}],
@@ -40,12 +40,19 @@ const MATERIAL_DIMENSIONS_BY_SHAPE: Record<string, Array<{key:string;label:strin
   "Billet":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"length",label:"Length (mm)"}],
   "Bloom":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"length",label:"Length (mm)"}],
   "Slab":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
-  "Cut blank":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]
+  "Casting":[{key:"width",label:"Overall envelope width (mm)"},{key:"height",label:"Overall envelope height (mm)"},{key:"thickness",label:"Section thickness (mm)"},{key:"length",label:"Length / depth (mm)"}],
+  "Forging":[{key:"width",label:"Overall envelope width (mm)"},{key:"height",label:"Overall envelope height (mm)"},{key:"thickness",label:"Section thickness (mm)"},{key:"length",label:"Length / depth (mm)"}],
+  "Perforated sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
+  "Chequered plate":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Base thickness (mm)"}],
+  "Expanded metal / mesh":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Strand thickness (mm)"}],
+  "Custom profile":[{key:"width",label:"Overall profile width (mm)"},{key:"length",label:"Length (mm)"}],
+  "Cut blank":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
+  "Other":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]
 };
 const MATERIAL_DIMENSION_MARKS:Record<string,Record<string,string>>={
  "Round bar":{diameter:"D",length:"L"},"Square bar":{width:"A",length:"L"},"Hexagonal bar":{acrossFlats:"AF",length:"L"},
  "Flat bar":{width:"B",thickness:"T",length:"L"},"Sheet":{width:"W",length:"L",thickness:"T"},"Plate":{width:"W",length:"L",thickness:"T"},
- "Coil":{width:"W",thickness:"T",outerDiameter:"OD",innerDiameter:"ID"},"Pipe":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},"Round tube":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},
+ "Coil":{outerDiameter:"OD",innerDiameter:"ID",width:"W",thickness:"T"},"Pipe":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},"Round tube":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},
  "Square tube":{outerWidth:"A",wallThickness:"T",length:"L"},"Rectangular tube":{outerWidth:"B",outerHeight:"H",wallThickness:"T",length:"L"},
  "Angle":{legA:"A",legB:"B",thickness:"T",length:"L"},"Channel":{height:"A",width:"B",webThickness:"T",flangeThickness:"S",length:"L"},
  "I-beam / H-beam":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"},"T-section":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"},
