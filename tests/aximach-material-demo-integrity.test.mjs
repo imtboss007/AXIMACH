@@ -88,18 +88,24 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   assert.ok(diagram.includes('["Round bar","Wire","Wire rod"].includes(shape)'));
   assert.ok(diagram.includes('<circle cx="160" cy="150" r="66"'));
   assert.ok(diagram.includes('label="D"'));
+  assert.ok(diagram.includes('<Dim x1={94} y1={150} x2={226} y2={150} label="D"'));
+  assert.ok(!diagram.includes('<Dim x1={88} y1={150} x2={232} y2={150} label="D"'));
   assert.ok(diagram.includes('label="AF"'));
   // AF on the regular hexagon is measured between opposing vertical flats, not along one flat edge.
   assert.ok(diagram.includes('<Dim x1={102} y1={246} x2={218} y2={246} label="AF"'));
   assert.ok(!diagram.includes('<Dim x1={242} y1={110} x2={242} y2={190} label="AF"'));
   // A cut blank has exactly plan width, plan length and edge thickness; no redundant height field.
   assert.ok(diagram.includes('if (shape === "Cut blank")'));
+  assert.ok(diagram.includes('RECTANGULAR CUT BLANK · WIDTH × LENGTH × THICKNESS'));
+  assert.ok(diagram.includes('"Cut blank": [{ mark: "B", label: "Blank width" }, { mark: "L", label: "Blank length" }, { mark: "T", label: "Blank thickness" }]'));
   assert.ok(diagram.includes('label="B" tx={161} ty={54}'));
   assert.ok(diagram.includes('label="L" tx={288} ty={150}'));
   assert.ok(diagram.includes('label="T" tx={548} ty={151}'));
   // Custom and Other shapes disclose that their outlines are envelope sketches, not exact profiles.
   assert.ok(diagram.includes('CUSTOM SECTION · ENVELOPE ONLY'));
-  assert.ok(diagram.includes('SCHEMATIC OUTLINE ONLY · USE THE ACTUAL PROFILE DRAWING FOR PRODUCTION'));
+  assert.ok(diagram.includes('PROFILE GEOMETRY'));
+  assert.ok(diagram.includes('NOT DEFINED'));
+  assert.ok(!diagram.includes('M88 98 H218 V124 H187'));
   assert.ok(diagram.includes('GENERIC STOCK ENVELOPE'));
   assert.ok(diagram.includes('GENERIC ENVELOPE ONLY · SELECT A SPECIFIC PROFILE WHERE POSSIBLE'));
   assert.ok(inventory.includes('"Custom profile":{width:"B",height:"H",thickness:"T",length:"L"}'));
@@ -143,6 +149,9 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   assert.ok(diagram.includes('shape === "Perforated sheet"'));
   assert.ok(diagram.includes('shape === "Chequered plate"'));
   assert.ok(diagram.includes('shape === "Expanded metal / mesh"'));
+  assert.ok(diagram.includes('L104 88 L130 112'));
+  assert.ok(diagram.includes('shape === "Chequered plate" ? <>'));
+  assert.ok(diagram.includes('label="T" tx={548} ty={155}'));
   assert.ok(diagram.includes('shape === "Custom profile"'));
   assert.ok(diagram.includes('ENVELOPE REFERENCE ONLY'));
   assert.ok(diagram.includes('viewBox="0 0 560 300"'));
