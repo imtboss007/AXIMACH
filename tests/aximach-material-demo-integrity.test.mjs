@@ -72,6 +72,7 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   for (const shape of allShapes) {
     assert.ok(inventory.includes('"'+shape+'":['), "editable dimensions missing for "+shape);
     assert.ok(diagram.includes('"'+shape+'": ['), "dimension key missing from diagram for "+shape);
+    assert.ok(inventory.includes('"'+shape+'":{'), "dimension-letter mapping missing for "+shape);
   }
 
   // Input identity/order must match the diagram key for all non-default stock families.
@@ -100,6 +101,10 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   assert.ok(diagram.includes('MAGNIFIED STRIP EDGE'));
   assert.ok(diagram.includes('label="OD"'));
   assert.ok(diagram.includes('label="ID"'));
+  assert.ok(diagram.includes('<Dim x1={254} y1={64} x2={254} y2={220} label="OD"'));
+  assert.ok(diagram.includes('<Dim x1={126} y1={142} x2={194} y2={142} label="ID"'));
+  assert.ok(diagram.includes('<Dim x1={260} y1={74} x2={260} y2={226} label="OD"'));
+  assert.ok(diagram.includes('<Dim x1={117} y1={150} x2={203} y2={150} label="ID"'));
   // Hollow pipe/tube and square/rectangular hollow sections show wall boundaries and wall thickness.
   assert.ok(diagram.includes('shape === "Pipe" || shape === "Round tube"'));
   assert.ok(diagram.includes('shape === "Square tube"'));
@@ -108,6 +113,7 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   // Open and structural profiles use geometry-anchored A/B/T/S dimensions and separate L elevations.
   assert.ok(diagram.includes('shape === "Angle"'));
   assert.ok(diagram.includes('shape === "Channel"'));
+  assert.ok(diagram.includes('<Dim x1={260} y1={82} x2={260} y2={116} label="S"'));
   assert.ok(diagram.includes('shape === "I-beam / H-beam"'));
   assert.ok(diagram.includes('shape === "T-section"'));
   assert.ok(diagram.includes('M80 64 H300 V98 H211 V216 H300 V250 H80 V216 H169 V98 H80 Z'));
