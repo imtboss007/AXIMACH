@@ -131,7 +131,10 @@ for (const row of rows.slice(1)) {
   writeFileSync(target, bytes);
   assets.push({ id: "zip:" + id, name, family, familyTitle: familyTitles.get(family) || family, aliases: [], webpPath: "aximach-icons/" + relative, sourceFile });
 }
-if (assets.length !== 774 || manifest.assetCount !== 774) fail("Expected 774 WebP assets, extracted " + assets.length + ".");
+const manifestIconCount = (manifest.families || []).reduce((sum, family) => sum + Number(family.iconCount || 0), 0);
+if (assets.length !== 774 || manifestIconCount !== 774) {
+  fail("Expected 774 WebP assets and 774 manifest family entries; extracted " + assets.length + " images and found " + manifestIconCount + " manifest entries.");
+}
 mkdirSync(path.join(outputRoot, "metadata"), { recursive: true });
 writeFileSync(path.join(outputRoot, "metadata", "asset-index.csv"), readEntry(csvEntry));
 writeFileSync(path.join(outputRoot, "metadata", "manifest.json"), readEntry(manifestEntry));
