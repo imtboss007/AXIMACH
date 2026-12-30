@@ -80,14 +80,30 @@ test("Material Directory stock-shape picker and every engineering diagram stay a
   assert.ok(inventory.includes('"I-beam / H-beam":[{key:"height",label:"Overall height (mm)"},{key:"flangeWidth",label:"Flange width (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}]'));
   assert.ok(inventory.includes('"Casting":[{key:"width",label:"Overall envelope width (mm)"},{key:"height",label:"Overall envelope height (mm)"},{key:"thickness",label:"Section thickness (mm)"},{key:"length",label:"Length / depth (mm)"}]'));
   assert.ok(inventory.includes('"Perforated sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}]'));
-  assert.ok(inventory.includes('"Custom profile":[{key:"width",label:"Overall profile width (mm)"},{key:"length",label:"Length (mm)"}]'));
-  assert.ok(inventory.includes('"Other":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]'));
+  assert.ok(inventory.includes('"Custom profile":[{key:"width",label:"Envelope width (mm)"},{key:"height",label:"Envelope height (mm)"},{key:"thickness",label:"Reference section thickness (mm)"},{key:"length",label:"Stock length (mm)"}]'));
+  assert.ok(inventory.includes('"Cut blank":[{key:"width",label:"Blank width (mm)"},{key:"length",label:"Blank length (mm)"},{key:"thickness",label:"Blank thickness (mm)"}]'));
+  assert.ok(inventory.includes('"Other":[{key:"width",label:"Envelope width (mm)"},{key:"height",label:"Envelope height (mm)"},{key:"thickness",label:"Section depth / thickness (mm)"},{key:"length",label:"Stock length (mm)"}]'));
 
   // Round, square and hexagonal bar end views plus separate longitudinal L views.
   assert.ok(diagram.includes('["Round bar","Wire","Wire rod"].includes(shape)'));
   assert.ok(diagram.includes('<circle cx="160" cy="150" r="66"'));
   assert.ok(diagram.includes('label="D"'));
   assert.ok(diagram.includes('label="AF"'));
+  // AF on the regular hexagon is measured between opposing vertical flats, not along one flat edge.
+  assert.ok(diagram.includes('<Dim x1={102} y1={246} x2={218} y2={246} label="AF"'));
+  assert.ok(!diagram.includes('<Dim x1={242} y1={110} x2={242} y2={190} label="AF"'));
+  // A cut blank has exactly plan width, plan length and edge thickness; no redundant height field.
+  assert.ok(diagram.includes('if (shape === "Cut blank")'));
+  assert.ok(diagram.includes('label="B" tx={161} ty={54}'));
+  assert.ok(diagram.includes('label="L" tx={288} ty={150}'));
+  assert.ok(diagram.includes('label="T" tx={548} ty={151}'));
+  // Custom and Other shapes disclose that their outlines are envelope sketches, not exact profiles.
+  assert.ok(diagram.includes('CUSTOM SECTION · ENVELOPE ONLY'));
+  assert.ok(diagram.includes('SCHEMATIC OUTLINE ONLY · USE THE ACTUAL PROFILE DRAWING FOR PRODUCTION'));
+  assert.ok(diagram.includes('GENERIC STOCK ENVELOPE'));
+  assert.ok(diagram.includes('GENERIC ENVELOPE ONLY · SELECT A SPECIFIC PROFILE WHERE POSSIBLE'));
+  assert.ok(inventory.includes('"Custom profile":{width:"B",height:"H",thickness:"T",length:"L"}'));
+  assert.ok(inventory.includes('"Cut blank":{width:"B",length:"L",thickness:"T"}'));
   assert.ok(diagram.includes('END VIEW (A × A)'));
   // Flat bar has independent B width and T thickness; sheet/plate types use plan and edge views.
   assert.ok(diagram.includes('label="B" tx={160} ty={91}'));
