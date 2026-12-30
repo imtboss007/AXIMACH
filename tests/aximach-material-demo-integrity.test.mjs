@@ -43,7 +43,7 @@ test("material master uses permanent family groups, kg/piece units and kg/m3 den
   assert.ok(catalogue.includes("kg/m³"));
 });
 
-test("Material Directory uses compact radio-list stock selection and live dimension-labelled SVG diagrams", () => {
+test("Material Directory stock-shape picker and every engineering diagram stay aligned to editable dimension fields", () => {
   const styles = read("../src/master-directory-design.css");
   const diagram = read("../src/MaterialShapeDiagram.tsx");
   assert.ok(inventory.includes("materialShapePickerOpen"));
@@ -55,9 +55,6 @@ test("Material Directory uses compact radio-list stock selection and live dimens
   assert.ok(inventory.includes('setMaterialDraft(current=>({...current,shapeType:shape}))'));
   assert.ok(inventory.includes('if(event.key==="Escape")setMaterialShapePickerOpen(false)'));
   assert.ok(!inventory.includes('<label>Stock shape<select'));
-  for (const shape of ["Sheet","Plate","Coil","Pipe","Round tube","Square tube","Rectangular tube","Angle","Channel","I-beam / H-beam","T-section","Billet","Bloom","Slab"]) {
-    assert.ok(inventory.includes('"'+shape+'"'), "shape option must remain available: "+shape);
-  }
   assert.ok(styles.includes(".material-shape-picker-options"));
   assert.ok(styles.includes("max-height:min(82dvh,720px)"));
   assert.ok(styles.includes("@media(max-width:640px)"));
@@ -65,25 +62,68 @@ test("Material Directory uses compact radio-list stock selection and live dimens
   assert.ok(inventory.includes('import MaterialShapeDiagram from "./MaterialShapeDiagram"'));
   assert.ok(inventory.includes('<MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>'));
   assert.ok(inventory.includes('MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"][dimension.key]+" — "'));
-  assert.ok(inventory.includes('"I-beam / H-beam":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"}'));
+
+  const allShapes = [
+    "Round bar","Square bar","Hexagonal bar","Flat bar","Sheet","Plate","Coil","Pipe",
+    "Round tube","Square tube","Rectangular tube","Angle","Channel","I-beam / H-beam",
+    "T-section","Wire","Wire rod","Billet","Bloom","Slab","Casting","Forging",
+    "Perforated sheet","Chequered plate","Expanded metal / mesh","Custom profile","Cut blank","Other"
+  ];
+  for (const shape of allShapes) {
+    assert.ok(inventory.includes('"'+shape+'":['), "editable dimensions missing for "+shape);
+    assert.ok(diagram.includes('"'+shape+'": ['), "dimension key missing from diagram for "+shape);
+  }
+
+  // Input identity/order must match the diagram key for all non-default stock families.
+  assert.ok(inventory.includes('"Coil":[{key:"outerDiameter",label:"Outside diameter (OD, mm)"},{key:"innerDiameter",label:"Inside diameter (ID, mm)"},{key:"width",label:"Coil width (mm)"},{key:"thickness",label:"Strip thickness (mm)"}]'));
   assert.ok(inventory.includes('"I-beam / H-beam":[{key:"height",label:"Overall height (mm)"},{key:"flangeWidth",label:"Flange width (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}]'));
-  assert.ok(diagram.includes('aria-label={shape+" cross-section with dimension arrows"}'));
-  assert.ok(diagram.includes('"I-beam / H-beam":[{mark:"A",label:"Overall height"},{mark:"B",label:"Flange width"},{mark:"T",label:"Web thickness"},{mark:"S",label:"Flange thickness"},{mark:"L",label:"Length"}]'));
-  assert.ok(diagram.includes('"Round bar":[{mark:"D",label:"Diameter"},{mark:"L",label:"Stock length"}]'));
-  assert.ok(diagram.includes('"Pipe":[{mark:"OD",label:"Outside diameter"},{mark:"ID",label:"Inside diameter"},{mark:"L",label:"Length"}]'));
-  // I/H-beam engineering geometry: B spans both flange edges; A spans total depth;
-  // T crosses the web horizontally; S spans one flange vertically; L is separate.
+  assert.ok(inventory.includes('"Casting":[{key:"width",label:"Overall envelope width (mm)"},{key:"height",label:"Overall envelope height (mm)"},{key:"thickness",label:"Section thickness (mm)"},{key:"length",label:"Length / depth (mm)"}]'));
+  assert.ok(inventory.includes('"Perforated sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}]'));
+  assert.ok(inventory.includes('"Custom profile":[{key:"width",label:"Overall profile width (mm)"},{key:"length",label:"Length (mm)"}]'));
+  assert.ok(inventory.includes('"Other":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]'));
+
+  // Round, square and hexagonal bar end views plus separate longitudinal L views.
+  assert.ok(diagram.includes('["Round bar","Wire","Wire rod"].includes(shape)'));
+  assert.ok(diagram.includes('<circle cx="160" cy="150" r="66"'));
+  assert.ok(diagram.includes('label="D"'));
+  assert.ok(diagram.includes('label="AF"'));
+  assert.ok(diagram.includes('END VIEW (A × A)'));
+  // Flat bar has independent B width and T thickness; sheet/plate types use plan and edge views.
+  assert.ok(diagram.includes('label="B" tx={160} ty={91}'));
+  assert.ok(diagram.includes('label="T" tx={281} ty={153}'));
+  assert.ok(diagram.includes('PLAN VIEW'));
+  assert.ok(diagram.includes('label="W"'));
+  assert.ok(diagram.includes('label="L"'));
+  assert.ok(diagram.includes('EDGE VIEW'));
+  // Coil shows OD/ID on the wound face, W on axial width, and a separate strip-gauge detail.
+  assert.ok(diagram.includes('shape === "Coil"'));
+  assert.ok(diagram.includes('MAGNIFIED STRIP EDGE'));
+  assert.ok(diagram.includes('label="OD"'));
+  assert.ok(diagram.includes('label="ID"'));
+  // Hollow pipe/tube and square/rectangular hollow sections show wall boundaries and wall thickness.
+  assert.ok(diagram.includes('shape === "Pipe" || shape === "Round tube"'));
+  assert.ok(diagram.includes('shape === "Square tube"'));
+  assert.ok(diagram.includes('shape === "Rectangular tube"'));
+  assert.ok(diagram.includes('label="H"'));
+  // Open and structural profiles use geometry-anchored A/B/T/S dimensions and separate L elevations.
+  assert.ok(diagram.includes('shape === "Angle"'));
+  assert.ok(diagram.includes('shape === "Channel"'));
+  assert.ok(diagram.includes('shape === "I-beam / H-beam"'));
+  assert.ok(diagram.includes('shape === "T-section"'));
   assert.ok(diagram.includes('M80 64 H300 V98 H211 V216 H300 V250 H80 V216 H169 V98 H80 Z'));
-  assert.ok(diagram.includes('<line x1="80" y1="42" x2="300" y2="42"'));
-  assert.ok(diagram.includes('<line x1="326" y1="64" x2="326" y2="250"'));
   assert.ok(diagram.includes('<line x1="169" y1="157" x2="211" y2="157"'));
   assert.ok(diagram.includes('<line x1="54" y1="64" x2="54" y2="98"'));
   assert.ok(diagram.includes('className="material-shape-length-view"'));
-  assert.ok(diagram.includes('<text x="452" y="77" className="material-shape-view-title">LENGTH VIEW</text>'));
-  assert.ok(diagram.includes('viewBox="0 0 560 290"'));
-  assert.ok(!diagram.includes('dim(shape==="Angle"?198:shape==="Channel"?208:267'));
-  assert.ok(diagram.includes('dim(180,124,223,124,"T",199,112)'));
-  assert.ok(!diagram.includes('shape==="Angle"?198:shape==="Channel"?208:267'));
+  // Billet/bloom, slab, cast/forged envelope, mesh and custom-profile cases all have dedicated views.
+  assert.ok(diagram.includes('shape === "Billet" || shape === "Bloom"'));
+  assert.ok(diagram.includes('if (shape === "Slab")'));
+  assert.ok(diagram.includes('const minX = irregular ? 72 : stepped ? 78 : 82'));
+  assert.ok(diagram.includes('shape === "Perforated sheet"'));
+  assert.ok(diagram.includes('shape === "Chequered plate"'));
+  assert.ok(diagram.includes('shape === "Expanded metal / mesh"'));
+  assert.ok(diagram.includes('shape === "Custom profile"'));
+  assert.ok(diagram.includes('ENVELOPE REFERENCE ONLY'));
+  assert.ok(diagram.includes('viewBox="0 0 560 300"'));
   assert.ok(styles.includes(".material-shape-diagram-canvas svg"));
   assert.ok(styles.includes(".material-shape-dimension-key"));
 });
