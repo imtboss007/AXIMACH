@@ -70,6 +70,17 @@ test("Material Directory uses compact radio-list stock selection and live dimens
   assert.ok(diagram.includes('"I-beam / H-beam":[{mark:"A",label:"Overall height"},{mark:"B",label:"Flange width"},{mark:"T",label:"Web thickness"},{mark:"S",label:"Flange thickness"},{mark:"L",label:"Length"}]'));
   assert.ok(diagram.includes('"Round bar":[{mark:"D",label:"Diameter"},{mark:"L",label:"Stock length"}]'));
   assert.ok(diagram.includes('"Pipe":[{mark:"OD",label:"Outside diameter"},{mark:"ID",label:"Inside diameter"},{mark:"L",label:"Length"}]'));
+  // I/H-beam engineering geometry: B spans both flange edges; A spans total depth;
+  // T crosses the web horizontally; S spans one flange vertically; L is separate.
+  assert.ok(diagram.includes('M80 64 H300 V98 H211 V216 H300 V250 H80 V216 H169 V98 H80 Z'));
+  assert.ok(diagram.includes('<line x1="80" y1="42" x2="300" y2="42"'));
+  assert.ok(diagram.includes('<line x1="326" y1="64" x2="326" y2="250"'));
+  assert.ok(diagram.includes('<line x1="169" y1="157" x2="211" y2="157"'));
+  assert.ok(diagram.includes('<line x1="54" y1="64" x2="54" y2="98"'));
+  assert.ok(diagram.includes('className="material-shape-length-view"'));
+  assert.ok(diagram.includes('<text x="452" y="77" className="material-shape-view-title">LENGTH VIEW</text>'));
+  assert.ok(diagram.includes('viewBox="0 0 560 290"'));
+  assert.ok(!diagram.includes('dim(shape==="Angle"?198:shape==="Channel"?208:267'));
   assert.ok(diagram.includes('dim(180,124,223,124,"T",199,112)'));
   assert.ok(diagram.includes('shape==="Angle"?198:shape==="Channel"?208:267'));
   assert.ok(styles.includes(".material-shape-diagram-canvas svg"));
