@@ -143,8 +143,10 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
   if (shape === "Coil") return <g>
     <circle cx="160" cy="142" r="78" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>
     <circle cx="160" cy="142" r="34" fill="var(--ax-theme-panel,#18232d)" stroke="currentColor" strokeWidth="2.2"/>
-    <Dim x1={72} y1={142} x2={248} y2={142} label="OD" tx={160} ty={130}/>
-    <Dim x1={126} y1={142} x2={194} y2={142} label="ID" tx={160} ty={159}/>
+    <Dim x1={254} y1={64} x2={254} y2={220} label="OD" tx={270} ty={146}/>
+    <Witness x1={160} y1={64} x2={260} y2={64}/><Witness x1={160} y1={220} x2={260} y2={220}/>
+    <Dim x1={126} y1={142} x2={194} y2={142} label="ID" tx={160} ty={158}/>
+    <Witness x1={126} y1={142} x2={126} y2={123}/><Witness x1={194} y1={142} x2={194} y2={123}/>
     <LengthElevation kind="coil"/>
     <text x="160" y="245" className="material-shape-diagram-note">COIL FRONT VIEW</text>
     <g className="material-shape-thickness-detail">
@@ -158,9 +160,10 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
   if (shape === "Pipe" || shape === "Round tube") return <g>
     <circle cx="160" cy="150" r="76" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>
     <circle cx="160" cy="150" r="43" fill="var(--ax-theme-panel,#18232d)" stroke="currentColor" strokeWidth="2.2"/>
-    <Dim x1={78} y1={150} x2={242} y2={150} label="OD" tx={160} ty={138}/>
-    <Dim x1={117} y1={150} x2={203} y2={150} label="ID" tx={160} ty={164}/>
-    <Witness x1={78} y1={150} x2={78} y2={225}/><Witness x1={242} y1={150} x2={242} y2={225}/>
+    <Dim x1={260} y1={74} x2={260} y2={226} label="OD" tx={276} ty={154}/>
+    <Witness x1={160} y1={74} x2={266} y2={74}/><Witness x1={160} y1={226} x2={266} y2={226}/>
+    <Dim x1={117} y1={150} x2={203} y2={150} label="ID" tx={160} ty={138}/>
+    <Witness x1={117} y1={150} x2={117} y2={128}/><Witness x1={203} y1={150} x2={203} y2={128}/>
     <LengthElevation kind="tube"/>
     <text x="160" y="245" className="material-shape-diagram-note">END VIEW · HOLLOW SECTION</text>
   </g>;
@@ -209,8 +212,8 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
     <Witness x1={90} y1={60} x2={90} y2={82}/><Witness x1={235} y1={60} x2={235} y2={82}/>
     <Dim x1={90} y1={151} x2={124} y2={151} label="T" tx={107} ty={140}/>
     <Witness x1={90} y1={132} x2={90} y2={168}/><Witness x1={124} y1={132} x2={124} y2={168}/>
-    <Dim x1={75} y1={82} x2={75} y2={116} label="S" tx={62} ty={103}/>
-    <Witness x1={75} y1={82} x2={90} y2={82}/><Witness x1={75} y1={116} x2={90} y2={116}/>
+    <Dim x1={260} y1={82} x2={260} y2={116} label="S" tx={274} ty={103}/>
+    <Witness x1={235} y1={82} x2={266} y2={82}/><Witness x1={235} y1={116} x2={266} y2={116}/>
     <LengthElevation kind="beam"/>
     <text x="160" y="245" className="material-shape-diagram-note">CHANNEL END VIEW · OPEN SIDE RIGHT</text>
   </g>;
