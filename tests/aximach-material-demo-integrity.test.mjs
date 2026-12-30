@@ -82,7 +82,7 @@ test("Material Directory uses compact radio-list stock selection and live dimens
   assert.ok(diagram.includes('viewBox="0 0 560 290"'));
   assert.ok(!diagram.includes('dim(shape==="Angle"?198:shape==="Channel"?208:267'));
   assert.ok(diagram.includes('dim(180,124,223,124,"T",199,112)'));
-  assert.ok(diagram.includes('shape==="Angle"?198:shape==="Channel"?208:267'));
+  assert.ok(!diagram.includes('shape==="Angle"?198:shape==="Channel"?208:267'));
   assert.ok(styles.includes(".material-shape-diagram-canvas svg"));
   assert.ok(styles.includes(".material-shape-dimension-key"));
 });
