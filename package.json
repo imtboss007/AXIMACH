@@ -30,7 +30,8 @@
     "prebuild": "npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
     "pretest:functional": "npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
     "prepare:process-category-icon-atlas": "node scripts/prepare-process-category-icon-atlas.mjs",
-    "prepare:process-icon-library": "node scripts/prepare-process-icon-library.mjs"
+    "prepare:process-icon-library": "node scripts/prepare-process-icon-library.mjs",
+    "predev": "npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
