@@ -53,7 +53,7 @@ for (let index = 0; index < totalCount; index++) {
   const extraLength = view.getUint16(cursor + 30, true);
   const commentLength = view.getUint16(cursor + 32, true);
   const localOffset = view.getUint32(cursor + 42, true);
-  const name = archive.toString("utf8", cursor + 46, cursor + 46 + nameLength).replace(/\\\\/g, "/");
+  const name = archive.toString("utf8", cursor + 46, cursor + 46 + nameLength).replaceAll(String.fromCharCode(92), "/");
   if (name && !name.endsWith("/")) entries.set(name, { name, flags, method, compressedSize, uncompressedSize, localOffset });
   cursor += 46 + nameLength + extraLength + commentLength;
 }
@@ -99,7 +99,7 @@ const manifest = JSON.parse(readEntry(manifestEntry).toString("utf8"));
 const familyTitles = new Map((manifest.families || []).map(family => [family.id, family.title]));
 const rows = parseCsv(readEntry(csvEntry).toString("utf8"));
 if (rows.length < 2) fail("The WebP asset index is empty.");
-const headers = rows[0].map(value => value.replace(/^\\uFEFF/, "").trim());
+const headers = rows[0].map(value => value.replace(String.fromCharCode(0xfeff), "").trim());
 const col = name => headers.indexOf(name);
 for (const name of ["id", "family", "name", "sourceFile"]) if (col(name) < 0) fail("The asset index is missing column " + name + ".");
 const pathColumn = col("webpPath") >= 0 ? col("webpPath") : col("path");
@@ -124,8 +124,9 @@ for (const row of rows.slice(1)) {
   if (bytes.length < 16 || bytes.toString("ascii", 0, 4) !== "RIFF" || bytes.toString("ascii", 8, 12) !== "WEBP") {
     fail("Invalid WebP artwork: " + name);
   }
-  const relative = webpPath.replace(/^\\/aximach-icons\\//, "");
-  const target = path.join(outputRoot, relative);
+  const relative = webpPath.slice("/aximach-icons/".length);
+  const target = path.resolve(outputRoot, relative);
+  if (!target.startsWith(outputRoot + path.sep)) fail("Unsafe output path in asset index: " + webpPath);
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, bytes);
   assets.push({ id: "zip:" + id, name, family, familyTitle: familyTitles.get(family) || family, aliases: [], webpPath: "aximach-icons/" + relative, sourceFile });
@@ -140,7 +141,7 @@ const generated = [
   "export const BUNDLED_PROCESS_ICON_CATALOG: BundledProcessIconAsset[] = " + JSON.stringify(assets) + ";",
   "export const BUNDLED_PROCESS_ICON_BY_ID = new Map(BUNDLED_PROCESS_ICON_CATALOG.map(item => [item.id, item]));",
   ""
-].join("\\n");
+].join(String.fromCharCode(10));
 writeFileSync(generatedFile, generated);
 console.log("Packaged " + assets.length + " verified 512×512 WebP illustrations (" + (assets.reduce((sum, asset) => sum + 1, 0)) + " catalog entries).");
 console.log("Source SHA-256: " + digest);
