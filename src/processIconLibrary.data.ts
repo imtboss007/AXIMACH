@@ -1,13 +1,49 @@
 import { USER_PROCESS_ICON_CATALOG, findManufacturingProcessIcon, type UserProcessIcon } from "./userProcessIconCatalog";
 import type { ImportedProcessIcon } from "./processIconZipStore";
-export type ProcessIconLibraryItem={id:string;name:string;family:string;aliases:string[];entry?:UserProcessIcon;zipAssetId?:string;sourceFile?:string};
-export const PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=USER_PROCESS_ICON_CATALOG.filter(item=>!item.referenceOnly).map(entry=>({id:entry.id,name:entry.name,family:entry.category,aliases:entry.aliases||[],entry}));
-export const PROCESS_ICON_LIBRARY_FAMILIES=Array.from(new Set(PROCESS_ICON_LIBRARY.map(item=>item.family))).sort((a,b)=>a.localeCompare(b));
+import { BUNDLED_PROCESS_ICON_CATALOG, BUNDLED_PROCESS_ICON_BY_ID } from "./processIconBundledCatalog.generated";
+
+export type ProcessIconLibraryItem={
+ id:string;
+ name:string;
+ family:string;
+ aliases:string[];
+ entry?:UserProcessIcon;
+ zipAssetId?:string;
+ webpPath?:string;
+ sourceFile?:string
+};
+
+export const BUNDLED_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=BUNDLED_PROCESS_ICON_CATALOG.map(item=>({
+ id:item.id,
+ name:item.name,
+ family:item.familyTitle,
+ aliases:item.aliases||[],
+ webpPath:item.webpPath,
+ sourceFile:item.sourceFile
+}));
+
+export const PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=USER_PROCESS_ICON_CATALOG
+ .filter(item=>!item.referenceOnly)
+ .map(entry=>({id:entry.id,name:entry.name,family:entry.category,aliases:entry.aliases||[],entry}));
+
+export const ALL_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=[
+ ...BUNDLED_PROCESS_ICON_LIBRARY,
+ ...PROCESS_ICON_LIBRARY
+];
+
+export const PROCESS_ICON_LIBRARY_FAMILIES=Array.from(new Set(ALL_PROCESS_ICON_LIBRARY.map(item=>item.family))).sort((a,b)=>a.localeCompare(b));
+
 export function mapImportedProcessIcon(item:ImportedProcessIcon):ProcessIconLibraryItem{
+ const bundled=BUNDLED_PROCESS_ICON_BY_ID.get(item.id);
+ if(bundled)return {id:bundled.id,name:bundled.name,family:bundled.familyTitle,aliases:bundled.aliases||[],webpPath:bundled.webpPath,sourceFile:bundled.sourceFile};
  return {id:item.id,name:item.name,family:item.familyTitle,aliases:item.aliases,zipAssetId:item.id,sourceFile:item.sourceFile};
 }
-const byId=new Map(PROCESS_ICON_LIBRARY.map(item=>[item.id,item]));
-export function findProcessIconLibraryItemById(id?:string|null):ProcessIconLibraryItem|undefined{return id?byId.get(id):undefined;}
+
+const byId=new Map(ALL_PROCESS_ICON_LIBRARY.map(item=>[item.id,item]));
+export function findProcessIconLibraryItemById(id?:string|null):ProcessIconLibraryItem|undefined{
+ return id?byId.get(id):undefined;
+}
+
 const normalise=(value:string)=>String(value||"").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/centre/g,"center").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
 const preferredNames=[
  {terms:["electroplating","electroplating tank","plating tank"],name:"Electroplating"},
@@ -15,7 +51,8 @@ const preferredNames=[
  {terms:["quenching","quench tank","quenching tank","quench bath"],name:"Quenching"},
  {terms:["laser marking head","laser marking","laser engraving","laser engraving head"],name:"Laser Engraving / Marking"}
 ];
-export function suggestProcessIconLibraryItem(label:string,category="",items:ProcessIconLibraryItem[]=PROCESS_ICON_LIBRARY):ProcessIconLibraryItem|undefined{
+
+export function suggestProcessIconLibraryItem(label:string,category="",items:ProcessIconLibraryItem[]=ALL_PROCESS_ICON_LIBRARY):ProcessIconLibraryItem|undefined{
  const key=normalise(label);
  for(const choice of preferredNames){
   if(choice.terms.some(term=>normalise(term)===key)){
