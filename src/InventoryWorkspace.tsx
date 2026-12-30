@@ -60,7 +60,7 @@ const MATERIAL_DIMENSION_MARKS:Record<string,Record<string,string>>={
  "Billet":{width:"B",height:"H",length:"L"},"Bloom":{width:"B",height:"H",length:"L"},"Slab":{width:"B",thickness:"T",length:"L"},
  "Casting":{width:"B",height:"H",thickness:"T",length:"L"},"Forging":{width:"B",height:"H",thickness:"T",length:"L"},
  "Perforated sheet":{width:"W",length:"L",thickness:"T"},"Chequered plate":{width:"W",length:"L",thickness:"T"},
- "Expanded metal / mesh":{width:"W",length:"L",thickness:"T"},"Custom profile":{width:"A",length:"L"},"Cut blank":{width:"B",height:"H",thickness:"T",length:"L"}
+ "Expanded metal / mesh":{width:"W",length:"L",thickness:"T"},"Custom profile":{width:"A",length:"L"},"Cut blank":{width:"B",height:"H",thickness:"T",length:"L"},"Other":{width:"B",height:"H",thickness:"T",length:"L"}
 };
 const fixedStockDirections: Partial<Record<StockTransactionKind, "in" | "out">> = { "Opening balance": "in", "Receipt": "in", "Issue to production": "out", "Return": "in", "Scrap": "out", "Finished goods receipt": "in", "Dispatch": "out" };
 const money = (v: number) => "₹" + (Number(v) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
