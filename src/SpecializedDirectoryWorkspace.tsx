@@ -10,8 +10,8 @@ import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
 import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
-import { PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
-import { ensureBundledProcessIconLibrary, getImportedProcessIconAsset, listImportedProcessIcons } from "./processIconZipStore";
+import { BUNDLED_PROCESS_ICON_LIBRARY, PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
+import { getImportedProcessIconAsset, listImportedProcessIcons } from "./processIconZipStore";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
 import { calculatePlannedCostAmount, validatePlannedCostRows } from "./plannedCostLogic.mjs";
@@ -115,14 +115,12 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  useEffect(()=>setSearch(initialContext?.searchText||""),[initialContext?.searchText]);
  useEffect(()=>{
   let active=true;
-  void ensureBundledProcessIconLibrary().then(()=>listImportedProcessIcons()).then(items=>{
+  void listImportedProcessIcons().then(items=>{
    if(active)setImportedProcessIcons(items.map(mapImportedProcessIcon));
-  }).catch(()=>{
-   if(active)void listImportedProcessIcons().then(items=>{if(active)setImportedProcessIcons(items.map(mapImportedProcessIcon));}).catch(()=>{});
-  });
+  }).catch(()=>{if(active)setImportedProcessIcons([]);});
   return()=>{active=false;};
  },[]);
- const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...PROCESS_ICON_LIBRARY],[importedProcessIcons]);
+ const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...BUNDLED_PROCESS_ICON_LIBRARY,...PROCESS_ICON_LIBRARY],[importedProcessIcons]);
  const filtered=useMemo(()=>rows.filter(row=>(row.processType+" "+row.category+" "+row.subcategories.join(" ")+" "+row.notes+" "+row.vendorIds.map(id=>vendors.find(v=>v.id===id)?.company||"").join(" ")).toLowerCase().includes(search.toLowerCase().trim())
   &&(!selectedCategoryFilters.length||selectedCategoryFilters.includes(row.category))
   &&(!selectedTypeFilters.length||selectedTypeFilters.includes(row.processType))
@@ -223,8 +221,12 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   setProcessIconId(id);setProcessIconDirty(true);setCustomProcessIcon("");
   if(!id.startsWith("zip:"))return;
   setProcessIconLoading(true);
-  void getImportedProcessIconAsset(id).then(async blob=>{
-   if(!blob)throw new Error("The selected ZIP icon is not available on this device. Import the AXIMACH icon ZIP again and select the icon.");
+  const selectedIcon=allProcessIconOptions.find(item=>item.id===id);
+  const loadAsset=selectedIcon?.webpPath
+   ?fetch(new URL(selectedIcon.webpPath,document.baseURI).toString()).then(response=>{if(!response.ok)throw new Error("The bundled manufacturing icon could not be loaded from this AXIMACH installation.");return response.blob();})
+   :getImportedProcessIconAsset(id);
+  void loadAsset.then(async blob=>{
+   if(!blob)throw new Error("The selected legacy icon is not available in offline storage.");
    // The supplied 512px WebP tiles are compact (under 36 KB), so embedding only
    // the chosen icon keeps shared process records small and device-independent.
    const dataUrl=await readProcessIconBlobAsDataUrl(blob);
