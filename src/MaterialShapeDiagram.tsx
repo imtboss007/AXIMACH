@@ -148,10 +148,10 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
     <LengthElevation kind="coil"/>
     <text x="160" y="245" className="material-shape-diagram-note">COIL FRONT VIEW</text>
     <g className="material-shape-thickness-detail">
-      <text x="440" y="235" className="material-shape-view-title">MAGNIFIED STRIP EDGE</text>
-      <rect x="394" y="248" width="104" height="8" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="1.5"/>
-      <line x1="510" y1="248" x2="510" y2="256" className="material-shape-thickness-line" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
-      <text x="524" y="255" className="material-shape-length-label">T</text>
+      <text x="440" y="231" className="material-shape-view-title">MAGNIFIED STRIP EDGE · NOT TO SCALE</text>
+      <rect x="394" y="242" width="104" height="24" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="1.5"/>
+      <line x1="510" y1="242" x2="510" y2="266" className="material-shape-thickness-line" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+      <text x="524" y="258" className="material-shape-length-label">T</text>
     </g>
   </g>;
 
