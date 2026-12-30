@@ -146,11 +146,12 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
     <Dim x1={72} y1={142} x2={248} y2={142} label="OD" tx={160} ty={130}/>
     <Dim x1={126} y1={142} x2={194} y2={142} label="ID" tx={160} ty={159}/>
     <LengthElevation kind="coil"/>
+    <text x="160" y="245" className="material-shape-diagram-note">COIL FRONT VIEW</text>
     <g className="material-shape-thickness-detail">
-      <text x="160" y="245" className="material-shape-diagram-note">COIL FRONT VIEW</text>
-      <path d="M110 220 L130 258" className="material-shape-detail-lines"/>
-      <line x1="131" y1="256" x2="190" y2="256" className="material-shape-thickness-line" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
-      <text x="160" y="249" className="material-shape-length-label">T</text>
+      <text x="440" y="235" className="material-shape-view-title">MAGNIFIED STRIP EDGE</text>
+      <rect x="394" y="248" width="104" height="8" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="1.5"/>
+      <line x1="510" y1="248" x2="510" y2="256" className="material-shape-thickness-line" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+      <text x="524" y="255" className="material-shape-length-label">T</text>
     </g>
   </g>;
 
@@ -261,17 +262,29 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
   if (shape === "Casting" || shape === "Forging" || shape === "Cut blank" || shape === "Other") {
     const irregular = shape === "Casting";
     const stepped = shape === "Forging";
+    const minX = irregular ? 72 : stepped ? 78 : 82;
+    const maxX = irregular ? 240 : stepped ? 248 : 248;
+    const minY = irregular ? 69 : stepped ? 82 : 88;
+    const maxY = irregular ? 226 : stepped ? 210 : 220;
+    const topWitnessX = irregular ? 181 : stepped ? 142 : minX;
+    const bottomWitnessX = irregular ? 111 : stepped ? 78 : minX;
     return <g>
       {irregular ? <path d="M88 94 L110 78 L150 84 L181 69 L220 87 L239 111 L226 153 L240 195 L205 221 L152 212 L111 226 L80 188 L89 146 L72 118 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/> :
        stepped ? <path d="M78 210 V155 H108 V110 H142 V82 H224 V112 H248 V210 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/> :
        <Rect x={82} y={88} w={166} h={132}/>}
-      <Dim x1={82} y1={64} x2={248} y2={64} label="B" tx={165} ty={54}/><Witness x1={82} y1={64} x2={82} y2={88}/><Witness x1={248} y1={64} x2={248} y2={88}/>
-      <Dim x1={274} y1={82} x2={274} y2={220} label="H" tx={289} ty={154}/><Witness x1={248} y1={82} x2={279} y2={82}/><Witness x1={248} y1={220} x2={279} y2={220}/>
+      {/* B and H are true overall envelope dimensions of the illustrated front profile. */}
+      <Dim x1={minX} y1={48} x2={maxX} y2={48} label="B" tx={(minX+maxX)/2} ty={38}/>
+      <Witness x1={minX} y1={48} x2={minX} y2={irregular?118:stepped?210:88}/>
+      <Witness x1={maxX} y1={48} x2={maxX} y2={irregular?195:stepped?210:88}/>
+      <Dim x1={maxX+27} y1={minY} x2={maxX+27} y2={maxY} label="H" tx={maxX+42} ty={(minY+maxY)/2+5}/>
+      <Witness x1={topWitnessX} y1={minY} x2={maxX+32} y2={minY}/>
+      <Witness x1={bottomWitnessX} y1={maxY} x2={maxX+32} y2={maxY}/>
       <text x="440" y="73" className="material-shape-view-title">THICKNESS / LENGTH</text>
       <Rect x={370} y={112} w={150} h={42}/>
       <Dim x1={540} y1={112} x2={540} y2={154} label="T" tx={552} ty={137}/>
       <Witness x1={520} y1={112} x2={545} y2={112}/><Witness x1={520} y1={154} x2={545} y2={154}/>
-      <Dim x1={370} y1={208} x2={520} y2={208} label="L" tx={445} ty={198}/><Witness x1={370} y1={154} x2={370} y2={213}/><Witness x1={520} y1={154} x2={520} y2={213}/>
+      <Dim x1={370} y1={208} x2={520} y2={208} label="L" tx={445} ty={198}/>
+      <Witness x1={370} y1={154} x2={370} y2={213}/><Witness x1={520} y1={154} x2={520} y2={213}/>
       <text x="165" y="253" className="material-shape-diagram-note">{shape.toUpperCase()} · ENVELOPE REFERENCE ONLY</text>
     </g>;
   }
