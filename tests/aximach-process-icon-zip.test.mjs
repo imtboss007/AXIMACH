@@ -52,7 +52,7 @@ test("Process Directory preview displays the exact selected icon from the import
   const workspace = await readFile(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
 
-  assert.match(workspace, /const allProcessIconOptions=useMemo\(\(\)=>\[\.\.\.importedProcessIcons,\.\.\.PROCESS_ICON_LIBRARY\]/);
+  assert.match(workspace, /const allProcessIconOptions=useMemo\\(\\(\\)=>\\[\\.\\.\\.importedProcessIcons,\\.\\.\\.BUNDLED_PROCESS_ICON_LIBRARY,\\.\\.\\.PROCESS_ICON_LIBRARY\\]/);
   assert.match(workspace, /const selectedProcessIcon=allProcessIconOptions\.find\(item=>item\.id===processIconId\)/);
   assert.match(workspace, /selectedProcessIcon\?<ProcessLibraryIcon item=\{selectedProcessIcon\}\/>/);
   assert.doesNotMatch(workspace, /processIconId&&findProcessIconLibraryItemById\(processIconId\)/);
