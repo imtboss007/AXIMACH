@@ -27,7 +27,7 @@ export const MATERIAL_SHAPE_DIAGRAM_KEYS: Record<string, MaterialDimensionKey[]>
   "Perforated sheet": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Thickness" }],
   "Chequered plate": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Base thickness" }],
   "Expanded metal / mesh": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Strand thickness" }],
-  "Custom profile": [{ mark: "A", label: "Overall profile width", { mark: "L", label: "Length" }],
+  "Custom profile": [{ mark: "A", label: "Overall profile width" }, { mark: "L", label: "Length" }],
   "Cut blank": [{ mark: "B", label: "Width" }, { mark: "H", label: "Height" }, { mark: "T", label: "Thickness" }, { mark: "L", label: "Length" }],
   "Other": [{ mark: "B", label: "Width" }, { mark: "H", label: "Height" }, { mark: "T", label: "Thickness" }, { mark: "L", label: "Length" }]
 };
