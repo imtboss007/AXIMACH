@@ -13,6 +13,8 @@ test("AXIMACH packages all 774 supplied WebP illustrations as static offline app
   assert.match(script, /13_178_245/);
   assert.match(script, /222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4/);
   assert.match(script, /assets\\.length !== 774/);
+  assert.match(script, /manifestIconCount.*reduce/);
+  assert.match(script, /family\\.iconCount \\|\\| 0/);
   assert.match(script, /public.*aximach-icons/);
   assert.match(script, /512×512 WebP illustrations/);
   assert.match(catalog, /BUNDLED_PROCESS_ICON_CATALOG/);
