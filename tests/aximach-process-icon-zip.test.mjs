@@ -2,26 +2,29 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-test("AXIMACH packages the 774-icon WebP library as a built-in asset and seeds offline storage automatically", async () => {
-  const store = await readFile(new URL("../src/processIconZipStore.ts", import.meta.url), "utf8");
+test("AXIMACH packages all 774 supplied WebP illustrations as static offline app assets", async () => {
+  const script = await readFile(new URL("../scripts/prepare-process-icon-library.mjs", import.meta.url), "utf8");
+  const catalog = await readFile(new URL("../src/processIconBundledCatalog.generated.ts", import.meta.url), "utf8");
+  const library = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
   const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
-  const manifest = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
+  const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-  assert.match(store, /ensureBundledProcessIconLibrary/);
-  assert.match(store, /aximach-icons\\/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1\\.zip/);
-  assert.match(store, /The built-in 774-icon library is not present in this application package/);
-  assert.match(store, /importProcessIconLibraryZip\\(file,onProgress\\)/);
-  assert.match(store, /result\\.length!==774/);
-  assert.match(store, /at\\("webpPath"\\)>=0\\?at\\("webpPath"\\):at\\("path"\\)/);
-  assert.match(store, /new DecompressionStream\\("deflate-raw"/);
-  assert.match(store, /indexedDB\\.open\\(DB_NAME,DB_VERSION\\)/);
-  assert.match(store, /webpPath\\.includes\\("\.\."\\)/);
-  assert.match(picker, /ensureBundledProcessIconLibrary/);
-  assert.match(picker, /All 774 bundled WebP illustrations are ready offline/);
+  assert.match(script, /assets.*AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1\\.zip/);
+  assert.match(script, /13_178_245/);
+  assert.match(script, /222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4/);
+  assert.match(script, /assets\\.length !== 774/);
+  assert.match(script, /public.*aximach-icons/);
+  assert.match(script, /512×512 WebP illustrations/);
+  assert.match(catalog, /BUNDLED_PROCESS_ICON_CATALOG/);
+  assert.match(library, /BUNDLED_PROCESS_ICON_CATALOG/);
+  assert.match(library, /BUNDLED_PROCESS_ICON_LIBRARY/);
+  assert.match(library, /webpPath/);
+  assert.match(picker, /new URL\\(item\\.webpPath,document\\.baseURI\\)/);
+  assert.match(picker, /ALL_PROCESS_ICON_LIBRARY/);
   assert.doesNotMatch(picker, /Import supplied AXIMACH icon ZIP/);
   assert.doesNotMatch(picker, /type="file" accept="\\.zip/);
-  assert.match(picker, /Bundled 512×512 WebP/);
-  assert.match(manifest, /mapImportedProcessIcon/);
+  assert.match(packageJson.scripts.prebuild, /prepare:process-icon-library/);
+  assert.match(packageJson.scripts["prepare:process-icon-library"], /prepare-process-icon-library\\.mjs/);
 });
 
 test("ZIP-imported process icons retain stable IDs and render in shared Process Directory and Icon Studio views", async () => {
