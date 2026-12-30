@@ -11,7 +11,7 @@ import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
 import { PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
-import { getImportedProcessIconAsset, listImportedProcessIcons } from "./processIconZipStore";
+import { ensureBundledProcessIconLibrary, getImportedProcessIconAsset, listImportedProcessIcons } from "./processIconZipStore";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
 import { calculatePlannedCostAmount, validatePlannedCostRows } from "./plannedCostLogic.mjs";
@@ -115,7 +115,11 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
  useEffect(()=>setSearch(initialContext?.searchText||""),[initialContext?.searchText]);
  useEffect(()=>{
   let active=true;
-  void listImportedProcessIcons().then(items=>{if(active)setImportedProcessIcons(items.map(mapImportedProcessIcon));}).catch(()=>{if(active)setImportedProcessIcons([]);});
+  void ensureBundledProcessIconLibrary().then(()=>listImportedProcessIcons()).then(items=>{
+   if(active)setImportedProcessIcons(items.map(mapImportedProcessIcon));
+  }).catch(()=>{
+   if(active)void listImportedProcessIcons().then(items=>{if(active)setImportedProcessIcons(items.map(mapImportedProcessIcon));}).catch(()=>{});
+  });
   return()=>{active=false;};
  },[]);
  const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...PROCESS_ICON_LIBRARY],[importedProcessIcons]);
