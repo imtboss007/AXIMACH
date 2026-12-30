@@ -192,3 +192,28 @@ export async function getImportedProcessIconAsset(id:string):Promise<Blob|null>{
   tx.oncomplete=()=>db.close();
  });
 }
+
+let bundledProcessIconImport:Promise<number>|null=null;
+/**
+ * Seeds the 774-image WebP library from the copy shipped inside the application.
+ * The archive is packaged at public/aximach-icons/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip.
+ * IndexedDB is only the offline cache; users never select or export a ZIP.
+ */
+export function ensureBundledProcessIconLibrary(onProgress?:(processed:number,total:number)=>void):Promise<number>{
+ if(bundledProcessIconImport)return bundledProcessIconImport;
+ bundledProcessIconImport=(async()=>{
+  const current=await listImportedProcessIcons().catch(()=>[]);
+  if(current.length===774)return 774;
+  if(typeof document==="undefined"||typeof fetch==="undefined")fail("The built-in AXIMACH icon library can only be prepared inside the application.");
+  const assetUrl=new URL("aximach-icons/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip",document.baseURI);
+  const response=await fetch(assetUrl.toString(),{cache:"force-cache"});
+  if(!response.ok)fail("The built-in 774-icon library is not present in this application package. Rebuild AXIMACH with the WebP library archive in public/aximach-icons/.");
+  const archive=await response.blob();
+  if(archive.size<1_000_000||archive.size>30*1024*1024)fail("The bundled AXIMACH icon archive has an unexpected size and was not imported.");
+  const file=new File([archive],"AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip",{type:"application/zip"});
+  const count=await importProcessIconLibraryZip(file,onProgress);
+  if(count!==774)fail("The built-in AXIMACH icon library did not contain all 774 expected illustrations.");
+  return count;
+ })().finally(()=>{bundledProcessIconImport=null;});
+ return bundledProcessIconImport;
+}
