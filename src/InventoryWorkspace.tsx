@@ -45,9 +45,9 @@ const MATERIAL_DIMENSIONS_BY_SHAPE: Record<string, Array<{key:string;label:strin
   "Perforated sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
   "Chequered plate":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Base thickness (mm)"}],
   "Expanded metal / mesh":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Strand thickness (mm)"}],
-  "Custom profile":[{key:"width",label:"Overall profile width (mm)"},{key:"length",label:"Length (mm)"}],
-  "Cut blank":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
-  "Other":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]
+  "Custom profile":[{key:"width",label:"Envelope width (mm)"},{key:"height",label:"Envelope height (mm)"},{key:"thickness",label:"Reference section thickness (mm)"},{key:"length",label:"Stock length (mm)"}],
+  "Cut blank":[{key:"width",label:"Blank width (mm)"},{key:"length",label:"Blank length (mm)"},{key:"thickness",label:"Blank thickness (mm)"}],
+  "Other":[{key:"width",label:"Envelope width (mm)"},{key:"height",label:"Envelope height (mm)"},{key:"thickness",label:"Section depth / thickness (mm)"},{key:"length",label:"Stock length (mm)"}]
 };
 const MATERIAL_DIMENSION_MARKS:Record<string,Record<string,string>>={
  "Round bar":{diameter:"D",length:"L"},"Square bar":{width:"A",length:"L"},"Hexagonal bar":{acrossFlats:"AF",length:"L"},
@@ -60,7 +60,7 @@ const MATERIAL_DIMENSION_MARKS:Record<string,Record<string,string>>={
  "Billet":{width:"B",height:"H",length:"L"},"Bloom":{width:"B",height:"H",length:"L"},"Slab":{width:"B",thickness:"T",length:"L"},
  "Casting":{width:"B",height:"H",thickness:"T",length:"L"},"Forging":{width:"B",height:"H",thickness:"T",length:"L"},
  "Perforated sheet":{width:"W",length:"L",thickness:"T"},"Chequered plate":{width:"W",length:"L",thickness:"T"},
- "Expanded metal / mesh":{width:"W",length:"L",thickness:"T"},"Custom profile":{width:"A",length:"L"},"Cut blank":{width:"B",height:"H",thickness:"T",length:"L"},"Other":{width:"B",height:"H",thickness:"T",length:"L"}
+ "Expanded metal / mesh":{width:"W",length:"L",thickness:"T"},"Custom profile":{width:"B",height:"H",thickness:"T",length:"L"},"Cut blank":{width:"B",length:"L",thickness:"T"},"Other":{width:"B",height:"H",thickness:"T",length:"L"}
 };
 const fixedStockDirections: Partial<Record<StockTransactionKind, "in" | "out">> = { "Opening balance": "in", "Receipt": "in", "Issue to production": "out", "Return": "in", "Scrap": "out", "Finished goods receipt": "in", "Dispatch": "out" };
 const money = (v: number) => "₹" + (Number(v) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
