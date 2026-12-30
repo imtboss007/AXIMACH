@@ -27,7 +27,7 @@ export const MATERIAL_SHAPE_DIAGRAM_KEYS: Record<string, MaterialDimensionKey[]>
   "Perforated sheet": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Thickness" }],
   "Chequered plate": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Base thickness" }],
   "Expanded metal / mesh": [{ mark: "W", label: "Width" }, { mark: "L", label: "Length" }, { mark: "T", label: "Strand thickness" }],
-  "Custom profile": [{ mark: "A", label: "Overall profile width" }, { mark: "L", label: "Length" }],
+  "Custom profile": [{ mark: "B", label: "Envelope width" }, { mark: "H", label: "Envelope height" }, { mark: "T", label: "Reference section thickness" }, { mark: "L", label: "Stock length" }],
   "Cut blank": [{ mark: "B", label: "Width" }, { mark: "H", label: "Height" }, { mark: "T", label: "Thickness" }, { mark: "L", label: "Length" }],
   "Other": [{ mark: "B", label: "Width" }, { mark: "H", label: "Height" }, { mark: "T", label: "Thickness" }, { mark: "L", label: "Length" }]
 };
@@ -102,10 +102,11 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
 
   if (shape === "Hexagonal bar") return <g>
     <path d="M160 76 L218 110 L218 190 L160 224 L102 190 L102 110 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>
-    <Dim x1={242} y1={110} x2={242} y2={190} label="AF" tx={257} ty={154}/>
-    <Witness x1={218} y1={110} x2={247} y2={110}/><Witness x1={218} y1={190} x2={247} y2={190}/>
+    {/* The two vertical faces are the parallel flats; AF is the horizontal distance between them. */}
+    <Dim x1={102} y1={246} x2={218} y2={246} label="AF" tx={160} ty={236}/>
+    <Witness x1={102} y1={150} x2={102} y2={252}/><Witness x1={218} y1={150} x2={218} y2={252}/>
     <LengthElevation />
-    <text x="160" y="245" className="material-shape-diagram-note">HEX END VIEW · AF = PARALLEL FLATS</text>
+    <text x="160" y="276" className="material-shape-diagram-note">HEX END VIEW · AF = PARALLEL-FLAT DISTANCE</text>
   </g>;
 
   if (shape === "Flat bar") return <g>
@@ -251,6 +252,20 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
     </g>;
   }
 
+  if (shape === "Cut blank") return <g>
+    <text x="160" y="61" className="material-shape-view-title">BLANK PLAN VIEW</text>
+    <Rect x={72} y={83} w={178} h={126}/>
+    <Dim x1={72} y1={64} x2={250} y2={64} label="B" tx={161} ty={54}/>
+    <Witness x1={72} y1={64} x2={72} y2={83}/><Witness x1={250} y1={64} x2={250} y2={83}/>
+    <Dim x1={273} y1={83} x2={273} y2={209} label="L" tx={288} ty={150}/>
+    <Witness x1={250} y1={83} x2={278} y2={83}/><Witness x1={250} y1={209} x2={278} y2={209}/>
+    <text x="440" y="73" className="material-shape-view-title">EDGE VIEW</text>
+    <Rect x={382} y={139} w={132} h={16}/>
+    <Dim x1={535} y1={139} x2={535} y2={155} label="T" tx={548} ty={151}/>
+    <Witness x1={514} y1={139} x2={540} y2={139}/><Witness x1={514} y1={155} x2={540} y2={155}/>
+    <text x="160" y="245" className="material-shape-diagram-note">RECTANGULAR CUT BLANK · WIDTH × LENGTH × THICKNESS</text>
+  </g>;
+
   if (shape === "Slab") return <g>
     <text x="160" y="61" className="material-shape-view-title">PLAN VIEW</text>
     <Rect x={72} y={83} w={178} h={126}/>
@@ -262,7 +277,7 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
     <text x="160" y="245" className="material-shape-diagram-note">SLAB PLAN · WIDTH × LENGTH</text>
   </g>;
 
-  if (shape === "Casting" || shape === "Forging" || shape === "Cut blank" || shape === "Other") {
+  if (shape === "Casting" || shape === "Forging") {
     const irregular = shape === "Casting";
     const stepped = shape === "Forging";
     const minX = irregular ? 72 : stepped ? 78 : 82;
@@ -292,11 +307,38 @@ function ShapeDrawing({ shape }: { shape:string }): ReactNode {
     </g>;
   }
 
+  if (shape === "Other") return <g>
+    <text x="160" y="61" className="material-shape-view-title">GENERIC STOCK ENVELOPE</text>
+    <rect x="82" y="88" width="166" height="132" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="7 5"/>
+    <Rect x={96} y={102} w={138} h={104}/>
+    <Dim x1={82} y1={64} x2={248} y2={64} label="B" tx={165} ty={54}/>
+    <Witness x1={82} y1={64} x2={82} y2={88}/><Witness x1={248} y1={64} x2={248} y2={88}/>
+    <Dim x1={274} y1={88} x2={274} y2={220} label="H" tx={289} ty={154}/>
+    <Witness x1={248} y1={88} x2={279} y2={88}/><Witness x1={248} y1={220} x2={279} y2={220}/>
+    <text x="440" y="73" className="material-shape-view-title">DEPTH / LENGTH</text>
+    <Rect x={370} y={112} w={150} h={42}/>
+    <Dim x1={540} y1={112} x2={540} y2={154} label="T" tx={552} ty={137}/>
+    <Witness x1={520} y1={112} x2={545} y2={112}/><Witness x1={520} y1={154} x2={545} y2={154}/>
+    <Dim x1={370} y1={208} x2={520} y2={208} label="L" tx={445} ty={198}/>
+    <Witness x1={370} y1={154} x2={370} y2={213}/><Witness x1={520} y1={154} x2={520} y2={213}/>
+    <text x="165" y="253" className="material-shape-diagram-note">GENERIC ENVELOPE ONLY · SELECT A SPECIFIC PROFILE WHERE POSSIBLE</text>
+  </g>;
+
   if (shape === "Custom profile") return <g>
-    <path d="M88 84 H244 V116 H198 V186 H150 V220 H88 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2"/>
-    <Dim x1={88} y1={60} x2={244} y2={60} label="A" tx={166} ty={50}/><Witness x1={88} y1={60} x2={88} y2={84}/><Witness x1={244} y1={60} x2={244} y2={84}/>
-    <LengthElevation />
-    <text x="160" y="250" className="material-shape-diagram-note">ILLUSTRATIVE PROFILE · NOT A DRAWING OF YOUR CUSTOM SECTION</text>
+    <text x="160" y="61" className="material-shape-view-title">CUSTOM SECTION · ENVELOPE ONLY</text>
+    <rect x="72" y="83" width="178" height="126" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="7 5"/>
+    <path d="M88 98 H218 V124 H187 V181 H142 V196 H88 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
+    <Dim x1={72} y1={64} x2={250} y2={64} label="B" tx={161} ty={54}/>
+    <Witness x1={72} y1={64} x2={72} y2={83}/><Witness x1={250} y1={64} x2={250} y2={83}/>
+    <Dim x1={273} y1={83} x2={273} y2={209} label="H" tx={288} ty={150}/>
+    <Witness x1={250} y1={83} x2={278} y2={83}/><Witness x1={250} y1={209} x2={278} y2={209}/>
+    <text x="440" y="73" className="material-shape-view-title">REFERENCE DETAILS</text>
+    <Rect x={384} y={132} w={126} h={22}/>
+    <Dim x1={532} y1={132} x2={532} y2={154} label="T" tx={545} ty={147}/>
+    <Witness x1={510} y1={132} x2={537} y2={132}/><Witness x1={510} y1={154} x2={537} y2={154}/>
+    <Dim x1={360} y1={208} x2={520} y2={208} label="L" tx={440} ty={198}/>
+    <Witness x1={360} y1={154} x2={360} y2={214}/><Witness x1={520} y1={154} x2={520} y2={214}/>
+    <text x="160" y="248" className="material-shape-diagram-note">SCHEMATIC OUTLINE ONLY · USE THE ACTUAL PROFILE DRAWING FOR PRODUCTION</text>
   </g>;
 
   return <g><Rect x={90} y={88} w={150} h={120}/><Dim x1={90} y1={64} x2={240} y2={64} label="B" tx={165} ty={54}/><Dim x1={265} y1={88} x2={265} y2={208} label="H" tx={280} ty={154}/><LengthElevation /></g>;
