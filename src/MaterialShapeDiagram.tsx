@@ -52,18 +52,76 @@ const ShapeDrawing=({shape}:{shape:string})=>{
   const outerW=shape==="Rectangular tube"?196:160,outerH=shape==="Rectangular tube"?122:160,x=258-outerW/2,y=124-outerH/2;
   return <g>{rect(x,y,outerW,outerH)}{shape!=="Square bar"&&<rect x={x+25} y={y+25} width={outerW-50} height={outerH-50} fill="var(--ax-theme-panel,#202b35)" stroke="currentColor" strokeWidth="1.5"/>}{dim(x,y-18,x+outerW,y-18,shape==="Rectangular tube"?"B":"A",258,y-27)}{dim(x+outerW+24,y,x+outerW+24,y+outerH,"H",x+outerW+39,127)}{shape!=="Square bar"&&dim(x,y+outerH+24,x+25,y+outerH+24,"T",x+12,y+outerH+43)}{dim(420,48,510,48,"L",465,37)}</g>;
  }
- if(["I-beam / H-beam","Channel","T-section","Angle"].includes(shape)){
-  let path="";
-  if(shape==="I-beam / H-beam")path="M178 38 H398 V76 H309 V172 H398 V210 H178 V172 H267 V76 H178 Z";
-  if(shape==="Channel")path="M208 38 H410 V76 H248 V172 H410 V210 H208 Z";
-  if(shape==="T-section")path="M160 38 H405 V76 H302 V210 H263 V76 H160 Z";
-  if(shape==="Angle")path="M198 38 H244 V164 H414 V210 H198 Z";
-  return <g><path d={path} fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
-   {dim(445,38,445,210,"A",463,128)}
-   {dim(178,232,398,232,"B",288,223)}
-   {dim(shape==="Angle"?198:shape==="Channel"?208:267,shape==="Angle"?198:shape==="Channel"?248:309,shape==="Angle"?244:shape==="Channel"?248:309,shape==="Angle"?80:125,"T",shape==="Angle"?221:shape==="Channel"?228:288,shape==="Angle"?70:115)}
-   {dim(425,38,425,76,"S",437,62)}
-   {dim(465,82,530,82,"L",496,70)}
+ if(shape==="I-beam / H-beam"){
+  // True cross-section: A overall depth, B full flange width,
+  // T web thickness, S flange thickness. L is shown in a separate side elevation.
+  return <g className="material-profile-i-beam">
+   <path d="M80 64 H300 V98 H211 V216 H300 V250 H80 V216 H169 V98 H80 Z"
+     fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+   {/* B — full flange width, with witness lines at both outer flange edges. */}
+   <g className="material-shape-dimension">
+    <line x1="80" y1="42" x2="300" y2="42" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+    <line x1="80" y1="43" x2="80" y2="64"/><line x1="300" y1="43" x2="300" y2="64"/>
+    <text x="190" y="31">B</text>
+   </g>
+   {/* A — full outside height from top to bottom flange. */}
+   <g className="material-shape-dimension">
+    <line x1="326" y1="64" x2="326" y2="250" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+    <line x1="300" y1="64" x2="332" y2="64"/><line x1="300" y1="250" x2="332" y2="250"/>
+    <text x="346" y="162">A</text>
+   </g>
+   {/* T — measured horizontally across the vertical web, not diagonally. */}
+   <g className="material-shape-dimension">
+    <line x1="169" y1="157" x2="211" y2="157" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+    <line x1="169" y1="143" x2="169" y2="171"/><line x1="211" y1="143" x2="211" y2="171"/>
+    <text x="190" y="146">T</text>
+   </g>
+   {/* S — top flange thickness, measured vertically between flange faces. */}
+   <g className="material-shape-dimension">
+    <line x1="54" y1="64" x2="54" y2="98" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+    <line x1="54" y1="64" x2="80" y2="64"/><line x1="54" y1="98" x2="80" y2="98"/>
+    <text x="42" y="85">S</text>
+   </g>
+   {/* L — shown separately in the longitudinal side view, not as a floating cross-section arrow. */}
+   <g className="material-shape-length-view">
+    <text x="452" y="77" className="material-shape-view-title">LENGTH VIEW</text>
+    <rect x="392" y="99" width="132" height="66" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2"/>
+    <rect x="392" y="99" width="132" height="11" fill="currentColor" opacity=".16"/>
+    <rect x="392" y="154" width="132" height="11" fill="currentColor" opacity=".16"/>
+    <line x1="392" y1="192" x2="524" y2="192" className="material-shape-length-dimension" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/>
+    <line x1="392" y1="166" x2="392" y2="198" className="material-shape-length-dimension"/>
+    <line x1="524" y1="166" x2="524" y2="198" className="material-shape-length-dimension"/>
+    <text x="458" y="184" className="material-shape-length-label">L</text>
+   </g>
+  </g>;
+ }
+ if(shape==="Channel"){
+  return <g>
+   <path d="M115 64 H325 V98 H153 V216 H325 V250 H115 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+   <g className="material-shape-dimension"><line x1="80" y1="64" x2="80" y2="250" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><line x1="80" y1="64" x2="115" y2="64"/><line x1="80" y1="250" x2="115" y2="250"/><text x="65" y="162">A</text></g>
+   <g className="material-shape-dimension"><line x1="115" y1="42" x2="325" y2="42" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><line x1="115" y1="42" x2="115" y2="64"/><line x1="325" y1="42" x2="325" y2="64"/><text x="220" y="31">B</text></g>
+   <g className="material-shape-dimension"><line x1="115" y1="157" x2="153" y2="157" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="134" y="146">T</text></g>
+   <g className="material-shape-dimension"><line x1="95" y1="64" x2="95" y2="98" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="82" y="85">S</text></g>
+   <g className="material-shape-length-view"><text x="452" y="77" className="material-shape-view-title">LENGTH VIEW</text><rect x="392" y="99" width="132" height="66" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2"/><line x1="392" y1="192" x2="524" y2="192" className="material-shape-length-dimension" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="458" y="184" className="material-shape-length-label">L</text></g>
+  </g>;
+ }
+ if(shape==="T-section"){
+  return <g>
+   <path d="M95 64 H315 V98 H222 V250 H188 V98 H95 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+   <g className="material-shape-dimension"><line x1="345" y1="64" x2="345" y2="250" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><line x1="315" y1="64" x2="352" y2="64"/><line x1="222" y1="250" x2="352" y2="250"/><text x="363" y="162">A</text></g>
+   <g className="material-shape-dimension"><line x1="95" y1="42" x2="315" y2="42" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><line x1="95" y1="42" x2="95" y2="64"/><line x1="315" y1="42" x2="315" y2="64"/><text x="205" y="31">B</text></g>
+   <g className="material-shape-dimension"><line x1="188" y1="159" x2="222" y2="159" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="205" y="148">T</text></g>
+   <g className="material-shape-dimension"><line x1="74" y1="64" x2="74" y2="98" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="61" y="85">S</text></g>
+   <g className="material-shape-length-view"><text x="452" y="77" className="material-shape-view-title">LENGTH VIEW</text><rect x="392" y="99" width="132" height="66" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2"/><line x1="392" y1="192" x2="524" y2="192" className="material-shape-length-dimension" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="458" y="184" className="material-shape-length-label">L</text></g>
+  </g>;
+ }
+ if(shape==="Angle"){
+  return <g>
+   <path d="M110 64 H152 V208 H320 V250 H110 Z" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+   <g className="material-shape-dimension"><line x1="82" y1="64" x2="82" y2="250" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><line x1="82" y1="64" x2="110" y2="64"/><line x1="82" y1="250" x2="110" y2="250"/><text x="68" y="162">A</text></g>
+   <g className="material-shape-dimension"><line x1="110" y1="274" x2="320" y2="274" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="215" y="265">B</text></g>
+   <g className="material-shape-dimension"><line x1="110" y1="84" x2="152" y2="84" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="131" y="75">T</text></g>
+   <g className="material-shape-length-view"><text x="452" y="77" className="material-shape-view-title">LENGTH VIEW</text><rect x="392" y="99" width="132" height="66" fill="url(#material-shape-hatch)" stroke="currentColor" strokeWidth="2"/><line x1="392" y1="192" x2="524" y2="192" className="material-shape-length-dimension" markerStart="url(#material-shape-arrow)" markerEnd="url(#material-shape-arrow)"/><text x="458" y="184" className="material-shape-length-label">L</text></g>
   </g>;
  }
  if(["Sheet","Plate","Slab","Perforated sheet","Chequered plate","Expanded metal / mesh","Cut blank","Billet","Bloom","Casting","Forging","Custom profile","Flat bar"].includes(shape)){
@@ -83,7 +141,7 @@ export default function MaterialShapeDiagram({shape,unit="mm"}:MaterialShapeDiag
  return <section className="material-shape-diagram" aria-label={shape+" dimension reference diagram"}>
   <header className="material-shape-diagram-heading"><div><strong>{shape} · Dimension reference</strong><small>Use the letters in the drawing to identify each measurement below.</small></div><span>SCHEMATIC</span></header>
   <div className="material-shape-diagram-canvas">
-   <svg viewBox="0 0 560 255" role="img" aria-label={shape+" cross-section with dimension arrows"}>
+   <svg viewBox="0 0 560 290" role="img" aria-label={shape+" cross-section with dimension arrows"}>
     <defs>
      <pattern id="material-shape-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="10" height="10" fill="var(--ax-theme-accent-soft,rgba(23,164,197,.15))"/><path d="M0 0 V10" stroke="var(--ax-theme-accent,#22a8ca)" strokeWidth="4"/></pattern>
      <marker id="material-shape-arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 Z" fill="currentColor"/></marker>
