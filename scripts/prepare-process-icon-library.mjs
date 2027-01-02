@@ -1,22 +1,23 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const archivePath = path.join(root, "assets", "AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip");
-const expectedBytes = 13_178_245;
-const expectedSha256 = "222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4";
+const archivePath = path.join(root, "assets", "icon-library-source", "AXIMACH_Manufacturing_Icon_Library_v1.zip");
+const expectedBytes = 186_486_334;
+const expectedSha256 = "167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452";
 const outputRoot = path.join(root, "public", "aximach-icons");
 const generatedFile = path.join(root, "src", "processIconBundledCatalog.generated.ts");
+const bundledArchivePath = path.join(root, "public", "aximach-icon-library", "AXIMACH_Manufacturing_Icon_Library_v1.zip");
 
 function fail(message) {
   console.error("\n[AXIMACH bundled icon library] " + message + "\n");
   process.exit(1);
 }
 if (!existsSync(archivePath)) {
-  fail("The supplied 774-image WebP archive is not in the repository. Add it once at: assets/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip. Do not ask app users to import it.");
+  fail("The verified full manufacturing icon library is not available. Reassemble the ten committed parts at assets/icon-library-source/AXIMACH_Manufacturing_Icon_Library_v1.zip before building. Do not ask app users to import or download it.");
 }
 
 const archive = readFileSync(archivePath);
@@ -146,5 +147,8 @@ const generated = [
   ""
 ].join(String.fromCharCode(10));
 writeFileSync(generatedFile, generated);
+mkdirSync(path.dirname(bundledArchivePath), { recursive: true });
+copyFileSync(archivePath, bundledArchivePath);
 console.log("Packaged " + assets.length + " verified 512×512 WebP illustrations (" + (assets.reduce((sum, asset) => sum + 1, 0)) + " catalog entries).");
+console.log("Bundled complete 1,608-entry manufacturing source library at public/aximach-icon-library/ (" + archive.length.toLocaleString() + " bytes).");
 console.log("Source SHA-256: " + digest);

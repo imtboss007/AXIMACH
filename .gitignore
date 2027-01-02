@@ -33,3 +33,6 @@ artifacts/
 *.msi
 *.dmg
 *.AppImage
+
+# Reassembled from committed, checksummed source parts during build
+assets/icon-library-source/AXIMACH_Manufacturing_Icon_Library_v1.zip

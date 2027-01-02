@@ -9,9 +9,11 @@ test("AXIMACH packages all 774 supplied WebP illustrations as static offline app
   const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-  assert.match(script, /assets.*AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1\\.zip/);
-  assert.match(script, /13_178_245/);
-  assert.match(script, /222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4/);
+  assert.match(script, /assets.*icon-library-source.*AXIMACH_Manufacturing_Icon_Library_v1\\.zip/);
+  assert.match(script, /186_486_334/);
+  assert.match(script, /167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452/);
+  assert.match(script, /copyFileSync\\(archivePath,\\s*bundledArchivePath\\)/);
+  assert.match(script, /public.*aximach-icon-library/);
   assert.match(script, /assets\\.length !== 774/);
   assert.match(script, /manifestIconCount.*reduce/);
   assert.match(script, /family\\.iconCount \\|\\| 0/);
@@ -25,7 +27,8 @@ test("AXIMACH packages all 774 supplied WebP illustrations as static offline app
   assert.match(picker, /ALL_PROCESS_ICON_LIBRARY/);
   assert.doesNotMatch(picker, /Import supplied AXIMACH icon ZIP/);
   assert.doesNotMatch(picker, /type="file" accept="\\.zip/);
-  assert.match(packageJson.scripts.prebuild, /prepare:process-icon-library/);
+  assert.match(packageJson.scripts.prebuild, /prepare:full-icon-library.*prepare:process-icon-library/);
+  assert.match(packageJson.scripts["prepare:full-icon-library"], /reassemble-full-icon-library\\.mjs/);
   assert.match(packageJson.scripts["prepare:process-icon-library"], /prepare-process-icon-library\\.mjs/);
 });
 
