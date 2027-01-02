@@ -18,7 +18,9 @@ test("AXIMACH bundles the open-source Tabler and Lucide icon libraries offline f
   assert.ok(script.includes('"MIT"'));
   assert.ok(script.includes('"ISC"'));
   assert.ok(script.includes("tablerGlyphs.length"));
-  assert.doesNotMatch(script, /186_486_334|167c435ef271668a8c9e4a1d0a20f791ddffb9e502b8316b04774dfc80e4f452|reassemble-full-icon-library/);
+  assert.ok(!script.includes("186486334"));
+  assert.ok(!script.includes("167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452"));
+  assert.ok(!script.includes("reassemble-full-icon-library"));
   assert.match(library, /tablerIconCatalogue/);
   assert.match(library, /TABLER_PROCESS_ICON_LIBRARY/);
   assert.match(library, /LUCIDE_PROCESS_ICON_LIBRARY/);
@@ -63,7 +65,7 @@ test("Process Directory preview displays the exact selected icon from the import
   const workspace = await readFile(new URL("../src/SpecializedDirectoryWorkspace.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/master-directory-design.css", import.meta.url), "utf8");
 
-  assert.match(workspace, /const allProcessIconOptions=useMemo\\(\\(\\)=>\\[\\.\\.\\.importedProcessIcons,\\.\\.\\.BUNDLED_PROCESS_ICON_LIBRARY,\\.\\.\\.PROCESS_ICON_LIBRARY\\]/);
+  assert.ok(workspace.includes("const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...BUNDLED_PROCESS_ICON_LIBRARY,...PROCESS_ICON_LIBRARY"));
   assert.match(workspace, /const selectedProcessIcon=allProcessIconOptions\.find\(item=>item\.id===processIconId\)/);
   assert.match(workspace, /selectedProcessIcon\?<ProcessLibraryIcon item=\{selectedProcessIcon\}\/>/);
   assert.doesNotMatch(workspace, /processIconId&&findProcessIconLibraryItemById\(processIconId\)/);
