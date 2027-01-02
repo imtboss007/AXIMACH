@@ -59,19 +59,22 @@ jobs:
           expected = json.loads((repo / "assets/icon-library-source/manifest.json").read_text(encoding="utf-8"))
           if os.environ.get("EVENT_NAME") == "issue_comment":
               body = os.environ.get("COMMENT_BODY", "")
-              candidates = re.findall(r"https://[^\s<>()\"']+", body)
-              urls = []
-              for candidate in candidates:
-                  candidate = candidate.rstrip(".,;]")
+              linked = re.findall(r"\[([^\]]+)\]\((https://[^\s)]+)\)", body)
+              candidates = [(label, url.rstrip(".,;]")) for label, url in linked]
+              if not candidates:
+                  candidates = [("", url.rstrip(".,;]")) for url in re.findall(r"https://[^\s<>()\"']+", body)]
+              attachments = []
+              for label, candidate in candidates:
                   parsed_candidate = urlparse(candidate)
                   host_candidate = parsed_candidate.hostname or ""
                   if (host_candidate in {"github.com", "www.github.com"} and "/user-attachments/" in parsed_candidate.path) or host_candidate.endswith(".githubusercontent.com"):
-                      urls.append(candidate)
-              def part_number(url):
-                  match = re.search(r"part(\d+)(?:$|[?#])", urlparse(url).path, re.IGNORECASE)
-                  return int(match.group(1)) if match else 0
-              if urls and all(part_number(url) for url in urls):
-                  urls.sort(key=part_number)
+                      label_match = re.search(r"part(\d+)", label, re.IGNORECASE)
+                      path_match = re.search(r"part(\d+)", parsed_candidate.path, re.IGNORECASE)
+                      number = int((label_match or path_match).group(1)) if (label_match or path_match) else 0
+                      attachments.append((number, candidate))
+              if len(attachments) == 10 and all(number for number, _ in attachments):
+                  attachments.sort(key=lambda item: item[0])
+              urls = [url for _, url in attachments]
           else:
               urls = [x.strip() for x in re.split(r"[\s,]+", os.environ.get("SOURCE_PART_URLS", "").strip()) if x.strip()]
 
