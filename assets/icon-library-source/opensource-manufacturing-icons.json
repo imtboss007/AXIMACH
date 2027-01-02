@@ -1,0 +1,2577 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Preloaded offline manufacturing/CAM vector icons from pinned open-source GitHub repositories.",
+  "totalAssets": 269,
+  "sources": [
+    {
+      "name": "FreeCAD CAM icons and tool shapes",
+      "repository": "FreeCAD/FreeCAD",
+      "commit": "dd6ccff6ffe4889461f61467e46b66c98a971e97",
+      "license": "LGPL-2.1",
+      "licensePath": "LICENSE",
+      "licenseOutput": "licenses/FREECAD-LGPL-2.1.txt",
+      "family": "FreeCAD CAM / machining",
+      "assets": [
+        {
+          "name": "CAMWorkbench.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAMWorkbench.svg",
+          "outputPath": "Gui/Resources/icons/CAMWorkbench.svg",
+          "aliases": [
+            "CAMWorkbench.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "3DPocket.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_3DPocket.svg",
+          "outputPath": "Gui/Resources/icons/CAM_3DPocket.svg",
+          "aliases": [
+            "CAM_3DPocket.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "3DSurface.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_3DSurface.svg",
+          "outputPath": "Gui/Resources/icons/CAM_3DSurface.svg",
+          "aliases": [
+            "CAM_3DSurface.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Adaptive.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Adaptive.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Adaptive.svg",
+          "aliases": [
+            "CAM_Adaptive.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Area.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Area.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Area.svg",
+          "aliases": [
+            "CAM_Area.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Area View.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Area_View.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Area_View.svg",
+          "aliases": [
+            "CAM_Area_View.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Area Workplane.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Area_Workplane.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Area_Workplane.svg",
+          "aliases": [
+            "CAM_Area_Workplane.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Array.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Array.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Array.svg",
+          "aliases": [
+            "CAM_Array.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "BFastForward.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_BFastForward.svg",
+          "outputPath": "Gui/Resources/icons/CAM_BFastForward.svg",
+          "aliases": [
+            "CAM_BFastForward.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "BPause.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_BPause.svg",
+          "outputPath": "Gui/Resources/icons/CAM_BPause.svg",
+          "aliases": [
+            "CAM_BPause.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "BPlay.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_BPlay.svg",
+          "outputPath": "Gui/Resources/icons/CAM_BPlay.svg",
+          "aliases": [
+            "CAM_BPlay.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "BStep.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_BStep.svg",
+          "outputPath": "Gui/Resources/icons/CAM_BStep.svg",
+          "aliases": [
+            "CAM_BStep.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "BStop.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_BStop.svg",
+          "outputPath": "Gui/Resources/icons/CAM_BStop.svg",
+          "aliases": [
+            "CAM_BStop.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "BaseGeometry.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_BaseGeometry.svg",
+          "outputPath": "Gui/Resources/icons/CAM_BaseGeometry.svg",
+          "aliases": [
+            "CAM_BaseGeometry.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Comment.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Comment.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Comment.svg",
+          "aliases": [
+            "CAM_Comment.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Compound.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Compound.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Compound.svg",
+          "aliases": [
+            "CAM_Compound.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Copy.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Copy.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Copy.svg",
+          "aliases": [
+            "CAM_Copy.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Custom.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Custom.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Custom.svg",
+          "aliases": [
+            "CAM_Custom.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Datums.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Datums.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Datums.svg",
+          "aliases": [
+            "CAM_Datums.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Deburr.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Deburr.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Deburr.svg",
+          "aliases": [
+            "CAM_Deburr.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Depths.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Depths.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Depths.svg",
+          "aliases": [
+            "CAM_Depths.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Dressup.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Dressup.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Dressup.svg",
+          "aliases": [
+            "CAM_Dressup.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Drilling.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Drilling.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Drilling.svg",
+          "aliases": [
+            "CAM_Drilling.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Engrave.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Engrave.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Engrave.svg",
+          "aliases": [
+            "CAM_Engrave.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ExportTemplate.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ExportTemplate.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ExportTemplate.svg",
+          "aliases": [
+            "CAM_ExportTemplate.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Face.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Face.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Face.svg",
+          "aliases": [
+            "CAM_Face.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "FacePocket.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_FacePocket.svg",
+          "outputPath": "Gui/Resources/icons/CAM_FacePocket.svg",
+          "aliases": [
+            "CAM_FacePocket.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "FaceProfile.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_FaceProfile.svg",
+          "outputPath": "Gui/Resources/icons/CAM_FaceProfile.svg",
+          "aliases": [
+            "CAM_FaceProfile.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "FeedsSpeeds.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_FeedsSpeeds.svg",
+          "outputPath": "Gui/Resources/icons/CAM_FeedsSpeeds.svg",
+          "aliases": [
+            "CAM_FeedsSpeeds.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Heights.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Heights.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Heights.svg",
+          "aliases": [
+            "CAM_Heights.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "HeightsDiagram.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_HeightsDiagram.svg",
+          "outputPath": "Gui/Resources/icons/CAM_HeightsDiagram.svg",
+          "aliases": [
+            "CAM_HeightsDiagram.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "HeightsDiagram NoFinish.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_HeightsDiagram_NoFinish.svg",
+          "outputPath": "Gui/Resources/icons/CAM_HeightsDiagram_NoFinish.svg",
+          "aliases": [
+            "CAM_HeightsDiagram_NoFinish.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Helix.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Helix.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Helix.svg",
+          "aliases": [
+            "CAM_Helix.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "InactiveOp.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_InactiveOp.svg",
+          "outputPath": "Gui/Resources/icons/CAM_InactiveOp.svg",
+          "aliases": [
+            "CAM_InactiveOp.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Inspect.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Inspect.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Inspect.svg",
+          "aliases": [
+            "CAM_Inspect.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Job.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Job.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Job.svg",
+          "aliases": [
+            "CAM_Job.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "LengthOffset.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_LengthOffset.svg",
+          "outputPath": "Gui/Resources/icons/CAM_LengthOffset.svg",
+          "aliases": [
+            "CAM_LengthOffset.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Machine.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Machine.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Machine.svg",
+          "aliases": [
+            "CAM_Machine.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "MachineLathe.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_MachineLathe.svg",
+          "outputPath": "Gui/Resources/icons/CAM_MachineLathe.svg",
+          "aliases": [
+            "CAM_MachineLathe.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "MachineMill.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_MachineMill.svg",
+          "outputPath": "Gui/Resources/icons/CAM_MachineMill.svg",
+          "aliases": [
+            "CAM_MachineMill.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Machine test1.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Machine_test1.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Machine_test1.svg",
+          "aliases": [
+            "CAM_Machine_test1.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "OpActive.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_OpActive.svg",
+          "outputPath": "Gui/Resources/icons/CAM_OpActive.svg",
+          "aliases": [
+            "CAM_OpActive.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "OpCopy.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_OpCopy.svg",
+          "outputPath": "Gui/Resources/icons/CAM_OpCopy.svg",
+          "aliases": [
+            "CAM_OpCopy.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "OperationA.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_OperationA.svg",
+          "outputPath": "Gui/Resources/icons/CAM_OperationA.svg",
+          "aliases": [
+            "CAM_OperationA.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "OperationB.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_OperationB.svg",
+          "outputPath": "Gui/Resources/icons/CAM_OperationB.svg",
+          "aliases": [
+            "CAM_OperationB.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "PlanarSurface.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_PlanarSurface.svg",
+          "outputPath": "Gui/Resources/icons/CAM_PlanarSurface.svg",
+          "aliases": [
+            "CAM_PlanarSurface.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Pocket.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Pocket.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Pocket.svg",
+          "aliases": [
+            "CAM_Pocket.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Post.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Post.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Post.svg",
+          "aliases": [
+            "CAM_Post.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "PostSelected.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_PostSelected.svg",
+          "outputPath": "Gui/Resources/icons/CAM_PostSelected.svg",
+          "aliases": [
+            "CAM_PostSelected.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Probe.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Probe.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Probe.svg",
+          "aliases": [
+            "CAM_Probe.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Profile.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Profile.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Profile.svg",
+          "aliases": [
+            "CAM_Profile.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Profile Edges.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Profile_Edges.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Profile_Edges.svg",
+          "aliases": [
+            "CAM_Profile_Edges.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Profile Face.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Profile_Face.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Profile_Face.svg",
+          "aliases": [
+            "CAM_Profile_Face.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "RotarySurface.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_RotarySurface.svg",
+          "outputPath": "Gui/Resources/icons/CAM_RotarySurface.svg",
+          "aliases": [
+            "CAM_RotarySurface.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Sanity.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Sanity.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Sanity.svg",
+          "aliases": [
+            "CAM_Sanity.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "SanityQuick.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_SanityQuick.svg",
+          "outputPath": "Gui/Resources/icons/CAM_SanityQuick.svg",
+          "aliases": [
+            "CAM_SanityQuick.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "SelectLoop.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_SelectLoop.svg",
+          "outputPath": "Gui/Resources/icons/CAM_SelectLoop.svg",
+          "aliases": [
+            "CAM_SelectLoop.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "SetupSheet.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_SetupSheet.svg",
+          "outputPath": "Gui/Resources/icons/CAM_SetupSheet.svg",
+          "aliases": [
+            "CAM_SetupSheet.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Shape.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Shape.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Shape.svg",
+          "aliases": [
+            "CAM_Shape.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ShapeTC.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ShapeTC.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ShapeTC.svg",
+          "aliases": [
+            "CAM_ShapeTC.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "SimpleCopy.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_SimpleCopy.svg",
+          "outputPath": "Gui/Resources/icons/CAM_SimpleCopy.svg",
+          "aliases": [
+            "CAM_SimpleCopy.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Simulator.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Simulator.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Simulator.svg",
+          "aliases": [
+            "CAM_Simulator.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "SimulatorGL.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_SimulatorGL.svg",
+          "outputPath": "Gui/Resources/icons/CAM_SimulatorGL.svg",
+          "aliases": [
+            "CAM_SimulatorGL.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Slot.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Slot.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Slot.svg",
+          "aliases": [
+            "CAM_Slot.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Speed.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Speed.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Speed.svg",
+          "aliases": [
+            "CAM_Speed.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "StartPoint.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_StartPoint.svg",
+          "outputPath": "Gui/Resources/icons/CAM_StartPoint.svg",
+          "aliases": [
+            "CAM_StartPoint.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Stop.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Stop.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Stop.svg",
+          "aliases": [
+            "CAM_Stop.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Tags.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Tags.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Tags.svg",
+          "aliases": [
+            "CAM_Tags.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Tapping.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Tapping.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Tapping.svg",
+          "aliases": [
+            "CAM_Tapping.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ThreadMilling.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ThreadMilling.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ThreadMilling.svg",
+          "aliases": [
+            "CAM_ThreadMilling.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolBit.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolBit.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolBit.svg",
+          "aliases": [
+            "CAM_ToolBit.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolChange.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolChange.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolChange.svg",
+          "aliases": [
+            "CAM_ToolChange.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolController.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolController.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolController.svg",
+          "aliases": [
+            "CAM_ToolController.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolDuplicate.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolDuplicate.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolDuplicate.svg",
+          "aliases": [
+            "CAM_ToolDuplicate.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolTable.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolTable.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolTable.svg",
+          "aliases": [
+            "CAM_ToolTable.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolTableAdd.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolTableAdd.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolTableAdd.svg",
+          "aliases": [
+            "CAM_ToolTableAdd.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ToolTableRemove.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_ToolTableRemove.svg",
+          "outputPath": "Gui/Resources/icons/CAM_ToolTableRemove.svg",
+          "aliases": [
+            "CAM_ToolTableRemove.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Toolpath.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Toolpath.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Toolpath.svg",
+          "aliases": [
+            "CAM_Toolpath.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "UpdateDocumentTools.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_UpdateDocumentTools.svg",
+          "outputPath": "Gui/Resources/icons/CAM_UpdateDocumentTools.svg",
+          "aliases": [
+            "CAM_UpdateDocumentTools.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Vcarve.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Vcarve.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Vcarve.svg",
+          "aliases": [
+            "CAM_Vcarve.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "Waterline.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/CAM_Waterline.svg",
+          "outputPath": "Gui/Resources/icons/CAM_Waterline.svg",
+          "aliases": [
+            "CAM_Waterline.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow ccw x.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-ccw-x.svg",
+          "outputPath": "Gui/Resources/icons/arrow-ccw-x.svg",
+          "aliases": [
+            "arrow-ccw-x.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow ccw y.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-ccw-y.svg",
+          "outputPath": "Gui/Resources/icons/arrow-ccw-y.svg",
+          "aliases": [
+            "arrow-ccw-y.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow ccw z.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-ccw-z.svg",
+          "outputPath": "Gui/Resources/icons/arrow-ccw-z.svg",
+          "aliases": [
+            "arrow-ccw-z.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow ccw.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-ccw.svg",
+          "outputPath": "Gui/Resources/icons/arrow-ccw.svg",
+          "aliases": [
+            "arrow-ccw.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow cw x.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-cw-x.svg",
+          "outputPath": "Gui/Resources/icons/arrow-cw-x.svg",
+          "aliases": [
+            "arrow-cw-x.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow cw y.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-cw-y.svg",
+          "outputPath": "Gui/Resources/icons/arrow-cw-y.svg",
+          "aliases": [
+            "arrow-cw-y.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow cw z.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-cw-z.svg",
+          "outputPath": "Gui/Resources/icons/arrow-cw-z.svg",
+          "aliases": [
+            "arrow-cw-z.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow cw.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-cw.svg",
+          "outputPath": "Gui/Resources/icons/arrow-cw.svg",
+          "aliases": [
+            "arrow-cw.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow down y.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-down-y.svg",
+          "outputPath": "Gui/Resources/icons/arrow-down-y.svg",
+          "aliases": [
+            "arrow-down-y.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow down z.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-down-z.svg",
+          "outputPath": "Gui/Resources/icons/arrow-down-z.svg",
+          "aliases": [
+            "arrow-down-z.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow down.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-down.svg",
+          "outputPath": "Gui/Resources/icons/arrow-down.svg",
+          "aliases": [
+            "arrow-down.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow left down.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-left-down.svg",
+          "outputPath": "Gui/Resources/icons/arrow-left-down.svg",
+          "aliases": [
+            "arrow-left-down.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow left up.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-left-up.svg",
+          "outputPath": "Gui/Resources/icons/arrow-left-up.svg",
+          "aliases": [
+            "arrow-left-up.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow left x.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-left-x.svg",
+          "outputPath": "Gui/Resources/icons/arrow-left-x.svg",
+          "aliases": [
+            "arrow-left-x.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow left.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-left.svg",
+          "outputPath": "Gui/Resources/icons/arrow-left.svg",
+          "aliases": [
+            "arrow-left.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow right down.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-right-down.svg",
+          "outputPath": "Gui/Resources/icons/arrow-right-down.svg",
+          "aliases": [
+            "arrow-right-down.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow right up.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-right-up.svg",
+          "outputPath": "Gui/Resources/icons/arrow-right-up.svg",
+          "aliases": [
+            "arrow-right-up.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow right x.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-right-x.svg",
+          "outputPath": "Gui/Resources/icons/arrow-right-x.svg",
+          "aliases": [
+            "arrow-right-x.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow right.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-right.svg",
+          "outputPath": "Gui/Resources/icons/arrow-right.svg",
+          "aliases": [
+            "arrow-right.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow up y.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-up-y.svg",
+          "outputPath": "Gui/Resources/icons/arrow-up-y.svg",
+          "aliases": [
+            "arrow-up-y.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow up z.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-up-z.svg",
+          "outputPath": "Gui/Resources/icons/arrow-up-z.svg",
+          "aliases": [
+            "arrow-up-z.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "arrow up.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/arrow-up.svg",
+          "outputPath": "Gui/Resources/icons/arrow-up.svg",
+          "aliases": [
+            "arrow-up.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "center in stock.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/center-in-stock.svg",
+          "outputPath": "Gui/Resources/icons/center-in-stock.svg",
+          "aliases": [
+            "center-in-stock.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "edge join miter not.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/edge-join-miter-not.svg",
+          "outputPath": "Gui/Resources/icons/edge-join-miter-not.svg",
+          "aliases": [
+            "edge-join-miter-not.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "edge join miter.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/edge-join-miter.svg",
+          "outputPath": "Gui/Resources/icons/edge-join-miter.svg",
+          "aliases": [
+            "edge-join-miter.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "edge join round not.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/edge-join-round-not.svg",
+          "outputPath": "Gui/Resources/icons/edge-join-round-not.svg",
+          "aliases": [
+            "edge-join-round-not.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "edge join round.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/edge-join-round.svg",
+          "outputPath": "Gui/Resources/icons/edge-join-round.svg",
+          "aliases": [
+            "edge-join-round.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute fluting ramp full.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-fluting-ramp-full.svg",
+          "outputPath": "Gui/Resources/icons/flute-fluting-ramp-full.svg",
+          "aliases": [
+            "flute-fluting-ramp-full.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute fluting ramp start end.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-fluting-ramp-start-end.svg",
+          "outputPath": "Gui/Resources/icons/flute-fluting-ramp-start-end.svg",
+          "aliases": [
+            "flute-fluting-ramp-start-end.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute fluting ramp start.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-fluting-ramp-start.svg",
+          "outputPath": "Gui/Resources/icons/flute-fluting-ramp-start.svg",
+          "aliases": [
+            "flute-fluting-ramp-start.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute ramp fillet.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-ramp-fillet.svg",
+          "outputPath": "Gui/Resources/icons/flute-ramp-fillet.svg",
+          "aliases": [
+            "flute-ramp-fillet.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute ramp linear.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-ramp-linear.svg",
+          "outputPath": "Gui/Resources/icons/flute-ramp-linear.svg",
+          "aliases": [
+            "flute-ramp-linear.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute ramp s curve.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-ramp-s-curve.svg",
+          "outputPath": "Gui/Resources/icons/flute-ramp-s-curve.svg",
+          "aliases": [
+            "flute-ramp-s-curve.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "flute ramp smooth.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/flute-ramp-smooth.svg",
+          "outputPath": "Gui/Resources/icons/flute-ramp-smooth.svg",
+          "aliases": [
+            "flute-ramp-smooth.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "grid.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/grid.svg",
+          "outputPath": "Gui/Resources/icons/grid.svg",
+          "aliases": [
+            "grid.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "model.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/model.svg",
+          "outputPath": "Gui/Resources/icons/model.svg",
+          "aliases": [
+            "model.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "move to origin.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/move-to-origin.svg",
+          "outputPath": "Gui/Resources/icons/move-to-origin.svg",
+          "aliases": [
+            "move-to-origin.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "origin x.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/origin-x.svg",
+          "outputPath": "Gui/Resources/icons/origin-x.svg",
+          "aliases": [
+            "origin-x.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "origin y.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/origin-y.svg",
+          "outputPath": "Gui/Resources/icons/origin-y.svg",
+          "aliases": [
+            "origin-y.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "origin z.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/origin-z.svg",
+          "outputPath": "Gui/Resources/icons/origin-z.svg",
+          "aliases": [
+            "origin-z.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "preferences cam.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/preferences-cam.svg",
+          "outputPath": "Gui/Resources/icons/preferences-cam.svg",
+          "aliases": [
+            "preferences-cam.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "set origin.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/set-origin.svg",
+          "outputPath": "Gui/Resources/icons/set-origin.svg",
+          "aliases": [
+            "set-origin.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "stock.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/stock.svg",
+          "outputPath": "Gui/Resources/icons/stock.svg",
+          "aliases": [
+            "stock.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "xy in stock.svg",
+          "sourcePath": "src/Mod/CAM/Gui/Resources/icons/xy-in-stock.svg",
+          "outputPath": "Gui/Resources/icons/xy-in-stock.svg",
+          "aliases": [
+            "xy-in-stock.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "ballend.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/ballend.svg",
+          "outputPath": "Tools/Shape/ballend.svg",
+          "aliases": [
+            "ballend.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "bullnose.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/bullnose.svg",
+          "outputPath": "Tools/Shape/bullnose.svg",
+          "aliases": [
+            "bullnose.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "chamfer.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/chamfer.svg",
+          "outputPath": "Tools/Shape/chamfer.svg",
+          "aliases": [
+            "chamfer.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "dovetail.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/dovetail.svg",
+          "outputPath": "Tools/Shape/dovetail.svg",
+          "aliases": [
+            "dovetail.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "drill.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/drill.svg",
+          "outputPath": "Tools/Shape/drill.svg",
+          "aliases": [
+            "drill.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "endmill.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/endmill.svg",
+          "outputPath": "Tools/Shape/endmill.svg",
+          "aliases": [
+            "endmill.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "facemill.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/facemill.svg",
+          "outputPath": "Tools/Shape/facemill.svg",
+          "aliases": [
+            "facemill.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "keyway.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/keyway.svg",
+          "outputPath": "Tools/Shape/keyway.svg",
+          "aliases": [
+            "keyway.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "lollipop.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/lollipop.svg",
+          "outputPath": "Tools/Shape/lollipop.svg",
+          "aliases": [
+            "lollipop.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "probe.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/probe.svg",
+          "outputPath": "Tools/Shape/probe.svg",
+          "aliases": [
+            "probe.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "radius.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/radius.svg",
+          "outputPath": "Tools/Shape/radius.svg",
+          "aliases": [
+            "radius.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "reamer.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/reamer.svg",
+          "outputPath": "Tools/Shape/reamer.svg",
+          "aliases": [
+            "reamer.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "slittingsaw.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/slittingsaw.svg",
+          "outputPath": "Tools/Shape/slittingsaw.svg",
+          "aliases": [
+            "slittingsaw.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "tap.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/tap.svg",
+          "outputPath": "Tools/Shape/tap.svg",
+          "aliases": [
+            "tap.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "taperedballnose.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/taperedballnose.svg",
+          "outputPath": "Tools/Shape/taperedballnose.svg",
+          "aliases": [
+            "taperedballnose.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "thread mill.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/thread-mill.svg",
+          "outputPath": "Tools/Shape/thread-mill.svg",
+          "aliases": [
+            "thread-mill.svg"
+          ],
+          "attribution": "FreeCAD project"
+        },
+        {
+          "name": "v bit.svg",
+          "sourcePath": "src/Mod/CAM/Tools/Shape/v-bit.svg",
+          "outputPath": "Tools/Shape/v-bit.svg",
+          "aliases": [
+            "v-bit.svg"
+          ],
+          "attribution": "FreeCAD project"
+        }
+      ]
+    },
+    {
+      "name": "Game Icons — mechanical subset",
+      "repository": "game-icons/icons",
+      "commit": "82d948812bfe3f269ef8f731dcdb07b08160edc4",
+      "license": "CC-BY-3.0 (per-icon author attribution required)",
+      "licensePath": "license.txt",
+      "licenseOutput": "licenses/GAME-ICONS-CC-BY-3.0.txt",
+      "family": "Game Icons / mechanical",
+      "assets": [
+        {
+          "name": "anvil.svg",
+          "sourcePath": "badges/anvil.svg",
+          "outputPath": "badges/anvil.svg",
+          "aliases": [
+            "anvil.svg",
+            "badges"
+          ],
+          "attribution": "badges"
+        },
+        {
+          "name": "bolt.svg",
+          "sourcePath": "badges/bolt.svg",
+          "outputPath": "badges/bolt.svg",
+          "aliases": [
+            "bolt.svg",
+            "badges"
+          ],
+          "attribution": "badges"
+        },
+        {
+          "name": "cog.svg",
+          "sourcePath": "badges/cog.svg",
+          "outputPath": "badges/cog.svg",
+          "aliases": [
+            "cog.svg",
+            "badges"
+          ],
+          "attribution": "badges"
+        },
+        {
+          "name": "charcuterie.svg",
+          "sourcePath": "caro-asercion/charcuterie.svg",
+          "outputPath": "caro-asercion/charcuterie.svg",
+          "aliases": [
+            "charcuterie.svg",
+            "caro-asercion"
+          ],
+          "attribution": "caro-asercion"
+        },
+        {
+          "name": "pressure cooker.svg",
+          "sourcePath": "caro-asercion/pressure-cooker.svg",
+          "outputPath": "caro-asercion/pressure-cooker.svg",
+          "aliases": [
+            "pressure-cooker.svg",
+            "caro-asercion"
+          ],
+          "attribution": "caro-asercion"
+        },
+        {
+          "name": "sewing machine.svg",
+          "sourcePath": "caro-asercion/sewing-machine.svg",
+          "outputPath": "caro-asercion/sewing-machine.svg",
+          "aliases": [
+            "sewing-machine.svg",
+            "caro-asercion"
+          ],
+          "attribution": "caro-asercion"
+        },
+        {
+          "name": "slot machine.svg",
+          "sourcePath": "caro-asercion/slot-machine.svg",
+          "outputPath": "caro-asercion/slot-machine.svg",
+          "aliases": [
+            "slot-machine.svg",
+            "caro-asercion"
+          ],
+          "attribution": "caro-asercion"
+        },
+        {
+          "name": "tarot 03 the empress.svg",
+          "sourcePath": "caro-asercion/tarot-03-the-empress.svg",
+          "outputPath": "caro-asercion/tarot-03-the-empress.svg",
+          "aliases": [
+            "tarot-03-the-empress.svg",
+            "caro-asercion"
+          ],
+          "attribution": "caro-asercion"
+        },
+        {
+          "name": "water mill.svg",
+          "sourcePath": "caro-asercion/water-mill.svg",
+          "outputPath": "caro-asercion/water-mill.svg",
+          "aliases": [
+            "water-mill.svg",
+            "caro-asercion"
+          ],
+          "attribution": "caro-asercion"
+        },
+        {
+          "name": "big gear.svg",
+          "sourcePath": "darkzaitzev/big-gear.svg",
+          "outputPath": "darkzaitzev/big-gear.svg",
+          "aliases": [
+            "big-gear.svg",
+            "darkzaitzev"
+          ],
+          "attribution": "darkzaitzev"
+        },
+        {
+          "name": "3d hammer.svg",
+          "sourcePath": "delapouite/3d-hammer.svg",
+          "outputPath": "delapouite/3d-hammer.svg",
+          "aliases": [
+            "3d-hammer.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "ancient screw.svg",
+          "sourcePath": "delapouite/ancient-screw.svg",
+          "outputPath": "delapouite/ancient-screw.svg",
+          "aliases": [
+            "ancient-screw.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "bolt bomb.svg",
+          "sourcePath": "delapouite/bolt-bomb.svg",
+          "outputPath": "delapouite/bolt-bomb.svg",
+          "aliases": [
+            "bolt-bomb.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "bolt cutter.svg",
+          "sourcePath": "delapouite/bolt-cutter.svg",
+          "outputPath": "delapouite/bolt-cutter.svg",
+          "aliases": [
+            "bolt-cutter.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "bolt drop.svg",
+          "sourcePath": "delapouite/bolt-drop.svg",
+          "outputPath": "delapouite/bolt-drop.svg",
+          "aliases": [
+            "bolt-drop.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "bolt spell cast.svg",
+          "sourcePath": "delapouite/bolt-spell-cast.svg",
+          "outputPath": "delapouite/bolt-spell-cast.svg",
+          "aliases": [
+            "bolt-spell-cast.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "box cutter.svg",
+          "sourcePath": "delapouite/box-cutter.svg",
+          "outputPath": "delapouite/box-cutter.svg",
+          "aliases": [
+            "box-cutter.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "chainsaw.svg",
+          "sourcePath": "delapouite/chainsaw.svg",
+          "outputPath": "delapouite/chainsaw.svg",
+          "aliases": [
+            "chainsaw.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "chisel.svg",
+          "sourcePath": "delapouite/chisel.svg",
+          "outputPath": "delapouite/chisel.svg",
+          "aliases": [
+            "chisel.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "clamp.svg",
+          "sourcePath": "delapouite/clamp.svg",
+          "outputPath": "delapouite/clamp.svg",
+          "aliases": [
+            "clamp.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "corkscrew.svg",
+          "sourcePath": "delapouite/corkscrew.svg",
+          "outputPath": "delapouite/corkscrew.svg",
+          "aliases": [
+            "corkscrew.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "crosscut saw.svg",
+          "sourcePath": "delapouite/crosscut-saw.svg",
+          "outputPath": "delapouite/crosscut-saw.svg",
+          "aliases": [
+            "crosscut-saw.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "cut lemon.svg",
+          "sourcePath": "delapouite/cut-lemon.svg",
+          "outputPath": "delapouite/cut-lemon.svg",
+          "aliases": [
+            "cut-lemon.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "drill.svg",
+          "sourcePath": "delapouite/drill.svg",
+          "outputPath": "delapouite/drill.svg",
+          "aliases": [
+            "drill.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "empty metal bucket handle.svg",
+          "sourcePath": "delapouite/empty-metal-bucket-handle.svg",
+          "outputPath": "delapouite/empty-metal-bucket-handle.svg",
+          "aliases": [
+            "empty-metal-bucket-handle.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "empty metal bucket.svg",
+          "sourcePath": "delapouite/empty-metal-bucket.svg",
+          "outputPath": "delapouite/empty-metal-bucket.svg",
+          "aliases": [
+            "empty-metal-bucket.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "executioner hood.svg",
+          "sourcePath": "delapouite/executioner-hood.svg",
+          "outputPath": "delapouite/executioner-hood.svg",
+          "aliases": [
+            "executioner-hood.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "factory arm.svg",
+          "sourcePath": "delapouite/factory-arm.svg",
+          "outputPath": "delapouite/factory-arm.svg",
+          "aliases": [
+            "factory-arm.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "factory.svg",
+          "sourcePath": "delapouite/factory.svg",
+          "outputPath": "delapouite/factory.svg",
+          "aliases": [
+            "factory.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "full metal bucket handle.svg",
+          "sourcePath": "delapouite/full-metal-bucket-handle.svg",
+          "outputPath": "delapouite/full-metal-bucket-handle.svg",
+          "aliases": [
+            "full-metal-bucket-handle.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "full metal bucket.svg",
+          "sourcePath": "delapouite/full-metal-bucket.svg",
+          "outputPath": "delapouite/full-metal-bucket.svg",
+          "aliases": [
+            "full-metal-bucket.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "gear stick pattern.svg",
+          "sourcePath": "delapouite/gear-stick-pattern.svg",
+          "outputPath": "delapouite/gear-stick-pattern.svg",
+          "aliases": [
+            "gear-stick-pattern.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "gear stick.svg",
+          "sourcePath": "delapouite/gear-stick.svg",
+          "outputPath": "delapouite/gear-stick.svg",
+          "aliases": [
+            "gear-stick.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "hammer break.svg",
+          "sourcePath": "delapouite/hammer-break.svg",
+          "outputPath": "delapouite/hammer-break.svg",
+          "aliases": [
+            "hammer-break.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "hammer sickle.svg",
+          "sourcePath": "delapouite/hammer-sickle.svg",
+          "outputPath": "delapouite/hammer-sickle.svg",
+          "aliases": [
+            "hammer-sickle.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "hand saw.svg",
+          "sourcePath": "delapouite/hand-saw.svg",
+          "outputPath": "delapouite/hand-saw.svg",
+          "aliases": [
+            "hand-saw.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "laser turret.svg",
+          "sourcePath": "delapouite/laser-turret.svg",
+          "outputPath": "delapouite/laser-turret.svg",
+          "aliases": [
+            "laser-turret.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "machine gun magazine.svg",
+          "sourcePath": "delapouite/machine-gun-magazine.svg",
+          "outputPath": "delapouite/machine-gun-magazine.svg",
+          "aliases": [
+            "machine-gun-magazine.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "mandrill head.svg",
+          "sourcePath": "delapouite/mandrill-head.svg",
+          "outputPath": "delapouite/mandrill-head.svg",
+          "aliases": [
+            "mandrill-head.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "manual meat grinder.svg",
+          "sourcePath": "delapouite/manual-meat-grinder.svg",
+          "outputPath": "delapouite/manual-meat-grinder.svg",
+          "aliases": [
+            "manual-meat-grinder.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "melting metal.svg",
+          "sourcePath": "delapouite/melting-metal.svg",
+          "outputPath": "delapouite/melting-metal.svg",
+          "aliases": [
+            "melting-metal.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "metal boot.svg",
+          "sourcePath": "delapouite/metal-boot.svg",
+          "outputPath": "delapouite/metal-boot.svg",
+          "aliases": [
+            "metal-boot.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "metal detector.svg",
+          "sourcePath": "delapouite/metal-detector.svg",
+          "outputPath": "delapouite/metal-detector.svg",
+          "aliases": [
+            "metal-detector.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "metal golem head.svg",
+          "sourcePath": "delapouite/metal-golem-head.svg",
+          "outputPath": "delapouite/metal-golem-head.svg",
+          "aliases": [
+            "metal-golem-head.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "metal plate.svg",
+          "sourcePath": "delapouite/metal-plate.svg",
+          "outputPath": "delapouite/metal-plate.svg",
+          "aliases": [
+            "metal-plate.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "metal skirt.svg",
+          "sourcePath": "delapouite/metal-skirt.svg",
+          "outputPath": "delapouite/metal-skirt.svg",
+          "aliases": [
+            "metal-skirt.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "millenium key.svg",
+          "sourcePath": "delapouite/millenium-key.svg",
+          "outputPath": "delapouite/millenium-key.svg",
+          "aliases": [
+            "millenium-key.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "monkey wrench.svg",
+          "sourcePath": "delapouite/monkey-wrench.svg",
+          "outputPath": "delapouite/monkey-wrench.svg",
+          "aliases": [
+            "monkey-wrench.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "mono wheel robot.svg",
+          "sourcePath": "delapouite/mono-wheel-robot.svg",
+          "outputPath": "delapouite/mono-wheel-robot.svg",
+          "aliases": [
+            "mono-wheel-robot.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "paper windmill.svg",
+          "sourcePath": "delapouite/paper-windmill.svg",
+          "outputPath": "delapouite/paper-windmill.svg",
+          "aliases": [
+            "paper-windmill.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "robot antennas.svg",
+          "sourcePath": "delapouite/robot-antennas.svg",
+          "outputPath": "delapouite/robot-antennas.svg",
+          "aliases": [
+            "robot-antennas.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "robot grab.svg",
+          "sourcePath": "delapouite/robot-grab.svg",
+          "outputPath": "delapouite/robot-grab.svg",
+          "aliases": [
+            "robot-grab.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "robot helmet.svg",
+          "sourcePath": "delapouite/robot-helmet.svg",
+          "outputPath": "delapouite/robot-helmet.svg",
+          "aliases": [
+            "robot-helmet.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "robot leg.svg",
+          "sourcePath": "delapouite/robot-leg.svg",
+          "outputPath": "delapouite/robot-leg.svg",
+          "aliases": [
+            "robot-leg.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "sawed off shotgun.svg",
+          "sourcePath": "delapouite/sawed-off-shotgun.svg",
+          "outputPath": "delapouite/sawed-off-shotgun.svg",
+          "aliases": [
+            "sawed-off-shotgun.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "screw.svg",
+          "sourcePath": "delapouite/screw.svg",
+          "outputPath": "delapouite/screw.svg",
+          "aliases": [
+            "screw.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "stake hammer.svg",
+          "sourcePath": "delapouite/stake-hammer.svg",
+          "outputPath": "delapouite/stake-hammer.svg",
+          "aliases": [
+            "stake-hammer.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "thor hammer.svg",
+          "sourcePath": "delapouite/thor-hammer.svg",
+          "outputPath": "delapouite/thor-hammer.svg",
+          "aliases": [
+            "thor-hammer.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "toolbox.svg",
+          "sourcePath": "delapouite/toolbox.svg",
+          "outputPath": "delapouite/toolbox.svg",
+          "aliases": [
+            "toolbox.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "tracked robot.svg",
+          "sourcePath": "delapouite/tracked-robot.svg",
+          "outputPath": "delapouite/tracked-robot.svg",
+          "aliases": [
+            "tracked-robot.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "tribal gear.svg",
+          "sourcePath": "delapouite/tribal-gear.svg",
+          "outputPath": "delapouite/tribal-gear.svg",
+          "aliases": [
+            "tribal-gear.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "vending machine.svg",
+          "sourcePath": "delapouite/vending-machine.svg",
+          "outputPath": "delapouite/vending-machine.svg",
+          "aliases": [
+            "vending-machine.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "warhammer.svg",
+          "sourcePath": "delapouite/warhammer.svg",
+          "outputPath": "delapouite/warhammer.svg",
+          "aliases": [
+            "warhammer.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "washing machine.svg",
+          "sourcePath": "delapouite/washing-machine.svg",
+          "outputPath": "delapouite/washing-machine.svg",
+          "aliases": [
+            "washing-machine.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "windmill.svg",
+          "sourcePath": "delapouite/windmill.svg",
+          "outputPath": "delapouite/windmill.svg",
+          "aliases": [
+            "windmill.svg",
+            "delapouite"
+          ],
+          "attribution": "delapouite"
+        },
+        {
+          "name": "anvil impact.svg",
+          "sourcePath": "lorc/anvil-impact.svg",
+          "outputPath": "lorc/anvil-impact.svg",
+          "aliases": [
+            "anvil-impact.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "anvil.svg",
+          "sourcePath": "lorc/anvil.svg",
+          "outputPath": "lorc/anvil.svg",
+          "aliases": [
+            "anvil.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "arcing bolt.svg",
+          "sourcePath": "lorc/arcing-bolt.svg",
+          "outputPath": "lorc/arcing-bolt.svg",
+          "aliases": [
+            "arcing-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "battle gear.svg",
+          "sourcePath": "lorc/battle-gear.svg",
+          "outputPath": "lorc/battle-gear.svg",
+          "aliases": [
+            "battle-gear.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "bolt eye.svg",
+          "sourcePath": "lorc/bolt-eye.svg",
+          "outputPath": "lorc/bolt-eye.svg",
+          "aliases": [
+            "bolt-eye.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "bolt saw.svg",
+          "sourcePath": "lorc/bolt-saw.svg",
+          "outputPath": "lorc/bolt-saw.svg",
+          "aliases": [
+            "bolt-saw.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "bolt shield.svg",
+          "sourcePath": "lorc/bolt-shield.svg",
+          "outputPath": "lorc/bolt-shield.svg",
+          "aliases": [
+            "bolt-shield.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "bolter gun.svg",
+          "sourcePath": "lorc/bolter-gun.svg",
+          "outputPath": "lorc/bolter-gun.svg",
+          "aliases": [
+            "bolter-gun.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "bottled bolt.svg",
+          "sourcePath": "lorc/bottled-bolt.svg",
+          "outputPath": "lorc/bottled-bolt.svg",
+          "aliases": [
+            "bottled-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "chemical bolt.svg",
+          "sourcePath": "lorc/chemical-bolt.svg",
+          "outputPath": "lorc/chemical-bolt.svg",
+          "aliases": [
+            "chemical-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "circular sawblade.svg",
+          "sourcePath": "lorc/circular-sawblade.svg",
+          "outputPath": "lorc/circular-sawblade.svg",
+          "aliases": [
+            "circular-sawblade.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "claw hammer.svg",
+          "sourcePath": "lorc/claw-hammer.svg",
+          "outputPath": "lorc/claw-hammer.svg",
+          "aliases": [
+            "claw-hammer.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "cog lock.svg",
+          "sourcePath": "lorc/cog-lock.svg",
+          "outputPath": "lorc/cog-lock.svg",
+          "aliases": [
+            "cog-lock.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "cog.svg",
+          "sourcePath": "lorc/cog.svg",
+          "outputPath": "lorc/cog.svg",
+          "aliases": [
+            "cog.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "cogsplosion.svg",
+          "sourcePath": "lorc/cogsplosion.svg",
+          "outputPath": "lorc/cogsplosion.svg",
+          "aliases": [
+            "cogsplosion.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "cut diamond.svg",
+          "sourcePath": "lorc/cut-diamond.svg",
+          "outputPath": "lorc/cut-diamond.svg",
+          "aliases": [
+            "cut-diamond.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "cut palm.svg",
+          "sourcePath": "lorc/cut-palm.svg",
+          "outputPath": "lorc/cut-palm.svg",
+          "aliases": [
+            "cut-palm.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "drill.svg",
+          "sourcePath": "lorc/drill.svg",
+          "outputPath": "lorc/drill.svg",
+          "aliases": [
+            "drill.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "eclipse saw.svg",
+          "sourcePath": "lorc/eclipse-saw.svg",
+          "outputPath": "lorc/eclipse-saw.svg",
+          "aliases": [
+            "eclipse-saw.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "flat hammer.svg",
+          "sourcePath": "lorc/flat-hammer.svg",
+          "outputPath": "lorc/flat-hammer.svg",
+          "aliases": [
+            "flat-hammer.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "gear hammer.svg",
+          "sourcePath": "lorc/gear-hammer.svg",
+          "outputPath": "lorc/gear-hammer.svg",
+          "aliases": [
+            "gear-hammer.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "gears.svg",
+          "sourcePath": "lorc/gears.svg",
+          "outputPath": "lorc/gears.svg",
+          "aliases": [
+            "gears.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "hammer drop.svg",
+          "sourcePath": "lorc/hammer-drop.svg",
+          "outputPath": "lorc/hammer-drop.svg",
+          "aliases": [
+            "hammer-drop.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "hammer nails.svg",
+          "sourcePath": "lorc/hammer-nails.svg",
+          "outputPath": "lorc/hammer-nails.svg",
+          "aliases": [
+            "hammer-nails.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "hypersonic bolt.svg",
+          "sourcePath": "lorc/hypersonic-bolt.svg",
+          "outputPath": "lorc/hypersonic-bolt.svg",
+          "aliases": [
+            "hypersonic-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "ice bolt.svg",
+          "sourcePath": "lorc/ice-bolt.svg",
+          "outputPath": "lorc/ice-bolt.svg",
+          "aliases": [
+            "ice-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "jigsaw box.svg",
+          "sourcePath": "lorc/jigsaw-box.svg",
+          "outputPath": "lorc/jigsaw-box.svg",
+          "aliases": [
+            "jigsaw-box.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "jigsaw piece.svg",
+          "sourcePath": "lorc/jigsaw-piece.svg",
+          "outputPath": "lorc/jigsaw-piece.svg",
+          "aliases": [
+            "jigsaw-piece.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "laser blast.svg",
+          "sourcePath": "lorc/laser-blast.svg",
+          "outputPath": "lorc/laser-blast.svg",
+          "aliases": [
+            "laser-blast.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "laser precision.svg",
+          "sourcePath": "lorc/laser-precision.svg",
+          "outputPath": "lorc/laser-precision.svg",
+          "aliases": [
+            "laser-precision.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "laser sparks.svg",
+          "sourcePath": "lorc/laser-sparks.svg",
+          "outputPath": "lorc/laser-sparks.svg",
+          "aliases": [
+            "laser-sparks.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "laser warning.svg",
+          "sourcePath": "lorc/laser-warning.svg",
+          "outputPath": "lorc/laser-warning.svg",
+          "aliases": [
+            "laser-warning.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "laserburn.svg",
+          "sourcePath": "lorc/laserburn.svg",
+          "outputPath": "lorc/laserburn.svg",
+          "aliases": [
+            "laserburn.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "maze saw.svg",
+          "sourcePath": "lorc/maze-saw.svg",
+          "outputPath": "lorc/maze-saw.svg",
+          "aliases": [
+            "maze-saw.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "metal bar.svg",
+          "sourcePath": "lorc/metal-bar.svg",
+          "outputPath": "lorc/metal-bar.svg",
+          "aliases": [
+            "metal-bar.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "metal disc.svg",
+          "sourcePath": "lorc/metal-disc.svg",
+          "outputPath": "lorc/metal-disc.svg",
+          "aliases": [
+            "metal-disc.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "metal hand.svg",
+          "sourcePath": "lorc/metal-hand.svg",
+          "outputPath": "lorc/metal-hand.svg",
+          "aliases": [
+            "metal-hand.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "metal scales.svg",
+          "sourcePath": "lorc/metal-scales.svg",
+          "outputPath": "lorc/metal-scales.svg",
+          "aliases": [
+            "metal-scales.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "needle drill.svg",
+          "sourcePath": "lorc/needle-drill.svg",
+          "outputPath": "lorc/needle-drill.svg",
+          "aliases": [
+            "needle-drill.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "oppression.svg",
+          "sourcePath": "lorc/oppression.svg",
+          "outputPath": "lorc/oppression.svg",
+          "aliases": [
+            "oppression.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "pizza cutter.svg",
+          "sourcePath": "lorc/pizza-cutter.svg",
+          "outputPath": "lorc/pizza-cutter.svg",
+          "aliases": [
+            "pizza-cutter.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "plasma bolt.svg",
+          "sourcePath": "lorc/plasma-bolt.svg",
+          "outputPath": "lorc/plasma-bolt.svg",
+          "aliases": [
+            "plasma-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "pokecog.svg",
+          "sourcePath": "lorc/pokecog.svg",
+          "outputPath": "lorc/pokecog.svg",
+          "aliases": [
+            "pokecog.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "robot golem.svg",
+          "sourcePath": "lorc/robot-golem.svg",
+          "outputPath": "lorc/robot-golem.svg",
+          "aliases": [
+            "robot-golem.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "saw claw.svg",
+          "sourcePath": "lorc/saw-claw.svg",
+          "outputPath": "lorc/saw-claw.svg",
+          "aliases": [
+            "saw-claw.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "screw.svg",
+          "sourcePath": "lorc/screw.svg",
+          "outputPath": "lorc/screw.svg",
+          "aliases": [
+            "screw.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "screwdriver.svg",
+          "sourcePath": "lorc/screwdriver.svg",
+          "outputPath": "lorc/screwdriver.svg",
+          "aliases": [
+            "screwdriver.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "skull bolt.svg",
+          "sourcePath": "lorc/skull-bolt.svg",
+          "outputPath": "lorc/skull-bolt.svg",
+          "aliases": [
+            "skull-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "steel claws.svg",
+          "sourcePath": "lorc/steel-claws.svg",
+          "outputPath": "lorc/steel-claws.svg",
+          "aliases": [
+            "steel-claws.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "steeltoe boots.svg",
+          "sourcePath": "lorc/steeltoe-boots.svg",
+          "outputPath": "lorc/steeltoe-boots.svg",
+          "aliases": [
+            "steeltoe-boots.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "steelwing emblem.svg",
+          "sourcePath": "lorc/steelwing-emblem.svg",
+          "outputPath": "lorc/steelwing-emblem.svg",
+          "aliases": [
+            "steelwing-emblem.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "striking clamps.svg",
+          "sourcePath": "lorc/striking-clamps.svg",
+          "outputPath": "lorc/striking-clamps.svg",
+          "aliases": [
+            "striking-clamps.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "vintage robot.svg",
+          "sourcePath": "lorc/vintage-robot.svg",
+          "outputPath": "lorc/vintage-robot.svg",
+          "aliases": [
+            "vintage-robot.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "water bolt.svg",
+          "sourcePath": "lorc/water-bolt.svg",
+          "outputPath": "lorc/water-bolt.svg",
+          "aliases": [
+            "water-bolt.svg",
+            "lorc"
+          ],
+          "attribution": "lorc"
+        },
+        {
+          "name": "circular saw.svg",
+          "sourcePath": "sbed/circular-saw.svg",
+          "outputPath": "sbed/circular-saw.svg",
+          "aliases": [
+            "circular-saw.svg",
+            "sbed"
+          ],
+          "attribution": "sbed"
+        },
+        {
+          "name": "laser gun.svg",
+          "sourcePath": "sbed/laser-gun.svg",
+          "outputPath": "sbed/laser-gun.svg",
+          "aliases": [
+            "laser-gun.svg",
+            "sbed"
+          ],
+          "attribution": "sbed"
+        },
+        {
+          "name": "target laser.svg",
+          "sourcePath": "sbed/target-laser.svg",
+          "outputPath": "sbed/target-laser.svg",
+          "aliases": [
+            "target-laser.svg",
+            "sbed"
+          ],
+          "attribution": "sbed"
+        },
+        {
+          "name": "wrench.svg",
+          "sourcePath": "sbed/wrench.svg",
+          "outputPath": "sbed/wrench.svg",
+          "aliases": [
+            "wrench.svg",
+            "sbed"
+          ],
+          "attribution": "sbed"
+        },
+        {
+          "name": "laser burst.svg",
+          "sourcePath": "skoll/laser-burst.svg",
+          "outputPath": "skoll/laser-burst.svg",
+          "aliases": [
+            "laser-burst.svg",
+            "skoll"
+          ],
+          "attribution": "skoll"
+        },
+        {
+          "name": "machine gun.svg",
+          "sourcePath": "skoll/machine-gun.svg",
+          "outputPath": "skoll/machine-gun.svg",
+          "aliases": [
+            "machine-gun.svg",
+            "skoll"
+          ],
+          "attribution": "skoll"
+        },
+        {
+          "name": "steel claws.svg",
+          "sourcePath": "skoll/steel-claws.svg",
+          "outputPath": "skoll/steel-claws.svg",
+          "aliases": [
+            "steel-claws.svg",
+            "skoll"
+          ],
+          "attribution": "skoll"
+        },
+        {
+          "name": "steel door.svg",
+          "sourcePath": "skoll/steel-door.svg",
+          "outputPath": "skoll/steel-door.svg",
+          "aliases": [
+            "steel-door.svg",
+            "skoll"
+          ],
+          "attribution": "skoll"
+        }
+      ]
+    }
+  ]
+}
