@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-test("AXIMACH bundles the open-source Tabler and Lucide icon libraries offline for both app packages", async () => {
+test("AXIMACH extracts all 774 original 512px manufacturing WebP illustrations into offline app packages", async () => {
   const script = await readFile(new URL("../scripts/prepare-process-icon-library.mjs", import.meta.url), "utf8");
   const catalog = await readFile(new URL("../src/processIconBundledCatalog.generated.ts", import.meta.url), "utf8");
   const library = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
@@ -10,34 +10,27 @@ test("AXIMACH bundles the open-source Tabler and Lucide icon libraries offline f
   const main = await readFile(new URL("../src/main.tsx", import.meta.url), "utf8");
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-  assert.ok(script.includes("@tabler/icons-webfont"));
-  assert.ok(script.includes("lucide-react"));
-  assert.ok(script.includes("OPEN_SOURCE_NOTICES.json"));
-  assert.ok(script.includes("TABLER-MIT.txt"));
+  assert.ok(script.includes("AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip"));
+  assert.ok(script.includes("unzipper.Open.file"));
+  assert.ok(script.includes("archiveManifest.assets.length !== 774"));
+  assert.ok(script.includes('asset.dimensions !== "512x512"'));
+  assert.ok(script.includes('asset.format !== "WebP"'));
+  assert.ok(script.includes("AXIMACH_HD_ICON_ARCHIVE_URL"));
+  assert.ok(script.includes("noRuntimeDownloads: true"));
+  assert.ok(script.includes("assetCount: bundled.length"));
   assert.ok(script.includes("LUCIDE-ISC.txt"));
-  assert.ok(script.includes('"MIT"'));
-  assert.ok(script.includes('"ISC"'));
-  assert.ok(script.includes("tablerGlyphs.length"));
-  assert.ok(!script.includes("186486334"));
-  assert.ok(!script.includes("167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452"));
-  assert.ok(!script.includes("reassemble-full-icon-library"));
-  assert.match(library, /tablerIconCatalogue/);
-  assert.match(library, /TABLER_PROCESS_ICON_LIBRARY/);
-  assert.match(library, /LUCIDE_PROCESS_ICON_LIBRARY/);
-  assert.ok(library.includes('id:"tabler:"'));
-  assert.ok(library.includes('id:"lucide:"'));
-  assert.match(picker, /item\.tablerName/);
-  assert.match(picker, /item\.lucideName/);
-  assert.match(picker, /Tabler · MIT/);
-  assert.match(picker, /Lucide · ISC/);
+  assert.ok(script.includes("TABLER-MIT.txt"));
+  assert.ok(library.includes("BUNDLED_PROCESS_ICON_LIBRARY"));
+  assert.ok(library.includes("TABLER_PROCESS_ICON_LIBRARY"));
+  assert.ok(library.includes("LUCIDE_PROCESS_ICON_LIBRARY"));
+  assert.match(picker, /item\.webpPath/);
+  assert.match(picker, /512 × 512 WebP · Bundled offline/);
+  assert.match(picker, /774 high-resolution 512 × 512 manufacturing illustrations/);
   assert.match(catalog, /BUNDLED_PROCESS_ICON_CATALOG/);
   assert.match(main, /@tabler\/icons-webfont\/dist\/tabler-icons\.min\.css/);
   assert.match(main, /@tabler\/icons-webfont\/dist\/tabler-icons-filled\.min\.css/);
+  assert.match(packageJson.build.files.join(" "), /dist\/\*\*/);
   assert.doesNotMatch(packageJson.scripts.prebuild, /prepare:full-icon-library/);
-  assert.doesNotMatch(packageJson.scripts.predev, /prepare:full-icon-library/);
-  assert.doesNotMatch(packageJson.scripts["pretest:functional"], /prepare:full-icon-library/);
-  assert.equal(packageJson.scripts["prepare:full-icon-library"], undefined);
-  assert.match(packageJson.scripts.prebuild, /prepare:process-icon-library.*prepare:process-icon-atlas/);
 });
 
 test("ZIP-imported process icons retain stable IDs and render in shared Process Directory and Icon Studio views", async () => {

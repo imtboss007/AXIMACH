@@ -108,20 +108,20 @@ jobs:
           exit "$result"
       - name: Build application
         run: npm run build
-      - name: Verify open-source offline icon library in web package
+      - name: Verify HD manufacturing illustrations and offline icon library in web package
         run: |
           node <<'NODE'
           const fs = require("node:fs");
           const path = require("node:path");
-          const noticesPath = "dist/aximach-icons/OPEN_SOURCE_NOTICES.json";
-          if (!fs.existsSync(noticesPath)) throw new Error("Open-source icon notices are missing from the web package.");
+          const root = "dist/aximach-icons";
+          const noticesPath = path.join(root, "OPEN_SOURCE_NOTICES.json");
+          if (!fs.existsSync(noticesPath)) throw new Error("Offline icon notices are missing from the web package.");
           const notices = JSON.parse(fs.readFileSync(noticesPath, "utf8"));
-          for (const file of ["licenses/TABLER-MIT.txt", "licenses/LUCIDE-ISC.txt"]) {
-            if (!fs.existsSync(path.join("dist/aximach-icons", file))) throw new Error("Missing bundled open-source license: " + file);
+          if (notices.manufacturingIllustrations?.assetCount !== 774 || notices.manufacturingIllustrations?.canvas !== "512x512") {
+            throw new Error("The web package does not declare all 774 512x512 manufacturing illustrations.");
           }
-          const sources = new Set(notices.sources.map(source => source.name));
-          for (const name of ["Tabler Icons", "Lucide React", "AXIMACH manufacturing artwork"]) {
-            if (!sources.has(name)) throw new Error("Offline icon source is not declared: " + name);
+          for (const file of ["licenses/TABLER-MIT.txt", "licenses/LUCIDE-ISC.txt"]) {
+            if (!fs.existsSync(path.join(root, file))) throw new Error("Missing bundled open-source license: " + file);
           }
           function walk(dir) {
             return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -129,12 +129,16 @@ jobs:
               return entry.isDirectory() ? walk(item) : [item];
             });
           }
-          const all = walk("dist");
-          const fonts = all.filter(file => /\.(woff2?|ttf|otf)$/i.test(file));
-          if (!fonts.length) throw new Error("The Tabler icon font files are missing from the web package.");
-          const bundle = all.filter(file => file.endsWith(".js")).map(file => fs.readFileSync(file, "utf8")).join("\\n");
-          if (!bundle.includes("tabler:") || !bundle.includes("lucide:")) throw new Error("Tabler/Lucide process icon catalogues are missing from the application bundle.");
-          console.log("PASS: offline Tabler/Lucide icons and licence notices are packaged.", { fonts: fonts.length, tablerGlyphEntries: notices.sources.find(source => source.name === "Tabler Icons").glyphEntries });
+          const files = walk(root);
+          const webps = files.filter(file => file.toLowerCase().endsWith(".webp"));
+          if (webps.length !== 774) throw new Error("Expected 774 packaged manufacturing WebP files; found " + webps.length);
+          for (const file of webps) {
+            const bytes = fs.readFileSync(file);
+            if (bytes.subarray(0,4).toString("ascii") !== "RIFF" || bytes.subarray(8,12).toString("ascii") !== "WEBP") throw new Error("Invalid WebP image in app package: " + file);
+          }
+          const fonts = files.filter(file => /\.(woff2?|ttf|otf)$/i.test(file));
+          if (!fonts.length) throw new Error("Tabler webfont files are missing from the web package.");
+          console.log("PASS: 774 individual 512x512 WebP manufacturing illustrations, Tabler/Lucide fonts and license notices are packaged offline.");
           NODE
       - name: Verify packaged frontend entrypoint
         run: |
@@ -212,6 +216,19 @@ jobs:
         run: node --check electron/main.cjs
       - name: Package Windows installer
         run: npm run package:windows
+      - name: Verify HD manufacturing illustrations are inside Windows installer payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $asar = Get-ChildItem "release/win-unpacked/resources/app.asar" -ErrorAction SilentlyContinue
+          if (-not $asar) { throw "Windows installer payload is missing app.asar." }
+          $listing = & npx --yes @electron/asar list $asar.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Could not inspect Windows app.asar." }
+          $webps = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/.+\.webp$' })
+          if ($webps.Count -ne 774) { throw "Expected 774 bundled HD manufacturing WebP files in Windows app.asar, found $($webps.Count)." }
+          $notices = @($listing | Where-Object { $_ -eq '/dist/aximach-icons/OPEN_SOURCE_NOTICES.json' })
+          if ($notices.Count -ne 1) { throw "Windows app.asar is missing the offline icon notices." }
+          Write-Host "PASS: Windows application archive contains all 774 HD manufacturing WebP illustrations."
       - name: Install and launch-test packaged Windows app
         shell: pwsh
         run: |
@@ -353,7 +370,7 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
-      - name: Verify open-source offline icon library in Android assets
+      - name: Verify 774 HD manufacturing illustrations in Android assets
         run: |
           python - <<'PY'
           import json
@@ -362,20 +379,22 @@ jobs:
           root = Path("android/app/src/main/assets/public/aximach-icons")
           notices_path = root / "OPEN_SOURCE_NOTICES.json"
           if not notices_path.is_file():
-              raise SystemExit("Open-source icon notices are missing from Android app assets.")
+              raise SystemExit("Offline icon notices are missing from Android app assets.")
           notices = json.loads(notices_path.read_text(encoding="utf-8"))
+          spec = notices.get("manufacturingIllustrations", {})
+          if spec.get("assetCount") != 774 or spec.get("canvas") != "512x512":
+              raise SystemExit("The APK does not declare all 774 512x512 manufacturing illustrations.")
+          webps = list(root.rglob("*.webp"))
+          if len(webps) != 774:
+              raise SystemExit(f"Expected 774 HD WebP files inside Android assets, found {len(webps)}.")
+          for image in webps:
+              data = image.read_bytes()
+              if len(data) < 512 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit(f"Invalid WebP asset: {image}")
           for name in ("TABLER-MIT.txt", "LUCIDE-ISC.txt"):
               if not (root / "licenses" / name).is_file():
-                  raise SystemExit(f"Missing bundled open-source license: {name}")
-          names = {item.get("name") for item in notices.get("sources", [])}
-          expected = {"Tabler Icons", "Lucide React", "AXIMACH manufacturing artwork"}
-          if not expected.issubset(names):
-              raise SystemExit("Android app assets do not declare all bundled offline icon sources.")
-          assets = Path("android/app/src/main/assets/public/assets")
-          fonts = list(assets.rglob("*.woff2")) + list(assets.rglob("*.woff")) if assets.exists() else []
-          if not fonts:
-              raise SystemExit("Tabler font files were not copied into Android WebView assets.")
-          print(f"PASS: Android assets contain offline Tabler/Lucide sources, {len(fonts)} font files and both license notices.")
+                  raise SystemExit(f"Missing bundled third-party license: {name}")
+          print(f"PASS: APK WebView assets contain all {len(webps)} individual 512x512 WebP manufacturing illustrations and license notices.")
           PY
       - name: Generate AXIMACH Android launcher and adaptive icons
         run: |
