@@ -1417,6 +1417,7 @@ test("Factory graph camera can zoom out far enough to fit the complete mobile al
   assert.ok(factory.includes("nodeCount={graphNodes.length}"));
   assert.ok(factory.includes("attempt<60"));
   assert.ok(factory.includes("paneWidth>320&&paneHeight>430"));
+  assert.equal((factory.match(/const padding=54/g)||[]).length,2,"Fit-to-screen and Fit graph must reserve space for directional arrowheads beyond card bounds.");
   assert.ok(factory.includes("setViewport({x,y,zoom},{duration:0}"));
   assert.ok(factory.includes('?zone.kind==="laser"?{x:720,y:Math.floor(index/2)*208}'));
   assert.ok(factory.includes(':{x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*208}'));
