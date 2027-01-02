@@ -1,24 +1,24 @@
 # Built-in AXIMACH Process Icon Library
 
-## Built-in manufacturing artwork
+## No-cost open-source source packs
 
-AXIMACH's Process Directory and Icon Studio use the supplied AXIMACH Manufacturing Icon Library WebP Repo Pack. The source manifest defines **774 individual WebP illustrations on 512×512 canvases** across manufacturing process families and machine categories.
+AXIMACH now uses a pinned, preloaded vector icon library assembled from two public GitHub repositories:
 
-The build extracts the images into `public/aximach-icons/` and generates `src/processIconBundledCatalog.generated.ts` from the archive's own `metadata/manifest.json`. The Process Icon Picker reads this generated catalogue; the selected image is rendered from its individual WebP file, not from the older 48×30 sprite atlas.
+- **FreeCAD CAM** — 142 CAM operation, machine, tool and tool-shape SVG icons from `FreeCAD/FreeCAD`, pinned to commit `dd6ccff6ffe4889461f61467e46b66c98a971e97`, under LGPL-2.1.
+- **Game Icons mechanical subset** — 127 manufacturing/mechanical SVG icons from `game-icons/icons`, pinned to commit `82d948812bfe3f269ef8f731dcdb07b08160edc4`, under CC BY 3.0. Author attribution is retained per icon.
 
-The verified source archive is 13,178,245 bytes with SHA-256 `222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4`. The source archive is expected at `assets/icon-library-source/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`. For a GitHub PR attachment workflow, set `AXIMACH_HD_ICON_ARCHIVE_URL` to the public GitHub user-attachment URL; the build checks the exact byte length and SHA-256 before extraction. The build downloads the source archive at build time, extracts all 774 assets and verifies the WebP signatures and manifest dimensions. No icon upload or download is required from the installed app.
+The pinned file manifest is `assets/icon-library-source/opensource-manufacturing-icons.json`. The build fetches those exact SVG source files and license texts from the pinned GitHub commits, verifies the SVG content, writes them into `public/aximach-icons/opensource/`, and generates `src/processIconBundledCatalog.generated.ts`.
 
-## Offline packaging
+## Offline application behavior
 
-Vite copies the complete `public/aximach-icons/` tree into `dist/aximach-icons/`. Electron includes `dist/**/*` in the Windows application payload. Capacitor syncs the same Vite output into Android WebView assets. Both installed applications therefore render manufacturing illustrations locally with no runtime network request.
+The GitHub fetch happens only while preparing a developer/CI build. Vite copies the resulting assets into `dist/aximach-icons`; Electron packages `dist/**/*` into the Windows app; Capacitor copies the same Vite output into Android WebView assets. Installed AXIMACH does not contact GitHub and does not require users to import icons.
 
-The manufacturing source pack's README states that its 512×512 canvases are upscaled/sharpened crops from reference sheets. The source pack does not specify a redistribution licence. The build preserves the supplied manifest and does not mislabel the artwork as MIT/ISC. Tabler (MIT) and Lucide (ISC) remain separately attributed in the generated notices.
+SVGs are resolution-independent vector artwork and remain crisp at different display sizes. The picker supports these alongside Tabler, Lucide, the legacy AXIMACH atlas and user-imported artwork.
 
-## Acceptance checks
+## Licensing and scope
 
-- Source archive has exactly 774 manifest assets.
-- All 774 entries declare WebP and 512×512 canvases.
-- Every manifest path resolves to a file inside the archive; unsafe paths and duplicate IDs are rejected.
-- All 774 WebP files are copied into the Vite output.
-- Browser, Windows installer and Android APK packaging verify the offline asset count.
-- App UI uses individual 512×512 WebP images. No user import is required to access the supplied library.
+The generated `OPEN_SOURCE_NOTICES.json` and `licenses/` files are shipped with the app. The FreeCAD and Game Icons sources are identified separately; Game Icons attribution is retained in the generated catalogue. This replacement pack is 269 open-source vector icons. It is not represented as the separate 774-image / 512×512 WebP archive that was previously supplied, whose redistribution licence was not established.
+
+## CI acceptance
+
+CI verifies that the web build, Windows ASAR and Android assets each contain all 269 SVGs and both source licences. No external icon download occurs at application runtime.

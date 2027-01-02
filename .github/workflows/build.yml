@@ -108,37 +108,22 @@ jobs:
           exit "$result"
       - name: Build application
         run: npm run build
-      - name: Verify HD manufacturing illustrations and offline icon library in web package
+      - name: Verify open-source manufacturing vector icons in web package
         run: |
           node <<'NODE'
           const fs = require("node:fs");
           const path = require("node:path");
           const root = "dist/aximach-icons";
-          const noticesPath = path.join(root, "OPEN_SOURCE_NOTICES.json");
-          if (!fs.existsSync(noticesPath)) throw new Error("Offline icon notices are missing from the web package.");
-          const notices = JSON.parse(fs.readFileSync(noticesPath, "utf8"));
-          if (notices.manufacturingIllustrations?.assetCount !== 774 || notices.manufacturingIllustrations?.canvas !== "512x512") {
-            throw new Error("The web package does not declare all 774 512x512 manufacturing illustrations.");
-          }
-          for (const file of ["licenses/TABLER-MIT.txt", "licenses/LUCIDE-ISC.txt"]) {
-            if (!fs.existsSync(path.join(root, file))) throw new Error("Missing bundled open-source license: " + file);
-          }
-          function walk(dir) {
-            return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
-              const item = path.join(dir, entry.name);
-              return entry.isDirectory() ? walk(item) : [item];
-            });
-          }
-          const files = walk(root);
-          const webps = files.filter(file => file.toLowerCase().endsWith(".webp"));
-          if (webps.length !== 774) throw new Error("Expected 774 packaged manufacturing WebP files; found " + webps.length);
-          for (const file of webps) {
-            const bytes = fs.readFileSync(file);
-            if (bytes.subarray(0,4).toString("ascii") !== "RIFF" || bytes.subarray(8,12).toString("ascii") !== "WEBP") throw new Error("Invalid WebP image in app package: " + file);
-          }
-          const fonts = files.filter(file => /\.(woff2?|ttf|otf)$/i.test(file));
-          if (!fonts.length) throw new Error("Tabler webfont files are missing from the web package.");
-          console.log("PASS: 774 individual 512x512 WebP manufacturing illustrations, Tabler/Lucide fonts and license notices are packaged offline.");
+          const notices = JSON.parse(fs.readFileSync(path.join(root, "OPEN_SOURCE_NOTICES.json"), "utf8"));
+          if (notices.totalAssets !== 269 || notices.noRuntimeDownloads !== true) throw new Error("Open-source offline icon package manifest is invalid.");
+          const files = [];
+          function walk(dir) { for (const entry of fs.readdirSync(dir, {withFileTypes:true})) { const p=path.join(dir,entry.name); if(entry.isDirectory())walk(p); else files.push(p); } }
+          walk(root);
+          const svgs=files.filter(file=>file.toLowerCase().endsWith(".svg"));
+          if(svgs.length!==269)throw new Error("Expected 269 packaged SVG icons; found "+svgs.length);
+          for(const file of svgs)if(!fs.readFileSync(file,"utf8").includes("<svg"))throw new Error("Invalid packaged SVG: "+file);
+          for(const license of ["opensource/FreeCAD-FreeCAD/licenses/FREECAD-LGPL-2.1.txt","opensource/game-icons-icons/licenses/GAME-ICONS-CC-BY-3.0.txt"])if(!files.includes(path.join(root,license)))throw new Error("Missing source license "+license);
+          console.log("PASS: 269 resolution-independent manufacturing/CAM SVG icons and both source licences are bundled offline.");
           NODE
       - name: Verify packaged frontend entrypoint
         run: |
@@ -216,7 +201,7 @@ jobs:
         run: node --check electron/main.cjs
       - name: Package Windows installer
         run: npm run package:windows
-      - name: Verify HD manufacturing illustrations are inside Windows installer payload
+      - name: Verify open-source manufacturing SVG icons are inside Windows installer payload
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -224,11 +209,9 @@ jobs:
           if (-not $asar) { throw "Windows installer payload is missing app.asar." }
           $listing = & npx --no-install asar list $asar.FullName
           if ($LASTEXITCODE -ne 0) { throw "Could not inspect Windows app.asar." }
-          $webps = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/.+\.webp$' })
-          if ($webps.Count -ne 774) { throw "Expected 774 bundled HD manufacturing WebP files in Windows app.asar, found $($webps.Count)." }
-          $notices = @($listing | Where-Object { $_ -eq '/dist/aximach-icons/OPEN_SOURCE_NOTICES.json' })
-          if ($notices.Count -ne 1) { throw "Windows app.asar is missing the offline icon notices." }
-          Write-Host "PASS: Windows application archive contains all 774 HD manufacturing WebP illustrations."
+          $svgs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/.+\.svg$' })
+          if ($svgs.Count -ne 269) { throw "Expected 269 bundled open-source SVG icons in Windows app.asar, found $($svgs.Count)." }
+          Write-Host "PASS: Windows application archive contains all 269 offline manufacturing/CAM SVG icons."
       - name: Install and launch-test packaged Windows app
         shell: pwsh
         run: |
@@ -370,31 +353,25 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
-      - name: Verify 774 HD manufacturing illustrations in Android assets
+      - name: Verify open-source manufacturing SVG icons in Android assets
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-
           root = Path("android/app/src/main/assets/public/aximach-icons")
-          notices_path = root / "OPEN_SOURCE_NOTICES.json"
-          if not notices_path.is_file():
-              raise SystemExit("Offline icon notices are missing from Android app assets.")
-          notices = json.loads(notices_path.read_text(encoding="utf-8"))
-          spec = notices.get("manufacturingIllustrations", {})
-          if spec.get("assetCount") != 774 or spec.get("canvas") != "512x512":
-              raise SystemExit("The APK does not declare all 774 512x512 manufacturing illustrations.")
-          webps = list(root.rglob("*.webp"))
-          if len(webps) != 774:
-              raise SystemExit(f"Expected 774 HD WebP files inside Android assets, found {len(webps)}.")
-          for image in webps:
-              data = image.read_bytes()
-              if len(data) < 512 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
-                  raise SystemExit(f"Invalid WebP asset: {image}")
-          for name in ("TABLER-MIT.txt", "LUCIDE-ISC.txt"):
-              if not (root / "licenses" / name).is_file():
-                  raise SystemExit(f"Missing bundled third-party license: {name}")
-          print(f"PASS: APK WebView assets contain all {len(webps)} individual 512x512 WebP manufacturing illustrations and license notices.")
+          notices = json.loads((root / "OPEN_SOURCE_NOTICES.json").read_text(encoding="utf-8"))
+          if notices.get("totalAssets") != 269 or notices.get("noRuntimeDownloads") is not True:
+              raise SystemExit("Android offline icon package manifest is invalid.")
+          svgs = list(root.rglob("*.svg"))
+          if len(svgs) != 269:
+              raise SystemExit(f"Expected 269 packaged SVG icons in Android assets, found {len(svgs)}.")
+          for file in svgs:
+              if b"<svg" not in file.read_bytes():
+                  raise SystemExit(f"Invalid SVG asset: {file}")
+          for license in ("opensource/FreeCAD-FreeCAD/licenses/FREECAD-LGPL-2.1.txt", "opensource/game-icons-icons/licenses/GAME-ICONS-CC-BY-3.0.txt"):
+              if not (root / license).is_file():
+                  raise SystemExit(f"Missing source licence: {license}")
+          print(f"PASS: Android assets contain all {len(svgs)} offline manufacturing/CAM SVG icons and source licences.")
           PY
       - name: Generate AXIMACH Android launcher and adaptive icons
         run: |

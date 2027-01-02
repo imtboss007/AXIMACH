@@ -22,7 +22,7 @@ for(const source of manifest.sources){
  for(let i=0;i<source.assets.length;i+=8){
   const batch=source.assets.slice(i,i+8);
   const got=await Promise.all(batch.map(async a=>{const sourcePath=safe(a.sourcePath),outputPath=safe(prefix+a.outputPath);const svg=await get(base+sourcePath);if(!svg.includes("<svg")||/<script\b|javascript:/i.test(svg))throw new Error("Invalid SVG "+source.repository+"/"+sourcePath);return {a,outputPath,svg};}));
-  for(const {a,outputPath,svg} of got){const target=path.join(output,safe(outputPath));mkdirSync(path.dirname(target),{recursive:true});writeFileSync(target,svg);bundled.push({id:source.repository.replace("/ ",":")+":"+a.sourcePath.replace(/\.svg$/i,""),name:a.name,family:a.family,familyTitle:a.family,aliases:a.aliases||[],svgPath:"aximach-icons/"+outputPath,attribution:a.attribution||source.name,sourceName:source.name,sourceRepository:"https://github.com/"+source.repository,sourceCommit:source.commit,license:source.license});}
+  for(const {a,outputPath,svg} of got){const target=path.join(output,safe(outputPath));mkdirSync(path.dirname(target),{recursive:true});writeFileSync(target,svg);bundled.push({id:source.repository.replace("/",":")+":"+a.sourcePath.replace(/\.svg$/i,""),name:a.name,family:a.family,familyTitle:a.family,aliases:a.aliases||[],svgPath:"aximach-icons/"+outputPath,attribution:a.attribution||source.name,sourceName:source.name,sourceRepository:"https://github.com/"+source.repository,sourceCommit:source.commit,license:source.license});}
  }
 }
 if(bundled.length!==269)throw new Error("Bundled "+bundled.length+" icons; expected 269.");
