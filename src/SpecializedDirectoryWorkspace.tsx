@@ -10,7 +10,7 @@ import { MECHANICAL_ICON_INVENTORY } from "./MechanicalOperationIcon";
 import { ComponentIcon } from "./IconStudio";
 import { ProcessDirectoryArtwork, processDirectoryArtworkSvgForName } from "./ProcessDirectoryArtwork";
 import { ProcessIconLibraryPicker, ProcessLibraryIcon } from "./ProcessIconLibrary";
-import { BUNDLED_PROCESS_ICON_LIBRARY, PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
+import { BUNDLED_PROCESS_ICON_LIBRARY, PROCESS_ICON_LIBRARY, TABLER_PROCESS_ICON_LIBRARY, LUCIDE_PROCESS_ICON_LIBRARY, mapImportedProcessIcon, suggestProcessIconLibraryItem, type ProcessIconLibraryItem } from "./processIconLibrary.data";
 import { getImportedProcessIconAsset, listImportedProcessIcons } from "./processIconZipStore";
 import { processPaletteColor, resolveProcessColor } from "./processPalette";
 import { findProcessArtwork } from "./processArtworkSearch.mjs";
@@ -120,7 +120,7 @@ function ProcessDirectory({onNotice,onBack,onOpenIconStudio,initialContext}:Pick
   }).catch(()=>{if(active)setImportedProcessIcons([]);});
   return()=>{active=false;};
  },[]);
- const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...BUNDLED_PROCESS_ICON_LIBRARY,...PROCESS_ICON_LIBRARY],[importedProcessIcons]);
+ const allProcessIconOptions=useMemo(()=>[...importedProcessIcons,...BUNDLED_PROCESS_ICON_LIBRARY,...PROCESS_ICON_LIBRARY,...TABLER_PROCESS_ICON_LIBRARY,...LUCIDE_PROCESS_ICON_LIBRARY],[importedProcessIcons]);
  const filtered=useMemo(()=>rows.filter(row=>(row.processType+" "+row.category+" "+row.subcategories.join(" ")+" "+row.notes+" "+row.vendorIds.map(id=>vendors.find(v=>v.id===id)?.company||"").join(" ")).toLowerCase().includes(search.toLowerCase().trim())
   &&(!selectedCategoryFilters.length||selectedCategoryFilters.includes(row.category))
   &&(!selectedTypeFilters.length||selectedTypeFilters.includes(row.processType))
