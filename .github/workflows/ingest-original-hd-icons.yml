@@ -11,6 +11,7 @@ on:
     types: [created]
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: aximach-original-hd-icon-ingest
@@ -191,8 +192,15 @@ jobs:
           git add public/aximach-icons/original-library
           git commit -m "assets: preload original AXIMACH HD manufacturing library"
           git push origin HEAD:feat/aximach-creative-technique-intelligence
+      - name: Trigger AXIMACH web, Android and Windows verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run build.yml --ref feat/aximach-creative-technique-intelligence
+          echo "Dispatched AXIMACH package verification for the committed HD library." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report next build
         run: |
           echo "The original library is committed to feat/aximach-creative-technique-intelligence." >> "$GITHUB_STEP_SUMMARY"
           echo "The AXIMACH build and packages workflow will now verify web, Android and Windows assets." >> "$GITHUB_STEP_SUMMARY"
+
