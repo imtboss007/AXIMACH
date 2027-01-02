@@ -222,7 +222,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $asar = Get-ChildItem "release/win-unpacked/resources/app.asar" -ErrorAction SilentlyContinue
           if (-not $asar) { throw "Windows installer payload is missing app.asar." }
-          $listing = & npx --yes @electron/asar list $asar.FullName
+          $listing = & npx --no-install asar list $asar.FullName
           if ($LASTEXITCODE -ne 0) { throw "Could not inspect Windows app.asar." }
           $webps = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/.+\.webp$' })
           if ($webps.Count -ne 774) { throw "Expected 774 bundled HD manufacturing WebP files in Windows app.asar, found $($webps.Count)." }

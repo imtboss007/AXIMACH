@@ -6,7 +6,7 @@ AXIMACH's Process Directory and Icon Studio use the supplied AXIMACH Manufacturi
 
 The build extracts the images into `public/aximach-icons/` and generates `src/processIconBundledCatalog.generated.ts` from the archive's own `metadata/manifest.json`. The Process Icon Picker reads this generated catalogue; the selected image is rendered from its individual WebP file, not from the older 48×30 sprite atlas.
 
-The source archive is expected at `assets/icon-library-source/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`. For a GitHub PR attachment workflow, set `AXIMACH_HD_ICON_ARCHIVE_URL` to the public GitHub user-attachment URL. The build downloads the source archive at build time, extracts all 774 assets and verifies the WebP signatures and manifest dimensions. No icon upload or download is required from the installed app.
+The verified source archive is 13,178,245 bytes with SHA-256 `222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4`. The source archive is expected at `assets/icon-library-source/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`. For a GitHub PR attachment workflow, set `AXIMACH_HD_ICON_ARCHIVE_URL` to the public GitHub user-attachment URL; the build checks the exact byte length and SHA-256 before extraction. The build downloads the source archive at build time, extracts all 774 assets and verifies the WebP signatures and manifest dimensions. No icon upload or download is required from the installed app.
 
 ## Offline packaging
 

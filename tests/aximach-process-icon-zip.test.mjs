@@ -11,6 +11,8 @@ test("AXIMACH extracts all 774 original 512px manufacturing WebP illustrations i
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
   assert.ok(script.includes("AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip"));
+  assert.ok(script.includes("222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4"));
+  assert.ok(script.includes("13178245"));
   assert.ok(script.includes("unzipper.Open.file"));
   assert.ok(script.includes("archiveManifest.assets.length !== 774"));
   assert.ok(script.includes('asset.dimensions !== "512x512"'));

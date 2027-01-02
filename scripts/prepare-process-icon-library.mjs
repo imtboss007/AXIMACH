@@ -14,6 +14,8 @@ const archivePath = path.join(root, "assets", "icon-library-source", "AXIMACH_Ma
 const outputRoot = path.join(root, "public", "aximach-icons");
 const licenseRoot = path.join(outputRoot, "licenses");
 const archiveEntryRoot = "AXIMACH_Manufacturing_Icon_Library_WebP_Repo/";
+const expectedArchiveBytes = 13178245;
+const expectedArchiveSha256 = "222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4";
 const archiveAssetPrefix = archiveEntryRoot + "public/aximach-icons/";
 
 function fail(message) {
@@ -40,7 +42,9 @@ async function downloadSourceArchiveIfConfigured() {
   const response = await fetch(url, { redirect: "follow" });
   if (!response.ok) fail("Could not fetch the HD source archive (HTTP " + response.status + ").");
   const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length < 1_000_000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) fail("The supplied HD source URL did not return the expected ZIP archive.");
+  if (bytes.length !== expectedArchiveBytes || createHash("sha256").update(bytes).digest("hex") !== expectedArchiveSha256) {
+    fail("The downloaded HD source archive does not match the verified 774-image source pack (size/SHA-256 mismatch).");
+  }
   mkdirSync(path.dirname(archivePath), { recursive: true });
   const temporary = archivePath + ".download";
   writeFileSync(temporary, bytes);
@@ -69,6 +73,10 @@ const tablerGlyphs = [...tablerSource.matchAll(/\{\s*name:\s*["'][^"']+["'],\s*v
 if (tablerGlyphs.length < 6000) fail("The checked-in Tabler glyph catalogue is incomplete (" + tablerGlyphs.length + " entries).");
 
 await downloadSourceArchiveIfConfigured();
+const archiveBytes = readFileSync(archivePath);
+if (archiveBytes.length !== expectedArchiveBytes || createHash("sha256").update(archiveBytes).digest("hex") !== expectedArchiveSha256) {
+  fail("The local HD source archive does not match the verified 774-image source pack (size/SHA-256 mismatch).");
+}
 const zip = await unzipper.Open.file(archivePath);
 const entries = new Map(zip.files.filter(entry => entry.type === "File").map(entry => [entry.path.replaceAll("\\", "/"), entry]));
 const manifestEntry = entries.get(archiveEntryRoot + "metadata/manifest.json");
