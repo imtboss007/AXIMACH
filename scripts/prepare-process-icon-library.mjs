@@ -36,7 +36,7 @@ if(existsSync(originalManifestPath)){
  const familyTitles=new Map((originalManifest.families||[]).map(f=>[f.id,f.title]));
  for(const asset of originalManifest.assets){
   if(!asset.id||!asset.name||!asset.family||asset.dimensions!=="512x512"||!asset.webpPath)throw new Error("Invalid original HD illustration metadata.");
-  const relative=String(asset.webpPath).replace(/^\/+,"").replace(/^aximach-icons\//,"");
+  const relative=String(asset.webpPath).replace(/^\\/+/, "").replace(/^aximach-icons\//,"");
   if(relative.includes("..")||relative.includes("\\"))throw new Error("Unsafe original HD artwork path: "+asset.webpPath);
   const imageRelative="original-library/public/aximach-icons/"+relative;
   const imageFile=path.join(output,imageRelative.replaceAll("/",path.sep));
