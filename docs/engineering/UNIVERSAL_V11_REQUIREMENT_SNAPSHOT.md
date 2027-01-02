@@ -202,3 +202,37 @@ The user's Library copy was materialized and checked independently on 30 Decembe
 | AXI-V11-07 | Assess the 124 supplemental reference entries item by item | IN PROGRESS | Use the new register; do not blanket-implement optional patterns or tools. |
 
 **No APK or EXE is ready as of this refresh.** No branch merge, production deployment, public release, paid API, paid browser-wallet top-up or dependency expansion is authorised.
+
+
+---
+
+## 0C. Full 178 MiB source archive — Git LFS staging, 2 January 2027
+
+The complete owner-supplied archive is available in the working session and has been validated independently:
+
+- Filename: `AXIMACH_Manufacturing_Icon_Library_v1.zip`
+- Exact size: **186,486,334 bytes**
+- SHA-256: `167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452`
+- ZIP entries: **1,608**; ZIP integrity check passed.
+- Contents: 774 WebP, 806 PNG, 23 JPG previews, metadata (CSV/JSON), README and TypeScript example.
+- The 774 WebP assets match the 774 IDs and image bytes in the canonical WebP build archive.
+
+### Storage decision
+
+This complete archive is a master artwork/reference source, not a runtime build input. Keep it separate from the 13 MB offline WebP runtime archive and store it at:
+
+`assets/AXIMACH_Manufacturing_Icon_Library_v1.zip`
+
+A normal Git blob is not viable: GitHub blocks individual files above 100 MiB and its browser repository upload is limited to 25 MiB. Git LFS is the selected format. GitHub Free currently includes 10 GiB LFS storage and download bandwidth, but actual account quota consumption must be checked before transfer.
+
+### What has been committed
+
+- `.gitattributes` will track only this 178 MiB master ZIP with Git LFS.
+- `scripts/add-full-icon-library-lfs.sh` verifies exact byte size and SHA-256, checks the intended branch, stages the ZIP with Git LFS, commits and pushes.
+- The script requires explicit local confirmation that included LFS quota is sufficient; it refuses to push without `AXIMACH_CONFIRM_GITHUB_LFS_FREE_QUOTA=yes`.
+
+### Transfer state
+
+**LFS STAGING PREPARED — BINARY NOT YET UPLOADED.** The GitHub connector in this session supports text Git objects and read-only binary inspection, but exposes no Git LFS object-transfer operation. The metered browser upload is not used because its wallet is below zero and no paid top-up has been approved. Do not create a dangling LFS pointer or claim the archive is in GitHub until `git lfs ls-files` and the remote object are verified.
+
+The full archive is not required by `prebuild`, `predev`, APK or EXE packaging. The 13 MB verified WebP ZIP remains the separate build prerequisite at `assets/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`.
