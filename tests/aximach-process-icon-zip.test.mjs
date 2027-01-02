@@ -19,11 +19,13 @@ test("AXIMACH preloads pinned open-source CAM and mechanical SVG libraries for o
   assert.ok(manifest.sources.some(source => source.repository === "FreeCAD/FreeCAD" && source.license === "LGPL-2.1"));
   assert.ok(manifest.sources.some(source => source.repository === "game-icons/icons" && source.license.includes("CC-BY-3.0")));
   assert.ok(script.includes("raw.githubusercontent.com"));
-  assert.ok(script.includes("noRuntimeDownloads: true"));
+  assert.ok(script.includes("noRuntimeDownloads:true"));
   assert.ok(script.includes('svgPath:"aximach-icons/"+outputPath'));
   assert.ok(library.includes("svgPath?:string"));
   assert.match(picker, /item\.svgPath/);
-  assert.match(picker, /269 open-source manufacturing and CAM vector icons/);
+  assert.match(picker, /items\.filter\(item=>item\.webpPath\)/);
+  assert.match(picker, /original 512 × 512 WebP manufacturing illustrations are preloaded offline/);
+  assert.match(picker, /supplemental open-source vector icons are built in/);
   assert.match(packageJson.build.files.join(" "), /dist\/\*\*/);
 });
 
