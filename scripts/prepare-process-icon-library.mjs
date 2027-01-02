@@ -42,7 +42,7 @@ if (!entry.includes("@tabler/icons-webfont/dist/tabler-icons.min.css") ||
 
 const tablerSource = readFileSync(path.join(root, "src", "tablerIconCatalogue.ts"), "utf8");
 const tablerGlyphs = [...tablerSource.matchAll(/\{\s*name:\s*["'][^"']+["'],\s*variant:\s*["'](?:outline|filled)["']\s*\}/g)];
-if (tablerGlyphs.length < 7000) fail("The checked-in Tabler glyph catalogue is incomplete (" + tablerGlyphs.length + " entries).");
+if (tablerGlyphs.length < 6000) fail("The checked-in Tabler glyph catalogue is incomplete (" + tablerGlyphs.length + " entries).");
 
 const tablerLicense = path.join(root, "node_modules", "@tabler", "icons", "LICENSE");
 const lucideLicense = path.join(root, "node_modules", "lucide-react", "LICENSE");

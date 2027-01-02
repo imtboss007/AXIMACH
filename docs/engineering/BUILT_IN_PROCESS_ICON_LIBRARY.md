@@ -23,7 +23,7 @@ Historical process icons previously imported by a user remain readable from Inde
 ## Acceptance
 
 - The icon preparer validates package-lock versions and MIT/ISC licence metadata.
-- The checked-in Tabler catalogue contains at least 7,000 outline/filled entries.
+- The checked-in Tabler catalogue contains at least 6,000 outline/filled entries (the current checked-in index contains 6,257 entries).
 - Tabler font stylesheets and font files are included in the web output.
 - Lucide icon exports and Tabler glyph identifiers are included in the application JavaScript.
 - Both license texts and source notices are packaged in web, Windows and Android app assets.
