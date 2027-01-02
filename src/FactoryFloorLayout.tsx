@@ -363,21 +363,21 @@ export default function FactoryFloorLayout({
   const graphPositions=useMemo(()=>{
     const positions=new Map<string,{x:number;y:number}>();
     // In the mobile all-cell grid, keep the saved Machining → Grinding route
-    // adjacent by swapping Machining into Laser's former slot. Move Laser to
-    // the first genuinely unused slot after all saved process cells; using
-    // laserIndex + 1 is unsafe because that slot still belongs to another cell.
-    // This changes presentation only and preserves every process and link.
+    // adjacent by swapping Machining into Laser's former two-column slot.
+    // Give Laser its own third-column position: stacking it below Heat treatment
+    // places that cell's bottom arrowhead over Laser's card at the fitted scale.
+    // This changes presentation only and preserves every process and saved link.
     const machiningIndex=displayedZones.findIndex(zone=>zone.kind==="machining");
     const laserIndex=displayedZones.findIndex(zone=>zone.kind==="laser");
     displayedZones.forEach((zone,index)=>{
       const mobileSlotIndex=compactAllCells&&machiningIndex>=0&&laserIndex>=0
-        ?zone.kind==="machining"?laserIndex:
-          zone.kind==="laser"?displayedZones.length:index
+        ?zone.kind==="machining"?laserIndex:index
         :index;
       const position=focusOnly
         ?{x:0,y:index*202}
         :compactAllCells
-          ?{x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*208}
+          ?zone.kind==="laser"?{x:720,y:Math.floor(index/2)*208}
+            :{x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*208}
           :{x:(index%3)*340,y:Math.floor(index/3)*184};
       positions.set(zone.id,position);
     });

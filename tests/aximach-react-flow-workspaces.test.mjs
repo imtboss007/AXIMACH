@@ -245,7 +245,7 @@ test("factory floor groups saved operations into an interactive illustrated proc
   assert.ok(factory.includes("setShowAllCells")&&factory.includes("focusZones"));
   assert.ok(factory.includes("compactAllCells=compactGraphViewport&&showAllCells"));
   assert.ok(factory.includes("const mobileSlotIndex=compactAllCells&&machiningIndex>=0&&laserIndex>=0"));
-  assert.ok(factory.includes('zone.kind==="machining"?laserIndex:')&&factory.includes('zone.kind==="laser"?displayedZones.length:index'),"Mobile all-cell layout must move Machining into Laser’s former slot and Laser into the next free slot.");
+  assert.ok(factory.includes('zone.kind==="machining"?laserIndex:')&&factory.includes('zone.kind==="laser"?{x:720,y:Math.floor(index/2)*208}:index'),"Mobile all-cell layout must move Machining into Laser’s former slot and Laser into the next free slot.");
   assert.ok(factory.includes("zone.kind===\"laser\"?displayedZones.length:index"),"Laser must occupy a slot after the existing cell indices, leaving all original indices unique.");
   assert.ok(factory.includes("x:(mobileSlotIndex%2)*360,y:Math.floor(mobileSlotIndex/2)*208"));
   assert.ok(factory.includes('compactAllCells?"mobile-all":"desktop-all"'));
