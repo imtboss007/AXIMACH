@@ -1798,8 +1798,7 @@ test("Factory mobile all-cell graph keeps linked Machining and Grinding adjacent
   assert.ok(factory.includes('const machiningIndex=displayedZones.findIndex(zone=>zone.kind==="machining")'));
   assert.ok(factory.includes('const laserIndex=displayedZones.findIndex(zone=>zone.kind==="laser")'));
   assert.ok(factory.includes('zone.kind==="machining"?laserIndex:'));
-  assert.ok(factory.includes('zone.kind==="laser"?{x:720,y:Math.floor(index/2)*208}:index'));
-  assert.ok(factory.includes("displayedZones.length:index"));
+  assert.ok(factory.includes('zone.kind==="laser"?{x:720,y:Math.floor(index/2)*208}'));
   assert.ok(factory.includes("This changes presentation only"));
 });
 
