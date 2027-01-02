@@ -29,6 +29,10 @@ export function ProcessZipLibraryIcon({assetId,title,className=""}:{assetId:stri
 }
 
 export function ProcessLibraryIcon({item,title,className=""}:{item:ProcessIconLibraryItem;title?:string;className?:string}){
+ if(item.svgPath){
+  const source=typeof document==="undefined"?"/"+item.svgPath.replace(/^\\//,""):new URL(item.svgPath,document.baseURI).toString();
+  return <img className={"ax-process-library-icon ax-process-library-icon-img ax-process-library-icon-vector "+className} src={source} alt={title||item.name} loading="lazy" decoding="async" title={item.attribution?item.name+" — "+item.attribution:item.name}/>;
+ }
  if(item.webpPath){
   const source=bundledWebpUrl(item);
   if(source)return <img className={"ax-process-library-icon ax-process-library-icon-img "+className} src={source} alt={title||item.name} loading="lazy"/>;
