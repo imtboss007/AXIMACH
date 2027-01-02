@@ -108,22 +108,30 @@ jobs:
           exit "$result"
       - name: Build application
         run: npm run build
-      - name: Verify open-source manufacturing vector icons in web package
+      - name: Verify original HD manufacturing library and supplemental vectors in web package
         run: |
           node <<'NODE'
           const fs = require("node:fs");
           const path = require("node:path");
           const root = "dist/aximach-icons";
           const notices = JSON.parse(fs.readFileSync(path.join(root, "OPEN_SOURCE_NOTICES.json"), "utf8"));
-          if (notices.totalAssets !== 269 || notices.noRuntimeDownloads !== true) throw new Error("Open-source offline icon package manifest is invalid.");
+          if (notices.vectorAssets !== 269 || notices.noRuntimeDownloads !== true) throw new Error("Supplemental vector package manifest is invalid.");
+          if (notices.manufacturingIllustrations?.assetCount !== 774 || notices.manufacturingIllustrations?.canvas !== "512x512") throw new Error("Original HD manufacturing library is missing or incomplete.");
           const files = [];
           function walk(dir) { for (const entry of fs.readdirSync(dir, {withFileTypes:true})) { const p=path.join(dir,entry.name); if(entry.isDirectory())walk(p); else files.push(p); } }
           walk(root);
-          const svgs=files.filter(file=>file.toLowerCase().endsWith(".svg"));
-          if(svgs.length!==269)throw new Error("Expected 269 packaged SVG icons; found "+svgs.length);
+          const svgs=files.filter(file=>file.startsWith(path.join(root,"opensource")+path.sep)&&file.toLowerCase().endsWith(".svg"));
+          if(svgs.length!==269)throw new Error("Expected 269 supplemental SVG icons; found "+svgs.length);
           for(const file of svgs)if(!fs.readFileSync(file,"utf8").includes("<svg"))throw new Error("Invalid packaged SVG: "+file);
+          const originalRoot=path.join(root,"original-library");
+          const originalFiles=files.filter(file=>file.startsWith(originalRoot+path.sep));
+          const webps=originalFiles.filter(file=>file.toLowerCase().endsWith(".webp"));
+          const pngs=originalFiles.filter(file=>file.toLowerCase().endsWith(".png"));
+          const jpgs=originalFiles.filter(file=>/\.jpe?g$/i.test(file));
+          if(originalFiles.length!==1608||webps.length!==774||pngs.length!==806||jpgs.length!==23)throw new Error("Original library contents mismatch: files="+originalFiles.length+", WebP="+webps.length+", PNG="+pngs.length+", JPG="+jpgs.length);
+          for(const file of webps){const bytes=fs.readFileSync(file);if(bytes.subarray(0,4).toString("ascii")!=="RIFF"||bytes.subarray(8,12).toString("ascii")!=="WEBP")throw new Error("Invalid original HD WebP: "+file);}
           for(const license of ["opensource/FreeCAD-FreeCAD/licenses/FREECAD-LGPL-2.1.txt","opensource/game-icons-icons/licenses/GAME-ICONS-CC-BY-3.0.txt"])if(!files.includes(path.join(root,license)))throw new Error("Missing source license "+license);
-          console.log("PASS: 269 resolution-independent manufacturing/CAM SVG icons and both source licences are bundled offline.");
+          console.log("PASS: original library contains 774 512x512 WebP, 806 PNG, 23 JPG and all metadata/previews; 269 supplemental SVG icons are also bundled offline.");
           NODE
       - name: Verify packaged frontend entrypoint
         run: |
@@ -201,7 +209,7 @@ jobs:
         run: node --check electron/main.cjs
       - name: Package Windows installer
         run: npm run package:windows
-      - name: Verify open-source manufacturing SVG icons are inside Windows installer payload
+      - name: Verify original HD library is inside Windows installer payload
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -209,9 +217,15 @@ jobs:
           if (-not $asar) { throw "Windows installer payload is missing app.asar." }
           $listing = & npx --no-install asar list $asar.FullName
           if ($LASTEXITCODE -ne 0) { throw "Could not inspect Windows app.asar." }
-          $svgs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/.+\.svg$' })
-          if ($svgs.Count -ne 269) { throw "Expected 269 bundled open-source SVG icons in Windows app.asar, found $($svgs.Count)." }
-          Write-Host "PASS: Windows application archive contains all 269 offline manufacturing/CAM SVG icons."
+          $webps = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/original-library/.+\.webp$' })
+          $pngs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/original-library/.+\.png$' })
+          $jpgs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/original-library/.+\.jpe?g$' })
+          $svgs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/opensource/.+\.svg$' })
+          if ($webps.Count -ne 774 -or $pngs.Count -ne 806 -or $jpgs.Count -ne 23 -or $svgs.Count -ne 269) {
+            throw "Windows app.asar library counts mismatch: WebP=$($webps.Count), PNG=$($pngs.Count), JPG=$($jpgs.Count), SVG=$($svgs.Count)."
+          }
+          if (-not ($listing -contains '/dist/aximach-icons/original-library/metadata/manifest.json')) { throw "Original manufacturing manifest is missing from Windows app.asar." }
+          Write-Host "PASS: Windows app.asar contains the original 1,608-file library and all 269 supplemental SVG icons."
       - name: Install and launch-test packaged Windows app
         shell: pwsh
         run: |
@@ -353,25 +367,31 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
-      - name: Verify open-source manufacturing SVG icons in Android assets
+      - name: Verify original HD manufacturing library in Android assets
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           root = Path("android/app/src/main/assets/public/aximach-icons")
           notices = json.loads((root / "OPEN_SOURCE_NOTICES.json").read_text(encoding="utf-8"))
-          if notices.get("totalAssets") != 269 or notices.get("noRuntimeDownloads") is not True:
-              raise SystemExit("Android offline icon package manifest is invalid.")
-          svgs = list(root.rglob("*.svg"))
-          if len(svgs) != 269:
-              raise SystemExit(f"Expected 269 packaged SVG icons in Android assets, found {len(svgs)}.")
-          for file in svgs:
-              if b"<svg" not in file.read_bytes():
-                  raise SystemExit(f"Invalid SVG asset: {file}")
+          spec = notices.get("manufacturingIllustrations", {})
+          if spec.get("assetCount") != 774 or spec.get("canvas") != "512x512":
+              raise SystemExit("Android APK is missing the original 774-image HD manufacturing library.")
+          original = root / "original-library"
+          files = [p for p in original.rglob("*") if p.is_file()]
+          webps = list(original.rglob("*.webp"))
+          pngs = list(original.rglob("*.png"))
+          jpgs = list(original.rglob("*.jpg")) + list(original.rglob("*.jpeg"))
+          if (len(files), len(webps), len(pngs), len(jpgs)) != (1608, 774, 806, 23):
+              raise SystemExit(f"Original Android library counts mismatch: files={len(files)}, WebP={len(webps)}, PNG={len(pngs)}, JPG={len(jpgs)}.")
+          for file in webps:
+              data = file.read_bytes()
+              if len(data) < 512 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit(f"Invalid original HD WebP: {file}")
           for license in ("opensource/FreeCAD-FreeCAD/licenses/FREECAD-LGPL-2.1.txt", "opensource/game-icons-icons/licenses/GAME-ICONS-CC-BY-3.0.txt"):
               if not (root / license).is_file():
                   raise SystemExit(f"Missing source licence: {license}")
-          print(f"PASS: Android assets contain all {len(svgs)} offline manufacturing/CAM SVG icons and source licences.")
+          print(f"PASS: Android assets include all 1,608 original source files, including {len(webps)} individual 512x512 WebP icons.")
           PY
       - name: Generate AXIMACH Android launcher and adaptive icons
         run: |
