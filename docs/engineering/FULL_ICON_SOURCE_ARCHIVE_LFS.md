@@ -1,57 +1,41 @@
 # AXIMACH Full Manufacturing Icon Source Archive
 
-## Canonical source archive
+## Verified original
 
-- File: `assets/AXIMACH_Manufacturing_Icon_Library_v1.zip`
-- Exact size: `186486334` bytes (178 MiB)
+- Filename: `AXIMACH_Manufacturing_Icon_Library_v1.zip`
+- Size: **186,486,334 bytes**
 - SHA-256: `167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452`
-- ZIP integrity: passed
-- Entries: 1,608
-- Contents: 774 WebP, 806 PNG, 23 JPG previews, CSV/JSON metadata, README and TypeScript example.
+- ZIP integrity: passed; 1,608 entries.
+- Contents: 774 WebP, 806 PNG, 23 JPG previews, metadata and source examples.
 
-The 774 WebP image payloads match the canonical 774-item WebP build archive by asset ID and content hash.
+## Owner-requested 20 MB multi-upload format
 
-## Purpose and separation
+The verified original was split into **10 parts of 20,000,000 bytes maximum** (the final part is 6,486,334 bytes). All ten parts were compared byte-for-byte against the source. The exact part sizes and SHA-256 values are stored in `assets/icon-library-source/manifest.json`.
 
-This is the complete artwork/source/reference archive. It is **not** a runtime dependency and is not read by `prebuild`, `predev`, the Windows installer or the Android APK.
+Target paths are:
 
-The offline application uses the separately verified 13 MB WebP build archive:
+`assets/icon-library-source/AXIMACH_Manufacturing_Icon_Library_v1.zip.part01` through `part10`.
+
+Each part is below GitHub's 25 MB browser-upload individual-file limit and 100 MiB normal Git individual-file limit. Keep the parts outside Git LFS: they are intended as ordinary Git files. Do not rename or reorder them.
+
+### Reassemble and verify
+
+After all ten parts and the manifest are present in the working tree, run:
+
+```bash
+node scripts/reassemble-full-icon-library.mjs
+```
+
+The script checks the size and SHA-256 of every part, concatenates in manifest order, then checks the final archive size and SHA-256. On failure it deletes the incomplete output.
+
+## Runtime separation
+
+The installed application uses the separately verified **13,178,245-byte WebP build archive**:
 
 `assets/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`
 
-Do not replace that build archive with this 178 MiB source archive.
+The 178 MiB original is a master artwork/reference source only. It is not required by `prebuild`, `predev`, Android APK or Windows installer packaging. Do not replace the runtime ZIP with the full source ZIP or its parts.
 
-## Why Git LFS
+## Upload status
 
-GitHub blocks normal Git files larger than 100 MiB, and the browser's ordinary repository-file upload limit is 25 MiB. Git LFS supports this archive size. GitHub Free includes 10 GiB of LFS storage and bandwidth, subject to the account's remaining quota. Check GitHub Settings → Billing → Usage → Git LFS before pushing. Do not enable or accept paid overage for this task.
-
-The repository `.gitattributes` entry tracks only the full source ZIP using LFS.
-
-## Upload procedure
-
-From a local clone with Git LFS installed, put the original file in `assets/` or pass its path to:
-
-```bash
-scripts/add-full-icon-library-lfs.sh /path/to/AXIMACH_Manufacturing_Icon_Library_v1.zip
-```
-
-First check the GitHub LFS usage/quota. Only after confirming the included free quota is sufficient and that no paid overage is required, run:
-
-```bash
-AXIMACH_CONFIRM_GITHUB_LFS_FREE_QUOTA=yes scripts/add-full-icon-library-lfs.sh /path/to/AXIMACH_Manufacturing_Icon_Library_v1.zip
-```
-
-The script checks the branch, exact size and SHA-256, tracks the archive with Git LFS, commits and pushes it to `feat/aximach-creative-technique-intelligence`.
-
-Verify the remote object afterwards:
-
-```bash
-git lfs ls-files --long
-git show HEAD:assets/AXIMACH_Manufacturing_Icon_Library_v1.zip
-```
-
-The `git show` output will be an LFS pointer, not the binary bytes; downloading with Git LFS should materialize the verified archive.
-
-## Current status
-
-**LFS staging prepared; binary transfer not completed from the connected GitHub interface.** Do not mark the source archive as committed until the LFS object is uploaded and verified remotely.
+**SPLIT AND CHECKSUMMED LOCALLY — GITHUB BINARY UPLOAD NOT YET COMPLETED.** The connected GitHub API tools in this session support UTF-8 text Git objects but do not expose a binary multi-file upload operation. The manifest and reassembly script are committed; the ten .part files still need to be uploaded to the target branch. Do not claim the full archive is in GitHub until all ten parts are visible there and a clean reassembly passes.
