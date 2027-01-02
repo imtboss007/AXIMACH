@@ -95,8 +95,8 @@ for (const asset of archiveManifest.assets) {
   if (seenIds.has(asset.id) || seenPaths.has(asset.path)) fail("Duplicate icon ID or asset path in source manifest: " + asset.id);
   seenIds.add(asset.id);
   seenPaths.add(asset.path);
-  const relative = asset.path.replace(/^\\/+/, "").replace(/^aximach-icons\\//, "");
-  if (relative.includes("..") || relative.includes("\\\\")) fail("Unsafe icon path in source manifest: " + asset.path);
+  const relative = asset.path.replace(/^\/+/, "").replace(/^aximach-icons\//, "");
+  if (relative.includes("..") || relative.includes("\\")) fail("Unsafe icon path in source manifest: " + asset.path);
   const archiveEntry = entries.get(archiveAssetPrefix + relative);
   if (!archiveEntry) fail("Missing source WebP for " + asset.id + ": " + asset.path);
   const image = await archiveEntry.buffer();
