@@ -10,6 +10,7 @@ test("AXIMACH preloads pinned open-source CAM and mechanical SVG libraries for o
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(manifest.totalAssets, 269);
   assert.equal(manifest.sources.reduce((sum, source) => sum + source.assets.length, 0), 269);
+  assert.ok(manifest.sources.every(source => source.family && source.assets.every(asset => asset.name && asset.sourcePath)));
   assert.ok(manifest.sources.some(source => source.repository === "FreeCAD/FreeCAD" && source.license === "LGPL-2.1"));
   assert.ok(manifest.sources.some(source => source.repository === "game-icons/icons" && source.license.includes("CC-BY-3.0")));
   assert.ok(script.includes("raw.githubusercontent.com"));
