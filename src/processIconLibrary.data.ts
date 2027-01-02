@@ -12,6 +12,11 @@ export type ProcessIconLibraryItem={
  entry?:UserProcessIcon;
  zipAssetId?:string;
  webpPath?:string;
+ svgPath?:string;
+ attribution?:string;
+ sourceName?:string;
+ sourceRepository?:string;
+ license?:string;
  sourceFile?:string;
  tablerName?:string;
  tablerVariant?:"outline"|"filled";
@@ -19,7 +24,7 @@ export type ProcessIconLibraryItem={
 };
 
 export const BUNDLED_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=BUNDLED_PROCESS_ICON_CATALOG.map(item=>({
- id:item.id,name:item.name,family:item.familyTitle,aliases:item.aliases||[],webpPath:item.webpPath,sourceFile:item.sourceFile
+ id:item.id,name:item.name,family:item.familyTitle,aliases:item.aliases||[],webpPath:item.webpPath,svgPath:item.svgPath,attribution:item.attribution,sourceName:item.sourceName,sourceRepository:item.sourceRepository,license:item.license,sourceFile:item.sourceFile
 }));
 
 export const PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=USER_PROCESS_ICON_CATALOG
@@ -52,7 +57,7 @@ export const PROCESS_ICON_LIBRARY_FAMILIES=Array.from(new Set(ALL_PROCESS_ICON_L
 
 export function mapImportedProcessIcon(item:ImportedProcessIcon):ProcessIconLibraryItem{
  const bundled=BUNDLED_PROCESS_ICON_BY_ID.get(item.id);
- if(bundled)return {id:bundled.id,name:bundled.name,family:bundled.familyTitle,aliases:bundled.aliases||[],webpPath:bundled.webpPath,sourceFile:bundled.sourceFile};
+ if(bundled)return {id:bundled.id,name:bundled.name,family:bundled.familyTitle,aliases:bundled.aliases||[],webpPath:bundled.webpPath,svgPath:bundled.svgPath,attribution:bundled.attribution,sourceName:bundled.sourceName,sourceRepository:bundled.sourceRepository,license:bundled.license,sourceFile:bundled.sourceFile};
  return {id:item.id,name:item.name,family:item.familyTitle,aliases:item.aliases,zipAssetId:item.id,sourceFile:item.sourceFile};
 }
 

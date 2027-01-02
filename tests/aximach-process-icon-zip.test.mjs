@@ -2,37 +2,23 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-test("AXIMACH extracts all 774 original 512px manufacturing WebP illustrations into offline app packages", async () => {
+test("AXIMACH preloads pinned open-source CAM and mechanical SVG libraries for offline app packages", async () => {
   const script = await readFile(new URL("../scripts/prepare-process-icon-library.mjs", import.meta.url), "utf8");
-  const catalog = await readFile(new URL("../src/processIconBundledCatalog.generated.ts", import.meta.url), "utf8");
+  const manifest = JSON.parse(await readFile(new URL("../assets/icon-library-source/opensource-manufacturing-icons.json", import.meta.url), "utf8"));
   const library = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
   const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
-  const main = await readFile(new URL("../src/main.tsx", import.meta.url), "utf8");
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
-
-  assert.ok(script.includes("AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip"));
-  assert.ok(script.includes("222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4"));
-  assert.ok(script.includes("13178245"));
-  assert.ok(script.includes("unzipper.Open.file"));
-  assert.ok(script.includes("archiveManifest.assets.length !== 774"));
-  assert.ok(script.includes('asset.dimensions !== "512x512"'));
-  assert.ok(script.includes('asset.format !== "WebP"'));
-  assert.ok(script.includes("AXIMACH_HD_ICON_ARCHIVE_URL"));
+  assert.equal(manifest.totalAssets, 269);
+  assert.equal(manifest.sources.reduce((sum, source) => sum + source.assets.length, 0), 269);
+  assert.ok(manifest.sources.some(source => source.repository === "FreeCAD/FreeCAD" && source.license === "LGPL-2.1"));
+  assert.ok(manifest.sources.some(source => source.repository === "game-icons/icons" && source.license.includes("CC-BY-3.0")));
+  assert.ok(script.includes("raw.githubusercontent.com"));
   assert.ok(script.includes("noRuntimeDownloads: true"));
-  assert.ok(script.includes("assetCount: bundled.length"));
-  assert.ok(script.includes("LUCIDE-ISC.txt"));
-  assert.ok(script.includes("TABLER-MIT.txt"));
-  assert.ok(library.includes("BUNDLED_PROCESS_ICON_LIBRARY"));
-  assert.ok(library.includes("TABLER_PROCESS_ICON_LIBRARY"));
-  assert.ok(library.includes("LUCIDE_PROCESS_ICON_LIBRARY"));
-  assert.match(picker, /item\.webpPath/);
-  assert.match(picker, /512 × 512 WebP · Bundled offline/);
-  assert.match(picker, /774 high-resolution 512 × 512 manufacturing illustrations/);
-  assert.match(catalog, /BUNDLED_PROCESS_ICON_CATALOG/);
-  assert.match(main, /@tabler\/icons-webfont\/dist\/tabler-icons\.min\.css/);
-  assert.match(main, /@tabler\/icons-webfont\/dist\/tabler-icons-filled\.min\.css/);
+  assert.ok(script.includes('svgPath:"aximach-icons/"+outputPath'));
+  assert.ok(library.includes("svgPath?:string"));
+  assert.match(picker, /item\.svgPath/);
+  assert.match(picker, /269 open-source manufacturing and CAM vector icons/);
   assert.match(packageJson.build.files.join(" "), /dist\/\*\*/);
-  assert.doesNotMatch(packageJson.scripts.prebuild, /prepare:full-icon-library/);
 });
 
 test("ZIP-imported process icons retain stable IDs and render in shared Process Directory and Icon Studio views", async () => {
