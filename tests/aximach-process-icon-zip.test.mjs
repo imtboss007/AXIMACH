@@ -9,6 +9,11 @@ test("AXIMACH preloads pinned open-source CAM and mechanical SVG libraries for o
   const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(manifest.totalAssets, 269);
+  assert.ok(script.includes("original-library"));
+  assert.ok(script.includes("originalCount!==774"));
+  assert.ok(script.includes("512x512"));
+  assert.ok(script.includes("manufacturingIllustrations:{assetCount:originalCount"));
+  assert.match(picker, /original 512 × 512 WebP manufacturing illustrations are preloaded offline/);
   assert.equal(manifest.sources.reduce((sum, source) => sum + source.assets.length, 0), 269);
   assert.ok(manifest.sources.every(source => source.family && source.assets.every(asset => asset.name && asset.sourcePath)));
   assert.ok(manifest.sources.some(source => source.repository === "FreeCAD/FreeCAD" && source.license === "LGPL-2.1"));
