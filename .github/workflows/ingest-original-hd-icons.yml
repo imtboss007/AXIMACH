@@ -1,0 +1,169 @@
+name: Ingest original AXIMACH HD icon library
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_part_urls:
+        description: "Paste the 10 GitHub attachment URLs in .part01 to .part10 order, one URL per line."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aximach-original-hd-icon-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest-original-library:
+    name: Verify, extract and commit original HD library
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout AXIMACH feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/aximach-creative-technique-intelligence
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Download, verify and extract all ten original parts
+        env:
+          SOURCE_PART_URLS: ${{ inputs.source_part_urls }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          repo = Path(".")
+          expected = json.loads((repo / "assets/icon-library-source/manifest.json").read_text(encoding="utf-8"))
+          urls = [x.strip() for x in re.split(r"[\s,]+", os.environ["SOURCE_PART_URLS"].strip()) if x.strip()]
+          parts = expected["parts"]
+          if len(urls) != len(parts) or len(urls) != 10:
+              raise SystemExit(f"Expected 10 attachment URLs, received {len(urls)}.")
+
+          allowed_exact = {"github.com", "www.github.com"}
+          def allowed_host(host):
+              return host in allowed_exact or host.endswith(".githubusercontent.com") or host.endswith(".github.com")
+
+          temp = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "aximach-original-hd-ingest"
+          if temp.exists():
+              shutil.rmtree(temp)
+          temp.mkdir(parents=True)
+          assembled = temp / "AXIMACH_Manufacturing_Icon_Library_v1.zip"
+
+          with assembled.open("wb") as output:
+              for index, (url, part) in enumerate(zip(urls, parts), start=1):
+                  parsed = urlparse(url)
+                  if parsed.scheme != "https" or not allowed_host(parsed.hostname or ""):
+                      raise SystemExit(f"Part {index}: only HTTPS GitHub attachment URLs are accepted.")
+                  request = urllib.request.Request(url, headers={"User-Agent": "AXIMACH-original-library-ingest"})
+                  target = temp / part["filename"]
+                  digest = hashlib.sha256()
+                  total = 0
+                  with urllib.request.urlopen(request, timeout=90) as response, target.open("wb") as stream:
+                      final_host = urlparse(response.geturl()).hostname or ""
+                      if not allowed_host(final_host):
+                          raise SystemExit(f"Part {index}: attachment redirected to an unapproved host.")
+                      while True:
+                          chunk = response.read(1024 * 1024)
+                          if not chunk:
+                              break
+                          stream.write(chunk)
+                          digest.update(chunk)
+                          total += len(chunk)
+                  if total != part["size_bytes"]:
+                      raise SystemExit(f"Part {index}: expected {part['size_bytes']} bytes, received {total}.")
+                  if digest.hexdigest() != part["sha256"]:
+                      raise SystemExit(f"Part {index}: SHA-256 mismatch; wrong or damaged source part.")
+                  with target.open("rb") as stream:
+                      shutil.copyfileobj(stream, output)
+                  print(f"Verified source part {index:02d}/10: {total:,} bytes.")
+
+          if assembled.stat().st_size != expected["archive_size_bytes"]:
+              raise SystemExit("Reassembled archive size does not match the original manifest.")
+          archive_hash = hashlib.sha256(assembled.read_bytes()).hexdigest()
+          if archive_hash != expected["archive_sha256"]:
+              raise SystemExit("Reassembled archive SHA-256 does not match the original source archive.")
+
+          output_root = repo / "public/aximach-icons/original-library"
+          if output_root.exists():
+              shutil.rmtree(output_root)
+          output_root.mkdir(parents=True)
+
+          source_prefix = "AXIMACH_Manufacturing_Icon_Library/"
+          with zipfile.ZipFile(assembled) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity check failed at {bad}.")
+              file_entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+              if len(file_entries) != 1608:
+                  raise SystemExit(f"Expected 1,608 original files, found {len(file_entries)}.")
+              for entry in file_entries:
+                  name = entry.filename.replace("\\", "/")
+                  if not name.startswith(source_prefix):
+                      raise SystemExit(f"Unexpected archive path: {name}")
+                  relative = name[len(source_prefix):]
+                  parts_path = Path(relative).parts
+                  if not relative or any(part in {"", ".", ".."} for part in parts_path):
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  destination = output_root.joinpath(*parts_path)
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  with archive.open(entry) as src, destination.open("wb") as dst:
+                      shutil.copyfileobj(src, dst)
+
+          manifest_path = output_root / "metadata/manifest.json"
+          library = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if library.get("assetCount") != 774 or library.get("iconCanvas") != "512x512":
+              raise SystemExit("The original artwork manifest is not the expected 774 × 512x512 library.")
+          webps = list((output_root / "public/aximach-icons").rglob("*.webp"))
+          pngs = list((output_root / "public/aximach-icons").rglob("*.png"))
+          jpgs = list((output_root / "previews").glob("*.jpg"))
+          if (len(webps), len(pngs), len(jpgs)) != (774, 806, 23):
+              raise SystemExit(f"Original asset counts mismatch: WebP={len(webps)}, PNG={len(pngs)}, JPG={len(jpgs)}.")
+          for asset in library["assets"]:
+              relative = asset["webpPath"].lstrip("/")
+              relative = relative.removeprefix("aximach-icons/")
+              image = output_root / "public/aximach-icons" / relative
+              data = image.read_bytes()
+              if len(data) < 512 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit(f"Invalid original WebP: {asset['id']}")
+
+          total_files = sum(1 for item in output_root.rglob("*") if item.is_file())
+          if total_files != 1608:
+              raise SystemExit(f"Expected 1,608 extracted source files, found {total_files}.")
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary.write_text(
+              "## Original AXIMACH HD library verified\n\n"
+              f"- Source archive: {expected['archive_size_bytes']:,} bytes\n"
+              f"- Archive SHA-256: `{archive_hash}`\n"
+              f"- Extracted files: {total_files:,}\n"
+              f"- 512×512 WebP illustrations: {len(webps)}\n"
+              f"- PNG images: {len(pngs)}\n"
+              f"- JPG previews: {len(jpgs)}\n"
+              "- Source metadata and README preserved\n",
+              encoding="utf-8"
+          )
+          print("PASS: original 1,608-file AXIMACH library extracted and all 774 WebP illustrations verified.")
+          PY
+
+      - name: Commit original library to AXIMACH feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/aximach-icons/original-library
+          git commit -m "assets: preload original AXIMACH HD manufacturing library"
+          git push origin HEAD:feat/aximach-creative-technique-intelligence
+
+      - name: Report next build
+        run: |
+          echo "The original library is committed to feat/aximach-creative-technique-intelligence." >> "$GITHUB_STEP_SUMMARY"
+          echo "The AXIMACH build and packages workflow will now verify web, Android and Windows assets." >> "$GITHUB_STEP_SUMMARY"
