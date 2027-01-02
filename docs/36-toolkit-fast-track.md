@@ -81,3 +81,15 @@ The complete supplied candidate set is now copied into AXIMACH:
 The register keeps all 104 repository/tool candidates and the 7 service/product entries distinct. It carries forward the AXIMACH audit status for the 104 repositories; service entries remain unreviewed for AXIMACH until a specific use case and provider/legal gate exist.
 
 **Execution rule:** use the inventory as a capability map, not an install list. Before adopting any candidate, compare its exact capability with the current branch, confirm the upstream project and path-level licence, measure the AXIMACH gap, then integrate only the smallest compatible piece and add a regression test. Current source code supersedes stale “integrated/not integrated” snapshot fields when direct repository evidence proves a later change (for example, React Flow is now imported in the Process Map and Route Flow workspaces).
+
+
+## Screenshot-derived source decisions — 18 December 2026
+
+The five additional references supplied with the mobile Factory Process Graph report are recorded in \`docs/audits/2026-12-18-reference-image-decisions.md\`. Apply the capability routing below rather than adding every project as a dependency:
+
+- **Orca:** optional developer-side fleet of CLI agents. Do not bundle it into AXIMACH; test actual CLI compatibility, isolated worktrees, permissions and cleanup on the development workstation. The current GitHub-only execution environment did not launch separate agents.
+- **Strata and Magnitude:** overlapping local-inference candidates. Benchmark against the actual development PC and select at most one for a given workflow. Do not install both without measured need; neither is an AXIMACH production dependency.
+- **Awesome Design.md:** already present as source inventory entry 36. Use the collection as a method/reference, not as a design identity to copy. AXIMACH's own design rules live in root \`DESIGN.md\`, linked from \`AGENTS.md\`.
+- **OpenUI:** candidate generative-UI renderer/standard to compare with the existing A2UI + CopilotKit route. Defer production adoption until server-side authorization, component allowlisting, structured-data validation, provenance and human approval are in place.
+
+No local model, new runtime dependency or agent service was installed by this reference review. See the decision record for source licences, scope and exact adoption gates.

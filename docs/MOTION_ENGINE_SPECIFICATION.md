@@ -51,3 +51,11 @@ The implementation in `src/experience/motionPrinciples.ts` provides bounded stag
 ### Remaining coverage
 
 The table does not claim every AXIMACH module has been migrated. Rubber-band physics and custom fling remain deferred. Skeletons and success choreography remain selective. Additional shared-element transitions should be introduced only where a clear source/destination relationship exists.
+
+## 11 Dec 2026 — Motion source catalogue and motion acceptance
+
+The UI/UX Pro Max motion catalogue (20 records) and original AXIMACH motion/VFX source entries are now searchable through `scripts/aximach-design-intelligence.mjs`. Huashu Design's motion references were inspected for FLIP/shared-element movement, anticipation/action/follow-through, stagger, non-linear easing, rhythm and seek-safe behaviour. Huashu Motion was inspected for composition, craft, motion rhythm, camera motion and truthful visual storytelling.
+
+**Adoption rule:** continue using the existing Motion package and CSS. Do not add GSAP or AutoAnimate for equivalent interactions. Use animation only when it explains state, preserves object constancy, reveals a relationship or improves feedback. Keep the motion interruptible and reduced-motion-aware. No ambient loops or decorative motion in dense inspection/costing forms.
+
+The mobile dashboard target was raised to 48px with 8px separation; the browser test measures the rendered visual rows, not the DOM order of controls.**

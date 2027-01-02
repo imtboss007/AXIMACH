@@ -1,0 +1,256 @@
+name: AXIMACH Legacy OpenCode Agent Runner (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aximach-local-agent-team-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  local-agent-team:
+    name: Run local Factory, filter and transport agents
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      patch_present: ${{ steps.pack.outputs.patch_present }}
+    steps:
+      - name: Checkout exact branch snapshot without persisting credentials
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned OpenCode CLI
+        run: |
+          npm install --global @opencode/cli@2.6.7
+          opencode --version
+
+      - name: Install pinned Ollama runtime
+        run: |
+          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.40.26 sh
+          ollama --version
+
+      - name: Restore cached Qwen model weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: aximach-ollama-qwen3.5-4b-v0.40.26
+          restore-keys: |
+            aximach-ollama-qwen3.5-4b-
+
+      - name: Start local inference service and download Apache-2.0 model
+        env:
+          OLLAMA_CONTEXT_LENGTH: "32768"
+          OLLAMA_NUM_PARALLEL: "1"
+          OLLAMA_MAX_LOADED_MODELS: "1"
+        run: |
+          nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:11434/api/tags >/dev/null
+          ollama pull qwen3.5:4b
+          ollama list
+
+      - name: Prepare specialist evidence directory
+        run: mkdir -p agent-reports
+
+      - name: Run Factory Floor geometry fixer
+        timeout-minutes: 35
+        run: |
+          opencode run --standalone --model ollama/qwen3.5:4b --agent factory-arrow-fixer --auto \
+            "Inspect the live Factory Floor implementation and mobile browser acceptance. Verify the committed Machining/Laser mobile slot swap against every node rectangle and saved edge. Fix only a remaining genuine product defect, and edit only your two permitted Factory source/style files. Preserve every operation, route edge, arrowhead and assertion. Do not make speculative or unnecessary changes. Return the exact files changed and the reasoning." \
+            2>&1 | tee agent-reports/factory-arrow-fixer.log
+
+      - name: Run read-only filter acceptance reviewer
+        timeout-minutes: 25
+        run: |
+          opencode run --standalone --model ollama/qwen3.5:4b --agent filter-acceptance-reviewer --auto \
+            "Audit the current Purchase Order and Component Master searchable filter implementation against source and existing tests. Report PASS, FAIL or NOT VERIFIED with file and line evidence. This is a read-only review; do not change any file." \
+            2>&1 | tee agent-reports/filter-acceptance-reviewer.log
+
+      - name: Run read-only transport and device reviewer
+        timeout-minutes: 25
+        run: |
+          opencode run --standalone --model ollama/qwen3.5:4b --agent transport-device-reviewer --auto \
+            "Audit Transport Directory mobile layout, From/To filter recomputation, and current checked-in Android/WebView compatibility. Separate source-level findings from CI evidence. This is a read-only review; do not change any file." \
+            2>&1 | tee agent-reports/transport-device-reviewer.log
+
+      - name: Stop local model before application acceptance tests
+        if: always()
+        run: |
+          ollama stop qwen3.5:4b || true
+
+      - name: Install application dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+      - name: Install browser accessibility audit engine
+        run: npm install --no-save --no-audit --no-fund axe-core
+
+      - name: Generate required web and PWA icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform windows
+
+      - name: Run functional manufacturing tests
+        run: npm run test:functional
+
+      - name: Type-check and build application
+        run: npm run build
+
+      - name: Install Chromium for mobile and desktop acceptance
+        run: npx playwright install --with-deps chromium
+
+      - name: Run complete browser smoke and visual acceptance
+        run: node tests/aximach-browser-smoke.mjs
+
+      - name: Package restricted Factory source patch
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          changed="$(git diff --name-only)"
+          while IFS= read -r path; do
+            [ -z "$path" ] && continue
+            case "$path" in
+              src/FactoryFloorLayout.tsx|src/factory-floor-layout.css) ;;
+              *)
+                echo "::error::Agent changed a file outside its explicit ownership: $path"
+                exit 1
+                ;;
+            esac
+          done <<< "$changed"
+          if [ -z "$changed" ]; then
+            echo "patch_present=false" >> "$GITHUB_OUTPUT"
+            echo "No additional Factory source changes were needed."
+            exit 0
+          fi
+          git diff --binary > "$RUNNER_TEMP/aximach-agent.patch"
+          size="$(wc -c < "$RUNNER_TEMP/aximach-agent.patch")"
+          if [ "$size" -gt 100000 ]; then
+            echo "::error::Agent patch exceeds the 100 KB safety limit."
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/aximach-agent.patch" agent-reports/agent.patch
+          printf 'patch_present=true\n' >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$changed" > agent-reports/changed-files.txt
+          git diff --stat > agent-reports/change-summary.txt
+
+      - name: Upload specialist reports and validated patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-local-agent-reports-${{ github.run_id }}
+          path: agent-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+  apply-validated-agent-patch:
+    name: Apply only validated Factory files and dispatch full acceptance
+    needs: local-agent-team
+    if: needs.local-agent-team.result == 'success' && needs.local-agent-team.outputs.patch_present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Checkout the exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Download agent patch artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: aximach-local-agent-reports-${{ github.run_id }}
+          path: agent-reports
+
+      - name: Check branch has not advanced and apply the allowlisted patch
+        id: apply
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="feat/aximach-creative-technique-intelligence"
+          git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+          latest="$(git rev-parse "origin/$branch")"
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            changed_since_run="$(git diff --name-only "$GITHUB_SHA" "$latest")"
+            while IFS= read -r path; do
+              [ -z "$path" ] && continue
+              case "$path" in
+                docs/engineering/AXIMACH_AGENT_REVIEW_SETUP.md|docs/engineering/MASTER_REQUIREMENT_REGISTER.md) ;;
+                *)
+                  echo "::error::Branch advanced in a product/workflow file during agent execution; refusing stale patch: $path"
+                  exit 1
+                  ;;
+              esac
+            done <<< "$changed_since_run"
+          fi
+          patch="agent-reports/agent.patch"
+          test -s "$patch"
+          size="$(wc -c < "$patch")"
+          test "$size" -le 100000
+          git apply --check "$patch"
+          git apply "$patch"
+          git diff --check
+          changed="$(git diff --name-only)"
+          test -n "$changed"
+          while IFS= read -r path; do
+            [ -z "$path" ] && continue
+            case "$path" in
+              src/FactoryFloorLayout.tsx|src/factory-floor-layout.css) ;;
+              *)
+                echo "::error::Refusing out-of-scope file in agent patch: $path"
+                exit 1
+                ;;
+            esac
+          done <<< "$changed"
+          echo "Changed allowlisted files:"
+          printf '%s\n' "$changed"
+
+      - name: Commit Factory-only changes to the existing feature branch
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src/FactoryFloorLayout.tsx src/factory-floor-layout.css
+          git commit -m "fix: apply validated local Factory specialist changes"
+          git rebase --onto "origin/feat/aximach-creative-technique-intelligence" "$GITHUB_SHA" HEAD
+          git push origin HEAD:refs/heads/feat/aximach-creative-technique-intelligence
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch complete AXIMACH Windows, Android and browser acceptance
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/build.yml/dispatches" \
+            -f ref="feat/aximach-creative-technique-intelligence"

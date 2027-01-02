@@ -1,0 +1,398 @@
+.ax-factory-layout{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ax-factory-map-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0}
+.ax-factory-map-heading>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ax-factory-overline{color:var(--axdash-control-accent,#70c4ce);font:700 8px/1.2 ui-monospace,monospace;letter-spacing:.12em}
+.ax-factory-map-heading strong{display:flex;align-items:center;gap:8px;color:var(--axdash-control-text,#edf5f7);font:700 13px/1.25 Inter,ui-sans-serif,sans-serif}
+.ax-factory-map-heading strong i{width:4px;height:4px;border-radius:50%;background:var(--axdash-control-accent,#70c4ce)}
+.ax-factory-map-heading small{color:var(--axdash-control-muted,#a9bac5);font:400 9px/1.4 Inter,ui-sans-serif,sans-serif;text-align:right}
+.ax-factory-map-frame{min-width:0;overflow:hidden;border:1px solid #35515e;border-radius:7px;background:#0d1c25}
+.ax-factory-map-svg{display:block;width:100%;height:auto;min-width:0}
+.ax-factory-map-label{fill:#9fb4bd;font:700 9px/1 ui-monospace,monospace;letter-spacing:.12em}
+.ax-factory-aisle-label{fill:#8097a2;font:700 8px/1 ui-monospace,monospace;letter-spacing:.12em}
+.ax-factory-cell{cursor:pointer;outline:none}
+.ax-factory-cell>rect:first-of-type{transition:stroke .15s ease,fill .15s ease}
+.ax-factory-cell:hover>rect:first-of-type{stroke:#8db9c5;stroke-width:1.8}
+.ax-factory-cell:focus-visible>rect:first-of-type{stroke:#f0bd70;stroke-width:3}
+.ax-factory-cell.is-selected>rect:first-of-type{stroke:#73d3dc;stroke-width:2.4;fill:#183844}
+.ax-factory-cell-number{fill:#f1f8fa;font:700 8px/1 ui-monospace,monospace}
+.ax-factory-cell-kicker{fill:#8faab4;font:700 7px/1 ui-monospace,monospace;letter-spacing:.08em}
+.ax-factory-cell-name{fill:#f0f6f8;font:700 14px/1.1 Inter,ui-sans-serif,sans-serif;letter-spacing:-.02em}
+.ax-factory-cell-stats{fill:#b3c4ca;font:500 8px/1.2 ui-monospace,monospace}
+.ax-factory-cell-first{fill:#7e9aa5;font:500 7px/1.2 ui-monospace,monospace}
+.ax-factory-layout.has-vfx .ax-factory-cell.is-selected>rect:first-of-type{animation:ax-factory-selection 2s ease-in-out infinite}
+@keyframes ax-factory-selection{0%,100%{stroke:#73d3dc;stroke-width:2.4}50%{stroke:#b2f5f5;stroke-width:3.4}}
+.ax-factory-map-legend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:2px 1px 7px;border-bottom:1px solid var(--axdash-control-line,#355160);color:var(--axdash-control-muted,#a9bac5);font:500 8px/1.3 Inter,ui-sans-serif,sans-serif}
+.ax-factory-map-legend>span{display:inline-flex;align-items:center;gap:5px}
+.ax-factory-map-legend i{display:block;width:7px;height:7px;border-radius:50%;background:#79b9d0}
+.ax-factory-map-legend i.is-running{background:#e8b35f}
+.ax-factory-map-legend i.is-complete{background:#73c7a0}
+.ax-factory-map-legend i.is-exception{background:#e27d78}
+.ax-factory-map-legend small{margin-left:auto;color:#8199a3;font:400 8px/1.3 Inter,ui-sans-serif,sans-serif}
+.ax-factory-operation-detail{display:grid;gap:10px;padding:12px 13px;border:1px solid var(--axdash-control-line,#355160);border-left:3px solid var(--axdash-control-accent,#70c4ce);border-radius:6px;background:var(--axdash-control-raised,#1d3442);min-width:0}
+.ax-factory-operation-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.ax-factory-operation-head>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ax-factory-operation-head>div>span{color:var(--axdash-control-accent,#70c4ce);font:700 7px/1.3 ui-monospace,monospace;letter-spacing:.09em}
+.ax-factory-operation-head h3{margin:0;color:var(--axdash-control-text,#edf5f7);font:700 13px/1.3 Inter,ui-sans-serif,sans-serif;overflow-wrap:anywhere}
+.ax-factory-operation-head small{color:var(--axdash-control-muted,#a9bac5);font:500 8px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.ax-factory-status{flex:0 0 auto;padding:5px 7px;border:1px solid var(--axdash-control-line,#355160);border-radius:3px;color:#d9e7ec;font:700 8px/1.1 Inter,ui-sans-serif,sans-serif}
+.ax-factory-status.is-running{border-color:#9b7840;color:#f3c77b;background:#4a3822}
+.ax-factory-status.is-complete{border-color:#477e6b;color:#9fe0bf;background:#193d32}
+.ax-factory-status.is-exception{border-color:#915751;color:#f0a39b;background:#482724}
+.ax-factory-status.is-planned{border-color:#426779;color:#a8d1e0;background:#193443}
+.ax-factory-quantity{display:grid;gap:5px;padding:8px 0;border-top:1px solid var(--axdash-control-line,#355160);border-bottom:1px solid var(--axdash-control-line,#355160)}
+.ax-factory-quantity>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ax-factory-quantity span{color:var(--axdash-control-muted,#a9bac5);font:700 7px/1.2 ui-monospace,monospace;letter-spacing:.08em}
+.ax-factory-quantity strong{color:var(--axdash-control-text,#edf5f7);font:700 9px/1.2 ui-monospace,monospace}
+.ax-factory-quantity-track{height:4px;background:#344b57;overflow:hidden}
+.ax-factory-quantity-track i{display:block;height:100%;background:var(--axdash-control-accent,#70c4ce)}
+.ax-factory-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
+.ax-factory-facts>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ax-factory-facts span{color:var(--axdash-control-muted,#a9bac5);font:500 8px/1.2 Inter,ui-sans-serif,sans-serif}
+.ax-factory-facts strong{color:var(--axdash-control-text,#edf5f7);font:650 9px/1.35 Inter,ui-sans-serif,sans-serif;overflow-wrap:anywhere}
+.ax-factory-open-record{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;justify-self:start;min-height:38px;padding:0 11px;border:1px solid var(--axdash-control-line,#355160);border-radius:4px;background:transparent;color:var(--axdash-control-accent,#70c4ce);font:650 9px/1 Inter,ui-sans-serif,sans-serif;cursor:pointer}
+.ax-factory-open-record:hover{border-color:var(--axdash-control-accent,#70c4ce);background:rgba(90,190,205,.07)}
+.ax-factory-open-record span{font-size:14px}
+@media(max-width:620px){
+ .ax-factory-map-heading{align-items:flex-start;flex-direction:column;gap:4px}
+ .ax-factory-map-heading small{text-align:left}
+ .ax-factory-map-frame{overflow-x:auto}
+ .ax-factory-map-svg{min-width:620px}
+ .ax-factory-map-legend small{width:100%;margin-left:0}
+ .ax-factory-operation-detail{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ax-factory-cell>rect:first-of-type{transition:none}
+ .ax-factory-layout.has-vfx .ax-factory-cell.is-selected>rect:first-of-type{animation:none}
+}
+
+
+.ax-factory-stage-register{display:grid;gap:8px;min-width:0;padding:7px 0 10px;border-bottom:1px solid var(--axdash-control-line,#355160)}
+.ax-factory-stage-register-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.ax-factory-stage-register-head>span{color:var(--axdash-control-accent,#70c4ce);font:700 8px/1.25 ui-monospace,monospace;letter-spacing:.09em}
+.ax-factory-stage-register-head small{color:var(--axdash-control-muted,#a9bac5);font:400 8px/1.3 Inter,ui-sans-serif,sans-serif;text-align:right}
+.ax-factory-stage-rail{display:grid;grid-auto-flow:column;grid-auto-columns:184px;gap:7px;min-width:0;overflow-x:auto;padding:2px 1px 7px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:thin}
+.ax-factory-stage{
+ display:grid;grid-template-rows:12px minmax(30px,1fr) 14px;gap:5px;min-width:0;min-height:72px;padding:8px;
+ border:1px solid var(--axdash-control-line,#355160);border-top:2px solid #7da8b7;border-radius:4px;
+ background:#132a35;color:var(--axdash-control-text,#edf5f7);text-align:left;cursor:pointer;scroll-snap-align:start;
+}
+.ax-factory-stage>span{color:var(--axdash-control-accent,#70c4ce);font:750 8px/1 ui-monospace,monospace}
+.ax-factory-stage>strong{display:-webkit-box;overflow:hidden;color:var(--axdash-control-text,#edf5f7);font:650 9px/1.25 Inter,ui-sans-serif,sans-serif;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.ax-factory-stage>small{overflow:hidden;color:var(--axdash-control-muted,#a9bac5);font:500 7px/1.2 ui-monospace,monospace;text-overflow:ellipsis;white-space:nowrap}
+.ax-factory-stage:hover{border-color:#83bac7;background:#193743}
+.ax-factory-stage.is-selected{border-color:var(--axdash-control-accent,#70c4ce);border-top-color:var(--axdash-control-accent,#70c4ce);background:#1b3d49;box-shadow:inset 0 0 0 1px rgba(115,211,220,.12)}
+.ax-factory-stage:focus-visible{outline:2px solid #f0bd70;outline-offset:2px}
+@media(max-width:620px){
+ .ax-factory-stage-register-head{align-items:flex-start;flex-direction:column;gap:3px}
+ .ax-factory-stage-rail{grid-auto-columns:174px}
+}
+@media(prefers-reduced-motion:reduce){.ax-factory-stage{scroll-behavior:auto;transition:none}}
+
+
+.ax-factory-route-connections{pointer-events:none}
+.ax-factory-route-connections path{vector-effect:non-scaling-stroke}
+.ax-factory-route-count{fill:#d7e8ec;font:700 8px/1 ui-monospace,monospace;paint-order:stroke;stroke:#10232e;stroke-width:3px}
+.ax-factory-route-legend{display:inline-flex;align-items:center;gap:5px}
+.ax-factory-route-legend i{width:17px;height:0;border:0;border-top:2px solid #6f9eae;border-radius:0;background:transparent}
+.ax-factory-cell.is-selected .ax-factory-cell-stats{fill:#d4eff1}
+@media(max-width:620px){
+ .ax-factory-map-frame:after{
+  content:"Swipe map sideways to see both process-cell blocks";
+  display:block;position:sticky;left:0;width:max-content;max-width:100%;
+  padding:5px 8px;background:#10232e;border-top:1px solid #355160;
+  color:#a9c2cb;font:500 8px/1.3 Inter,ui-sans-serif,sans-serif;
+ }
+}
+
+
+/* Compact three-bank manufacturing map. SVG is visual only; native buttons own cell input. */
+.ax-factory-layout{gap:8px}
+.ax-factory-map-heading strong{font-size:11px;gap:7px}
+.ax-factory-map-heading small{font-size:8px}
+.ax-factory-map-frame{
+  position:relative;width:100%;max-width:1120px;margin-inline:auto;
+  overflow:hidden;border-radius:6px;background:linear-gradient(180deg,#0d202b,#0a1923);
+}
+.ax-factory-map-svg{display:block;width:100%;height:auto;min-width:0;pointer-events:none}
+.ax-factory-cell{pointer-events:none;cursor:default}
+.ax-factory-cell-name{font-size:11.5px;letter-spacing:-.015em}
+.ax-factory-cell-kicker{font-size:6.5px;letter-spacing:.07em}
+.ax-factory-cell-stats{font-size:7px}
+.ax-factory-cell-first{font-size:6.5px}
+.ax-factory-cell-controls{position:absolute;inset:0;z-index:3;pointer-events:none}
+.ax-factory-cell-control{
+  position:absolute;display:block;box-sizing:border-box;appearance:none;
+  min-width:0;min-height:0;margin:0;padding:0;border:1px solid transparent;
+  border-radius:6px;background:transparent;color:transparent;box-shadow:none;
+  cursor:pointer;pointer-events:auto;
+  transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease;
+}
+.ax-factory-cell-control:hover{
+  border-color:rgba(124,205,215,.52);background:rgba(101,191,205,.055);
+  box-shadow:inset 0 0 0 1px rgba(101,191,205,.08);
+}
+.ax-factory-cell-control[aria-pressed="true"]{
+  border-color:rgba(114,216,224,.38);background:rgba(114,216,224,.045);
+  box-shadow:inset 0 0 0 1px rgba(114,216,224,.11);
+}
+.ax-factory-cell-control:focus-visible{
+  outline:2px solid #f0bd70;outline-offset:-3px;background:rgba(240,189,112,.045);
+}
+.ax-factory-cell.is-selected>rect:first-of-type{stroke:#72d8e0;stroke-width:2}
+.ax-factory-stage-rail{grid-auto-columns:154px;gap:6px}
+.ax-factory-stage{min-height:66px;padding:7px;grid-template-rows:11px minmax(26px,1fr) 12px;gap:4px;border-radius:4px}
+.ax-factory-stage>strong{font-size:8.5px;line-height:1.2}
+.ax-factory-stage>small{font-size:6.5px}
+.ax-factory-operation-detail{gap:8px;padding:10px}
+.ax-factory-map-legend{max-width:1120px;margin-inline:auto}
+@media(max-width:700px){
+  .ax-factory-map-frame{overflow-x:auto}
+  .ax-factory-map-svg,.ax-factory-cell-controls{min-width:620px}
+  .ax-factory-map-heading{gap:4px}
+  .ax-factory-map-heading strong{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.ax-factory-cell-control{transition:none}}
+ 
+
+/* Interactive factory network: one native node graph across desktop and mobile. */
+.ax-factory-graph-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+  padding:8px 1px 10px;border-bottom:1px solid var(--axdash-control-line,#355160);
+}
+.ax-factory-graph-toolbar>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ax-factory-graph-toolbar>div>span{
+  color:var(--axdash-control-accent,#70c4ce);font:750 9px/1.2 ui-monospace,monospace;letter-spacing:.1em;
+}
+.ax-factory-graph-toolbar>div>strong{
+  color:var(--axdash-control-text,#edf5f7);font:650 12px/1.3 Inter,ui-sans-serif,sans-serif;
+}
+.ax-factory-graph-toolbar>div>strong i{
+  display:inline-block;width:4px;height:4px;margin:0 5px 2px;border-radius:50%;background:var(--axdash-control-accent,#70c4ce);
+}
+.ax-factory-graph-toolbar>small{
+  color:var(--axdash-control-muted,#a9bac5);font:450 10px/1.35 Inter,ui-sans-serif,sans-serif;text-align:right;
+}
+.ax-factory-graph-scope,.ax-factory-graph-fit{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 11px;
+  border:1px solid #41616f;border-radius:7px;background:#142d3a;color:#b9e4e8;
+  font:650 11px/1.2 Inter,ui-sans-serif,sans-serif;cursor:pointer;
+}
+.ax-factory-graph-scope:hover,.ax-factory-graph-fit:hover{
+  border-color:#7dd4dc;background:#1a3a48;color:#e8fbfc;
+}
+.ax-factory-graph-shell{
+  position:relative;width:100%;min-width:0;min-height:520px;height:clamp(520px,66vh,760px);
+  overflow:hidden;border:1px solid #35515e;border-radius:9px;
+  background:radial-gradient(ellipse at 48% 0%,rgba(50,103,122,.16),transparent 55%),linear-gradient(180deg,#0d202b 0%,#0a1923 100%);
+  isolation:isolate;
+}
+.ax-factory-react-flow-canvas{width:100%;height:100%;background:transparent}
+.ax-factory-react-flow-canvas .react-flow__background{opacity:.26}
+.ax-factory-react-flow-canvas .react-flow__node-factoryCell{
+  width:260px!important;height:154px!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.ax-factory-graph-node{
+  position:relative;display:grid;grid-template-rows:16px 22px 1fr 17px 3px;gap:5px;
+  width:260px;height:154px;padding:10px 12px 9px;overflow:visible;
+  border:1px solid #3a5866;border-left:3px solid var(--factory-cell-tone,#79b9d0);
+  border-radius:8px;background:linear-gradient(145deg,#183442 0%,#102631 100%);
+  color:#edf5f7;box-shadow:0 8px 20px rgba(0,0,0,.2);
+  cursor:pointer;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.ax-factory-graph-node:hover{
+  border-color:#83c9d2;background:linear-gradient(145deg,#1c3d4d 0%,#132c38 100%);
+  box-shadow:0 9px 23px rgba(0,0,0,.28);
+}
+.ax-factory-graph-node.is-selected{
+  border-color:#78d9e1;border-left-color:#8ae6e8;background:linear-gradient(145deg,#204657 0%,#153440 100%);
+  box-shadow:0 0 0 1px rgba(138,230,232,.22),0 0 22px rgba(83,190,203,.14);
+}
+.ax-factory-graph-node-head{display:flex;align-items:center;gap:7px;min-width:0}
+.ax-factory-graph-cell-number{
+  display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;
+  border:1px solid #597481;border-radius:5px;background:#0c202a;
+  color:#92e0e3;font:700 9px/1 ui-monospace,monospace;
+}
+.ax-factory-graph-cell-kicker{color:#8eaab5;font:700 8px/1.2 ui-monospace,monospace;letter-spacing:.1em}
+.ax-factory-graph-stage-count{margin-left:auto;color:#a9c1ca;font:650 8px/1 ui-monospace,monospace;letter-spacing:.06em}
+.ax-factory-graph-cell-title{
+  display:block;overflow:hidden;color:#f1f7f9;font:700 15px/1.25 Inter,ui-sans-serif,sans-serif;
+  letter-spacing:-.015em;text-overflow:ellipsis;white-space:nowrap;
+}
+.ax-factory-graph-node-machine{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+.ax-factory-graph-node-machine>svg{width:88px;height:54px;overflow:visible}
+.ax-factory-graph-node-machine>span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ax-factory-graph-node-machine>span>strong{
+  display:-webkit-box;overflow:hidden;color:#c7d9df;font:600 10.5px/1.3 Inter,ui-sans-serif,sans-serif;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;
+}
+.ax-factory-graph-node-machine>span>small{
+  overflow:hidden;color:#8faab5;font:550 8px/1.2 ui-monospace,monospace;text-overflow:ellipsis;white-space:nowrap;
+}
+.ax-factory-graph-node-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.ax-factory-graph-node-state{display:flex;align-items:center;gap:6px;min-width:0;color:#a9c0c8;font:600 9px/1.2 Inter,ui-sans-serif,sans-serif}
+.ax-factory-graph-node-state>i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.ax-factory-graph-node-footer>b{color:#d8e9ed;font:700 9px/1 ui-monospace,monospace}
+.ax-factory-graph-node-progress{height:3px;overflow:hidden;border-radius:999px;background:#294451}
+.ax-factory-graph-node-progress>i{display:block;height:100%;border-radius:inherit;background:var(--factory-cell-tone,#79b9d0)}
+.ax-factory-graph-node .react-flow__handle{
+  width:8px;height:8px;border:1px solid #9ce5e8;border-radius:50%;background:#163342;opacity:.18;transition:opacity .15s ease;
+}
+.ax-factory-graph-node:hover .react-flow__handle,.ax-factory-graph-node.is-selected .react-flow__handle{opacity:.9}
+.ax-factory-react-flow-canvas .react-flow__edge-path{stroke-linecap:round}
+.ax-factory-react-flow-canvas .react-flow__controls{
+  overflow:hidden;border:1px solid #3a5866;border-radius:8px;background:#102733;box-shadow:0 5px 16px rgba(0,0,0,.2);
+}
+.ax-factory-react-flow-canvas .react-flow__controls-button{
+  width:34px;height:34px;border:0;border-bottom:1px solid #35515e;background:#102733;fill:#b8d4dc;color:#b8d4dc;
+}
+.ax-factory-react-flow-canvas .react-flow__controls-button:hover{background:#1c3d4c;fill:#8ae6e8}
+.ax-factory-react-flow-canvas .react-flow__minimap{
+  overflow:hidden;border:1px solid #45616f;border-radius:7px;background:#102633;
+}
+.ax-factory-react-flow-canvas .react-flow__minimap-mask{fill:rgba(5,15,22,.62)}
+.ax-factory-graph-fit{position:absolute;z-index:8;top:12px;right:12px;min-height:32px;padding:6px 10px}
+.ax-factory-graph-empty{
+  display:grid;place-items:center;min-height:420px;padding:24px;color:#a9c0c8;
+  font:500 13px/1.45 Inter,ui-sans-serif,sans-serif;text-align:center;
+}
+.ax-factory-route-legend i{border:0;border-top:2px solid #77c4d2}
+@media(max-width:700px){
+  .ax-factory-map-heading{align-items:flex-start;flex-direction:column;gap:4px}
+  .ax-factory-map-heading small{text-align:left}
+  .ax-factory-graph-toolbar{align-items:flex-start;flex-wrap:wrap;gap:7px}
+  .ax-factory-graph-toolbar>div{flex:1 1 100%;gap:2px}
+  .ax-factory-graph-toolbar>div>strong{font-size:11px}
+  .ax-factory-graph-toolbar>small{margin-left:auto;text-align:right;font-size:9px}
+  .ax-factory-graph-scope{min-height:36px;flex:0 0 auto}
+  .ax-factory-graph-shell{
+    width:calc(100% + 20px);
+    max-width:calc(100vw - 66px);
+    margin-inline:-10px;
+    height:min(68vh,650px);
+    min-height:470px;
+  }
+  .ax-factory-react-flow-canvas .react-flow__minimap{display:none}
+  .ax-factory-react-flow-canvas .react-flow__controls{bottom:12px;left:10px}
+  .ax-factory-graph-fit{top:10px;right:10px}
+}
+@media(max-width:380px){.ax-factory-graph-shell{height:66vh;min-height:440px}}
+@media(prefers-reduced-motion:reduce){
+  .ax-factory-graph-node,.ax-factory-graph-scope,.ax-factory-graph-fit{transition:none!important}
+}
+
+.ax-factory-graph-node.is-focus-anchor{
+  border-color:#83cdd7;
+  box-shadow:0 0 0 1px rgba(131,205,215,.26),0 0 18px rgba(93,177,193,.15);
+}
+.ax-factory-graph-node.is-focus-anchor:not(.is-selected){border-left-color:#83cdd7}
+
+
+
+/* Factory process graph: keep the SVG connector layer visible on mobile and desktop.
+   The HTML edge-label layer is deliberately separate, so visible badges cannot
+   disguise a missing SVG line or endpoint arrow. */
+.ax-factory-react-flow-canvas .react-flow__edges{
+  z-index:1!important;
+  overflow:visible!important;
+}
+
+/* Per-relationship Factory ports: keep every handle on the node perimeter
+   and distribute fan-in/fan-out links across the actual card edge. */
+.ax-factory-react-flow-canvas .react-flow__node .ax-factory-graph-node{
+  position:relative!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle{
+  position:absolute!important;z-index:8!important;flex:0 0 auto!important;
+  margin:0!important;pointer-events:all!important;touch-action:none!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-left{
+  left:0!important;right:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-right{
+  right:0!important;left:auto!important;top:var(--rf-port-offset,50%)!important;bottom:auto!important;
+  transform:translate(50%,-50%)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-top{
+  top:0!important;bottom:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;
+}
+.ax-factory-react-flow-canvas .react-flow__node .react-flow__handle-bottom{
+  bottom:0!important;top:auto!important;left:var(--rf-port-offset,50%)!important;right:auto!important;
+  transform:translate(-50%,50%)!important;
+}
+
+.ax-factory-react-flow-canvas .react-flow__edge,
+.ax-factory-react-flow-canvas .react-flow__edge>svg{
+  overflow:visible!important;
+}
+.ax-factory-react-flow-canvas .react-flow__edge-path{
+  stroke-width:3px!important;
+  stroke-opacity:1!important;
+  opacity:1!important;
+  stroke-linecap:round!important;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.72));
+}
+.ax-factory-react-flow-canvas .react-flow__nodes{z-index:2!important}
+.ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{z-index:3!important}
+.ax-factory-react-flow-canvas .manufacturing-edge-marker-html{
+  background:#102a36!important;
+  border-width:1.6px!important;
+  opacity:1!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.48)!important;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend{gap:5px}
+.ax-factory-map-legend .ax-factory-route-type-legend i{
+  width:19px;height:0;flex:0 0 19px;
+  border:0;border-top:2.5px solid #6f9eae;border-radius:0;background:transparent;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend b{
+  color:#d6e9ee;font:800 10px/1 ui-monospace,monospace;
+}
+@media(prefers-reduced-motion:reduce){
+  .ax-factory-react-flow-canvas .react-flow__edge-path{filter:none}
+}
+
+
+/* Dense mobile Factory graph: keep directional arrowheads above the SVG edge
+   strokes and semantic node layer. They remain screen-sized and non-interactive. */
+.ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{z-index:4!important}
+.ax-factory-react-flow-canvas .manufacturing-edge-direction-arrow{
+  z-index:4!important;display:block!important;visibility:visible!important;opacity:1!important;
+}
+
+
+/* Relationship legend entries are line semantics, not status dots.
+   Match each saved connector's colour and dash pattern and make direction explicit. */
+.ax-factory-map-legend .ax-factory-route-type-legend>i{
+  position:relative!important;display:block!important;flex:0 0 24px!important;
+  width:24px!important;height:0!important;min-width:24px!important;
+  border:0!important;border-top-width:2px!important;border-radius:0!important;
+  background:transparent!important;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend>i::after{
+  content:"";position:absolute;right:-1px;top:-4px;width:0;height:0;
+  border-top:3px solid transparent;border-bottom:3px solid transparent;
+  border-left:5px solid currentColor;
+}
+.ax-factory-map-legend .ax-factory-route-type-legend>b{
+  flex:0 0 auto;color:inherit;font-size:9px;line-height:1;
+}
+
+
+/* The edge-label overlay now paints the connector SVG in graph coordinates.
+   Keep it below process cards while preserving the independently positioned arrows. */
+.ax-factory-react-flow-canvas .react-flow__edgelabel-renderer{
+  z-index:1!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+.ax-factory-react-flow-canvas .react-flow__nodes{z-index:2!important}
+.ax-factory-react-flow-canvas .manufacturing-edge-connector-overlay,
+.ax-factory-react-flow-canvas .manufacturing-edge-connector-overlay svg{
+  display:block!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}

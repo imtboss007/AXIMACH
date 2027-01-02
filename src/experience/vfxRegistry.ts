@@ -56,6 +56,36 @@ export const AXIMACH_VFX_REGISTRY: readonly VfxEffectDefinition[] = [
     status: "active"
   },
   {
+    id: "factory-process-flow",
+    label: "Factory cell focus",
+    description: "Subtle selected-cell emphasis in the isometric factory workcell map",
+    minimumMode: "ambient",
+    cost: "low",
+    surfaces: ["workspaces"],
+    requiresWebGL: false,
+    status: "active"
+  },
+  {
+    id: "sequence-flow-activity",
+    label: "Live sequence progress",
+    description: "A fine highlight follows only saved progress on running production stages",
+    minimumMode: "ambient",
+    cost: "low",
+    surfaces: ["graphs", "workspaces"],
+    requiresWebGL: false,
+    status: "active"
+  },
+  {
+    id: "factory-route-dynamics",
+    label: "Saved route-flow animation",
+    description: "Animates only selected saved relationships in the schematic factory map",
+    minimumMode: "ambient",
+    cost: "low",
+    surfaces: ["graphs", "workspaces"],
+    requiresWebGL: false,
+    status: "active"
+  },
+  {
     id: "operational-status-glow",
     label: "Operational status emphasis",
     description: "Adds a subtle non-colour-only outline to focused operational status controls",
@@ -114,10 +144,11 @@ export function resolveEnabledVfx(
   mode: AxVfxMode,
   capabilities: VfxRuntimeCapabilities
 ): VfxEffectDefinition[] {
-  if (mode === "off" || capabilities.reducedMotion || capabilities.lowPower) return [];
+  if (mode === "off" || capabilities.reducedMotion) return [];
   return AXIMACH_VFX_REGISTRY.filter(effect =>
     effect.status === "active" &&
     MODE_RANK[mode] >= MODE_RANK[effect.minimumMode] &&
+    (!capabilities.lowPower || effect.cost === "low") &&
     (!effect.requiresWebGL || capabilities.webgl2)
   );
 }

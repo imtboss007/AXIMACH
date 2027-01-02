@@ -8,5 +8,6 @@ export const DESIGN_STYLE_PRESETS: Array<{id:DesignStyleId;label:string;descript
 export function isDesignStyleId(value:unknown):value is DesignStyleId;
 export function resolveDesignStyleTokens(styleId:unknown,options?:{reducedMotion?:boolean}):{
  radiusSm:string;radiusMd:string;radiusLg:string;shadow:string;fontFamily:string;density:string;
- motionDuration:string;borderWidth:string;motionEnabled:boolean;label:string;surfaceTreatment:string;
+ motionDuration:string;borderWidth:string;accent:string;secondaryAccent:string;tertiaryAccent:string;
+ iconTreatment:string;componentVariant:string;motionEnabled:boolean;label:string;surfaceTreatment:string;
 };

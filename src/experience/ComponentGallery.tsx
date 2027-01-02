@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import {
   BadgeCheck, Bell, ChevronDown, ChevronLeft, ChevronRight, CircleHelp,
-  Layers, Menu, Plus, X
+  Layers, Menu, Plus, RotateCcw, X
 } from "lucide-react";
 
 const sampleSlides = [
@@ -31,11 +31,18 @@ export default function ComponentGallery({ accent }: { accent: string }) {
   const [status, setStatus] = useState("Ready");
   const [created, setCreated] = useState(false);
   const chipOptions = ["CNC", "VMC", "Grinding", "Inspection"];
+  const resetPreviews = () => {
+    setSheetOpen(false); setDrawerOpen(false); setModalOpen(false); setToast(""); setMegaOpen(false);
+    setPopoverOpen(false); setTooltipOpen(false); setHamburgerOpen(false); setStep(1); setSegment("Overview");
+    setEnabled(true); setSlide(0); setRange(65); setChips(["CNC", "Inspection"]); setCrumb("Process Map");
+    setSkeleton(false); setPage(1); setStatus("Ready"); setCreated(false);
+  };
 
   return <section className="axcg" style={{ "--axlab-accent": accent } as CSSProperties} aria-labelledby="axcg-title">
     <div className="axlab-additional-intro">
       <b id="axcg-title">20 interactive component patterns</b>
       <span>Working previews with keyboard-friendly controls. No production record is changed.</span>
+      <button type="button" className="axlab-reset-preview" onClick={resetPreviews}><RotateCcw size={13}/> Reset previews</button>
     </div>
     <div className="axcg-grid">
       <article className="axlab-demo-card axcg-card">

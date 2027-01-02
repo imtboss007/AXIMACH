@@ -1,0 +1,16 @@
+{
+  "name": "extract-zip",
+  "version": "2.0.2-aximach.1",
+  "description": "AXIMACH-maintained secure ZIP extraction compatibility layer",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": { "extract-zip": "cli.js" },
+  "files": ["cli.js", "index.d.ts"],
+  "license": "BSD-2-Clause",
+  "engines": { "node": ">=20.18.0" },
+  "dependencies": {
+    "debug": "^4.1.1",
+    "get-stream": "^5.1.0",
+    "yauzl": "^2.10.0"
+  }
+}

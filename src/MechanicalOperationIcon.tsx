@@ -13,6 +13,9 @@ export type ToolGlyph =
   | "robot-arm" | "hydraulic-press" | "injection-molding" | "sheet-metal-brake" | "plasma-cutter" | "waterjet-cutter" | "swiss-lathe" | "five-axis-cnc" | "hmc-machine" | "cnc-router" | "gear-grinder" | "cylindrical-grinder" | "surface-grinder" | "ultrasonic-cleaner" | "shot-blaster" | "anodizing-tank" | "plating-tank" | "paint-booth" | "quench-tank" | "laser-marker" | "additive-printer" | "foundry-casting" | "forging-press" | "stamping-press" | "riveter" | "torque-wrench" | "conveyor" | "forklift" | "sea-freight" | "air-freight" | "rail-freight" | "microscope" | "profilometer" | "spectrometer" | "hardness-tester" | "micrometer" | "height-gauge" | "gauge-block" | "packaging-box" | "warehouse-rack" | "coolant-pump" | "hydraulic-pump" | "compressor" | "chip-conveyor" | "bearing" | "gear" | "shaft" | "fastener" | "valve" | "industrial-pump" | "electric-motor";
 
 const rules: Array<[RegExp, ToolGlyph]> = [
+  [/dimensional verification|dimension verification|dimensional inspection|first article inspection|final inspection|inspection acceptance|metrology verification|measurement verification/, "cmm-machine"],
+  [/cnc punching|turret punching|punching operation|punch press|sheet metal punching|blanking|piercing/, "press-tool"],
+  [/vmc machining|vertical machining centre|vertical machining center/, "vmc-machine"],
   [/robot arm|robotic tending|automation cell/, "robot-arm"],
   [/hydraulic press|press fitting|hydraulic forming/, "hydraulic-press"],
   [/injection mould|injection mold/, "injection-molding"],

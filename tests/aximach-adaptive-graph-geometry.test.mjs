@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
+import { assignManufacturingGraphPorts, filterManufacturingGraphEdgesToFocus, groupFactoryCellRelationshipRecords, groupFactoryCellSequenceRecords, routeRelationshipEdgeGeometry, routeRelationshipHandles } from "../src/manufacturingGraphLayout.mjs";
 import { buildRouteFlowOperationPositions } from "../src/routeFlowLayout.js";
 import { routeRelationshipRequiresCriteria, validateRouteRelationshipCriteria } from "../src/routeRelationshipValidation.mjs";
 
@@ -58,6 +58,36 @@ test("multiple semantic links between the same endpoints receive distinct path g
 });
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("Factory cell graph preserves distinct saved relationship types and routes every edge through a separate physical port",()=>{
+  const zoneByOperationId=new Map([
+    ["cut-a","cell-cut"],["cut-b","cell-cut"],
+    ["mill-a","cell-mill"],["mill-b","cell-mill"]
+  ]);
+  const grouped=groupFactoryCellRelationshipRecords([
+    {id:"main-a",fromOperationId:"cut-a",toOperationId:"mill-a",relationshipType:"main",status:"Active"},
+    {id:"main-b",fromOperationId:"cut-b",toOperationId:"mill-b",relationshipType:"main",status:"Planned"},
+    {id:"alternate-a",fromOperationId:"cut-a",toOperationId:"mill-b",relationshipType:"alternate",status:"Active"},
+    {id:"disabled-a",fromOperationId:"cut-a",toOperationId:"mill-a",relationshipType:"rework",status:"Disabled"},
+    {id:"same-cell",fromOperationId:"cut-a",toOperationId:"cut-b",relationshipType:"dependency",status:"Active"}
+  ],zoneByOperationId);
+  assert.deepEqual(grouped.map(link=>[link.from,link.to,link.relationshipType,link.records.length]),[
+    ["cell-cut","cell-mill","alternate",1],
+    ["cell-cut","cell-mill","main",2]
+  ],"Different relationship types must remain distinct while duplicate same-type cell links can be represented together.");
+  const graphEdges=grouped.map((link,index)=>{
+    const geometry=routeRelationshipEdgeGeometry(link.relationshipType,{x:0,y:0},{x:340,y:0},"s-curve",index,index);
+    return {id:link.relationshipType,source:link.from,target:link.to,sourceHandle:geometry.sourceHandle,targetHandle:geometry.targetHandle};
+  });
+  const routed=assignManufacturingGraphPorts(graphEdges);
+  assert.notEqual(routed.edges[0].sourceHandle,routed.edges[1].sourceHandle,"Parallel semantic links need separate source handles.");
+  assert.notEqual(routed.edges[0].targetHandle,routed.edges[1].targetHandle,"Parallel semantic links need separate target handles.");
+  assert.notEqual(
+    routeRelationshipEdgeGeometry("main",{x:0,y:0},{x:340,y:0},"s-curve",0,0).pathOptions.curvature,
+    routeRelationshipEdgeGeometry("alternate",{x:0,y:0},{x:340,y:0},"s-curve",1,1).pathOptions.curvature,
+    "Semantic relationship types must receive visibly different curved geometry."
+  );
+});
 
 test("Route Flow, Process Map and Manufacturing Universe share the adaptive edge geometry", () => {
   const route = read("../src/RouteFlowWorkspace.tsx");
@@ -257,4 +287,58 @@ test("compact graph focus keeps only links between visible route nodes",()=>{
  const second=assignManufacturingGraphPorts(first.edges);
  assert.deepEqual(second.edges,first.edges,"re-allocating a focused graph must preserve semantic handle IDs");
  assert.deepEqual(second.portsByNode,first.portsByNode,"re-allocating a focused graph must preserve physical port sides and offsets");
+});
+
+test("manufacturing connector overlay parser includes all routed Bezier control points", () => {
+  const edgeRenderer = read("../src/ManufacturingRelationshipEdge.tsx");
+  const literal = edgeRenderer.match(/path\.match\((\/[^/]+\/[a-z]+)\)/)?.[1];
+  assert.ok(literal, "The edge renderer must expose its SVG coordinate matcher.");
+  const delimiter = literal.lastIndexOf("/");
+  const coordinatePattern = new RegExp(literal.slice(1, delimiter), literal.slice(delimiter + 1));
+  const routedPath = "M 160 140 C 40 140 30 360 240 360";
+  const coordinates = (routedPath.match(coordinatePattern) || []).map(Number);
+  assert.deepEqual(coordinates, [160, 140, 40, 140, 30, 360, 240, 360],
+    "The parser must read source, both Bezier control points and target coordinates.");
+  const xs = coordinates.filter((_, index) => index % 2 === 0);
+  const ys = coordinates.filter((_, index) => index % 2 === 1);
+  assert.equal(Math.min(...xs) - 48, -18, "The viewBox must include the leftmost curve control point.");
+  assert.equal(Math.max(...xs) - Math.min(...xs) + 96, 306, "The viewBox width must include the full routed curve.");
+  assert.equal(Math.min(...ys) - 48, 92, "The viewBox must include the topmost curve control point.");
+  assert.equal(Math.max(...ys) - Math.min(...ys) + 96, 316, "The viewBox height must include the full routed curve.");
+  assert.ok(edgeRenderer.includes("Math.min(...edgeXs)") && edgeRenderer.includes("Math.max(...edgeYs)"),
+    "The overlay bounds must be derived from the parsed path extents, not endpoint coordinates only.");
+});
+
+test("Factory graph shows sequence-only arrows without presenting them as saved route relationships", () => {
+  const zones = new Map([
+    ["cut-a","cell-cut"],["mill-a","cell-mill"],["turn-a","cell-turn"],
+    ["cut-b","cell-cut"],["mill-b","cell-mill"],["inspect-b","cell-inspection"],
+    ["cut-alt","cell-cut"],["edm-alt","cell-edm"]
+  ]);
+  const operations = [
+    {id:"cut-a",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Main route",sequence:1},
+    {id:"mill-a",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Main route",sequence:2},
+    {id:"turn-a",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Main route",sequence:3},
+    {id:"cut-b",poId:"po-b",poLineId:"line-b",componentId:"component-b",branch:"Main route",sequence:1},
+    {id:"mill-b",poId:"po-b",poLineId:"line-b",componentId:"component-b",branch:"Main route",sequence:2},
+    {id:"inspect-b",poId:"po-b",poLineId:"line-b",componentId:"component-b",branch:"Main route",sequence:3},
+    {id:"cut-alt",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Alternate route",sequence:1},
+    {id:"edm-alt",poId:"po-a",poLineId:"line-a",componentId:"component-a",branch:"Alternate route",sequence:2}
+  ];
+  const explicit = [{id:"saved-mill-turn",fromOperationId:"mill-a",toOperationId:"turn-a",relationshipType:"main",status:"Active"}];
+  const connectors = groupFactoryCellSequenceRecords(operations,zones,explicit);
+  assert.deepEqual(connectors.map(link=>[link.from,link.to,link.sequenceOnly,link.records.length]),[
+    ["cell-cut","cell-edm",true,1],["cell-cut","cell-mill",true,2],["cell-mill","cell-inspection",true,1]
+  ]);
+  assert.ok(!connectors.some(link=>link.from==="cell-mill"&&link.to==="cell-turn"),"An explicit relationship must not be duplicated.");
+  assert.ok(connectors.every(link=>link.records.every(record=>record.poLineId&&record.componentId&&record.branch)),"Sequence links retain PO-line/component/branch provenance.");
+  const ambiguous=groupFactoryCellSequenceRecords([
+    {id:"parallel-a",poId:"po-c",poLineId:"line-c",componentId:"component-c",branch:"Main route",sequence:1},
+    {id:"parallel-b",poId:"po-c",poLineId:"line-c",componentId:"component-c",branch:"Main route",sequence:1},
+    {id:"next",poId:"po-c",poLineId:"line-c",componentId:"component-c",branch:"Main route",sequence:2}
+  ],new Map([["parallel-a","cell-cut"],["parallel-b","cell-edm"],["next","cell-mill"]]));
+  assert.equal(ambiguous.length,0,"Parallel operations must not receive an invented predecessor.");
+  const factory=read("../src/FactoryFloorLayout.tsx"),edge=read("../src/ManufacturingRelationshipEdge.tsx");
+  assert.ok(factory.includes("groupFactoryCellSequenceRecords")&&factory.includes("ax-factory-sequence-sample"));
+  assert.ok(factory.includes("sequenceOnly:Boolean(connection.sequenceOnly)")&&edge.includes("data-sequence-only="));
 });

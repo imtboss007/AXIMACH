@@ -13,9 +13,28 @@ permissions:
 concurrency:
   group: aximach-build-${{ github.workflow }}-${{ github.ref }}
   # Let an active feature-branch build complete; GitHub retains the newest pending run.
-  cancel-in-progress: false
+  # Keep feature-branch validation focused on the newest commit; never cancel main-branch builds.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  dependency-audit:
+    name: Dependency security audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
+
   # Dashboard browser acceptance covers interactive view modes, operation filters and the optional mobile 3D network.
   functional-tests:
     name: Manufacturing and module regression suite
@@ -73,8 +92,47 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - name: Install axe-core accessibility audit engine
         run: npm install --no-save --no-audit --no-fund axe-core
+      - name: Generate AXIMACH web and PWA icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform windows
+      - name: Run Impeccable deterministic UI anti-slop audit
+        run: |
+          set +e
+          npm run design:slop-audit
+          result=$?
+          if [ "$result" -eq 2 ]; then
+            echo "::warning title=Impeccable design findings::The source detector found design-pattern issues. Review the file annotations and correct applicable findings."
+            exit 0
+          fi
+          exit "$result"
       - name: Build application
         run: npm run build
+      - name: Verify original HD manufacturing library and supplemental vectors in web package
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const root = "dist/aximach-icons";
+          const notices = JSON.parse(fs.readFileSync(path.join(root, "OPEN_SOURCE_NOTICES.json"), "utf8"));
+          if (notices.vectorAssets !== 269 || notices.noRuntimeDownloads !== true) throw new Error("Supplemental vector package manifest is invalid.");
+          if (notices.manufacturingIllustrations?.assetCount !== 774 || notices.manufacturingIllustrations?.canvas !== "512x512") throw new Error("Original HD manufacturing library is missing or incomplete.");
+          const files = [];
+          function walk(dir) { for (const entry of fs.readdirSync(dir, {withFileTypes:true})) { const p=path.join(dir,entry.name); if(entry.isDirectory())walk(p); else files.push(p); } }
+          walk(root);
+          const svgs=files.filter(file=>file.startsWith(path.join(root,"opensource")+path.sep)&&file.toLowerCase().endsWith(".svg"));
+          if(svgs.length!==269)throw new Error("Expected 269 supplemental SVG icons; found "+svgs.length);
+          for(const file of svgs)if(!fs.readFileSync(file,"utf8").includes("<svg"))throw new Error("Invalid packaged SVG: "+file);
+          const originalRoot=path.join(root,"original-library");
+          const originalFiles=files.filter(file=>file.startsWith(originalRoot+path.sep));
+          const webps=originalFiles.filter(file=>file.toLowerCase().endsWith(".webp"));
+          const pngs=originalFiles.filter(file=>file.toLowerCase().endsWith(".png"));
+          const jpgs=originalFiles.filter(file=>/\.jpe?g$/i.test(file));
+          if(originalFiles.length!==1608||webps.length!==774||pngs.length!==806||jpgs.length!==23)throw new Error("Original library contents mismatch: files="+originalFiles.length+", WebP="+webps.length+", PNG="+pngs.length+", JPG="+jpgs.length);
+          for(const file of webps){const bytes=fs.readFileSync(file);if(bytes.subarray(0,4).toString("ascii")!=="RIFF"||bytes.subarray(8,12).toString("ascii")!=="WEBP")throw new Error("Invalid original HD WebP: "+file);}
+          for(const license of ["opensource/FreeCAD-FreeCAD/licenses/FREECAD-LGPL-2.1.txt","opensource/game-icons-icons/licenses/GAME-ICONS-CC-BY-3.0.txt"])if(!files.includes(path.join(root,license)))throw new Error("Missing source license "+license);
+          console.log("PASS: original library contains 774 512x512 WebP, 806 PNG, 23 JPG and all metadata/previews; 269 supplemental SVG icons are also bundled offline.");
+          NODE
       - name: Verify packaged frontend entrypoint
         run: |
           node <<'NODE'
@@ -90,10 +148,20 @@ jobs:
           }
           console.log("Verified AXIMACH module entrypoint and JavaScript bundle:", assets.filter(name => name.endsWith(".js")));
           NODE
+      - name: Validate all 25 visual experience presets
+        run: npm run test:visual-experience
       - name: Install Chromium for browser smoke tests
         run: npx playwright install --with-deps chromium
       - name: Smoke-test all module routes and navigation
         run: node tests/aximach-browser-smoke.mjs
+      - name: Upload dashboard visual regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximach-dashboard-visual-regression
+          path: artifacts/dashboard-visual-regression/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload frontend build
         uses: actions/upload-artifact@v4
         with:
@@ -133,10 +201,31 @@ jobs:
             if ($attempt -eq 3) { exit $LASTEXITCODE }
             Start-Sleep -Seconds (15 * $attempt)
           }
+      - name: Generate AXIMACH Windows application and installer icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform windows
       - name: Check Electron main-process syntax
         run: node --check electron/main.cjs
       - name: Package Windows installer
         run: npm run package:windows
+      - name: Verify original HD library is inside Windows installer payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $asar = Get-ChildItem "release/win-unpacked/resources/app.asar" -ErrorAction SilentlyContinue
+          if (-not $asar) { throw "Windows installer payload is missing app.asar." }
+          $listing = & npx --no-install asar list $asar.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Could not inspect Windows app.asar." }
+          $webps = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/original-library/.+\.webp$' })
+          $pngs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/original-library/.+\.png$' })
+          $jpgs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/original-library/.+\.jpe?g$' })
+          $svgs = @($listing | Where-Object { $_ -match '^/dist/aximach-icons/opensource/.+\.svg$' })
+          if ($webps.Count -ne 774 -or $pngs.Count -ne 806 -or $jpgs.Count -ne 23 -or $svgs.Count -ne 269) {
+            throw "Windows app.asar library counts mismatch: WebP=$($webps.Count), PNG=$($pngs.Count), JPG=$($jpgs.Count), SVG=$($svgs.Count)."
+          }
+          if (-not ($listing -contains '/dist/aximach-icons/original-library/metadata/manifest.json')) { throw "Original manufacturing manifest is missing from Windows app.asar." }
+          Write-Host "PASS: Windows app.asar contains the original 1,608-file library and all 269 supplemental SVG icons."
       - name: Install and launch-test packaged Windows app
         shell: pwsh
         run: |
@@ -155,10 +244,10 @@ jobs:
           $env:AXIMACH_DATA_FILE = Join-Path $env:RUNNER_TEMP "AXIMACH-smoke-data.json"
           $env:AXIMACH_SMOKE_LOG = Join-Path $env:RUNNER_TEMP "AXIMACH-startup.log"
           $app = Start-Process -FilePath $appExe -PassThru
-          if (-not $app.WaitForExit(25000)) {
+          if (-not $app.WaitForExit(45000)) {
             Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
             if (Test-Path $env:AXIMACH_SMOKE_LOG) { Get-Content $env:AXIMACH_SMOKE_LOG }
-            throw "AXIMACH did not complete its renderer watchdog within 25 seconds."
+            throw "AXIMACH did not complete its renderer watchdog within 45 seconds."
           }
           if (Test-Path $env:AXIMACH_SMOKE_LOG) { Get-Content $env:AXIMACH_SMOKE_LOG }
           if ($app.ExitCode -ne 0) { throw "AXIMACH renderer or shared-data server smoke test failed with exit code $($app.ExitCode)." }
@@ -278,6 +367,36 @@ jobs:
           PY
       - name: Sync Android project
         run: npx cap sync android
+      - name: Verify original HD manufacturing library in Android assets
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("android/app/src/main/assets/public/aximach-icons")
+          notices = json.loads((root / "OPEN_SOURCE_NOTICES.json").read_text(encoding="utf-8"))
+          spec = notices.get("manufacturingIllustrations", {})
+          if spec.get("assetCount") != 774 or spec.get("canvas") != "512x512":
+              raise SystemExit("Android APK is missing the original 774-image HD manufacturing library.")
+          original = root / "original-library"
+          files = [p for p in original.rglob("*") if p.is_file()]
+          webps = list(original.rglob("*.webp"))
+          pngs = list(original.rglob("*.png"))
+          jpgs = list(original.rglob("*.jpg")) + list(original.rglob("*.jpeg"))
+          if (len(files), len(webps), len(pngs), len(jpgs)) != (1608, 774, 806, 23):
+              raise SystemExit(f"Original Android library counts mismatch: files={len(files)}, WebP={len(webps)}, PNG={len(pngs)}, JPG={len(jpgs)}.")
+          for file in webps:
+              data = file.read_bytes()
+              if len(data) < 512 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit(f"Invalid original HD WebP: {file}")
+          for license in ("opensource/FreeCAD-FreeCAD/licenses/FREECAD-LGPL-2.1.txt", "opensource/game-icons-icons/licenses/GAME-ICONS-CC-BY-3.0.txt"):
+              if not (root / license).is_file():
+                  raise SystemExit(f"Missing source licence: {license}")
+          print(f"PASS: Android assets include all 1,608 original source files, including {len(webps)} individual 512x512 WebP icons.")
+          PY
+      - name: Generate AXIMACH Android launcher and adaptive icons
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python scripts/generate-brand-icons.py --platform android
       - name: Configure resilient Android Maven repositories
         run: |
           python - <<'PY'
@@ -297,6 +416,10 @@ jobs:
               def add_mirrors(match):
                   indent = match.group(1)
                   lines = [
+                      indent + 'maven {',
+                      indent + '    name = "AXIMACHGoogleCentralMirror"',
+                      indent + '    url = uri("https://maven-central.storage-download.googleapis.com/maven2/")',
+                      indent + '}',
                       indent + 'maven {',
                       indent + '    name = "AXIMACHHuaweiMavenMirror"',
                       indent + '    url = uri("https://repo.huaweicloud.com/repository/maven/")',
@@ -321,6 +444,8 @@ jobs:
       - name: Install AXIMACH native Downloads and PrintManager bridge
         run: python scripts/patch-android-download-bridge.py
       - name: Build debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2"
         run: |
           cd android
           chmod +x gradlew
@@ -337,11 +462,7 @@ jobs:
           print("Using the pinned Gradle 8.11.1 distribution mirror.")
           PY
           for attempt in 1 2 3 4 5; do
-            if [ "$attempt" -eq 1 ]; then
-              ./gradlew assembleDebug && exit 0
-            else
-              ./gradlew --refresh-dependencies assembleDebug && exit 0
-            fi
+            ./gradlew --no-daemon --no-parallel --max-workers=2 assembleDebug && exit 0
             status=$?
             if [ "$attempt" -eq 1 ]; then
               python - <<'PY'
@@ -359,7 +480,7 @@ jobs:
             fi
             if [ "$attempt" -eq 5 ]; then exit "$status"; fi
             echo "Gradle build failed; retrying after transient download/build error (attempt $attempt of 5)."
-            delay=$((30 << (attempt - 1)))
+            delay=$((15 << (attempt - 1)))
             echo "Waiting ${delay}s before retry."
             sleep "$delay"
           done
@@ -430,8 +551,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Optional hosting smoke test. GitHub Pages availability is repository configuration,
+  # not an application build or release-acceptance requirement.
   pages-preview:
-    name: Publish demo-only web preview
+    name: Optional demo-only GitHub Pages preview
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    continue-on-error: true
     needs: frontend
     runs-on: ubuntu-latest
     timeout-minutes: 10

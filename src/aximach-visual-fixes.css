@@ -3620,3 +3620,221 @@ body{background:#f1f5fa!important;color:#12263f!important}
 .process-map-graph-canvas .react-flow__edge > svg{
   overflow:visible!important;
 }
+
+/* Touch-first mobile command deck: preserve the 44px control target without
+   sacrificing the AXIMACH lockup or allowing the header to overflow. */
+@media(max-width:760px) and (pointer:coarse){
+  .app-shell .command-deck{gap:4px!important;padding-inline:9px!important}
+  .app-shell .brand-lockup{flex:1 1 auto!important;min-width:0!important}
+  .app-shell .mobile-nav-trigger,
+  .app-shell .command-search,
+  .app-shell .deck-action,
+  .app-shell .ax-orientation-toggle,
+  .app-shell .theme-studio-trigger,
+  .app-shell .deck-icon.alert-trigger{
+    flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+    height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+  }
+  .app-shell .ax-followup-assignment-trigger{min-height:44px!important;box-sizing:border-box!important}
+}
+
+
+/* Desktop keeps the return action in the Route Flow header. Phones use a
+   document-level portal so the global bottom command rail and workspace
+   stacking contexts cannot cover or clip the exit affordance. */
+.route-flow-workspace-head .route-flow-back-to-dashboard{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:112px!important;min-height:44px!important;padding:9px 13px!important;
+  box-sizing:border-box!important;
+}
+.route-flow-mobile-back{display:none!important}
+@media(max-width:760px){
+  .route-flow-workspace-head .route-flow-back-to-dashboard{display:none!important}
+  .route-flow-mobile-back{
+    position:fixed!important;right:14px!important;
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+    z-index:2147483600!important;display:inline-flex!important;
+    align-items:center!important;justify-content:center!important;gap:8px!important;
+    min-width:116px!important;min-height:48px!important;padding:10px 14px!important;
+    border:1px solid #4b8196!important;border-radius:10px!important;
+    background:#112b3b!important;color:#eff8fb!important;
+    -webkit-text-fill-color:#eff8fb!important;
+    box-shadow:0 8px 24px rgba(4,16,25,.36)!important;
+    pointer-events:auto!important;touch-action:manipulation!important;
+    font-size:12px!important;font-weight:750!important;
+  }
+  .route-flow-mobile-back svg{flex:0 0 auto!important;color:#65d0db!important}
+  .route-flow-mobile-back:focus-visible{outline:3px solid #65d0db!important;outline-offset:3px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .route-flow-workspace-head .route-flow-back-to-dashboard,
+  .route-flow-mobile-back{transition:none!important}
+}
+ 
+/* Signals: an operational report, not another wall of metric cards. */
+.dashboard-cockpit-redesign .dashboard-execution-command.dashboard-execution-compact{gap:16px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--axdash-control-text)}
+.dashboard-cockpit-redesign .dashboard-execution-compact .dashboard-execution-heading{align-items:center;padding:0 0 12px;border-bottom:1px solid var(--axdash-control-line)}
+.dashboard-cockpit-redesign .dashboard-execution-compact .dashboard-execution-heading h2{margin:5px 0 3px;font:650 23px/1.15 "Space Grotesk",Inter,sans-serif;letter-spacing:-.03em}
+.dashboard-cockpit-redesign .dashboard-execution-compact .dashboard-execution-heading p{color:var(--axdash-control-muted);font-size:12px}
+.dashboard-cockpit-redesign .dashboard-execution-compact .dashboard-execution-open{min-height:40px;padding:0 12px;border:1px solid var(--axdash-control-line);border-radius:4px;background:transparent;color:var(--axdash-control-text);font-size:11px;font-weight:650}
+.dashboard-signal-summary{display:grid;grid-template-columns:180px minmax(0,1fr) auto;align-items:center;gap:18px;padding:12px 0;border-bottom:1px solid var(--axdash-control-line)}
+.dashboard-signal-summary-copy{display:grid;gap:3px}
+.dashboard-signal-summary-copy>span{color:var(--axdash-control-muted);font:750 9px/1.2 ui-monospace,monospace;letter-spacing:.08em}
+.dashboard-signal-summary-copy>strong{color:var(--axdash-control-text);font:650 27px/1 "Space Grotesk",Inter,sans-serif}
+.dashboard-signal-summary-copy>strong small{font-size:14px;color:var(--axdash-control-accent)}
+.dashboard-signal-summary-copy>p{margin:0;color:var(--axdash-control-muted);font-size:10px;line-height:1.4}
+.dashboard-signal-progress{height:8px;overflow:hidden;border-radius:0;background:var(--axdash-control-line)}
+.dashboard-signal-progress>i{display:block;height:100%;background:var(--axdash-control-accent)}
+.dashboard-signal-report{padding:8px 0;border:0;background:transparent;color:var(--axdash-control-accent);font-size:11px;font-weight:650;white-space:nowrap}
+.dashboard-signal-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--axdash-control-line);border-bottom:1px solid var(--axdash-control-line)}
+.dashboard-signal-metrics>button{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;min-height:54px;padding:8px 12px;border:0;border-right:1px solid var(--axdash-control-line);border-radius:0;background:transparent;color:var(--axdash-control-muted);text-align:left}
+.dashboard-signal-metrics>button:last-child{border-right:0}
+.dashboard-signal-metrics>button>span{font-size:11px}
+.dashboard-signal-metrics>button>strong{color:var(--axdash-control-text);font:650 18px/1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.dashboard-signal-metrics>button>small{display:block;color:var(--axdash-control-muted);font-size:9px}
+.dashboard-signal-metrics>button:hover{background:color-mix(in srgb,var(--axdash-control-accent) 6%,transparent)}
+.dashboard-signal-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.dashboard-signal-details>section{min-width:0;padding-top:4px}
+.dashboard-signal-status{grid-column:1/-1}
+.dashboard-signal-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dashboard-signal-section-heading h3{margin:0;color:var(--axdash-control-text);font:650 15px/1.2 "Space Grotesk",Inter,sans-serif}
+.dashboard-signal-section-heading>span{color:var(--axdash-control-muted);font:500 10px/1.2 ui-monospace,monospace}
+.dashboard-signal-status .dashboard-execution-state-bar{height:7px;border-radius:0}
+.dashboard-signal-status-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;margin-top:10px}
+.dashboard-signal-status-list>div{display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0}
+.dashboard-signal-status-list>div>i{width:7px;height:7px;border-radius:50%}
+.dashboard-signal-status-list>div>i.state-complete{background:#36b987}
+.dashboard-signal-status-list>div>i.state-running{background:#38a9d6}
+.dashboard-signal-status-list>div>i.state-hold{background:#e46b6b}
+.dashboard-signal-status-list>div>i.state-other{background:#8499ad}
+.dashboard-signal-status-list>div>span{overflow:hidden;color:var(--axdash-control-muted);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-signal-status-list>div>strong{color:var(--axdash-control-text);font:650 11px/1 ui-monospace,monospace}
+.dashboard-signal-details .dashboard-execution-category-list{gap:9px}
+.dashboard-signal-details .dashboard-execution-category-row{grid-template-columns:minmax(0,1fr) minmax(48px,.8fr) 24px;gap:10px}
+.dashboard-signal-details .dashboard-execution-category-row>span{font-size:11px}
+.dashboard-signal-details .dashboard-execution-category-row>i{height:5px;border-radius:0}
+.dashboard-signal-details .dashboard-execution-category-row>strong{font-size:11px}
+.dashboard-signal-details .dashboard-execution-machine-list{gap:0}
+.dashboard-signal-details .dashboard-execution-machine-list button{grid-template-columns:minmax(0,1fr) auto;min-height:38px;padding:7px 0;border-bottom:1px solid var(--axdash-control-line)}
+.dashboard-signal-details .dashboard-execution-machine-list button span{font-size:11px}
+.dashboard-signal-details .dashboard-execution-machine-list button strong{font-size:11px}
+.dashboard-signal-details .dashboard-execution-empty{font-size:11px}
+@media(max-width:700px){
+ .dashboard-cockpit-redesign .dashboard-execution-compact .dashboard-execution-heading{align-items:flex-start;flex-direction:column}
+ .dashboard-signal-summary{grid-template-columns:minmax(0,1fr);gap:8px}
+ .dashboard-signal-summary-copy{grid-template-columns:auto 1fr;align-items:baseline;column-gap:9px}
+ .dashboard-signal-summary-copy>span,.dashboard-signal-summary-copy>p{grid-column:1/-1}
+ .dashboard-signal-report{justify-self:start}
+ .dashboard-signal-metrics{grid-template-columns:repeat(5,minmax(94px,1fr));overflow-x:auto}
+ .dashboard-signal-metrics>button{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:8px}
+ .dashboard-signal-metrics>button>strong{font-size:19px}
+ .dashboard-signal-details{grid-template-columns:minmax(0,1fr);gap:15px}
+ .dashboard-signal-status{grid-column:auto}
+ .dashboard-signal-status-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
+}
+
+/* Wide hybrid-touch shell: keep the content pane below the real compact header.
+   The browser may report a coarse pointer on a tablet-sized viewport; in that
+   case desktop width breakpoints do not apply, but the compact touch header does. */
+@media (min-width:761px) and (any-pointer:coarse){
+  .app-shell[data-phone-viewport="true"]{
+    --ax-phone-shell-header-height:max(76px,calc(58px + env(safe-area-inset-top)));
+  }
+  .app-shell[data-phone-viewport="true"] .command-deck{
+    height:var(--ax-phone-shell-header-height)!important;
+    min-height:var(--ax-phone-shell-header-height)!important;
+    max-height:none!important;
+  }
+  .app-shell[data-phone-viewport="true"] .page-content{
+    position:absolute!important;
+    inset:var(--ax-phone-shell-header-height) 0 0 0!important;
+    top:var(--ax-phone-shell-header-height)!important;
+    left:0!important;right:0!important;bottom:0!important;
+    width:100%!important;height:auto!important;max-width:none!important;min-width:0!important;
+    margin:0!important;padding:11px 10px calc(18px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    box-sizing:border-box!important;
+  }
+}
+
+
+/* Final mobile drawer hit-testing order.
+   The sticky command deck previously sat above the dismiss backdrop, so tapping
+   outside the open drawer at the header boundary activated the header instead
+   of dismissing the drawer. Keep the header visible but let the backdrop own
+   outside taps; keep the actual drawer controls above both. */
+@media(max-width:760px){
+  .app-shell .command-deck{z-index:2147483502!important}
+  .app-shell .mobile-nav-backdrop{
+    z-index:2147483503!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .command-rail.mobile-nav-open{
+    z-index:2147483504!important;
+  }
+}
+
+
+/* Mobile navigation: real off-canvas drawer with a dismissible outside area.
+   The old full-viewport pointer-transparent rail put the backdrop over its
+   descendant buttons in Android WebView hit-testing. Keep the backdrop below
+   the drawer and make the drawer itself the interactive surface. */
+@media(max-width:760px){
+  .app-shell .command-rail.mobile-nav-open{
+    left:0!important;right:auto!important;
+    width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;
+    box-sizing:border-box!important;
+    border-right:1px solid rgba(118,164,202,.25)!important;
+    border-radius:0 18px 18px 0!important;
+    background:#071625!important;
+    box-shadow:18px 0 44px rgba(0,0,0,.42)!important;
+    pointer-events:auto!important;
+    z-index:2147483504!important;
+  }
+  .app-shell .command-rail.mobile-nav-open>button,
+  .app-shell .command-rail.mobile-nav-open button{
+    pointer-events:auto!important;
+  }
+  .app-shell .mobile-nav-backdrop{
+    z-index:2147483503!important;
+    pointer-events:auto!important;
+  }
+  .app-shell .command-deck{z-index:2147483502!important}
+}
+
+
+/* Route-workspace selectors are more specific than the shared shell selector.
+   Override those earlier :has() rules explicitly so the drawer remains above
+   its backdrop on Route Flow, Manufacturing Universe and Process Map as well
+   as on the dashboard. */
+@media(max-width:760px){
+  .app-shell:has(.route-flow-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.manufacturing-universe-workspace) .command-rail.mobile-nav-open,
+  .app-shell:has(.linked-process-page) .command-rail.mobile-nav-open{
+    left:0!important;right:auto!important;
+    width:min(336px,88vw)!important;min-width:0!important;max-width:88vw!important;
+    pointer-events:auto!important;z-index:2147483504!important;
+    border-radius:0 18px 18px 0!important;background:#071625!important;
+  }
+  .app-shell:has(.route-flow-workspace) .mobile-nav-backdrop,
+  .app-shell:has(.manufacturing-universe-workspace) .mobile-nav-backdrop,
+  .app-shell:has(.linked-process-page) .mobile-nav-backdrop{
+    z-index:2147483503!important;pointer-events:auto!important;
+  }
+}
+
+
+/* The dismiss layer occupies only the area outside the off-canvas drawer.
+   This removes hit-target overlap completely instead of depending on z-index
+   between sibling stacking contexts. Keep the menu itself fully interactive. */
+@media(max-width:760px){
+  .app-shell .mobile-nav-backdrop,
+  .app-shell:has(.route-flow-workspace) .mobile-nav-backdrop,
+  .app-shell:has(.manufacturing-universe-workspace) .mobile-nav-backdrop,
+  .app-shell:has(.linked-process-page) .mobile-nav-backdrop{
+    left:min(336px,88vw)!important;
+    right:0!important;
+    width:calc(100vw - min(336px,88vw))!important;
+    pointer-events:auto!important;
+  }
+}

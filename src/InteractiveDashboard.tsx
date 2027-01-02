@@ -1,5 +1,5 @@
+import { flushSync } from "react-dom";
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "motion/react";
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
   CheckCircle2, CircleAlert, ClipboardList, Command, Factory, Gauge, GitBranch,
@@ -7,17 +7,24 @@ import {
   Workflow, Wrench, Zap, type LucideIcon
 } from "lucide-react";
 import { activeRows, useManufacturingData } from "./manufacturingData";
+import { useAximachExperience } from "./experience/ExperienceRuntime";
+import { saveExperiencePreferences } from "./experience/experiencePreferences";
 import DashboardDataOrb from "./DashboardDataOrb";
 import DashboardCommandLayer from "./DashboardCommandLayer";
 import ProductionStatusChart from "./ProductionStatusChart";
 import MachineFleetPanel from "./MachineFleetPanel";
 import OperationsAtlas from "./OperationsAtlas";
-import ProcessScene3D from "./ProcessScene3D";
+import { getFactoryProcessZones } from "./ProcessScene3D";
+import FactoryFloorLayout from "./FactoryFloorLayout";
+import NumberTicker from "./visuals/NumberTicker";
 import { readModuleExperiencePreferences } from "./experience/moduleExperiencePreferences";
+import { resolveDesignStyleTokens } from "./visualExperience.mjs";
 
 import "./interactive-dashboard.css";
 import "./interactive-dashboard-advanced.css";
 import "./interactive-dashboard-creative.css";
+import "./aximach-main-dashboard-design.css";
+import "./factory-floor-layout.css";
 
 type DashboardNavigationContext = {
   companyId?: string;
@@ -30,12 +37,13 @@ type DashboardNavigationContext = {
 };
 type Props = {
   onSelectModule: (id: string, context?: DashboardNavigationContext) => void;
-  onOpenCommandCentre: () => void;
   onOpenModules: () => void;
   moduleCount: number;
+  designStyleId: string;
 };
 type DashboardView = "command" | "production" | "network" | "insights";
 type OperationFilter = "all" | "running" | "planned" | "complete" | "exceptions";
+type ShopFloorTab = "work" | "factory" | "assets" | "route" | "signals";
 type Density = "comfortable" | "balanced" | "compact";
 type DashboardBackground = "op-art" | "silk" | "paper" | "smoke" | "sunlight" | "halftone" | "grain" | "mat" | "gradient" | "neon" | "ink" | "night" | "plaster" | "window" | "renaissance";
 const DASHBOARD_BACKGROUNDS: {id:DashboardBackground;label:string}[] = [
@@ -78,7 +86,7 @@ function MetricTile({
 }) {
   return <button type="button" className={"axdash-metric axdash-tone-" + tone} onClick={onClick}>
     <span className="axdash-metric-icon"><Icon size={18} /></span>
-    <span className="axdash-metric-copy"><small>{label}</small><strong>{typeof value === "number" ? value.toLocaleString("en-IN") : value}</strong><em>{detail}</em></span>
+    <span className="axdash-metric-copy"><small>{label}</small><strong aria-live="polite" aria-atomic="true">{typeof value === "number" ? <><span className="axdash-sr-only">{value.toLocaleString("en-IN")}</span><NumberTicker value={value} startValue={value} aria-hidden="true" /></> : value}</strong><em>{detail}</em></span>
     <ArrowUpRight className="axdash-metric-arrow" size={15} />
   </button>;
 }
@@ -89,7 +97,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 export default function DashboardWorkspace({
-  onSelectModule, onOpenCommandCentre, onOpenModules, moduleCount
+  onSelectModule, onOpenModules, moduleCount, designStyleId
 }: Props) {
   const { data, syncStatus } = useManufacturingData();
   const companies = activeRows(data.companies);
@@ -97,6 +105,8 @@ export default function DashboardWorkspace({
   const purchaseOrders = activeRows(data.purchaseOrders);
   const vendors = activeRows(data.vendors);
   const operations = activeRows(data.operations);
+  const factoryProcessZones = useMemo(() => getFactoryProcessZones(operations), [operations]);
+  const factoryZoneCount = factoryProcessZones.length;
   const machines = activeRows(data.machines);
   const factories = activeRows(data.factories);
   const parts = activeRows(data.componentParts);
@@ -153,19 +163,34 @@ export default function DashboardWorkspace({
     } catch { return defaults; }
   });
   const [view, setView] = useState<DashboardView>(initialPreferences.view);
-  const [operationsAtlasOpen, setOperationsAtlasOpen] = useState(false);
   const [filter, setFilter] = useState<OperationFilter>("all");
   const [search, setSearch] = useState("");
   const [selectedOperationId, setSelectedOperationId] = useState("");
   const [density] = useState<Density>(readModuleExperiencePreferences().density);
   const [showPriority] = useState<boolean>(initialPreferences.showPriority);
   const [showRoute] = useState<boolean>(initialPreferences.showRoute);
-  const [background] = useState<DashboardBackground>(initialPreferences.background);
-  const [executionLayerOpen, setExecutionLayerOpen] = useState(false);
+  const background = initialPreferences.background;
+  const [shopFloorTab, setShopFloorTab] = useState<ShopFloorTab>("work");
+  const [selectedWorkBranch, setSelectedWorkBranch] = useState("");
   const [dataSpheresOpen, setDataSpheresOpen] = useState(false);
-  const [factorySceneOpen, setFactorySceneOpen] = useState(false);
-  const [factoryAutoRotate, setFactoryAutoRotate] = useState(false);
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const { effectiveMotion, enabledVfx, capabilities } = useAximachExperience();
+  const activeMotionMode = effectiveMotion;
+  const prefersReducedMotion = activeMotionMode === "reduced";
+  const factoryProcessVfxEnabled = enabledVfx.includes("factory-process-flow");
+  const factoryProcessVfxUnavailable = prefersReducedMotion || capabilities.lowPower;
+  const styleTokens = resolveDesignStyleTokens(designStyleId);
+  const selectOperationWithTransition = (id: string) => {
+    const transitionDocument = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+    if (activeMotionMode === "reduced" || !transitionDocument.startViewTransition) {
+      setSelectedOperationId(id);
+      return;
+    }
+    transitionDocument.startViewTransition(() => {
+      // React schedules state updates; commit inside the transition callback so
+      // the browser captures the new selected row in the same transition.
+      flushSync(() => setSelectedOperationId(id));
+    });
+  };
 
   useEffect(() => {
     try {
@@ -174,6 +199,7 @@ export default function DashboardWorkspace({
       }));
     } catch { /* Dashboard remains usable when browser storage is unavailable. */ }
   }, [view, density, showPriority, showRoute, background]);
+
 
   const operationMatchesFilter = (op: typeof operations[number]) => {
     if (filter === "running") return op.status === "Running";
@@ -196,17 +222,23 @@ export default function DashboardWorkspace({
     return matchesStatus && matchesSearch;
   }), [sortedOperations, filter, search, purchaseOrders, components, vendors]);
 
-  const selectedOperation = operations.find(op => op.id === selectedOperationId) || recentOperations[0];
+  const recentAnchor = recentOperations[0];
+  const selectedLineOperations = recentAnchor
+    ? operations.filter(op => op.poLineId === recentAnchor.poLineId) : [];
+  const branchStageCounts = new Map<string, number>();
+  selectedLineOperations.forEach(op => {
+    const branch = op.branch?.trim() || "Main route";
+    branchStageCounts.set(branch, (branchStageCounts.get(branch) || 0) + 1);
+  });
+  const preferredBranch = [...branchStageCounts.entries()]
+    .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  const defaultRouteOperation = selectedLineOperations
+    .filter(op => (op.branch?.trim() || "Main route") === preferredBranch)
+    .sort((a,b) => a.sequence - b.sequence)[0] || recentAnchor;
+  const selectedOperation = operations.find(op => op.id === selectedOperationId) || defaultRouteOperation;
   const selectedPo = selectedOperation ? purchaseOrders.find(po => po.id === selectedOperation.poId) : undefined;
-  const selectedLine = selectedPo?.lines.find(line => line.id === selectedOperation?.poLineId && !line.deletedAt);
   const selectedComponent = selectedOperation ? components.find(row => row.id === selectedOperation.componentId) : undefined;
   const selectedVendor = selectedOperation ? vendors.find(row => row.id === selectedOperation.vendorId) : undefined;
-  const routeOperations = selectedOperation
-    ? operations.filter(op => op.poLineId === selectedOperation.poLineId).sort((a, b) => a.sequence - b.sequence)
-    : [];
-  const selectedRouteLegs = selectedOperation
-    ? transportLegs.filter(leg => leg.poLineId === selectedOperation.poLineId)
-    : [];
   const operationContext = (op: typeof operations[number]): DashboardNavigationContext => ({
     companyId: purchaseOrders.find(po => po.id === op.poId)?.companyId,
     poId: op.poId, poLineId: op.poLineId, componentId: op.componentId,
@@ -218,259 +250,310 @@ export default function DashboardWorkspace({
   const syncLabel = syncStatus === "synced" ? "SHARED DATA SYNCED"
     : syncStatus === "syncing" ? "SYNCING"
       : syncStatus === "error" ? "SYNC ERROR · LOCAL COPY RETAINED" : "LOCAL DATA";
+  const plannedOperationsCount = operations.filter(op =>
+    op.status !== "Complete" && op.status !== "Running" && op.status !== "Quality hold").length;
   const filterOptions: { id: OperationFilter; label: string; count: number }[] = [
     { id: "all", label: "All work", count: operations.length },
     { id: "running", label: "Running", count: runningOperations.length },
-    { id: "planned", label: "Planned", count: operations.filter(op =>
-      op.status !== "Complete" && op.status !== "Running" && op.status !== "Quality hold").length },
+    { id: "planned", label: "Planned", count: plannedOperationsCount },
     { id: "exceptions", label: "Exceptions", count: exceptions.length },
     { id: "complete", label: "Complete", count: completedOperations.length }
   ];
+  const branchGroups = useMemo(() => {
+    const grouped = new Map<string, typeof operations>();
+    filteredOperations.slice().sort((a,b)=>a.sequence-b.sequence).forEach(operation=>{
+      const branch=operation.branch?.trim()||"Main route";
+      const items=grouped.get(branch)||[];
+      items.push(operation);
+      grouped.set(branch,items);
+    });
+    return [...grouped.entries()].map(([name,items])=>({
+      name,operations:items,
+      firstSequence:Math.min(...items.map(item=>item.sequence)),
+      running:items.filter(item=>item.status==="Running").length,
+      complete:items.filter(item=>item.status==="Complete").length,
+      attention:items.filter(item=>item.status==="Quality hold"||isOverdue(item)).length
+    })).sort((a,b)=>
+      (a.name==="Main route"?-1:b.name==="Main route"?1:a.firstSequence-b.firstSequence)||
+      a.name.localeCompare(b.name));
+  },[filteredOperations]);
+  const activeWorkBranch = branchGroups.find(group=>group.name===selectedWorkBranch) || branchGroups[0];
+  const activeBranchOperations = activeWorkBranch?.operations || [];
+  const selectedWorkOperation = activeBranchOperations.find(operation=>operation.id===selectedOperationId) || activeBranchOperations[0];
+  const nextSequenceOperation = operations
+    .filter(operation=>operation.status!=="Complete")
+    .slice().sort((a,b)=>a.sequence-b.sequence)[0];
   const priorityOperations = [...exceptions, ...dueToday.filter(op =>
     !exceptions.some(item => item.id === op.id))].slice(0, 5);
   const openOperation = (op: typeof operations[number]) => {
-    setSelectedOperationId(op.id);
+    selectOperationWithTransition(op.id);
     setView("production");
   };
 
-  const renderOperationRows = (limit?: number) => {
-    const rows = limit ? filteredOperations.slice(0, limit) : filteredOperations;
-    if (!rows.length) return <div className="axdash-empty"><ClipboardList size={22} />
-      <strong>No matching operations</strong>
-      <span>Change the filter or search term. The saved records have not been modified.</span>
-      <button type="button" onClick={() => { setFilter("all"); setSearch(""); }}>Clear filters</button>
+  const renderBranchWorklist = () => {
+    if(!branchGroups.length)return <div className="axdash-empty">
+      <ClipboardList size={20}/><strong>No matching operations</strong>
+      <span>Change the status filter or search term. Saved records remain unchanged.</span>
+      <button type="button" onClick={()=>{setFilter("all");setSearch("");}}>Clear filters</button>
     </div>;
-    return <div className="axdash-operation-list">
-      {rows.map(op => {
-        const po = purchaseOrders.find(row => row.id === op.poId);
-        const component = components.find(row => row.id === op.componentId);
-        const vendor = vendors.find(row => row.id === op.vendorId);
-        const ratio = op.quantity > 0
-          ? Math.round(Math.max(0, Math.min(op.quantity, op.completed)) / op.quantity * 100) : 0;
-        const isSelected = selectedOperation?.id === op.id;
-        return <button type="button" key={op.id}
-          className={"axdash-operation-row" + (isSelected ? " is-selected" : "")}
-          aria-pressed={isSelected}
-          onClick={() => setSelectedOperationId(op.id)}>
-          <span className="axdash-operation-symbol"><Wrench size={17} /></span>
-          <span className="axdash-operation-main">
-            <strong>{op.name}</strong>
-            <small>{component?.partNumber || component?.name || "Component"} · {po?.number || "Purchase order"}</small>
-            <span className="axdash-operation-meta">{vendor?.company || "Vendor not assigned"} · {op.category || "Process"}{op.machine ? " · " + op.machine : ""}</span>
-            <i className="axdash-progress-track"><b style={{ width: ratio + "%" }} /></i>
-          </span>
-          <span className="axdash-operation-end">
-            <StatusPill status={op.status} />
-            <b>{ratio}%</b>
-          </span>
-        </button>;
-      })}
+    const selected=selectedWorkOperation;
+    const selectedPo=selected?purchaseOrders.find(po=>po.id===selected.poId):undefined;
+    const selectedComponent=selected?components.find(item=>item.id===selected.componentId):undefined;
+    const selectedVendor=selected?vendors.find(item=>item.id===selected.vendorId):undefined;
+    const completed=selected&&selected.quantity>0
+      ?Math.max(0,Math.min(selected.quantity,selected.completed)):0;
+    const percent=selected&&selected.quantity>0?Math.round(completed/selected.quantity*100):0;
+    const dateText=(value?:string)=>{
+      if(!value)return "Not recorded";
+      const date=new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(value)?value+"T00:00:00":value);
+      return Number.isNaN(date.getTime())?"Not recorded":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(date);
+    };
+    return <div className="axdash-work-sequence">
+      {branchGroups.length>1&&<nav className="axdash-branch-tabs" aria-label="Production route branches">
+        {branchGroups.map((group,index)=><button type="button" key={group.name}
+          className={activeWorkBranch?.name===group.name?"is-active":""}
+          aria-pressed={activeWorkBranch?.name===group.name}
+          onClick={()=>setSelectedWorkBranch(group.name)}>
+          <span>{String(index+1).padStart(2,"0")}</span><strong>{group.name}</strong><b>{group.operations.length}</b>
+        </button>)}
+      </nav>}
+      {activeWorkBranch&&<div className="axdash-sequence-heading">
+        <div><span>ROUTE SEQUENCE</span><strong>{activeWorkBranch.name}</strong></div>
+        <small>{activeBranchOperations.length} matching stages · {activeWorkBranch.running} running · {activeWorkBranch.complete} complete</small>
+      </div>}
+      <div className="axdash-sequence-track" role="group" aria-label="Select an operation stage">
+        {activeBranchOperations.map((operation,index)=>{
+          const active=selected?.id===operation.id;
+          const code="OP-"+String(operation.sequence).padStart(3,"0");
+          const quantity=operation.quantity>0?Math.max(0,Math.min(operation.quantity,operation.completed)):0;
+          const ratio=operation.quantity>0?Math.round(quantity/operation.quantity*100):0;
+          const state=operation.status.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+          return <button type="button" key={operation.id}
+            className={"axdash-sequence-step axdash-sequence-status-"+state+(active?" is-selected":"")}
+            aria-pressed={active} aria-label={code+" · "+operation.name+" · "+operation.status}
+            title={code+" · "+operation.name+" · "+operation.status}
+            data-operation-id={operation.id}
+            onClick={()=>selectOperationWithTransition(operation.id)}>
+            <span className="axdash-sequence-step-code">{"OP-"+String(operation.sequence).padStart(3,"0")}</span>
+            <span className="axdash-sequence-step-title">{operation.name}</span>
+            <span className="axdash-sequence-step-meta"><i aria-hidden="true"/><em>{operation.status}</em><b>{ratio}%</b></span>
+            <span className="axdash-sequence-progress" aria-hidden="true"><i style={{width:ratio+"%"}}/></span>
+          </button>;
+        })}
+      </div>
+      {selected&&<section className="axdash-stage-inspector" data-testid="selected-work-stage" aria-live="polite">
+        <div className="axdash-stage-inspector-head">
+          <div><span>SELECTED STAGE / {activeWorkBranch?.name||"ROUTE"}</span>
+            <h3>{selected.name}</h3>
+            <small>{["OP-"+String(selected.sequence).padStart(3,"0"),selectedPo?.number,selectedComponent?.partNumber||selectedComponent?.name].filter(Boolean).join(" · ")}</small>
+          </div>
+          <StatusPill status={selected.status}/>
+        </div>
+        <div className="axdash-stage-progress">
+          <div><span>QUANTITY COMPLETE</span><strong>{completed.toLocaleString("en-IN")} / {selected.quantity.toLocaleString("en-IN")}</strong></div>
+          <div className="axdash-stage-progress-track"><i style={{width:percent+"%"}}/></div>
+        </div>
+        <dl className="axdash-stage-facts">
+          <div><dt>Machine</dt><dd>{selected.machine||"Not assigned"}</dd></div>
+          <div><dt>Vendor</dt><dd>{selectedVendor?.company||"Not assigned"}</dd></div>
+          <div><dt>Planned start</dt><dd>{dateText(selected.plannedStart)}</dd></div>
+          <div><dt>Planned finish</dt><dd>{dateText(selected.plannedEnd)}</dd></div>
+        </dl>
+        <button type="button" className="axdash-stage-open"
+          onClick={()=>onSelectModule("production",operationContext(selected))}>
+          Open full operation record <ArrowUpRight size={14}/>
+        </button>
+      </section>}
     </div>;
   };
 
-  const renderRoute = () => <section className="axdash-panel axdash-route-panel" data-testid="dashboard-cockpit-route">
-    <div className="axdash-panel-heading">
-      <div><span className="axdash-kicker">PROCESS CONTROL</span><h2>Selected job route</h2>
-        <p>{selectedPo?.number || "No selected order"} {selectedComponent ? "· " + (selectedComponent.partNumber || selectedComponent.name) : ""}</p></div>
-      <button type="button" className="axdash-text-action" onClick={() =>
-        onSelectModule("route-flow", selectedOperation ? operationContext(selectedOperation) : undefined)}>
-        Open route editor <ArrowUpRight size={14} />
-      </button>
-    </div>
-    {routeOperations.length ? <div className="axdash-route-track">
-      {routeOperations.map((op, index) => <div className="axdash-route-step-wrap" key={op.id}>
-        {index > 0 && <span className="axdash-route-connector"><ArrowRight size={17} /></span>}
-        <button type="button"
-          className={"axdash-route-step" + (selectedOperation?.id === op.id ? " is-current" : "")}
-          onClick={() => setSelectedOperationId(op.id)}>
-          <span className="axdash-route-number">{String(op.sequence).padStart(2, "0")}</span>
-          <strong>{op.name}</strong><small>{op.category || "Process"}{op.machine ? " · " + op.machine : ""}</small>
-          <StatusPill status={op.status} />
-        </button>
-      </div>)}
-    </div> : <div className="axdash-empty axdash-route-empty"><Route size={22} />
-      <strong>No saved process route for this operation</strong>
-      <span>Choose an operation linked to a PO component line or create a route in Purchasing.</span>
-      <button type="button" onClick={() => onSelectModule("purchasing")}>Open purchase orders</button>
-    </div>}
-    <div className="axdash-route-foot">
-      <span>{routeOperations.length} saved process stages</span>
-      <span>{selectedRouteLegs.length} linked transport legs</span>
-      <span>{selectedLine?.targetDelivery ? "Target delivery · " + selectedLine.targetDelivery : "Delivery date not recorded"}</span>
-    </div>
-  </section>;
+  const renderRoute = () => <div className="axdash-route-atlas" data-testid="dashboard-cockpit-route">
+    <OperationsAtlas
+      operations={operations}
+      relationships={routeRelationships}
+      transportLegs={transportLegs}
+      machines={machines}
+      vendors={vendors}
+      jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")}
+      selectedOperationId={selectedOperation?.id || ""}
+      onSelectOperation={setSelectedOperationId}
+      onOpenOperation={operation => onSelectModule("production", operationContext(operation))}
+      onOpenRouteFlow={operation => onSelectModule("route-flow", operationContext(operation))}
+    />
+  </div>;
 
   return <section className={"workspace-page axdash axdash-density-" + density + " dashboard-cockpit-redesign"}
-    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view}>
-    <header className="dashboard-cockpit-header axdash-simple-header" data-testid="dashboard-command-masthead">
-      <div className="axdash-simple-heading">
-        <h1>Manufacturing overview</h1>
-        <button type="button" className="dashboard-cockpit-command" onClick={onOpenCommandCentre}>
-          <Command size={15} /> 3D workspace
-        </button>
-      </div>
-      <div className="axdash-simple-status">
-        <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i />{syncLabel}</span>
-        <span>{dateLabel}</span>
-      </div>
-    </header>
-
-
+    data-testid="dashboard-cockpit" data-density={density} data-axdash-bg={background} data-dashboard-view={view} data-visual-style={designStyleId} data-motion-mode={activeMotionMode}
+    data-icon-treatment={styleTokens.iconTreatment} data-component-variant={styleTokens.componentVariant}>
     <nav className="axdash-modebar" aria-label="Dashboard views">
-      {VIEW_TABS.map(tab => {
-        const Icon = tab.icon;
-        return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
-          aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>
-          <Icon size={16} /><span><strong>{tab.label}</strong></span>
-          {view === tab.id && <i aria-hidden="true" />}
-        </button>;
-      })}
-      <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
-        All {moduleCount} modules <ArrowRight size={15} />
-      </button>
-    </nav>
-
-    {view === "command" && <div className="axdash-view" data-view="command">
-      <div className="axdash-metric-grid">
-        <MetricTile label="Open operations" order={0} value={openOperations.length} detail="Not marked complete" icon={Activity}
-          onClick={() => { setView("production"); setFilter("all"); }} />
-        <MetricTile label="Running now" order={1} value={runningOperations.length} detail="Saved running status" icon={Zap} tone="green"
-          onClick={() => { setView("production"); setFilter("running"); }} />
-        <MetricTile label="Quantity completion" order={2} value={completionPercent + "%"} detail={completedQuantity.toLocaleString("en-IN") + " / " + plannedQuantity.toLocaleString("en-IN") + " pcs"} icon={Gauge}
-          onClick={() => setView("insights")} />
-        <MetricTile label="Attention required" order={3} value={exceptions.length} detail={overdueOperations.length + " overdue · " + qualityHolds.length + " quality holds"} icon={CircleAlert}
-          tone={exceptions.length ? "red" : "green"} onClick={() => { setView("production"); setFilter("exceptions"); }} />
-      </div>
-      <button type="button" className="axdash-process-flow-toggle" data-testid="dashboard-process-flow-toggle"
-        aria-expanded={operationsAtlasOpen} onClick={() => setOperationsAtlasOpen(value => !value)}>
-        {operationsAtlasOpen ? "Hide process flow" : "Show process flow"} <ArrowRight size={14} />
-      </button>
-      {operationsAtlasOpen && <OperationsAtlas operations={operations} relationships={routeRelationships} transportLegs={transportLegs} machines={machines} vendors={vendors} jobLabel={[selectedPo?.number, selectedComponent?.partNumber || selectedComponent?.name].filter(Boolean).join(" · ")} selectedOperationId={selectedOperation?.id || ""} onSelectOperation={setSelectedOperationId} onOpenOperation={operation => onSelectModule("production", operationContext(operation))} />}
-
-      <div className="axdash-command-grid">
-        <section className="axdash-panel axdash-workqueue" data-testid="dashboard-cockpit-operations">
-          <div className="axdash-panel-heading">
-            <div><span className="axdash-kicker">EXECUTION / SAVED OPERATIONS</span><h2>Work queue</h2>
-              <p>Search, filter and select an operation to inspect its details.</p></div>
-            <button type="button" className="axdash-text-action" onClick={() => setView("production")}>Full shop floor <ArrowRight size={14} /></button>
-          </div>
-          <label className="axdash-search"><Search size={16} /><input type="search" aria-label="Search operations" placeholder="Search operation, PO, part, vendor or machine…" value={search} onChange={event => setSearch(event.target.value)} />
-            {search && <button type="button" aria-label="Clear operation search" onClick={() => setSearch("")}>×</button>}
-          </label>
-          <div className="axdash-filterbar" role="group" aria-label="Filter operations">
-            {filterOptions.map(option => <button type="button" key={option.id}
-              className={filter === option.id ? "is-active" : ""} aria-pressed={filter === option.id}
-              onClick={() => setFilter(option.id)}>{option.label}<b>{option.count}</b></button>)}
-          </div>
-          {renderOperationRows(7)}
-          <div className="axdash-panel-footer"><span>Showing {Math.min(filteredOperations.length, 7)} of {filteredOperations.length} matching saved operations</span>
-            <button type="button" onClick={() => setView("production")}>Open complete work queue <ArrowRight size={13} /></button>
-          </div>
-        </section>
-
-        <aside className="axdash-command-aside">
-          <section className="axdash-panel axdash-selected-card" data-testid="dashboard-cockpit-selected">
-            <div className="axdash-panel-heading"><div><span className="axdash-kicker">SELECTED OPERATION</span><h2>{selectedOperation?.name || "No operation selected"}</h2>
-              <p>{selectedPo?.number || "No linked purchase order"} · {selectedComponent?.partNumber || selectedComponent?.name || "Component not linked"}</p></div></div>
-            {selectedOperation ? <>
-              <div className="axdash-selected-status"><StatusPill status={selectedOperation.status} /><b>{selectedOperation.quantity > 0 ? Math.round(Math.max(0, Math.min(selectedOperation.quantity, selectedOperation.completed)) / selectedOperation.quantity * 100) : 0}% complete</b></div>
-              <div className="axdash-selected-progress"><i style={{ width: (selectedOperation.quantity > 0 ? Math.round(Math.max(0, Math.min(selectedOperation.quantity, selectedOperation.completed)) / selectedOperation.quantity * 100) : 0) + "%" }} /></div>
-              <dl className="axdash-detail-grid">
-                <div><dt>Vendor</dt><dd>{selectedVendor?.company || "Not assigned"}</dd></div>
-                <div><dt>Process</dt><dd>{selectedOperation.category || "Not specified"}</dd></div>
-                <div><dt>Workcentre / machine</dt><dd>{selectedOperation.machine || "Not assigned"}</dd></div>
-                <div><dt>Planned end</dt><dd>{selectedOperation.plannedEnd || "Not recorded"}</dd></div>
-              </dl>
-              <button type="button" className="axdash-primary-action" onClick={() => onSelectModule("production", operationContext(selectedOperation))}>Open this operation <ArrowUpRight size={15} /></button>
-            </> : <div className="axdash-empty"><ClipboardList size={22} /><strong>No saved operations yet</strong><span>Create a purchase order and route to populate the work queue.</span><button type="button" onClick={() => onSelectModule("purchasing")}>Create a purchase order</button></div>}
-          </section>
-
-          {showPriority && <section className="axdash-panel axdash-priority-card" data-testid="dashboard-cockpit-priority">
-            <div className="axdash-panel-heading"><div><span className="axdash-kicker">EXCEPTIONS / DUE DATES</span><h2>Priority queue</h2>
-              <p>Only recorded overdue, quality-hold and due-today items.</p></div><span className={"axdash-priority-count" + (exceptions.length ? " has-alert" : "")}>{exceptions.length + dueToday.length}</span></div>
-            {priorityOperations.length ? <div className="axdash-priority-list">{priorityOperations.map(op => <button type="button" key={op.id} onClick={() => openOperation(op)}>
-              <span className={"axdash-priority-mark " + (op.status === "Quality hold" ? "is-red" : isOverdue(op) ? "is-amber" : "is-green")} />
-              <span><strong>{op.name}</strong><small>{isOverdue(op) ? "Overdue · " + op.plannedEnd : op.status === "Quality hold" ? "Quality hold recorded" : "Due today"}</small></span>
-              <ArrowUpRight size={14} /></button>)}</div>
-              : <div className="axdash-all-clear"><CheckCircle2 size={20} /><span>No overdue work or quality holds are recorded.</span></div>}
-            <button type="button" className="axdash-panel-link" onClick={() => { setView("production"); setFilter("exceptions"); }}>Review all exceptions <ArrowRight size={13} /></button>
-          </section>}
-        </aside>
-      </div>
-
-
-      <section className="axdash-quick-actions">
-        <div><span className="axdash-kicker">DIRECT ACTIONS</span><h2>Move to a workspace</h2></div>
-        {QUICK_MODULES.slice(0, 6).map(item => {
-          const Icon = item.icon;
-          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
-            <Icon size={17} /><span>{item.label}</span><ArrowUpRight size={13} />
+      <div className="axdash-mode-group">
+        {VIEW_TABS.map(tab => {
+          const Icon = tab.icon;
+          return <button type="button" key={tab.id} className={"axdash-mode" + (view === tab.id ? " is-active" : "")}
+            aria-pressed={view === tab.id} onPointerDown={event => { const rect=event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--axdash-origin", ((event.clientX-rect.left)/Math.max(1,rect.width)*100)+"% "+((event.clientY-rect.top)/Math.max(1,rect.height)*100)+"%"); }} onClick={() => setView(tab.id)}>
+            <Icon size={17} strokeWidth={1.8} /><span><strong>{tab.label}</strong></span>
+            {view === tab.id && <i aria-hidden="true" />}
           </button>;
         })}
+      </div>
+      <button type="button" className="axdash-all-modules" onClick={onOpenModules}>
+        <span>ALL {moduleCount} MODULES</span><ArrowRight size={15} />
+      </button>
+    </nav>
+    <div className="axdash-data-meta" role="status" aria-live="polite" aria-atomic="true">
+      <span>{dateLabel}</span>
+      <span className={"axdash-sync " + (syncStatus === "synced" ? "is-synced" : "")}><i aria-hidden="true" />{syncLabel}</span>
+    </div>
+
+    {view === "command" && <div className="axdash-view" data-view="command">
+      <section className="axdash-overview-pulse" data-testid="dashboard-cockpit-operations">
+        <div className="axdash-overview-heading">
+          <span>OPERATIONS CONTROL / SAVED RECORDS</span>
+          <h1>Operations control</h1>
+          <p>A connected view of saved production, route sequence and recorded exceptions.</p>
+        </div>
+        <div className="axdash-overview-total">
+          <strong>{operations.length.toLocaleString("en-IN")}</strong>
+          <span>SAVED OPERATIONS</span>
+        </div>
+        <div className="axdash-overview-stats" aria-label="Operational status totals">
+          <button type="button" onClick={() => { setFilter("running"); setView("production"); }}>
+            <Activity size={17}/><span>RUNNING</span><b>{runningOperations.length}</b>
+          </button>
+          <button type="button" onClick={() => { setFilter("all"); setView("production"); }}>
+            <Gauge size={17}/><span>OPEN</span><b>{openOperations.length}</b>
+          </button>
+          <button type="button" onClick={() => { setFilter("complete"); setView("production"); }}>
+            <CheckCircle2 size={17}/><span>COMPLETE</span><b>{completedOperations.length}</b>
+          </button>
+          <button type="button" onClick={() => { setFilter("exceptions"); setView("production"); }}>
+            <CircleAlert size={17}/><span>ATTENTION</span><b>{exceptions.length}</b>
+          </button>
+        </div>
+        {nextSequenceOperation&&<button type="button" className="axdash-overview-next"
+          onClick={()=>{selectOperationWithTransition(nextSequenceOperation.id);setShopFloorTab("work");setView("production");}}>
+          <span>NEXT SAVED OPERATION · OP-{String(nextSequenceOperation.sequence).padStart(3,"0")}</span>
+          <strong>{nextSequenceOperation.name}</strong>
+          <small>{nextSequenceOperation.status} · Qty {nextSequenceOperation.quantity.toLocaleString("en-IN")} · {nextSequenceOperation.branch||"Main route"}</small>
+          <ArrowRight size={15} aria-hidden="true"/>
+        </button>}
       </section>
+      <section className="axdash-workspace-index" data-testid="dashboard-common-workspaces" aria-label="Common workspaces">
+        <div className="axdash-workspace-index-heading">
+          <span>QUICK ACCESS / COMMON WORKFLOWS</span>
+          <h2>Manufacturing workspaces</h2>
+        </div>
+        <div className="axdash-workspace-index-grid">
+          {QUICK_MODULES.slice(0,6).map((item,index) => {
+            const Icon=item.icon;
+            return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}
+              aria-label={"Open " + item.label + ". " + item.detail}>
+              <span className="axdash-workspace-index-top">
+                <span className="axdash-workspace-code">{String(index+1).padStart(2,"0")}</span>
+                <span className="axdash-workspace-icon"><Icon size={22} strokeWidth={1.8} aria-hidden="true" /></span>
+                <ArrowUpRight className="axdash-workspace-arrow" size={16} aria-hidden="true" />
+              </span>
+              <strong>{item.label}</strong>
+              <small>{item.detail}</small>
+            </button>;
+          })}
+        </div>
+      </section>
+      {showPriority&&priorityOperations.length>0&&<section className="axdash-panel axdash-priority-card" data-testid="dashboard-cockpit-priority">
+      <div className="axdash-panel-heading">
+        <div><span className="axdash-kicker">EXCEPTIONS / DUE DATES</span><h2>Priority queue</h2>
+          <p>Only recorded overdue, quality-hold and due-today items.</p></div>
+        <span className={"axdash-priority-count"+(exceptions.length?" has-alert":"")}>{exceptions.length+dueToday.length}</span>
+      </div>
+      <div className="axdash-priority-list">{priorityOperations.map(op=><button type="button" key={op.id} onClick={()=>openOperation(op)}>
+        <span className={"axdash-priority-mark "+(op.status==="Quality hold"?"is-red":isOverdue(op)?"is-amber":"is-green")}/>
+        <span><strong>{op.name}</strong><small>{isOverdue(op)?"Overdue · "+op.plannedEnd:op.status==="Quality hold"?"Quality hold recorded":"Due today"}</small></span>
+        <ArrowUpRight size={14}/>
+      </button>)}</div>
+      <button type="button" className="axdash-panel-link" onClick={()=>{setView("production");setFilter("exceptions");}}>Review all exceptions <ArrowRight size={13}/></button>
+    </section>}
+
+
     </div>}
 
-    {view === "production" && <div className="axdash-view" data-view="production">
+    {view === "production" && <div className="axdash-view axdash-shop-floor-view" data-view="production">
+      {shopFloorTab==="work"&&<>
       <div className="axdash-production-banner axdash-panel">
         <div><span className="axdash-kicker">SHOP-FLOOR CONTROL / SAVED QUANTITIES</span><h2>Production execution</h2>
-          <p>Recorded progress across operation quantities. No estimated machine telemetry or fabricated OEE.</p></div>
-        <div className="axdash-completion-ring" style={{ background: "conic-gradient(var(--axdash-lime) " + completionPercent + "%, rgba(255,255,255,.09) 0)" }}>
-          <span><strong>{completionPercent}%</strong><small>complete</small></span></div>
-      </div>
-      <section className="axdash-panel axdash-factory-panel" data-testid="dashboard-factory-floor">
-        <div className="axdash-panel-heading">
-          <div><span className="axdash-kicker">SPATIAL OPERATIONS / EXISTING WEBGL RENDERER</span>
-            <h2>Interactive factory floor</h2>
-            <p>Selectable workcells are positioned from saved operation routes and machine labels.</p></div>
-          <div className="axdash-factory-controls">
-            <button type="button" className="axdash-text-action" aria-expanded={factorySceneOpen}
-              onClick={()=>setFactorySceneOpen(value=>!value)}>{factorySceneOpen?"Hide factory scene":"Open 3D factory floor"} <ArrowUpRight size={14}/></button>
-            {factorySceneOpen && <button type="button" className="axdash-factory-motion" aria-pressed={factoryAutoRotate&&!prefersReducedMotion}
-              onClick={()=>setFactoryAutoRotate(value=>!value)} disabled={prefersReducedMotion}>{prefersReducedMotion?"Reduced motion":"Auto rotate "+(factoryAutoRotate?"on":"off")}</button>}
-          </div>
+          <p>{operations.length} saved operations · progress and states are read from AXIMACH records.</p></div>
+        <div className="axdash-completion-ring" style={{background:"conic-gradient(var(--axdash-lime) "+completionPercent+"%, rgba(255,255,255,.09) 0)"}}>
+          <span><strong>{completionPercent}%</strong><small>complete</small></span>
         </div>
-        {factorySceneOpen && <div className="axdash-factory-canvas">
-          <ProcessScene3D operations={operations} mode="factory"
-            selectedOperationId={selectedOperation?.id||""}
-            onSelectOperation={setSelectedOperationId}
-            autoRotate={factoryAutoRotate}
-            motionEnabled={factoryAutoRotate&&!prefersReducedMotion}/>
-          <div className="axdash-factory-caption"><span>3D WORKCELL SCHEMATIC</span>
-            <span>{operations.length} saved operation records · drag to rotate · select a workcell to focus its route row</span></div>
-        </div>}
-        <div className="axdash-factory-data-note"><ShieldCheck size={13}/><span>Not an as-built factory floor plan. Machine locations are not inferred; workcells are arranged schematically from saved operation data. No live machine telemetry is simulated.</span></div>
-      </section>
-      <MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>
-      <div className="axdash-metric-grid axdash-production-metrics">
-        <MetricTile label="Open work" value={openOperations.length} detail="All not-complete operations" icon={ClipboardList} />
-        <MetricTile label="Running" value={runningOperations.length} detail="Marked as running" icon={Activity} tone="green" onClick={() => setFilter("running")} />
-        <MetricTile label="Completed" value={completedOperations.length} detail="Marked complete" icon={CheckCircle2} tone="green" onClick={() => setFilter("complete")} />
-        <MetricTile label="Holds / overdue" value={exceptions.length} detail="Recorded attention items" icon={CircleAlert} tone={exceptions.length ? "red" : "default"} onClick={() => setFilter("exceptions")} />
       </div>
-      <section className="axdash-panel axdash-execution-layer-toggle">
-        <div><span className="axdash-kicker">ADVANCED EXECUTION VISUALIZATION</span>
-          <strong>Shop-floor signal layer</strong>
-          <small>Quantity progress, operation states, process mix and recorded machine assignments</small></div>
-        <button type="button" className="axdash-text-action" aria-expanded={executionLayerOpen}
-          onClick={()=>setExecutionLayerOpen(value=>!value)}>{executionLayerOpen?"Hide execution layer":"Explore execution layer"} <ArrowUpRight size={14}/></button>
-      </section>
-      {executionLayerOpen && <DashboardCommandLayer operations={ops} completedQuantity={completion}
+      <div className="axdash-metric-grid axdash-production-metrics" data-testid="dashboard-production-metrics">
+        <MetricTile label="Open work" value={openOperations.length} detail="Not complete" icon={ClipboardList}/>
+        <MetricTile label="Running" value={runningOperations.length} detail="Marked running" icon={Activity} tone="green" onClick={()=>{setFilter("running");setShopFloorTab("work");}}/>
+        <MetricTile label="Completed" value={completedOperations.length} detail="Marked complete" icon={CheckCircle2} tone="green" onClick={()=>{setFilter("complete");setShopFloorTab("work");}}/>
+        <MetricTile label="Holds / overdue" value={exceptions.length} detail="Recorded attention" icon={CircleAlert} tone={exceptions.length?"red":"default"} onClick={()=>{setFilter("exceptions");setShopFloorTab("work");}}/>
+      </div>
+      </>}
+      <nav className="axdash-shop-floor-tabs" aria-label="Shop floor sections">
+        {([
+          {id:"work",label:"Work",count:operations.length},
+          {id:"factory",label:"Factory layout",count:factoryZoneCount},
+          {id:"assets",label:"Assets",count:machines.length},
+          {id:"route",label:"Route",count:undefined},
+          {id:"signals",label:"Signals",count:undefined}
+        ] as {id:ShopFloorTab;label:string;count?:number}[]).map(tab=><button type="button" key={tab.id}
+          className={shopFloorTab===tab.id?"is-active":""} aria-pressed={shopFloorTab===tab.id}
+          onClick={()=>setShopFloorTab(tab.id)}>
+          <span>{tab.label}</span>{tab.count!==undefined&&<b>{tab.count}</b>}
+        </button>)}
+      </nav>
+
+      {shopFloorTab==="work"&&<section className="axdash-panel axdash-worklist-panel" data-testid="dashboard-shop-floor-worklist">
+        <div className="axdash-panel-heading">
+          <div><span className="axdash-kicker">ROUTE QUEUE / SAVED OPERATIONS</span><h2>Production worklist</h2>
+            <p>Choose a route to see its named stages. Select a stage to inspect quantity, machine, vendor and planned dates.</p></div>
+        </div>
+        <label className="axdash-search">
+          <Search size={16} aria-hidden="true"/>
+          <input type="search" aria-label="Search operations" placeholder="Find operation, route, PO, part or machine…" value={search} onChange={event=>setSearch(event.target.value)}/>
+          {search&&<button type="button" aria-label="Clear operation search" onClick={()=>setSearch("")}>×</button>}
+        </label>
+        <div className="axdash-filterbar axdash-work-filterbar" role="group" aria-label="Filter operations">
+          {filterOptions.map(option=><button type="button" key={option.id}
+            className={filter===option.id?"is-active":""} aria-pressed={filter===option.id}
+            onClick={()=>setFilter(option.id)}>{option.label}<b>{option.count}</b></button>)}
+        </div>
+        {renderBranchWorklist()}
+        <div className="axdash-worklist-summary">
+          <span>{filteredOperations.length} operations · {branchGroups.length} route groups</span>
+          <span>Only saved assignments and progress are shown</span>
+        </div>
+      </section>}
+
+      {shopFloorTab==="factory"&&<section className="axdash-factory-panel" data-testid="dashboard-factory-floor">
+        <div className="axdash-factory-controls">
+          <button type="button" className="axdash-factory-vfx" aria-pressed={factoryProcessVfxEnabled}
+            aria-label={factoryProcessVfxEnabled?"Disable factory ambient effects":"Enable factory ambient effects"}
+            title={factoryProcessVfxEnabled?"Disable factory ambient effects":"Enable factory ambient effects"}
+            onClick={()=>saveExperiencePreferences({vfx:factoryProcessVfxEnabled?"off":"ambient"})}
+            disabled={factoryProcessVfxUnavailable}>FX <i aria-hidden="true"/></button>
+        </div>
+        <FactoryFloorLayout operations={operations} routeRelationships={routeRelationships}
+          selectedOperationId={selectedOperation?.id||""}
+          selectedOperation={selectedOperation}
+          selectedMachine={selectedOperation?.machine||""}
+          selectedVendor={selectedVendor?.company||""}
+          selectedPurchaseOrder={selectedPo?.number||""}
+          selectedPart={selectedComponent?.partNumber||selectedComponent?.name||""}
+          vfxEnabled={factoryProcessVfxEnabled}
+          onSelectOperation={selectOperationWithTransition}
+          onOpenOperation={operation=>onSelectModule("production",operationContext(operation))}/>
+      </section>}
+      {shopFloorTab==="assets"&&<MachineFleetPanel machines={machines} factories={factories} onSelectModule={onSelectModule}/>}
+      {shopFloorTab==="route"&&renderRoute()}
+      {shopFloorTab==="signals"&&<DashboardCommandLayer operations={ops} completedQuantity={completion}
         plannedQuantity={planned} completionPercent={completionPercent} exceptionCount={exceptions.length}
         inProduction={runningOperations.length} openOperations={openOps.length}
         completedOperations={completeOps.length} qualityHolds={holds.length} overdue={overdue.length}
         activeTransport={activeLegs.length} onSelectModule={onSelectModule}/>}
-      {showRoute && renderRoute()}
-      <section className="axdash-panel axdash-full-worklist">
-        <div className="axdash-panel-heading"><div><span className="axdash-kicker">ALL OPERATION RECORDS</span><h2>Production worklist</h2>
-          <p>{operations.length} saved operations · select a row, then open its record.</p></div></div>
-        <label className="axdash-search"><Search size={16} /><input type="search" aria-label="Search operations" placeholder="Find operation, PO, part, vendor or machine…" value={search} onChange={event => setSearch(event.target.value)} />
-          {search && <button type="button" aria-label="Clear operation search" onClick={() => setSearch("")}>×</button>}</label>
-        <div className="axdash-filterbar" role="group" aria-label="Filter operations">
-          {filterOptions.map(option => <button type="button" key={option.id} className={filter === option.id ? "is-active" : ""}
-            aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>{option.label}<b>{option.count}</b></button>)}
-        </div>
-        {renderOperationRows()}
-      </section>
     </div>}
 
     {view === "network" && <div className="axdash-view" data-view="network">
@@ -483,10 +566,13 @@ export default function DashboardWorkspace({
       <section className="axdash-panel axdash-network-panel" data-testid="dashboard-cockpit-universe">
         <div className="axdash-panel-heading"><div><h2>Common tasks</h2>
           <p>Open the area you need. Everything else is in All modules.</p></div></div>
-        <div className="axdash-network-grid axdash-network-grid-short">{QUICK_MODULES.slice(0,6).map(item => {
+        <div className="axdash-network-grid axdash-network-grid-short" data-testid="dashboard-network-workspaces">{QUICK_MODULES.slice(0,6).map(item => {
           const Icon = item.icon;
-          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}>
-            <span className="axdash-network-icon"><Icon size={19} /></span><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={14} />
+          return <button type="button" key={item.id} onClick={() => onSelectModule(item.id)}
+            aria-label={"Open "+item.label+". "+item.detail}>
+            <span className="axdash-network-icon"><Icon size={21} aria-hidden="true" /></span>
+            <span className="axdash-network-task-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+            <ArrowUpRight className="axdash-network-task-arrow" size={15} aria-hidden="true" />
           </button>;
         })}</div>
       </section>

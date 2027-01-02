@@ -22,10 +22,11 @@ export function relaxProcessSceneLabels<T extends ProcessSceneLabelCandidate>(
   items: T[],
   width: number,
   height: number,
-  responsiveWidth?: number
+  responsiveWidth?: number,
+  compactOperations?: boolean
 ): T[];
 
-export function processSceneLabelBounds(kind: ProcessSceneLabelKind, viewportWidth: number): { width: number; height: number };
+export function processSceneLabelBounds(kind: ProcessSceneLabelKind, viewportWidth: number, compactOperations?: boolean): { width: number; height: number };
 
 
 export interface ProcessSceneEdgeBounds {

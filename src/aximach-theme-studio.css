@@ -347,11 +347,6 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
   color:#126747!important;
   -webkit-text-fill-color:#126747!important;
 }
-.app-shell[data-theme] .page-content .transport-vehicle-chip.vehicle-heavy-tempo{
-  color:#7b2b40!important;
-  -webkit-text-fill-color:#7b2b40!important;
-}
-
 
 /* WCAG AA fixes for remaining dense operational and manufacturing summaries. */
 .app-shell[data-theme] .page-content .vendor-record-copy .vendor-process-logo-chip small{color:#c5d4e3!important;-webkit-text-fill-color:#c5d4e3!important}
@@ -361,7 +356,6 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 .app-shell[data-theme] .page-content .route-flow-empty>span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
 .app-shell[data-theme] .page-content .ax-ecosystem-view-toggle button span{color:#40566d!important;-webkit-text-fill-color:#40566d!important}
 .app-shell[data-theme] .page-content .manufacturing-universe-live-state{color:#125d43!important;-webkit-text-fill-color:#125d43!important}
-.app-shell[data-theme] .page-content .transport-vehicle-chip>span:last-child{color:#26394d!important;-webkit-text-fill-color:#26394d!important}
 .app-shell[data-theme] .page-content .supplier-ap-panel .dashboard-job-summary>div>span{color:#263b50!important;-webkit-text-fill-color:#263b50!important}
 .app-shell[data-theme] .page-content .scheduler-subheading span,
 .app-shell[data-theme] .page-content .vendor-empty{color:#445a70!important;-webkit-text-fill-color:#445a70!important}
@@ -833,4 +827,322 @@ body{background:var(--ax-theme-background,var(--canvas))!important;color:var(--a
 .app-shell[data-theme] .page-content .customer-commercial>span{
   color:var(--ax-theme-muted)!important;
   -webkit-text-fill-color:var(--ax-theme-muted)!important;
+}
+
+/* Every design language previews its own palette, independently of the
+   application-wide Theme Preset selected above. */
+.ax-visual-style-swatch i:nth-child(1){background:var(--ax-style-swatch-primary)!important}
+.ax-visual-style-swatch i:nth-child(2){background:var(--ax-style-swatch-secondary)!important}
+.ax-visual-style-swatch i:nth-child(3){background:var(--ax-style-swatch-tertiary)!important}
+.ax-visual-style-swatch.treatment-neon{box-shadow:0 0 10px color-mix(in srgb,var(--ax-style-swatch-primary) 48%,transparent)}
+.ax-visual-style-swatch.treatment-holographic{background:linear-gradient(135deg,color-mix(in srgb,var(--ax-style-swatch-primary) 38%,#17202c),color-mix(in srgb,var(--ax-style-swatch-secondary) 42%,#17202c),color-mix(in srgb,var(--ax-style-swatch-tertiary) 38%,#17202c))}
+
+
+/* Selected design-language tokens now style the shared application chrome as
+   well as page content. Manufacturing status colours remain owned by their
+   semantic components and are not recoloured here. */
+:root[data-visual-style] .app-shell[data-theme] .command-deck{
+  font-family:var(--ax-style-font-family,inherit);
+  border-bottom-width:var(--ax-style-border-width,1px);
+}
+:root[data-visual-style] .app-shell[data-theme] .command-deck :is(
+  .factory-switcher,.command-search,.deck-action,.deck-icon,.profile-trigger,
+  .mobile-nav-trigger,.ax-orientation-toggle
+){
+  border-radius:var(--ax-style-radius-md,9px)!important;
+  transition-duration:var(--ax-style-motion-duration,150ms);
+}
+:root[data-visual-style] .app-shell[data-theme] .command-rail{
+  font-family:var(--ax-style-font-family,inherit);
+  border-radius:var(--ax-style-radius-lg,12px)!important;
+  box-shadow:var(--ax-style-shadow,none);
+}
+:root[data-visual-style] .app-shell[data-theme] .command-rail button{
+  border-radius:var(--ax-style-radius-sm,7px)!important;
+  transition-duration:var(--ax-style-motion-duration,150ms);
+}
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="glassmorphism"] .app-shell[data-theme] .command-rail{
+  backdrop-filter:blur(16px);
+  background:color-mix(in srgb,var(--ax-theme-navigation) 84%,transparent)!important;
+}
+:root[data-visual-style="neumorphism"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="neumorphism"] .app-shell[data-theme] .command-rail{
+  box-shadow:7px 7px 16px rgba(0,0,0,.16),-5px -5px 13px rgba(255,255,255,.08)!important;
+}
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .command-rail{
+  border:2px solid var(--ax-theme-text)!important;
+  border-radius:0!important;
+  box-shadow:4px 4px 0 var(--ax-theme-accent)!important;
+}
+:root[data-visual-style="brutalist"] .app-shell[data-theme] .command-rail button{
+  border-radius:0!important;
+}
+:root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="neo-brutalism"] .app-shell[data-theme] .command-rail{
+  border:2px solid var(--ax-theme-text)!important;
+  border-radius:var(--ax-style-radius-lg,4px)!important;
+  box-shadow:5px 5px 0 var(--ax-theme-accent)!important;
+}
+:root[data-visual-style="cyberpunk"] .app-shell[data-theme] .command-deck,
+:root[data-visual-style="cyberpunk"] .app-shell[data-theme] .command-rail{
+  border-color:var(--ax-style-accent)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ax-style-accent) 35%,transparent),
+    0 0 18px color-mix(in srgb,var(--ax-style-accent) 14%,transparent)!important;
+}
+:root[data-visual-style="terminal-developer"] .app-shell[data-theme] :is(
+  .command-deck,.command-rail,.command-deck button,.command-rail button
+){
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;
+}
+:root[data-visual-style="high-contrast"] .app-shell[data-theme] :is(.command-deck,.command-rail){
+  border:2px solid var(--ax-theme-text)!important;
+  box-shadow:none!important;
+}
+:root[data-visual-style="data-dense"] .app-shell[data-theme] .command-rail button{
+  min-height:32px;
+  padding-block:6px;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-visual-style] .app-shell[data-theme] .command-deck :is(
+    .factory-switcher,.command-search,.deck-action,.deck-icon,.profile-trigger,
+    .mobile-nav-trigger,.ax-orientation-toggle
+  ),
+  :root[data-visual-style] .app-shell[data-theme] .command-rail button{
+    transition:none!important;
+  }
+}
+
+
+/* Shared pressed feedback complements keyboard focus without changing status semantics. */
+.app-shell[data-theme] .page-content :is(button,a[href],[role="button"]):active:not(:disabled):not([aria-disabled="true"]){
+  border-color:var(--ax-theme-accent)!important;
+  background:var(--ax-theme-selected)!important;
+  transform:translateY(1px);
+}
+
+/* Shared operational control states: theme-aware, explicit and independent of record-status colours. */
+.app-shell[data-theme] .page-content :is(button,input,select,textarea,[role="button"]):disabled,
+.app-shell[data-theme] .page-content :is(button,input,select,textarea,[role="button"])[aria-disabled="true"] {
+  cursor: not-allowed !important;
+  opacity: .56 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+.app-shell[data-theme] .page-content :is(button,[role="button"])[aria-pressed="true"] {
+  border-color: var(--ax-theme-accent) !important;
+  background: var(--ax-theme-selected) !important;
+  color: var(--ax-theme-active) !important;
+}
+.app-shell[data-theme] .page-content :is(input,select,textarea)[aria-invalid="true"],
+.app-shell[data-theme] .page-content :is(input,select,textarea)[data-field-state="error"] {
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #b42318 24%, transparent) !important;
+}
+.app-shell[data-theme] .page-content :is(input,select,textarea)[data-field-state="success"] {
+  border-color: #18794e !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #18794e 22%, transparent) !important;
+}
+.app-shell[data-theme] .page-content :is(input,select,textarea)[aria-invalid="true"]:focus-visible,
+.app-shell[data-theme] .page-content :is(input,select,textarea)[data-field-state="error"]:focus-visible {
+  outline-color: #b42318 !important;
+}
+
+
+/* Bounded operational registers: contain large record sets without hiding data.
+   Every saved row remains reachable inside its own register; long tables retain
+   their column headings while scrolling. */
+.app-shell[data-theme] .page-content :is(
+  .module-record-list,.specialized-record-list,.customer-list
+){
+  max-block-size:min(60vh,620px);
+  min-block-size:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+  scroll-padding-block:8px;
+}
+.app-shell[data-theme] .page-content .costing-table-wrap{
+  max-block-size:min(60vh,620px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  scroll-padding-block-start:36px;
+}
+.app-shell[data-theme] .page-content .costing-table-wrap .costing-table thead th{
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+@media(max-width:760px){
+  .app-shell[data-theme] .page-content :is(
+    .module-record-list,.specialized-record-list,.customer-list,.costing-table-wrap
+  ){
+    max-block-size:min(52vh,420px);
+  }
+}
+@media(max-height:560px){
+  .app-shell[data-theme] .page-content :is(
+    .module-record-list,.specialized-record-list,.customer-list,.costing-table-wrap
+  ){
+    max-block-size:min(48vh,300px);
+  }
+}
+
+
+/* Keyboard focus stays visible across every module root, including bespoke directories. */
+.app-shell[data-theme] .page-content :is(
+  button,input,select,textarea,[role="button"],a[href]
+):focus-visible{
+  outline:2px solid var(--ax-theme-accent)!important;
+  outline-offset:2px!important;
+}
+
+
+/* Shared workspace navigation and action chrome follows the active Theme Studio tokens.
+   Keep semantic status colours and each module's own layout/interaction contract intact. */
+.app-shell[data-theme] .page-content .workspace-topline .back-link{
+  color:var(--ax-theme-muted)!important;
+  transition:color .16s ease;
+}
+.app-shell[data-theme] .page-content .workspace-topline .back-link:hover,
+.app-shell[data-theme] .page-content .workspace-topline .back-link:focus-visible{
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content :is(.workspace-title-row h1 span,.module-hero h1 span){
+  color:var(--ax-theme-accent)!important;
+  -webkit-text-fill-color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content :is(.workspace-title-actions,.module-action-bar,.production-job-actions){
+  min-width:0;
+}
+.app-shell[data-theme] .page-content :is(.workspace-title-actions,.production-job-actions) .round-action,
+.app-shell[data-theme] .page-content .panel-heading .round-action{
+  background:var(--ax-theme-surface)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .module-action-bar .module-record-search{
+  background:var(--ax-theme-surface)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-muted)!important;
+}
+.app-shell[data-theme] .page-content .module-action-bar .module-record-search>svg{
+  color:var(--ax-theme-accent)!important;
+}
+.app-shell[data-theme] .page-content .module-action-bar .module-number{
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-muted)!important;
+}
+
+
+/* Application-wide module surface tokens.
+   These selectors are verified against the 22 registered workspace source components. */
+.app-shell[data-theme] .page-content :is(
+  .module-record-card,.specialized-record,.customer-row,.contact360-row,
+  .planned-cost-process-row,.linked-cost-row,.intelligence-export-row,
+  .public-api-directory-card,.mechanical-icon-card
+){
+  background:var(--ax-theme-surface)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .resource-usage-event-panel,.route-flow-canvas-panel,.route-flow-relationship-panel,
+  .route-flow-editor-panel,.route-flow-record-panel,.integration-chart-panel,
+  .integration-governance-panel,.bom-production-issue-panel,.material-consumption-panel,
+  .process-directory-filter-panel,.planned-cost-filter-panel,.contact360-filter-panel,
+  .vendor-network-filter-panel,.production-plan-filter-panel,.transport-filter-panel
+){
+  background:var(--ax-theme-panel)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+){
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+) thead th{
+  background:var(--ax-theme-navigation)!important;
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+) tbody td{
+  border-color:var(--ax-theme-border)!important;
+  color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content :is(
+  .costing-table,.vendor-network-table,.linked-process-table,.process-operation-table
+) tbody tr:hover{
+  background:var(--ax-theme-selected)!important;
+}
+
+
+/* Operational colours remain semantic; theme accents are decorative only. */
+.app-shell[data-theme] .page-content .profit-value{
+  color:var(--ax-semantic-finance-positive,#18794e)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-positive,#18794e)!important;
+}
+.app-shell[data-theme] .page-content .loss-value{
+  color:var(--ax-semantic-finance-negative,#b42318)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-negative,#b42318)!important;
+}
+.app-shell[data-theme] .page-content .finance-paid-value{
+  color:var(--ax-semantic-finance-paid,#18794e)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-paid,#18794e)!important;
+}
+.app-shell[data-theme] .page-content .finance-unpaid-value{
+  color:var(--ax-semantic-finance-unpaid,#64748b)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-unpaid,#64748b)!important;
+}
+.app-shell[data-theme] .page-content .finance-overpayment-value{
+  color:var(--ax-semantic-finance-overpayment,#b54708)!important;
+  -webkit-text-fill-color:var(--ax-semantic-finance-overpayment,#b54708)!important;
+}
+.app-shell[data-theme] .page-content .inspection-result-pass{
+  color:var(--ax-semantic-quality-pass,#18794e)!important;
+  -webkit-text-fill-color:var(--ax-semantic-quality-pass,#18794e)!important;
+  font-style:normal;font-weight:750;
+}
+.app-shell[data-theme] .page-content .inspection-result-fail{
+  color:var(--ax-semantic-quality-fail,#b42318)!important;
+  -webkit-text-fill-color:var(--ax-semantic-quality-fail,#b42318)!important;
+  font-style:normal;font-weight:800;
+}
+.app-shell[data-theme] .page-content .inspection-result-not-assessed{
+  color:var(--ax-semantic-quality-unassessed,#64748b)!important;
+  -webkit-text-fill-color:var(--ax-semantic-quality-unassessed,#64748b)!important;
+  font-style:normal;font-weight:650;
+}
+
+
+/* Record-card copy follows its now theme-adaptive surface; legacy fixed light text
+   is retained only for the vendor/relationship cards that still own dark surfaces. */
+.app-shell[data-theme] .page-content .module-record-card .module-record-copy>strong{
+  color:var(--ax-theme-text)!important;
+  -webkit-text-fill-color:var(--ax-theme-text)!important;
+}
+.app-shell[data-theme] .page-content .module-record-card .module-record-copy>:is(span,p,small){
+  color:var(--ax-theme-muted)!important;
+  -webkit-text-fill-color:var(--ax-theme-muted)!important;
+}
+
+
+/* WebGL failure retains a readable route surface: the operation, material and
+   transport labels/connectors remain in the DOM layer above this static plate. */
+.ax-full3d-scene canvas[data-ax-renderer-fallback="true"]{
+  background:
+    radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--ax-theme-accent,#2876b8) 10%,transparent),transparent 66%),
+    repeating-linear-gradient(0deg,transparent 0 39px,color-mix(in srgb,var(--ax-theme-border,#8da6ba) 20%,transparent) 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,color-mix(in srgb,var(--ax-theme-border,#8da6ba) 20%,transparent) 40px),
+    var(--ax-theme-panel,#f2f6fa)!important;
 }

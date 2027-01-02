@@ -1,0 +1,5 @@
+# Spec Kit machine-local active feature selection
+/feature.json
+
+# Per-machine extension overrides
+/integrations/*/local-config.yml

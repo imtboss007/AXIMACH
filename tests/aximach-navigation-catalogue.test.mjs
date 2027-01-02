@@ -31,7 +31,7 @@ test("the main module catalogue and 3D command sphere expose the same 22 unique 
 
 test("Company Directory exposes both company and factory registers", async () => {
   const source = await readSource("src/ManufacturingMasterWorkspace.tsx");
-  assert.match(source, /\{moduleId === "companies" && <div className="costing-tabs">/);
+  assert.ok(source.includes('<div className={"costing-tabs "+(moduleId==="companies"?"company-directory-tabs":"")}>'), "Company Directory retains the shared company/factory tab controls inside its scoped layout.");
   assert.match(source, /setTab\("companies"\)/);
   assert.match(source, /setTab\("factories"\)/);
   assert.doesNotMatch(source, /\{false && moduleId === "companies"/);

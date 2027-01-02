@@ -36,7 +36,8 @@ test("demo data is opened from the regular module workflows, not an isolated Rou
   const poWorkspace = read("../src/ManufacturingMasterWorkspace.tsx");
   assert.ok(source.includes("customerId: customer.id"));
   assert.ok(poWorkspace.includes('id="po-customer"'));
-  assert.ok(poWorkspace.includes("purchase-order-customer-filter"));
+  assert.ok(poWorkspace.includes('customer:"customer"'));
+  assert.ok(poWorkspace.includes('poFilterFieldIds[poFilterField]'));
   for (const key of [
     "companies: mergeById(current.companies", "customers: mergeById(current.customers", "factories: mergeById(current.factories", "purchaseOrders: mergeOrders",
     "components: mergeById(current.components", "materials: mergeById(current.materials", "processDefinitions: mergeById(current.processDefinitions", "operations: mergeById(current.operations",

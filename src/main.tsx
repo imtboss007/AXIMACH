@@ -12,6 +12,7 @@ import "./experience/experience.css";
 import "./experience/showcase.css";
 import "./experience/moduleExperience.css";
 import "./interactive-dashboard-cockpit.css";
+import "./master-directory-design.css";
 
 type StartupBoundaryState = { error: Error | null };
 

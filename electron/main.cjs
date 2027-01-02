@@ -217,10 +217,13 @@ function showDiagnosticPage(window, heading, detail) {
 function createWindow(frontendUrl = "aximach://bundle/index.html") {
   const window = new BrowserWindow({
     width: 1600, height: 1000, minWidth: 980, minHeight: 680,
-    autoHideMenuBar: false, backgroundColor: "#0b1626",
+    autoHideMenuBar: true, backgroundColor: "#0b1626",
     title: "AXIMACH — Manufacturing OS",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
+  // AXIMACH is a dedicated workspace, not a generic Electron document editor.
+  // Remove the File / Edit / View menu chrome from the packaged Windows app.
+  window.setMenu(null);
   try {
     injectLocalServerSettings(window);
   } catch (error) {

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowRight, Boxes, Check, ClipboardList, Factory, FileText, Package, Plus, Search, ShieldCheck, Trash2, Truck, Users, Warehouse, X } from "lucide-react";
+import { Activity, ArrowRight, Boxes, Check, ChevronDown, ClipboardList, Factory, FileText, Package, Plus, Search, ShieldCheck, Trash2, Truck, Users, Warehouse, X } from "lucide-react";
 import { activeRows, makeId, nowIso, useManufacturingData, type BomLineRecord, type InventoryTransactionRecord, type MaterialProcessLinkRecord, type MaterialConsumptionRecord, type MaterialRecord, type StockTransactionKind, STANDARD_MANUFACTURING_MATERIAL_TYPES } from "./manufacturingData";
 import { STANDARD_MATERIAL_GRADES, MATERIAL_TYPE_GROUPS, materialDensityReference, materialReferenceForGrade } from "./materialCatalogue";
 import { getFinalProductionOperation, getRequiredRouteOperations } from "./productionRouteMetrics.mjs";
 import { buildBomMaterialIssuePlan, buildMaterialConsumptionPlan, getInventoryStockBalance, validateMaterialConsumptionQuantities } from "./inventoryLedger.mjs";
 import SearchablePicker from "./SearchablePicker";
 import PartMaterialCostingPanel from "./PartMaterialCostingPanel";
+import MaterialShapeDiagram from "./MaterialShapeDiagram";
 
 type InventoryNavigationContext = { companyId?:string; poId?:string; poLineId?:string; componentId?:string; operationId?:string; materialId?:string; subtab?:string; searchText?:string };
 type Props = { onBack: () => void; onNotice: (value: string) => void; notice: string; onSelectModule: (id: string, context?: InventoryNavigationContext) => void; initialContext?: InventoryNavigationContext };
@@ -16,7 +17,7 @@ type BomIssuePreviewRow = { material: MaterialRecord; bomLineIds: string[]; requ
 const emptyMaterial = (): MaterialDraft => ({ code: "", name: "", grade: "", unit: "kg", specification: "", preferredVendorId: "", ratePerUnit: 0, notes: "", materialType: "", shapeType: "Round bar", dimensions: {}, dimensionUnit: "mm", densityKgM3: 0, densityUnit: "kg/m3", priceUnit: "kg" });
 const emptyBom = (): BomDraft => ({ componentId: "", partId: "", materialId: "", revision: "", quantityPerPart: 0, scrapPercent: 0, notes: "" });
 const stockKinds: StockTransactionKind[] = ["Opening balance", "Receipt", "Issue to production", "WIP transfer", "Return", "Rejected", "Scrap", "Finished goods receipt", "Dispatch", "Adjustment"];
-const MATERIAL_SHAPES = ["Round bar", "Square bar", "Hexagonal bar", "Flat bar", "Sheet", "Plate", "Coil", "Pipe", "Round tube", "Square tube", "Rectangular tube", "Angle", "Channel", "I-beam / H-beam", "T-section", "Billet", "Bloom", "Slab", "Wire", "Wire rod", "Casting", "Forging", "Perforated sheet", "Chequered plate", "Expanded metal / mesh", "Custom profile", "Cut blank", "Other"] as const;
+const MATERIAL_SHAPES = ["Sheet", "Plate", "Coil", "Pipe", "Round tube", "Square tube", "Rectangular tube", "Angle", "Channel", "I-beam / H-beam", "T-section", "Billet", "Bloom", "Slab", "Round bar", "Square bar", "Hexagonal bar", "Flat bar", "Wire", "Wire rod", "Casting", "Forging", "Perforated sheet", "Chequered plate", "Expanded metal / mesh", "Custom profile", "Cut blank", "Other"] as const;
 const MATERIAL_DIMENSIONS = [{ key: "diameter", label: "Diameter (mm)" }, { key: "width", label: "Width (mm)" }, { key: "height", label: "Height (mm)" }, { key: "thickness", label: "Thickness (mm)" }, { key: "length", label: "Length (mm)" }, { key: "outerDiameter", label: "Outer diameter / OD (mm)" }, { key: "innerDiameter", label: "Inner diameter / ID (mm)" }, { key: "wallThickness", label: "Wall thickness (mm)" }, { key: "outerWidth", label: "Outer width (mm)" }, { key: "outerHeight", label: "Outer height (mm)" }, { key: "legA", label: "Leg A (mm)" }, { key: "legB", label: "Leg B (mm)" }, { key: "flangeWidth", label: "Flange width (mm)" }, { key: "flangeThickness", label: "Flange thickness (mm)" }, { key: "webThickness", label: "Web thickness (mm)" }, { key: "acrossFlats", label: "Across flats (mm)" }];
 const MATERIAL_DIMENSIONS_BY_SHAPE: Record<string, Array<{key:string;label:string}>> = {
   "Round bar":[{key:"diameter",label:"Diameter (mm)"},{key:"length",label:"Length (mm)"}],
@@ -25,21 +26,41 @@ const MATERIAL_DIMENSIONS_BY_SHAPE: Record<string, Array<{key:string;label:strin
   "Flat bar":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
   "Sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
   "Plate":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
-  "Coil":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"outerDiameter",label:"Coil OD (mm)"},{key:"innerDiameter",label:"Coil ID (mm)"}],
+  "Coil":[{key:"outerDiameter",label:"Outside diameter (OD, mm)"},{key:"innerDiameter",label:"Inside diameter (ID, mm)"},{key:"width",label:"Coil width (mm)"},{key:"thickness",label:"Strip thickness (mm)"}],
   "Pipe":[{key:"outerDiameter",label:"Outer diameter / OD (mm)"},{key:"innerDiameter",label:"Inner diameter / ID (mm)"},{key:"length",label:"Length (mm)"}],
   "Round tube":[{key:"outerDiameter",label:"Outer diameter / OD (mm)"},{key:"innerDiameter",label:"Inner diameter / ID (mm)"},{key:"length",label:"Length (mm)"}],
   "Square tube":[{key:"outerWidth",label:"Outer side (mm)"},{key:"wallThickness",label:"Wall thickness (mm)"},{key:"length",label:"Length (mm)"}],
   "Rectangular tube":[{key:"outerWidth",label:"Outer width (mm)"},{key:"outerHeight",label:"Outer height (mm)"},{key:"wallThickness",label:"Wall thickness (mm)"},{key:"length",label:"Length (mm)"}],
   "Angle":[{key:"legA",label:"Leg A (mm)"},{key:"legB",label:"Leg B (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
-  "Channel":[{key:"width",label:"Flange width (mm)"},{key:"height",label:"Overall height (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}],
-  "I-beam / H-beam":[{key:"flangeWidth",label:"Flange width (mm)"},{key:"height",label:"Overall height (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}],
-  "T-section":[{key:"flangeWidth",label:"Flange width (mm)"},{key:"height",label:"Overall height (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}],
+  "Channel":[{key:"height",label:"Overall height (mm)"},{key:"width",label:"Flange width (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}],
+  "I-beam / H-beam":[{key:"height",label:"Overall height (mm)"},{key:"flangeWidth",label:"Flange width (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}],
+  "T-section":[{key:"height",label:"Overall height (mm)"},{key:"flangeWidth",label:"Flange width (mm)"},{key:"webThickness",label:"Web thickness (mm)"},{key:"flangeThickness",label:"Flange thickness (mm)"},{key:"length",label:"Length (mm)"}],
   "Wire":[{key:"diameter",label:"Diameter (mm)"},{key:"length",label:"Length (mm)"}],
   "Wire rod":[{key:"diameter",label:"Diameter (mm)"},{key:"length",label:"Length (mm)"}],
   "Billet":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"length",label:"Length (mm)"}],
   "Bloom":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"length",label:"Length (mm)"}],
   "Slab":[{key:"width",label:"Width (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}],
-  "Cut blank":[{key:"width",label:"Width (mm)"},{key:"height",label:"Height (mm)"},{key:"thickness",label:"Thickness (mm)"},{key:"length",label:"Length (mm)"}]
+  "Casting":[{key:"width",label:"Overall envelope width (mm)"},{key:"height",label:"Overall envelope height (mm)"},{key:"thickness",label:"Section thickness (mm)"},{key:"length",label:"Length / depth (mm)"}],
+  "Forging":[{key:"width",label:"Overall envelope width (mm)"},{key:"height",label:"Overall envelope height (mm)"},{key:"thickness",label:"Section thickness (mm)"},{key:"length",label:"Length / depth (mm)"}],
+  "Perforated sheet":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Thickness (mm)"}],
+  "Chequered plate":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Base thickness (mm)"}],
+  "Expanded metal / mesh":[{key:"width",label:"Width (mm)"},{key:"length",label:"Length (mm)"},{key:"thickness",label:"Strand thickness (mm)"}],
+  "Custom profile":[{key:"width",label:"Envelope width (mm)"},{key:"height",label:"Envelope height (mm)"},{key:"thickness",label:"Reference section thickness (mm)"},{key:"length",label:"Stock length (mm)"}],
+  "Cut blank":[{key:"width",label:"Blank width (mm)"},{key:"length",label:"Blank length (mm)"},{key:"thickness",label:"Blank thickness (mm)"}],
+  "Other":[{key:"width",label:"Envelope width (mm)"},{key:"height",label:"Envelope height (mm)"},{key:"thickness",label:"Section depth / thickness (mm)"},{key:"length",label:"Stock length (mm)"}]
+};
+const MATERIAL_DIMENSION_MARKS:Record<string,Record<string,string>>={
+ "Round bar":{diameter:"D",length:"L"},"Square bar":{width:"A",length:"L"},"Hexagonal bar":{acrossFlats:"AF",length:"L"},
+ "Flat bar":{width:"B",thickness:"T",length:"L"},"Sheet":{width:"W",length:"L",thickness:"T"},"Plate":{width:"W",length:"L",thickness:"T"},
+ "Coil":{outerDiameter:"OD",innerDiameter:"ID",width:"W",thickness:"T"},"Pipe":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},"Round tube":{outerDiameter:"OD",innerDiameter:"ID",length:"L"},
+ "Square tube":{outerWidth:"A",wallThickness:"T",length:"L"},"Rectangular tube":{outerWidth:"B",outerHeight:"H",wallThickness:"T",length:"L"},
+ "Angle":{legA:"A",legB:"B",thickness:"T",length:"L"},"Channel":{height:"A",width:"B",webThickness:"T",flangeThickness:"S",length:"L"},
+ "I-beam / H-beam":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"},"T-section":{height:"A",flangeWidth:"B",webThickness:"T",flangeThickness:"S",length:"L"},
+ "Wire":{diameter:"D",length:"L"},"Wire rod":{diameter:"D",length:"L"},
+ "Billet":{width:"B",height:"H",length:"L"},"Bloom":{width:"B",height:"H",length:"L"},"Slab":{width:"B",thickness:"T",length:"L"},
+ "Casting":{width:"B",height:"H",thickness:"T",length:"L"},"Forging":{width:"B",height:"H",thickness:"T",length:"L"},
+ "Perforated sheet":{width:"W",length:"L",thickness:"T"},"Chequered plate":{width:"W",length:"L",thickness:"T"},
+ "Expanded metal / mesh":{width:"W",length:"L",thickness:"T"},"Custom profile":{width:"B",height:"H",thickness:"T",length:"L"},"Cut blank":{width:"B",length:"L",thickness:"T"},"Other":{width:"B",height:"H",thickness:"T",length:"L"}
 };
 const fixedStockDirections: Partial<Record<StockTransactionKind, "in" | "out">> = { "Opening balance": "in", "Receipt": "in", "Issue to production": "out", "Return": "in", "Scrap": "out", "Finished goods receipt": "in", "Dispatch": "out" };
 const money = (v: number) => "₹" + (Number(v) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -84,6 +105,7 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
   const [materialEditingId, setMaterialEditingId] = useState("");
   const [bomEditingId, setBomEditingId] = useState("");
   const [materialFormOpen, setMaterialFormOpen] = useState(false);
+  const [materialShapePickerOpen, setMaterialShapePickerOpen] = useState(false);
   const [bomFormOpen, setBomFormOpen] = useState(false);
   const [materialDraft, setMaterialDraft] = useState<MaterialDraft>(emptyMaterial());
   const [materialRateInput,setMaterialRateInput]=useState("");
@@ -130,6 +152,21 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
   const directoryPoOptions = orders.filter(po => !directoryCompanyId || po.companyId === directoryCompanyId);
   const directoryComponentOptions = components.filter(component => (!directoryPoId || orders.some(po => po.id === directoryPoId && po.lines.some(line => line.componentId === component.id))) && (!directoryCompanyId || component.companyId === directoryCompanyId || orders.some(po => po.companyId === directoryCompanyId && po.lines.some(line => line.componentId === component.id))));
   const directoryDimensionFields = MATERIAL_DIMENSIONS_BY_SHAPE[materialDraft.shapeType || "Round bar"] || MATERIAL_DIMENSIONS;
+  useEffect(()=>{
+    if(!materialShapePickerOpen)return;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    const handleKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setMaterialShapePickerOpen(false);};
+    window.addEventListener("keydown",handleKeyDown);
+    return ()=>{
+      window.removeEventListener("keydown",handleKeyDown);
+      document.body.style.overflow=previousOverflow;
+    };
+  },[materialShapePickerOpen]);
+  const chooseMaterialShape=(shape:typeof MATERIAL_SHAPES[number])=>{
+    setMaterialDraft(current=>({...current,shapeType:shape}));
+    setMaterialShapePickerOpen(false);
+  };
 
   const companyOrders = orders.filter(po => po.companyId === companyId && (!factoryId || po.factoryId === factoryId));
   const poLineOptions = companyOrders.flatMap(po => po.lines.map(line => {
@@ -344,7 +381,7 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
     setMaterialDraft({...materialDraft,grade,code:materialDraft.code||(saved?.code||common?.[1].toUpperCase().replaceAll(" ","-").replaceAll("/","-")||""),...(saved?{name:saved.name,materialType:saved.materialType||saved.name,densityKgM3:saved.densityUnit==="g/cm3"?(Number(saved.densityKgM3)||0)*1000:(saved.densityKgM3||0),densityUnit:"kg/m3" as const,ratePerUnit:saved.ratePerUnit||0,priceUnit:saved.priceUnit||"kg",preferredVendorId:saved.preferredVendorId||"",shapeType:saved.shapeType||materialDraft.shapeType,dimensions:saved.dimensions||{},dimensionUnit:saved.dimensionUnit||"mm"}:common?{name:common[0],materialType:common[3],densityKgM3:common[2],densityUnit:"kg/m3" as const}:familyDensity?{densityKgM3:familyDensity,densityUnit:"kg/m3" as const}: {})});
     setMaterialRateInput(saved?String(saved.ratePerUnit??""):"");
   };
-  const resetMaterial = () => { setMaterialFormOpen(false); setMaterialEditingId(""); setMaterialDraft(emptyMaterial()); setMaterialRateInput(""); };
+  const resetMaterial = () => { setMaterialShapePickerOpen(false); setMaterialFormOpen(false); setMaterialEditingId(""); setMaterialDraft(emptyMaterial()); setMaterialRateInput(""); };
   const resetBom = () => { setBomFormOpen(false); setBomEditingId(""); setBomDraft(emptyBom()); };
   const editMaterial = (row: MaterialRecord) => {
     const { id, createdAt, updatedAt, deletedAt, ...draft } = row;
@@ -635,9 +672,16 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
           <label>Material name *<input value={materialDraft.name} onChange={e=>setMaterialDraft({...materialDraft,name:e.target.value})} placeholder="Actual stock/material name"/></label>
           <label>Material family / type<select value={materialDraft.materialType||""} onChange={e=>{const materialType=e.target.value;setMaterialDraft(current=>({...current,materialType,densityKgM3:materialDensityReference(current.grade,materialType)||0,densityUnit:"kg/m3"}));}}><option value="">Select permanent material family…</option>{materialDraft.materialType&&!STANDARD_MATERIAL_TYPES.includes(materialDraft.materialType as typeof STANDARD_MATERIAL_TYPES[number])&&<option value={materialDraft.materialType}>{materialDraft.materialType}</option>}{MATERIAL_TYPE_GROUPS.map(group=><optgroup key={group.label} label={group.label}>{group.types.map(type=><option key={type} value={type}>{type}</option>)}</optgroup>)}</select></label>
           <label>Grade / specification<input list="aximach-material-grade-catalogue" value={materialDraft.grade} onChange={e=>handleMaterialGradeChange(e.target.value)} placeholder="Type to search saved / common grades: EN8, SS304, 6061…"/><datalist id="aximach-material-grade-catalogue">{STANDARD_MATERIAL_GRADES.map(([name,grade])=><option key={grade} value={grade}>{name}</option>)}{materials.map(item=><option key={item.id} value={item.grade}>{item.name} · {item.materialType}</option>)}</datalist></label>
-          <label>Stock shape<select value={materialDraft.shapeType||"Round bar"} onChange={e=>setMaterialDraft({...materialDraft,shapeType:e.target.value})}>{MATERIAL_SHAPES.map(shape=><option key={shape}>{shape}</option>)}</select></label>
+          <div className="material-shape-select-field">
+            <span className="material-shape-select-label">Stock shape</span>
+            <button type="button" className="material-shape-select-trigger" onClick={()=>setMaterialShapePickerOpen(true)} aria-haspopup="dialog" aria-expanded={materialShapePickerOpen} aria-label={"Select stock shape. Current selection: "+(materialDraft.shapeType||"Round bar")}>
+              <span><strong>{materialDraft.shapeType||"Round bar"}</strong><small>Choose a stock form</small></span>
+              <ChevronDown size={18} aria-hidden="true"/>
+            </button>
+          </div>
+          <MaterialShapeDiagram shape={materialDraft.shapeType||"Round bar"} unit={materialDraft.dimensionUnit||"mm"}/>
           <label>Dimension unit<select value={materialDraft.dimensionUnit||"mm"} onChange={e=>setMaterialDraft({...materialDraft,dimensionUnit:e.target.value as "mm"|"inch"})}><option value="mm">Millimetres (mm)</option><option value="inch">Inches (in)</option></select></label>
-          {directoryDimensionFields.map(dimension=><label key={dimension.key}>{dimension.label.replace(/\(mm\)/,"("+(materialDraft.dimensionUnit||"mm")+")")}<input type="number" min="0" step="any" value={materialDraft.dimensions?.[dimension.key]??""} onChange={e=>setMaterialDraft({...materialDraft,dimensions:{...(materialDraft.dimensions||{}),[dimension.key]:Math.max(0,Number(e.target.value)||0)}})} placeholder="Optional"/></label>)}
+          {directoryDimensionFields.map(dimension=><label key={dimension.key}>{(MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"]?.[dimension.key]?MATERIAL_DIMENSION_MARKS[materialDraft.shapeType||"Round bar"][dimension.key]+" — ":"")+dimension.label.replace(/\(mm\)/,"("+(materialDraft.dimensionUnit||"mm")+")")}<input type="number" min="0" step="any" value={materialDraft.dimensions?.[dimension.key]??""} onChange={e=>setMaterialDraft({...materialDraft,dimensions:{...(materialDraft.dimensions||{}),[dimension.key]:Math.max(0,Number(e.target.value)||0)}})} placeholder="Optional"/></label>)}
           <label>Stock unit *<select value={materialDraft.unit==="kg"?"kg":"piece"} onChange={e=>setMaterialDraft({...materialDraft,unit:e.target.value,priceUnit:e.target.value==="piece"?"piece":"kg"})}><option value="kg">Kilogram (kg)</option><option value="piece">Piece / each</option></select></label>
           <label>Density (kg/m³)<input type="number" min="0" step="any" value={materialDraft.densityKgM3||""} onChange={e=>setMaterialDraft({...materialDraft,densityKgM3:Math.max(0,Number(e.target.value)||0),densityUnit:"kg/m3"})} placeholder="Auto-filled from known grade or family"/><small>Stored in kg/m³. Exact grade density takes priority; family density is a typical reference and can be edited. Confirm against the mill certificate.</small></label>
           
@@ -649,6 +693,23 @@ export default function InventoryWorkspace({ onBack, onNotice, notice, onSelectM
           <div className="module-form-actions"><button className="button-primary" onClick={saveMaterial}><Check size={14}/> Save material</button><button className="button-quiet" onClick={resetMaterial}>Cancel</button></div>
         </div>
       </section>}
+      {materialShapePickerOpen&&materialFormOpen&&<div className="material-shape-picker-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setMaterialShapePickerOpen(false);}}>
+        <section className="material-shape-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="material-shape-picker-title">
+          <header className="material-shape-picker-header">
+            <div><span className="material-shape-picker-eyebrow">MATERIAL DIRECTORY</span><h2 id="material-shape-picker-title">Select stock shape</h2><p>Choose the form of raw material you are adding.</p></div>
+            <button type="button" className="material-shape-picker-close" onClick={()=>setMaterialShapePickerOpen(false)} aria-label="Close stock shape options"><X size={19}/></button>
+          </header>
+          <div className="material-shape-picker-options" role="radiogroup" aria-label="Stock shape options">
+            {MATERIAL_SHAPES.map(shape=><label key={shape} className={"material-shape-picker-option"+((materialDraft.shapeType||"Round bar")===shape?" is-selected":"")}>
+              <input type="radio" name="aximach-material-stock-shape" value={shape} checked={(materialDraft.shapeType||"Round bar")===shape} onChange={()=>chooseMaterialShape(shape)}/>
+              <span className="material-shape-picker-radio" aria-hidden="true"><span/></span>
+              <span className="material-shape-picker-option-name">{shape}</span>
+              {(materialDraft.shapeType||"Round bar")===shape&&<span className="material-shape-picker-current">Selected</span>}
+            </label>)}
+          </div>
+          <footer className="material-shape-picker-footer"><span>Selected: <strong>{materialDraft.shapeType||"Round bar"}</strong></span><button type="button" onClick={()=>setMaterialShapePickerOpen(false)}>Done</button></footer>
+        </section>
+      </div>}
       {visibleMaterials.length ? <div className="module-workbench-grid"><section className="surface-panel module-records-panel"><div className="panel-heading"><div><h3>Material stock and value</h3><p>Balances are derived from the transaction ledger; opening stock must be posted as an opening movement.</p></div></div><div className="costing-table-wrap"><table className="costing-table"><thead><tr><th>Material</th><th>Grade</th><th>Stock shape / size</th><th>Density</th><th>Unit</th><th>Posted stock</th><th>Rate / unit</th><th>Stock value (entered rate)</th><th>BOM references</th><th>Company · PO · Component links</th><th>Vendor</th><th>Actions</th></tr></thead><tbody>{visibleMaterials.map(m=>{const balance=stockBalance("material",m.id);const dimensionText=Object.entries(m.dimensions||{}).filter(([,value])=>Number(value)>0).map(([key,value])=>key.replace(/[A-Z]/g," $&").replace(/^./,c=>c.toUpperCase())+" "+value+" "+(m.dimensionUnit||"mm")).join(" · ");return <tr key={m.id}><td><strong>{m.code} · {m.name}</strong><small>{m.specification||"No specification"}</small></td><td>{m.grade||"—"}</td><td><strong>{m.shapeType||"Shape not specified"}</strong><small>{dimensionText||"Dimensions not specified"}</small></td><td>{m.densityKgM3?Number(m.densityUnit==="g/cm3"?m.densityKgM3*1000:m.densityKgM3).toLocaleString("en-IN")+" kg/m³":"Not set"}</td><td>{m.unit}</td><td>{balance.toLocaleString("en-IN")}</td><td>{money(m.ratePerUnit)} / {m.priceUnit||m.unit}</td><td>{money(balance*m.ratePerUnit*(m.priceUnit==="lb"&&m.unit==="kg"?2.2046226218:1))}</td><td>{bomLines.filter(b=>b.materialId===m.id&&!b.deletedAt).length}</td><td><div className="material-directory-context-list">{linkedMaterialContexts(m.id).length?linkedMaterialContexts(m.id).slice(0,3).map((label,index)=><small key={index}>{label}</small>):<small>Not yet allocated to a PO</small>}{linkedMaterialContexts(m.id).length>3&&<small>+{linkedMaterialContexts(m.id).length-3} more linked jobs</small>}</div></td><td>{vendors.find(v=>v.id===m.preferredVendorId)?.company||"Not linked"}</td><td><button className="button-quiet compact-button" onClick={()=>editMaterial(m)}>Edit</button> <button className="button-quiet compact-button" onClick={()=>{setTab("stock");setItemType("material");setItemId(m.id);}}>Post movement</button> <button className="button-quiet compact-button" onClick={()=>archiveMaterial(m)}><Trash2 size={12}/> Delete</button></td></tr>})}</tbody></table></div></section>
 
         <aside className="surface-panel module-connection-panel"><div className="panel-heading"><div><h3>Inventory controls</h3><p>Actual physical movements only.</p></div><Warehouse size={19}/></div><button className="related-row" onClick={()=>{setTab("stock");setTransactionType("Opening balance");setItemType("material");setDirection("in");}}><Plus size={14}/><span><strong>Opening balance</strong><small>Post a dated opening quantity</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={()=>{setTab("stock");setTransactionType("Receipt");setItemType("material");setDirection("in");}}><Truck size={14}/><span><strong>Supplier receipt</strong><small>Link vendor and source reference</small></span><ArrowRight size={14}/></button><button className="related-row" onClick={()=>{setTab("bom");setBomFormOpen(true);}}><Boxes size={14}/><span><strong>Build a component BOM</strong><small>Quantity per part × material rate</small></span><ArrowRight size={14}/></button><div className="module-safety-note"><ShieldCheck size={14}/><span>Stock changes are append-only transactions. No stock changes when you open this workspace.</span></div></aside></div> : <div className="module-empty-state"><Package size={26}/><h3>No material masters added</h3><p>Create the actual material grades and rates used by your shop, then post opening stock or receipt movements to establish balances.</p><button className="button-primary" onClick={()=>{setMaterialDraft(emptyMaterial());setMaterialEditingId("");setMaterialFormOpen(true);}}><Plus size={14}/> Add first material</button></div>}
