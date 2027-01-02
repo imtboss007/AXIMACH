@@ -27,12 +27,11 @@
     "test:design-intelligence": "node --test tests/aximach-design-intelligence.test.mjs",
     "design:slop-audit": "npx --yes impeccable@4.13.8 detect --github src/",
     "prepare:process-icon-atlas": "node scripts/prepare-process-icon-atlas.mjs",
-    "prebuild": "npm run prepare:full-icon-library && npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
-    "pretest:functional": "npm run prepare:full-icon-library && npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
+    "prebuild": "npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
+    "pretest:functional": "npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
     "prepare:process-category-icon-atlas": "node scripts/prepare-process-category-icon-atlas.mjs",
     "prepare:process-icon-library": "node scripts/prepare-process-icon-library.mjs",
-    "predev": "npm run prepare:full-icon-library && npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas",
-    "prepare:full-icon-library": "node scripts/reassemble-full-icon-library.mjs"
+    "predev": "npm run prepare:process-icon-library && npm run prepare:process-icon-atlas && npm run prepare:process-category-icon-atlas"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

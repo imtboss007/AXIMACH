@@ -1,6 +1,8 @@
+import * as LucideIconSet from "lucide-react";
 import { USER_PROCESS_ICON_CATALOG, findManufacturingProcessIcon, type UserProcessIcon } from "./userProcessIconCatalog";
 import type { ImportedProcessIcon } from "./processIconZipStore";
 import { BUNDLED_PROCESS_ICON_CATALOG, BUNDLED_PROCESS_ICON_BY_ID } from "./processIconBundledCatalog.generated";
+import { tablerIconCatalogue } from "./tablerIconCatalogue";
 
 export type ProcessIconLibraryItem={
  id:string;
@@ -10,27 +12,42 @@ export type ProcessIconLibraryItem={
  entry?:UserProcessIcon;
  zipAssetId?:string;
  webpPath?:string;
- sourceFile?:string
+ sourceFile?:string;
+ tablerName?:string;
+ tablerVariant?:"outline"|"filled";
+ lucideName?:string;
 };
 
 export const BUNDLED_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=BUNDLED_PROCESS_ICON_CATALOG.map(item=>({
- id:item.id,
- name:item.name,
- family:item.familyTitle,
- aliases:item.aliases||[],
- webpPath:item.webpPath,
- sourceFile:item.sourceFile
+ id:item.id,name:item.name,family:item.familyTitle,aliases:item.aliases||[],webpPath:item.webpPath,sourceFile:item.sourceFile
 }));
 
 export const PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=USER_PROCESS_ICON_CATALOG
  .filter(item=>!item.referenceOnly)
  .map(entry=>({id:entry.id,name:entry.name,family:entry.category,aliases:entry.aliases||[],entry}));
 
-export const ALL_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=[
- ...BUNDLED_PROCESS_ICON_LIBRARY,
- ...PROCESS_ICON_LIBRARY
-];
+export const TABLER_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=tablerIconCatalogue.map(item=>({
+ id:"tabler:"+item.variant+":"+item.name,
+ name:item.name.replaceAll("-"," "),
+ family:"Tabler / "+item.variant,
+ aliases:[],
+ tablerName:item.name,
+ tablerVariant:item.variant
+}));
 
+export const LUCIDE_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=Object.entries(LucideIconSet)
+ .filter(([name,component])=>name!=="Icon"&&/^[A-Z]/.test(name)&&(typeof component==="object"||typeof component==="function"))
+ .map(([name])=>({
+  id:"lucide:"+name,
+  name:name.replace(/([a-z0-9])([A-Z])/g,"$1 $2"),
+  family:"Lucide / outline",
+  aliases:[],
+  lucideName:name
+ }));
+
+export const ALL_PROCESS_ICON_LIBRARY:ProcessIconLibraryItem[]=[
+ ...BUNDLED_PROCESS_ICON_LIBRARY,...PROCESS_ICON_LIBRARY,...TABLER_PROCESS_ICON_LIBRARY,...LUCIDE_PROCESS_ICON_LIBRARY
+];
 export const PROCESS_ICON_LIBRARY_FAMILIES=Array.from(new Set(ALL_PROCESS_ICON_LIBRARY.map(item=>item.family))).sort((a,b)=>a.localeCompare(b));
 
 export function mapImportedProcessIcon(item:ImportedProcessIcon):ProcessIconLibraryItem{
@@ -43,8 +60,7 @@ const byId=new Map(ALL_PROCESS_ICON_LIBRARY.map(item=>[item.id,item]));
 export function findProcessIconLibraryItemById(id?:string|null):ProcessIconLibraryItem|undefined{
  return id?byId.get(id):undefined;
 }
-
-const normalise=(value:string)=>String(value||"").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/centre/g,"center").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+const normalise=(value:string)=>String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/centre/g,"center").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 const preferredNames=[
  {terms:["electroplating","electroplating tank","plating tank"],name:"Electroplating"},
  {terms:["painting","painting liquid coating","paint booth","spray painting","spray painting booth"],name:"Painting (Liquid Coating)"},

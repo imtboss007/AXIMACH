@@ -2,48 +2,36 @@
 
 ## Runtime behaviour
 
-The 774-image, 512×512 WebP manufacturing library is shipped as static assets inside AXIMACH. Process Directory, Icon Studio-linked process records, and icon selection use those packaged images directly.
+AXIMACH uses a self-contained, offline-first icon catalogue in Process Directory and Icon Studio. The picker combines the project's own manufacturing process atlas and mechanical component glyphs with two open-source icon collections that are already installed as application dependencies:
 
-- No user ZIP download.
-- No user ZIP import or export.
-- No first-launch extraction.
-- No IndexedDB cache required for the built-in library.
-- The images work offline because they are part of the installed app.
-- Existing historical ZIP-imported icons remain readable from IndexedDB for backward compatibility.
-- Selected process icons continue to be embedded in the saved process record where cross-device record portability is required.
+- **Tabler Icons 3.50.0 — MIT.** The checked-in glyph catalogue indexes the outline and filled variants. The matching Tabler webfont stylesheets and font files are bundled into the Vite application.
+- **Lucide React — ISC.** The application bundles the complete exported Lucide icon set and renders the selected icon as a local React component.
+- **AXIMACH manufacturing artwork.** Existing checked-in process sprite atlases and mechanical glyph artwork remain included.
 
-## One-time source archive
+The collections are indexed in the process icon picker with stable IDs (`tabler:<variant>:<name>` and `lucide:<component>`). The picker displays the source and licence family for a selected third-party icon.
 
-The optimized source archive is retained in the repository as a build input at:
+## Offline packaging
 
-`assets/AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1.zip`
+The icon preparation step does not contact an external icon service and does not download assets. It validates the installed, lockfile-pinned packages and checked-in Tabler catalogue, copies their MIT/ISC license texts into `public/aximach-icons/licenses/`, and writes `OPEN_SOURCE_NOTICES.json`.
 
-Expected archive:
-- Original supplied file: `AXIMACH_Manufacturing_Icon_Library_WebP_Repo_v1(1).zip`
-- Size: 13,178,245 bytes
-- SHA-256: `222af1b64b233f10cb1faa9ce542ab39906e51a6082db92dbb13f7e22f3ddac4`
-- Contents: 774 individual 512×512 WebP illustrations, `metadata/asset-index.csv` and `metadata/manifest.json`.
+Vite copies the webfont, bundled React components, catalogue and notices into `dist/`. The same `dist/` directory is packaged by Electron for the Windows installer and copied by Capacitor into Android WebView assets for the APK. Runtime icon rendering therefore does not require a network connection.
 
-This source ZIP is a build input only. Users never see it.
+## Legacy ZIP compatibility
 
-## Build process
-
-`npm run prepare:process-icon-library` validates the exact size and SHA-256, verifies the ZIP directory and metadata, checks every WebP signature, extracts the image files to `public/aximach-icons/`, and generates `src/processIconBundledCatalog.generated.ts`.
-
-The package `prebuild` and `pretest:functional` scripts run this preparer before TypeScript compilation and tests. Vite copies the WebP assets into `dist/aximach-icons/`; Capacitor and Electron then package those files into Android and Windows deliverables.
-
-The library uses stable IDs in the form `zip:<id>`. The catalogue contains all 774 items and their family names.
+Historical process icons previously imported by a user remain readable from IndexedDB through the existing ZIP compatibility store. The original 1,608-entry AXIMACH ZIP source is **not** a build dependency and is not claimed to be part of this open-source replacement. The ten-part source archive manifest is retained as provenance for that optional user-provided collection; builds no longer fail when those unattached binary parts are absent.
 
 ## Acceptance
 
-- All 774 images exist in the generated static output.
-- The generated catalogue and picker use matching stable IDs.
-- The picker renders bundled WebP paths directly.
-- There is no manual ZIP upload control.
-- Process Directory suggestions and explicit icon assignments can resolve the bundled IDs.
-- Windows installer and Android APK each include `dist/aximach-icons/`.
-- CI fails safely if the source archive is missing, has the wrong hash, or does not contain exactly 774 valid WebP images.
+- The icon preparer validates package-lock versions and MIT/ISC licence metadata.
+- The checked-in Tabler catalogue contains at least 7,000 outline/filled entries.
+- Tabler font stylesheets and font files are included in the web output.
+- Lucide icon exports and Tabler glyph identifiers are included in the application JavaScript.
+- Both license texts and source notices are packaged in web, Windows and Android app assets.
+- No build or runtime step depends on the missing 186 MB ZIP or performs an icon download.
+- Historical IndexedDB-imported ZIP icons remain supported for backward compatibility.
 
-## Current repository status
+## Open-source sources
 
-The static catalogue, renderer, build preparer, and tests are committed. The 13 MB source archive still needs to be added once at the repository path above; the GitHub connection available in this session can write text files but cannot transfer the local binary ZIP into the Git repository. Until that one-time repository asset upload is completed, builds intentionally stop at the preparer rather than generating incomplete APK or EXE files.
+- Tabler Icons: https://github.com/tabler/tabler-icons (MIT)
+- Lucide: https://github.com/lucide-icons/lucide (ISC; `lucide-react` package)
+- AXIMACH project: https://github.com/imtboss007/AXIMACH

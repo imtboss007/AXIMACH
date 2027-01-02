@@ -2,34 +2,40 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
-test("AXIMACH packages all 774 supplied WebP illustrations as static offline app assets", async () => {
+test("AXIMACH bundles the open-source Tabler and Lucide icon libraries offline for both app packages", async () => {
   const script = await readFile(new URL("../scripts/prepare-process-icon-library.mjs", import.meta.url), "utf8");
   const catalog = await readFile(new URL("../src/processIconBundledCatalog.generated.ts", import.meta.url), "utf8");
   const library = await readFile(new URL("../src/processIconLibrary.data.ts", import.meta.url), "utf8");
   const picker = await readFile(new URL("../src/ProcessIconLibrary.tsx", import.meta.url), "utf8");
+  const main = await readFile(new URL("../src/main.tsx", import.meta.url), "utf8");
   const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-  assert.match(script, /assets.*icon-library-source.*AXIMACH_Manufacturing_Icon_Library_v1\\.zip/);
-  assert.match(script, /186_486_334/);
-  assert.match(script, /167c435ef271668a8c9e4a1d0a20f791ddffb9e502f8316b04774dfc80e4f452/);
-  assert.match(script, /copyFileSync\\(archivePath,\\s*bundledArchivePath\\)/);
-  assert.match(script, /public.*aximach-icon-library/);
-  assert.match(script, /assets\\.length !== 774/);
-  assert.match(script, /manifestIconCount.*reduce/);
-  assert.match(script, /family\\.iconCount \\|\\| 0/);
-  assert.match(script, /public.*aximach-icons/);
-  assert.match(script, /512×512 WebP illustrations/);
+  assert.ok(script.includes("@tabler/icons-webfont"));
+  assert.ok(script.includes("lucide-react"));
+  assert.ok(script.includes("OPEN_SOURCE_NOTICES.json"));
+  assert.ok(script.includes("TABLER-MIT.txt"));
+  assert.ok(script.includes("LUCIDE-ISC.txt"));
+  assert.ok(script.includes('"MIT"'));
+  assert.ok(script.includes('"ISC"'));
+  assert.ok(script.includes("tablerGlyphs.length"));
+  assert.doesNotMatch(script, /186_486_334|167c435ef271668a8c9e4a1d0a20f791ddffb9e502b8316b04774dfc80e4f452|reassemble-full-icon-library/);
+  assert.match(library, /tablerIconCatalogue/);
+  assert.match(library, /TABLER_PROCESS_ICON_LIBRARY/);
+  assert.match(library, /LUCIDE_PROCESS_ICON_LIBRARY/);
+  assert.ok(library.includes('id:"tabler:"'));
+  assert.ok(library.includes('id:"lucide:"'));
+  assert.match(picker, /item\.tablerName/);
+  assert.match(picker, /item\.lucideName/);
+  assert.match(picker, /Tabler · MIT/);
+  assert.match(picker, /Lucide · ISC/);
   assert.match(catalog, /BUNDLED_PROCESS_ICON_CATALOG/);
-  assert.match(library, /BUNDLED_PROCESS_ICON_CATALOG/);
-  assert.match(library, /BUNDLED_PROCESS_ICON_LIBRARY/);
-  assert.match(library, /webpPath/);
-  assert.match(picker, /new URL\\(item\\.webpPath,document\\.baseURI\\)/);
-  assert.match(picker, /ALL_PROCESS_ICON_LIBRARY/);
-  assert.doesNotMatch(picker, /Import supplied AXIMACH icon ZIP/);
-  assert.doesNotMatch(picker, /type="file" accept="\\.zip/);
-  assert.match(packageJson.scripts.prebuild, /prepare:full-icon-library.*prepare:process-icon-library/);
-  assert.match(packageJson.scripts["prepare:full-icon-library"], /reassemble-full-icon-library\\.mjs/);
-  assert.match(packageJson.scripts["prepare:process-icon-library"], /prepare-process-icon-library\\.mjs/);
+  assert.match(main, /@tabler\/icons-webfont\/dist\/tabler-icons\.min\.css/);
+  assert.match(main, /@tabler\/icons-webfont\/dist\/tabler-icons-filled\.min\.css/);
+  assert.doesNotMatch(packageJson.scripts.prebuild, /prepare:full-icon-library/);
+  assert.doesNotMatch(packageJson.scripts.predev, /prepare:full-icon-library/);
+  assert.doesNotMatch(packageJson.scripts["pretest:functional"], /prepare:full-icon-library/);
+  assert.equal(packageJson.scripts["prepare:full-icon-library"], undefined);
+  assert.match(packageJson.scripts.prebuild, /prepare:process-icon-library.*prepare:process-icon-atlas/);
 });
 
 test("ZIP-imported process icons retain stable IDs and render in shared Process Directory and Icon Studio views", async () => {
