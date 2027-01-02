@@ -4,10 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       source_part_urls:
-        description: "Paste the 10 GitHub attachment URLs in .part01 to .part10 order, one URL per line."
-        required: true
+        description: "Optional: 10 GitHub attachment URLs, one per line."
+        required: false
         type: string
-
+  issue_comment:
+    types: [created]
 permissions:
   contents: write
 
@@ -18,6 +19,14 @@ concurrency:
 jobs:
   ingest-original-library:
     name: Verify, extract and commit original HD library
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.issue.number == 34 &&
+        github.event.issue.pull_request &&
+        contains(github.event.comment.body, '/ingest-original-hd-icons') &&
+        github.event.comment.user.login == 'imtboss007'
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,6 +40,8 @@ jobs:
       - name: Download, verify and extract all ten original parts
         env:
           SOURCE_PART_URLS: ${{ inputs.source_part_urls }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           python - <<'PY'
           import hashlib
@@ -45,14 +56,32 @@ jobs:
 
           repo = Path(".")
           expected = json.loads((repo / "assets/icon-library-source/manifest.json").read_text(encoding="utf-8"))
-          urls = [x.strip() for x in re.split(r"[\s,]+", os.environ["SOURCE_PART_URLS"].strip()) if x.strip()]
+          if os.environ.get("EVENT_NAME") == "issue_comment":
+              body = os.environ.get("COMMENT_BODY", "")
+              candidates = re.findall(r"https://[^\s<>()\"']+", body)
+              urls = []
+              for candidate in candidates:
+                  candidate = candidate.rstrip(".,;]")
+                  parsed_candidate = urlparse(candidate)
+                  host_candidate = parsed_candidate.hostname or ""
+                  if (host_candidate in {"github.com", "www.github.com"} and "/user-attachments/" in parsed_candidate.path) or host_candidate.endswith(".githubusercontent.com"):
+                      urls.append(candidate)
+              def part_number(url):
+                  match = re.search(r"part(\d+)(?:$|[?#])", urlparse(url).path, re.IGNORECASE)
+                  return int(match.group(1)) if match else 0
+              if urls and all(part_number(url) for url in urls):
+                  urls.sort(key=part_number)
+          else:
+              urls = [x.strip() for x in re.split(r"[\s,]+", os.environ.get("SOURCE_PART_URLS", "").strip()) if x.strip()]
+
           parts = expected["parts"]
           if len(urls) != len(parts) or len(urls) != 10:
-              raise SystemExit(f"Expected 10 attachment URLs, received {len(urls)}.")
+              raise SystemExit(f"Expected 10 original part attachments in .part01 to .part10 order; received {len(urls)}.")
 
           allowed_exact = {"github.com", "www.github.com"}
           def allowed_host(host):
               return host in allowed_exact or host.endswith(".githubusercontent.com") or host.endswith(".github.com")
+
 
           temp = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "aximach-original-hd-ingest"
           if temp.exists():
